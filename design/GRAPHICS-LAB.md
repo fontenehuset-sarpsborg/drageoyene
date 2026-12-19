@@ -9,7 +9,7 @@ The lab is a separate preview. Open the adult Embertail study from its Dragon Bo
 1. Start in **3D** and drag to orbit. Tap Embertail, then drag to inspect the horns, wing joints and flame tail. Tap the selected name or the frame icon to reset. Pinch or use the mouse wheel to zoom. Keyboard controls on the stage include the arrows, plus, minus and Home.
 2. Tap **Walk**, **Flight** and **Strike**. Check foot contact, the arc of the wings and the fire starting at the moving jaw. Strike returns to idle. Sound is optional. Reduced motion starts from the system preference and uses held poses.
 3. Change the **Ember Den** level with the arrows. Look for the volcano, paired torches and crown. Tap the name to inspect and turn the building.
-4. Switch to **2.5D**. It uses an orthographic view of the same models with studio lighting. Zoom, tier selection, focus and all four motions still work. Free rotation requires 3D. Devices without WebGL 2 open directly in 2.5D.
+4. Switch to **2.5D**. It uses an orthographic view of the same models with studio lighting. Zoom, tier selection, focus and all four motions still work. Free rotation requires 3D. Devices without WebGL 2 open directly in 2.5D. On iPhone and iPad, page reloads start from the 2.5D assets to avoid allocating a second GPU context during the transition. Tap **3D** to resume free rotation.
 5. The split frame icon compares the original adult portrait and the selected building with new renders. The bar chart opens frame rate, motion, sound and model export controls. The FPS readout measures scene redraws. Each animation sheet has a separate pose cadence.
 
 ## Art and export

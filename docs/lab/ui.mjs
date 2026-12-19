@@ -181,7 +181,14 @@ function reset(){focus='';zoom=1;yaw=0;camera()}
 function inspect(target){zoom=1;focus=target===focus?'':target;yaw=0;camera()}
 async function switchMode(name){
  const serial=++token
- if(name==='live'&&!lab)return
+ if(name==='live'&&!lab){
+  if($('live').disabled)return
+  $('live').disabled=true
+  const ok=await prepareLive()
+  if(!ok){lose();hint('Continuing in 2.5D');return}
+  $('live').disabled=false
+  if(token!==serial)return
+ }
  if(name==='baked'){
   await Promise.all([bakedFiles(level,mode),load('idle')])
   if(token!==serial)return
@@ -317,21 +324,42 @@ function lose(){
  lab=null;$('live').disabled=true
  $('hint').textContent='This device is using the 2.5D renderer. Pinch to zoom or tap the dragon or habitat for a closer look.'
 }
-async function start(){
- measure();active($('motion'),reduced)
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+function contextLost(e){
+ e.preventDefault()
+ lose()
+ switchMode('baked')
+ hint('Continuing in 2.5D')
+}
+window.addEventListener('pagehide',e=>{
+ if(e.persisted||!lab)return
+ $('model').removeEventListener('webglcontextlost',contextLost)
+ lab.renderer.dispose()
+ lab.renderer.forceContextLoss()
+ lab=null
+})
+async function prepareLive(){
  const model=$('model')
  try{
-  if(model.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})){
-   const {createLive}=await import('./live.mjs')
-   lab=createLive(model)
-   await switchMode('live')
-   draw()
-   model.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();lose();switchMode('baked');hint('Continuing in 2.5D')
-   })
-  }
- }catch{lose()}
- if(!lab){lose();await switchMode('baked')}
+  if(!model.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'}))return false
+  const {createLive}=await import('./live.mjs')
+  lab=createLive(model)
+  lab.draw(view())
+  model.addEventListener('webglcontextlost',contextLost)
+  return true
+ }catch{return false}
+}
+async function start(){
+ measure();active($('motion'),reduced)
+ // On iOS a reload can start before the old page's GPU context is gone.
+ // Show the cached poses immediately and defer GPU allocation to a tap.
+ const reloading=ios&&(history.state?.labView||performance.getEntriesByType('navigation')[0]?.type==='reload')
+ if(reloading){
+  if(history.state?.labView==='no-gl')lose()
+  await switchMode('baked')
+ }else if(await prepareLive())await switchMode('live')
+ else{lose();await switchMode('baked')}
+ if(ios)try{history.replaceState({...history.state,labView:$('live').disabled?'no-gl':'ready'},'')}catch{}
  ui.ready='true';$('loading').hidden=true
  document.querySelector('main').inert=false
  invalidate()

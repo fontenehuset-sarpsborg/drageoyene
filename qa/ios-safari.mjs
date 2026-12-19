@@ -46,6 +46,7 @@ async function journey(){
       }
       check(phase==='labOffline','lab phase')
       const pick=id=>click('#'+id)
+      check(document.body.dataset.mode==='baked','iOS reload should use the 2.5D cache')
       await pick('baked')
       await until('2.5D',()=>document.body.dataset.mode==='baked')
       await pick('prev')
@@ -55,6 +56,12 @@ async function journey(){
       await pick('compare')
       await until('comparison',()=>document.querySelector('#reference[open]'))
       check(localStorage.getItem(key)===sessionStorage.getItem('labSave'),'lab wrote to the game')
+      await click('#reference [data-close]')
+      if(!document.getElementById('live').disabled){
+        await pick('live')
+        await until('3D on demand',()=>document.body.dataset.mode==='live')
+        await report('3D restored offline')
+      }
       await report('pass','Offline game, growth, collection, Journey, Academy, lab and comparison')
       return
     }

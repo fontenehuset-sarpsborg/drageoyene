@@ -191,6 +191,10 @@ async function exercise(browser,forceFallback){
     if(!onWebKit)await page.context().setOffline(true)
     await page.reload()
     await waitFor('ready',true)
+    if(onWebKit){
+      await waitFor('mode','baked')
+      if(hasGL)await tap('#live')
+    }
     await waitFor('mode',hasGL?'live':'baked')
     if(hasGL)await orbit()
     else assert.ok(await page.locator('#live').isDisabled()||!await page.locator('#live').isVisible())
