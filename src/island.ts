@@ -1,7 +1,9 @@
+import {rig} from './armature'
+export {animatePortrait} from './armature'
 import * as T from 'three'
 
 type Plot = {t:number,l:number}|null
-type Dragon = {id:string,color:string,accent:string,form:number,habitat:number}
+type Dragon = {look:number,id:string,color:string,accent:string,form:number,habitat:number}
 const view={x:0,y:0,k:1}
 let renderer:T.WebGLRenderer
 const tau=Math.PI*2
@@ -64,9 +66,6 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     scene.add(node);sprites.push(node)
     return node
   }
-  function tree(x:number,z:number,h:number,y=0){
-    cutout(1,buildings[7],h,x,y+h*.43,z,rand()>.5)
-  }
   const anchors=lots.map((_,i)=>new T.Vector3((i%3-1)*3.9+(Math.floor(i/3)-1)*.45,0,(Math.floor(i/3)-1)*3.18))
   // A single opaque pass for deep water, the turquoise shelf and moving foam.
   const water=new T.Mesh(new T.PlaneGeometry(150,150),new T.ShaderMaterial({
@@ -94,46 +93,12 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
   water.rotation.x=-Math.PI/2
   water.position.y=-1.01
   scene.add(water)
+  const floor=new T.Mesh(new T.PlaneGeometry(19,19*2/3/Math.sin(Math.atan2(19,21))),
+    new T.MeshBasicMaterial({map:textures[2],alphaTest:.25}))
+  floor.rotation.x=-Math.PI/2
+  floor.position.y=-.15
+  scene.add(floor)
   model(scene,()=>{
-    part('hill','#ffe0a0',0,-.72,0,18.1,.86,14.6)
-    part('disc','#92ca45',0,-.25,0,15,.5,12.8)
-    for(let i=0;i<54;i++){
-      let a=i*tau/54,x=Math.cos(a)*(6.8+rand()*.55),z=Math.sin(a)*(5.65+rand()*.4)
-      part('ball','#ffe4ab',x,-.79,z,3.5,1,3.1)
-      part('rock',i%2?'#ad915e':'#876f5f',x,-.52,z,2.2,.95,2)
-      part('ball',i%3?'#8bc540':'#a2ce40',x,-.22,z,2.3,.55,2)
-      if(z<-4.7||Math.abs(x)>5.85){
-        tree(x,z,.75+rand()*1.5)
-        part('rock',stone,x*1.11,-.25,z*1.12,1,.85,1)
-      }
-      if(i%5===0&&Math.abs(x)>3.6)cutout(1,buildings[8],1.05,x*1.14,-.33,z*1.14)
-      if(i%3===0)part('rock','#72999e',x*1.29,-1,z*1.31,1.3*rand()+.4,rand()+.5,1)
-    }
-    for(let i=-3;i<=3;i++){
-      const h=3.6-Math.abs(i)*.68+rand()*.6,x=i*1.24-1
-      part('hill',i%2?'#63768e':'#889098',x,h/2-.51,-5.95,2.5,h,2.6)
-      part('hill','#90be42',x,h-.48,-5.95,1.95,.28,2.03)
-      if(i!==0){
-        cutout(1,buildings[8],1.97,x,h*.46,-4.85,i<0)
-        cutout(1,buildings[8],1.6,x,h-.33,-5.22,i>0)
-      }
-      tree(x,-5.96,1.16,h-.35)
-    }
-    for(let i=0;i<6;i++)part('cube',i%2?'#98f4ff':'#3ad7fc',-1.55+.18*i,1.57,-4.93,.19,3.13,.32,0,0,-.12)
-    part('disc','#53dfeb',-1,.06,-4.64,2.6,.1,1.1)
-    for(let i=0;i<95;i++){
-      const a=rand()*tau,r=Math.sqrt(rand())
-      const x=r*Math.cos(a)*6.35,z=r*Math.sin(a)*5.55
-      part('disc',i%2?'#a2d345':'#85c341',x,.004+i*.0001,z,.3+rand(),.01,.52)
-      if(Math.abs(x)>5||Math.abs(z)>4.2) for(let j=0;j<4;j++)part('rock',j===0?ivory:j===1?gold:'#408539',x+rand()*.36,.11,z+rand()*.36,.16,.23,.16)
-    }
-    for(let i=0;i<31;i++){
-      let z=i*.32-4.25
-      part('disc','#e7bc72',1.86+.46*Math.sin(z),.032+i*.0009,z,1,.04,.72)
-      part('disc','#ffdc92',i*.34-5,.064+i*.0009,1.56+.2*Math.sin(i*.4),.71,.04,.77)
-    }
-    for(let j=0;j<11;j++)part('cube',j%2?'#bc7640':'#d88d4f',1.68,.08,5.27+j*.32,1.44,.21,.29)
-    for(let x of [1,2.36])for(let z of [5.9,7.1,8.43])part('disc',wood,x,-.33,z,.19,1.47,.19)
     anchors.forEach(({x,z},i)=>{
       const p=lots[i]
       if(!p&&!debris[i]){
@@ -146,14 +111,6 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
       cutout(1,buildings[idx],size,x,1.05,z+.15)
       if(p&&p.l>1)for(let j=0;j<p.l;j++)part('rock',gold,x+(j-(p.l-1)/2)*.36,.32,z+.98,.32,.39,.32)
     })
-  })
-  const boat=new T.Group()
-  scene.add(boat)
-  model(boat,()=>{
-    part('hill',wood,0,0,0,1.2,.57,2.34)
-    part('disc',wood,0,1,0,.09,2.1,.09)
-    part('cone',ivory,.35,1.22,0,1,1.55,.19,.32)
-    part('cone','#ee5a3b',-.28,1,0,.71,1.22,.18,-.32)
   })
   const waves=new T.Group()
   scene.add(waves)
@@ -169,7 +126,11 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     const pos=site>=0?anchors[site]:null
     const x=pos?pos.x+(pos.x>0?-1.32:1.32):[-2.22,2.17,-1.89][i]
     const z=pos?pos.z+1.24:[2.41,-1.69,-1.5][i]
-    const body=cutout(0,portraits[id],2.45,x,1,z,x>0)
+    const actor=rig(id,images[0],portraits[id],team[i].look)
+    const body=actor.mesh
+    body.quaternion.copy(cam.quaternion)
+    body.scale.set(x>0?-2.63:2.63,2.63,2.63)
+    scene.add(body)
     body.renderOrder=2
     const shadow=new T.Mesh(shapes.disc,shade)
     shadow.scale.set(1.58,.015,1.06)
@@ -179,14 +140,14 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
       scene.add(spark)
       return spark
     })
-    return {body,shadow,x,z,sparks}
+    return {actor,body,shadow,x,z,sparks}
   })
   const pins=Array.from(root.querySelectorAll<HTMLElement>('[data-action^="lot:"]'))
   let width=0,height=0,scale=1
   function position(){
     width=root.clientWidth; height=root.clientHeight
     if(!width||!height)return
-    scale=Math.min(width/18,height/(width>height?14.6:15))*view.k
+    scale=Math.min(width/19.6,height/(width>height?14.6:15))*view.k
     const w=width/scale/2,h=height/scale/2
     view.x=clamp(view.x,-6,6);view.y=clamp(view.y,-4,4)
     cam.left=view.x-w;cam.right=view.x+w;cam.top=view.y+h;cam.bottom=view.y-h
@@ -232,12 +193,11 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     if(ms-last<31)return
     last=ms
     const t=ms/1000
-    boat.position.set(3.55,-.82+.06*Math.cos(t*2),8.23)
-    boat.rotation.z=.09*Math.sin(t)
     water.material.uniforms.time.value=t
     waves.position.x=.32*Math.sin(t)
-    flyers.forEach(({body,shadow,x,z,sparks},i)=>{
+    flyers.forEach(({actor,body,shadow,x,z,sparks},i)=>{
       const phase=t*(1.6+i*.23)+i*2
+      actor.pose(t+i,'flight')
       body.position.set(x+.32*Math.sin(phase*.6),1.24+.18*Math.sin(phase),z+.23*Math.cos(phase*.6))
       shadow.position.set(body.position.x+.1,.18,body.position.z-.1)
       sparks.forEach((spark,j)=>{
@@ -254,6 +214,8 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     sprites.forEach(node=>{node.material.map?.dispose();node.material.dispose()})
     textures.forEach(tex=>tex.dispose())
     flyers.forEach(f=>f.sparks.forEach(s=>s.material.dispose()))
+    flyers.forEach(f=>f.actor.dispose())
+    floor.geometry.dispose();floor.material.dispose()
     water.geometry.dispose();water.material.dispose()
     renderer.renderLists.dispose()
   }

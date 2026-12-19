@@ -1,0 +1,104 @@
+import * as T from 'three'
+import {traits,coat} from '../docs/traits.mjs'
+
+// Curved relief, normalized pivots from the species sheet, four influences per vertex.
+export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number){
+ const [tier,,,,ink,hx,hy,wx,wy,tx,ty,frequency]=traits[id]
+ const map=new T.CanvasTexture(coat(id,atlas,rect,style))
+ map.colorSpace=T.SRGBColorSpace
+ const aspect=rect[3]/rect[2]
+ const geo=new T.PlaneGeometry(1,aspect,38,36)
+ const bones:T.Bone[]=[]
+ const joint=(name:string,u:number,v:number,parent=-1)=>{
+   const b=new T.Bone()
+   b.name=name;b.position.set(u-.5,(.5-v)*aspect,0)
+   if(parent>=0){
+     b.position.sub(bones[parent].getWorldPosition(new T.Vector3()))
+     bones[parent].add(b)
+   }
+   bones.push(b);return b
+ }
+ const root=joint('spine',.53,.58),neck=joint('neck',.61,.53,0),head=joint('head',hx,hy,1)
+ const wing=joint('wing',wx,wy,0),tip=joint('wingTip',wx-.17,wy-.17,3)
+ const tail=joint('tail',.45,.69,0),end=joint('tailTip',tx,ty,5)
+ const hind=joint('hindLeg',.52,.75,0),fore=joint('foreLeg',.67,.63,0)
+ const weights:number[]=[],indices:number[]=[],pos=geo.attributes.position
+ for(let i=0;i<pos.count;i++){
+   const u=pos.getX(i)+.5,v=.5-pos.getY(i)/aspect
+   const smooth=(x:number)=>T.MathUtils.smoothstep(x,0,1)
+   const left=smooth((wx+.16-u)/.17),top=smooth((wy+.12-v)/.18)
+   const w=left*top,t=smooth((.51-u)/.2)*smooth((v-.48)/.19)
+   const h=smooth((u-hx+.17)/.16)*smooth((hy+.18-v)/.16)
+   const l=smooth((v-.66)/.18)*smooth((u-.39)/.1)
+   const a=smooth((wx-.02-u)/.22),b=smooth((tx+.07-u)/.22)
+   const f=smooth((u-.54)/.12),n=smooth((u-.46)/.16)*smooth((.69-v)/.19)*(1-h)*(1-w)
+   const list=[Math.max(0,1-w-t-h-l-n),n,h,w*(1-a),w*a,t*(1-b),t*b,l*(1-f),l*f]
+    .map((value,index)=>({value,index})).sort((a,b)=>b.value-a.value).slice(0,4)
+   const sum=list.reduce((s,p)=>s+p.value,0)
+   for(const p of list){weights.push(p.value/sum);indices.push(p.index)}
+   pos.setZ(i,.065*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)-w*.04)
+ }
+ geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4))
+ geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
+ const mesh=new T.SkinnedMesh(geo,new T.MeshBasicMaterial({map,transparent:true,alphaTest:.09,depthWrite:false,side:T.DoubleSide}))
+ mesh.add(root);mesh.bind(new T.Skeleton(bones));mesh.frustumCulled=false
+ const parts:T.Mesh[]=[]
+ if(tier>=2){
+   const gems=tier===4?7:tier===3?5:3
+   for(let j=0;j<gems;j++){
+     const gem=new T.Mesh(id==='opal'?new T.SphereGeometry(.017,10,8):id==='thicket'?new T.TetrahedronGeometry(.028):id==='skytide'?new T.TorusGeometry(.016,.006,5,10):new T.OctahedronGeometry(.021),new T.MeshBasicMaterial({color:j%2?ink:'#ffe18f',depthTest:false,transparent:true}))
+     gem.renderOrder=6
+     head.add(gem);parts.push(gem)
+   }
+ }
+ function pose(t:number,mode='idle'){
+   const beat=t*frequency,force=mode==='flight'?1.42:1,cast=mode==='strike'?Math.pow(Math.max(0,Math.sin(t*4)),4):0
+   wing.rotation.set(.42*Math.sin(beat)*force,.24*Math.cos(beat),.14*Math.sin(beat)*force-.12*cast)
+   tip.rotation.z=.17*Math.sin(beat-.85)*force
+   neck.rotation.z=.047*Math.cos(t*2)-.18*cast
+   head.rotation.z=.056*Math.sin(t*2.5)+.12*cast
+   tail.rotation.z=.12*Math.sin(beat*.64);end.rotation.z=.22*Math.sin(beat*.64-1)
+   hind.rotation.z=.09*Math.cos(beat);fore.rotation.z=-.14*Math.cos(beat)+.21*cast
+   root.position.x=.03+.045*cast
+   parts.forEach((p,j)=>{
+     const a=j/(parts.length-1)-.5
+     p.position.set(.11+a*.31,hy*aspect-.044+.065*Math.cos(a*3)+.012*Math.sin(beat+j),.09)
+     if(tier===2){
+       const phase=t*1.8+j*2.094
+       p.position.x=.11+.155*Math.cos(phase)
+       p.position.y+=.04*Math.sin(phase)
+     }
+     p.scale.y=tier===4?2.4-2*Math.abs(a):id==='aurora'?1.9:1.1
+     p.rotation.z=tier===2?t*2:-a
+     p.rotation.y=t+j
+   })
+ }
+ return {mesh,pose,dispose(){mesh.skeleton.dispose();geo.dispose();mesh.material.dispose();map.dispose();parts.forEach(p=>{p.geometry.dispose();(p.material as T.Material).dispose()})}}
+}
+
+// One shared offscreen WebGL context for both fighters and the inspection window.
+let preview:T.WebGLRenderer
+export function animatePortrait(canvas:HTMLCanvasElement,id:string,image:HTMLImageElement,rect:number[],style:number){
+ preview??=new T.WebGLRenderer({alpha:true,antialias:true})
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-.62,.62,.62,-.62,.01,5)
+ cam.position.z=2
+ const actor=rig(id,image,rect,style)
+ scene.add(actor.mesh)
+ const ctx=canvas.getContext('2d')!
+ const size=canvas.closest('.specimen')?420:280
+ canvas.width=canvas.height=size
+ let last=-100
+ function frame(ms:number){
+   if(!canvas.isConnected||canvas.dataset.dragon!==id){actor.dispose();return}
+   if(ms-last>=48&&!document.hidden){
+     const mode=canvas.dataset.pose||'idle'
+     const t=ms/1000
+     actor.pose(canvas.dataset.hit?Math.min(.39,(ms-Number(canvas.dataset.hit))/870):t,mode)
+     preview.setSize(size,size,false);preview.render(scene,cam)
+     ctx.clearRect(0,0,size,size);ctx.drawImage(preview.domElement,0,0)
+     last=ms
+   }
+   requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}

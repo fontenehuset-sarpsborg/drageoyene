@@ -1,3 +1,4 @@
+import {coat} from './traits.mjs'
 import {portraits,artwork} from './atlas.mjs'
 import {dragon} from './game.mjs';
 const TAU=Math.PI*2;
@@ -11,7 +12,11 @@ export function drawDragon(el,id){
    if(!el.isConnected||el.dataset.dragon!==id)return
    const [x,y,w,h]=rect
    el.width=w;el.height=h
-   el.getContext('2d').drawImage(img,x,y,w,h,0,0,w,h)
+   const style=Number(el.dataset.look||0)
+   el.getContext('2d').drawImage(coat(id,img,rect,style),0,0)
+   if(el.closest('.fighter,.specimen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     import('./island.mjs').then(m=>{if(el.isConnected)m.animatePortrait(el,id,img,rect,style)}).catch(()=>{})
+   }
  }).catch(()=>{})
  drawFallback(el,id)
 }

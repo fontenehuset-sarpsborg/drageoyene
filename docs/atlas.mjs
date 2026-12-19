@@ -11,7 +11,7 @@ export const buildings=[
 ]
 let loading
 export function artwork(){
- return loading??=Promise.all(['flock','havly'].map(async name=>{
+ return loading??=Promise.all(['flock','havly','shore'].map(async name=>{
    const image=new Image()
    image.src=new URL('./'+name+'.webp',import.meta.url).href
    await image.decode()

@@ -3,9 +3,9 @@ import {SUPABASE_URL,PUBLISHABLE_KEY} from './cloud-config.mjs';
 export const sb=createClient(SUPABASE_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'vindfarerne-auth'}});
 export async function api(path,options={}){
   const {data:{session}}=await sb.auth.getSession();
-  if(!session)throw new Error('Logg inn for å bruke denne funksjonen.');
+  if(!session)throw new Error('Sign in to use this feature.');
   const res=await fetch(SUPABASE_URL+'/functions/v1/game-api/'+path,{...options,headers:{apikey:PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',...options.headers}});
-  const j=await res.json().catch(()=>({}));if(!res.ok)throw Error(j.error||j.message||'Serverfeil '+res.status);return j;
+  const j=await res.json().catch(()=>({}));if(!res.ok)throw Error(j.error||j.message||'Server error '+res.status);return j;
 }
 export async function leaderboard(date){
  const {data,error}=await sb.from('daily_scores').select('display_name,score').eq('challenge_date',date).order('score',{ascending:false}).limit(50);
