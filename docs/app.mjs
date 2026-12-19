@@ -1,3 +1,4 @@
+import {openSanctuary} from './sanctuary.mjs'
 import {genes,rename,startWild,mutationOdds,wildOdds,wildRewardReady} from './game.mjs'
 import {cast} from './spells.mjs'
 import {tides} from './atlas.mjs'
@@ -87,24 +88,28 @@ function eggBook(){
  }).join('')+'</div>').join('')
  return '<details class="eggBook"><summary>Egg Book · '+shells.size+' / '+B.elements.length*tiers.length+'</summary><small>Hatch eggs to reveal their shells. Tap a discovery to meet the first dragon you hatched from it.</small>'+grid+'</details>'
 }
-function geneCard(id){
- if(!unlocked(s).some(d=>d.id===id))return
+function geneCard(id,page=0){
+ const roster=unlocked(s)
+ if(!roster.some(d=>d.id===id))return
  const g=profile(id),d=dragon(id),family=g.parents||[]
  const relative=key=>btn(dragonArt(key)+'<span>'+nameOf(key)+'<small>'+safe(key)+'</small></span>','genes:'+key,'relation small')
- const kids=unlocked(s).filter(x=>profile(x.id).parents?.includes(id))
+ const kids=roster.filter(x=>profile(x.id).parents?.includes(id)).reverse()
+ const children=rosterPage(kids,page,10,'childrenPage:'+id)
  modal('<div class="geneCard g'+g.tier+'"><div class="row spread"><h2>Dragon Genetics</h2>'+btn('Close','close','small')+'</div>'+
  '<div class="geneProfile"><div>'+btn(dragonArt(id),'inspect:'+id,'inspectGene')+badge(id)+'</div><div><b>'+d.name+' · '+d.element+'</b><small>'+safe(id)+' · '+ages[ageAt(s.levels[id])]+' · '+homeName(s.homes[id]??-1)+'</small>'+
  '<div class="nameRow"><input id="petName" maxlength="20" aria-label="Dragon name" value="'+safe(g.name)+'">'+btn('Save','rename:'+id,'small')+'</div>'+
  '<small>Campaign bonus · +'+g.hpBonus+' HP · +'+g.atkBonus+' ATK</small></div></div>'+
  '<div class="geneStrip">'+(g.mutations.length?g.mutations.map(x=>'<b>'+safe(x)+'</b>').join(''):'<small>No mutations</small>')+'</div>'+
  (family.length?'<h3>Parents</h3><div class="kin">'+family.map(relative).join('')+'</div>':'<small>Founder · No recorded parents</small>')+
- (kids.length?'<h3>Offspring</h3><div class="kin">'+kids.map(x=>relative(x.id)).join('')+'</div>':'')+
- '<div class="row editOptions">'+btn('Feed & move','care:'+id,'small')+btn('Breed','breedWith:'+id,'primary small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
+ (kids.length?'<h3>Offspring</h3>'+children.controls+'<div class="kin">'+children.items.map(x=>relative(x.id)).join('')+'</div>':'')+
+ '<div class="row editOptions">'+btn('Sanctuary','sanctuary:'+id,'small')+btn('Feed & move','care:'+id,'small')+btn('Breed','breedWith:'+id,'primary small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
  paint()
 }
 function wildPanel(){
  const complete=pair.length===2,ready=wildRewardReady(s)
- const tiles=unlocked(s).map(d=>btn(dragonArt(d.id)+'<span>'+nameOf(d.id)+'</span><small>'+tiers[profile(d.id).tier]+'</small>','parent:'+d.id,'parentTile '+(pair.includes(d.id)?'chosen':''))).join('')
+ const parents=rosterPage(unlocked(s),parentPage,12,'parentPage')
+ const selected=parents.controls&&pair.length?'<small style="overflow-wrap:anywhere">Selected · '+pair.map(nameOf).join(' + ')+'</small>':''
+ const tiles=parents.items.map(d=>btn(dragonArt(d.id)+'<span>'+nameOf(d.id)+'</span><small>'+tiers[profile(d.id).tier]+'</small>','parent:'+d.id,'parentTile '+(pair.includes(d.id)?'chosen':''))).join('')
  const info='<small>'+(ready?'36 stars earned · Guaranteed Legendary':(s.wildMiss||0)>=B.genetics.guaranteeAt-1?'Guaranteed Legendary this time':'Legendary guaranteed within '+(B.genetics.guaranteeAt-(s.wildMiss||0))+' Wild pairings')+'</small>'
  let preview=''
  if(complete){
@@ -116,7 +121,7 @@ function wildPanel(){
      '<details><summary>Mutations & inheritance</summary><div class="mutationOdds">'+mutations+'</div><small>Each trait rolls separately. A parent with a mutation adds 25 percentage points to its chance. The egg reveals the primary element and rarity after breeding.</small></details></div>'
  }
  return '<div class="wildPanel">'+info+(complete?'':'<small>Pick two different individuals. Each has an equal chance to pass on its species.</small>')+
-   '<div class="parents">'+tiles+'</div>'+preview+'<details><summary>Legendary progress</summary><small>Each miss adds one percentage point to the Legendary chance. A Legendary resets the counter. Collect all 36 campaign stars for one guaranteed Legendary.'+(s.wildRewardUsed?' Star reward used.':'')+' Wild bonuses never apply to PvP or Daily.</small></details></div>'
+   '<div>'+parents.controls+selected+'<div class="parents">'+tiles+'</div></div>'+preview+'<details><summary>Legendary progress</summary><small>Each miss adds one percentage point to the Legendary chance. A Legendary resets the counter. Collect all 36 campaign stars for one guaranteed Legendary.'+(s.wildRewardUsed?' Star reward used.':'')+' Wild bonuses never apply to PvP or Daily.</small></details></div>'
 }
 const foodIcon='<i class="berry" aria-hidden="true"></i>'
 const homeName=i=>i<0?'Nursery':B.land.goods[s.sites[i].t][0]+' #'+s.sites.slice(0,i+1).filter(p=>p?.t===s.sites[i].t).length
@@ -173,8 +178,26 @@ function inspect(id,look=s.looks?.[id]||0,age=ageAt(s.levels[id])){
  (owns?btn(look===(s.looks?.[id]||0)?'Equipped':'Equip look','equip:'+id+':'+look,'primary',look===(s.looks?.[id]||0)):'<small>Unlock to equip</small>')+'</div></div>')
  paint()
 }
-let bookFilter='All'
-function collection(){let u=unlocked(s).map(d=>d.id),wilds=u.filter(id=>id.includes('~')).reverse().map(dragon);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2></div><div class="pill gold">'+(u.length-wilds.length)+' / '+B.dragons.length+' species · '+u.length+' dragons'+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="bookFilters">'+['All','Wild','Tides','Owned','Breedable',...B.elements].map(x=>btn(x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div><div class="collection">'+[...wilds,...B.dragons].filter(d=>bookFilter==='All'||(bookFilter==='Wild'&&d.id.includes('~'))||(bookFilter==='Tides'&&tides.includes(d.id))||(bookFilter==='Owned'&&u.includes(d.id))||(bookFilter==='Breedable'&&d.recipe)||bookFilter===d.element).map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+nameOf(d.id)+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp+profile(d.id).hpBonus)+' HP · '+(d.atk+(l-1)*B.levelAttack+profile(d.id).atkBonus)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+(d.unlock?' after '+d.unlock+' wins':''):'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn('Genes','genes:'+d.id,'small')+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')+'</div></section>'}
+let bookFilter='All',bookPage=0,parentPage=0
+// Slice before constructing portrait canvases, even when thousands of dragons share one parent.
+function rosterPage(list,index,size,action){
+ const last=Math.max(0,Math.ceil(list.length/size)-1)
+ const page=Math.min(last,Math.max(0,index))
+ const link=(label,n)=>btn(label,action+':'+n,'small',n<0||n>last||n===page)
+ const controls=last?'<div class="row spread" style="margin:6px auto;gap:4px;max-width:360px">'+
+   link('«',0)+link('Prev',page-1)+'<small aria-live="polite">'+(page+1)+' / '+(last+1)+'</small>'+link('Next',page+1)+link('»',last)+'</div>':''
+ return {items:list.slice(page*size,(page+1)*size),controls}
+}
+function collection(){
+ const roster=unlocked(s),u=roster.map(d=>d.id),owned=new Set(u)
+ const wilds=roster.filter(d=>d.id.includes('~')).reverse()
+ const filtered=[...wilds,...B.dragons].filter(d=>bookFilter==='All'||(bookFilter==='Wild'&&d.id.includes('~'))||
+   (bookFilter==='Tides'&&tides.includes(d.id))||(bookFilter==='Owned'&&owned.has(d.id))||
+   (bookFilter==='Breedable'&&d.recipe)||bookFilter===d.element)
+ const {items,controls}=rosterPage(filtered,bookPage,24,'bookPage')
+ const cards=items.map(d=>{let l=s.levels[d.id]||1,owns=owned.has(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>owned.has(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+nameOf(d.id)+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp+profile(d.id).hpBonus)+' HP · '+(d.atk+(l-1)*B.levelAttack+profile(d.id).atkBonus)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+(d.unlock?' after '+d.unlock+' wins':''):'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn('Genes','genes:'+d.id,'small')+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')
+ return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2>'+btn('Dragon Sanctuary','sanctuary','primary small')+'</div><div class="pill gold">'+(u.length-wilds.length)+' / '+B.dragons.length+' species · '+u.length+' dragons'+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="bookFilters">'+['All','Wild','Tides','Owned','Breedable',...B.elements].map(x=>btn(x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div>'+controls+'<div class="collection">'+cards+'</div>'+controls+'</section>'
+}
 function onlineView(){return '<div class="layout"><section class="panel pad stack"><div class="eyebrow">Daily Arena</div><h2>Daily expedition</h2><p>Everyone gets the same team and opponents. Play offline and submit your best score online before midnight UTC.</p><div class="team">'+DAILY_TEAM.map(id=>'<div class="dragon-mini">'+dragonArt(id)+'<strong>'+dragon(id).name+'</strong>'+elem(dragon(id))+'</div>').join('')+'</div>'+btn('Play challenge','daily','primary')+'<div class="notice">Today’s best score <b>'+(s.daily[dayKey()]?.score||0)+'</b></div><label for="name">Leaderboard name</label><input id="name" maxlength="24" placeholder="Your nickname" value="'+safe(s.name)+'">'+btn('Submit best score','publish','',!s.daily[dayKey()]||!online||!account)+'<p class="muted">'+(account?safe(cloudStatus):'Sign in to submit scores.')+'</p><p class="muted">'+safe(submission)+'</p></section><section class="panel pad stack"><div class="row spread"><h2>Leaderboard</h2>'+btn('↻','refresh','small')+'</div><p class="muted">'+safe(boardStatus||'Loading …')+'</p><div>'+board.map((r,i)=>'<div class="board-row"><b class="gold">'+(i+1)+'</b><span>'+safe(r.name)+'</span><b>'+r.score+'</b></div>').join('')+'</div><hr style="border:0;border-top:1px solid #ffffff20;width:100%"><h3>Notifications and installation</h3><p class="muted">Get an optional notification when a new challenge is ready.</p>'+btn('Enable notifications','notify','ghost')+btn('Disable notifications','unnotify','ghost small')+btn('Add to home screen','install','ghost')+'<p class="muted">'+(online?'Online':'Offline · Campaign available')+'</p></section></div>'}
 function render(){initialize(s);unmount?.();unmount=null;app.innerHTML='<main class="app">'+header()+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>';document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let root=document.querySelector('#havly');if(root)showIsland(root);let canvas=document.querySelector('#world,#atlas');if(canvas){world(canvas,view==='map',sites());let sea=canvas.closest('.sea');if(view==='home')sea.scrollLeft=(sea.scrollWidth-sea.clientWidth)/2}}
 function start(i,daily=false){if(!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;stageIndex=i;mode=daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;buff+=profile(x.id).hpBonus;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff+profile(x.id).atkBonus}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
@@ -209,7 +232,17 @@ async function unnotify(){try{let reg=await navigator.serviceWorker.getRegistrat
 async function install(){if(installPrompt){await installPrompt.prompt();installPrompt=null}else modal('<h2>Install game</h2><p>On iPhone, open Safari, tap Share and choose Add to Home Screen. On Android, choose Install app in Chrome. Launch from the new icon.</p>'+btn('Close','close','primary'))}
 document.addEventListener('input',e=>{if(e.target.id==='name'){s.name=e.target.value;save()}});
 document.addEventListener('click',async e=>{let target=e.target.closest('[data-action]');if(!target||target.disabled)return;let [a,v,w]=target.dataset.action.split(':');sound();switch(a){
-case 'filter':bookFilter=v;render();break
+case 'bookPage':bookPage=+v;render();document.querySelector('.bookFilters')?.scrollIntoView();break
+case 'parentPage':parentPage=+v;nest();break
+case 'childrenPage':{
+ const draft=document.getElementById('petName').value
+ geneCard(v,+w)
+ document.getElementById('petName').value=draft
+ document.querySelector('.geneCard h3:last-of-type')?.scrollIntoView({block:'nearest'})
+ break
+}
+case 'filter':bookFilter=v;bookPage=0;render();break
+case 'sanctuary':openSanctuary(s,{btn,dragonArt,nameOf,badge,homeName,modal,save,drawDragon},v);break
 case 'inspect':inspect(v);break
 case 'age':inspect(v,Number(document.querySelector('.displayPet canvas').dataset.look),+w);break
 case 'preview':inspect(v,+w,Number(document.querySelector('.displayPet canvas').dataset.age));break

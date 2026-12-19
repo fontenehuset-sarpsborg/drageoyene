@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Dragon Sanctuary](design/SANCTUARY.md) · Visit dragons, search the collection, pick favorites and play together.
+
 [Sunspire · Growth and combat](design/SUNSPIRE.md) · Three visual stages and elemental combat.
 
 [Dragon Isles Studio](studio/README.md) · [Tides collection](design/DRAGON-FACTORY.md) · [Game audit](design/GAME-AUDIT.md) · [QA](design/QA-REPORT.md)

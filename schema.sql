@@ -1,7 +1,7 @@
 begin;
 create table if not exists public.player_progress (
  user_id uuid primary key references auth.users(id) on delete cascade,
- save jsonb not null check (jsonb_typeof(save)='object' and octet_length(save::text)<=100000),
+ save jsonb not null check (jsonb_typeof(save)='object' and octet_length(save::text)<=1048576),
  revision bigint not null default 1 check (revision>0),
  updated_at timestamptz not null default now()
 );

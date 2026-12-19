@@ -1,4 +1,4 @@
-import {isHabitat,capacity,residents,fits,farmLimit,FARM,plant,harvest,cropStatus,yieldFor,moveIn} from './care.mjs'
+import {isHabitat,capacity,residents,farmLimit,FARM,plant,harvest,cropStatus,yieldFor,moveIn} from './care.mjs'
 import {dragon,unlocked} from './game.mjs'
 import {obstacle} from './land.mjs'
 import {BALANCE as B} from './game.mjs'
@@ -139,7 +139,7 @@ export function town(root,s,ui){
      'plant:'+i+':'+n,'seed',c.level>p.l||s.coins<c.coins)).join('')+'</div>'
  }
  function habitat(i){
-   const p=sites[i],ids=residents(s,i),eligible=unlocked(s).filter(d=>!ids.includes(d.id)&&fits(s,d.id,i))
+   const p=sites[i],ids=residents(s,i),eligible=ids.length>=capacity(p)?[]:unlocked(s).filter(d=>!ids.includes(d.id)&&d.element===B.elements[p.t-1])
    const slots=ids.map(id=>'<div class="bed">'+ui.art(id)+'<b>'+ui.nameOf(id)+'</b><small>Level '+(s.levels[id]||1)+'</small>'+
       action('Feed & move','care:'+id,'small')+'</div>')
    while(slots.length<capacity(p))slots.push('<div class="bed vacantBed">Open slot</div>')
