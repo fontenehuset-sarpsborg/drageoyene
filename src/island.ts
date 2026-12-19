@@ -1,9 +1,9 @@
-import {rig} from './armature'
+import {rig,type Genes} from './armature'
 export {animatePortrait} from './armature'
 import * as T from 'three'
 
 type Plot = {index:number,t:number,x:number,y:number}
-type Dragon = {level:number,look:number,id:string,color:string,accent:string,form:number,habitat:number}
+type Dragon = {species?:string,genes?:Genes,level:number,look:number,id:string,color:string,accent:string,form:number,habitat:number}
 
 let renderer:T.WebGLRenderer
 const tau=Math.PI*2
@@ -106,7 +106,7 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
     const count=peers.length
     const x=worldX(home?home.x+(slot-(count-1)/2)*36:[328,627,464][i])
     const z=worldZ(home?home.y+48:[604,459,425][i])
-    const actor=rig(id,images[portraits[id][4]??0],portraits[id],team[i].look)
+    const actor=rig(team[i].species??id,images[portraits[id][4]??0],portraits[id],team[i].look,team[i].genes)
     const body=actor.mesh
     body.quaternion.copy(cam.quaternion)
     const size=(home?(count===1 ? .92 : count===2 ? .69 : .50):1.38)+(home ? .012 : .028)*(team[i].level-1)

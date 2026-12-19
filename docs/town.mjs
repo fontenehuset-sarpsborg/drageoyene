@@ -140,11 +140,11 @@ export function town(root,s,ui){
  }
  function habitat(i){
    const p=sites[i],ids=residents(s,i),eligible=unlocked(s).filter(d=>!ids.includes(d.id)&&fits(s,d.id,i))
-   const slots=ids.map(id=>'<div class="bed">'+ui.art(id)+'<b>'+dragon(id).name+'</b><small>Level '+(s.levels[id]||1)+'</small>'+
+   const slots=ids.map(id=>'<div class="bed">'+ui.art(id)+'<b>'+ui.nameOf(id)+'</b><small>Level '+(s.levels[id]||1)+'</small>'+
       action('Feed & move','care:'+id,'small')+'</div>')
    while(slots.length<capacity(p))slots.push('<div class="bed vacantBed">Open slot</div>')
    return '<div class="beds">'+slots.join('')+'</div>'+
-     (eligible.length?'<p>Move in for free</p><div class="row editOptions">'+eligible.map(d=>action(d.name+' · '+(s.homes[d.id]===-1?'Nursery':'Transfer'),'assign:'+i+':'+d.id,'small')).join('')+'</div>':
+     (eligible.length?'<p>Move in for free</p><div class="row editOptions">'+eligible.map(d=>action(ui.nameOf(d.id)+' · '+(s.homes[d.id]===-1?'Nursery':'Transfer'),'assign:'+i+':'+d.id,'small')).join('')+'</div>':
       '<p class="muted">'+(ids.length===capacity(p)?p.l<B.buildMax?'Full · Upgrade for another slot.':'All slots occupied.':'No other matching dragons yet.')+'</p>')+
       '<p class="muted">Only your strongest '+B.elements[p.t-1]+' habitat grants a campaign bonus. Storing sends residents to the Nursery.</p>'
  }
@@ -347,7 +347,7 @@ export function town(root,s,ui){
    const objects=sites.map((p,index)=>{if(!p||p.stored)return null;
      const b=bounds(p);return {index,t:p.t,x:b.x+b.w/2,y:b.y+b.h/2}
    }).filter(Boolean)
-   renderer=mount(root,objects,team,fallback,images,Object.fromEntries(team.map(({id,age})=>[id,poseRect(id,age)])),settled)
+   renderer=mount(root,objects,team,fallback,images,Object.fromEntries(team.map(({id,species=id,age})=>[id,poseRect(species,age)])),settled)
    root.classList.add('settled')
    position()
  }).catch(fallback)

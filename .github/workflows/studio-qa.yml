@@ -38,6 +38,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/mobile.cjs
       - name: Island scenes, weather, zoom and WebGL fallback
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/island-visual.cjs
+      - name: Wild breeding and inheritance
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/wild-mobile.cjs
       - name: Save mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4

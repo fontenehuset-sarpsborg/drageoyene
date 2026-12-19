@@ -1,0 +1,62 @@
+.modeBar,.odds,.geneProfile,.nameRow,.mutationOdds{display:grid;gap:6px;align-items:center}
+.modeBar,.mutationOdds{grid-template-columns:1fr 1fr;margin:9px 0}
+.modeBar button{padding:8px 3px;min-height:40px;font-size:13px}
+.wildPanel .parents{max-height:198px;overflow:auto;margin-top:6px;padding:4px}
+.wildPanel .parentTile span,.relation span,.dragon-card h3,.geneCard h2,.care h2,.fighter-info strong,.bench span,.bed b,.specimen h2{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;min-width:0}
+.wildPanel .parentTile small{font-size:10px}
+.genForecast{background:linear-gradient(150deg,#092b33b0,#112131a6);border-radius:16px;padding:10px;font-size:13px}
+.odds{grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0}
+.odds small,.odds strong{color:var(--gem);display:block;font-size:12px}
+.shell.geneEgg{background-image:url(./genesis.webp);background-size:400% 500%;filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--gem) 40%,transparent))}
+.odds .shell{width:min(60px,100%)}
+.mutationOdds span{display:flex;justify-content:space-between;gap:5px;font-size:12px;text-align:left}
+.mutationOdds b,.nameRow button{color:var(--gold)}
+.geneCard small{display:block;color:#c8dacf;font-size:12px}
+.modal:has(.geneCard){max-width:535px;padding:14px}
+.geneCard h2{font-size:23px}
+.geneCard h3{font-size:14px;margin:8px 0;color:var(--gold)}
+.geneProfile{grid-template-columns:34% 1fr;gap:10px;margin:8px 0}
+.inspectGene{width:100%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gem) 25%,transparent),transparent);border:none;box-shadow:none;padding:0}
+.inspectGene canvas{width:100%;height:110px;object-fit:contain}
+.nameRow{grid-template-columns:minmax(0,1fr) auto;margin:8px 0}
+.nameRow input{width:100%;min-width:0;font-size:16px;padding:8px}
+.kin,.geneStrip{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:5px 0}
+.geneStrip b{border-radius:18px;padding:4px 9px;background:#0e2a37;font-size:12px;color:var(--gem)}
+.kin .relation{display:flex;align-items:center;gap:5px;max-width:48%;font-size:12px;padding:4px 7px}
+.relation canvas{width:43px;height:44px;object-fit:contain}
+.dragon-card .row{flex-wrap:wrap;gap:4px}
+.dragon-card .row button{padding:7px 9px;font-size:12px}
+.nestHub .born{position:relative;animation:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--gem) 24%,transparent),transparent)}
+.born .release{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.release .shell{width:min(130px,24dvh)}
+@media(prefers-reduced-motion:no-preference){
+ .born .release{animation:breakEgg 1.05s ease-out both}
+ .born.g4 .release{animation-duration:1.45s}
+ .born canvas{animation:emerge .55s .82s both}
+ .born.g4 canvas{animation-delay:1.12s;filter:drop-shadow(0 0 16px #ffc94988)}
+}
+@keyframes breakEgg{0%{opacity:1;transform:scale(.82)}30%,55%{transform:rotate(-8deg)}40%,65%{transform:rotate(8deg)}75%{opacity:1;filter:brightness(1.6);transform:scale(1.12)}100%{opacity:0;filter:brightness(4);transform:scale(1.5)}}
+@keyframes emerge{0%{transform:scale(.12);opacity:0}65%{transform:scale(1.13);opacity:1}100%{transform:scale(1)}}
+@media(max-width:470px){.modal:has(.nestHub){padding:12px 8px}.odds{gap:2px}.odds small{font-size:10px;letter-spacing:-.3px}.geneProfile{grid-template-columns:30% minmax(0,1fr)}.nestHub .editOptions button{padding:8px;font-size:13px}.genForecast{padding:8px 3px}.wildPanel .parentTile{width:84px}.wildPanel .parentTile canvas{margin:auto}.modeBar button{font-size:12px}}
+@media(orientation:landscape) and (max-height:520px){
+ .modal:has(.wildPanel){max-width:740px}
+ .wildPanel:has(.genForecast){display:grid;grid-template-columns:44% 55%;gap:5px;align-items:center}
+ .wildPanel .genForecast{grid-area:1/2/4/3;padding:7px}
+ .wildPanel .parents{max-height:140px;margin:0}
+ .wildPanel .parentTile{min-height:65px}
+ .wildPanel .parentTile canvas{height:39px}
+ .wildPanel .odds small{font-size:10px}
+ .nestHub .wildPanel summary{padding:3px;font-size:12px}
+ .genForecast .row{flex-wrap:wrap}
+ .geneCard .inspectGene canvas{height:80px}
+ .nestHub .born canvas{height:26dvh}
+}
+.eggPair{display:flex;align-items:center;justify-content:center;min-height:min(12vw,55px)}
+.eggPair .shell:not(:only-child){width:61%;max-width:44px}
+.eggPair .shell+.shell{margin-left:-23%;transform:translateY(6%)}
+.eggBook{text-align:center}
+.eggBook>small{margin-bottom:12px}
+.eggBook .foundEgg,.hiddenEgg{min-width:0;padding:3px 0;border-radius:12px;display:block}
+.eggBook .foundEgg{background:#123539;border:1px solid var(--gem)}
+.eggBook .hiddenEgg .shell{filter:brightness(.15);opacity:.55}
+.eggBook .hiddenEgg small{color:#a6c5c2}

@@ -48,9 +48,9 @@ export async function portraitImage(id,age=1){
 }
 export async function islandImages(team){
  const images=[...await artwork()]
- await Promise.all(team.map(async({id,age})=>{
-   const sheet=poseRect(id,age)[4]
-   if(sheet)images[sheet]=await portraitImage(id,age)
+ await Promise.all(team.map(async({id,species=id,age})=>{
+   const sheet=poseRect(species,age)[4]
+   if(sheet)images[sheet]=await portraitImage(species,age)
  }))
  return images
 }

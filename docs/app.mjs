@@ -1,9 +1,10 @@
+import {genes,rename,startWild,mutationOdds,wildOdds,wildRewardReady} from './game.mjs'
 import {cast} from './spells.mjs'
 import {tides} from './atlas.mjs'
 import {capacity,residents,isHabitat,moveIn,fits,serving,feed,cropStatus,harvest,farmAt} from './care.mjs'
 import {town} from './town.mjs'
 import {initialize} from './land.mjs'
-import {traits,rarity} from './traits.mjs'
+import {traits,tiers} from './traits.mjs'
 import {sb,api,leaderboard,loadProgress,writeProgress} from './cloud.mjs';
 import {BALANCE as B,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,claim,multiplier,startPair,nestJobs,hatch,ageAt,damage} from './game.mjs';
 import {drawDragon,drawLandscape} from './art.mjs';
@@ -52,20 +53,84 @@ const title=t=>'<div class="section-head"><h2>'+t+'</h2></div>';
 const btn=(label,action,cls='',disabled=false)=>'<button class="'+cls+'" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 const elem=d=>'<span class="tag element-'+d.element+'">'+E[d.element]+' '+d.element+'</span>';
 const ages=['Hatchling','Young','Adult']
-const dragonArt=(id,age=ageAt(s.levels[id]))=>'<canvas data-age="'+age+'" data-look="'+(s.looks?.[id]||0)+'" data-dragon="'+id+'" aria-label="Portrait of '+dragon(id).name+'"></canvas>';
+let wild=false
+const profile=id=>genes(s,id)
+const nameOf=id=>{
+ const g=profile(id)
+ return safe(g.name)+(g.mode==='wild'&&g.name===dragon(id).name?' #'+id.split('~')[1]:'')
+}
+const geneticsFor=id=>{
+ const g=profile(id)
+ return g.mode==='wild'?{species:g.species,tier:g.tier,mutations:g.mutations,hue:g.hue,ink:g.ink}:undefined
+}
+function dragonArt(id,age=ageAt(s.levels[id]),look=s.looks?.[id]||0){
+ const g=geneticsFor(id)
+ return '<canvas data-age="'+age+'" data-look="'+look+'" data-dragon="'+(g?.species||id)+'" '+(g?'data-genes="'+safe(JSON.stringify(g))+'"':'')+' aria-label="Portrait of '+nameOf(id)+'"></canvas>'
+}
+const grade=t=>'<span class="grade g'+t+'">'+'✦'.repeat(t+1)+' '+tiers[t]+'</span>'
+const badge=id=>grade(profile(id).tier)
+function wildEgg(element,tier){
+ return '<i aria-hidden="true" class="shell geneEgg g'+tier+'" style="background-position:'+B.elements.indexOf(element)*100/3+'% '+tier*25+'%"></i>'
+}
+function eggBook(){
+ const shells=new Map()
+ for(const id of s.hatched||[]){
+   const d=dragon(id)
+   if(!d)continue
+   const key=d.element+profile(id).tier
+   if(!shells.has(key))shells.set(key,id)
+ }
+ const grid=B.elements.map(element=>'<b>'+element+'</b><div class="odds">'+tiers.map((tier,i)=>{
+   const id=shells.get(element+i)
+   return id?btn(wildEgg(element,i)+'<small>'+tier+'</small>','genes:'+id,'foundEgg g'+i):
+     '<div class="hiddenEgg">'+wildEgg(element,i)+'<small>'+tier+'</small></div>'
+ }).join('')+'</div>').join('')
+ return '<details class="eggBook"><summary>Egg Book · '+shells.size+' / '+B.elements.length*tiers.length+'</summary><small>Hatch eggs to reveal their shells. Tap a discovery to meet the first dragon you hatched from it.</small>'+grid+'</details>'
+}
+function geneCard(id){
+ if(!unlocked(s).some(d=>d.id===id))return
+ const g=profile(id),d=dragon(id),family=g.parents||[]
+ const relative=key=>btn(dragonArt(key)+'<span>'+nameOf(key)+'<small>'+safe(key)+'</small></span>','genes:'+key,'relation small')
+ const kids=unlocked(s).filter(x=>profile(x.id).parents?.includes(id))
+ modal('<div class="geneCard g'+g.tier+'"><div class="row spread"><h2>Dragon Genetics</h2>'+btn('Close','close','small')+'</div>'+
+ '<div class="geneProfile"><div>'+btn(dragonArt(id),'inspect:'+id,'inspectGene')+badge(id)+'</div><div><b>'+d.name+' · '+d.element+'</b><small>'+safe(id)+' · '+ages[ageAt(s.levels[id])]+' · '+homeName(s.homes[id]??-1)+'</small>'+
+ '<div class="nameRow"><input id="petName" maxlength="20" aria-label="Dragon name" value="'+safe(g.name)+'">'+btn('Save','rename:'+id,'small')+'</div>'+
+ '<small>Campaign bonus · +'+g.hpBonus+' HP · +'+g.atkBonus+' ATK</small></div></div>'+
+ '<div class="geneStrip">'+(g.mutations.length?g.mutations.map(x=>'<b>'+safe(x)+'</b>').join(''):'<small>No mutations</small>')+'</div>'+
+ (family.length?'<h3>Parents</h3><div class="kin">'+family.map(relative).join('')+'</div>':'<small>Founder · No recorded parents</small>')+
+ (kids.length?'<h3>Offspring</h3><div class="kin">'+kids.map(x=>relative(x.id)).join('')+'</div>':'')+
+ '<div class="row editOptions">'+btn('Feed & move','care:'+id,'small')+btn('Breed','breedWith:'+id,'primary small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
+ paint()
+}
+function wildPanel(){
+ const complete=pair.length===2,ready=wildRewardReady(s)
+ const tiles=unlocked(s).map(d=>btn(dragonArt(d.id)+'<span>'+nameOf(d.id)+'</span><small>'+tiers[profile(d.id).tier]+'</small>','parent:'+d.id,'parentTile '+(pair.includes(d.id)?'chosen':''))).join('')
+ const info='<small>'+(ready?'36 stars earned · Guaranteed Legendary':(s.wildMiss||0)>=B.genetics.guaranteeAt-1?'Guaranteed Legendary this time':'Legendary guaranteed within '+(B.genetics.guaranteeAt-(s.wildMiss||0))+' Wild pairings')+'</small>'
+ let preview=''
+ if(complete){
+   const [a,b]=pair.map(dragon),odds=wildOdds(s,pair)
+   const mutations=Object.entries(mutationOdds(s,pair)).map(([k,v])=>'<span>'+safe(k)+' <b>'+v+'%</b></span>').join('')
+   const species=profile(a.id).species===profile(b.id).species?a.name+' 100%':a.name+' 50% · '+b.name+' 50%'
+   preview='<div class="genForecast"><b>'+species+'</b><div class="odds">'+odds.map((value,i)=>'<div class="g'+i+'">'+'<div class="eggPair">'+wildEgg(a.element,i)+(a.element===b.element?'':wildEgg(b.element,i))+'</div><small>'+tiers[i]+'</small><strong>'+Number(value.toFixed(3))+'%</strong></div>').join('')+'</div>'+
+     '<div class="row spread"><span>30 min + 30 min · <span class="forecast">'+atTime(Date.now()+B.phaseMs*2)+'</span></span>'+btn('Breed free','mateWild','primary small')+'</div>'+
+     '<details><summary>Mutations & inheritance</summary><div class="mutationOdds">'+mutations+'</div><small>Each trait rolls separately. A parent with a mutation adds 25 percentage points to its chance. The egg reveals the primary element and rarity after breeding.</small></details></div>'
+ }
+ return '<div class="wildPanel">'+info+(complete?'':'<small>Pick two different individuals. Each has an equal chance to pass on its species.</small>')+
+   '<div class="parents">'+tiles+'</div>'+preview+'<details><summary>Legendary progress</summary><small>Each miss adds one percentage point to the Legendary chance. A Legendary resets the counter. Collect all 36 campaign stars for one guaranteed Legendary.'+(s.wildRewardUsed?' Star reward used.':'')+' Wild bonuses never apply to PvP or Daily.</small></details></div>'
+}
 const foodIcon='<i class="berry" aria-hidden="true"></i>'
 const homeName=i=>i<0?'Nursery':B.land.goods[s.sites[i].t][0]+' #'+s.sites.slice(0,i+1).filter(p=>p?.t===s.sites[i].t).length
 function care(id){
  if(!unlocked(s).some(d=>d.id===id))return
  const d=dragon(id),v=serving(s,id),home=s.homes[id]??-1
  const choices=s.sites.map((p,i)=>!p||p.stored||!isHabitat(p)||B.elements[p.t-1]!==d.element||home===i?'':btn('Move to '+homeName(i)+' · '+residents(s,i).length+'/'+capacity(p),'homeFor:'+id+':'+i,'small',!fits(s,id,i))).join('')
- const hp=d.hp+(v.level-1)*B.levelHp,atk=d.atk+(v.level-1)*B.levelAttack
- modal('<div class="care"><div class="row spread"><h2>'+d.name+'</h2>'+btn('Close','close','small')+'</div><div class="feedGrid"><div class="feedPortrait">'+dragonArt(id)+'<b>'+ages[ageAt(v.level)]+' · Lv. '+v.level+' · '+d.element+'</b><small>'+hp+' HP · '+atk+' ATK</small></div><div><strong>'+foodIcon+s.food+' food</strong>'+
+ const hp=d.hp+(v.level-1)*B.levelHp+profile(id).hpBonus,atk=d.atk+(v.level-1)*B.levelAttack+profile(id).atkBonus
+ modal('<div class="care"><div class="row spread"><h2>'+nameOf(id)+'</h2>'+btn('Close','close','small')+'</div><div class="feedGrid"><div class="feedPortrait">'+dragonArt(id)+'<b>'+ages[ageAt(v.level)]+' · Lv. '+v.level+' · '+d.element+'</b><small>'+hp+' HP · '+atk+' ATK</small></div><div><strong>'+foodIcon+s.food+' food</strong>'+
  (v.max?'<p>Max level reached</p>':'<div class="servings">'+Array.from({length:B.care.meals},(_,n)=>'<i class="'+(n<v.done?'fed':'')+'"></i>').join('')+'</div><small>'+v.done+' / '+B.care.meals+' meals · '+(ageAt(v.level+1)!==ageAt(v.level)?ages[ageAt(v.level+1)]:'Next level')+' +'+B.levelHp+' HP, +'+B.levelAttack+' ATK</small><div class="row editOptions">'+btn('Feed · '+v.price,'meal:'+id,'primary small',s.food<v.price)+(v.left>1?btn('Level up · '+v.total,'finishMeal:'+id,'small',s.food<v.total):'')+'</div>')+
  (!v.max&&s.food<v.total?'<small>Win a campaign battle for +'+B.care.victoryFood+' food or harvest a farm.</small>':'')+
  '</div></div><div class="row editOptions"><b>Home · '+homeName(home)+'</b>'+choices+(home!==-1?btn('Move to Nursery','homeFor:'+id+':-1','small'):'')+'</div>'+
  (home===-1&&!choices?'<small>Build or upgrade a '+d.element+' habitat. Nursery dragons can still eat, breed and battle.</small>':'')+
- '<div class="row editOptions">'+btn('Farms','pantry','small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
+ '<div class="row editOptions">'+btn('Genes','genes:'+id,'small')+btn('Farms','pantry','small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
  paint()
 }
 function pantry(){
@@ -89,39 +154,38 @@ function islandCommand(command){
 }
 function visibleDragons(){
  const ids=[...new Set([...s.team,...unlocked(s).map(d=>d.id).filter(id=>s.homes[id]>=0)])]
- return ids.map(id=>({...dragon(id),age:ageAt(s.levels[id]),look:s.looks?.[id]||0,habitat:s.homes[id]??-1,level:s.levels[id]||1}))
+ return ids.map(id=>({...dragon(id),species:profile(id).species,genes:geneticsFor(id),age:ageAt(s.levels[id]),look:s.looks?.[id]||0,habitat:s.homes[id]??-1,level:s.levels[id]||1}))
 }
 function header(){return '<header class="top"><div class="brand"><img class="brand-icon" src="./icon-192.png" alt=""><div><div class="brand-name">Dragon Isles</div><div class="subtitle">WINDFARERS</div></div></div><div class="stats"><span class="pill gold">◈ '+s.coins+'</span>'+btn(foodIcon+s.food,'pantry','pill foodHud',view==='battle')+'<span class="pill teal">✦ '+count()+'/12</span>'+btn(account?'Account ✓':'Sign in','account','small ghost',view==='battle')+btn(s.muted?'Muted':'♪ Sound','sound','small ghost')+'</div></header>'}
 function nav(){return '<nav class="nav">'+[['home','⌂','Island'],['map','✦','Map'],['dragons','♧','Dragons'],['duel','⚔','PvP'],['online','◎','Daily']].map(([id,icon,name])=>btn('<b>'+icon+'</b>'+name,'view:'+id,view===id?'active':'')).join('')+'</nav>'}
-const badge=id=>'<span class="grade g'+traits[id][0]+'">'+('✦'.repeat(traits[id][0]+1))+' '+rarity(id)+'</span>'
 function inspect(id,look=s.looks?.[id]||0,age=ageAt(s.levels[id])){
- const d=dragon(id),[tier,mark,palette]=traits[id],ornament=traits[id][12]
+ const d=dragon(id),g=profile(id),tier=g.tier,[,mark,palette]=traits[g.species],ornament=g.mode==="wild"?null:traits[id][12]
  const owns=unlocked(s).some(x=>x.id===id),l=s.levels[id]||1
  const appearances=['Original',mark,palette]
- modal('<div class="specimen g'+tier+'"><div class="row spread"><h2>'+d.name+'</h2>'+badge(id)+'</div>'+
- '<div class="displayPet"><canvas data-age="'+age+'" data-dragon="'+id+'" data-look="'+look+'" aria-label="'+d.name+'"></canvas></div>'+
+ modal('<div class="specimen g'+tier+'"><div class="row spread"><h2>'+nameOf(id)+'</h2>'+badge(id)+'</div>'+
+ '<div class="displayPet">'+dragonArt(id,age,look)+'</div>'+
  '<div class="growthTabs">'+ages.map((label,n)=>btn(label+' · '+B.growth[n],'age:'+id+':'+n,'small '+(age===n?'selected':''))).join('')+'</div>'+
  '<div class="moves">'+['Idle','Flight','Strike'].map((label,i)=>btn(label,'pose:'+label.toLowerCase(),'small '+(!i?'selected':''))).join('')+'</div>'+
- '<p>'+elem(d)+' · '+(age!==ageAt(l)?'Preview · ':'')+'Lv. '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK</p>'+
+ '<p>'+elem(d)+' · '+(age!==ageAt(l)?'Preview · ':'')+'Lv. '+l+' · '+(d.hp+(l-1)*B.levelHp+profile(d.id).hpBonus)+' HP · '+(d.atk+(l-1)*B.levelAttack+profile(d.id).atkBonus)+' ATK</p>'+
  (d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<p>'+d.skill+(ornament?' · '+ornament:'')+'</p>'+
  '<div class="eyebrow">Appearance</div><div class="looks">'+appearances.map((label,i)=>btn(label,'preview:'+id+':'+i,'small '+(look===i?'selected':''))).join('')+'</div>'+
- '<p class="muted">Markings and rarity never change combat stats.</p><div class="row spread">'+btn('Close','close')+
+ '<p class="muted">Looks are cosmetic. Genetic bonuses apply only in the campaign.</p><div class="row spread">'+btn('Close','close')+
  (owns?btn(look===(s.looks?.[id]||0)?'Equipped':'Equip look','equip:'+id+':'+look,'primary',look===(s.looks?.[id]||0)):'<small>Unlock to equip</small>')+'</div></div>')
  paint()
 }
 let bookFilter='All'
-function collection(){let u=unlocked(s).map(d=>d.id);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2></div><div class="pill gold">'+u.length+' / '+B.dragons.length+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="bookFilters">'+['All','Tides','Owned','Breedable',...B.elements].map(x=>btn(x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div><div class="collection">'+B.dragons.filter(d=>bookFilter==='All'||(bookFilter==='Tides'&&tides.includes(d.id))||(bookFilter==='Owned'&&u.includes(d.id))||(bookFilter==='Breedable'&&d.recipe)||bookFilter===d.element).map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+d.name+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+(d.unlock?' after '+d.unlock+' wins':''):'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')+'</div></section>'}
+function collection(){let u=unlocked(s).map(d=>d.id),wilds=u.filter(id=>id.includes('~')).reverse().map(dragon);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2></div><div class="pill gold">'+(u.length-wilds.length)+' / '+B.dragons.length+' species · '+u.length+' dragons'+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="bookFilters">'+['All','Wild','Tides','Owned','Breedable',...B.elements].map(x=>btn(x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div><div class="collection">'+[...wilds,...B.dragons].filter(d=>bookFilter==='All'||(bookFilter==='Wild'&&d.id.includes('~'))||(bookFilter==='Tides'&&tides.includes(d.id))||(bookFilter==='Owned'&&u.includes(d.id))||(bookFilter==='Breedable'&&d.recipe)||bookFilter===d.element).map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+nameOf(d.id)+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp+profile(d.id).hpBonus)+' HP · '+(d.atk+(l-1)*B.levelAttack+profile(d.id).atkBonus)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+(d.unlock?' after '+d.unlock+' wins':''):'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn('Genes','genes:'+d.id,'small')+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')+'</div></section>'}
 function onlineView(){return '<div class="layout"><section class="panel pad stack"><div class="eyebrow">Daily Arena</div><h2>Daily expedition</h2><p>Everyone gets the same team and opponents. Play offline and submit your best score online before midnight UTC.</p><div class="team">'+DAILY_TEAM.map(id=>'<div class="dragon-mini">'+dragonArt(id)+'<strong>'+dragon(id).name+'</strong>'+elem(dragon(id))+'</div>').join('')+'</div>'+btn('Play challenge','daily','primary')+'<div class="notice">Today’s best score <b>'+(s.daily[dayKey()]?.score||0)+'</b></div><label for="name">Leaderboard name</label><input id="name" maxlength="24" placeholder="Your nickname" value="'+safe(s.name)+'">'+btn('Submit best score','publish','',!s.daily[dayKey()]||!online||!account)+'<p class="muted">'+(account?safe(cloudStatus):'Sign in to submit scores.')+'</p><p class="muted">'+safe(submission)+'</p></section><section class="panel pad stack"><div class="row spread"><h2>Leaderboard</h2>'+btn('↻','refresh','small')+'</div><p class="muted">'+safe(boardStatus||'Loading …')+'</p><div>'+board.map((r,i)=>'<div class="board-row"><b class="gold">'+(i+1)+'</b><span>'+safe(r.name)+'</span><b>'+r.score+'</b></div>').join('')+'</div><hr style="border:0;border-top:1px solid #ffffff20;width:100%"><h3>Notifications and installation</h3><p class="muted">Get an optional notification when a new challenge is ready.</p>'+btn('Enable notifications','notify','ghost')+btn('Disable notifications','unnotify','ghost small')+btn('Add to home screen','install','ghost')+'<p class="muted">'+(online?'Online':'Offline · Campaign available')+'</p></section></div>'}
 function render(){initialize(s);unmount?.();unmount=null;app.innerHTML='<main class="app">'+header()+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>';document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let root=document.querySelector('#havly');if(root)showIsland(root);let canvas=document.querySelector('#world,#atlas');if(canvas){world(canvas,view==='map',sites());let sea=canvas.closest('.sea');if(view==='home')sea.scrollLeft=(sea.scrollWidth-sea.clientWidth)/2}}
-function start(i,daily=false){if(!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;stageIndex=i;mode=daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
-function fighter(unit,enemy){let d=dragon(unit.id);return '<div class="fighter '+(enemy?'enemy':'player')+'" id="'+(enemy?'enemy':'player')+'"><div class="fighter-info"><div class="row spread"><strong>'+d.name+'</strong>'+elem(d)+'</div><div class="hp"><i style="width:'+unit.hp/unit.max*100+'%"></i></div><div class="row spread"><small>'+unit.hp+' / '+unit.max+' HP</small><small class="focus">'+(enemy?'':'◆'.repeat(unit.focus)+'◇'.repeat(B.focusMax-unit.focus))+'</small></div></div>'+dragonArt(unit.id,enemy?(view==='battle'&&mode==='campaign'&&stageIndex>=6?2:1):ageAt(s.levels[unit.id]))+'</div>'}
+function start(i,daily=false){if(!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;stageIndex=i;mode=daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;buff+=profile(x.id).hpBonus;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff+profile(x.id).atkBonus}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
+function fighter(unit,enemy){let d=dragon(unit.id);return '<div class="fighter '+(enemy?'enemy':'player')+'" id="'+(enemy?'enemy':'player')+'"><div class="fighter-info"><div class="row spread"><strong>'+(enemy?d.name:nameOf(unit.id))+'</strong>'+elem(d)+'</div><div class="hp"><i style="width:'+unit.hp/unit.max*100+'%"></i></div><div class="row spread"><small>'+unit.hp+' / '+unit.max+' HP</small><small class="focus">'+(enemy?'':'◆'.repeat(unit.focus)+'◇'.repeat(B.focusMax-unit.focus))+'</small></div></div>'+dragonArt(unit.id,enemy?(view==='battle'&&mode==='campaign'&&stageIndex>=6?2:1):ageAt(s.levels[unit.id]))+'</div>'}
 function battleView(){
  const p=battle.players[battle.p],e=battle.enemies[battle.e],d=dragon(p.id),foe=dragon(e.id)
  const md=multiplier(d.element,foe.element),dis=paused||done,power=(battle.turn+1)%3===0
  const price=Math.max(0,B.skillCost-p.focus)
  const team=battle.players.map((x,i)=>{
    const ally=dragon(x.id),m=multiplier(ally.element,foe.element)
-   return btn(dragonArt(x.id)+'<span>'+ally.name+'<small>'+(x.hp?x.hp+' HP · ×'+m:'Fainted')+'</small></span>','switch:'+i,(battle.p===i?'selected':m>1?'edge':''),dis||battle.p===i||!x.hp)
+   return btn(dragonArt(x.id)+'<span>'+nameOf(x.id)+'<small>'+(x.hp?x.hp+' HP · ×'+m:'Fainted')+'</small></span>','switch:'+i,(battle.p===i?'selected':m>1?'edge':''),dis||battle.p===i||!x.hp)
  }).join('')
  const rivals=battle.enemies.map((x,i)=>'<i class="'+(!x.hp?'out':battle.e===i?'active':'')+'" title="'+dragon(x.id).name+'">'+dragonArt(x.id,stageIndex>=6?2:1)+'</i>').join('')
  return '<section class="panel encounter"><div class="arena"><div class="battle-head"><div><strong>'+battle.stage.name+'</strong><div class="muted">Turn '+battle.turn+' · Target ≤ '+battle.stage.target+'</div></div><div class="rivals">'+rivals+'</div>'+btn('Pause','pause','small ghost',done)+'</div>'+
@@ -164,9 +228,13 @@ case 'sync':if(!cloudReady){toast('Cloud unavailable. Reconnect to load your sav
 case 'loadcloud':modal('<h2>Load cloud save?</h2><p>This replaces your account’s progress on this device.</p><div class="stack">'+btn('Load cloud save','confirmcloud','primary')+btn('Cancel','close','ghost')+'</div>');break;
 case 'confirmcloud':await loadCloud();break;
 case 'node':node(+v);break;
-case 'breed':pair=[];nest();break;
+case 'genes':geneCard(v);break
+case 'rename':if(rename(s,v,document.getElementById('petName').value)){save();render();geneCard(v);toast('Name saved')}else toast('Enter a name with 1–20 characters');break
+case 'breedWith':wild=true;pair=[v];nest();break
+case 'wild':case 'selective':case 'breed':wild=a==='wild';pair=[];nest();break
+case 'mateWild':if(startWild(s,pair)){pair=[];save();render();nest();sound('win')}else toast('Choose two available parents');break
 case 'parent':pair=pair.includes(v)?pair.filter(x=>x!==v):[...pair.slice(-1),v];nest();break;
-case 'recipe':pair=nestJobs(s).some(j=>j.egg===v)?[]:[...dragon(v).recipe];nest();break;
+case 'recipe':wild=false;pair=nestJobs(s).some(j=>j.egg===v)?[]:[...dragon(v).recipe];nest();break;
 case 'mate':if(child()&&startPair(s,child().id)){pair=[];save();render();nest();sound('win')}break;
 case 'crack':crack(v);break;
 case 'room':closeModal();await requestRoom(v);break;
@@ -188,7 +256,7 @@ case 'switch':move({type:'switch',index:Number(v)});break;
 case 'pause':pause();break;
 case 'resume':closeModal();paused=false;battle=structuredClone(battle);render();break;
 case 'close':closeModal();break;
-case 'team':if(unlocked(s).some(d=>d.id===v)&&!s.team.includes(v)){modal('<h2>Choose a slot</h2><p>Who should '+dragon(v).name+' replace?</p><div class="stack">'+s.team.map((id,i)=>btn(dragon(id).name,'replace:'+v+':'+i)).join('')+btn('Cancel','close','ghost')+'</div>')}break;
+case 'team':if(unlocked(s).some(d=>d.id===v)&&!s.team.includes(v)){modal('<h2>Choose a slot</h2><p>Who should '+nameOf(v)+' replace?</p><div class="stack">'+s.team.map((id,i)=>btn(nameOf(id),'replace:'+v+':'+i)).join('')+btn('Cancel','close','ghost')+'</div>')}break;
 case 'replace':if(unlocked(s).some(d=>d.id===v)&&!s.team.includes(v)&&[0,1,2].includes(Number(w))){s.team[Number(w)]=v;save();closeModal();render()}break;
 case 'pantry':if(view!=='battle')pantry();break
 case 'visitFarm':if(farmAt(s,+v))islandCommand('property:'+v);break
@@ -236,7 +304,7 @@ function home(){
  '<div class="islandActions"><button data-town="shop:0" class="stall">Shop</button><button data-town="edit">Edit</button>'+btn(nestLabel(),'breed')+btn('Play · '+(n+1),'start:'+n,'primary')+'</div><div class="buildBar"></div></section>'
 }
 function showIsland(root){
- unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,nestLabel,breed:()=>{pair=[];nest()},team:visibleDragons(),art:dragonArt,paint,care,paintResting:group=>group.querySelectorAll("canvas").forEach(c=>drawDragon(c,c.dataset.dragon))})
+ unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,nestLabel,breed:()=>{wild=false;pair=[];nest()},team:visibleDragons(),art:dragonArt,nameOf,paint,care,paintResting:group=>group.querySelectorAll("canvas").forEach(c=>drawDragon(c,c.dataset.dragon))})
 }
 function map(){
  return '<section class="sea panel"><div class="arch"><canvas id="atlas"></canvas>'+route.map((pt,i)=>pin(pt,(i+1)+'<small>'+medal(s.clears[i]?.medals)+'</small>','node:'+i,'node '+(next()===i?'current':''),i>0&&!s.clears[i-1])).join('')+'</div></section><p class="tip">Tidehaven　→　Mosscrest　→　Northsail　 ·　'+Object.values(s.clears).reduce((a,b)=>a+b.medals,0)+'/36 ★</p>'
@@ -280,10 +348,12 @@ function shell(id){
  return '<i class="shell '+id+'" aria-hidden="true"></i>'
 }
 function jobCard(j){
- const d=dragon(j.egg),breeding=j.name==='Breeding'
- if(!j.remaining)return btn(shell(d.id)+'<span>Hatch '+d.name+'<small>Tap to open · Ready</small></span>','crack:'+d.id,'jobCard ripeEgg')
- return '<div class="jobCard">'+(breeding?'<div class="pairArt">'+d.recipe.map(id=>dragonArt(id)).join('')+'</div>':shell(d.id))+
- '<div><b>'+d.name+'</b> · <span data-egg="'+d.id+'">'+j.name+' · '+clock(j.remaining)+'</span><progress max="'+B.phaseMs+'" value="'+(B.phaseMs-j.remaining)+'"></progress><small>'+
+ const d=dragon(j.egg),breeding=j.name==='Breeding',random=j.mode==='wild',g=profile(j.egg)
+ const shellArt=wildEgg(d.element,g.tier)
+ const label=random?(breeding?'Wild pairing':tiers[g.tier]+' · '+d.element):d.name
+ if(!j.remaining)return btn(shellArt+'<span>Hatch '+label+'<small>Tap to open · Ready</small></span>','crack:'+j.egg,'jobCard ripeEgg')
+ return '<div class="jobCard">'+(breeding?'<div class="pairArt">'+(j.parents||d.recipe).map(id=>dragonArt(id)).join('')+'</div>':shellArt)+
+ '<div><b>'+label+'</b> · <span data-egg="'+j.egg+'">'+j.name+' · '+clock(j.remaining)+'</span><progress max="'+B.phaseMs+'" value="'+(B.phaseMs-j.remaining)+'"></progress><small>'+
  (breeding?'Egg at '+atTime(j.pairedAt+B.phaseMs)+' · ':'Den free · ')+'Ready at '+atTime(j.pairedAt+2*B.phaseMs)+'</small></div></div>'
 }
 function nest(){
@@ -294,7 +364,9 @@ function nest(){
  const needs=d=>[...(count()<d.unlock?[d.unlock+' campaign wins ('+count()+'/'+d.unlock+')']:[]),...d.recipe.filter(id=>!owned.includes(id)).map(id=>dragon(id).name)].join(' · ')
  const guide=available.sort((a,b)=>Number(!!needs(a))-Number(!!needs(b))||a.unlock-b.unlock).map(d=>btn(shell(d.id)+'<span><b>'+d.name+' · '+d.element+'</b><small>'+d.recipe.map(id=>dragon(id).name).join(' + ')+'</small><small>'+(needs(d)?'Needs '+needs(d):'Select parents')+'</small></span>','recipe:'+d.id,'recipeCard',!!needs(d))).join('')
  let body=jobs.map(jobCard).join('')
- if(!busyDen&&available.length){
+ body+='<div class="modeBar">'+btn('Selective Breeding','selective',wild?'small':'primary small')+btn('Wild Breeding','wild',wild?'primary small':'small')+'</div>'
+ if(!busyDen&&wild)body+=wildPanel()
+ else if(!busyDen&&available.length){
    const parents=unlocked(s).filter(x=>available.some(d=>!needs(d)&&d.recipe.includes(x.id)))
    const d=child(),missing=d&&needs(d)
    const portrait=x=>btn(dragonArt(x.id)+x.name,'parent:'+x.id,'parentTile '+(pair.includes(x.id)?'chosen':''),pair.length===1&&!pair.includes(x.id)&&!available.some(y=>!needs(y)&&y.recipe.includes(pair[0])&&y.recipe.includes(x.id)))
@@ -304,7 +376,7 @@ function nest(){
      '<small>'+(!parents.length?'Clear more campaign stages to unlock the next pair.':pair.length===2?'No new hatchling for this pair.':pair.length?'Choose a matching partner.':'Choose two parents or select a recipe.')+'</small>')+
      '<details '+(!parents.length||!pair.length&&!jobs.length?'open':'')+'><summary>Breeding guide · '+available.length+' left</summary><div class="guide">'+guide+'</div></details>'
  }else if(!available.length&&!jobs.length)body+='<h3>All hatchlings collected!</h3>'+btn('Dragon Book','view:dragons','primary')
- modal('<div class="nestHub" data-phases="'+jobs.map(j=>j.egg+j.name).join('')+'"><div class="row spread"><h2>Dragon Nest</h2>'+btn('Close','close','small')+'</div>'+body+'<small class="nestNote">'+(busyDen?'Parents can battle. Hatching starts automatically after 30 min and takes 30 min.':'Progress continues offline. Ready eggs never expire.')+'</small></div>')
+ modal('<div class="nestHub" data-phases="'+jobs.map(j=>j.egg+j.name).join('')+'"><div class="row spread"><h2>Dragon Nest</h2>'+btn('Close','close','small')+'</div>'+body+eggBook()+'<small class="nestNote">'+(busyDen?'Parents can battle. Hatching starts automatically after 30 min and takes 30 min.':'Progress continues offline. Ready eggs never expire.')+'</small></div>')
  paint()
 }
 function crack(id){
@@ -312,7 +384,7 @@ function crack(id){
  pair=[];initialize(s);save();render();sound('win')
  const d=dragon(id),home=s.homes[id]
  const homes=s.sites.map((p,i)=>fits(s,id,i)?btn(homeName(i),'homeFor:'+id+':'+i,'small'):'').join('')
- modal('<div class="nestHub"><div class="eyebrow">New hatchling · '+d.element+'</div><h2>'+d.name+'</h2>'+badge(id)+'<div class="born">'+dragonArt(id)+'</div><b>Home · '+homeName(home)+'</b><div class="row editOptions">'+homes+(home!==-1?btn('Nursery','homeFor:'+id+':-1','small'):'')+'</div><div class="row editOptions">'+btn('Feed','care:'+id,'primary')+btn('Nest','breed')+btn('Done','close')+'</div></div>');paint()
+ modal('<div class="nestHub"><div class="eyebrow">New hatchling · '+d.element+'</div><h2>'+nameOf(id)+'</h2>'+badge(id)+'<div class="born g'+profile(id).tier+'"><div class="release">'+wildEgg(d.element,profile(id).tier)+'</div>'+dragonArt(id)+'</div><small>'+safe(profile(id).mutations.join(' · '))+'</small><b>Home · '+homeName(home)+'</b><div class="row editOptions">'+homes+(home!==-1?btn('Nursery','homeFor:'+id+':-1','small'):'')+'</div><div class="row editOptions">'+btn('Feed','care:'+id,'primary')+btn('Genes','genes:'+id)+btn('Nest','breed')+btn('Done','close')+'</div></div>');paint()
 }
 async function animateHit(ev){
  let to=document.getElementById(ev.target),from=document.getElementById(ev.target==='player'?'enemy':'player')
@@ -336,7 +408,8 @@ async function move(m){
  try{for(let ev of copy.events){await animateHit(ev);if(battle!==old||paused)return}if(battle===old)resolveMove(m)}finally{busy=false}
 }
 function duel(){
- if(!room)return '<section class="panel pad stack"><h2>Friendly duel</h2><p>Invite a friend with a room code. Three dragons each, equal power. Buildings and levels give no advantage. After '+B.duelLimit+' turns, total health breaks the tie.</p><div class="team">'+s.team.map(id=>'<div class="dragon-mini">'+dragonArt(id)+dragon(id).name+'</div>').join('')+'</div>'+btn('Create room','room:new','primary')+'<input id="code" maxlength="8" placeholder="Room code" autocapitalize="characters">'+btn('Join','room:join')+(localStorage.getItem('duelCode')?btn('Reopen last room','room:read'):'')+'</section>'
+ if(!room&&new Set(s.team.map(id=>profile(id).species)).size<3)return '<section class="panel pad stack"><h2>Friendly duel</h2><p>PvP needs three different species. Wild dragons fight at equal power.</p>'+btn('Choose team','view:dragons','primary')+(localStorage.getItem('duelCode')?btn('Reopen last room','room:read'):'')+'</section>'
+ if(!room)return '<section class="panel pad stack"><h2>Friendly duel</h2><p>Invite a friend with a room code. Three dragons each, equal power. Only species enter PvP. Levels, genes and buildings give no advantage. After '+B.duelLimit+' turns, total health breaks the tie.</p><div class="team">'+s.team.map(id=>'<div class="dragon-mini">'+dragonArt(id)+dragon(id).name+'</div>').join('')+'</div>'+btn('Create room','room:new','primary')+'<input id="code" maxlength="8" placeholder="Room code" autocapitalize="characters">'+btn('Join','room:join')+(localStorage.getItem('duelCode')?btn('Reopen last room','room:read'):'')+'</section>'
  const {state:q,me,code}=room,other=1-me,end=q.winner!==null,wait=q.turn%2!==me||end
  if(q.teams.length<2)return '<section class="panel pad stack"><h2>'+code+'</h2><p>Ask a friend to enter this code in PvP. The room lasts 24 hours.</p>'+btn('Close room','room:leave')+'</section>'
  let team=q.teams[me],p=team[q.active[me]],e=q.teams[other][q.active[other]]
@@ -347,7 +420,7 @@ async function requestRoom(op,type,index){
  try{
  let key=localStorage.getItem('duelKey')||crypto.randomUUID();localStorage.setItem('duelKey',key)
  let code=op==='join'?document.querySelector('#code').value.trim().toUpperCase():room?.code||localStorage.getItem('duelCode')
- let res=await fetch(SUPABASE_URL+'/functions/v1/duel',{method:'POST',headers:{apikey:PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({op,key,code,team:s.team,rev:room?.rev,move:{type,index:Number(index)}}),signal:AbortSignal.timeout(12000)})
+ let res=await fetch(SUPABASE_URL+'/functions/v1/duel',{method:'POST',headers:{apikey:PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({op,key,code,team:s.team.map(id=>profile(id).species),rev:room?.rev,move:{type,index:Number(index)}}),signal:AbortSignal.timeout(12000)})
  let data=await res.json();if(!res.ok)throw Error(({400:'Check your code or move.',404:'Room missing or expired.',409:'Room changed or already full. Try again.',403:'You cannot join this room.'})[res.status]||'Unable to open room')
  if(op==='leave'){forget();return}
  if(room?.code===data.code&&room.rev>=data.rev)return

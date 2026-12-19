@@ -1,6 +1,23 @@
+import {traits} from './traits.mjs'
 // Balance settings. All progression is earned in play.
 const plots=[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]]
 export const BALANCE = {
+  genetics:{
+    // Unordered parent tiers indexed from 0 (Common) through 4 (Legendary).
+    // All rows are percentages, low to high offspring tier.
+    odds:{
+      '00':[80,16,3,.9,.1], '01':[58,30,9,2.5,.5], '02':[30,40,25,4,1],
+      '03':[20,35,30,12,3], '04':[10,25,35,22,8],
+      '11':[28,50,17,4,1], '12':[14,40,35,9,2], '13':[7,27,41,20,5],
+      '14':[3,17,37,33,10], '22':[0,15,60,22,3], '23':[0,9,41,42,8],
+      '24':[0,4,31,50,15], '33':[0,0,20,65,15], '34':[0,0,12,53,35],
+      '44':[0,0,5,35,60]
+    },
+    mutations:{'Alternate color':15,'Rare markings':8,'Special horns':5,
+      'Unique wings':3,'Elemental aura':2,'Albino':.5,'Prismatic':.1},
+    inheritancePoints:25, legendaryPoints:1, guaranteeAt:20, rewardStars:36,
+    hpBonus:[0,2,4,6,8], atkBonus:[0,0,1,1,2], nicknameLimit:20
+  },
   care:{
     beds:[1,2,3], secondHabitatWins:4, farmWins:[0,4,8],
     startFood:16, victoryFood:12, meals:4, serving:[4,7,10,14],
@@ -89,7 +106,15 @@ export const BALANCE = {
     {name:'Sky Guardian',region:'Northsail',foes:['thicket','aurora','star'],hp:180,atk:32,target:28}
   ]
 };
-export const dragon = id => BALANCE.dragons.find(d=>d.id===id);
+// The original member of each species keeps its historic ID. Additional
+// individuals use a species prefix for detached battle and rendering lookups.
+const G=BALANCE.genetics
+const wildID=id=>typeof id==='string'&&/^[a-z]+~[1-9][0-9]*$/.test(id)
+export function dragon(id){
+  const species=wildID(id)?id.split('~')[0]:id
+  const d=BALANCE.dragons.find(x=>x.id===species)
+  return d&&id!==species?{...d,id}:d
+}
 export function dayKey(){ return new Date().toISOString().slice(0,10); }
 export const DAILY_TEAM=['ember','brook','fern'];
 export function dailyStage(date){
@@ -131,22 +156,37 @@ export function result(b){
   return {score:Math.max(1,BALANCE.scoreBase-b.turn*BALANCE.scorePerTurn+hp*BALANCE.scorePerHp),medals:1+Number(b.turn<=b.stage.target)+Number(count===3)};
 }
 export function newSave(){return {version:1,food:BALANCE.care.startFood,meals:{},debris:{0:"Kratt",8:"Stein"},coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
-export function unlocked(s){return BALANCE.dragons.filter(d=>d.unlock<=Object.keys(s.clears).length&&(!d.recipe||(s.hatched||[]).includes(d.id)))}
+export function unlocked(s){
+ const hatched=new Set(s.hatched||[]),wins=Object.keys(s.clears).length
+ const result=BALANCE.dragons.filter(d=>d.unlock<=wins&&(!d.recipe||hatched.has(d.id)))
+ for(const id of hatched){
+   if(!wildID(id)||!s.genes?.[id])continue
+   const d=dragon(id)
+   if(d)result.push(d)
+ }
+ return result
+}
 export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0)+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.food=(s.food??BALANCE.care.startFood)+BALANCE.care.victoryFood;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
 
 function eligible(s,id){
  const d=dragon(id),owned=new Set(unlocked(s).map(x=>x.id))
- return !!d?.recipe && d.unlock<=Object.keys(s.clears).length && !owned.has(id) && d.recipe.every(parent=>owned.has(parent))
+ return !wildID(id) && !!d?.recipe && d.unlock<=Object.keys(s.clears).length && !owned.has(id) && d.recipe.every(parent=>owned.has(parent))
 }
 // The newest pair keeps the original save fields. Older eggs retain their
 // start times, so no background callback is required to transfer an egg.
 export function nestJobs(s,now=Date.now()){
  const slots=s.egg?[...(s.clutch||[]),{egg:s.egg,pairedAt:s.pairedAt}] : (s.clutch||[])
- return slots.map(slot=>({...slot,...eggPhase(slot,now)}))
+ return slots.map(slot=>{
+   const {mode,parents}=genes(s,slot.egg)
+   return {...slot,mode,parents,...eggPhase(slot,now)}
+ })
 }
 export function startPair(s,id,now=Date.now()){
  const jobs=nestJobs(s,now)
  if(!Number.isFinite(now)||!eligible(s,id)||jobs.some(j=>j.egg===id||j.name==='Breeding'))return false
+ return queue(s,id,now)
+}
+function queue(s,id,now){
  if(s.egg)(s.clutch??=[]).push({egg:s.egg,pairedAt:s.pairedAt})
  s.egg=id
  s.pairedAt=now
@@ -163,7 +203,10 @@ export function eggPhase(s,now=Date.now()){
 }
 export function hatch(s,id,now=Date.now()){
  const job=nestJobs(s,now).find(j=>j.egg===id)
- if(job?.name!=='Ready'||!eligible(s,id))return false
+ if(job?.name!=='Ready'||(s.hatched||[]).includes(id))return false
+ if(wildID(id)){
+   if(!s.genes?.[id]||!dragon(id))return false
+ }else if(!eligible(s,id))return false
  s.hatched??=[]
  s.hatched.push(id)
  s.levels[id]=1
@@ -186,4 +229,89 @@ export function clearField(save,i){
 
 export function ageAt(level=1){
  return BALANCE.growth.reduce((stage,threshold,n)=>level>=threshold?n:stage,0)
+}
+
+// Founder records are derived from the catalogue until renamed. Only rolled
+// traits are persisted. Bonuses are computed, not passed into ranked rules.
+export function genes(s,id){
+ const species=wildID(id)?id.split('~')[0]:id
+ const d=dragon(species)
+ if(!d)return {}
+ const g=s.genes?.[id], tier=g?.tier??traits[species][0]
+ return {
+   species,tier,mode:wildID(id)?'wild':d.recipe?'selective':'founder',
+   name:g?.name||d.name,parents:[...(g?.parents??d.recipe??[])],
+   mutations:[...(g?.mutations??[])],hue:g?.hue??0,ink:g?.ink??traits[species][4],
+   hpBonus:G.hpBonus[tier],atkBonus:G.atkBonus[tier]
+ }
+}
+export function rename(s,id,name){
+ if(typeof name!=='string'||!unlocked(s).some(d=>d.id===id))return false
+ name=name.trim().normalize('NFC')
+ if(!name||[...name].length>G.nicknameLimit||/[<>\x00-\x1f\x7f]/.test(name))return false
+ s.genes??={}
+ s.genes[id]={...s.genes[id],name}
+ return true
+}
+export function wildRewardReady(s){
+ return !s.wildRewardUsed&&BALANCE.stages.reduce((sum,_,i)=>sum+(s.clears[i]?.medals||0),0)>=G.rewardStars
+}
+export function wildOdds(s,parents){
+ const key=parents.map(id=>genes(s,id).tier).sort().join('')
+ const odds=G.odds[key]
+ if(!odds)return []
+ const misses=s.wildMiss||0
+ if(misses>=G.guaranteeAt-1||wildRewardReady(s))return [0,0,0,0,100]
+ // Move probability from the weakest available result first. Use integer
+ // tenths so the odds displayed and the roll share identical cutoffs.
+ const row=odds.map(p=>Math.round(10*p))
+ let points=misses*G.legendaryPoints*10
+ for(let i=0;i<4&&points>0;i++){
+   const n=Math.min(points,row[i])
+   row[i]-=n
+   row[4]+=n
+   points-=n
+ }
+ return row.map(n=>n/10)
+}
+export function mutationOdds(s,parents){
+ const carriers=parents.map(id=>genes(s,id).mutations||[])
+ return Object.fromEntries(Object.entries(G.mutations).map(([trait,base])=>{
+   const count=carriers.filter(list=>list.includes(trait)).length
+   return [trait,Math.min(100,base+G.inheritancePoints*count)]
+ }))
+}
+export function startWild(s,parents,now=Date.now(),rng=Math.random){
+ if(!Array.isArray(parents)||parents.length!==2||parents[0]===parents[1]||
+    !Number.isFinite(now)||typeof rng!=='function'||nestJobs(s,now).some(j=>j.name==='Breeding'))return false
+ const ids=new Set(unlocked(s).map(d=>d.id))
+ if(!ids.has(parents[0])||!ids.has(parents[1]))return false
+
+ const odds=wildOdds(s,parents)
+ let roll=Math.floor(rng()*1000),tier=0
+ while(tier<4&&roll>=Math.round(odds[tier]*10)){
+   roll-=Math.round(odds[tier]*10)
+   tier++
+ }
+ const pair=parents.map(id=>genes(s,id))
+ const {species}=pair[rng()<.5?0:1]
+ const mutations=Object.entries(mutationOdds(s,parents))
+   .filter(([,percent])=>rng()*100<percent).map(([trait])=>trait)
+ let hue=pair[rng()<.5?0:1].hue
+ if(mutations.includes('Alternate color')){
+   hue=(rng()<.5?-1:1)*(45+Math.floor(rng()*116))
+ }
+ const ink=pair[rng()<.5?0:1].ink
+
+ // One atomic start fixes the outcome, lineage, timer and guarantee counter.
+ // Neither opening the nest nor claiming eggs consumes randomness.
+ let serial=(s.wildSerial||0)+1
+ while(s.genes?.[species+'~'+serial])serial++
+ const id=species+'~'+serial
+ s.genes??={}
+ s.genes[id]={species,tier,parents:[...parents],mutations,hue,ink}
+ s.wildSerial=serial
+ if(wildRewardReady(s))s.wildRewardUsed=true
+ s.wildMiss=tier===4?0:(s.wildMiss||0)+1
+ return queue(s,id,now)
 }

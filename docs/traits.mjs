@@ -27,23 +27,103 @@ export const traits={
  eclipse:[4,'Moon sigils','Crimson dusk',105,'#ffe899',.70,.42,.44,.49,.30,.64,3.8,'Lunar crown']
 }
 export const rarity=id=>tiers[traits[id][0]]
-export function coat(id,image,rect,style=0){
- const [tier,,,hue,ink]=traits[id], [x,y,w,h]=rect
+// Genetic colors are baked once into the skin so the portrait, reduced-motion
+// fallback and skinned WebGL mesh all share the same appearance.
+export function pigment(ctx,w,h,degrees,flags,accent){
+ const pixels=ctx.getImageData(0,0,w,h),a=pixels.data
+ const prism=flags.has('Prismatic'),white=flags.has('Albino')
+ const tint=accent?parseInt(accent.slice(1),16):0
+ const colors=[tint>>16,tint>>8&255,tint&255]
+ // Color-wheel matrix per diagonal, not per pixel.
+ const angles=Array.from({length:prism?w+h:1},(_,n)=>{
+   const r=(degrees+(prism?450*n/(w+h):0))*Math.PI/180
+   return [Math.cos(r),Math.sin(r)/Math.sqrt(3)]
+ })
+ for(let i=0;i<a.length;i+=4){
+   if(!a[i+3])continue
+   const x=i/4%w,y=Math.floor(i/4/w)
+   const [k,s]=angles[prism?x+y:0]
+   const R=a[i],G=a[i+1],B=a[i+2],v=(R+G+B)*(1-k)/3
+   const light=(.299*R+.587*G+.114*B)/255
+   // Pearl white with lilac shadows and rosy midtones keeps dark contours.
+   if(white&&!prism){
+     const pearl=255*(1-(1-light)**2.8),shade=light*(1-light)
+     a[i]=pearl+14*shade;a[i+1]=pearl-53*shade;a[i+2]=pearl+24*shade
+   }else{
+     const saturation=prism?1.35:1,offset=(1-saturation)*light*255+(white?45:0)
+     a[i]=(R*k+v+(B-G)*s)*saturation+offset
+     a[i+1]=(G*k+v+(R-B)*s)*saturation+offset
+     a[i+2]=(B*k+v+(G-R)*s)*saturation+offset
+   }
+   // Feathered secondary pigment on the left wing and curled tail.
+   if(accent){
+     const blend=Math.max(0,1-x/(.55*w))*light*(1-light)*2.55
+     for(let j=0;j<3;j++)a[i+j]+=blend*(colors[j]-a[i+j])
+   }
+ }
+ ctx.putImageData(pixels,0,0)
+}
+
+function ornaments(g,id,w,h,tier,ink,flags){
+ const [,,,,,hx,hy,wx,wy,tx,ty]=traits[id]
+ g.save()
+ g.globalCompositeOperation='source-over'
+ g.scale(w/100,h/100)
+ g.lineJoin='round';g.lineCap='round'
+ const metal=tier===4?'#ffc049':tier===3?'#bf92ff':tier===2?'#7edcff':ink
+ const crest=(x,y,path,color,shine,scale=1)=>{
+   g.save();g.translate(x*100,y*100);g.scale(scale,scale)
+   const form=new Path2D(path),paint=g.createLinearGradient(-4,-9,2,3)
+   paint.addColorStop(0,'#fffbe2');paint.addColorStop(.33,color);paint.addColorStop(1,'#533668')
+   g.strokeStyle='#392139';g.lineWidth=1.05;g.stroke(form)
+   g.fillStyle=paint;g.fill(form)
+   g.lineWidth=.68;g.strokeStyle='#fff7c7';g.stroke(new Path2D(shine))
+   g.restore()
+ }
+ if(flags.has('Unique wings')){
+   // A second swept fan, rooted at the shoulder, rides both wing joints.
+   crest(wx,wy,'M2 2Q-2 -16 -23 -18Q-15 -14 -15 -9Q-10 -10 -10 -5Q-5 -7 2 2Z',ink,'M0 0Q-8 -14 -20 -17M0 0Q-9 -12 -14 -10M0 0L-9 -6')
+   crest(wx-.03,wy+.012,'M1 1Q-5 -9 -22 -7Q-15 -6 -15 0Q-10 -3 -8 2Q-4 -1 1 1Z',metal,'M-1 0Q-9 -6 -18 -6M-2 0L-13 -1')
+ }
+ if(flags.has('Special horns')){
+   crest(hx+.075,hy-.154,'M-3 0Q-4 -7 -12 -14Q-1 -12 3 -2Q2 2 -3 0Z',metal,'M0 -2Q-2 -9 -10 -13',.84)
+   crest(hx-.008,hy-.11,'M3 0Q-1 -9 -9 -10L-15 -15Q-14 -6 -7 -5L-3 1Z',ink,'M0 -2Q-3 -8 -9 -8L-13 -12')
+ }
+ // Fin and inlaid jewel follow the species-specific tail pivot.
+ if(tier>=2||flags.has('Elemental aura')){
+   const n=tier===4?1.06:.8
+   crest(tx-.03,ty+.025,'M1 1Q-8 -7 -10 -14Q-14 -9 -9 -3L-16 -5Q-12 4 1 1Z',metal,'M-11 -10Q-11 -4 -3 0L-13 -4',n)
+   crest(tx-.032,ty+.027,'M-4 0L0 -4L4 0L0 4Z',ink,'M-3 0L0 -3L2 -1',n)
+ }
+ if(tier>=3){
+   crest(hx+.009,hy-.13,'M-6 0L-11 -8L-4 -5L-4 -11L2 -5L5 -8L4 -2L0 1Z',metal,'M-6 -2L0 0L3 -2M-4 -9L-2 -5',tier===4?1:.68)
+ }
+ if(flags.has('Elemental aura')||flags.has('Prismatic')){
+   g.globalCompositeOperation='destination-over'
+   g.shadowColor=ink;g.shadowBlur=w*.038
+   g.drawImage(g.canvas,0,0,100,100)
+   g.shadowBlur=0;g.globalCompositeOperation='source-over'
+   for(const [x,y,r] of [[15,43,3],[49,14,2],[85,73,4],[76,82,2]]){
+     g.save();g.translate(x,y);g.scale(r,r)
+     g.fillStyle=ink;g.fill(new Path2D('M0 -1Q.1 -.1 .82 0Q.1 .1 0 1Q-.1 .1 -.82 0Q-.1 -.1 0 -1Z'))
+     g.restore()
+   }
+ }
+ g.restore()
+}
+
+export function coat(id,image,rect,style=0,genes){
+ const [base,,,hue,baseInk]=traits[id], [x,y,w,h]=rect
+ const tier=genes?.tier??base,flags=new Set(genes?.mutations)
+ const ink=genes?.ink||baseInk
  const c=document.createElement('canvas')
  c.width=w;c.height=h
  const ctx=c.getContext('2d')
  ctx.drawImage(image,x,y,w,h,0,0,w,h)
- // Rotate chroma in pixel space for consistent results even without Canvas.filter.
- if(style===2){
-   const pixels=ctx.getImageData(0,0,w,h),a=pixels.data
-   const r=hue*Math.PI/180,k=Math.cos(r),s=Math.sin(r)/Math.sqrt(3)
-   for(let i=0;i<a.length;i+=4){
-     const R=a[i],G=a[i+1],B=a[i+2],v=(R+G+B)*(1-k)/3
-     a[i]=R*k+v+(B-G)*s;a[i+1]=G*k+v+(R-B)*s;a[i+2]=B*k+v+(G-R)*s
-   }
-   ctx.putImageData(pixels,0,0)
- }
- if(style){
+ const degrees=(style===2?hue:0)+(genes?.hue||0)
+ const accent=ink!==baseInk?ink:null
+ if(degrees||accent||flags.has('Prismatic')||flags.has('Albino'))pigment(ctx,w,h,degrees,flags,accent)
+ if(style||flags.has('Rare markings')){
    ctx.globalCompositeOperation='source-atop'
    ctx.strokeStyle='#281538';ctx.lineWidth=4;ctx.fillStyle=ink;ctx.lineJoin='round'
    const paths={
@@ -73,9 +153,17 @@ export function coat(id,image,rect,style=0){
 
    }
    const glyph=new Path2D(paths[id])
+   if(flags.has('Rare markings')){
+     ctx.globalAlpha=.85;ctx.shadowColor=ink;ctx.shadowBlur=5
+     for(const [u,v] of [[.28,.49],[.4,.52],[.48,.6],[.54,.73],[.32,.76]]){
+       ctx.save();ctx.translate(w*u,h*v);ctx.scale(.38,.38);ctx.stroke(glyph);ctx.fill(glyph,'evenodd');ctx.restore()
+     }
+     ctx.shadowBlur=0;ctx.globalAlpha=1
+   }
    for(const [u,v,size] of [[.21,.24,.74],[.31,.29,.96],[.41,.34,.67],[.57,.56,.56],[.52,.64,.39],[.46,.7,.31],[.27,.75,.46]]){
      ctx.save();ctx.translate(w*u,h*v);ctx.scale(size,size);ctx.stroke(glyph);ctx.fill(glyph,'evenodd');ctx.restore()
    }
  }
+ if(genes)ornaments(ctx,id,w,h,tier,ink,flags)
  return c
 }

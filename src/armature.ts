@@ -1,10 +1,13 @@
 import * as T from 'three'
 import {traits,coat} from '../docs/traits.mjs'
 
+export type Genes={species:string,tier:number,ink:string,hue:number,mutations:string[]}
+
 // Curved relief, normalized pivots from the species sheet, four influences per vertex.
-export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number){
- const [tier,,,,ink,hx,hy,wx,wy,tx,ty,frequency]=traits[id]
- const map=new T.CanvasTexture(coat(id,atlas,rect,style))
+export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,genes?:Genes){
+ const [base,,,,baseInk,hx,hy,wx,wy,tx,ty,frequency]=traits[id]
+ const tier=genes?.tier??base,ink=genes?.ink||baseInk
+ const map=new T.CanvasTexture(coat(id,atlas,rect,style,genes))
  map.colorSpace=T.SRGBColorSpace
  const aspect=rect[3]/rect[2]
  const geo=new T.PlaneGeometry(1,aspect,38,36)
@@ -83,11 +86,11 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number)
 
 // One shared offscreen WebGL context for both fighters and the inspection window.
 let preview:T.WebGLRenderer
-export function animatePortrait(canvas:HTMLCanvasElement,id:string,image:HTMLImageElement,rect:number[],style:number){
+export function animatePortrait(canvas:HTMLCanvasElement,id:string,image:HTMLImageElement,rect:number[],style:number,genes?:Genes){
  preview??=new T.WebGLRenderer({alpha:true,antialias:true})
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-.62,.62,.62,-.62,.01,5)
  cam.position.z=2
- const actor=rig(id,image,rect,style)
+ const actor=rig(id,image,rect,style,genes)
  scene.add(actor.mesh)
  const ctx=canvas.getContext('2d')!
  const size=canvas.closest('.specimen')?420:280
