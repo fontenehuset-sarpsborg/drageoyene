@@ -53,10 +53,12 @@ async function test(page) {
   assert.ok(den>=0)
   await plot(den)
   await town('care:ember')
+  assert.equal(await page.locator('.feedPortrait canvas').getAttribute('data-age'),'0')
   await tap('meal:ember')
   assert.equal((await save()).food,food-4)
   await tap('finishMeal:ember')
   assert.equal((await save()).levels.ember,2)
+  assert.equal(await page.locator('.feedPortrait canvas').getAttribute('data-age'),'1')
   await tap('close')
   console.log('PASS Island placement, farm purchase and feeding')
 
@@ -72,19 +74,20 @@ async function test(page) {
   await page.setViewportSize({width:390,height:844})
   await page.reload()
   const invalid = await page.evaluate(async()=>{
-    const {portraits,portraitImage}=await import('./atlas.mjs')
+    const {portraits,portraitImage,poseRect}=await import('./atlas.mjs')
     const canvas=document.createElement('canvas')
     canvas.width=canvas.height=64
     const ctx=canvas.getContext('2d',{willReadFrequently:true})
     const missing=[]
-    for(const [id,[x,y,w,h]] of Object.entries(portraits)){
-      const image=await portraitImage(id)
+    for(const id of Object.keys(portraits))for(const age of [0,1,2]){
+      const [x,y,w,h]=poseRect(id,age)
+      const image=await portraitImage(id,age)
       ctx.clearRect(0,0,64,64)
       ctx.drawImage(image,x,y,w,h,0,0,64,64)
       const rgba=ctx.getImageData(0,0,64,64).data
       let visible=0
       for(let i=3;i<rgba.length;i+=4)if(rgba[i]>127)visible++
-      if(x<0||y<0||x+w>image.width||y+h>image.height||visible<100)missing.push(id)
+      if(x<0||y<0||x+w>image.width||y+h>image.height||visible<100)missing.push([id,age])
     }
     return missing
   })
@@ -111,8 +114,13 @@ async function test(page) {
 
   await page.setViewportSize({width:844,height:390})
   await tap('start:0')
+  await screenshot('arena')
   await tap('move:attack')
   await page.locator('.battle-head').filter({hasText:'Turn 1'}).waitFor()
+  await tap('move:guard')
+  await page.locator('.battle-log.warning').waitFor()
+  await tap('move:skill')
+  await page.locator('.battle-head').filter({hasText:'Turn 3'}).waitFor()
   await tap('pause')
   await tap('retry')
   await page.locator('.battle-head').filter({hasText:'Turn 0'}).waitFor()

@@ -1,5 +1,5 @@
 import {coat} from './traits.mjs'
-import {portraits,portraitImage} from './atlas.mjs'
+import {poseRect,portraitImage} from './atlas.mjs'
 import {dragon} from './game.mjs';
 const TAU=Math.PI*2;
 function path(c,fill,stroke,fn,w=2){c.beginPath();fn(c);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
@@ -7,9 +7,9 @@ function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.
 function shade(hex,f){let a=parseInt(hex.slice(1),16);return '#'+[a>>16,(a>>8)&255,a&255].map(x=>Math.max(0,Math.min(255,Math.round(x*f))).toString(16).padStart(2,'0')).join('')}
 function canvas(c,w,h){let scale=Math.min(devicePixelRatio||1,2);c.canvas.width=w*scale;c.canvas.height=h*scale;c.scale(scale,scale);}
 export function drawDragon(el,id){
- const rect=portraits[id]
- if(rect)portraitImage(id).then((img)=>{
-   if(!el.isConnected||el.dataset.dragon!==id)return
+ const age=Number(el.dataset.age??1),rect=poseRect(id,age)
+ if(rect)portraitImage(id,age).then((img)=>{
+   if(!el.isConnected||el.dataset.dragon!==id||age!==Number(el.dataset.age??1))return
    const [x,y,w,h]=rect
    el.width=w;el.height=h
    const style=Number(el.dataset.look||0)

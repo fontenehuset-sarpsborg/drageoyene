@@ -30,21 +30,27 @@ const schools=new Map()
 for(const [n,id] of tides.entries()){
  portraits[id]=[n%2*360,Math.floor(n%4/2)*360,360,360,3+Math.floor(n/4)]
 }
-export async function portraitImage(id){
- const sheet=portraits[id][4]
+const forms=Object.keys(portraits)
+export function poseRect(id,age=1){
+ if(age===1)return portraits[id]
+ const n=forms.indexOf(id),cell=n%12
+ return [cell%4*320,Math.floor(cell/4)*320,320,320,6+Math.floor(n/12)+(age===2?2:0)]
+}
+export async function portraitImage(id,age=1){
+ const sheet=poseRect(id,age)[4]
  if(!sheet)return (await artwork())[0]
  if(!schools.has(sheet)){
    const img=new Image()
-   img.src=new URL('./tides-'+(sheet-2)+'.webp',import.meta.url).href
+   img.src=new URL((sheet>=6?'./age-'+(sheet-6):'./tides-'+(sheet-2))+'.webp',import.meta.url).href
    schools.set(sheet,img.decode().then(()=>img).catch(e=>{schools.delete(sheet);throw e}))
  }
  return schools.get(sheet)
 }
 export async function islandImages(team){
  const images=[...await artwork()]
- await Promise.all(team.map(async({id})=>{
-   const sheet=portraits[id]?.[4]
-   if(sheet)images[sheet]=await portraitImage(id)
+ await Promise.all(team.map(async({id,age})=>{
+   const sheet=poseRect(id,age)[4]
+   if(sheet)images[sheet]=await portraitImage(id,age)
  }))
  return images
 }

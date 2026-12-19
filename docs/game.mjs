@@ -29,7 +29,7 @@ export const BALANCE = {
   phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
-  maxLevel: 5, levelHp: 13, levelAttack: 3,
+  growth:[1,2,4], maxLevel: 5, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
   victoryBase: 40, firstClearBonus: 40, medalReward: 20, scoreBase: 1000,
@@ -104,7 +104,7 @@ export function createBattle(stage,team,levels={}){
   return {stage,players,enemies,p:0,e:0,turn:0,status:'active',moves:[],log:['Choose your first move.'],events:[]};
 }
 const alive = list=>list.some(d=>d.hp>0);
-const damage = (a,b,m=1)=>Math.max(1,Math.round(a.atk*m*multiplier(dragon(a.id).element,dragon(b.id).element)));
+export const damage = (a,b,m=1)=>Math.max(1,Math.round(a.atk*m*multiplier(dragon(a.id).element,dragon(b.id).element)));
 export function act(b,move){
   if(b.status!=='active')return false;
   let p=b.players[b.p],e=b.enemies[b.e];
@@ -182,4 +182,8 @@ export function clearField(save,i){
   save.coins-=price
   delete save.debris[i]
   return true
+}
+
+export function ageAt(level=1){
+ return BALANCE.growth.reduce((stage,threshold,n)=>level>=threshold?n:stage,0)
 }

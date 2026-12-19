@@ -1,0 +1,95 @@
+.growthTabs{display:flex;justify-content:center;gap:5px;margin:5px 0}
+.growthTabs button.small{font-size:12px;padding:5px 7px}
+.growthTabs .selected{box-shadow:0 0 16px #ffe79d40}
+.feedPortrait.ascend{background:radial-gradient(ellipse,#fff2a954,transparent 72%)}
+.app:has(.encounter)>.top{display:none}
+.app:has(.encounter){padding-block:max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));display:grid;align-content:center;min-height:100dvh}
+.encounter{background:linear-gradient(175deg,#1e5156,#10252f 93%);border-color:#588580}
+.arena{background:linear-gradient(#091f324a,transparent 45%),url(./sunspire.webp) center 54% / cover}
+.spell{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+.fighter.shielded::after{content:"";position:absolute;inset:33% 18% 1%;border:3px solid #92fff6;border-radius:50%;box-shadow:0 0 14px #69fdf9,inset 0 0 34px #69fdf9;background:#74e5ff23}
+.fighter canvas{filter:drop-shadow(0 7px 4px #23132288);object-fit:contain}
+.fighter:before{content:"";position:absolute;bottom:3%;height:7%;left:23%;right:23%;border-radius:50%;background:#1a102980;filter:blur(4px);z-index:-1}
+.fighter-info{border:1px solid #e8daac85;background:linear-gradient(120deg,#143842f5,#0b2537f5)}
+.fighter-info .tag{font-size:11px}
+.battle-head{background:linear-gradient(110deg,#092738f7,#10344acf);border-bottom:1px solid #e8daac77}
+.battle-head strong{font:700 19px Georgia;color:#ffdf98}
+.rivals{display:flex;gap:5px;margin-left:auto;margin-right:10px}
+.rivals i{display:block;width:38px;height:38px;background:#0e202ccd;border:1px solid #769f9c;border-radius:50%}
+.rivals i.active{border:2px solid #ffd071;background:#a76145}
+.rivals .out{opacity:.36;filter:grayscale(1)}
+.rivals canvas{width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.encounter .actions,.encounter .bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.encounter .actions button{text-align:center;background:linear-gradient(#31667a,#194156);border-color:#69a0b7}
+.encounter .actions .primary{background:linear-gradient(#ffe697,#fcab53);color:#462512;border-color:#fff4c3}
+.encounter .actions .ultimate{background:linear-gradient(#9664c3,#573f8e);border-color:#c89efa}
+.encounter .ultimate:disabled{opacity:1;background:#263848;color:#aec3cc;border-color:#506373}
+.encounter .bench button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;font-size:13px;padding:4px;background:#0d2735}
+.encounter .bench .selected{opacity:1;background:#2e514f;color:#ffe39c}
+.encounter .bench canvas{width:44px;height:40px;object-fit:contain}
+.encounter .bench small{display:block;font-size:11px;font-weight:500}
+.encounter .edge:not(:disabled){box-shadow:inset 0 0 0 2px #87e3af;color:#c3ffda}
+.battle-log b{color:#9ff5cd}
+.battle-log.warning{background:#713527;color:#fff1d8}
+.battle-log.warning b{color:#ffda73}
+@media(orientation:landscape){
+ .modal .specimen>.growthTabs{grid-column:2}
+ .encounter .fighters{padding-top:6px}
+ .encounter .fighter canvas{height:clamp(70px,calc(100dvh - 265px),42dvh)}
+ .encounter .arena{min-height:0}
+ .encounter .battle-head{padding:4px 12px}
+ .encounter .fighter-info{max-width:250px}
+ .encounter .actions button{min-height:46px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .modal:has(.specimen){max-width:770px}
+ .specimen>.moves{grid-area:6/1!important}
+ .specimen>.growthTabs{grid-area:7/1!important}
+ .specimen p{font-size:13px}
+ .specimen .displayPet{grid-area:2/1/6/2}
+ .specimen .displayPet canvas{height:32dvh}
+ .encounter .bench canvas{height:33px}
+ .encounter .battle-head strong{font-size:16px}
+}
+@media(max-width:600px){
+ .encounter .fighter canvas{height:clamp(138px,29dvh,246px)}
+ .encounter .bench button{flex-direction:column;gap:0;font-size:11px}
+ .encounter .bench,.encounter .actions{padding:6px;gap:4px}
+ .encounter .bench{padding-top:1px}
+ .encounter .actions button{font-size:13px;padding:6px 3px}
+ .encounter .actions small{font-size:11px}
+ .encounter .battle-head{padding:9px 6px}
+ .battle-head strong{font-size:15px}
+ .battle-head .muted{font-size:11px}
+ .rivals{gap:2px;margin-right:5px}
+ .rivals i{width:27px;height:27px}
+ .battle-head button{font-size:12px;padding:7px}
+ .fighter-info .row{gap:2px}
+ .fighter-info strong{font-size:12px}
+ .fighter-info small{font-size:11px}
+ .encounter .fighter-info{padding:6px 4px}
+ .battle-log{font-size:12px}
+ .encounter .arena{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.arena *{animation:none!important;transition:none!important}.spark{display:none}}
+@media(orientation:landscape) and (max-height:520px){
+ .encounter .fighter canvas{height:clamp(58px,calc(100dvh - 278px - env(safe-area-inset-bottom)),42dvh)}
+ .app:has(.encounter){padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-height:355px){
+ .encounter .rivals i{width:27px;height:27px}
+ .encounter .bench canvas{height:26px}
+ .encounter .actions button{min-height:41px}
+ .encounter .battle-head{padding-block:2px}
+}
+@media(orientation:portrait) and (min-height:720px){
+ .encounter .actions button{min-height:78px}
+ .encounter .fighter canvas{height:34dvh}
+ .encounter .bench canvas{height:52px;width:60px}
+}
+@media(orientation:landscape) and (max-width:600px){
+ .encounter .bench button{flex-direction:row;gap:3px}
+ .encounter .bench canvas{height:27px;width:30px}
+ .encounter .actions button{min-height:42px;padding:4px}
+ .encounter .fighter-info .hp{margin:2px 0}
+}
