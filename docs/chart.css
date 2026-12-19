@@ -1,0 +1,63 @@
+/* Windfarers • a single sailing chart, with unobstructed touch targets. */
+body .app[data-screen=map]{display:flex;flex-direction:column;height:100dvh}
+.worldChart{flex:1;display:flex;flex-direction:column;min-height:278px;gap:6px;min-width:0}
+.ports{display:flex;gap:5px}
+.ports button{flex:1;padding:3px;min-height:42px;background:var(--glass);border:1px solid #5792a4;border-radius:15px 15px 7px 7px;font-size:clamp(12px,1.75vw,18px);color:var(--ink);box-shadow:var(--raised)}
+.ports span,.chartFoot strong{color:var(--gold);white-space:nowrap}
+.ports [aria-pressed=true]{background:var(--lagoon);border:2px solid var(--gold)}
+.strait{flex:1;border:2px solid var(--rim);border-radius:18px;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;box-shadow:0 0 0 2px var(--navy),0 4px 8px #03172888}
+.journey{height:100%;position:relative;min-width:810px;background:#137fa1 url(./chart.webp) center/100% 100%;container-type:size}
+.journey svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#102944b8;stroke-linecap:round;stroke-width:6}
+.journey path{vector-effect:non-scaling-stroke}
+.journey .dots{stroke:white;stroke-width:3;stroke-dasharray:1 8}
+.dots .sailed{stroke:#ffdc64;stroke-width:4}
+.journey button{position:absolute;transform:translate(-50%,-50%);padding:0;display:grid;place-items:center;width:clamp(42px,5cqw,62px);height:auto;aspect-ratio:1;min-height:0;border-radius:50%;border:2px solid #ffe3a0;box-shadow:var(--raised),0 0 0 2px var(--navy);background:var(--glass);color:white;font-size:18px;opacity:1;filter:none;touch-action:pan-x}
+.journey button:active:enabled{transform:translate(-50%,-47%) scale(.96)}
+.journey button:disabled{background:linear-gradient(#45657a,#192d43);border-color:#b7cad5}
+.journey button[aria-current]{background:var(--sun);color:var(--navy);outline:3px solid #fff9cc;outline-offset:2px;box-shadow:var(--raised),0 0 20px 8px #ffd751}
+.port i,.port small,.journey .cache b,.port:has(canvas) b{position:absolute;bottom:-10px;border-radius:12px;font-size:12px;line-height:16px;background:var(--navy);color:var(--gold);padding:0 4px;border:1px solid #f6bf55}
+.port i{width:21px;height:21px;right:-5px;bottom:-4px;background:var(--navy) url(./sigils.webp) right bottom/400% 400%;border-color:#94b1c5}
+.port canvas{width:120%;height:120%;position:absolute;pointer-events:none}
+.port:has(canvas) b{left:-9px;top:-5px;bottom:auto;color:white}
+.journey .Guardian{background:radial-gradient(#c275b1,#40215f);border:3px solid var(--gold);width:clamp(48px,6cqw,76px)}
+.journey .Guardian:before{content:"";position:absolute;top:-12px;background:var(--sun);width:25px;height:14px;clip-path:polygon(0 10%,30% 54%,50% 0,70% 54%,100% 10%,86% 100%,14% 100%)}
+.journey .cache{background:radial-gradient(#fff193,#189592);border-color:#fff3af}
+.journey .cache .emblem{width:116%;height:116%;position:absolute}
+.chartFoot{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:clamp(12px,1.7vw,16px);font-weight:bold;padding:0 8px;background:var(--glass);border-radius:14px;min-height:32px}
+.chartFoot strong{margin-left:auto}
+.chartFoot .emblem{width:30px;height:30px}
+.biome0{--vista:url(./arena-0.webp)}
+.biome1{--vista:url(./arena-1.webp)}
+.biome2{--vista:url(./arena-2.webp)}
+.combat .arena.formation[class*=biome]{background-image:linear-gradient(#10233b55,transparent 42%,#13294533),var(--vista);background-size:cover}
+.regionArt{border-radius:15px;padding:12px;background:linear-gradient(90deg,#071d38ea,transparent),var(--vista) center/cover;text-shadow:0 2px 3px #061636;color:var(--gold)}
+.modal .regionArt h2{margin:3px 0;color:white}
+.team .champion{outline:2px solid var(--gold);border-radius:16px}
+.combat .boss .unitTag{outline:2px solid var(--gold)}
+.combat .boss .unitText b:before{content:'♛ ';color:var(--gold)}
+@media(orientation:portrait){
+ .ports span{display:block;font-size:12px}
+ .journey{min-width:max(300%,810px)}
+ .strait{max-height:115vw;margin-block:auto}
+ .worldChart{justify-content:center;flex:0 1 auto;height:100%;max-height:calc(115vw + 110px);margin:auto 0}
+ .chartFoot{min-height:40px}
+}
+@media(max-height:430px) and (orientation:landscape){
+ .worldChart{gap:4px;min-height:238px}
+ .ports button{min-height:40px}
+ .chartFoot{min-height:24px}
+ .chartFoot .emblem{width:24px;height:24px}
+}
+@media(orientation:landscape) and (min-width:800px){
+ .journey{min-width:690px}
+}
+.modal .regionArt{margin-bottom:8px}
+@media(orientation:landscape) and (max-height:510px){
+ body .modal:has(.regionArt){width:min(620px,100%);padding:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+ body .modal .regionArt{padding:10px;margin:0}
+ body .modal .regionArt h2{font-size:22px}
+ .modal .regionArt+.team{grid-area:1/2/4/3;margin:0}
+ .modal .regionArt~p{margin:0;padding:5px;font-size:13px}
+ .modal .regionArt~.stack{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:8px}
+ .regionArt+.team canvas{width:100%;height:auto;aspect-ratio:1}
+}

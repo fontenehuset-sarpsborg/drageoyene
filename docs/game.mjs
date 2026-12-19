@@ -91,19 +91,28 @@ export const BALANCE = {
     {id:'eclipse',name:'Eclipsewing',element:'Storm',hp:144,atk:28,skill:'Midnight Arc',color:'#625faa',accent:'#ffdd76',unlock:11,form:3,recipe:['aurora','kite'],
      lore:'At midnight it stretches its wings across the bay and traces lost constellations.'}
   ],
+  atlas:{
+    starsToReveal:6, trialFood:30, miniHp:12, miniAtk:2, bossHp:24, bossAtk:3,
+    ward:.65, rootGuard:.8, stormFury:1.18
+  },
+  trials:[
+    {name:'Sunken Vault',region:'Tidehaven',foes:['coral','puff','skytide'],hp:79,atk:21,target:14,boss:2,trial:0,coins:100},
+    {name:'Thorn Maze',region:'Mosscrest',foes:['acorn','sunroot','orchid'],hp:121,atk:24,target:17,boss:2,trial:1,coins:160},
+    {name:'Midnight Rift',region:'Northsail',foes:['glacier','squall','comet'],hp:156,atk:28,target:20,boss:2,trial:2,coins:220}
+  ],
   stages:[
     {name:'Reed Beach',region:'Tidehaven',foes:['brook','fern','ember'],hp:25,atk:15,target:7},
     {name:'Wind Pass',region:'Tidehaven',foes:['kite','fern','puff'],hp:53,atk:16,target:12},
-    {name:'Ember Cave',region:'Tidehaven',foes:['ember','fern','flint'],hp:64,atk:19,target:13},
-    {name:'Mist Reef',region:'Tidehaven',foes:['brook','kite','sprig'],hp:71,atk:21,target:15},
+    {name:'Ember Cave',boss:2,trait:'mini',region:'Tidehaven',foes:['ember','fern','flint'],hp:64,atk:19,target:13},
+    {name:'Mist Reef',boss:2,trait:'ward',region:'Tidehaven',foes:['brook','kite','jade'],hp:71,atk:21,target:15},
     {name:'Verdant Ridge',region:'Mosscrest',foes:['fern','cinder','ribbon'],hp:76,atk:22,target:15},
     {name:'Pearl Strait',region:'Mosscrest',foes:['opal','kite','ember'],hp:104,atk:22,target:19},
-    {name:'Scorched Woods',region:'Mosscrest',foes:['cinder','thicket','brook'],hp:119,atk:24,target:20},
-    {name:'Root Temple',region:'Mosscrest',foes:['thicket','fern','opal'],hp:137,atk:25,target:22},
+    {name:'Scorched Woods',boss:2,trait:'mini',region:'Mosscrest',foes:['cinder','thicket','brook'],hp:119,atk:24,target:20},
+    {name:'Root Temple',boss:2,trait:'root',region:'Mosscrest',foes:['thicket','fern','star'],hp:137,atk:25,target:22},
     {name:'Aurora Peak',region:'Northsail',foes:['aurora','kite','cinder'],hp:137,atk:27,target:22},
     {name:'Moon Lake',region:'Northsail',foes:['opal','aurora','thicket'],hp:150,atk:28,target:24},
-    {name:'Stargate',region:'Northsail',foes:['star','opal','cinder'],hp:160,atk:30,target:25},
-    {name:'Sky Guardian',region:'Northsail',foes:['thicket','aurora','star'],hp:180,atk:32,target:28}
+    {name:'Stargate',boss:2,trait:'mini',region:'Northsail',foes:['star','opal','cinder'],hp:160,atk:30,target:25},
+    {name:'Sky Guardian',boss:2,trait:'fury',region:'Northsail',foes:['thicket','aurora','eclipse'],hp:166,atk:31,target:28}
   ]
 };
 // The original member of each species keeps its historic ID. Additional
@@ -125,11 +134,22 @@ export function dailyStage(date){
 export function multiplier(a,b){return BALANCE.strong[a]===b?BALANCE.advantageous:BALANCE.strong[b]===a?BALANCE.disadvantaged:1}
 export function createBattle(stage,team,levels={}){
   const players=team.map(id=>{const d=dragon(id),l=levels[id]||1;let max=d.hp+(l-1)*BALANCE.levelHp;return {id,max,hp:max,atk:d.atk+(l-1)*BALANCE.levelAttack,focus:0}});
-  const enemies=stage.foes.map((id,i)=>({id,max:stage.hp+i*5,hp:stage.hp+i*5,atk:stage.atk+i,focus:0}));
+  const enemies=stage.foes.map((id,i)=>{
+    const boss=stage.boss===i,mini=stage.trait==='mini',cfg=BALANCE.atlas
+    const hp=stage.hp+i*5+(boss?(mini?cfg.miniHp:cfg.bossHp):0)
+    const atk=stage.atk+i+(boss?(mini?cfg.miniAtk:cfg.bossAtk):0)
+    return {id,max:hp,hp,atk,focus:0,...(boss?{boss:true,trait:stage.trait||'trial'}:{})}
+  });
   return {stage,players,enemies,p:0,e:0,turn:0,status:'active',moves:[],log:['Choose your first move.'],events:[]};
 }
 const alive = list=>list.some(d=>d.hp>0);
-export const damage = (a,b,m=1)=>Math.max(1,Math.round(a.atk*m*multiplier(dragon(a.id).element,dragon(b.id).element)));
+export function damage(a,b,m=1){
+ const cfg=BALANCE.atlas
+ if(b.trait==='ward'&&b.hp===b.max)m*=cfg.ward
+ if(b.trait==='root'&&m===1)m*=cfg.rootGuard
+ if(a.trait==='fury'&&a.hp*2<=a.max)m*=cfg.stormFury
+ return Math.max(1,Math.round(a.atk*m*multiplier(dragon(a.id).element,dragon(b.id).element)))
+}
 export function act(b,move){
   if(b.status!=='active')return false;
   let p=b.players[b.p],e=b.enemies[b.e];
@@ -147,7 +167,7 @@ export function act(b,move){
   else if(move.type==='guard'){const perfect=b.tactical&&b.turn%BALANCE.powerInterval===0;reduction=BALANCE.guardReduction;p.focus=Math.min(BALANCE.focusMax,p.focus+(perfect?BALANCE.perfectFocus:1));p.hp=Math.min(p.max,p.hp+BALANCE.guardHeal);log(perfect?'Perfect Guard!':'Guard restores focus and health.');b.events.push({target:'player',text:perfect?'PERFECT':'GUARD',type:'heal'})}
   else {let special=move.type==='skill';let n=damage(p,e,special?BALANCE.skillMultiplier:1);e.hp=Math.max(0,e.hp-n);p.focus=special?p.focus-BALANCE.skillCost:Math.min(BALANCE.focusMax,p.focus+1);log(dragon(p.id).name+' hits for '+n+'.');b.events.push({target:'enemy',text:'−'+n,type:special?'special':'hit'});}
   if(!alive(b.enemies)){b.status='won';return true}
-  if(b.turn>=BALANCE.maxTurns){b.status="lost";return true}if(e.hp===0){b.e=b.enemies.findIndex(x=>x.hp>0);log('Next opponent: '+dragon(b.enemies[b.e].id).name);return true}
+  if(b.turn>=(b.stage.trial!==undefined?b.stage.target:BALANCE.maxTurns)){b.status="lost";return true}if(e.hp===0){b.e=b.enemies.findIndex(x=>x.hp>0);log('Next opponent: '+dragon(b.enemies[b.e].id).name);return true}
   let powerful=b.turn%BALANCE.powerInterval===0;
   let n=damage(e,p,(powerful?BALANCE.powerScale:1)*reduction);p.hp=Math.max(0,p.hp-n);log(dragon(e.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.');b.events.push({target:'player',text:'−'+n,type:'hit'});
   if(!alive(b.players)||b.turn>=BALANCE.maxTurns){b.status='lost';return true}
@@ -318,4 +338,21 @@ export function startWild(s,parents,now=Date.now(),rng=Math.random){
  if(wildRewardReady(s))s.wildRewardUsed=true
  s.wildMiss=tier===4?0:(s.wildMiss||0)+1
  return queue(s,id,now)
+}
+
+
+export function regionStars(s,region){
+ return BALANCE.stages.slice(region*4,region*4+4).reduce((sum,_,i)=>sum+(s.clears[region*4+i]?.medals||0),0)
+}
+export function trialOpen(s,region){
+ return Number.isInteger(region)&&!!BALANCE.trials[region]&&regionStars(s,region)>=BALANCE.atlas.starsToReveal
+}
+export function claimTrial(s,region,b){
+ const stage=BALANCE.trials[region]
+ if(!trialOpen(s,region)||s.trials?.[region]||b?.status!=='won'||b.stage?.trial!==region||b.turn>stage.target)return 0
+ s.trials??={}
+ s.trials[region]=true
+ s.coins+=stage.coins
+ s.food=(s.food??BALANCE.care.startFood)+BALANCE.atlas.trialFood
+ return stage.coins
 }
