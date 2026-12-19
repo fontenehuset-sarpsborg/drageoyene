@@ -1,5 +1,6 @@
 // Endre alle spillbalanseverdier her. Ingen betalingsmekanikker.
 export const BALANCE = {
+  removal:{Kratt:10,Stein:25},
   plots:[['Rede',0,0],['Glødhule',30,0],['Tidehall',35,1],['Rotlund',40,2],['Stormspir',50,3],['Smie',60,4],['Vakttårn',75,5]],buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   maxLevel: 5, upgradeBase: 45, upgradeStep: 35, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
@@ -78,9 +79,17 @@ export function result(b){
   let hp=b.players.reduce((s,p)=>s+p.hp,0),count=b.players.filter(p=>p.hp>0).length;
   return {score:Math.max(1,BALANCE.scoreBase-b.turn*BALANCE.scorePerTurn+hp*BALANCE.scorePerHp),medals:1+Number(b.turn<=b.stage.target)+Number(count===3)};
 }
-export function newSave(){return {version:1,coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
+export function newSave(){return {version:1,debris:{0:"Kratt",8:"Stein"},coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
 export function unlocked(s){return BALANCE.dragons.filter(d=>d.unlock<=Object.keys(s.clears).length&&(!d.recipe||(s.hatched||[]).includes(d.id)))}
 export function upgradeCost(level){return BALANCE.upgradeBase+(level-1)*BALANCE.upgradeStep}
 export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
 
 export function hatch(s,id){let d=dragon(id);if(!d?.recipe||d.unlock>Object.keys(s.clears).length||unlocked(s).some(x=>x.id===id)||!d.recipe.every(id=>unlocked(s).some(x=>x.id===id)))return false;s.hatched??=[];s.hatched.push(id);s.levels[id]=1;return true}
+
+export function clearField(save,i){
+  const price=BALANCE.removal[save.debris?.[i]]
+  if(!Number.isInteger(i)||i<0||i>=9||!price||save.sites?.[i]||save.coins<price)return false
+  save.coins-=price
+  delete save.debris[i]
+  return true
+}

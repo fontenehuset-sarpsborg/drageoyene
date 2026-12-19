@@ -30,3 +30,9 @@ All balanse styres fra docs/game.mjs, og den identiske motoren i supabase/functi
 Trykk på en tomt for å bygge. Velg et eksisterende bygg for å flytte det eller forbedre det. De fire elementbyggene gir ekstra helse til sine egne drager. Smia og vakttårnet styrker hele laget i kampanjen. Redet er klart fra start. Glørhale + Moserygg gir Solrot. Skyflo og Jadestrøm krever henholdsvis seks og ti ulike seire. Ingen egg har tidslås.
 
 Velg PvP og lag rom. Del den åttesifrede heksadesimale koden med en venn. Den andre spilleren åpner PvP på en annen enhet eller i en separat nettleserprofil og skriver koden. Vennedueller bruker en lokal, tilfeldig spiller-ID som tilgangsnøkkel, ingen e-post. Behold samme nettleser og ikke slett nettstedsdata under kampen. Matchen varer maksimalt ett døgn. Serveren avgjør trekk, tur og resultat. PvP er uformelt, uten premie eller rangering. For ny installasjon kjøres duel.sql og funksjonen duel publiseres med egen romautentisering. Spillbalanse ligger i docs/game.mjs, kopieres til begge Edge Functions ved endringer.
+
+## Havly i 3D
+
+Dra for å flytte kameraet, klyp for å zoome eller trykk på siktekorset for å få oversikt. Velg Bygg for å se tomtene. Trykk på en bygning for å flytte eller oppgradere den. Nye spill har kratt og stein på to tomter. Eldre lagringer får ingen nye hindringer.
+
+Three.js-scenen i `src/island.ts` bruker prosedyregenererte modeller og deler lagring med 2D-visningen. Kjør `npm run island` etter endringer og sjekk inn `docs/island.mjs` sammen med kilden. Øk versjonen i `docs/sw.js` ved publisering. Hvis WebGL ikke starter, brukes 2D-visningen automatisk.

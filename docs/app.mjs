@@ -1,5 +1,5 @@
 import {sb,api,leaderboard,loadProgress,writeProgress} from './cloud.mjs';
-import {BALANCE as B,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,upgradeCost,claim,multiplier,hatch} from './game.mjs';
+import {BALANCE as B,clearField,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,upgradeCost,claim,multiplier,hatch} from './game.mjs';
 import {drawDragon,drawLandscape} from './art.mjs';
 const app=document.querySelector('#app'), KEY='vindfarerne-save-1';
 const readLocal=k=>{try{let v=JSON.parse(localStorage.getItem(k));return v?.version===1?v:newSave()}catch{return newSave()}};
@@ -50,7 +50,7 @@ function header(){return '<header class="top"><div class="brand"><img class="bra
 function nav(){return '<nav class="nav">'+[['home','⌂','Øya'],['map','✦','Kart'],['dragons','♧','Drager'],['duel','⚔','PvP'],['online','◎','Daglig']].map(([id,icon,name])=>btn('<b>'+icon+'</b>'+name,'view:'+id,view===id?'active':'')).join('')+'</nav>'}
 function collection(){let u=unlocked(s).map(d=>d.id);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragebok</div><h2>Samlingen</h2></div><div class="pill gold">'+u.length+' / '+B.dragons.length+'</div></div><p class="muted" style="margin-bottom:14px">Tre drager i laget. Trykk «Velg lag» for å erstatte en av de aktive dragene. Oppgraderinger gjelder kampanjen.</p><div class="collection">'+B.dragons.map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+dragonArt(d.id)+'<div class="row spread"><h3>'+d.name+'</h3>'+elem(d)+'</div><p>'+(owns?'Nivå '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK':d.recipe?'Klekkes med '+d.recipe.map(id=>dragon(id).name).join(' + ')+' etter '+d.unlock+' seire':'Oppdages ved '+d.unlock+' fullførte ekspedisjoner')+'</p><div class="row">'+(owns?btn(on?'I laget ✓':'Velg lag','team:'+d.id,on?'ghost':'small',on)+btn(l===B.maxLevel?'Maks nivå':'◈ '+upgradeCost(l)+' · Oppgrader','upgrade:'+d.id,'small',l===B.maxLevel||s.coins<upgradeCost(l)):canHatch?btn('Åpne redet','breed','primary small'):'<span class="muted">🔒 Låst</span>')+'</div></article>'}).join('')+'</div></section>'}
 function onlineView(){return '<div class="layout"><section class="panel pad stack"><div class="eyebrow">Fellesarena</div><h2>Dagens ekspedisjon</h2><p>Alle får samme tre drager og motstandere, uavhengig av oppgraderinger. Spill også uten nett; resultatet kan sendes inn når du er online samme dag.</p><div class="team">'+DAILY_TEAM.map(id=>'<div class="dragon-mini">'+dragonArt(id)+'<strong>'+dragon(id).name+'</strong>'+elem(dragon(id))+'</div>').join('')+'</div>'+btn('Spill utfordringen','daily','primary')+'<div class="notice">Beste lokale poengsum i dag: <b>'+(s.daily[dayKey()]?.score||0)+'</b></div><label for="name">Visningsnavn på resultatlisten</label><input id="name" maxlength="24" placeholder="Ditt kallenavn" value="'+safe(s.name)+'">'+btn('Send dagens beste resultat','publish','',!s.daily[dayKey()]||!online||!account)+'<p class="muted">'+(account?safe(cloudStatus):'Logg inn for å sende resultater.')+'</p><p class="muted">'+safe(submission)+'</p></section><section class="panel pad stack"><div class="row spread"><h2>Resultatliste</h2>'+btn('↻','refresh','small')+'</div><p class="muted">'+safe(boardStatus||'Laster inn …')+'</p><div>'+board.map((r,i)=>'<div class="board-row"><b class="gold">'+(i+1)+'</b><span>'+safe(r.name)+'</span><b>'+r.score+'</b></div>').join('')+'</div><hr style="border:0;border-top:1px solid #ffffff20;width:100%"><h3>Varsler og installasjon</h3><p class="muted">Frivillig varsel når en ny fellesarena er tilgjengelig. Ingen påminnelser om å spille eller kjøpe.</p>'+btn('Aktiver pushvarsler','notify','ghost')+btn('Slå av pushvarsler','unnotify','ghost small')+btn('Installer på hjemskjermen','install','ghost')+'<p class="muted">'+(online?'Online':'Offline – kampanjen er tilgjengelig')+'</p></section></div>'}
-function render(){app.innerHTML='<main class="app">'+header()+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>';document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let canvas=document.querySelector('#world,#atlas');if(canvas){world(canvas,view==='map',sites());let sea=canvas.closest('.sea');if(view==='home')sea.scrollLeft=(sea.scrollWidth-sea.clientWidth)/2}}
+function render(){unmount?.();unmount=null;app.innerHTML='<main class="app">'+header()+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>';document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let root=document.querySelector('#havly');if(root)showIsland(root);let canvas=document.querySelector('#world,#atlas');if(canvas){world(canvas,view==='map',sites());let sea=canvas.closest('.sea');if(view==='home')sea.scrollLeft=(sea.scrollWidth-sea.clientWidth)/2}}
 function start(i,daily=false){if(!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;stageIndex=i;mode=daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
 function fighter(unit,enemy){let d=dragon(unit.id);return '<div class="fighter '+(enemy?'enemy':'player')+'" id="'+(enemy?'enemy':'player')+'"><div class="fighter-info"><div class="row spread"><strong>'+d.name+'</strong>'+elem(d)+'</div><div class="hp"><i style="width:'+unit.hp/unit.max*100+'%"></i></div><div class="row spread"><small>'+unit.hp+' / '+unit.max+' HP</small><small class="focus">'+(enemy?'':'◆'.repeat(unit.focus)+'◇'.repeat(B.focusMax-unit.focus))+'</small></div></div>'+dragonArt(unit.id)+'</div>'}
 function battleView(){let p=battle.players[battle.p],e=battle.enemies[battle.e],md=multiplier(dragon(p.id).element,dragon(e.id).element),dis=paused||done;return '<section class="panel"><div class="arena"><canvas class="arena-bg" data-landscape="arena"></canvas><div class="battle-head"><div><strong>'+battle.stage.name+'</strong><div class="muted">Trekk '+battle.turn+' · Mål ≤ '+battle.stage.target+' · Fiender '+battle.enemies.filter(x=>x.hp>0).length+'/'+battle.enemies.length+'</div></div>'+btn('Pause ⏸','pause','small ghost',done)+'</div><div class="fighters">'+fighter(p,false)+fighter(e,true)+'</div></div><div class="battle-log">'+safe(battle.log[0])+' · '+(md>1?'Elementfordel ×'+md:md<1?'Elementulempe ×'+md:'Nøytral matchup')+( (battle.turn+1)%3===0?' · ⚠ Kraftangrep varslet':'')+'</div><div class="actions">'+btn('<strong>⚔ Angrep</strong><small>+1 fokus</small>','move:attack','primary',dis)+btn('<strong>✦ '+dragon(p.id).skill+'</strong><small>Koster 2 fokus</small>','move:skill','',dis||p.focus<B.skillCost)+btn('<strong>◈ Forsvar</strong><small>Skjold · helbredelse · +1 fokus</small>','move:guard','',dis)+'</div><div class="bench"><span class="muted">Bytt drage:</span>'+battle.players.map((x,i)=>btn(dragon(x.id).name+' · '+x.hp+' HP','switch:'+i,battle.p===i?'selected':'',dis||battle.p===i||x.hp===0)).join('')+'</div><div class="notice">Elementer: Glo → Rot → Storm → Flod → Glo. Pilen betyr at elementet til venstre er sterkt mot det neste.</div></section>'}
@@ -74,6 +74,8 @@ case 'logout':if(dirty)await syncCloud();if(dirty){toast('Lokal progresjon er ik
 case 'sync':if(!cloudReady){toast('Skyen er utilgjengelig. Bruk Hent skyprogresjon etter å ha fått nett, eller logg inn på nytt.')}else{dirty=true;await syncCloud();closeModal();render();toast(cloudStatus)}break;
 case 'loadcloud':modal('<h2>Hent skyprogresjon?</h2><p>Dette erstatter kontoens lokale progresjon på denne enheten.</p><div class="stack">'+btn('Hent fra skyen','confirmcloud','primary')+btn('Avbryt','close','ghost')+'</div>');break;
 case 'confirmcloud':await loadCloud();break;
+case 'editIsland':building=!building;render();break;
+case 'clearField':if(clearField(s,+v)){save();closeModal();render();sound('win');toast('Tomten er klar')}break;
 case 'lot':lot(+v);break;
 case 'node':node(+v);break;
 case 'build':construct(+v,+w);break;
@@ -113,9 +115,28 @@ let moving=-1,pair=[],busy=false,room=null,pending=false
 const sites=()=>s.sites??=Array.from({length:9},(_,i)=>i===4?{t:0,l:1}:null)
 const level=t=>sites().find(x=>x?.t===t)?.l||0
 const pin=(pt,html,action,cls='',disabled=false)=>'<button class="pin '+cls+'" style="left:'+pt[0]+'%;top:'+pt[1]+'%" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+html+'</button>'
+let flat=false,unmount,building=false
 function home(){
+ if(flat)return flatHome()
  const n=next()<0?11:next()
- return '<section class="sea panel"><div class="arch"><canvas id="world"></canvas>'+plots.map((pt,i)=>{let p=sites()[i];return pin(pt,p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' · Egg':''):'＋','lot:'+i,p?'built':'empty')}).join('')+s.team.map((id,i)=>'<div class="roam r'+i+'">'+dragonArt(id)+'</div>').join('')+'</div><div class="crest"><small>DRAGEØYENE</small><h2>Havly</h2><small>'+unlocked(s).length+' drager · Rekord '+s.high+'</small></div><div class="dock">'+(moving>=0?btn('Velg ledig tomt · Avbryt','cancelmove'):btn(s.egg?'Klekk egg':'Par drager','breed')+btn('PvP','view:duel')+btn('Spill · '+(n+1),'start:'+n,'primary'))+'</div></section><p class="muted tip">Trykk + for å bygge. Trykk på et bygg for å flytte eller oppgradere det.</p>'
+ const markers=sites().map((p,i)=>{
+   const debris=s.debris?.[i]
+   const label=p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' · Egg':''):debris?'Rydd '+debris.toLowerCase():'＋'
+   return btn(label,'lot:'+i,'marker '+(p?'house':debris?'brush':'vacant'),moving>=0&&!!p)
+ }).join('')
+ return '<section id="havly" class="'+(building||moving>=0?'editing':'')+'">'+markers+
+ '<div class="islandName"><strong>Havly</strong><small>'+unlocked(s).length+' drager · Rekord '+s.high+'</small></div><div class="lens"><button aria-label="Zoom inn" data-camera="1.3">+</button><button aria-label="Sentrer øya" data-camera="0">⌖</button><button aria-label="Zoom ut" data-camera=".77">−</button></div>'+
+ '<div class="islandActions">'+(moving>=0?btn('Velg tomt · Avbryt','cancelmove'):btn(building?'Ferdig':'Bygg','editIsland')+btn(s.egg?'Klekk egg':'Par drager','breed')+btn('Spill · '+(n+1),'start:'+n,'primary'))+'</div></section>'
+}
+function showIsland(root){
+ const fail=()=>{if(root.isConnected){flat=true;render()}}
+ import('./island.mjs').then(({mount})=>{
+   if(root.isConnected)unmount=mount(root,sites(),s.team.map(id=>({...dragon(id),habitat:B.elements.indexOf(dragon(id).element)+1})),s.debris||{},fail)
+ }).catch(err=>{console.warn('Havly bruker 2D',err);fail()})
+}
+function flatHome(){
+ const n=next()<0?11:next()
+ return '<section class="sea panel"><div class="arch"><canvas id="world"></canvas>'+plots.map((pt,i)=>{let p=sites()[i];return pin(pt,p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' · Egg':''):s.debris?.[i]?'Rydd':'＋','lot:'+i,p?'built':'empty')}).join('')+s.team.map((id,i)=>'<div class="roam r'+i+'">'+dragonArt(id)+'</div>').join('')+'</div><div class="crest"><small>DRAGEØYENE</small><h2>Havly</h2><small>'+unlocked(s).length+' drager · Rekord '+s.high+'</small></div><div class="dock">'+(moving>=0?btn('Velg ledig tomt · Avbryt','cancelmove'):btn(s.egg?'Klekk egg':'Par drager','breed')+btn('PvP','view:duel')+btn('Spill · '+(n+1),'start:'+n,'primary'))+'</div></section><p class="muted tip">Trykk + for å bygge. Trykk på et bygg for å flytte eller oppgradere det.</p>'
 }
 function map(){
  return '<section class="sea panel"><div class="arch"><canvas id="atlas"></canvas>'+route.map((pt,i)=>pin(pt,(i+1)+'<small>'+medal(s.clears[i]?.medals)+'</small>','node:'+i,'node '+(next()===i?'current':''),i>0&&!s.clears[i-1])).join('')+'</div></section><p class="tip">Havly　→　Mosekrone　→　Nordseil　 ·　'+Object.values(s.clears).reduce((a,b)=>a+b.medals,0)+'/36 ★</p>'
@@ -124,6 +145,12 @@ function node(i){let st=B.stages[i];modal('<b class="gold">'+st.region+' · '+(i
 function paint(){document.querySelectorAll('.modal [data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon))}
 const benefit=(t,l)=>!t?'Kombiner to drager og klekk egg':t===5?'Alle får +'+l*B.atkBuff+' angrep':(t===6?'Alle':B.elements[t-1])+' får +'+l*B.hpBuff+' HP'
 function lot(i){
+ const obstacle=s.debris?.[i]
+ if(obstacle&&!sites()[i]){
+   const price=B.removal[obstacle]
+   modal('<h2>Rydd '+obstacle.toLowerCase()+'?</h2><p>Tomt '+(i+1)+' blir ledig med en gang. Du har ◈ '+s.coins+'.</p><div class="stack">'+btn('Rydd · ◈ '+price,'clearField:'+i,'primary',s.coins<price)+btn('Avbryt','close')+'</div>')
+   return
+ }
  let p=sites()[i]
  if(moving>=0&&!p){sites()[i]=sites()[moving];sites()[moving]=null;moving=-1;save();render();sound('win');return}
  if(!p){modal('<h2>Bygg på øya</h2><p>◈ '+s.coins+' · Bonuser gjelder kampanjen.</p><div class="stack">'+B.plots.map(([name,c,n],t)=>!t||level(t)?'':btn(name+' · '+(count()<n?'Krever '+n+' seire':'◈ '+c)+'<br><small>'+benefit(t,1)+'</small>','build:'+i+':'+t,'',count()<n||s.coins<c)).join('')+btn('Lukk','close')+'</div>');return}
@@ -131,6 +158,7 @@ function lot(i){
  modal('<h2>'+B.plots[p.t][0]+'</h2><p>'+benefit(p.t,p.l)+'</p><div class="stack">'+(!p.t?btn('Åpne redet','breed','primary'):p.l<B.buildMax?btn('Oppgrader · ◈ '+c,'build:'+i+':'+p.t,'primary',s.coins<c):'Maks nivå')+btn('Flytt','relocate:'+i)+btn('Lukk','close')+'</div>')
 }
 function construct(i,t){
+ if(s.debris?.[i])return
  let p=sites()[i],l=p?.l||0,[name,c,n]=B.plots[t];c+=B.buildStep*l
  if(!t||count()<n||l>=B.buildMax||s.coins<c||(p?p.t!==t:level(t)))return
  s.coins-=c;sites()[i]={t,l:l+1};save();closeModal();render();sound('win');toast(name+' · '+benefit(t,l+1))

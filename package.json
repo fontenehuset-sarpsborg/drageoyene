@@ -6,14 +6,16 @@
     "doc": "docs"
   },
   "scripts": {
-    "build": "esbuild cloud-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=docs/supabase-client.mjs",
-    "test": "node --test tests.mjs"
+    "build": "esbuild cloud-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=docs/supabase-client.mjs && npm run island",
+    "test": "node --test tests.mjs",
+    "island": "esbuild src/island.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/island.mjs"
   },
   "keywords": [],
   "author": "",
   "type": "commonjs",
   "dependencies": {
-    "@supabase/supabase-js": "2.120.1"
+    "@supabase/supabase-js": "2.120.1",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
