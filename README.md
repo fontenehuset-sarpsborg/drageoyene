@@ -23,3 +23,8 @@ Prosjekt: rdxcxruoqluttdgrmugh. Kun en offentlig publishable key ligger i docs/c
 
 Kampanje kan spilles uten Supabase; registrering, skyprogresjon, resultater og push krever at Supabase-oppsettet er fullført. Kampanjefremdriften er en klientstyrt personlig save og brukes aldri til konkurransestyrke. Global konkurranse er verifisert, men ikke botbeskyttet. Skjemasikkerhet og integrasjon må testes mot faktisk prosjekt før offentlig lansering.
 All balanse styres fra docs/game.mjs, og den identiske motoren i supabase/functions/game-api/game.mjs skal oppdateres samtidig.
+
+## Øyoppdatering
+Trykk på en tomt for å bygge. Velg et eksisterende bygg for å flytte det eller forbedre det. De fire elementbyggene gir ekstra helse til sine egne drager. Smia og vakttårnet styrker hele laget i kampanjen. Redet er klart fra start. Glørhale + Moserygg gir Solrot. Skyflo og Jadestrøm krever henholdsvis seks og ti ulike seire. Ingen egg har tidslås.
+
+Velg PvP og lag rom. Del den åttesifrede heksadesimale koden med en venn. Den andre spilleren åpner PvP på en annen enhet eller i en separat nettleserprofil og skriver koden. Vennedueller bruker en lokal, tilfeldig spiller-ID som tilgangsnøkkel, ingen e-post. Behold samme nettleser og ikke slett nettstedsdata under kampen. Matchen varer maksimalt ett døgn. Serveren avgjør trekk, tur og resultat. PvP er uformelt, uten premie eller rangering. For ny installasjon kjøres duel.sql og funksjonen duel publiseres med egen romautentisering. Spillbalanse ligger i docs/game.mjs, kopieres til begge Edge Functions ved endringer.

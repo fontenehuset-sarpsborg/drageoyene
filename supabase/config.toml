@@ -1,3 +1,6 @@
 project_id = "drageoyene"
 [functions.game-api]
 verify_jwt = false
+
+[functions.duel]
+verify_jwt = false

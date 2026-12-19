@@ -1,5 +1,6 @@
 // Endre alle spillbalanseverdier her. Ingen betalingsmekanikker.
 export const BALANCE = {
+  plots:[['Rede',0,0],['Glødhule',30,0],['Tidehall',35,1],['Rotlund',40,2],['Stormspir',50,3],['Smie',60,4],['Vakttårn',75,5]],buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   maxLevel: 5, upgradeBase: 45, upgradeStep: 35, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
@@ -17,7 +18,7 @@ export const BALANCE = {
     {id:'thicket',name:'Barkhorn',element:'Rot',hp:151,atk:23,skill:'Kjemperot',color:'#557e62',accent:'#c8f3a1',unlock:7,form:0},
     {id:'aurora',name:'Nordseil',element:'Storm',hp:118,atk:30,skill:'Himmelrift',color:'#9775c8',accent:'#ffb9ec',unlock:9,form:1},
     {id:'star',name:'Stjerneglød',element:'Glo',hp:139,atk:31,skill:'Stjerneregn',color:'#ef9c6a',accent:'#fff5ba',unlock:12,form:3},
-    {id:'sunroot',name:'Solrot',element:'Rot',hp:141,atk:25,skill:'Solspire',color:'#dbab67',accent:'#edecaa',unlock:4,form:2,recipe:['ember','fern']},
+    {id:'sunroot',name:'Solrot',element:'Rot',hp:141,atk:25,skill:'Solspire',color:'#dbab67',accent:'#edecaa',unlock:0,form:2,recipe:['ember','fern']},
     {id:'skytide',name:'Skyflo',element:'Storm',hp:125,atk:27,skill:'Skybrudd',color:'#78b7d6',accent:'#e0c6ff',unlock:6,form:1,recipe:['brook','kite']},
     {id:'jade',name:'Jadestrøm',element:'Flod',hp:153,atk:27,skill:'Jadeflom',color:'#53bca0',accent:'#d8ffbb',unlock:10,form:0,recipe:['fern','opal']}
   ],
