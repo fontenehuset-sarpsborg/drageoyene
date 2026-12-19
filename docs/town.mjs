@@ -47,10 +47,13 @@ export function town(root,s,ui){
    cam.x=bound(cam.x,1536,w/k);cam.y=bound(cam.y,1024,h/k)
    layer.style.transform='translate('+(w/2-k*cam.x)+'px,'+(h/2-k*cam.y)+'px) scale('+k+')'
    layer.style.setProperty('--label',clamp(12/k,14,27)+'px')
+   layer.style.setProperty('--nest-label',Math.min(64,11/k)+'px')
    for(const gate of layer.querySelectorAll('.gate')){
      const left=w/2+k*(parseFloat(gate.style.left)-cam.x)
      const top=h/2+k*(parseFloat(gate.style.top)-cam.y)
      const margin=clamp(12/k,14,27)*k*5
+     const inset=w>h?Math.min(94,h*.25):0
+     gate.style.marginTop=inset?(clamp(top,inset,h-inset-6)-top)/k+'px':''
      gate.hidden=left<margin||left>w-margin||top<32||top>h-32
    }
    root.classList.toggle('compact',k<.89)
@@ -69,23 +72,23 @@ export function town(root,s,ui){
  }
  function populate(){
    sceneItems.innerHTML=sites.map((p,i)=>p&&!p.stored&&unlockedZone(s,zone(p.x,p.y))?drawObject(p,i):'').join('')
-   layer.querySelector('.gates').innerHTML=regions.map(([name,cost,required,x,y],r)=>unlockedZone(s,r)?'':'<button class="gate" style="left:'+x+'px;top:'+y+'px" data-town="region:'+r+'">'+name+'<small>'+(wins(s)<required?'Locked · '+required+' wins':'Unlock · ◈ '+cost)+'</small></button>').join('')
+   layer.querySelector('.gates').innerHTML=regions.map(([name,cost,required,x,y],r)=>unlockedZone(s,r)?'':'<button class="gate" style="left:'+x+'px;top:'+y+'px" data-town="region:'+r+'">'+name+'<small>'+(wins(s)<required?'Locked · '+required+' wins':'Unlock · <i class="coinChip" aria-label="coins"></i>'+cost)+'</small></button>').join('')
    grid.innerHTML=[...cells.values()].filter(c=>unlockedZone(s,c.r)).map(c=>'<i style="left:'+c.x*dx+'px;top:'+c.y*dy+'px"></i>').join('')
  }
  function shop(which=0){
    tab=which
-   let html=title('Island Shop','◈ '+s.coins+' · '+wins(s)+' campaign wins')
+   let html=title('Island Shop','<i class="coinChip" aria-label="coins"></i>'+s.coins+' · '+wins(s)+' campaign wins')
    html+='<div class="shopTabs">'+tabs.map((name,i)=>action(name,'shop:'+i,i===tab?'selected':'')).join('')+'</div><div class="goods">'
    if(tab===2){
      regions.forEach(([name,cost,required,x,y],r)=>{
        const open=unlockedZone(s,r)
        const count=[...cells.values()].filter(c=>c.r===r).length
-       html+=action('<b>'+name+'</b><small>'+count+' cells · '+(open?'Open':required+' wins · ◈ '+cost)+'</small><strong>'+(open?'Visit':'View expansion')+'</strong>','region:'+r,'good region r'+r)
+       html+=action('<b>'+name+'</b><small>'+count+' cells · '+(open?'Open':required+' wins · <i class="coinChip" aria-label="coins"></i>'+cost)+'</small><strong>'+(open?'Visit':'View expansion')+'</strong>','region:'+r,'good region r'+r)
      })
    }else{
      const row=(t,i)=>{
        const [name,cost,,w,h]=goods[t],error=i<0?available(s,t):''
-       html+=action(picture(t,54,false,undefined,i<0?1:sites[i].l)+'<b>'+name+'</b><small>'+w+' × '+h+' · '+info(t)+'</small><strong>'+(i>=0?'Place · Free':error==='Owned'?error:'◈ '+cost+(error?' · '+error:''))+'</strong>',i<0?'buy:'+t:'restore:'+i,'good',!!error)
+       html+=action(picture(t,54,false,undefined,i<0?1:sites[i].l)+'<b>'+name+'</b><small>'+w+' × '+h+' · '+info(t)+'</small><strong>'+(i>=0?'Place · Free':error==='Owned'?error:'<i class="coinChip" aria-label="coins"></i>'+cost+(error?' · '+error:''))+'</strong>',i<0?'buy:'+t:'restore:'+i,'good',!!error)
      }
      if(tab===3){
        sites.forEach((p,i)=>{if(p?.stored)row(p.t,i)})
@@ -98,7 +101,7 @@ export function town(root,s,ui){
  function region(r){
    const [name,cost,need,x,y]=regions[r]
    if(unlockedZone(s,r)){close();focus(x,y);return}
-   modal(title(name,'Island expansion')+'<p>'+need+' campaign wins required · '+wins(s)+' completed</p><p>Unlock building land across the bridge. Clear local obstacles and move your buildings here for free.</p><p>Balance ◈ '+s.coins+(s.coins>=cost?' → '+(s.coins-cost):' · Need '+(cost-s.coins)+' more')+'</p>'+action('Unlock · ◈ '+cost,'unlock:'+r,'primary',s.coins<cost||wins(s)<need))
+   modal(title(name,'Island expansion')+'<p>'+need+' campaign wins required · '+wins(s)+' completed</p><p>Unlock building land across the bridge. Clear local obstacles and move your buildings here for free.</p><p>Balance <i class="coinChip" aria-label="coins"></i>'+s.coins+(s.coins>=cost?' → '+(s.coins-cost):' · Need '+(cost-s.coins)+' more')+'</p>'+action('Unlock · <i class="coinChip" aria-label="coins"></i>'+cost,'unlock:'+r,'primary',s.coins<cost||wins(s)<need))
  }
  function farmLabel(i){
    const p=sites[i],status=cropStatus(p)
@@ -135,7 +138,7 @@ export function town(root,s,ui){
    }
    return '<div class="cropGrid">'+B.care.crops.map((c,n)=>action(
      picture(FARM,46,false,21+n)+'<b>'+c.name+'</b><small>'+c.minutes+' min · +'+yieldFor({l:Math.max(p.l,c.level)},c)+' food</small><strong>'+
-     (p.l<c.level?'Farm Lv. '+c.level:c.coins?'Plant · ◈ '+c.coins:'Plant free')+'</strong>',
+     (p.l<c.level?'Farm Lv. '+c.level:c.coins?'Plant · <i class="coinChip" aria-label="coins"></i>'+c.coins:'Plant free')+'</strong>',
      'plant:'+i+':'+n,'seed',c.level>p.l||s.coins<c.coins)).join('')+'</div>'
  }
  function habitat(i){
@@ -169,24 +172,24 @@ export function town(root,s,ui){
    document.querySelector("#toast")?.classList.remove("show")
    const p=sites[i],t=p.t,[name,cost]=goods[t],price=cost+B.buildStep*p.l
    const [w,h]=shape(p)
-   let html=title(name,w+' × '+h+' · ◈ '+s.coins)+picture(t,90,p.flip,undefined,p.l)
+   let html=title(name,w+' × '+h+' · <i class="coinChip" aria-label="coins"></i>'+s.coins)+picture(t,90,p.flip,undefined,p.l)
    if(isHabitat(p)||t===FARM){
      const house=isHabitat(p)
-     html=title(name+' · Lv. '+p.l,'◈ '+s.coins+' · '+s.food+' food · '+(house?residents(s,i).length+'/'+capacity(p)+' residents':'Farm '+(sites.slice(0,i).filter(x=>x?.t===FARM).length+1)))+
+     html=title(name+' · Lv. '+p.l,'<i class="coinChip" aria-label="coins"></i>'+s.coins+' · '+s.food+' food · '+(house?residents(s,i).length+'/'+capacity(p)+' residents':'Farm '+(sites.slice(0,i).filter(x=>x?.t===FARM).length+1)))+
        '<div class="tierLine">'+[1,2,3].map(n=>'<div class="'+(p.l===n?'currentTier':'')+'">'+picture(t,48,false,undefined,n)+'<small>Lv. '+n+'</small></div>').join('')+'</div>'+
        (house?habitat(i):crops(i))+'<div class="row editOptions">'+
-       (p.l<B.buildMax?action('Upgrade · ◈ '+price,'upgrade:'+i,'small',s.coins<price):'<small>Max level</small>')+
+       (p.l<B.buildMax?action('Upgrade · <i class="coinChip" aria-label="coins"></i>'+price,'upgrade:'+i,'small',s.coins<price):'<small>Max level</small>')+
        action('Close-up','look:'+i,'small')+action('Move','move:'+i,'small')+action('Store','store:'+i,'small',!!p.crop)+'</div>'
      if(!house&&p.l<B.buildMax)html+='<p class="muted">Next level unlocks '+B.care.crops[p.l].name+' and +'+(B.care.yieldPercent[p.l]-100)+'% yield over base.</p>'
      modal('<div class="property">'+html+'</div>');ui.paint();return
    }
    if(obstacle(t)){
-     html+='<p>Clear '+w*h+' cells instantly. This cannot be undone.</p>'+action('Clear · ◈ '+cost,'clear:'+i,'primary',cost>s.coins)
+     html+='<p>Clear '+w*h+' cells instantly. This cannot be undone.</p>'+action('Clear · <i class="coinChip" aria-label="coins"></i>'+cost,'clear:'+i,'primary',cost>s.coins)
    }else{
      html+='<p>'+info(t)+'</p><div class="row editOptions">'
      if(t===0)html+=action('Open nest','nest','primary')
      if(t===7)html+=action('Open shop','shop:0','primary')
-     if(t&&t<=6)html+=p.l<B.buildMax?action('Upgrade · ◈ '+price,'upgrade:'+i,'primary',s.coins<price):'<b>Max level</b>'
+     if(t&&t<=6)html+=p.l<B.buildMax?action('Upgrade · <i class="coinChip" aria-label="coins"></i>'+price,'upgrade:'+i,'primary',s.coins<price):'<b>Max level</b>'
      html+=action('Move','move:'+i)+(t?action('Store','store:'+i):'')+action('Select more','multi:'+i)+'</div>'
      if(t>0&&t<=8)html+='<p class="muted">Storage pauses the building’s benefit. Moving is free.</p>'
    }
@@ -212,7 +215,7 @@ export function town(root,s,ui){
    const {p,i,group}=draft,plan=group?groupPlan(s,group,p.x,p.y):null
    const msg=group?plan.error:reason(s,p,i),price=i<0?goods[p.t][1]:0
    preview.innerHTML=(plan?.items||[p]).map(p=>{const b=bounds(p);return '<div class="foot '+(msg?'invalid':'')+'" style="left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px"></div>'+drawObject(p,-1,true)}).join('')
-   const status=msg?'✕ '+msg:'✓ '+(group?group.length+' items':goods[p.t][0])+' · '+(price?'◈ '+s.coins+' → '+(s.coins-price):'Free')
+   const status=msg?'✕ '+msg:'✓ '+(group?group.length+' items':goods[p.t][0])+' · '+(price?'<i class="coinChip" aria-label="coins"></i>'+s.coins+' → '+(s.coins-price):'Free')
    if(panel.dataset.state!==status||!panel.querySelector('[data-town="confirm"]')){
      panel.dataset.state=status
      panel.innerHTML='<span role="status">'+status+'</span>'+action('Cancel','end')+(group?'':action('Flip','flip'))+action('Place','confirm','primary',!!msg)

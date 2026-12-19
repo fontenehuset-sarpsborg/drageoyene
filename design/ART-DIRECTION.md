@@ -19,3 +19,11 @@ På en skjerm på 844 × 390 skal du kjenne igjen laget før du leser et navn. H
 
 ## Før større artsutvidelser
 Dagens klient laster to ark med 12 drager og 9 miljømotiver. Del videre utvidelser i mindre ark som lastes ved behov, med små portretter for drageboken. Mål minne og bildefrekvens på fysisk mobil. Animerte posisjoner og partikler er første trinn. Neste trinn er separate ledd og gjenbrukbare bevegelser per kroppsform. Bevar lagdelte kildefiler for nye figurer.
+
+## Windfarers interface
+
+Use the raised teal and blue surfaces in docs/voyage.css with warm brass rims, upper-left highlights and cool shadows. Reserve the gold fill for the main action or an active tab. Preserve the dragon silhouette, unobstructed nest and unobstructed battle targets. Keep labels as live English text. Avoid platform-dependent emoji for item, combat and navigation art.
+
+The two WebP sheets use four rows and four columns with transparent gutters, indexed left to right from zero. docs/emblems.webp covers navigation, island actions, resources and account controls. docs/sigils.webp covers elemental marks, action glyphs, weather and items. Keep the crop proportions and precache both files. Provide an accessible name for every icon-only control.
+
+Use the split island dock in landscape and two rows in portrait. Outside the island, reserve the left edge for navigation in landscape and the lower edge in portrait. Keep the current book filter visible after a refresh. Verify the active egg countdown with large resource counts, the Daily refresh control, the smallest shop dialog and keyboard focus. Run qa/interface-mobile.cjs with Playwright and Chromium at 320 × 568, 390 × 844, 568 × 320, 667 × 375 and 844 × 390. Also run the combat, sanctuary, evolution, island and breeding journeys before release.
