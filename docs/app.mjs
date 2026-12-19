@@ -232,11 +232,11 @@ let unmount
 function home(){
  const n=next()<0?11:next()
  return '<section id="havly"><div class="townLayer"><div class="cells"></div><div class="placed"></div><div class="gates"></div><div class="preview"></div></div>'+
- '<div class="islandName"><strong>Tidehaven</strong><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small></div><div class="lens"><button aria-label="Zoom in" data-camera="1.3">+</button><button aria-label="Center island" data-camera="0">⌖</button><button aria-label="Zoom out" data-camera=".77">−</button></div>'+
+ '<div class="islandName"><strong>Tidehaven</strong><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small><button class="weather" data-town="weather">Weather</button></div><div class="lens"><button aria-label="Zoom in" data-camera="1.3">+</button><button aria-label="Center island" data-camera="0">⌖</button><button aria-label="Zoom out" data-camera=".77">−</button></div>'+
  '<div class="islandActions"><button data-town="shop:0" class="stall">Shop</button><button data-town="edit">Edit</button>'+btn(nestLabel(),'breed')+btn('Play · '+(n+1),'start:'+n,'primary')+'</div><div class="buildBar"></div></section>'
 }
 function showIsland(root){
- unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,nestLabel,breed:()=>{pair=[];nest()},team:visibleDragons(),art:dragonArt,paint,care})
+ unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,nestLabel,breed:()=>{pair=[];nest()},team:visibleDragons(),art:dragonArt,paint,care,paintResting:group=>group.querySelectorAll("canvas").forEach(c=>drawDragon(c,c.dataset.dragon))})
 }
 function map(){
  return '<section class="sea panel"><div class="arch"><canvas id="atlas"></canvas>'+route.map((pt,i)=>pin(pt,(i+1)+'<small>'+medal(s.clears[i]?.medals)+'</small>','node:'+i,'node '+(next()===i?'current':''),i>0&&!s.clears[i-1])).join('')+'</div></section><p class="tip">Tidehaven　→　Mosscrest　→　Northsail　 ·　'+Object.values(s.clears).reduce((a,b)=>a+b.medals,0)+'/36 ★</p>'

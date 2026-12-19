@@ -2,21 +2,23 @@ import {isHabitat,capacity,residents,fits,farmLimit,FARM,plant,harvest,cropStatu
 import {dragon,unlocked} from './game.mjs'
 import {obstacle} from './land.mjs'
 import {BALANCE as B} from './game.mjs'
-import {buildings,poseRect,islandImages} from './atlas.mjs'
+import {sprite,artWidth,settledTerrain,climate,meadow} from './grove.mjs'
+import {poseRect,islandImages} from './atlas.mjs'
 import {groupPlan,moveGroup,regions,goods,cells,dx,dy,zone,unlockedZone,wins,bounds,shape,available,findSpace,reason,place,swap,unlock,storeItems,purchaseAction} from './land.mjs'
 
 const camera={x:715,y:507,zoom:1,first:true}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const action=(label,cmd,cls='',disabled=false)=>'<button type="button" class="'+cls+'" data-town="'+cmd+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
 const title=(label,sub)=>'<div class="row spread"><div><small class="gold">'+sub+'</small><h2>'+label+'</h2></div>'+action('×','close','dismiss')+'</div>'
-function picture(t,width=64,mirror=false,frame=goods[t][6]){
- const sprite=frame, [x,y,w,h]=buildings[sprite],k=width/w
- return '<span class="townArt" style="width:'+width+'px;height:'+h*k+'px;background-image:url(./'+(sprite>=18?'crops':sprite>=9?'goods':'havly')+'.webp);background-size:'+1254*k+'px auto;background-position:'+(-x*k)+'px '+(-y*k)+'px;transform:'+(mirror&&t===13?'rotate(90deg)':'scaleX('+(mirror?-1:1)+')')+'"></span>'
+function picture(t,width=64,mirror=false,frame=goods[t][6],level=1){
+ const {file,side,rect:[x,y,w,h]}=sprite(t,frame,level),k=width/w
+ return '<span class="townArt" style="width:'+width+'px;height:'+h*k+'px;background-image:url(./'+file+'.webp);background-size:'+side*k+'px auto;background-position:'+(-x*k)+'px '+(-y*k)+'px;transform:'+(mirror&&t===13?'rotate(90deg)':'scaleX('+(mirror?-1:1)+')')+'"></span>'
 }
 function drawObject(p,i,ghost=false){
  const {x,y,w,h}=bounds(p),name=goods[p.t][0]
- const width=Math.max(w,h*1.2)*(p.t===12?1.1:.97)+(p.l-1)*6
- return '<button class="plotItem '+(ghost?'ghostItem':'')+'" aria-label="'+name+'" data-index="'+i+'" style="left:'+(x+w/2)+'px;top:'+(y+h-4)+'px;z-index:'+(ghost?1100:y+h)+'">'+picture(p.t,width,p.flip,p.crop?19:undefined)+
+ const width=artWidth(p)
+ return '<button class="plotItem '+(ghost?'ghostItem':'')+'" aria-label="'+name+'" data-index="'+i+'" data-kind="'+p.t+'" data-tier="'+p.l+'" style="left:'+(x+w/2)+'px;top:'+(y+h-4)+'px;z-index:'+(ghost?1100:y+h)+'">'+picture(p.t,width,p.flip,p.crop?(cropStatus(p)==='Harvest'?20:19):undefined,p.l)+
+ (isHabitat(p)?'<i class="aura"></i>':'')+
  (p.t<9||p.t===FARM?'<span class="lotName">'+name+(p.t&&p.t<7?' · '+p.l:'')+'</span>':'')+'</button>'
 }
 const info=t=>t===FARM?'Grow food in 3–30 min · free berries':[
@@ -32,9 +34,12 @@ export function town(root,s,ui){
  const layer=root.querySelector('.townLayer'),panel=root.querySelector('.buildBar'),grid=layer.querySelector('.cells')
  const sceneItems=layer.querySelector('.placed'),preview=layer.querySelector('.preview')
  const {sites}=s
+ const occupied=new Set(team.map(d=>d.habitat).filter(i=>i>=0))
+ const cycleWeather=climate(root,layer)
+ layer.insertAdjacentHTML('afterbegin',meadow(sites))
  let draft=null,edit=false,selected=[],renderer=null,k=1,tab=0,hold,drag,preferred=null
  const cam=camera
- if(cam.first){cam.first=false;if(root.clientWidth<root.clientHeight){cam.x=475;cam.zoom=1.58}}
+ if(cam.first){cam.first=false;const tall=root.clientWidth<root.clientHeight;cam.x=tall?487:601;cam.zoom=tall?2.08:1.32}
  function position(){
    const w=root.clientWidth,h=root.clientHeight
    k=Math.min(w/1580,h/1040)*cam.zoom
@@ -42,6 +47,14 @@ export function town(root,s,ui){
    cam.x=bound(cam.x,1536,w/k);cam.y=bound(cam.y,1024,h/k)
    layer.style.transform='translate('+(w/2-k*cam.x)+'px,'+(h/2-k*cam.y)+'px) scale('+k+')'
    layer.style.setProperty('--label',clamp(12/k,14,27)+'px')
+   for(const gate of layer.querySelectorAll('.gate')){
+     const left=w/2+k*(parseFloat(gate.style.left)-cam.x)
+     const top=h/2+k*(parseFloat(gate.style.top)-cam.y)
+     const margin=clamp(12/k,14,27)*k*5
+     gate.hidden=left<margin||left>w-margin||top<32||top>h-32
+   }
+   root.classList.toggle('compact',k<.89)
+   root.classList.toggle('overview',k<.45)
    renderer?.position(cam.x,cam.y,k)
  }
  const ratio=()=>Math.min(root.clientWidth/1580,root.clientHeight/1040)
@@ -72,7 +85,7 @@ export function town(root,s,ui){
    }else{
      const row=(t,i)=>{
        const [name,cost,,w,h]=goods[t],error=i<0?available(s,t):''
-       html+=action(picture(t,54)+'<b>'+name+'</b><small>'+w+' × '+h+' · '+info(t)+'</small><strong>'+(i>=0?'Place · Free':error==='Owned'?error:'◈ '+cost+(error?' · '+error:''))+'</strong>',i<0?'buy:'+t:'restore:'+i,'good',!!error)
+       html+=action(picture(t,54,false,undefined,i<0?1:sites[i].l)+'<b>'+name+'</b><small>'+w+' × '+h+' · '+info(t)+'</small><strong>'+(i>=0?'Place · Free':error==='Owned'?error:'◈ '+cost+(error?' · '+error:''))+'</strong>',i<0?'buy:'+t:'restore:'+i,'good',!!error)
      }
      if(tab===3){
        sites.forEach((p,i)=>{if(p?.stored)row(p.t,i)})
@@ -95,7 +108,11 @@ export function town(root,s,ui){
    for(const el of sceneItems.querySelectorAll('[data-index]')){
      const i=+el.dataset.index,p=sites[i]
      if(p.t===0)el.querySelector(".lotName").textContent="Nest · "+ui.nestLabel()
-     if(isHabitat(p))el.querySelector('.lotName').textContent=goods[p.t][0]+' · '+residents(s,i).length+'/'+capacity(p)
+     if(isHabitat(p)){
+       const n=residents(s,i).length
+       el.classList.toggle('inhabited',!!n)
+       if(!el.dataset.count||el.dataset.count!==String(n)){el.dataset.count=String(n);el.querySelector('.lotName').innerHTML='<span>'+goods[p.t][0]+' · </span>'+n+'/'+capacity(p)}
+     }
      if(p.t===FARM){
        const ready=cropStatus(p)==='Harvest'
        const label=el.querySelector('.lotName')
@@ -103,7 +120,7 @@ export function town(root,s,ui){
        label.classList.toggle('ripe',ready)
        if(ready&&!el.dataset.ripe){
          el.dataset.ripe='1'
-         el.querySelector('.townArt').outerHTML=picture(FARM,bounds(p).w*.97+(p.l-1)*6,p.flip,20)
+         el.querySelector('.townArt').outerHTML=picture(FARM,artWidth(p),p.flip,20,p.l)
        }
      }
    }
@@ -152,13 +169,14 @@ export function town(root,s,ui){
    document.querySelector("#toast")?.classList.remove("show")
    const p=sites[i],t=p.t,[name,cost]=goods[t],price=cost+B.buildStep*p.l
    const [w,h]=shape(p)
-   let html=title(name,w+' × '+h+' · ◈ '+s.coins)+picture(t,90,p.flip)
+   let html=title(name,w+' × '+h+' · ◈ '+s.coins)+picture(t,90,p.flip,undefined,p.l)
    if(isHabitat(p)||t===FARM){
      const house=isHabitat(p)
      html=title(name+' · Lv. '+p.l,'◈ '+s.coins+' · '+s.food+' food · '+(house?residents(s,i).length+'/'+capacity(p)+' residents':'Farm '+(sites.slice(0,i).filter(x=>x?.t===FARM).length+1)))+
+       '<div class="tierLine">'+[1,2,3].map(n=>'<div class="'+(p.l===n?'currentTier':'')+'">'+picture(t,48,false,undefined,n)+'<small>Lv. '+n+'</small></div>').join('')+'</div>'+
        (house?habitat(i):crops(i))+'<div class="row editOptions">'+
        (p.l<B.buildMax?action('Upgrade · ◈ '+price,'upgrade:'+i,'small',s.coins<price):'<small>Max level</small>')+
-       action('Move','move:'+i,'small')+action('Store','store:'+i,'small',!!p.crop)+'</div>'
+       action('Close-up','look:'+i,'small')+action('Move','move:'+i,'small')+action('Store','store:'+i,'small',!!p.crop)+'</div>'
      if(!house&&p.l<B.buildMax)html+='<p class="muted">Next level unlocks '+B.care.crops[p.l].name+' and +'+(B.care.yieldPercent[p.l]-100)+'% yield over base.</p>'
      modal('<div class="property">'+html+'</div>');ui.paint();return
    }
@@ -219,6 +237,13 @@ export function town(root,s,ui){
  function handle(cmd){
    const [key,id,arg]=cmd.split(':'),i=+id
    switch(key){
+     case 'look':{
+       const b=bounds(sites[i])
+       close();cam.x=b.x+b.w/2;cam.y=b.y+b.h/2
+       cam.zoom=clamp(Math.min(root.clientWidth/245,root.clientHeight/220)/ratio(),1,5)
+       position();break
+     }
+     case 'weather':cycleWeather();break
      case 'close':preferred=null;close();break
      case 'shop':shop(i);break
      case 'region':region(i);break
@@ -302,13 +327,28 @@ export function town(root,s,ui){
  const resize=new ResizeObserver(position)
  resize.observe(root)
  populate();updatePlots();position()
- const fallback=()=>{renderer?.dispose();renderer=null;root.classList.add('basic')}
- Promise.all([import('./island.mjs'),islandImages(team)]).then(([{mount},images])=>{
+ const fallback=()=>{
+   renderer?.dispose();renderer=null;root.classList.remove('settled');root.classList.add('basic')
+   const group=document.createElement('div')
+   group.className='resting'
+   group.innerHTML=team.map((d,i)=>{
+     const home=sites[d.habitat],b=home&&bounds(home)
+     const peers=team.filter(a=>a.habitat===d.habitat)
+     const x=b?b.x+b.w/2+36*(peers.indexOf(d)-(peers.length-1)/2):[328,627,464][i]
+     const y=b?b.y+b.h-17:[567,420,388][i]
+     return '<span style="left:'+x+'px;top:'+y+'px;width:'+(b?(peers.length===1?74:48):105)+'px">'+ui.art(d.id)+'</span>'
+   }).join('')
+   layer.append(group)
+   ui.paintResting(group)
+ }
+ Promise.all([import('./island.mjs'),islandImages(team)]).then(async ([{mount},images])=>{
+   const settled=await settledTerrain(images[2],sites,occupied)
    if(!root.isConnected||ctrl.signal.aborted)return
    const objects=sites.map((p,index)=>{if(!p||p.stored)return null;
      const b=bounds(p);return {index,t:p.t,x:b.x+b.w/2,y:b.y+b.h/2}
    }).filter(Boolean)
-   renderer=mount(root,objects,team,fallback,images,Object.fromEntries(team.map(({id,age})=>[id,poseRect(id,age)])))
+   renderer=mount(root,objects,team,fallback,images,Object.fromEntries(team.map(({id,age})=>[id,poseRect(id,age)])),settled)
+   root.classList.add('settled')
    position()
  }).catch(fallback)
  const dispose=()=>{clearInterval(ticker);clearTimeout(hold);ctrl.abort();resize.disconnect();renderer?.dispose()}

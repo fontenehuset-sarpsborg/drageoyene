@@ -59,6 +59,11 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number)
    head.rotation.z=.056*Math.sin(t*2.5)+.12*cast
    tail.rotation.z=.12*Math.sin(beat*.64);end.rotation.z=.22*Math.sin(beat*.64-1)
    hind.rotation.z=.09*Math.cos(beat);fore.rotation.z=-.14*Math.cos(beat)+.21*cast
+   if(mode==='walk'){
+     const step=Math.sin(t*5)*.34
+     hind.rotation.z=step;fore.rotation.z=-step
+     head.rotation.z+=.04*Math.sin(t*10)
+   }
    root.position.x=.03+.045*cast
    parts.forEach((p,j)=>{
      const a=j/(parts.length-1)-.5

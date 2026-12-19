@@ -1,0 +1,43 @@
+#havly .weather{display:flex;align-items:center;gap:6px;pointer-events:auto;margin-top:6px;border-radius:20px;border:1px solid #beffed99;background:#082f46de;color:#fff5d2;min-height:35px;font-size:12px;padding:4px 11px}
+.weather b{color:#ffda72;font-size:18px}
+#havly .skyVeil,#havly .isleAir,.resting{position:absolute;inset:0;pointer-events:none}
+.skyVeil{z-index:2;transition:background .7s}
+#havly[data-sky=Twilight] .skyVeil{background:linear-gradient(175deg,#36107368,#79408e26 52%,#ee6d2535)}
+#havly[data-sky=Rain] .skyVeil{background:linear-gradient(#19355859,#2f73861c)}
+#havly[data-sky=Rain] .skyVeil:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(108deg,transparent 0 25px,#e1fbff75 25px 26px,transparent 26px 56px);mask-image:repeating-linear-gradient(23deg,#000 0 12px,transparent 12px 70px);animation:rainfall .9s linear infinite}
+@keyframes rainfall{to{background-position:-177px 0;mask-position:0 228px}}
+.isleAir i,.isleAir div{position:absolute}
+.cascade{background:repeating-linear-gradient(174deg,transparent 0 6px,#edffffcc 8px,transparent 12px 18px);mask-image:repeating-linear-gradient(90deg,#000 0 2px,transparent 3px 6px);animation:fall .66s linear infinite}
+.cascade:after{content:"";position:absolute;inset:85% 0 -6%;background:#efffffab;border-radius:50%;filter:blur(2px)}
+@keyframes fall{to{background-position:0 54px}}
+.sakura{width:13px;height:8px;border-radius:80% 10%;background:#ffbbdc;box-shadow:inset 2px 1px #fff0f5;animation:petals 6s linear infinite}
+@keyframes petals{0%{opacity:0;transform:translate(14px,-50px)}20%,67%{opacity:1}100%{opacity:0;transform:translate(-80px,95px) rotate(320deg)}}
+.cinder,.glint{width:6px;height:6px;border-radius:50%;background:#fff8c7;box-shadow:0 0 10px 4px #ffa63c;animation:drift 4s ease-in-out infinite}
+.glint{box-shadow:0 0 10px 3px #ffff86;opacity:.56}
+[data-sky=Twilight] .glint{width:9px;height:9px;box-shadow:0 0 18px 9px #ffe456}
+@keyframes drift{0%,100%{opacity:0;transform:translate(0,0) scale(.2)}47%{opacity:.92;transform:translate(15px,-33px)}100%{transform:translate(-9px,-80px) scale(.6)}}
+.smoke{left:1309px;top:36px;width:46px;height:38px;border-radius:50%;background:#f7d1af66;filter:blur(9px);animation:mist 4s infinite}
+@keyframes mist{to{transform:translate(74px,-56px) scale(2);opacity:0}}
+.beacon{left:1311px;top:66px;width:42px;height:11px;box-shadow:0 0 28px 14px #ff8811aa;background:#ffcb3699;border-radius:50%;animation:light 2s infinite alternate}
+@keyframes light{to{opacity:.26}}
+#havly .aura{position:absolute;inset:65% 8% 3%;border-radius:50%;box-shadow:0 0 16px 6px var(--light);animation:light 2.3s infinite alternate;pointer-events:none}
+[data-kind="1"]{--light:#ff722a99}
+[data-kind="2"]{--light:#37f4ffb0}
+[data-kind="3"]{--light:#cfff6288}
+[data-kind="4"]{--light:#cb78ffb0}
+#havly.settled:not(.editing) .inhabited .townArt{visibility:hidden}
+#havly:not(.editing) .inhabited .lotName{top:105%}
+.compact .lotName span,.overview .inhabited .lotName,.editing .isleAir,.editing .skyVeil,.editing .weather,.editing .aura,.editing .resting{display:none!important}
+.compact .lotName{font-size:calc(var(--label)*.88);padding:2px 6px}
+.tierLine{display:flex;justify-content:center;align-items:end;gap:14px;margin:5px auto}
+.tierLine>div{display:grid;justify-items:center;gap:3px;font-size:13px;opacity:.7;border-radius:12px;padding:3px 12px}
+.tierLine .currentTier{opacity:1;color:#ffdb7a;background:#012b3588;outline:1px solid #ffda8190}
+#havly.basic .resting span{position:absolute;transform:translate(-50%,-50%)}
+#havly.basic .resting canvas{display:block;position:static;width:100%;height:auto;background:none;pointer-events:none}
+#havly .resting{z-index:1098}
+@media(max-height:350px){#havly:not(.editing) .islandName{display:block;top:68px;transform:none}.islandName>strong,.islandName>small{display:none!important}}
+@media(prefers-reduced-motion:reduce){.isleAir *,.skyVeil:after,#havly .aura{animation:none!important}.skyVeil{transition:none}}
+.meadow{position:absolute;inset:0;width:100%;height:100%;opacity:.67;pointer-events:none}
+.editing .meadow,.gate[hidden]{display:none}
+#havly .islandName{z-index:3}
+#havly.basic{background:radial-gradient(ellipse at 42% 46%,#42d5c3,#027591 70%,#004678)}

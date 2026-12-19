@@ -8,7 +8,7 @@ type Dragon = {level:number,look:number,id:string,color:string,accent:string,for
 let renderer:T.WebGLRenderer
 const tau=Math.PI*2
 const clamp=T.MathUtils.clamp
-export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>void,images:HTMLImageElement[],portraits:Record<string,number[]>){
+export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>void,images:HTMLImageElement[],portraits:Record<string,number[]>,settled:HTMLCanvasElement|null){
   renderer ??= new T.WebGLRenderer({antialias:true,powerPreference:'low-power'})
   const canvas=renderer.domElement
   root.prepend(canvas)
@@ -62,6 +62,7 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
       uniform float time;
       varying vec2 p;
       void main(){
+        float glitter=sin(p.x*12.+sin(p.y*13.+time*.72)*2.8+time)+cos(p.y*24.+sin(p.x*7.)*2.+time*.8);
         float ripple=.15*sin(p.x*2.5+time)+.1*cos(p.y*3.-time);
         float mainDist=length((p+vec2(3.8,0.))*vec2(1.35,1.05));
         float north=length((p-vec2(6.1,4.3))*vec2(2.25,2.05));
@@ -72,6 +73,7 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
         float wave=sin(r*7.-time*1.9);
         sea+=vec3(.18,.19,.18)*smoothstep(.88,1.,wave)*(1.-smoothstep(7.,9.5,r));
         sea+=vec3(.003,.017,.021)*sin(p.y*2.+ripple+time*.52);
+        sea+=vec3(.37,.44,.39)*smoothstep(1.88,2.,glitter)*(.42+.38*sin(p.x*2.-time+sin(p.y*4.)));
         gl_FragColor=vec4(sea,1.);
         #include <colorspace_fragment>
       }
@@ -94,29 +96,26 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
     }
   })
   const shade=new T.MeshBasicMaterial({color:0x214033,transparent:true,opacity:.27,depthWrite:false})
+  const occupied=settled?new T.CanvasTexture(settled):map
+  occupied.colorSpace=T.SRGBColorSpace
+  const still=matchMedia('(prefers-reduced-motion: reduce)')
   const flyers=team.map(({id,habitat},i)=>{
-    const site=lots.findIndex(p=>p?.index===habitat)
-    const pos=lots[site]
+    const home=lots.find(p=>p.index===habitat)
     const peers=team.filter(d=>d.habitat===habitat)
     const slot=peers.findIndex(d=>d.id===id)
-    const x=worldX(pos?pos.x+(peers.length===1?(pos.x>700?-72:72):(slot-(peers.length-1)/2)*79):[338,610,426][i])
-    const z=worldZ(pos?pos.y+(peers.length===1?82:99-15*(slot%2)):[620,484,431][i])
+    const count=peers.length
+    const x=worldX(home?home.x+(slot-(count-1)/2)*36:[328,627,464][i])
+    const z=worldZ(home?home.y+48:[604,459,425][i])
     const actor=rig(id,images[portraits[id][4]??0],portraits[id],team[i].look)
     const body=actor.mesh
     body.quaternion.copy(cam.quaternion)
-    const size=(pos&&peers.length>1?1.02:1.44)+.06*(team[i].level-1)
-    body.scale.set(x>-3?-size:size,size,size)
-    scene.add(body)
+    const size=(home?(count===1 ? .92 : count===2 ? .69 : .50):1.38)+(home ? .012 : .028)*(team[i].level-1)
+    body.scale.set(size,size,size)
     body.renderOrder=2
+    scene.add(body)
     const shadow=new T.Mesh(shapes.disc,shade)
-    shadow.scale.set(1.02,.015,.68)
     scene.add(shadow)
-    const sparks=Array.from({length:5},()=>{
-      const spark=new T.Mesh(shapes.rock,new T.MeshBasicMaterial({color:team[i].accent}))
-      scene.add(spark)
-      return spark
-    })
-    return {actor,body,shadow,x,z,sparks}
+    return {actor,body,shadow,x,z,size,span:home?(count===1?.33:count===2?.105:.035):.75,home,slot}
   })
   const ctrl=new AbortController(),opts={signal:ctrl.signal}
   let oldW=0,oldH=0
@@ -130,26 +129,37 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
     const w=width/(160*k),h=height/(160*k)
     cam.left=worldX(x)-w;cam.right=worldX(x)+w
     cam.top=-worldZ(y)*pitch+h;cam.bottom=-worldZ(y)*pitch-h
-    cam.updateProjectionMatrix()
+    cam.updateProjectionMatrix();dirty=true
   }
   canvas.addEventListener('webglcontextlost',failed,opts)
-  let last=-100
+  let last=-100,dirty=true,wasEditing=false
   renderer.setAnimationLoop(ms=>{
-    if(ms-last<31)return
+    if(document.hidden||ms-last<31)return
+    if(still.matches&&!dirty&&wasEditing===root.classList.contains("editing"))return
+    dirty=false;wasEditing=root.classList.contains("editing")
     last=ms
-    const t=ms/1000
+    const editing=root.classList.contains('editing')
+    const surface=editing?map:occupied
+    if(floor.material.map!==surface)floor.material.map=surface
+    const t=still.matches?0:ms/1000
     water.material.uniforms.time.value=t
     waves.position.x=.32*Math.sin(t)
-    flyers.forEach(({actor,body,shadow,x,z,sparks},i)=>{
-      const phase=t*(1.6+i%3*.23)+i*2
-      actor.pose(t+i,'flight')
-      body.position.set(x+.32*Math.sin(phase*.6),.76+.12*Math.sin(phase),z+.23*Math.cos(phase*.6))
-      shadow.position.set(body.position.x+.1,.18,body.position.z-.1)
-      sparks.forEach((spark,j)=>{
-        const f=(t*.53+j/5)%1
-        spark.position.set(body.position.x+Math.sin(j*5+phase*.4)*1.03,.35+f*1.85,body.position.z+.72)
-        spark.scale.setScalar(.115*Math.sin(f*Math.PI))
-      })
+    flyers.forEach(({actor,body,shadow,x,z,size,span,home,slot},i)=>{
+      const visible=!editing&&x>cam.left-1.8&&x<cam.right+1.8&&-z*pitch>cam.bottom-1.6&&-z*pitch<cam.top+1.6
+      body.visible=shadow.visible=visible
+      if(!visible)return
+      // Alternating rests and short patrols. Crowded homes share the front ledge.
+      const phase=t*(.55+(i%4)*.045)+i*2.1
+      const walk=clamp(Math.sin(phase)*1.34,-1,1)
+      const traveling=Math.abs(walk)<1
+      const lift=still.matches?0:Math.max(0,Math.sin(phase*.63+i)-.55)*size*(home ? .62 : 1.48)
+      actor.pose(t+i,lift>.08?'flight':traveling?'walk':'idle')
+      const facing=still.matches?(slot===0?1:-1):Math.cos(phase)<0?-1:1
+      body.scale.x=facing*size
+      const pace=traveling ? .035*Math.abs(Math.sin(t*5+i)):0
+      body.position.set(x+span*walk,.5*size+lift+pace,z+span*.37*Math.cos(phase))
+      shadow.scale.set(size*(.72-lift*.3),.015,size*.28)
+      shadow.position.set(body.position.x+.03,.03,body.position.z)
     })
     renderer.render(scene,cam)
   })
@@ -157,7 +167,7 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
     ctrl.abort();renderer.setAnimationLoop(null)
     groups.forEach(m=>m.dispose());Object.values(shapes).forEach(g=>g.dispose());mat.dispose();shade.dispose()
     map.dispose()
-    flyers.forEach(f=>f.sparks.forEach(s=>s.material.dispose()))
+    if(occupied!==map)occupied.dispose()
     flyers.forEach(f=>f.actor.dispose())
     floor.geometry.dispose();floor.material.dispose()
     water.geometry.dispose();water.material.dispose()

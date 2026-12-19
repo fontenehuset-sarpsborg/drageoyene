@@ -33,3 +33,11 @@ Use the [art guide](ART-DIRECTION.md) for silhouettes, readable forms, upper-lef
 Land data and transactions live in docs/land.mjs. The row spans follow the illustration, with 40 × 32 artwork units per cell. Prices and flags are in BALANCE.land. Keep the save version and stable item indices. The first nine indices preserve old buildings, levels and relative locations. New positions snap to land. Old cleared fields stay clear. The three new obstacles on the starting island are outside the legacy footprints. Camera position and unfinished previews are session-only.
 
 Run npm test and npm run island. Verify portrait and landscape, inventory, placement on each expansion, offline reload and movement without a balance change. On devices without WebGL, the same editor and terrain remain available without the real-time dragon and water effects.
+
+## Living Tidehaven
+
+Tap the weather below the island name to cycle Sunshine, Rain and Twilight. The preference is local to the device. Choose Close-up from a habitat or farm to see its details on the island, then center the camera for an overview.
+
+Each upgradeable building has three visual tiers. Farms also depict planting, growing and harvesting states. Occupied habitats use a ground composite while rigs walk and fly in front. During editing, the original movable sprites and grid take over. Compact views use occupancy counts to avoid overlapping names. Stepping stones and grass are noninteractive and never reserve space.
+
+WebGL devices animate the inhabitants with the existing armature. A static fallback positions portraits at the same homes. Reduced motion freezes the scene and weather particles. Run qa/island-visual.cjs with the same Playwright environment as qa/mobile.cjs. Compare the resulting images at normal zoom, in the editor, and in Close-up.
