@@ -1,0 +1,35 @@
+.modal:has(.nestHub){max-width:580px;padding:14px 18px}
+.nestHub h2{font-size:24px;margin:2px 0}
+.nestHub small{display:block;color:#cee3db;font-size:12px;font-weight:500}
+.nestHub .denIntro,.nestHub summary{margin:8px 0;color:var(--gold)}
+.nestHub summary{cursor:pointer;padding:6px;font-weight:700;font-size:14px}
+.parents,.prediction,.jobCard,.recipeCard,.pairArt{display:flex;align-items:center;justify-content:center;gap:8px}
+.parents{flex-wrap:wrap;margin-bottom:8px}
+.parentTile{padding:5px;font-size:12px;width:92px;min-height:76px}
+.parentTile.chosen{border-color:#ffe696;background:linear-gradient(#417a6b,#234e54);box-shadow:0 0 0 2px var(--gold)}
+.parentTile canvas,.prediction canvas,.pairArt canvas{display:block;width:78px;height:52px;object-fit:contain;margin:auto}
+.prediction,.jobCard{padding:9px;margin:7px auto;border-radius:17px;background:#102d36a8;border:1px solid #96e5bc40;font-size:14px}
+.prediction{flex-wrap:wrap;justify-content:space-evenly}
+.prediction canvas{margin:0;width:88px;height:68px}
+.prediction .grade{display:block;position:static;width:fit-content;margin:3px auto}
+.guide{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+.recipeCard{padding:7px 4px;text-align:left;font-size:12px}
+.recipeCard:disabled{opacity:.74}
+.recipeCard small{font-size:11px}
+.recipeCard small:last-child{color:var(--gold)}
+.shell{display:inline-block;width:70px;aspect-ratio:1;flex:none;background:url(./eggs.webp) left center/300% 100% no-repeat;filter:drop-shadow(0 4px 4px #04151c70)}
+.shell.skytide{background-position:center}
+.shell.jade{background-position:right}
+.recipeCard .shell{width:38px}
+.jobCard{width:100%;gap:14px;min-height:84px}
+.jobCard progress{display:block;width:100%;height:12px;accent-color:var(--teal);margin:4px 0}
+.pairArt{gap:0}
+.pairArt canvas{width:62px}
+.pairArt canvas+canvas{transform:scaleX(-1)}
+.ripeEgg{color:var(--gold);border-color:var(--gold);background:radial-gradient(ellipse at 35% 55%,#64917e,#17373a 70%)}
+.ripeEgg .shell{animation:wobble 1.4s infinite}
+.nestHub .born canvas{width:min(220px,35dvh);height:29dvh;object-fit:contain}
+.nestHub .nestNote{margin-top:7px}
+@media(max-width:500px){.guide{grid-template-columns:1fr}.recipeCard{justify-content:flex-start;gap:16px;padding-left:14px}.recipeCard .shell{width:48px}.parentTile{width:80px;font-size:11px}.parentTile canvas{width:66px}.pairArt canvas{width:42px}.jobCard{gap:7px}.prediction canvas{width:62px}}
+@media(prefers-reduced-motion:reduce){.ripeEgg .shell,.nestHub .born{animation:none}}
+@media(max-height:430px){.modal:has(.nestHub){padding:9px 14px}.nestHub summary,.nestHub .denIntro{margin:3px 0}.nestHub .nestNote{margin-top:4px}}

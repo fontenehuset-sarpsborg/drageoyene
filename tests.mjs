@@ -232,3 +232,44 @@ test('Crops preserve planting yield, survive relocation and reload, pay out once
  assert.equal(harvest(t,i,600000),30)
  assert.ok(storeItems(t,[i]))
 })
+import {nestJobs} from './docs/game.mjs'
+test('Every breedable rarity gets exactly two half-hours including offline time',()=>{
+ for(const d of B.dragons.filter(d=>d.recipe)){
+   const s=townSave(12),start=12345
+   assert.ok(startPair(s,d.id,start))
+   for(const [ms,name,remaining] of [[0,'Breeding',1800000],[1799999,'Breeding',1],[1800000,'Hatching',1800000],[3599999,'Hatching',1],[3600000,'Ready',0]]){
+     const [j]=nestJobs(JSON.parse(JSON.stringify(s)),start+ms)
+     assert.deepEqual([j.name,j.remaining],[name,remaining])
+   }
+   assert.ok(hatch(s,d.id,start+3600000))
+   assert.ok(!startPair(s,d.id,start+3600000))
+ }
+})
+test('Den reopens at transfer, delayed claims survive reload and collection in any order',()=>{
+ const s=townSave(12)
+ assert.ok(startPair(s,'sunroot',0))
+ assert.ok(!startPair(s,'jade',1799999))
+ assert.ok(startPair(s,'jade',1800000))
+ assert.ok(!startPair(s,'sunroot',3600000))
+ assert.ok(startPair(s,'skytide',3600000))
+ assert.deepEqual(nestJobs(s,3600000).map(j=>j.name),['Ready','Hatching','Breeding'])
+ assert.ok(!hatch(s,'jade',3600000))
+ for(const first of ['jade','sunroot','skytide']){
+   const t=JSON.parse(JSON.stringify(s))
+   for(const id of [first,...['jade','sunroot','skytide'].filter(v=>v!==first)]){
+     assert.ok(hatch(t,id,86400000))
+     assert.ok(!hatch(t,id,86400000))
+   }
+   assert.deepEqual(nestJobs(t),[])
+ }
+})
+test('Full matching habitat sends new hatchling to Nursery without displacing a resident',()=>{
+ const s=townSave(2),i=s.sites.length
+ assert.ok(place(s,findSpace(s,3,10,11)))
+ assert.ok(startPair(s,'sunroot',0))
+ assert.ok(hatch(s,'sunroot',3600000))
+ initialize(s)
+ assert.equal(s.homes.sunroot,-1)
+ assert.deepEqual(residents(s,i),['fern'])
+ assert.ok(feed(s,'sunroot'))
+})

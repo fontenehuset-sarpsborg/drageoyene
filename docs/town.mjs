@@ -94,6 +94,7 @@ export function town(root,s,ui){
  function updatePlots(){
    for(const el of sceneItems.querySelectorAll('[data-index]')){
      const i=+el.dataset.index,p=sites[i]
+     if(p.t===0)el.querySelector(".lotName").textContent="Nest · "+ui.nestLabel()
      if(isHabitat(p))el.querySelector('.lotName').textContent=goods[p.t][0]+' · '+residents(s,i).length+'/'+capacity(p)
      if(p.t===FARM){
        const ready=cropStatus(p)==='Harvest'

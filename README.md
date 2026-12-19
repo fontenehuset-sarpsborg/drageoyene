@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Breeding and hatching](design/NEST.md) · Recipes, automatic transfer and offline collection.
+
 [Habitats, farming and feeding](design/HABITATS-AND-FARMS.md) · Costs, timers and campaign rewards.
 
 [Island building, storage and expansion guide](design/ISLAND-SYSTEM.md) · Current island mechanics and migration notes.

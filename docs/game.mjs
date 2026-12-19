@@ -114,8 +114,16 @@ function eligible(s,id){
  const d=dragon(id),owned=new Set(unlocked(s).map(x=>x.id))
  return !!d?.recipe && d.unlock<=Object.keys(s.clears).length && !owned.has(id) && d.recipe.every(parent=>owned.has(parent))
 }
+// The newest pair keeps the original save fields. Older eggs retain their
+// start times, so no background callback is required to transfer an egg.
+export function nestJobs(s,now=Date.now()){
+ const slots=s.egg?[...(s.clutch||[]),{egg:s.egg,pairedAt:s.pairedAt}] : (s.clutch||[])
+ return slots.map(slot=>({...slot,...eggPhase(slot,now)}))
+}
 export function startPair(s,id,now=Date.now()){
- if(s.egg||!eligible(s,id))return false
+ const jobs=nestJobs(s,now)
+ if(!Number.isFinite(now)||!eligible(s,id)||jobs.some(j=>j.egg===id||j.name==='Breeding'))return false
+ if(s.egg)(s.clutch??=[]).push({egg:s.egg,pairedAt:s.pairedAt})
  s.egg=id
  s.pairedAt=now
  return true
@@ -130,15 +138,19 @@ export function eggPhase(s,now=Date.now()){
  return {name:pairing?'Breeding':'Hatching',remaining:(pairing?duration:2*duration)-elapsed}
 }
 export function hatch(s,id,now=Date.now()){
- if(!id||id!==s.egg||eggPhase(s,now)?.remaining!==0||!eligible(s,id))return false
+ const job=nestJobs(s,now).find(j=>j.egg===id)
+ if(job?.name!=='Ready'||!eligible(s,id))return false
  s.hatched??=[]
  s.hatched.push(id)
  s.levels[id]=1
- s.egg=null
- delete s.pairedAt
+ if(s.egg===id){
+   const previous=s.clutch?.pop()
+   s.egg=previous?.egg??null
+   if(previous)s.pairedAt=previous.pairedAt
+   else delete s.pairedAt
+ }else s.clutch=s.clutch.filter(j=>j.egg!==id)
  return true
 }
-
 
 export function clearField(save,i){
   const price=BALANCE.removal[save.debris?.[i]]
