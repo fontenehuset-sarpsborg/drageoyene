@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Habitats, farming and feeding](design/HABITATS-AND-FARMS.md) · Costs, timers and campaign rewards.
+
 [Island building, storage and expansion guide](design/ISLAND-SYSTEM.md) · Current island mechanics and migration notes.
 
 **[Spilldesign for 3D-utgaven](design/SPILLDESIGN.md)** · Her står reglene for videre utvikling, inkludert 30 minutters parring og 30 minutters klekking. Avsnittene nedenfor beskriver dagens versjon.

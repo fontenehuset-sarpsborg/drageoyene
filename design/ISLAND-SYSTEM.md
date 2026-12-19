@@ -24,7 +24,7 @@ The DML community wiki provided mechanical references. The artwork, silhouettes,
 | [Buildings](https://www.dragon-mania-legends.wiki/wiki/Build) and [Edit mode](https://www.dragon-mania-legends.wiki/wiki/Update_6.5) | Different footprints, hold to move, group translation, same-size swaps and explicit confirmation. |
 | [Main Shop](https://www.dragon-mania-legends.wiki/wiki/Main_Shop) and [Shop](https://www.dragon-mania-legends.wiki/wiki/Shop) | Categorized catalog plus an optional physical marketplace. No real-money shortcut. |
 | [Inventory](https://www.dragon-mania-legends.wiki/wiki/Inventory) | Store individual objects or groups. Restore one item at a time from Storage. |
-| [Habitats](https://www.dragon-mania-legends.wiki/wiki/Housed) | Element buildings remain movable with levels and health benefits. Active dragons follow their matching building. Individual housing capacity and passive farming are outside this release. |
+| [Habitats](https://www.dragon-mania-legends.wiki/wiki/Housed) | Element buildings remain movable with levels and health benefits. Each habitat houses 1–3 matching residents. See [Homes and harvests](HABITATS-AND-FARMS.md) for farm and feeding rules. |
 
 ## Art direction and implementation
 

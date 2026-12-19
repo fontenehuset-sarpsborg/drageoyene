@@ -6,8 +6,8 @@
 
 - 100 % gratis. Ingen kjøp, VIP, reklamefordeler, premiumvaluta, betalte snarveier, lootbokser eller tilfeldige drageuttrekk.
 - Parring tar alltid **1 800 sekunder**. Klekking tar alltid **1 800 sekunder** per egg. Art, sjeldenhet, byggenivå, spillernivå og arrangement endrer aldri tiden. Ingen kan hoppe over en fase, heller ikke med opptjente mynter.
-- Rydding, bygging og alle oppgraderinger koster opptjente gullmynter. Når vilkårene er oppfylt og betalingen godkjent, skjer endringen umiddelbart. Ingen byggearbeidere, byggekø eller treningsklokke.
-- Ingen andre ventekrav. Ingen energibar, billett, helbredelsestid, høstetid, daglig forsøkstak eller krav om å komme tilbake en annen dag. En animasjon kan hoppes over uten å endre resultatet.
+- Rydding, bygging og bygningsoppgraderinger koster opptjente gullmynter. Når vilkårene er oppfylt og betalingen godkjent, skjer endringen umiddelbart. Ingen byggearbeidere, byggekø eller treningsklokke.
+- Valgfri dyrking tar 3, 10 eller 30 minutter. Kampanjeseire gir mat straks. Ingen energibar, billett, helbredelsestid, høstetid, daglig forsøkstak eller krav om å komme tilbake en annen dag. En animasjon kan hoppes over uten å endre resultatet.
 - Spilleren åpner nye muligheter gjennom utfordringer, poeng og mestring. Alle spillbare arter og evner skal kunne oppnås uten tidsbegrensede kampanjer.
 
 ## 2. Hva spilleren skal glede seg til
@@ -24,7 +24,7 @@ Den første økten skal fullføre hele kjeden fra øy til kamp og tilbake selv o
 |---|---|---|
 | Areal (1–2) | Begrenset land og hindringer gjør plass verdifull. | Spillbare landskap med flere mulige byggetomter. Oppdrag åpner områder, gull frigjør terreng med én gang. |
 | Habitater (3–4) | Elementtilhørighet og kapasitet påvirker hvor drager bor og hvor mye gull et bygg kan holde. | Plassering gir synlig tilhørighet. Belønning opptjenes ved aktivitet og betales direkte, også når habitatet er fullt. |
-| Gårder og vekst (5–7) | Mat, vekst og elementbygg knytter øyutvikling til sterkere drager. | Mat lages straks mot gull. Vekst vises på modellen. En elementprøve åpner neste utviklingstrinn. |
+| Gårder og vekst (5–7) | Mat og vekst knytter øyutvikling til sterkere drager. | Fire måltider per nivå. Se [gjeldende regler](HABITATS-AND-FARMS.md). |
 | Avl (8–11) | Foreldrevalg, mulige utfall og kapasitet i klekkeriet er tre egne valg. | Velg kjent utfall før start. Reserver plass. To faste halvtimer. Ingen tapte egg. |
 | Kamp (12–13) | Angrepsvalg, skadevisning, oppdragstyper og stjerner belønner planlegging. | Forhåndsvis skade, marker valgbare mål og tilby flere ruter med synlige belønninger. |
 | Trening (14–16) | Læring og spesialisering gir bruk for drager utover nivåene. | Spill en konkret prøve, betal gull og velg en ferdighet med en avveining. Ingen venting eller tilfeldig materiale. |
@@ -55,7 +55,7 @@ Hver øy skal ha en særpreget form, vegetasjon, egne lydmiljøer og en grunn ti
 
 ## 5. Gull, mat og progresjon
 
-Gull er eneste betalingsmiddel. Mat er en forbruksvare som alltid kan fremstilles direkte med gull. En drageoppgradering viser total pris inkludert eventuell manglende mat og kan gjennomføres i ett trykk. Spillererfaring og medaljer er prestasjoner, aldri noe som brukes opp.
+Gull brukes til bygg og frø. Spilleren starter med 16 mat og får 12 per kampanjeseier. Mating skjer straks.
 
 **Forslag til første balansetest** med eksisterende verdier som utgangspunkt. Alle tall samles i BALANCE og skal kunne endres uten å endre grensesnittet.
 
@@ -67,10 +67,10 @@ Gull er eneste betalingsmiddel. Mat er en forbruksvare som alltid kan fremstille
 | Ny medalje | +20 | Bare forbedringen teller. |
 | Rydd kratt / stein / ruin | −10 / −25 / −50 | Frigjør areal straks. |
 | Første fire elementbygg | −30 / −35 / −40 / −50 | Glo, Flod, Rot og Storm. |
-| Første drageoppgradering | −45 | Hvert neste trinn øker med 35. Mat er inkludert i priseksemplet. |
+| Første drageoppgradering | 0 | Fire måltider à 4 mat. |
 | Andre klekkeplass / andre par | −120 / −120 | Kapasitet låses opp gjennom to ulike mestringsoppdrag. |
 
-**Kontrollregnestykke.** 90 − 10 for kratt − 30 for habitat − 45 for trening = 5. Første seier med én medalje gir 40 + 40 + 20 = 100. Spilleren har nå 105. Et nytt forsøk med samme resultat gir 40. Tap koster ingenting. Startlaget kan alltid spille første bane uten oppgraderinger. Et gratis treningsoppdrag gir en vei videre dersom spilleren er tom for gull og står fast.
+**Kontrollregnestykke.** 90 − 10 for kratt − 30 for habitat = 50 gull. De første 16 matenhetene gir ett nivå.
 
 **Inntekt uten venting.** Habitatene kan vise en liten utbetaling når deres beboere fullfører ulike kampanjemål. Vis belønningen før start. Gjentatte trykk, flytting av en drage eller endring av enhetsklokken skaper aldri gull. Ingen inntekter for å holde appen åpen.
 
@@ -158,7 +158,7 @@ Behold GitHub Pages, PWA, Supabase, lokal gjest, innlogging og lagringshistorikk
 ### Akseptansekriterier
 
 - [ ] Tom saldo eller tap stenger aldri kamp, trening, omkamp eller grunnleggende navigasjon.
-- [ ] Rydding, bygging, mat og oppgraderinger avsluttes i samme handling. Avbrudd og ugyldig plassering gir null trekk på saldoen.
+- [ ] Rydding, bygging, mating og oppgraderinger avsluttes i samme handling. Avbrudd og ugyldig plassering gir null trekk på saldoen.
 - [ ] 1 799 sekunder betyr parring, 1 800 betyr klekking, 3 599 betyr klekking og 3 600 betyr klar. Et frittstående egg trenger nøyaktig 1 800 sekunder.
 - [ ] Samme tider for alle arter, kapasitetsnivåer og spillere. Ingen bonus, annonse, valuta eller annen handling manipulerer klokken.
 - [ ] Fullt habitat, full kø, sommertid, avslått telefon og to samtidige åpninger gir ingen tapte eller doble drager.

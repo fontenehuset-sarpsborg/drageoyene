@@ -2,8 +2,8 @@ import {rig} from './armature'
 export {animatePortrait} from './armature'
 import * as T from 'three'
 
-type Plot = {t:number,x:number,y:number}
-type Dragon = {look:number,id:string,color:string,accent:string,form:number,habitat:number}
+type Plot = {index:number,t:number,x:number,y:number}
+type Dragon = {level:number,look:number,id:string,color:string,accent:string,form:number,habitat:number}
 
 let renderer:T.WebGLRenderer
 const tau=Math.PI*2
@@ -95,14 +95,17 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
   })
   const shade=new T.MeshBasicMaterial({color:0x214033,transparent:true,opacity:.27,depthWrite:false})
   const flyers=team.map(({id,habitat},i)=>{
-    const site=lots.findIndex(p=>p?.t===habitat)
+    const site=lots.findIndex(p=>p?.index===habitat)
     const pos=lots[site]
-    const x=worldX(pos?pos.x+(pos.x>700?-78:78):[338,610,426][i])
-    const z=worldZ(pos?pos.y+82:[620,484,431][i])
+    const peers=team.filter(d=>d.habitat===habitat)
+    const slot=peers.findIndex(d=>d.id===id)
+    const x=worldX(pos?pos.x+(peers.length===1?(pos.x>700?-72:72):(slot-(peers.length-1)/2)*79):[338,610,426][i])
+    const z=worldZ(pos?pos.y+(peers.length===1?82:99-15*(slot%2)):[620,484,431][i])
     const actor=rig(id,images[0],portraits[id],team[i].look)
     const body=actor.mesh
     body.quaternion.copy(cam.quaternion)
-    body.scale.set(x>-3?-1.6:1.6,1.6,1.6)
+    const size=(pos&&peers.length>1?1.02:1.44)+.06*(team[i].level-1)
+    body.scale.set(x>-3?-size:size,size,size)
     scene.add(body)
     body.renderOrder=2
     const shadow=new T.Mesh(shapes.disc,shade)
@@ -138,7 +141,7 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
     water.material.uniforms.time.value=t
     waves.position.x=.32*Math.sin(t)
     flyers.forEach(({actor,body,shadow,x,z,sparks},i)=>{
-      const phase=t*(1.6+i*.23)+i*2
+      const phase=t*(1.6+i%3*.23)+i*2
       actor.pose(t+i,'flight')
       body.position.set(x+.32*Math.sin(phase*.6),.76+.12*Math.sin(phase),z+.23*Math.cos(phase*.6))
       shadow.position.set(body.position.x+.1,.18,body.position.z-.1)

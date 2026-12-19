@@ -1,10 +1,32 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {BALANCE as B,clearField,createBattle,act,dragon,multiplier,dailyStage,DAILY_TEAM,result,newSave,claim,unlocked,upgradeCost,startPair,eggPhase,hatch} from './docs/game.mjs';
+import {BALANCE as B,clearField,createBattle,act,dragon,multiplier,dailyStage,DAILY_TEAM,result,newSave,claim,unlocked,startPair,eggPhase,hatch} from './docs/game.mjs';
 export function play(b){while(b.status==='active'){let p=b.players[b.p],e=b.enemies[b.e],m=multiplier(dragon(p.id).element,dragon(e.id).element),best=b.players.map((x,i)=>({i,v:x.hp>0?x.atk*multiplier(dragon(x.id).element,dragon(e.id).element):0})).sort((a,b)=>b.v-a.v)[0];let move=best.i!==b.p&&best.v>p.atk*m*1.35?{type:'switch',index:best.i}:p.focus>=2?{type:'skill'}:(b.turn+1)%3===0&&p.hp<45?{type:'guard'}:{type:'attack'};act(b,move)}return b}
 test('element cycle and illegal action checks',()=>{assert.equal(multiplier('Fire','Nature'),B.advantageous);assert.equal(multiplier('Nature','Fire'),B.disadvantaged);let b=createBattle(B.stages[0],DAILY_TEAM);assert.equal(act(b,{type:'skill'}),false);assert.equal(act(b,{type:'switch',index:20}),false);assert.equal(act(b,{type:'guard'}),true);assert.equal(b.players[0].focus,1);assert.equal(b.turn,1)});
 test('all 365 daily seeds are winnable with a simple strategy',()=>{for(let i=0;i<365;i++){let date=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10),b=play(createBattle(dailyStage(date),DAILY_TEAM));assert.equal(b.status,'won',date);let replay=createBattle(dailyStage(date),DAILY_TEAM);for(let m of b.moves)assert.ok(act(replay,m));assert.deepEqual(result(replay),result(b))}});
-test('campaign 12 stages can be completed using only earned coins',()=>{let s=newSave();for(let i=0;i<12;i++){let u=unlocked(s).filter(x=>!x.recipe);let team=[u[0].id,u[1].id,u.at(-1).id];while(s.coins>=Math.min(...team.map(id=>(s.levels[id]||1)<B.maxLevel?upgradeCost(s.levels[id]||1):Infinity))){let id=team.filter(id=>(s.levels[id]||1)<B.maxLevel).sort((a,b)=>(s.levels[a]||1)-(s.levels[b]||1))[0];s.coins-=upgradeCost(s.levels[id]||1);s.levels[id]=(s.levels[id]||1)+1;}let b=play(createBattle(B.stages[i],team,s.levels));if(b.status!=='won'){for(let j=0;j<10&&b.status!=='won';j++){let easy=play(createBattle(B.stages[0],team,s.levels));assert.equal(easy.status,'won');claim(s,0,easy);for(let id of team){let l=s.levels[id]||1;if(l<B.maxLevel&&s.coins>=upgradeCost(l)){s.coins-=upgradeCost(l);s.levels[id]=l+1}}b=play(createBattle(B.stages[i],team,s.levels))}}assert.equal(b.status,'won',B.stages[i].name);assert.ok(claim(s,i,b)>0);assert.ok(s.coins>=0)}assert.equal(Object.keys(s.clears).length,12);assert.ok(unlocked(s).some(d=>d.id==='star'));assert.ok(startPair(s,'sunroot',0));assert.equal(hatch(s,'sunroot',3600000),true);assert.equal(hatch(s,'sunroot'),false);assert.ok(unlocked(s).some(d=>d.id==='sunroot'))});
+import {capacity,residents,moveIn,feed,plant,harvest,FARM,prepare,serving,cropStatus} from './docs/care.mjs'
+test('campaign can be completed by feeding solely from active play',()=>{
+ const s=newSave()
+ for(let i=0;i<B.stages.length;i++){
+   const u=unlocked(s).filter(x=>!x.recipe),team=[u[0].id,u[1].id,u.at(-1).id]
+   function train(){
+     let id
+     while((id=team.filter(id=>!serving(s,id).max&&serving(s,id).total<=s.food)
+       .sort((a,b)=>serving(s,a).level-serving(s,b).level)[0]))assert.ok(feed(s,id,true))
+   }
+   train()
+   let b=play(createBattle(B.stages[i],team,s.levels))
+   for(let j=0;j<12&&b.status!=='won';j++){
+     const easy=play(createBattle(B.stages[0],team,s.levels))
+     assert.equal(easy.status,'won');claim(s,0,easy);train()
+     b=play(createBattle(B.stages[i],team,s.levels))
+   }
+   assert.equal(b.status,'won',B.stages[i].name);assert.ok(claim(s,i,b)>0)
+   assert.ok(s.food>=0)
+ }
+ assert.equal(Object.keys(s.clears).length,12)
+ assert.ok(unlocked(s).some(d=>d.id==='star'))
+})
 test('locked recipes, no duplicate unlock, no reward for defeat',()=>{let s=newSave();assert.equal(hatch(s,'jade'),false);let b=createBattle(B.stages[0],DAILY_TEAM);assert.equal(claim(s,0,b),0);assert.equal(s.coins,90)});
 test('Clearing costs once and never overwrites an existing building',()=>{
  const s=newSave()
@@ -150,4 +172,63 @@ test('Windmill grants campaign coins only when placed',()=>{
  const b=play(createBattle(B.stages[0],DAILY_TEAM))
  const other=structuredClone(s);storeItems(other,[i])
  assert.equal(claim(s,0,b)-claim(other,0,b),B.land.millBonus)
+})
+test('Homes keep individual capacity, element and occupancy across moves and storage',()=>{
+ const s=townSave(12);s.coins=2000
+ const i=s.sites.length
+ assert.ok(place(s,findSpace(s,1,10,11)))
+ assert.deepEqual(residents(s,i),['ember'])
+ assert.ok(!moveIn(s,'cinder',i))
+ for(const [id,n] of [['cinder',2],['star',3]]){
+   assert.ok(purchaseAction(s,i,'upgrade'))
+   assert.equal(capacity(s.sites[i]),n)
+   assert.ok(!moveIn(s,'brook',i))
+   assert.ok(moveIn(s,id,i))
+ }
+ assert.ok(place(s,findSpace(s,1,14,11)))
+ assert.ok(moveIn(s,'star',i+1))
+ assert.deepEqual(residents(s,i),['ember','cinder'])
+ assert.ok(storeItems(s,[i]))
+ prepare(s)
+ assert.equal(s.homes.ember,-1)
+ assert.equal(s.homes.star,i+1)
+ assert.ok(!moveIn(s,'ember',i))
+})
+test('Legacy saves get a single starter ration, with instant partial and full meals',()=>{
+ const s=townSave();delete s.food;delete s.meals;prepare(s)
+ assert.ok(!feed(s,'star'))
+ assert.ok(feed(s,'ember'))
+ assert.equal(serving(s,'ember').total,12)
+ assert.ok(feed(s,'ember',true))
+ assert.equal(s.levels.ember,2)
+ prepare(s);assert.equal(s.food,0)
+ assert.ok(!feed(s,'ember'))
+ s.food=500
+ for(let i=2;i<5;i++)assert.ok(feed(s,'ember',true))
+ assert.ok(!feed(s,'ember'))
+ assert.equal(s.levels.ember,5)
+})
+test('Crops preserve planting yield, survive relocation and reload, pay out once',()=>{
+ const s=townSave();s.coins=1000
+ const i=s.sites.length
+ assert.ok(place(s,findSpace(s,FARM,10,11)))
+ assert.ok(!place(s,findSpace(s,FARM,14,11)))
+ const balance=s.coins
+ assert.ok(!plant(s,i,1,0))
+ assert.ok(plant(s,i,0,0))
+ assert.ok(!plant(s,i,0,0))
+ assert.equal(s.coins,balance)
+ assert.ok(!storeItems(s,[i]))
+ assert.ok(place(s,findSpace(s,FARM,14,11),i))
+ assert.ok(purchaseAction(s,i,'upgrade'))
+ const t=JSON.parse(JSON.stringify(s));initialize(t)
+ assert.equal(cropStatus(t.sites[i],0),'3:00')
+ assert.equal(harvest(t,i,179999),0)
+ assert.equal(harvest(t,i,180000),8)
+ assert.equal(harvest(t,i,180001),0)
+ t.coins=5;assert.ok(!plant(t,i,1,0))
+ t.coins=6;assert.ok(plant(t,i,1,0))
+ assert.equal(t.coins,0)
+ assert.equal(harvest(t,i,600000),30)
+ assert.ok(storeItems(t,[i]))
 })

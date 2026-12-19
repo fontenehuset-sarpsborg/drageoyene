@@ -1,3 +1,5 @@
+import {FARM,isHabitat,prepare,welcome,residents,farmLimit} from './care.mjs'
+export const obstacle=t=>goods[t]?.[5]==='Obstacle'
 import {BALANCE as B} from './game.mjs'
 export const {goods,regions}=B.land
 // Each row contains inclusive columns traced over the meadow in isles.webp.
@@ -31,7 +33,7 @@ export function rectCells(p){
  return list
 }
 export function initialize(s){
- if(s.townVersion===1)return
+ if(s.townVersion===1){prepare(s);return}
  const legacy=s.sites??Array.from({length:9},(_,i)=>i===4?{t:0,l:1}:null)
  s.sites=legacy.map((building,i)=>{
    const p=building||(s.debris?.[i]?{t:s.debris[i]==='Kratt'?16:17,l:1}:null)
@@ -41,12 +43,19 @@ export function initialize(s){
  for(const [t,x,y] of [[18,5,12],[16,18,12],[17,11,22],[18,31,8],[16,28,20]])
    s.sites.push({t,x,y,l:1})
  s.isles=[];s.townVersion=1
- delete s.debris
+ delete s.debris;prepare(s)
 }
 export function available(s,t){
  const g=goods[t]
- if(!g||!t||t>=16)return 'Unavailable'
- if(g[5]==='Buildings'&&owned(s,t))return 'Owned'
+ if(!g||!t||obstacle(t))return 'Unavailable'
+ const n=s.sites.filter(p=>p?.t===t).length
+ if(t===FARM){
+   const cap=farmLimit(s)
+   if(n>=cap)return B.care.farmWins[cap]?'Next at '+B.care.farmWins[cap]+' wins':'Farm limit'
+ }else if(isHabitat({t})){
+   if(n>=2)return 'Habitat limit'
+   if(n&&wins(s)<B.care.secondHabitatWins)return 'Next at '+B.care.secondHabitatWins+' wins'
+ }else if(g[5]==='Buildings'&&owned(s,t))return 'Owned'
  if(wins(s)<g[2])return g[2]+(g[2]===1?' win':' wins')
  if(s.coins<g[1])return 'Need '+(g[1]-s.coins)+' more coins'
  return ''
@@ -76,19 +85,19 @@ export function findSpace(s,t,x,y){
 export function reason(s,p,i){
  if(!Number.isInteger(p.x)||!Number.isInteger(p.y))return 'Invalid placement'
  if(i===-1){const error=available(s,p.t);if(error)return error}
- else if(!s.sites[i]||p.t!==s.sites[i].t||p.t>=16)return 'Invalid object'
+ else if(!s.sites[i]||p.t!==s.sites[i].t||obstacle(p.t))return 'Invalid object'
  return blocked(s,p,[i])
 }
 export function place(s,p,i=-1){
  if(reason(s,p,i))return false
- const value={t:p.t,x:p.x,y:p.y,l:s.sites[i]?.l||1,flip:!!p.flip}
- if(i<0){s.coins-=goods[p.t][1];s.sites.push(value)}
+ const value={...s.sites[i],stored:false,t:p.t,x:p.x,y:p.y,l:s.sites[i]?.l||1,flip:!!p.flip}
+ if(i<0){s.coins-=goods[p.t][1];s.sites.push(value);welcome(s,s.sites.length-1)}
  else s.sites[i]=value
  return true
 }
 export function swap(s,i,j){
  const a=s.sites[i],b=s.sites[j]
- if(!a||!b||i===j||a.stored||b.stored||a.t>=16||b.t>=16||String(shape(a))!==String(shape(b)))return false
+ if(!a||!b||i===j||a.stored||b.stored||obstacle(a.t)||obstacle(b.t)||String(shape(a))!==String(shape(b)))return false
  s.sites[i]={...a,x:b.x,y:b.y};s.sites[j]={...b,x:a.x,y:a.y}
  return true
 }
@@ -98,19 +107,22 @@ export function unlock(s,r){
  s.isles.push(r);s.coins-=g[1];return true
 }
 export function storeItems(s,ids){
- if(!ids.length||!ids.every(i=>s.sites[i]&&s.sites[i].t>0&&s.sites[i].t<16&&!s.sites[i].stored))return false
- for(const i of ids)s.sites[i].stored=true
+ if(!ids.length||!ids.every(i=>s.sites[i]&&s.sites[i].t>0&&!obstacle(s.sites[i].t)&&!s.sites[i].crop&&!s.sites[i].stored))return false
+ for(const i of ids){
+   for(const id of residents(s,i))s.homes[id]=-1
+   s.sites[i].stored=true
+ }
  return true
 }
 export function purchaseAction(s,i,action){
  const p=s.sites[i]
  if(!p||p.stored||!unlockedZone(s,zone(p.x,p.y)))return false
  const [name,cost]=goods[p.t]
- if(action==='clear'&&p.t>=16&&s.coins>=cost){
+ if(action==='clear'&&obstacle(p.t)&&s.coins>=cost){
    s.coins-=cost;s.sites[i]=null;return true
  }
  const price=cost+B.buildStep*p.l
- if(action==='upgrade'&&p.t>0&&p.t<=6&&p.l<B.buildMax&&s.coins>=price){
+ if(action==='upgrade'&&p.t>0&&(p.t<=6||p.t===FARM)&&p.l<B.buildMax&&s.coins>=price){
    s.coins-=price;p.l++;return true
  }
  return false
@@ -121,7 +133,7 @@ export function groupPlan(s,ids,x,y){
  const base=s.sites[ids[0]],items=[]
  for(const i of ids){
    const p=s.sites[i]
-   if(!p||p.stored||p.t>=16)return {error:'Select placed buildings or decor'}
+   if(!p||p.stored||obstacle(p.t))return {error:'Select placed buildings or decor'}
    items.push({...p,x:x+p.x-base.x,y:y+p.y-base.y})
  }
  return {items,error:items.map(p=>blocked(s,p,ids)).find(Boolean)||''}

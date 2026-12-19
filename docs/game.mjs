@@ -1,6 +1,16 @@
 // Balance settings. All progression is earned in play.
 const plots=[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]]
 export const BALANCE = {
+  care:{
+    beds:[1,2,3], secondHabitatWins:4, farmWins:[0,4,8],
+    startFood:16, victoryFood:12, meals:4, serving:[4,7,10,14],
+    yieldPercent:[100,125,150],
+    crops:[
+      {name:'Rubyberries',level:1,minutes:3,coins:0,food:8},
+      {name:'Sungrain',level:2,minutes:10,coins:6,food:24},
+      {name:'Moonplums',level:3,minutes:30,coins:15,food:48}
+    ]
+  },
   land:{
     regions:[['Tidehaven',0,0,470,512],['Cinder Ridge',100,4,1250,276],['Petal Bay',180,8,1190,714]],
     millBonus:8,
@@ -12,13 +22,14 @@ export const BALANCE = {
       ['Amethyst',20,2,2,2,'Decor',13],['Lantern',6,0,1,1,'Decor',14],
       ['Garden Fence',8,0,2,1,'Decor',15],['Sun Guardian',120,8,3,3,'Decor',17],
       ['Ancient Arch',45,3,3,2,'Decor',11],
-      ['Brush',10,0,2,2,'Obstacle',7],['Boulders',25,0,2,2,'Obstacle',8],['Ruins',50,0,2,2,'Obstacle',11]
+      ['Brush',10,0,2,2,'Obstacle',7],['Boulders',25,0,2,2,'Obstacle',8],['Ruins',50,0,2,2,'Obstacle',11],
+      ['Farm',25,0,3,3,'Buildings',18]
     ]
   },
   phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
-  maxLevel: 5, upgradeBase: 45, upgradeStep: 35, levelHp: 13, levelAttack: 3,
+  maxLevel: 5, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
   victoryBase: 40, firstClearBonus: 40, medalReward: 20, scoreBase: 1000,
@@ -95,10 +106,9 @@ export function result(b){
   let hp=b.players.reduce((s,p)=>s+p.hp,0),count=b.players.filter(p=>p.hp>0).length;
   return {score:Math.max(1,BALANCE.scoreBase-b.turn*BALANCE.scorePerTurn+hp*BALANCE.scorePerHp),medals:1+Number(b.turn<=b.stage.target)+Number(count===3)};
 }
-export function newSave(){return {version:1,debris:{0:"Kratt",8:"Stein"},coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
+export function newSave(){return {version:1,food:BALANCE.care.startFood,meals:{},debris:{0:"Kratt",8:"Stein"},coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
 export function unlocked(s){return BALANCE.dragons.filter(d=>d.unlock<=Object.keys(s.clears).length&&(!d.recipe||(s.hatched||[]).includes(d.id)))}
-export function upgradeCost(level){return BALANCE.upgradeBase+(level-1)*BALANCE.upgradeStep}
-export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0)+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
+export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0)+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.food=(s.food??BALANCE.care.startFood)+BALANCE.care.victoryFood;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
 
 function eligible(s,id){
  const d=dragon(id),owned=new Set(unlocked(s).map(x=>x.id))

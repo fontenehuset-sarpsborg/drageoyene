@@ -1,8 +1,9 @@
+import {capacity,residents,isHabitat,moveIn,fits,serving,feed,cropStatus,harvest,farmAt} from './care.mjs'
 import {town} from './town.mjs'
 import {initialize} from './land.mjs'
 import {traits,rarity} from './traits.mjs'
 import {sb,api,leaderboard,loadProgress,writeProgress} from './cloud.mjs';
-import {BALANCE as B,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,upgradeCost,claim,multiplier,startPair,eggPhase,hatch} from './game.mjs';
+import {BALANCE as B,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,claim,multiplier,startPair,eggPhase,hatch} from './game.mjs';
 import {drawDragon,drawLandscape} from './art.mjs';
 const app=document.querySelector('#app'), KEY='vindfarerne-save-1';
 const readLocal=k=>{try{let v=JSON.parse(localStorage.getItem(k));return v?.version===1?v:newSave()}catch{return newSave()}};
@@ -49,7 +50,45 @@ const title=t=>'<div class="section-head"><h2>'+t+'</h2></div>';
 const btn=(label,action,cls='',disabled=false)=>'<button class="'+cls+'" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 const elem=d=>'<span class="tag element-'+d.element+'">'+E[d.element]+' '+d.element+'</span>';
 const dragonArt=id=>'<canvas data-look="'+(s.looks?.[id]||0)+'" data-dragon="'+id+'" aria-label="Portrait of '+dragon(id).name+'"></canvas>';
-function header(){return '<header class="top"><div class="brand"><img class="brand-icon" src="./icon-192.png" alt=""><div><div class="brand-name">Dragon Isles</div><div class="subtitle">WINDFARERS</div></div></div><div class="stats"><span class="pill gold">◈ '+s.coins+'</span><span class="pill teal">✦ '+count()+'/12</span>'+btn(account?'Account ✓':'Sign in','account','small ghost',view==='battle')+btn(s.muted?'Muted':'♪ Sound','sound','small ghost')+'</div></header>'}
+const foodIcon='<i class="berry" aria-hidden="true"></i>'
+const homeName=i=>i<0?'Nursery':B.land.goods[s.sites[i].t][0]+' #'+s.sites.slice(0,i+1).filter(p=>p?.t===s.sites[i].t).length
+function care(id){
+ if(!unlocked(s).some(d=>d.id===id))return
+ const d=dragon(id),v=serving(s,id),home=s.homes[id]??-1
+ const choices=s.sites.map((p,i)=>!p||p.stored||!isHabitat(p)||B.elements[p.t-1]!==d.element||home===i?'':btn('Move to '+homeName(i)+' · '+residents(s,i).length+'/'+capacity(p),'homeFor:'+id+':'+i,'small',!fits(s,id,i))).join('')
+ const hp=d.hp+(v.level-1)*B.levelHp,atk=d.atk+(v.level-1)*B.levelAttack
+ modal('<div class="care"><div class="row spread"><h2>'+d.name+'</h2>'+btn('Close','close','small')+'</div><div class="feedGrid"><div class="feedPortrait">'+dragonArt(id)+'<b>Level '+v.level+' · '+d.element+'</b><small>'+hp+' HP · '+atk+' ATK</small></div><div><strong>'+foodIcon+s.food+' food</strong>'+
+ (v.max?'<p>Max level reached</p>':'<div class="servings">'+Array.from({length:B.care.meals},(_,n)=>'<i class="'+(n<v.done?'fed':'')+'"></i>').join('')+'</div><small>'+v.done+' / '+B.care.meals+' meals · Next level +'+B.levelHp+' HP, +'+B.levelAttack+' ATK</small><div class="row editOptions">'+btn('Feed · '+v.price,'meal:'+id,'primary small',s.food<v.price)+(v.left>1?btn('Level up · '+v.total,'finishMeal:'+id,'small',s.food<v.total):'')+'</div>')+
+ (!v.max&&s.food<v.total?'<small>Win a campaign battle for +'+B.care.victoryFood+' food or harvest a farm.</small>':'')+
+ '</div></div><div class="row editOptions"><b>Home · '+homeName(home)+'</b>'+choices+(home!==-1?btn('Move to Nursery','homeFor:'+id+':-1','small'):'')+'</div>'+
+ (home===-1&&!choices?'<small>Build or upgrade a '+d.element+' habitat. Nursery dragons can still eat, breed and battle.</small>':'')+
+ '<div class="row editOptions">'+btn('Farms','pantry','small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
+ paint()
+}
+function pantry(){
+ const rows=s.sites.map((p,i)=>farmAt(s,i)?{p,i}:null).filter(Boolean)
+ modal('<div class="pantry"><div class="row spread"><h2>'+foodIcon+s.food+' food</h2>'+btn('Close','close','small')+'</div><p>Every campaign win gives '+B.care.victoryFood+' food instantly. Grow more on farms. Crops never spoil.</p>'+
+ '<div class="stack">'+rows.map(({p,i})=>btn(homeName(i)+' · Lv. '+p.l+' · <span data-harvest="'+i+'">'+cropStatus(p)+'</span>','visitFarm:'+i,'small')).join('')+
+ (rows.some(({p})=>p.crop)?btn('Harvest all ready crops','gather','primary small'):'')+
+ btn('Open shop · '+rows.length+' active farms','openFarms','small')+btn('Feed dragons','view:dragons','small')+'</div></div>')
+}
+function refreshFarmLabels(){
+ for(const span of document.querySelectorAll('[data-harvest]')){
+   const p=farmAt(s,+span.dataset.harvest)
+   if(p)span.textContent=cropStatus(p)
+ }
+}
+setInterval(refreshFarmLabels,1000)
+function islandCommand(command){
+ closeModal()
+ if(view!=='home'){view='home';render();scrollTo(0,0)}
+ unmount.command(command)
+}
+function visibleDragons(){
+ const ids=[...new Set([...s.team,...unlocked(s).map(d=>d.id).filter(id=>s.homes[id]>=0)])]
+ return ids.map(id=>({...dragon(id),look:s.looks?.[id]||0,habitat:s.homes[id]??-1,level:s.levels[id]||1}))
+}
+function header(){return '<header class="top"><div class="brand"><img class="brand-icon" src="./icon-192.png" alt=""><div><div class="brand-name">Dragon Isles</div><div class="subtitle">WINDFARERS</div></div></div><div class="stats"><span class="pill gold">◈ '+s.coins+'</span>'+btn(foodIcon+s.food,'pantry','pill foodHud',view==='battle')+'<span class="pill teal">✦ '+count()+'/12</span>'+btn(account?'Account ✓':'Sign in','account','small ghost',view==='battle')+btn(s.muted?'Muted':'♪ Sound','sound','small ghost')+'</div></header>'}
 function nav(){return '<nav class="nav">'+[['home','⌂','Island'],['map','✦','Map'],['dragons','♧','Dragons'],['duel','⚔','PvP'],['online','◎','Daily']].map(([id,icon,name])=>btn('<b>'+icon+'</b>'+name,'view:'+id,view===id?'active':'')).join('')+'</nav>'}
 const badge=id=>'<span class="grade g'+traits[id][0]+'">'+('✦'.repeat(traits[id][0]+1))+' '+rarity(id)+'</span>'
 function inspect(id,look=s.looks?.[id]||0){
@@ -66,9 +105,9 @@ function inspect(id,look=s.looks?.[id]||0){
  (owns?btn(look===(s.looks?.[id]||0)?'Equipped':'Equip look','equip:'+id+':'+look,'primary',look===(s.looks?.[id]||0)):'<small>Unlock to equip</small>')+'</div></div>')
  paint()
 }
-function collection(){let u=unlocked(s).map(d=>d.id);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2></div><div class="pill gold">'+u.length+' / '+B.dragons.length+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="collection">'+B.dragons.map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+d.name+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+' after '+d.unlock+' wins':'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn(l===B.maxLevel?'Max level':'◈ '+upgradeCost(l)+' · Upgrade','upgrade:'+d.id,'small',l===B.maxLevel||s.coins<upgradeCost(l)):canHatch?btn('Open nest','breed','primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')+'</div></section>'}
+function collection(){let u=unlocked(s).map(d=>d.id);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2></div><div class="pill gold">'+u.length+' / '+B.dragons.length+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="collection">'+B.dragons.map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+d.name+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+' after '+d.unlock+' wins':'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','breed','primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')+'</div></section>'}
 function onlineView(){return '<div class="layout"><section class="panel pad stack"><div class="eyebrow">Daily Arena</div><h2>Daily expedition</h2><p>Everyone gets the same team and opponents. Play offline and submit your best score online before midnight UTC.</p><div class="team">'+DAILY_TEAM.map(id=>'<div class="dragon-mini">'+dragonArt(id)+'<strong>'+dragon(id).name+'</strong>'+elem(dragon(id))+'</div>').join('')+'</div>'+btn('Play challenge','daily','primary')+'<div class="notice">Today’s best score <b>'+(s.daily[dayKey()]?.score||0)+'</b></div><label for="name">Leaderboard name</label><input id="name" maxlength="24" placeholder="Your nickname" value="'+safe(s.name)+'">'+btn('Submit best score','publish','',!s.daily[dayKey()]||!online||!account)+'<p class="muted">'+(account?safe(cloudStatus):'Sign in to submit scores.')+'</p><p class="muted">'+safe(submission)+'</p></section><section class="panel pad stack"><div class="row spread"><h2>Leaderboard</h2>'+btn('↻','refresh','small')+'</div><p class="muted">'+safe(boardStatus||'Loading …')+'</p><div>'+board.map((r,i)=>'<div class="board-row"><b class="gold">'+(i+1)+'</b><span>'+safe(r.name)+'</span><b>'+r.score+'</b></div>').join('')+'</div><hr style="border:0;border-top:1px solid #ffffff20;width:100%"><h3>Notifications and installation</h3><p class="muted">Get an optional notification when a new challenge is ready.</p>'+btn('Enable notifications','notify','ghost')+btn('Disable notifications','unnotify','ghost small')+btn('Add to home screen','install','ghost')+'<p class="muted">'+(online?'Online':'Offline · Campaign available')+'</p></section></div>'}
-function render(){unmount?.();unmount=null;app.innerHTML='<main class="app">'+header()+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>';document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let root=document.querySelector('#havly');if(root)showIsland(root);let canvas=document.querySelector('#world,#atlas');if(canvas){world(canvas,view==='map',sites());let sea=canvas.closest('.sea');if(view==='home')sea.scrollLeft=(sea.scrollWidth-sea.clientWidth)/2}}
+function render(){initialize(s);unmount?.();unmount=null;app.innerHTML='<main class="app">'+header()+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>';document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let root=document.querySelector('#havly');if(root)showIsland(root);let canvas=document.querySelector('#world,#atlas');if(canvas){world(canvas,view==='map',sites());let sea=canvas.closest('.sea');if(view==='home')sea.scrollLeft=(sea.scrollWidth-sea.clientWidth)/2}}
 function start(i,daily=false){if(!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;stageIndex=i;mode=daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
 function fighter(unit,enemy){let d=dragon(unit.id);return '<div class="fighter '+(enemy?'enemy':'player')+'" id="'+(enemy?'enemy':'player')+'"><div class="fighter-info"><div class="row spread"><strong>'+d.name+'</strong>'+elem(d)+'</div><div class="hp"><i style="width:'+unit.hp/unit.max*100+'%"></i></div><div class="row spread"><small>'+unit.hp+' / '+unit.max+' HP</small><small class="focus">'+(enemy?'':'◆'.repeat(unit.focus)+'◇'.repeat(B.focusMax-unit.focus))+'</small></div></div>'+dragonArt(unit.id)+'</div>'}
 function battleView(){let p=battle.players[battle.p],e=battle.enemies[battle.e],md=multiplier(dragon(p.id).element,dragon(e.id).element),dis=paused||done;return '<section class="panel"><div class="arena"><canvas class="arena-bg" data-landscape="arena"></canvas><div class="battle-head"><div><strong>'+battle.stage.name+'</strong><div class="muted">Turn '+battle.turn+' · Target ≤ '+battle.stage.target+' · Enemies '+battle.enemies.filter(x=>x.hp>0).length+'/'+battle.enemies.length+'</div></div>'+btn('Pause ⏸','pause','small ghost',done)+'</div><div class="fighters">'+fighter(p,false)+fighter(e,true)+'</div></div><div class="battle-log">'+safe(battle.log[0])+' · '+(md>1?'Advantage ×'+md:md<1?'Disadvantage ×'+md:'Neutral matchup')+( (battle.turn+1)%3===0?' · ⚠ Power strike incoming':'')+'</div><div class="actions">'+btn('<strong>⚔ Attack</strong><small>+1 focus</small>','move:attack','primary',dis)+btn('<strong>✦ '+dragon(p.id).skill+'</strong><small>Costs 2 focus</small>','move:skill','',dis||p.focus<B.skillCost)+btn('<strong>◈ Guard</strong><small>Shield · heal · +1 focus</small>','move:guard','',dis)+'</div><div class="bench"><span class="muted">Switch dragon</span>'+battle.players.map((x,i)=>btn(dragon(x.id).name+' · '+x.hp+' HP','switch:'+i,battle.p===i?'selected':'',dis||battle.p===i||x.hp===0)).join('')+'</div><div class="notice">Fire → Nature → Storm → Water → Fire. Each element beats the next.</div></section>'}
@@ -76,7 +115,7 @@ function modal(content){document.querySelector('.modal-back')?.remove();let el=d
 function closeModal(){document.querySelector('.modal-back')?.remove()}
 function effects(events){for(let ev of events){let el=document.querySelector('#'+ev.target);if(!el)continue;let f=document.createElement('span');f.className='float '+ev.type;f.textContent=ev.text;el.append(f);el.classList.add('shake');for(let i=0;i<10;i++){let p=document.createElement('i'),angle=i*Math.PI/5;p.className='spark';p.style.setProperty('--x',Math.cos(angle)*60+'px');p.style.setProperty('--y',Math.sin(angle)*60+'px');el.append(p)}setTimeout(()=>{f.remove();el.classList.remove('shake');el.querySelectorAll('.spark').forEach(x=>x.remove())},700)}}
 function resolveMove(m){if(view!=='battle'||paused||done)return;if(!act(battle,m))return;let events=battle.events;render();sound(m.type==='skill'?'skill':'hit');if(battle.status!=='active'){done=true;if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)}}
-function showResult(){if(view!=='battle'||!done)return;let won=battle.status==='won',r=result(battle);modal('<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · ◈ '+earned+' earned':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+unlockedNow.map(d=>'<div class="notice gold">Dragon discovered: '+d.name+'</div>').join('')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode==='campaign'?'map':'online'),'ghost')+'</div>')}
+function showResult(){if(view!=='battle'||!done)return;let won=battle.status==='won',r=result(battle);modal('<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · ◈ '+earned+' · +'+B.care.victoryFood+' food':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+unlockedNow.map(d=>'<div class="notice gold">Dragon discovered: '+d.name+'</div>').join('')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode==='campaign'?'map':'online'),'ghost')+'</div>')}
 function pause(){if(view!=='battle'||done)return;paused=true;modal('<h2>Pause</h2><p>Take your time. The battle is paused.</p><div class="stack">'+btn('Resume','resume','primary')+btn('Restart battle','retry')+btn('Leave battle','view:'+(mode==='campaign'?'map':'online'),'ghost')+'</div>')}
 async function fetchBoard(){boardStatus='Loading …';if(view==='online')render();try{board=await leaderboard(dayKey());boardStatus=board.length?'Top scores today · UTC':'No scores submitted yet.'}catch{board=[];boardStatus='Leaderboard unavailable.'}if(view==='online')render()}
 async function publish(){let d=s.daily[dayKey()];if(!d)return;let name=s.name.trim();if(!name){toast('Choose a nickname first.');return}submission='Submitting …';render();try{let j=await api('score',{method:'POST',body:JSON.stringify({name,moves:d.moves,date:dayKey()})});submission='Score verified and saved: '+j.score+' points.';await fetchBoard()}catch(e){submission='Submission failed: '+e.message;render()}}
@@ -122,7 +161,28 @@ case 'resume':closeModal();paused=false;render();break;
 case 'close':closeModal();break;
 case 'team':if(unlocked(s).some(d=>d.id===v)&&!s.team.includes(v)){modal('<h2>Choose a slot</h2><p>Who should '+dragon(v).name+' replace?</p><div class="stack">'+s.team.map((id,i)=>btn(dragon(id).name,'replace:'+v+':'+i)).join('')+btn('Cancel','close','ghost')+'</div>')}break;
 case 'replace':if(unlocked(s).some(d=>d.id===v)&&!s.team.includes(v)&&[0,1,2].includes(Number(w))){s.team[Number(w)]=v;save();closeModal();render()}break;
-case 'upgrade':{let l=s.levels[v]||1,c=upgradeCost(l);if(unlocked(s).some(d=>d.id===v)&&l<B.maxLevel&&s.coins>=c){s.coins-=c;s.levels[v]=l+1;save();render();toast(dragon(v).name+' is now level '+(l+1))}break}
+case 'pantry':if(view!=='battle')pantry();break
+case 'visitFarm':if(farmAt(s,+v))islandCommand('property:'+v);break
+case 'openFarms':islandCommand('shop:0');break
+case 'gather':{
+ let total=0
+ s.sites.forEach((_,i)=>total+=harvest(s,i))
+ if(total){save();render();sound('win');toast('Harvested +'+total+' food')}else toast('No crops ready yet')
+ pantry();break
+}
+case 'homeFor':if(moveIn(s,v,+w)){save();render();care(v)}break
+case 'care':care(v);break
+case 'meal':case 'finishMeal':{
+ const previous=s.levels[v]||1
+ if(feed(s,v,a==='finishMeal')){
+   save();render();care(v);sound('win')
+   const pet=document.querySelector('.feedPortrait')
+   if(pet&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pet.animate([{transform:'scale(.9)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:320})
+   if(s.levels[v]>previous)toast(dragon(v).name+' reached level '+s.levels[v])
+ }
+ break
+}
+
 case 'refresh':fetchBoard();break;case 'publish':publish();break;case 'notify':notify();break;case 'unnotify':unnotify();break;case 'install':install();break;
 }});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
@@ -134,18 +194,17 @@ import {route,world} from './world.mjs'
 import {SUPABASE_URL,PUBLISHABLE_KEY} from './cloud-config.mjs'
 let pair=[],busy=false,room=null,pending=false
 const sites=()=>s.sites??=Array.from({length:9},(_,i)=>i===4?{t:0,l:1}:null)
-const level=t=>sites().find(x=>x?.t===t&&!x.stored)?.l||0
+const level=t=>Math.max(0,...sites().filter(x=>x?.t===t&&!x.stored).map(x=>x.l))
 const pin=(pt,html,action,cls='',disabled=false)=>'<button class="pin '+cls+'" style="left:'+pt[0]+'%;top:'+pt[1]+'%" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+html+'</button>'
 let unmount
 function home(){
- initialize(s)
  const n=next()<0?11:next()
  return '<section id="havly"><div class="townLayer"><div class="cells"></div><div class="placed"></div><div class="gates"></div><div class="preview"></div></div>'+
  '<div class="islandName"><strong>Tidehaven</strong><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small></div><div class="lens"><button aria-label="Zoom in" data-camera="1.3">+</button><button aria-label="Center island" data-camera="0">⌖</button><button aria-label="Zoom out" data-camera=".77">−</button></div>'+
  '<div class="islandActions"><button data-town="shop:0" class="stall">Shop</button><button data-town="edit">Edit</button>'+btn(nestLabel(),'breed')+btn('Play · '+(n+1),'start:'+n,'primary')+'</div><div class="buildBar"></div></section>'
 }
 function showIsland(root){
- unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,breed:()=>{pair=[];nest()},team:s.team.map(id=>({...dragon(id),look:s.looks?.[id]||0,habitat:B.elements.indexOf(dragon(id).element)+1}))})
+ unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,breed:()=>{pair=[];nest()},team:visibleDragons(),art:dragonArt,paint,care})
 }
 function map(){
  return '<section class="sea panel"><div class="arch"><canvas id="atlas"></canvas>'+route.map((pt,i)=>pin(pt,(i+1)+'<small>'+medal(s.clears[i]?.medals)+'</small>','node:'+i,'node '+(next()===i?'current':''),i>0&&!s.clears[i-1])).join('')+'</div></section><p class="tip">Tidehaven　→　Mosscrest　→　Northsail　 ·　'+Object.values(s.clears).reduce((a,b)=>a+b.medals,0)+'/36 ★</p>'
@@ -191,7 +250,7 @@ function nest(){
 }
 function crack(){
  let id=s.egg;if(!id||!hatch(s,id))return
- pair=[];save();render();sound('win');modal('<h2>'+dragon(id).name+'</h2><div class="born">'+dragonArt(id)+'</div><p>New dragon in your collection!</p>'+btn('Choose team','view:dragons','primary'));paint()
+ pair=[];save();render();sound('win');modal('<h2>'+dragon(id).name+'</h2><div class="born">'+dragonArt(id)+'</div><p>New dragon · '+homeName(s.homes[id])+'</p>'+btn('Choose team','view:dragons','primary'));paint()
 }
 async function animateHit(ev){
  let to=document.getElementById(ev.target),from=document.getElementById(ev.target==='player'?'enemy':'player')
