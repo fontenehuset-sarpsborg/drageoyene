@@ -1,0 +1,71 @@
+.app:has(.combat){height:100dvh;min-height:0;align-content:stretch;grid-template-rows:minmax(0,1fr) auto;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.combat{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden;min-height:0}
+.combat .battle-head{gap:6px;font-size:13px;padding:4px 12px;min-height:43px}
+.combat .battle-head strong{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.combat .battle-head button{min-height:35px;padding:5px 10px}
+.combat .charge{margin-left:auto;color:#73ecff;letter-spacing:2px;font-size:18px;text-shadow:0 0 8px #00d0ff88}
+.combat .formation{min-height:0;background-position:center 58%;container-type:size}
+.formation .combatant{position:absolute;display:block;width:19%;height:49%;padding:0;border:0;box-shadow:none;background:none;isolation:isolate;z-index:1;color:white;opacity:1}
+.formation .combatant.player{left:1%}
+.formation .combatant.enemy{right:1%}
+.formation .rear{top:0}
+.formation .near{bottom:1%}
+.formation .lead{top:13%;height:76%;width:27%}
+.formation .player.lead{left:21%}
+.formation .enemy.lead{right:21%}
+.formation .combatant canvas{position:absolute;left:0;bottom:21px;height:calc(100% - 22px);width:100%;object-position:center bottom;filter:drop-shadow(1px 3px 2px #20112977);animation:none;pointer-events:none}
+.formation .combatant:before{display:none}
+.formation .unitTag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,144px);padding:3px 6px 4px;border-radius:10px;border:1px solid #ffffff61;background:linear-gradient(#183845ed,#061a2cf5);box-shadow:0 2px 5px #001b2b55;line-height:1.1}
+.unitText{display:flex;align-items:center;gap:3px;font-size:clamp(10px,1.5vw,13px)}
+.unitText b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--type)}
+.unitText em{margin-left:auto;font-style:normal}
+.life{display:block;margin-top:2px;height:4px;border-radius:6px;background:#050e1f;overflow:hidden}
+.life i{display:block;background:#70ec9e;height:100%}
+.enemy .life i{background:#ff8566}
+.formation .marked .unitTag{border-color:#ffe387;box-shadow:0 0 9px #ffaa36aa}
+.footprint{position:absolute;bottom:16px;left:14%;width:72%;height:13%;border-radius:50%;background:radial-gradient(ellipse,#24121a90,transparent 70%)}
+.marked .footprint{border:2px solid #ffed97;box-shadow:0 0 9px #ffb63b,inset 0 0 12px #ffb63b}
+.combatant .matchup{position:absolute;top:14%;right:1%;background:#0c2438de;color:#fff2bb;padding:3px 5px;border-radius:12px;font-size:11px}
+.combatant .good{background:#135542;color:#acffbb}
+.formation .fallen{opacity:.53;filter:grayscale(1)}
+.combat .battle-log{min-height:28px;font-size:13px;padding:5px 6px}
+.combat .actions{padding:6px 9px 10px;gap:7px}
+.combat .actions button{min-width:0;min-height:52px;padding:6px 4px;font-size:15px}
+.combat .actions small{font-size:12px;display:block}
+.combat .float{z-index:7;left:43%;top:35%}
+.combat .fighter.shielded:after{inset:5% 7% 15%}
+.combat .formation .combatant.marked{z-index:2}
+@media(orientation:portrait){
+ .formation .combatant{width:39%;height:30%}
+ .formation .lead{height:38%;width:45%;top:30.5%}
+ .formation .player.lead{left:4%}
+ .formation .enemy.lead{right:4%}
+ .formation .player:not(.lead){left:2%}
+ .formation .enemy:not(.lead){right:2%}
+ .combat .battle-head{font-size:11px;padding:5px;gap:4px}
+ .combat .battle-head strong{font-size:15px}
+ .combat .charge{font-size:13px;letter-spacing:0}
+ .combat .battle-log{font-size:12px;min-height:39px}
+ .combat .actions{gap:4px;padding:6px 4px 10px}
+ .combat .actions button{min-height:65px;font-size:13px}
+ .combat .actions small{font-size:11px}
+ .unitText{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:440px){
+ .combat .actions{padding:4px 6px 7px}
+ .combat .actions button{min-height:43px;font-size:14px;padding:3px}
+ .combat .battle-head{min-height:36px;padding:2px 10px}
+ .combat .battle-log{min-height:23px;font-size:12px;padding:4px}
+ .combat .battle-head button{min-height:32px}
+ .combat+.nav{padding:0;margin-top:2px}
+ .combat+.nav button{padding:4px}
+ .combat+.nav button b{display:none}
+ .combatant .matchup{font-size:10px;padding:2px;top:7%}
+}
+@media(prefers-reduced-motion:reduce){.combat *{animation:none!important;transition:none!important}}
+.combatant .life i{transition:width .18s ease-out}
+.combatant.knocked canvas{opacity:.28;filter:grayscale(1);transition:opacity .16s ease-out}
+.formation .combatant .unitText>span{font-size:10px}
+.formation .combatant .unitText b{color:#fff9e8}
+.formation .combatant .unitTag{padding-inline:4px}
+.formation .enemy.marked .matchup{outline:1px solid #ffe898}

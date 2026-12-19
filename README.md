@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Combat 2.0](design/COMBAT.md) · Six-dragon formations, targeting, Perfect Guard and signature moves.
+
 [Dragon Sanctuary](design/SANCTUARY.md) · Visit dragons, search the collection, pick favorites and play together.
 
 [Sunspire · Growth and combat](design/SUNSPIRE.md) · Three visual stages and elemental combat.

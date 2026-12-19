@@ -1,3 +1,4 @@
+import {signatures} from '../docs/spells.mjs'
 import * as T from 'three'
 import {traits,coat,anatomy} from '../docs/traits.mjs'
 
@@ -6,6 +7,7 @@ export type Genes={species:string,tier:number,ink:string,hue:number,mutations:st
 // Curved relief, normalized pivots from the species sheet, four influences per vertex.
 export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,genes?:Genes){
  const [base,,,,baseInk,,,,,,,frequency]=traits[id]
+ const [rise,waves,sweep,fan]=signatures[id]
  const {hx,hy,wx,wy,tx,ty,age,span}=anatomy(id,rect)
  const tier=genes?.tier??base,ink=genes?.ink||baseInk
  const map=new T.CanvasTexture(coat(id,atlas,rect,style,genes))
@@ -56,7 +58,7 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
    }
  }
  function pose(t:number,mode='idle'){
-   const beat=t*frequency*[1.23,1,.82][age],force=(mode==='flight'?1.42:1)*[.75,1,1.12][age],cast=mode==='strike'?Math.pow(Math.max(0,Math.sin(t*4)),4):0
+   const beat=t*frequency*[1.23,1,.82][age],force=(mode==='flight'?1.42:1)*[.75,1,1.12][age],cast=mode==='strike'||mode==='skill'?Math.pow(Math.max(0,Math.sin(t*4)),4):0
    // Spread at the shoulder and tip. Keep legs planted during a reveal.
    const flare=mode==='reveal'?Math.sin(t*3)*.08:0
    wing.scale.setScalar([.91,1,1.045][age]+flare)
@@ -73,7 +75,14 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
      hind.rotation.z=step;fore.rotation.z=-step
      head.rotation.z+=.04*Math.sin(t*10)
    }
-   root.position.x=.03+.045*cast
+   const surge=mode==='skill'?cast:0
+   root.position.x=.03+.045*cast+.06*surge
+   root.position.y=-.08+rise*.43*surge
+   root.rotation.z=(rise-.11)*surge
+   tip.rotation.z+=fan*.06*surge
+   head.rotation.z-=(rise+.08)*surge
+   neck.rotation.z+=sweep*.009*surge
+   end.rotation.z+=.36*Math.sin(t*waves*5)*surge
    parts.forEach((p,j)=>{
      const a=j/(parts.length-1)-.5
      p.position.set(.02+a*.31*span,hy*aspect-.044+.065*Math.cos(a*3)+.012*Math.sin(beat+j),.09)
@@ -99,16 +108,18 @@ export function animatePortrait(canvas:HTMLCanvasElement,id:string,image:HTMLIma
  const actor=rig(id,image,rect,style,genes)
  scene.add(actor.mesh)
  const ctx=canvas.getContext('2d')!
+ const reserve=!!canvas.closest('.combatant:not(.lead)')
  const size=canvas.closest('.specimen,.evolution')?420:280
  canvas.width=canvas.height=size
  let last=-100
  function frame(ms:number){
    if(!canvas.isConnected||canvas.dataset.dragon!==id){actor.dispose();return}
-   if(ms-last>=48&&!document.hidden){
+   if(ms-last>=(reserve&&!canvas.dataset.hit?95:48)&&!document.hidden){
      const mode=canvas.dataset.pose||'idle'
      const t=ms/1000
      actor.pose(canvas.dataset.hit?Math.min(.39,(ms-Number(canvas.dataset.hit))/870):t,mode)
-     preview.setSize(size,size,false);preview.render(scene,cam)
+     if(preview.domElement.width!==size)preview.setSize(size,size,false)
+     preview.render(scene,cam)
      ctx.clearRect(0,0,size,size);ctx.drawImage(preview.domElement,0,0)
      last=ms
    }

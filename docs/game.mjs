@@ -45,7 +45,7 @@ export const BALANCE = {
   },
   phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
-  plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
+  plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350, specialMs:590, powerInterval:3, powerScale:1.3, perfectFocus:2,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   growth:[1,2,4], evolutionMs:3000, maxLevel: 5, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
@@ -92,11 +92,11 @@ export const BALANCE = {
      lore:'At midnight it stretches its wings across the bay and traces lost constellations.'}
   ],
   stages:[
-    {name:'Reed Beach',region:'Tidehaven',foes:['brook'],hp:88,atk:15,target:7},
-    {name:'Wind Pass',region:'Tidehaven',foes:['kite','fern'],hp:84,atk:16,target:12},
-    {name:'Ember Cave',region:'Tidehaven',foes:['ember','fern'],hp:101,atk:19,target:13},
-    {name:'Mist Reef',region:'Tidehaven',foes:['brook','kite'],hp:112,atk:21,target:15},
-    {name:'Verdant Ridge',region:'Mosscrest',foes:['fern','cinder'],hp:118,atk:22,target:15},
+    {name:'Reed Beach',region:'Tidehaven',foes:['brook','fern','ember'],hp:25,atk:15,target:7},
+    {name:'Wind Pass',region:'Tidehaven',foes:['kite','fern','puff'],hp:53,atk:16,target:12},
+    {name:'Ember Cave',region:'Tidehaven',foes:['ember','fern','flint'],hp:64,atk:19,target:13},
+    {name:'Mist Reef',region:'Tidehaven',foes:['brook','kite','sprig'],hp:71,atk:21,target:15},
+    {name:'Verdant Ridge',region:'Mosscrest',foes:['fern','cinder','ribbon'],hp:76,atk:22,target:15},
     {name:'Pearl Strait',region:'Mosscrest',foes:['opal','kite','ember'],hp:104,atk:22,target:19},
     {name:'Scorched Woods',region:'Mosscrest',foes:['cinder','thicket','brook'],hp:119,atk:24,target:20},
     {name:'Root Temple',region:'Mosscrest',foes:['thicket','fern','opal'],hp:137,atk:25,target:22},
@@ -136,16 +136,20 @@ export function act(b,move){
   if(!['attack','skill','guard','switch'].includes(move.type))return false;
   if(move.type==='skill'&&p.focus<BALANCE.skillCost)return false;
   if(move.type==='switch'&&(!Number.isInteger(move.index)||move.index===b.p||!b.players[move.index]||b.players[move.index].hp<=0))return false;
+  if(move.target!==undefined){
+    if(!b.tactical||!['attack','skill'].includes(move.type)||!Number.isInteger(move.target)||!(b.enemies[move.target]?.hp>0))return false
+    b.e=move.target;e=b.enemies[b.e]
+  }
   b.events=[]; b.moves.push({...move});b.turn++;
   let reduction=1;
   const log=t=>{b.log.unshift(t);b.log=b.log.slice(0,6)};
   if(move.type==='switch'){b.p=move.index;p=b.players[b.p];reduction=BALANCE.switchReduction;log(dragon(p.id).name+' takes over.')}
-  else if(move.type==='guard'){reduction=BALANCE.guardReduction;p.focus=Math.min(BALANCE.focusMax,p.focus+1);p.hp=Math.min(p.max,p.hp+BALANCE.guardHeal);log('Guard restores focus and health.');b.events.push({target:'player',text:'GUARD',type:'heal'})}
+  else if(move.type==='guard'){const perfect=b.tactical&&b.turn%BALANCE.powerInterval===0;reduction=BALANCE.guardReduction;p.focus=Math.min(BALANCE.focusMax,p.focus+(perfect?BALANCE.perfectFocus:1));p.hp=Math.min(p.max,p.hp+BALANCE.guardHeal);log(perfect?'Perfect Guard!':'Guard restores focus and health.');b.events.push({target:'player',text:perfect?'PERFECT':'GUARD',type:'heal'})}
   else {let special=move.type==='skill';let n=damage(p,e,special?BALANCE.skillMultiplier:1);e.hp=Math.max(0,e.hp-n);p.focus=special?p.focus-BALANCE.skillCost:Math.min(BALANCE.focusMax,p.focus+1);log(dragon(p.id).name+' hits for '+n+'.');b.events.push({target:'enemy',text:'−'+n,type:special?'special':'hit'});}
   if(!alive(b.enemies)){b.status='won';return true}
   if(b.turn>=BALANCE.maxTurns){b.status="lost";return true}if(e.hp===0){b.e=b.enemies.findIndex(x=>x.hp>0);log('Next opponent: '+dragon(b.enemies[b.e].id).name);return true}
-  let powerful=b.turn%3===0;
-  let n=damage(e,p,(powerful?1.3:1)*reduction);p.hp=Math.max(0,p.hp-n);log(dragon(e.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.');b.events.push({target:'player',text:'−'+n,type:'hit'});
+  let powerful=b.turn%BALANCE.powerInterval===0;
+  let n=damage(e,p,(powerful?BALANCE.powerScale:1)*reduction);p.hp=Math.max(0,p.hp-n);log(dragon(e.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.');b.events.push({target:'player',text:'−'+n,type:'hit'});
   if(!alive(b.players)||b.turn>=BALANCE.maxTurns){b.status='lost';return true}
   if(p.hp===0){b.p=b.players.findIndex(x=>x.hp>0);log(dragon(b.players[b.p].id).name+' takes over automatically.')}
   return true;
