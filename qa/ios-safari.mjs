@@ -1,0 +1,124 @@
+// Exercise the PWA inside iOS Simulator's own Safari. Keep the test driver
+// out of the published app and use a new local origin on every run.
+import {execFileSync} from 'node:child_process'
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+import {extname} from 'node:path'
+
+async function journey(){
+  const key='vindfarerne-save-1'
+  const save=()=>JSON.parse(localStorage.getItem(key))
+  const report=async(stage,detail='')=>{
+    const res=await fetch('/api/ios',{method:'POST',body:JSON.stringify({stage,detail})})
+    if(!res.ok)throw Error('Unable to report '+stage)
+  }
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  async function until(label,check){
+    for(let n=0;n<180;n++){
+      const value=check()
+      if(value)return value
+      await pause(100)
+    }
+    throw Error('Timed out at '+label)
+  }
+  function check(ok,label){if(!ok)throw Error(label)}
+  const find=selector=>[...document.querySelectorAll(selector)].find(el=>el.offsetWidth&&!el.disabled)
+  const click=async(selector)=>{
+    const el=await until(selector,()=>find(selector))
+    el.scrollIntoView({block:'nearest'})
+    await pause(100)
+    el.click()
+  }
+  const act=id=>click('[data-action="'+id+'"]')
+  const town=id=>click('[data-town="'+id+'"]')
+  const turn=n=>until('turn '+n,()=>document.querySelector('.battle-head')?.textContent.includes('Turn '+n))
+  try{
+    const phase=sessionStorage.getItem('qaPhase')
+    await report('Safari',[navigator.userAgent,innerWidth,innerHeight,phase])
+    await until('island',()=>find('[data-action^="start:"]'))
+    await until('service worker',()=>navigator.serviceWorker?.controller)
+    if(!phase){
+      const s=save()
+      s.clears[0]={medals:3,score:800}
+      localStorage.setItem(key,JSON.stringify(s))
+      sessionStorage.setItem('qaPhase','build')
+      await report('cache ready',await caches.keys())
+      return location.reload()
+    }
+    if(phase==='build'){
+      const coins=save().coins
+      await town('shop:0')
+      await town('buy:20')
+      await town('confirm')
+      check(save().coins===coins-60,'Academy price')
+      await click('.placed [data-kind="20"]')
+      await act('academy')
+      await until('Academy',()=>document.querySelector('.academyPanel'))
+      check(document.querySelector('#app').inert,'background interactive')
+      await report('placed')
+      await act('lesson:1')
+      await turn(0)
+      await act('move:attack')
+      await turn(1)
+      await act('move:skill')
+      await act('returnAcademy:build')
+      await act('equipAlt:skill')
+      await act('trainStat:power')
+      await act('saveAcademy')
+      const training=save().academy.ember
+      check(training.best[1]===2&&training.build.skill&&training.build.power===1,'lesson reward')
+      sessionStorage.setItem('expected',JSON.stringify(training))
+      sessionStorage.setItem('qaPhase','offline')
+      await report('stop serving assets')
+      return location.reload()
+    }
+    check(phase==='offline'&&JSON.stringify(save().academy.ember)===sessionStorage.getItem('expected'),'saved build after reload')
+    await act('view:dragons')
+    await act('inspect:ember')
+    await act('academy:ember')
+    await act('academyTab:build')
+    const selected=await until('equipped signature',()=>find('[data-action="equipAlt:skill"]'))
+    check(selected.getAttribute('aria-pressed')==='true'&&selected.textContent.includes('Phoenix Feather'),'loadout display')
+    const panel=document.querySelector('.academyPanel')
+    check(panel.scrollWidth<=panel.clientWidth+1,'Academy overflow')
+    check(getComputedStyle(panel.querySelector('select')).fontSize==='16px','student font size')
+    await report('pass','Break the Cage, training and equipped signature after offline reload')
+  }catch(e){await report('fail',String(e))}
+}
+
+const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css',
+  '.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'}
+let offline=false
+function finish(ok){
+  clearTimeout(timer)
+  process.exitCode=ok?0:1
+  server.close()
+  setTimeout(()=>server.closeAllConnections(),300).unref()
+}
+const server=createServer(async(req,res)=>{
+  try{
+    const file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
+    if(file==='api/ios'&&req.method==='POST'){
+      let body=''
+      for await(const part of req){body+=part;if(body.length>4096)throw Error()}
+      const {stage,detail}=JSON.parse(body)
+      console.log(JSON.stringify({stage,detail}))
+      if(stage==='stop serving assets')offline=true
+      res.writeHead(200).end('ok')
+      if(stage==='pass'||stage==='fail')finish(stage==='pass'&&offline)
+      return
+    }
+    if(offline)return res.writeHead(503).end()
+    const mime=types[extname(file)]
+    if(!mime||!/^[\w.-]+$/.test(file))throw Error()
+    let data=await readFile(new URL('../docs/'+file,import.meta.url))
+    if(file==='index.html')data=data.toString().replace('</body>','<script type="module">('+journey.toString()+')()</script></body>')
+    res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store','Content-Security-Policy':"connect-src 'self'"}).end(data)
+  }catch{res.writeHead(404).end()}
+})
+const timer=setTimeout(()=>{console.error('iOS Safari timed out');finish(false)},180000)
+server.listen(0,'127.0.0.1',()=>{
+  const url='http://127.0.0.1:'+server.address().port+'/'
+  console.log(url)
+  if(process.argv[2])execFileSync('xcrun',['simctl','openurl',process.argv[2],url])
+})

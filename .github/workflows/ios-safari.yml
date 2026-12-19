@@ -1,0 +1,51 @@
+name: Academy in iOS Safari
+on:
+  workflow_dispatch:
+  push:
+    branches: ['qa-ios-academy-*']
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Start an available iPhone simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          devices = json.load(sys.stdin)["devices"]
+          runtimes = [r for r in devices if ".iOS-" in r]
+          for r in sorted(runtimes, key=lambda r: [int(n) for n in re.findall(r"\d+", r)], reverse=True):
+              iphones = [d for d in devices[r] if d["name"].startswith("iPhone")]
+              if iphones:
+                  d = next((i for i in iphones if i["name"] in ("iPhone 13", "iPhone 16", "iPhone 17")), iphones[0])
+                  print(r, d["name"], file=sys.stderr)
+                  print(d["udid"])
+                  break
+          else:
+              sys.exit("No available iPhone simulator")
+          ')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b
+      - name: Place the Academy and verify training through a cached reload
+        run: node qa/ios-safari.mjs "$DEVICE"
+      - name: Capture simulator on failure
+        if: failure() && env.DEVICE != ''
+        run: xcrun simctl io "$DEVICE" screenshot safari.png
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: safari-debug
+          path: safari.png
+          retention-days: 2

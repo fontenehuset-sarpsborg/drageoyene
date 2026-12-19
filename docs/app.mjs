@@ -295,6 +295,7 @@ function visitAcademy(id,tab='lessons'){
      if(owner!==s||!write()){closeModal();toast('Reopen the Academy to refresh.');return false}
      save();render();sound('win');return true
    }})
+ app.inert=!!document.querySelector('.academyPanel')
 }
 function beginLesson(owner,id,index){
  const lesson=owner===s&&startLesson(s,id,index)
@@ -420,9 +421,14 @@ function battleView(){
 function modal(content){app.inert=false;document.querySelector('#toast').classList.remove('show');document.querySelector('.modal-back')?.remove();let el=document.createElement('div');el.className='modal-back';el.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+content+'</section>';document.body.append(el);el.querySelector('button')?.focus()}
 function closeModal(){
  const panel=document.querySelector('.abilityPanel')
+ const student=document.querySelector('.academyPanel .student select')?.value
  document.querySelector('.modal-back')?.remove()
  app.inert=false
  if(panel)app.querySelector('[data-action="abilities"]')?.focus({preventScroll:true})
+ if(student){
+   const origin=view==='home'?'.placed [data-kind="'+B.academy.building+'"]':'[data-action="inspect:'+CSS.escape(student)+'"]'
+   app.querySelector(origin)?.focus({preventScroll:true})
+ }
 }
 function effects(events,recipient){for(let ev of events){let el=recipient||document.querySelector('#'+ev.target);if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)continue;let f=document.createElement('span');f.className='float '+ev.type;f.textContent=ev.text;el.append(f);if(ev.type!=='heal')el.classList.add('shake');for(let i=0;i<10;i++){let p=document.createElement('i'),angle=i*Math.PI/5;p.className='spark';p.style.setProperty('--x',Math.cos(angle)*60+'px');p.style.setProperty('--y',Math.sin(angle)*60+'px');el.append(p)}setTimeout(()=>{f.remove();el.classList.remove('shake');el.querySelectorAll('.spark').forEach(x=>x.remove())},700)}}
 function resolveMove(m){
@@ -612,7 +618,12 @@ case 'refresh':fetchBoard();break;case 'publish':publish();break;case 'notify':n
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 window.addEventListener('online',()=>{online=true;if(dirty)syncCloud();if(view==='online')fetchBoard()});window.addEventListener('offline',()=>{online=false;if(view==='online')render()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='battle'&&!done&&!paused)pause()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='battle'){if(document.querySelector('.abilityPanel')){closeModal();return}if(paused){paused=false;battle=structuredClone(battle);closeModal();render()}else pause()}});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented)return
+ if(document.querySelector('.academyPanel,.abilityPanel')){closeModal();return}
+ if(view!=='battle')return
+ if(paused){paused=false;battle=structuredClone(battle);closeModal();render()}else pause()
+})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 import {claimTrial,trialOpen} from './game.mjs'
 import {chart,center,briefing} from './world.mjs'

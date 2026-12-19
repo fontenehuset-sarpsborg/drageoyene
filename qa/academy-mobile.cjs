@@ -3,7 +3,8 @@ const assert = require('node:assert/strict')
 const http = require('node:http')
 const fs = require('node:fs/promises')
 const path = require('node:path')
-const {chromium} = require('playwright')
+const {chromium,webkit,devices} = require('playwright')
+const onWebKit=process.env.QA_BROWSER==='webkit'
 const docs = path.resolve(__dirname, '../docs')
 const mime = {html:'text/html',css:'text/css',mjs:'text/javascript',js:'text/javascript',
   webmanifest:'application/manifest+json',webp:'image/webp',png:'image/png'}
@@ -57,7 +58,7 @@ async function test(page,dir){
     await tap('returnAcademy')
     await panel.waitFor()
   }
-  const sizes=[[320,568],[390,844],[568,320],[667,375],[844,390]]
+  const sizes=onWebKit?[[375,667],[390,664],[390,844],[812,320],[844,390]]:[[320,568],[390,844],[568,320],[667,375],[844,390]]
   async function layouts(view,screens=sizes){
     for(const [width,height] of screens){
       await page.setViewportSize({width,height})
@@ -90,11 +91,18 @@ async function test(page,dir){
       })
       // A landscape Dragon Book is taller than the viewport behind the modal.
       // Only dialog content should move during a scroll.
-      const top=await page.evaluate(()=>scrollY)
-      await page.mouse.move(3,Math.floor(height/2))
-      await page.mouse.wheel(0,180)
-      await page.waitForTimeout(120)
-      if(await page.evaluate(()=>scrollY)!==top)issues.push('background scrolled')
+      if(onWebKit){
+        // Mobile WebKit has no mouse wheel. Check scroll locking on both roots.
+        if(await page.evaluate(()=>!!document.querySelector('.academyPanel')&&
+          [document.body,document.documentElement].some(el=>getComputedStyle(el).overflowY!=='hidden')))
+          issues.push('background unlocked')
+      }else{
+        const top=await page.evaluate(()=>scrollY)
+        await page.mouse.move(3,Math.floor(height/2))
+        await page.mouse.wheel(0,180)
+        await page.waitForTimeout(120)
+        if(await page.evaluate(()=>scrollY)!==top)issues.push('background scrolled')
+      }
       if(issues.length)errors.push(tag+' '+issues.join(', '))
     }
   }
@@ -109,7 +117,12 @@ async function test(page,dir){
     delete s.academy
     localStorage.setItem(key,JSON.stringify(s))
   })
-  await page.context().setOffline(true)
+  // Stop serving the game. Mobile WebKit's network emulation can reject
+  // navigation before it reaches an installed service worker.
+  if(onWebKit){
+    server.close()
+    server.closeAllConnections()
+  }else await page.context().setOffline(true)
   await page.reload()
   await action('start:1').waitFor()
   const price=B.land.goods[B.academy.building][1],coins=(await save()).coins
@@ -122,7 +135,14 @@ async function test(page,dir){
   await tap('academy')
   await panel.waitFor()
   await layouts('lessons')
-  await tap('close')
+  assert.equal(await page.locator('#app').evaluate(el=>el.inert),true)
+  assert.ok(await student.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16)
+  await page.keyboard.press('Shift+Tab')
+  assert.equal(await page.locator('#app').evaluate(el=>el.contains(document.activeElement)),false)
+  await page.keyboard.press('Escape')
+  await panel.waitFor({state:'hidden'})
+  assert.equal(await page.locator('#app').evaluate(el=>el.inert),false)
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.kind),String(B.academy.building))
   await enterFromBook('ember')
   assert.equal((await plan()).earned,0)
   await tap('academyTab:build')
@@ -254,17 +274,19 @@ async function test(page,dir){
 async function main(){
   const dir=process.env.QA_DIR||'qa-results'
   await fs.mkdir(dir,{recursive:true})
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']})
+  const browser=onWebKit?await webkit.launch():await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']})
   try{
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-    const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+    const profile=onWebKit?devices['iPhone 13']:{}
+    const page=await browser.newPage({...profile,viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
     try{await test(page,dir)}catch(e){
       await page.screenshot({path:dir+'/academy-failure.png',timeout:5000}).catch(()=>{})
       throw e
     }
   }finally{
     await browser.close()
-    server.close()
+    if(server.listening)server.close()
+    server.closeAllConnections()
   }
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

@@ -24,7 +24,7 @@ body .modal .trainStats button:disabled{opacity:.9;color:var(--teal)}
 .student:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent,#051a32 72%),url(./arena-0.webp) center 65%/cover;opacity:.33}
 .student canvas{display:block;width:36%;height:108px;object-fit:contain;filter:drop-shadow(0 5px 3px #04182aaa)}
 .student>div{width:61%;min-width:0}
-.student select{display:block;width:100%;border:1px solid #a3c6cb;border-radius:10px;background:#112f4d;color:#fff4d5;font-size:14px;font-family:inherit;font-weight:700;padding:6px 3px;min-height:40px;text-overflow:ellipsis}
+.student select{display:block;width:100%;border:1px solid #a3c6cb;border-radius:10px;background:#112f4d;color:#fff4d5;font-size:16px;font-family:inherit;font-weight:700;padding:3px;min-height:40px;text-overflow:ellipsis}
 body .student small{font-size:12px;color:#e1f5ff;margin:5px 0}
 .student b{font-size:12px;color:var(--gold)}
 .schoolRule{grid-area:rules;align-content:center;background:#071c33b5;padding:9px 11px;border-radius:12px}
@@ -74,7 +74,7 @@ body .modal .academyEntry{background:var(--glass);color:#ffda84;border-color:#e5
  body .modal .schoolHead h2{font-size:17px}
  .schoolHead img{width:38px;height:38px}
  .student canvas{height:70px}
- .student select{font-size:12px;min-height:36px}
+ .student select{min-height:38px}
  body .student small,.student b,body .modal .schoolRule small{font-size:11px}
  .schoolRule{padding:6px}
  body .modal .academyPanel .drill{padding:6px 4px 8px;gap:5px}
@@ -91,7 +91,6 @@ body .modal .academyEntry{background:var(--glass);color:#ffda84;border-color:#e5
  .academyPanel .student{padding:4px;gap:3px}
  .student canvas{height:80px}
  .editingBuild .student canvas{height:57px}
- .student select{min-height:33px}
  body .student small{margin:2px 0}
  .attackChoice .abilityIcon{width:42px}
  .drill .abilityIcon{width:48px}
