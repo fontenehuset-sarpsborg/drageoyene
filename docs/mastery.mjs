@@ -9,7 +9,7 @@ const branches={
   ]},
   scale:{name:'Scale',skills:[
     ['+'+M.scale.hp+' HP','Increase maximum health.'],
-    ['Mend','Guard heals '+M.scale.bonusHeal+' extra HP, up to '+(B.guardHeal+M.scale.bonusHeal)+' HP.'],
+    ['Mend','Guard heals '+M.scale.bonusHeal+' extra HP, up to maximum health.'],
     [M.scale.title,'Survive the first lethal counter with '+M.scale.surviveHp+' HP once per battle.']
   ]},
   wing:{name:'Wing',skills:[

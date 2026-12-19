@@ -4,7 +4,7 @@ import {obstacle} from './land.mjs'
 import {BALANCE as B} from './game.mjs'
 import {sprite,artWidth,settledTerrain,climate,meadow} from './grove.mjs'
 import {poseRect,islandImages} from './atlas.mjs'
-import {groupPlan,moveGroup,regions,goods,cells,dx,dy,zone,unlockedZone,wins,bounds,shape,available,findSpace,reason,place,swap,unlock,storeItems,purchaseAction} from './land.mjs'
+import {groupPlan,moveGroup,regions,goods,cells,dx,dy,zone,unlockedZone,wins,bounds,shape,available,blocked,findSpace,reason,place,swap,unlock,storeItems,purchaseAction} from './land.mjs'
 
 const camera={x:715,y:507,zoom:1,first:true}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
@@ -19,9 +19,10 @@ function drawObject(p,i,ghost=false){
  const width=artWidth(p)
  return '<button class="plotItem '+(ghost?'ghostItem':'')+'" aria-label="'+name+'" data-index="'+i+'" data-kind="'+p.t+'" data-tier="'+p.l+'" style="left:'+(x+w/2)+'px;top:'+(y+h-4)+'px;z-index:'+(ghost?1100:y+h)+'">'+picture(p.t,width,p.flip,p.crop?(cropStatus(p)==='Harvest'?20:19):undefined,p.l)+
  (isHabitat(p)?'<i class="aura"></i>':'')+
- (p.t<9||p.t===FARM?'<span class="lotName">'+name+(p.t&&p.t<7?' · '+p.l:'')+'</span>':'')+'</button>'
+ (p.t===B.academy.building?'<span class="lotName">Academy</span>':
+  p.t<9||p.t===FARM?'<span class="lotName">'+name+(p.t&&p.t<7?' · '+p.l:'')+'</span>':'')+'</button>'
 }
-const info=t=>t===FARM?'Grow food in 3–30 min · free berries':[
+const info=t=>t===B.academy.building?'Train dragons and unlock new attacks':t===FARM?'Grow food in 3–30 min · free berries':[
  'Breed dragons and collect hatchlings.',
  ...B.elements.map(e=>e+' · 1–3 beds · +'+B.hpBuff+' HP per level'),
  'Team · +'+B.atkBuff+' attack per level','Team · +'+B.hpBuff+' HP per level',
@@ -77,7 +78,7 @@ export function town(root,s,ui){
  }
  function shop(which=0){
    tab=which
-   let html=title('Island Shop','<i class="coinChip" aria-label="coins"></i>'+s.coins+' · '+wins(s)+' campaign wins')
+   let html=title('Island Shop','<i class="coinChip" aria-label="coins"></i>'+s.coins+' · '+wins(s)+' campaign '+(wins(s)===1?'win':'wins'))
    html+='<div class="shopTabs">'+tabs.map((name,i)=>action(name,'shop:'+i,i===tab?'selected':'')).join('')+'</div><div class="goods">'
    if(tab===2){
      regions.forEach(([name,cost,required,x,y],r)=>{
@@ -93,7 +94,11 @@ export function town(root,s,ui){
      if(tab===3){
        sites.forEach((p,i)=>{if(p?.stored)row(p.t,i)})
        if(!sites.some(p=>p?.stored))html+='<p class="emptyStore">Storage is empty. Open a building or decoration and choose Store. Stored buildings keep their level but pause their bonus.</p>'
-     }else {if(tab===0)row(FARM,-1);goods.forEach((g,t)=>{if(t&&t!==FARM&&g[5]===tabs[tab])row(t,-1)})}
+     }else{
+       const featured=tab===0?[FARM,B.academy.building]:[]
+       featured.forEach(t=>row(t,-1))
+       goods.forEach((g,t)=>{if(t&&!featured.includes(t)&&g[5]===tabs[tab])row(t,-1)})
+     }
    }
    modal('<div class="shop">'+html+'</div></div>')
    document.querySelector('.modal').scrollTop=0
@@ -173,6 +178,15 @@ export function town(root,s,ui){
    const p=sites[i],t=p.t,[name,cost]=goods[t],price=cost+B.buildStep*p.l
    const [w,h]=shape(p)
    let html=title(name,w+' × '+h+' · <i class="coinChip" aria-label="coins"></i>'+s.coins)+picture(t,90,p.flip,undefined,p.l)
+   if(t===B.academy.building){
+     const intro='<div class="row editOptions">'+picture(t,80,p.flip)+
+       '<button type="button" class="primary" data-action="academy">Enter Academy</button></div>'
+     const controls='<div class="row editOptions">'+action('Move','move:'+i,'small')+
+       action('Store','store:'+i,'small')+action('Select more','multi:'+i,'small')+'</div>'
+     modal('<div class="property">'+title(name,'Training grounds')+intro+
+       '<p>Train dragons, improve stats and choose attacks. Your dragons keep their training when you store the Academy.</p>'+controls+'</div>')
+     return
+   }
    if(isHabitat(p)||t===FARM){
      const house=isHabitat(p)
      html=title(name+' · Lv. '+p.l,'<i class="coinChip" aria-label="coins"></i>'+s.coins+' · '+s.food+' food · '+(house?residents(s,i).length+'/'+capacity(p)+' residents':'Farm '+(sites.slice(0,i).filter(x=>x?.t===FARM).length+1)))+
@@ -223,7 +237,17 @@ export function town(root,s,ui){
  }
  function begin(t,i=-1,center=true,group=null){
    const [w,h]=shape({t})
-   const p=i>=0&&!sites[i].stored?{...sites[i]}:findSpace(s,t,(preferred?.x??cam.x)/dx-w/2,(preferred?.y??cam.y)/dy-h/2)
+   let p=i>=0&&!sites[i].stored?{...sites[i]}:null
+   // Leave the Nest label and the nursery dragons clear in the default view.
+   // Explicit taps and moves always keep their chosen location.
+   if(!p&&!preferred&&t===B.academy.building){
+     const nest=sites.find(v=>v?.t===0)
+     if(nest&&Math.abs(nest.x*dx-cam.x)<dx*5&&Math.abs(nest.y*dy-cam.y)<dy*5){
+       const site={t,l:1,x:nest.x,y:nest.y+shape(nest)[1]+1}
+       if(!blocked(s,site))p=site
+     }
+   }
+   p??=findSpace(s,t,(preferred?.x??cam.x)/dx-w/2,(preferred?.y??cam.y)/dy-h/2)
    preferred=null
    if(!p){toast('No space. Clear land or store an item.');return}
    if(i>=0&&sites[i].stored)p.l=sites[i].l
@@ -322,6 +346,16 @@ export function town(root,s,ui){
        const x=cam.x+(e.clientX-root.clientWidth/2)/k,y=cam.y+(e.clientY-root.clientHeight/2)/k
        if(unlockedZone(s,zone(Math.floor(x/dx),Math.floor(y/dy)))){preferred={x,y};shop()}
      }
+   }
+   // A touch click can be retargeted to a newly opened property under
+   // the finger. Require its own press before activating a dialog button.
+   const overlay=document.querySelector('.modal-back')
+   if(overlay&&e.pointerType==='touch'){
+     const stray=event=>{
+       if(event.detail>0){event.preventDefault();event.stopImmediatePropagation()}
+     }
+     overlay.addEventListener('click',stray,true)
+     overlay.addEventListener('pointerdown',()=>overlay.removeEventListener('click',stray,true),{capture:true,once:true})
    }
    skipClick=true;drag=null;setTimeout(()=>skipClick=false,280)
  }

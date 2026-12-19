@@ -1,3 +1,4 @@
+import {evaluateLesson,startLesson} from './lessons.mjs'
 import {traits} from './traits.mjs'
 // Balance settings. All progression is earned in play.
 const plots=[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]]
@@ -40,7 +41,39 @@ export const BALANCE = {
       ['Garden Fence',8,0,2,1,'Decor',15],['Sun Guardian',120,8,3,3,'Decor',17],
       ['Ancient Arch',45,3,3,2,'Decor',11],
       ['Brush',10,0,2,2,'Obstacle',7],['Boulders',25,0,2,2,'Obstacle',8],['Ruins',50,0,2,2,'Obstacle',11],
-      ['Farm',25,0,3,3,'Buildings',18]
+      ['Farm',25,0,3,3,'Buildings',18],['Dragon Academy',60,1,3,3,'Buildings',21]
+    ]
+  },
+  academy:{
+    building:20,power:1,vitality:6,recovery:2,
+    // Elemental alternatives share the corresponding species slot's focus cost.
+    alternatives:{
+      Fire:{
+        technique:{name:'Smoke Screen',scale:1.02,weaken:.38,counters:1},
+        skill:{name:'Phoenix Feather',scale:1.52,heal:19,expose:.18},
+        ultimate:{name:'Forge Heart',scale:2.05,heal:26,weaken:.42,counters:2}
+      },
+      Water:{
+        technique:{name:'Brine Fang',scale:1.20,expose:.12},
+        skill:{name:'Riptide Spear',scale:1.83,expose:.27},
+        ultimate:{name:'Tidal Lance',scale:2.49,expose:.32,refund:1}
+      },
+      Nature:{
+        technique:{name:'Nectar Sip',scale:1.03,heal:12},
+        skill:{name:'Snaring Vines',scale:1.48,freeze:true},
+        ultimate:{name:'Briar Storm',scale:2.36,burn:8,ticks:2,expose:.24}
+      },
+      Storm:{
+        technique:{name:'Rain Charm',scale:1.04,heal:10},
+        skill:{name:'Chain Spark',scale:1.56,burn:6,ticks:2,refund:1},
+        ultimate:{name:'Thunder Ward',scale:2.00,freeze:true,heal:19}
+      }
+    },
+    student:{hp:100,atk:20},
+    lessons:[
+      {name:'Element Relay',objective:'Mark a rival, then trigger a combo with Tag Strike.',target:4,minTurns:4,hp:220,atk:10,focus:0},
+      {name:'Break the Cage',objective:'Stop Briar Cage with your signature.',target:2,minTurns:2,hp:360,atk:14,focus:1},
+      {name:'Final Blow',objective:'Knock out the rival with a direct ultimate.',target:5,minTurns:4,hp:80,atk:24,focus:0}
     ]
   },
   phaseMs:30*60*1000,
@@ -283,10 +316,10 @@ export function setMastery(s,id,ranks){
   }
   return true
 }
-export function personalStats(s,id,plan=mastery(s,id)){
+export function personalStats(s,id,plan=mastery(s,id),training=academyPlan(s,id).build){
   const d=dragon(id),g=genes(s,id),levels=(s.levels[id]||1)-1
-  return {hp:d.hp+levels*BALANCE.levelHp+g.hpBonus+(plan.scale?M.scale.hp:0),
-    atk:d.atk+levels*BALANCE.levelAttack+g.atkBonus+(plan.fang?M.fang.atk:0)}
+  return {hp:d.hp+levels*BALANCE.levelHp+g.hpBonus+(plan.scale?M.scale.hp:0)+training.vitality*school.vitality,
+    atk:d.atk+levels*BALANCE.levelAttack+g.atkBonus+(plan.fang?M.fang.atk:0)+training.power*school.power}
 }
 export function applyMastery(s,b){
   if(!b.tactical||b.stage.region==='Daily Arena'||b.turn!==0||b.status!=='active')return
@@ -299,7 +332,7 @@ export function applyMastery(s,b){
     if(plan.wing)p.focus=Math.min(BALANCE.focusMax,p.focus+M.wing.startFocus)
   }
 }
-export const guardHealing=p=>BALANCE.guardHeal+(p.mastery?.scale>=2?M.scale.bonusHeal:0)
+export const guardHealing=p=>BALANCE.guardHeal+(p.mastery?.scale>=2?M.scale.bonusHeal:0)+(p.training?.recovery||0)*school.recovery
 const alive = list=>list.some(d=>d.hp>0);
 export function damage(a,b,m=1){
  const cfg=BALANCE.atlas
@@ -328,6 +361,7 @@ function describeEffects(spec){
   ].filter(Boolean).join(' ')
 }
 const A=BALANCE.abilities
+const effectName=spec=>spec.freeze?'Frozen':spec.burn?'Burning':spec.expose?'Exposed':spec.weaken?'Weakened':'Mend'
 export function ability(id,type){
   const species=wildID(id)?id.split('~')[0]:id
   const d=dragon(species)
@@ -336,7 +370,7 @@ export function ability(id,type){
   const tech=type==='technique'
   const spec=(tech?A.techniques:type==='ultimate'?A.ultimates:{})[species]
   if(!spec)return null
-  const kind=spec.freeze?'Frozen':spec.burn?'Burning':spec.expose?'Exposed':spec.weaken?'Weakened':'Mend'
+  const kind=effectName(spec)
   return {...spec,kind,cost:tech?A.techniqueCost:A.ultimateCost,description:describeEffects(spec)}
 }
 
@@ -422,6 +456,11 @@ function guardianAction(b,warning,move,target,spell,actor,log){
 }
 
 export function act(b,move){
+  const accepted=resolveTurn(b,move)
+  if(accepted&&b.lesson)evaluateLesson(b,move)
+  return accepted
+}
+function resolveTurn(b,move){
   if(b.status!=='active')return false;
   let p=b.players[b.p],e=b.enemies[b.e];
   const type=move.type,castingAbility=['technique','skill','ultimate'].includes(type)
@@ -430,7 +469,7 @@ export function act(b,move){
   if((type==='technique'||type==='ultimate')&&!advanced)return false
   if(type==='ultimate'&&p.ultimateUsed)return false
   if(move.precision!==undefined&&(!advanced||!['skill','ultimate'].includes(type)||!['good','perfect'].includes(move.precision)))return false
-  const spell=advanced&&castingAbility?ability(p.id,type):null
+  const spell=advanced&&castingAbility?battleAbility(p,type):null
   if(castingAbility&&p.focus<(spell?.cost??BALANCE.skillCost))return false
   if(move.type==='tag'&&(!b.tactical||p.focus<BALANCE.tag.cost))return false;
   if(['switch','tag'].includes(move.type)&&(!Number.isInteger(move.index)||move.index===b.p||!b.players[move.index]||b.players[move.index].hp<=0))return false;
@@ -577,7 +616,7 @@ export function unlocked(s){
  }
  return result
 }
-export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0)+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.food=(s.food??BALANCE.care.startFood)+BALANCE.care.victoryFood;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
+export function claim(s,index,b){if(b.lesson||b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0)+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.food=(s.food??BALANCE.care.startFood)+BALANCE.care.victoryFood;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
 
 function eligible(s,id){
  const d=dragon(id),owned=new Set(unlocked(s).map(x=>x.id))
@@ -736,10 +775,86 @@ export function trialOpen(s,region){
 }
 export function claimTrial(s,region,b){
  const stage=BALANCE.trials[region]
- if(!trialOpen(s,region)||s.trials?.[region]||b?.status!=='won'||b.stage?.trial!==region||b.turn>stage.target)return 0
+ if(b?.lesson||!trialOpen(s,region)||s.trials?.[region]||b?.status!=='won'||b.stage?.trial!==region||b.turn>stage.target)return 0
  s.trials??={}
  s.trials[region]=true
  s.coins+=stage.coins
  s.food=(s.food??BALANCE.care.startFood)+BALANCE.atlas.trialFood
  return stage.coins
+}
+
+
+// Each lesson unlocks an elemental choice for the whole academy. Best turns
+// belong to the student and determine their personal point budget.
+const school=BALANCE.academy
+export const academySlots=['technique','skill','ultimate']
+export const academyStats=['power','vitality','recovery']
+export const academyOpen=s=>!!s.sites?.some(p=>p?.t===school.building&&!p.stored)
+const freshTraining=()=>({power:0,vitality:0,recovery:0,technique:false,skill:false,ultimate:false})
+const validBest=(record,i)=>{
+  const turns=record?.best?.[i]
+  return Number.isInteger(turns)&&turns>=school.lessons[i].minTurns&&turns<=school.lessons[i].target?turns:0
+}
+function costOf(build){
+  return academyStats.reduce((sum,key)=>sum+build[key],0)
+}
+function validBuild(build,earned,available){
+  return !!build&&typeof build==='object'&&!Array.isArray(build)&&Object.keys(build).length===6&&
+    academyStats.every(k=>Object.hasOwn(build,k)&&Number.isInteger(build[k])&&build[k]>=0&&build[k]<=earned)&&
+    academySlots.every((k,i)=>Object.hasOwn(build,k)&&typeof build[k]==='boolean'&&(!build[k]||available[i]))&&
+    costOf(build)<=earned
+}
+export function academyPlan(s,id){
+  const roster=s.academy?unlocked(s):[]
+  const entry=roster.some(d=>d.id===id)?s.academy[id]:null
+  const records=roster.map(d=>s.academy[d.id])
+  const best=school.lessons.map((_,i)=>validBest(entry,i))
+  const earned=best.filter(Boolean).length
+  const available=school.lessons.map((_,i)=>records.some(r=>validBest(r,i)))
+  const build=validBuild(entry?.build,earned,available)?{...entry.build}:freshTraining()
+  return {best,earned,free:earned-costOf(build),unlocked:available,build}
+}
+export function setAcademy(s,id,build){
+  if(!academyOpen(s)||!unlocked(s).some(d=>d.id===id))return false
+  const plan=academyPlan(s,id)
+  if(!validBuild(build,plan.earned,plan.unlocked))return false
+  s.academy??={}
+  if(!plan.earned&&!academySlots.some(k=>build[k]))delete s.academy[id]
+  else s.academy[id]={best:plan.best,build:{...build}}
+  return true
+}
+export function claimLesson(s,b){
+  if(!b?.lesson||b.status!=='won'||!Array.isArray(b.moves)||!b.moves.length||b.turn!==b.moves.length)return false
+  const {id,index}=b.lesson
+  if(b.players?.[0]?.id!==id||b.stage?.region!=='Academy')return false
+  const check=startLesson(s,id,index)
+  if(!check||b.moves.length>check.stage.target)return false
+  for(const move of b.moves){
+    if(!move||typeof move!=='object'||!act(check,move))return false
+  }
+  if(check.status!=='won')return false
+  const {best,build}=academyPlan(s,id)
+  best[index]=Math.min(best[index]||check.turn,check.turn)
+  s.academy??={}
+  s.academy[id]={best,build}
+  return true
+}
+export function academyAbility(id,type,alternative=false){
+  if(!alternative)return ability(id,type)
+  const spec=school.alternatives[dragon(id)?.element]?.[type]
+  if(!spec||!academySlots.includes(type))return null
+  return {...spec,kind:effectName(spec),cost:ability(id,type).cost,description:describeEffects(spec)}
+}
+export const battleAbility=(p,type)=>academyAbility(p.id,type,p.training?.[type]===true)
+export function applyAcademy(s,b){
+  if(!b.tactical||b.stage.region==='Daily Arena'||b.lesson||b.turn||b.status!=='active')return
+  for(const p of b.players){
+    if(p.training||!s.academy?.[p.id])continue
+    const {build}=academyPlan(s,p.id)
+    if(!costOf(build)&&!academySlots.some(k=>build[k]))continue
+    p.training=build
+    p.max+=build.vitality*school.vitality
+    p.hp+=build.vitality*school.vitality
+    p.atk+=build.power*school.power
+  }
 }

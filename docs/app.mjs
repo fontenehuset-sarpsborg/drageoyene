@@ -1,4 +1,6 @@
-import {ability} from './game.mjs'
+import {academyOpen,academyPlan,battleAbility,applyAcademy,claimLesson} from './game.mjs'
+import {lessonHint,startLesson} from './lessons.mjs'
+import {openAcademy,lessonResult} from './academy.mjs'
 import {abilityButton,abilityPanel,abilityGuide,forecastMove,shortEffect} from './abilities.mjs'
 import {abilityCast} from './ability-fx.mjs'
 import {applyMastery,guardHealing,mastery,personalStats} from './game.mjs'
@@ -6,7 +8,7 @@ import {openSkills,skillButton,skillGuide} from './mastery.mjs'
 import {openSanctuary} from './sanctuary.mjs'
 import {genes,rename,startWild,mutationOdds,wildOdds,wildRewardReady} from './game.mjs'
 import {chargeSkill,clearCast,reducedMotion} from './precision.mjs'
-import {signature,guardianState} from './game.mjs'
+import {guardianState} from './game.mjs'
 import {guardianStrip,guardianGuide,guardianHint,guardianCast} from './guardians.mjs'
 import {cast} from './spells.mjs'
 import {tides} from './atlas.mjs'
@@ -144,7 +146,7 @@ function care(id){
  (!v.max&&s.food<v.total?'<small>Win a campaign battle for +'+B.care.victoryFood+' food or harvest a farm.</small>':'')+
  '</div></div><div class="row editOptions"><b>Home · '+homeName(home)+'</b>'+choices+(home!==-1?btn('Move to Nursery','homeFor:'+id+':-1','small'):'')+'</div>'+
  (home===-1&&!choices?'<small>Build or upgrade a '+d.element+' habitat. Nursery dragons can still eat, breed and battle.</small>':'')+
- '<div class="row editOptions">'+skillButton(s,id,btn)+btn('Genes','genes:'+id,'small')+btn('Farms','pantry','small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
+ '<div class="row editOptions">'+skillButton(s,id,btn)+academyEntry(id)+btn('Genes','genes:'+id,'small')+btn('Farms','pantry','small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
  paint()
 }
 function pantry(){
@@ -215,13 +217,14 @@ function inspect(id,look=s.looks?.[id]||0,age=ageAt(s.levels[id])){
  const d=dragon(id),g=profile(id),tier=g.tier,[,mark,palette]=traits[g.species],ornament=g.mode==="wild"?null:traits[id][12]
  const owns=unlocked(s).some(x=>x.id===id),l=s.levels[id]||1
  const appearances=['Original',mark,palette]
+ const training=academyPlan(s,id).build,spec=battleAbility({id,training},'skill')
  modal('<div class="specimen g'+tier+'"><div class="row spread"><h2>'+nameOf(id)+'</h2>'+badge(id)+'</div>'+
  '<div class="displayPet">'+dragonArt(id,age,look)+'</div>'+
  '<div class="growthTabs">'+ages.map((label,n)=>btn(label+' · '+B.growth[n],'age:'+id+':'+n,'small '+(age===n?'selected':''))).join('')+'</div>'+
  '<div class="moves">'+['Idle','Flight','Strike'].map((label,i)=>btn(label,'pose:'+label.toLowerCase(),'small '+(!i?'selected':''))).join('')+'</div>'+
  '<p>'+elem(d)+' · '+(age!==ageAt(l)?'Preview · ':'')+'Lv. '+l+' · '+personalStats(s,d.id).hp+' HP · '+personalStats(s,d.id).atk+' ATK</p>'+
- (d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<div class="abilityNote"><b>'+d.skill+' · '+signature(id).kind+'</b><br>'+signature(id).description+'</div>'+(ornament?'<small>'+ornament+'</small>':'')+
- abilityGuide(id)+(owns?skillButton(s,id,btn):'')+(owns&&age>0&&age<=ageAt(l)?btn('Replay evolution','evoReplay:'+id+':'+age,'small replayEvolution'):'')+
+ (d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<div class="abilityNote"><b>'+spec.name+' · '+spec.kind+'</b><br>'+spec.description+'</div>'+(ornament?'<small>'+ornament+'</small>':'')+
+ abilityGuide(id,training)+(owns?skillButton(s,id,btn)+academyEntry(id):'')+(owns&&age>0&&age<=ageAt(l)?btn('Replay evolution','evoReplay:'+id+':'+age,'small replayEvolution'):'')+
  '<div class="eyebrow">Appearance</div><div class="looks">'+appearances.map((label,i)=>btn(label,'preview:'+id+':'+i,'small '+(look===i?'selected':''))).join('')+'</div>'+
  '<p class="muted">Looks are cosmetic. Genetic bonuses and skills apply in the campaign and trials.</p><div class="row spread">'+btn('Close','close')+
  (owns?btn(look===(s.looks?.[id]||0)?'Equipped':'Equip look','equip:'+id+':'+look,'primary',look===(s.looks?.[id]||0)):'<small>Unlock to equip</small>')+'</div></div>')
@@ -277,7 +280,51 @@ function render(){
   },{passive:true})
  }
 }
-function start(i,daily=false,trial=false){if(trial?!trialOpen(s,i):!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;if(!daily)mapRegion=trial?i:Math.floor(i/4);stageIndex=i;mode=trial?'trial':daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(trial?B.trials[i]:daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);aim=null;battle.tactical=!daily;applyMastery(s,battle);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;buff+=profile(x.id).hpBonus;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff+profile(x.id).atkBonus}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
+let academyOrigin='home',studentSave,lessonAward
+function academyEntry(id){
+ if(academyOpen(s))return btn('Academy','academy:'+id,'small academyEntry')
+ if(count()<B.land.goods[B.academy.building][2])return ''
+ const stored=s.sites.some(p=>p?.t===B.academy.building)
+ return btn(stored?'Place Academy':'Build Academy','academyShop:'+(stored?3:0),'small')
+}
+function visitAcademy(id,tab='lessons'){
+ if(!academyOpen(s))return
+ academyOrigin=view
+ openAcademy(s,id,tab,{btn,modal,paint,dragonArt,nameOf,sound,start:beginLesson,
+   commit:(owner,write)=>{
+     if(owner!==s||!write()){closeModal();toast('Reopen the Academy to refresh.');return false}
+     save();render();sound('win');return true
+   }})
+}
+function beginLesson(owner,id,index){
+ const lesson=owner===s&&startLesson(s,id,index)
+ if(!lesson){closeModal();toast('Reopen the Academy to refresh.');return}
+ closeModal()
+ studentSave=s;lessonAward=null;mode='academy';battle=lesson
+ aim=null;paused=false;done=false;view='battle'
+ render();scrollTo(0,0)
+}
+function finishLesson(){
+ const current=battle,{id,index}=current.lesson
+ if(current.status==='won'){
+   const previous=academyPlan(s,id)
+   if(studentSave===s&&claimLesson(s,current)){
+     lessonAward={first:!previous.best[index],unlock:!previous.unlocked[index],best:academyPlan(s,id).best[index]}
+     save();sound('win')
+   }else{leaveLesson();toast('The profile changed. Please retry.');return}
+ }
+ render()
+ setTimeout(()=>{
+   if(view==='battle'&&battle===current&&done)modal(lessonResult(current,lessonAward,btn,nameOf))
+ },reducedMotion()?0:260)
+}
+function leaveLesson(tab='lessons'){
+ const id=battle.lesson.id
+ closeModal();battle=null;studentSave=null;lessonAward=null
+ paused=false;done=false;view=academyOrigin;mode='campaign'
+ render();visitAcademy(id,tab)
+}
+function start(i,daily=false,trial=false){if(trial?!trialOpen(s,i):!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;if(!daily)mapRegion=trial?i:Math.floor(i/4);stageIndex=i;mode=trial?'trial':daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(trial?B.trials[i]:daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);aim=null;battle.tactical=!daily;applyMastery(s,battle);applyAcademy(s,battle);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;buff+=profile(x.id).hpBonus;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff+profile(x.id).atkBonus}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
 // The front dragon answers Guard and Switch. Targeting only changes the
 // preview until an attack commits, so inspecting enemies never costs a turn.
 let aim=null
@@ -305,7 +352,7 @@ function formation(allies,foes,lead,front,target,lock,dueling=false){
      const glyph=sigil(d.element)
      const disabled=lock||unit.hp<=0||(rival?!tactical:i===lead)
      const action=rival?'target:'+i:tactical&&battle.tagging?'allyTag:'+i:(dueling?'play:switch:':'switch:')+i
-     const art=rival||dueling?'<canvas data-dragon="'+d.id+'" data-age="'+(unit.boss||tactical&&stageIndex>=6?2:1)+'"></canvas>':dragonArt(unit.id)
+     const art=rival||dueling?'<canvas data-dragon="'+d.id+'" data-age="'+(unit.boss||tactical&&!battle.lesson&&stageIndex>=6?2:1)+'"></canvas>':dragonArt(unit.id)
      const edge=tactical&&battle.tagging&&!rival?multiplier(d.element,dragon(foes[target].id).element):multiplier(dragon(allies[lead].id).element,d.element)
      const note=unit.hp?(tactical&&battle.tagging&&!rival&&i!==lead?'×'+edge:unit.shield?'Shield':rival&&tactical?'×'+edge:''):'Out'
      return '<button class="combatant fighter '+side+' '+role+(unit.boss?' boss':'')+(chosen?' marked':'')+(unit.hp?'':' fallen')+'" '+(chosen?'id="'+side+'" ':'')+'style="--type:'+d.accent+'" data-action="'+action+'" data-hp="'+unit.hp+'" aria-label="'+(rival?'Target ':tactical&&battle.tagging?'Tag in ':'Switch to ')+label+', '+d.element+', '+unit.hp+' HP '+statusLabel(unit)+'" '+(disabled?'disabled':'')+'>'+
@@ -314,7 +361,7 @@ function formation(allies,foes,lead,front,target,lock,dueling=false){
        (note?'<span class="matchup '+(edge>1?'good':'')+'">'+note+'</span>':'')+'</button>'
    }).join('')
  }
- return '<div class="arena formation '+(tactical?'biome'+mapRegion:'')+'" >'+squad(allies,false,lead)+squad(foes,true,front)+'</div>'
+ return '<div class="arena formation '+(tactical?battle.lesson?'academyArena biome'+battle.lesson.index:'biome'+mapRegion:'')+'" >'+squad(allies,false,lead)+squad(foes,true,front)+'</div>'
 }
 function focusMeter(p){
  return '<span class="charge" aria-label="'+p.focus+' focus">'+'◆'.repeat(p.focus)+'◇'.repeat(B.focusMax-p.focus)+'</span>'
@@ -341,7 +388,7 @@ function battleView(){
  const canTag=battle.players.some((u,i)=>i!==battle.p&&u.hp>0)
  const tagReady=canTag&&p.focus>=B.tag.cost
  const tagButton=battle.tactical?btn('<strong>Tag Strike</strong><small>'+(!canTag?'Solo':tagReady?(p.mastery?.specialization==='wing'&&!p.sharedFocus?'Pass +'+B.mastery.wing.share+' focus':'Pick ally'):'Need 1 focus')+'</small>','tagMenu','tagStrike',dis||!tagReady):''
- const spec=battle.tactical?signature(p.id):null
+ const spec=battle.tactical?battleAbility(p,'skill'):null
  // Use the same rules for forecasts and actual moves (burn ticks, boss powers,
  // the last turn of a trial, defensive buffs and disabled counters included).
  const forecast=type=>forecastMove(battle,target,type)
@@ -356,18 +403,18 @@ function battleView(){
  const markHint=e.mark&&(attack?.combo?attack.combo.name+' · '+shortEffect(attack.combo):e.mark+' mark · Hit with another element')
  const broke=battle.events.find(x=>x.interrupted)
  const tagBreak=state?.charging&&(state.trait==='fury'||state.trait==='root'&&target===state.index)
- const hint=battle.tagging?(tagBreak?'Pick a partner to interrupt':power&&!due?'Break with a strong partner to stop the counter!':'Pick your new lead · KO grants +1 focus'):
+ const hint=battle.lesson?lessonHint(battle):battle.tagging?(tagBreak?'Pick a partner to interrupt':power&&!due?'Break with a strong partner to stop the counter!':'Pick your new lead · KO grants +1 focus'):
    aim!==null&&attack?(attack.combo?attack.combo.name+' · ':'')+counterHint('Attack',attack)+(skill?' / '+counterHint('Skill',skill):''):
    state?.charging?guardianHint(state,attack):
    broke||incoming?.guardian?safe(battle.log[0]):
    comboHint||markHint||(battle.turn===0&&battle.tactical?'Tap Abilities to plan your next move.':passive||recap||safe(battle.log[0]))
- const heading=battle.tagging?(power&&!due?'Power Break':'Tag Strike'):due?'Incoming':power?'Power strike incoming':md>1?'Strong ×'+md:md<1?'Weak ×'+md:'Even match'
+ const heading=battle.lesson?'Lesson '+(battle.lesson.index+1):battle.tagging?(power&&!due?'Power Break':'Tag Strike'):due?'Incoming':power?'Power strike incoming':md>1?'Strong ×'+md:md<1?'Weak ×'+md:'Even match'
  const response=state?.charging?[guard?.breaks?'stopGuard':'',tagBreak?'stopTag':'',skill?.breaks?'stopSkill':'',state.trait==='fury'&&!state.solo?'stopSwitch':''].join(' '):''
- return '<section class="panel encounter combat '+response+'"><div class="battle-head"><strong>'+battle.stage.name+'</strong><span class="turnGoal">Turn '+battle.turn+' <span>'+(mode==='trial'?'Limit ':'Goal ≤ ')+battle.stage.target+'</span></span>'+(battle.tactical?abilityButton(p,focusMeter(p),dis,btn):focusMeter(p))+btn('Pause','pause','small ghost',done)+'</div>'+
+ return '<section class="panel encounter combat '+response+'"><div class="battle-head"><strong>'+battle.stage.name+'</strong><span class="turnGoal">Turn '+battle.turn+' <span>'+(mode==='trial'||battle.lesson?'Limit ':'Goal ≤ ')+battle.stage.target+'</span></span>'+(battle.tactical?abilityButton(p,focusMeter(p),dis,btn):focusMeter(p))+btn('Pause','pause','small ghost',done)+'</div>'+
  guardianStrip(battle,state)+formation(battle.players,battle.enemies,battle.p,battle.e,target,dis)+
  '<div class="battle-log '+(power||due?'warning':'')+'" role="status"><b>'+heading+'</b> · '+hint+'</div>'+
  (battle.tagging?partnerChoices(target):'<div class="actions '+(battle.tactical?'squadMoves':'')+'">'+btn('<strong>Attack</strong><small>'+(attack?.hit??0)+' DMG · '+((attack?.gain??1)>=0?'+':'')+(attack?.gain??1)+' focus</small>','move:attack','primary',dis)+
- btn('<strong>'+d.skill+'</strong><small>'+(price?'Need '+price+' focus':(skill?.hit??0)+' DMG · '+(spec?spec.kind:'−'+B.skillCost+' focus'))+'</small>','move:skill','ultimate',dis||!!price)+
+ btn('<strong>'+(spec?.name||d.skill)+'</strong><small>'+(price?'Need '+price+' focus':(skill?.hit??0)+' DMG · '+(spec?spec.kind:'−'+B.skillCost+' focus'))+'</small>','move:skill','ultimate',dis||!!price)+
  tagButton+btn('<strong>'+(perfect?'Perfect Guard':'Guard')+'</strong><small>Take '+(guard?.counter??0)+' · +'+(perfect?B.perfectFocus:1)+' focus</small>','move:guard',power?'edge':'',dis)+'</div>')+'</section>'
 }
 function modal(content){app.inert=false;document.querySelector('#toast').classList.remove('show');document.querySelector('.modal-back')?.remove();let el=document.createElement('div');el.className='modal-back';el.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+content+'</section>';document.body.append(el);el.querySelector('button')?.focus()}
@@ -393,7 +440,8 @@ function resolveMove(m){
    }
    return
  }
- done=true;if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)
+ done=true;if(battle.lesson){finishLesson();return}
+ if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)
 }
 function showResult(){if(view!=='battle'||!done)return;let won=battle.status==='won',r=result(battle)
  const breakCount=battle.guardianBreaks?'<div class="gold">'+battle.guardianBreaks+' guardian '+(battle.guardianBreaks===1?'break':'breaks')+'</div>':''
@@ -407,13 +455,13 @@ function pause(){
  clearCast()
  paused=true
  const tactics=battle.tactical?guardianGuide(guardianState(battle))+'<details class="skillHelp" open><summary>Team skills</summary>'+battle.players.map(p=>{
-   const d=dragon(p.id),spec=signature(p.id)
-   return '<p>'+sigil(d.element)+' <b>'+nameOf(p.id)+' · '+d.skill+'</b><br>'+spec.description+skillGuide(p)+'</p>'+abilityGuide(p.id)
+   const d=dragon(p.id),spec=battleAbility(p,'skill')
+   return '<p>'+sigil(d.element)+' <b>'+nameOf(p.id)+' · '+spec.name+'</b><br>'+spec.description+skillGuide(p)+'</p>'+abilityGuide(p.id,p.training)
  }).join('')+'<p>Tap Strike when the marker reaches gold for +'+Math.round((B.precision.perfect-1)*100)+'% damage or teal for +'+Math.round((B.precision.good-1)*100)+'%. A miss still casts at full strength.</p></details>'+
  '<details class="skillHelp"><summary>Combat guide</summary><p>Tap a rival to aim. A surviving rival counters. Guard and Switch face the front rival. Guard on a power turn for two focus.</p><p>Tag Strike costs one focus. Pick a partner to follow your hit and take the lead. A knockout grants them one focus. On power turns a partner with elemental advantage stops the counter.</p><p>Burning deals damage on later exchanges with that rival. Frozen cancels one counter. Exposed boosts the next hit. Weak reduces counters. Reapplying an effect refreshes it.</p></details>':''
  modal('<h2>Pause</h2><div class="stack">'+btn('Resume','resume','primary')+
  (battle.tactical?btn(reducedMotion()?'Timing off · Reduced motion':s.skipTiming?'Timing off':'Timing on','toggleTiming','',reducedMotion()):'')+
- btn(s.muted?'Sound off':'Sound on','battleSound')+btn('Restart battle','retry')+btn('Leave battle','view:'+(mode!=='daily'?'map':'online'),'ghost')+'</div><p>Fire → Nature → Storm → Water → Fire.<br>Each element beats the next. Guard reduces damage and restores health and focus.</p>'+tactics)
+ btn(s.muted?'Sound off':'Sound on','battleSound')+btn('Restart battle','retry')+(battle.lesson?btn('Back to Academy','returnAcademy','ghost'):btn('Leave battle','view:'+(mode!=='daily'?'map':'online'),'ghost'))+'</div><p>Fire → Nature → Storm → Water → Fire.<br>Each element beats the next. Guard reduces damage and restores health and focus.</p>'+tactics)
 }
 async function fetchBoard(){boardStatus='Loading …';if(view==='online')render();try{board=await leaderboard(dayKey());boardStatus=board.length?'Top scores today · UTC':'No scores submitted yet.'}catch{board=[];boardStatus='Leaderboard unavailable.'}if(view==='online')render()}
 async function publish(){let d=s.daily[dayKey()];if(!d)return;let name=s.name.trim();if(!name){toast('Choose a nickname first.');return}submission='Submitting …';render();try{let j=await api('score',{method:'POST',body:JSON.stringify({name,moves:d.moves,date:dayKey()})});submission='Score verified and saved: '+j.score+' points.';await fetchBoard()}catch(e){submission='Submission failed: '+e.message;render()}}
@@ -484,7 +532,14 @@ case 'forge':{
  const i=sites().findIndex(x=>x?.t===5&&!x.stored)
  islandCommand(i<0?'shop:0':'property:'+i);break
 }
-case 'retry':closeModal();start(stageIndex,mode==='daily',mode==='trial');break;
+case 'academy':if(view!=='battle')visitAcademy(v||s.team[0]);break
+case 'academyShop':islandCommand('shop:'+v);break
+case 'returnAcademy':if(battle?.lesson&&(paused||done))leaveLesson(v);break
+case 'retry':
+ closeModal()
+ if(battle?.lesson)beginLesson(studentSave,battle.lesson.id,battle.lesson.index)
+ else start(stageIndex,mode==='daily',mode==='trial')
+ break
 case 'target':
  if(busy!==battle&&!paused&&!done&&view==='battle'&&battle.tactical&&battle.enemies[+v]?.hp>0){aim=+v;render()}
  break
@@ -513,7 +568,7 @@ case 'move':{
  if(!['skill','ultimate'].includes(v)||!battle?.tactical||s.skipTiming||reducedMotion()){move(m);break}
  if(busy===battle||done||paused)break
  const initial=battle,p=battle.players[battle.p]
- const spell=ability(p.id,v)
+ const spell=battleAbility(p,v)
  if(p.focus<spell.cost||(v==='ultimate'&&p.ultimateUsed))break
  chargeSkill(battle,aim??battle.e,spell.name,spell.kind,grade=>{
    if(battle===initial&&!paused)move(grade?{...m,precision:grade}:m)

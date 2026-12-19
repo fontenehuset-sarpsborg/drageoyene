@@ -1,10 +1,10 @@
-import {BALANCE as B,ability,act,combination,dragon} from './game.mjs'
+import {BALANCE as B,battleAbility,act,combination,dragon} from './game.mjs'
 
 const types=['technique','skill','ultimate']
 const tiers=['Technique','Signature','Ultimate']
 const A=B.abilities
 const sigil=element=>'<i class="sigil '+element+'" aria-hidden="true"></i>'
-const art=(element,index)=>'<i aria-hidden="true" class="abilityIcon" style="--ax:'+B.elements.indexOf(element)*100/3+'%;--ay:'+index*50+'%"></i>'
+export const abilityArt=(element,index)=>'<i aria-hidden="true" class="abilityIcon" style="--ax:'+B.elements.indexOf(element)*100/3+'%;--ay:'+index*50+'%"></i>'
 const pct=n=>Math.round(n*100)+'%'
 
 // Every preview resolves a real, isolated turn. Damage is measured before
@@ -24,7 +24,7 @@ export function forecastMove(b,target,type){
 export function abilityButton(p,meter,disabled,btn){
   const full=!p.ultimateUsed&&p.focus>=A.ultimateCost
   const index=full?2:p.focus>=B.skillCost?1:0
-  return btn(art(dragon(p.id).element,index)+'<span><b>Abilities</b>'+meter+'</span>',
+  return btn(abilityArt(dragon(p.id).element,index)+'<span><b>Abilities</b>'+meter+'</span>',
     'abilities','abilityButton'+(full?' ultimateReady':''),disabled)
 }
 
@@ -59,12 +59,12 @@ function outcome(f){
 export function abilityPanel(b,target,{nameOf,btn}){
   const p=b.players[b.p],foe=b.enemies[target],element=dragon(p.id).element
   const cards=types.map((type,i)=>{
-    const spec=ability(p.id,type),spent=i===2&&p.ultimateUsed
+    const spec=battleAbility(p,type),spent=i===2&&p.ultimateUsed
     const preview=forecastMove(b,target,type)
     const label=spent?'Used this battle':!preview?'Need '+(spec.cost-p.focus)+' focus':
       '<b>'+preview.hit+' DMG</b> · '+outcome(preview)
     const detail=(i===0?element+' mark · ':'')+shortEffect(spec)
-    const tile=art(element,i)+'<span class="spellText"><span class="spellType">'+tiers[i]+
+    const tile=abilityArt(element,i)+'<span class="spellText"><span class="spellType">'+tiers[i]+
       '<span aria-label="'+spec.cost+' focus">'+'◆'.repeat(spec.cost)+'</span></span>'+
       '<strong>'+spec.name+'</strong><span class="spellDesc">'+detail+'</span></span>'+
       '<span class="spellCast">'+label+'</span>'
@@ -79,12 +79,12 @@ export function abilityPanel(b,target,{nameOf,btn}){
 }
 
 // Use the same species profiles in the book and in battle, including Wild IDs.
-export function abilityGuide(id){
+export function abilityGuide(id,training){
   const element=dragon(id).element
   return '<details class="skillHelp abilityGuide"><summary>Abilities &amp; combinations</summary>'+
     types.map((type,i)=>{
-      const spec=ability(id,type)
-      return '<div>'+art(element,i)+'<p><b>'+spec.name+' · '+spec.cost+' focus</b><br>'+
+      const spec=battleAbility({id,training},type)
+      return '<div>'+abilityArt(element,i)+'<p><b>'+spec.name+' · '+spec.cost+' focus</b><br>'+
         tiers[i]+' · '+pct(spec.scale)+' ATK. '+(i===0?'Mark this foe with '+element+'. ':i===2?'Once per battle. ':'')+spec.description+'</p></div>'
     }).join('')+
     '<p>Use a technique, then hit the marked foe with a different element. A Tag Strike can trigger the combination on either hit.</p>'+

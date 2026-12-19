@@ -1,9 +1,12 @@
 import {buildings} from './atlas.mjs'
 import {bounds,goods} from './land.mjs'
 import {FARM} from './care.mjs'
+import {BALANCE as B} from './game.mjs'
 
 // One crop definition for the shop, build previews, fallback and rigged scene.
 export function sprite(t,frame=goods[t][6],level=1){
+ // The Academy has its own full-size image. The crop atlas keeps all its frames.
+ if(t===B.academy.building)return {file:'academy',side:512,rect:[0,0,512,512]}
  if(level>1&&((t>=1&&t<=6)||t===FARM)){
    const n=t===FARM?6+frame-18:t-1
    return {file:'tier-'+level,side:864,rect:[288*(n%3),288*Math.floor(n/3),288,288]}

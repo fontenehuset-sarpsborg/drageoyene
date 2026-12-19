@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Dragon Academy 2.0](design/ACADEMY.md) · Three playable lessons, 12 alternative moves and individual training plans.
+
 [Dragon Abilities 2.0](design/COMBAT.md#dragon-abilities-20) · 24 techniques, 24 signatures, 24 ultimate attacks and six elemental combinations.
 
 [Dragon Progression 2.0](design/PROGRESSION.md) · Personal skill trees, three specialist evolutions and free resets.

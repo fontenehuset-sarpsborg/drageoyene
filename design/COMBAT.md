@@ -1,5 +1,9 @@
 # Combat 3.0
 
+## Dragon Academy 2.0
+
+The [Dragon Academy](ACADEMY.md) lets each dragon choose between a species move and an elemental alternative in each of the three slots. The Dragon Book, battle previews and combat resolver use the saved choices. Training applies to the campaign and hidden trials. The Daily Arena and PvP keep their existing rules.
+
 ## Dragon Abilities 2.0
 
 Tap **Abilities** next to Pause to open the active dragon's moves. The diamonds show the focus cost. Tap a rival first to check damage and counters against that specific target. Close the panel to change target without spending a turn. The original signature button remains a shortcut.

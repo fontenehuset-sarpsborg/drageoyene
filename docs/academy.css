@@ -1,0 +1,121 @@
+/* Windfarers • keep the student and the current lesson in the same frame. */
+html:has(.academyPanel),body:has(.academyPanel){overflow:hidden;overscroll-behavior:none}
+body .modal-back>.modal:has(.academyPanel){
+ width:min(450px,100%);max-width:none;padding:12px;border:2px solid #ecc170;border-radius:22px;
+ background:radial-gradient(ellipse at 15% 0,#29758aa8,transparent 50%),linear-gradient(155deg,#214a64,#0c2038 80%,#133e55);
+ box-shadow:inset 0 2px #ffffff75,inset 0 0 0 3px #15344a,0 4px #49341d,0 12px 36px #020d21ae
+}
+.academyPanel{display:grid;grid-template-areas:"head" "pet" "tabs" "tasks" "rules";grid-template-columns:minmax(0,1fr);gap:9px;font-size:13px;line-height:1.2}
+.academyPanel.editingBuild{grid-template-areas:"head" "pet" "tabs" "stats" "tasks" "save"}
+.academyPanel>*,.academyPanel button{min-width:0}
+.academyPanel .schoolHead{grid-area:head;display:flex;align-items:center;text-align:left;gap:6px}
+.schoolHead img,.lessonResult img{filter:drop-shadow(0 3px 2px #0a1b32aa)}
+body .modal .schoolHead h2{font:900 20px/1.02 Georgia,serif;color:#ffe5a4;text-shadow:0 2px #041935;margin:0 auto 0 0}
+body .modal .academyPanel button{font-size:13px;line-height:1.16;padding:5px 7px;min-height:40px}
+body .modal .schoolHead button{font-size:12px;padding-inline:9px}
+.schoolTabs,.schoolFoot,.trainStats{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.schoolTabs{grid-area:tabs}
+.schoolFoot{grid-area:save}
+.trainStats{grid-area:stats;grid-template-columns:repeat(3,minmax(0,1fr))}
+body .modal .trainStats button{padding:5px 0;font-size:12px}
+body .modal .trainStats button:disabled{opacity:.9;color:var(--teal)}
+.academyPanel small{display:block;line-height:1.25}
+.academyPanel .student{grid-area:pet;display:flex;align-items:center;justify-content:space-evenly;text-align:left;position:relative;isolation:isolate;gap:5px;padding:7px;border-radius:14px;overflow:hidden;box-shadow:inset 0 2px 7px #04142a9e,0 1px #99c3d76b;background:radial-gradient(ellipse at 20% 40%,#4d9b9aa1,transparent 62%),linear-gradient(105deg,#123d58,#071c35)}
+.student:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent,#051a32 72%),url(./arena-0.webp) center 65%/cover;opacity:.33}
+.student canvas{display:block;width:36%;height:108px;object-fit:contain;filter:drop-shadow(0 5px 3px #04182aaa)}
+.student>div{width:61%;min-width:0}
+.student select{display:block;width:100%;border:1px solid #a3c6cb;border-radius:10px;background:#112f4d;color:#fff4d5;font-size:14px;font-family:inherit;font-weight:700;padding:6px 3px;min-height:40px;text-overflow:ellipsis}
+body .student small{font-size:12px;color:#e1f5ff;margin:5px 0}
+.student b{font-size:12px;color:var(--gold)}
+.schoolRule{grid-area:rules;align-content:center;background:#071c33b5;padding:9px 11px;border-radius:12px}
+.schoolRule b{display:block;color:var(--teal);margin-bottom:3px}
+body .modal .schoolRule small{font-size:12px;color:#daedf6}
+.drills,.loadout{grid-area:tasks;display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
+body .modal .academyPanel .drill{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;color:var(--ink);padding:9px 8px 11px;border-radius:15px;box-shadow:var(--raised);border:1px solid #82becd;background:radial-gradient(ellipse at 7% 20%,#1b7991,transparent 55%),var(--glass);text-shadow:0 1px #061b31}
+body .modal .academyPanel .drill:nth-child(2){background:radial-gradient(ellipse at 7% 20%,#405da7,transparent 55%),var(--glass)}
+body .modal .academyPanel .drill:nth-child(3){background:radial-gradient(ellipse at 7% 20%,#753f91,transparent 55%),var(--glass)}
+.drill b{font-size:15px;color:#ffe8b4}
+body .modal .drill small{font-size:12px;color:#ecf8ff;font-weight:500;margin:2px 0}
+.drill em{color:#8ff6df;font-size:12px;font-weight:700;font-style:normal}
+.drillStart{color:#ffdc83;text-align:center;min-width:50px}
+body .modal .drillStart small{color:#bce3f3;font-size:11px}
+body .modal .drill.cleared{border-color:#72d5bc}
+.drill.cleared b:before{content:"✓ ";color:#95ffe1}
+.attackChoice{display:grid;grid-template-columns:56px repeat(2,minmax(0,1fr));border-radius:14px;background:#071c32ae;gap:5px;padding:5px}
+.attackChoice>span{align-self:center}
+.attackChoice .abilityIcon{width:40px;margin:0 auto}
+.attackChoice>span small{font-size:10px;color:#f2debc}
+body .modal .attackChoice button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;background:var(--glass);box-shadow:var(--raised);color:#effbff;text-shadow:0 1px #041c33;border:1px solid #4a7790;padding:6px 3px 8px;font-size:12px;overflow-wrap:anywhere}
+body .modal .attackChoice button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(155deg,#2b8e8d,#134965);color:#ffeca9}
+body .modal .attackChoice button:disabled{opacity:.82}
+body .modal .attackChoice button small{color:#d9eef5;font-weight:500;font-size:11px;line-height:1.15}
+body .modal .academyEntry{background:var(--glass);color:#ffda84;border-color:#e5bd6a}
+.lessonResult .abilityIcon,.lessonResult img{display:block;margin:0 auto 6px;width:78px;height:78px}
+.lessonResult>.row{justify-content:center}
+.lessonResult h2{margin:4px auto}
+.lessonResult p{margin:8px auto}
+.lessonResult p b{color:var(--teal)}
+.lessonResult .row button{font-size:13px;min-height:40px;padding-inline:9px}
+@media(min-width:540px) and (max-height:645px),(min-width:760px){
+ body .modal-back>.modal:has(.academyPanel){width:min(830px,100%)}
+ .academyPanel{grid-template-columns:minmax(0,36fr) minmax(0,64fr);grid-template-areas:"head tabs" "pet tasks" "rules tasks";grid-template-rows:auto 1fr auto;column-gap:12px}
+ .academyPanel.editingBuild{grid-template-areas:"head tabs" "pet tasks" "stats tasks" "save tasks";grid-template-rows:auto 1fr auto auto}
+ .academyPanel .student{flex-direction:column}
+ .student canvas{width:100%;height:125px}
+ .student>div{width:100%;text-align:center}
+ .attackChoice{grid-template-columns:68px repeat(2,minmax(0,1fr))}
+ .attackChoice .abilityIcon{width:54px}
+ body .modal .attackChoice button{font-size:14px}
+ .drill .abilityIcon{width:62px}
+}
+@media(max-width:370px),(max-height:660px){
+ body .modal-back>.modal:has(.academyPanel){padding:9px}
+ .academyPanel,.drills,.loadout{gap:6px}
+ body .modal .schoolHead h2{font-size:17px}
+ .schoolHead img{width:38px;height:38px}
+ .student canvas{height:70px}
+ .student select{font-size:12px;min-height:36px}
+ body .student small,.student b,body .modal .schoolRule small{font-size:11px}
+ .schoolRule{padding:6px}
+ body .modal .academyPanel .drill{padding:6px 4px 8px;gap:5px}
+ .drill .abilityIcon{width:42px}
+ .drill b{font-size:13px}
+ body .modal .drill small,.drill em{font-size:11px}
+ .attackChoice{grid-template-columns:48px repeat(2,minmax(0,1fr));gap:4px;padding:3px}
+ .attackChoice .abilityIcon{width:34px}
+ .attackChoice>span small{font-size:9px}
+ body .modal .attackChoice button{font-size:11px;padding:4px 1px 6px;gap:1px}
+ body .modal .attackChoice button small{font-size:10px}
+}
+@media(min-width:540px) and (max-height:460px){
+ .academyPanel .student{padding:4px;gap:3px}
+ .student canvas{height:80px}
+ .editingBuild .student canvas{height:57px}
+ .student select{min-height:33px}
+ body .student small{margin:2px 0}
+ .attackChoice .abilityIcon{width:42px}
+ .drill .abilityIcon{width:48px}
+ .schoolRule b{font-size:12px}
+ body .modal .schoolHead button{padding-inline:6px}
+ body .modal .trainStats button{font-size:11px}
+}
+@media(min-width:540px) and (max-height:360px){
+ .schoolHead img{width:34px;height:34px}
+ .schoolRule b{display:none}
+ .student canvas{height:54px}
+ body .modal .academyPanel .drill{padding-block:4px 6px}
+ .editingBuild .student canvas{height:44px}
+ body .modal .schoolHead h2{font-size:15px}
+ .lessonResult .abilityIcon,.lessonResult img{width:52px;height:52px}
+}
+@media(orientation:landscape){
+ .formation.academyArena .lead{width:34%;height:86%;top:9%}
+ .formation.academyArena .enemy.lead{right:10%}
+ .formation.academyArena .player.lead{left:20%}
+ .formation.academyArena:not(:has(.player.rear)) .player.lead{left:10%}
+}
+@media(orientation:portrait){
+ .formation.academyArena .enemy.lead{width:54%;height:38%;right:4%;top:5%}
+ .formation.academyArena .player.lead{width:53%;height:42%;left:3%;top:51%}
+ .formation.academyArena .player.rear{width:33%;height:29%;left:2%;top:10%}
+}
