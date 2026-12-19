@@ -170,7 +170,7 @@ function duel(){
  return '<section class="panel"><div class="arena"><canvas class="arena-bg" data-landscape="arena"></canvas><div class="battle-head"><b>'+code+' · '+(end?q.winner===2?'Uavgjort':q.winner===me?'Seier!':'Tap':wait?'Vennens tur':'Din tur')+'</b>'+btn(end?'Ny duell':'Gi opp',end?'forget':'surrender','small')+'</div><div class="fighters">'+fighter(p,false)+fighter(e,true)+'</div></div><div class="battle-log">'+(q.last?'Trekk '+q.turn+' · '+(q.last.hit?q.last.hit+' skade':q.last.type==='guard'?'Skjold':'Bytte'):'Du starter til venstre')+' · Motstander har '+q.teams[other].filter(x=>x.hp).length+' igjen</div><div class="actions">'+btn('Angrip','play:attack','primary',wait)+btn('Spesial','play:skill','',wait||p.focus<B.skillCost)+btn('Skjold','play:guard','',wait)+'</div><div class="bench">'+team.map((x,i)=>btn(dragon(x.id).name+' '+x.hp,'play:switch:'+i,'',wait||x===p||!x.hp)).join('')+'</div></section>'
 }
 async function requestRoom(op,type,index){
- if(pending)return;pending=true
+ if(pending){if(op!=='read')toast('Oppdaterer rommet. Trykk igjen om et øyeblikk.');return}pending=true
  try{
  let key=localStorage.getItem('duelKey')||crypto.randomUUID();localStorage.setItem('duelKey',key)
  let code=op==='join'?document.querySelector('#code').value.trim().toUpperCase():room?.code||localStorage.getItem('duelCode')

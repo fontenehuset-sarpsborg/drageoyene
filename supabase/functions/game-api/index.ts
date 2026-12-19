@@ -5,9 +5,17 @@ const url=Deno.env.get('SUPABASE_URL')!;
 const serverKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin=createClient(url,serverKey,{auth:{autoRefreshToken:false,persistSession:false}});
 const allowedOrigins=new Set(['https://fontenehuset-sarpsborg.github.io','http://localhost:8080','http://127.0.0.1:8080']);
-const vapidPublic=Deno.env.get('VAPID_PUBLIC_KEY'),vapidPrivate=Deno.env.get('VAPID_PRIVATE_KEY'),vapidContact=Deno.env.get('VAPID_CONTACT');
-const pushReady=!!(vapidPublic&&vapidPrivate&&vapidContact);
-if(pushReady)webpush.setVapidDetails(vapidContact!,vapidPublic!,vapidPrivate!);
+async function delivery(){
+ const config=()=>admin.from('island_delivery').select('vapid,token').eq('id',true).single();
+ let {data}=await config();
+ if(!data)throw Error('No delivery settings');
+ if(!data.vapid){
+  await admin.from('island_delivery').update({vapid:webpush.generateVAPIDKeys()}).eq('id',true).is('vapid',null);
+  data=(await config()).data;
+ }
+ webpush.setVapidDetails('https://fontenehuset-sarpsborg.github.io/drageoyene/',data.vapid.publicKey,data.vapid.privateKey);
+ return data;
+}
 function safePush(sub:any){
  if(!sub||typeof sub.endpoint!=='string'||sub.endpoint.length>2048||typeof sub.keys?.p256dh!=='string'||typeof sub.keys?.auth!=='string')return false;
  try{let u=new URL(sub.endpoint);return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com','wns.windows.com','notify.windows.com'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h))}catch{return false}
@@ -22,9 +30,9 @@ Deno.serve(async(req:Request)=>{
  try{
   if(path==='send-daily'&&req.method==='POST'){
    // Cron uses its own random secret; user session tokens cannot invoke broadcasts.
-   const secret=Deno.env.get('DAILY_CRON_SECRET');
+   const secret=(await delivery()).token;
    if(!secret||req.headers.get('authorization')!=='Bearer '+secret)return send(401,{error:'Ikke autorisert'});
-   if(!pushReady)return send(503,{error:'Push ikke konfigurert'});
+   
    const today=dayKey();
    let {data,error}=await admin.from('push_subscriptions').select('endpoint,subscription').or('last_sent.is.null,last_sent.lt.'+today).limit(100);
    if(error)throw error;
@@ -39,7 +47,7 @@ Deno.serve(async(req:Request)=>{
   if(!token)return send(401,{error:'Logg inn først'});
   const {data:{user},error:authError}=await admin.auth.getUser(token);
   if(authError||!user)return send(401,{error:'Ugyldig økt'});
-  if(path==='push-key'&&req.method==='GET')return pushReady?send(200,{key:vapidPublic}):send(503,{error:'Push er ikke konfigurert ennå'});
+  if(path==='push-key'&&req.method==='GET')return send(200,{key:(await delivery()).vapid.publicKey});
   if(req.method!=='POST')return send(404,{error:'Ikke funnet'});
   const raw=await req.text();if(raw.length>20000)return send(413,{error:'For stor forespørsel'});
   const input=JSON.parse(raw);
@@ -53,7 +61,7 @@ Deno.serve(async(req:Request)=>{
     return send(200,{score:data});
   }
   if(path==='subscribe'){
-    if(!pushReady)return send(503,{error:'Push er ikke konfigurert ennå'});
+    await delivery();
     if(!safePush(input))return send(400,{error:'Ugyldig pushabonnement'});
     const {error}=await admin.from('push_subscriptions').upsert({user_id:user.id,endpoint:input.endpoint,subscription:input,last_sent:dayKey()});if(error)throw error;
     return send(200,{ok:true});
