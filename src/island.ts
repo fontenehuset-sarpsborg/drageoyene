@@ -101,7 +101,7 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>v
     const slot=peers.findIndex(d=>d.id===id)
     const x=worldX(pos?pos.x+(peers.length===1?(pos.x>700?-72:72):(slot-(peers.length-1)/2)*79):[338,610,426][i])
     const z=worldZ(pos?pos.y+(peers.length===1?82:99-15*(slot%2)):[620,484,431][i])
-    const actor=rig(id,images[0],portraits[id],team[i].look)
+    const actor=rig(id,images[portraits[id][4]??0],portraits[id],team[i].look)
     const body=actor.mesh
     body.quaternion.copy(cam.quaternion)
     const size=(pos&&peers.length>1?1.02:1.44)+.06*(team[i].level-1)

@@ -1,3 +1,4 @@
+import {tides} from './atlas.mjs'
 import {capacity,residents,isHabitat,moveIn,fits,serving,feed,cropStatus,harvest,farmAt} from './care.mjs'
 import {town} from './town.mjs'
 import {initialize} from './land.mjs'
@@ -99,13 +100,14 @@ function inspect(id,look=s.looks?.[id]||0){
  '<div class="displayPet"><canvas data-dragon="'+id+'" data-look="'+look+'" aria-label="'+d.name+'"></canvas></div>'+
  '<div class="moves">'+['Idle','Flight','Strike'].map((label,i)=>btn(label,'pose:'+label.toLowerCase(),'small '+(!i?'selected':''))).join('')+'</div>'+
  '<p>'+elem(d)+' · Lv. '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK</p>'+
- '<p>'+d.skill+(ornament?' · '+ornament:'')+'</p>'+
+ (d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<p>'+d.skill+(ornament?' · '+ornament:'')+'</p>'+
  '<div class="eyebrow">Appearance</div><div class="looks">'+appearances.map((label,i)=>btn(label,'preview:'+id+':'+i,'small '+(look===i?'selected':''))).join('')+'</div>'+
  '<p class="muted">Markings and rarity never change combat stats.</p><div class="row spread">'+btn('Close','close')+
  (owns?btn(look===(s.looks?.[id]||0)?'Equipped':'Equip look','equip:'+id+':'+look,'primary',look===(s.looks?.[id]||0)):'<small>Unlock to equip</small>')+'</div></div>')
  paint()
 }
-function collection(){let u=unlocked(s).map(d=>d.id);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2></div><div class="pill gold">'+u.length+' / '+B.dragons.length+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="collection">'+B.dragons.map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+d.name+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+' after '+d.unlock+' wins':'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')+'</div></section>'}
+let bookFilter='All'
+function collection(){let u=unlocked(s).map(d=>d.id);return '<section class="panel pad"><div class="section-head"><div><div class="eyebrow">Dragon Book</div><h2>Collection</h2></div><div class="pill gold">'+u.length+' / '+B.dragons.length+'</div></div><p class="muted" style="margin-bottom:14px">Tap a portrait to see stats, animations and markings. Choose three dragons for your team. Upgrades apply to the campaign.</p><div class="bookFilters">'+['All','Tides','Owned','Breedable',...B.elements].map(x=>btn(x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div><div class="collection">'+B.dragons.filter(d=>bookFilter==='All'||(bookFilter==='Tides'&&tides.includes(d.id))||(bookFilter==='Owned'&&u.includes(d.id))||(bookFilter==='Breedable'&&d.recipe)||bookFilter===d.element).map(d=>{let l=s.levels[d.id]||1,owns=u.includes(d.id),on=s.team.includes(d.id),canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>u.includes(id));return '<article class="panel dragon-card '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+d.name+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+(d.hp+(l-1)*B.levelHp)+' HP · '+(d.atk+(l-1)*B.levelAttack)+' ATK':d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+(d.unlock?' after '+d.unlock+' wins':''):'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted">🔒 Locked</span>')+'</div></article>'}).join('')+'</div></section>'}
 function onlineView(){return '<div class="layout"><section class="panel pad stack"><div class="eyebrow">Daily Arena</div><h2>Daily expedition</h2><p>Everyone gets the same team and opponents. Play offline and submit your best score online before midnight UTC.</p><div class="team">'+DAILY_TEAM.map(id=>'<div class="dragon-mini">'+dragonArt(id)+'<strong>'+dragon(id).name+'</strong>'+elem(dragon(id))+'</div>').join('')+'</div>'+btn('Play challenge','daily','primary')+'<div class="notice">Today’s best score <b>'+(s.daily[dayKey()]?.score||0)+'</b></div><label for="name">Leaderboard name</label><input id="name" maxlength="24" placeholder="Your nickname" value="'+safe(s.name)+'">'+btn('Submit best score','publish','',!s.daily[dayKey()]||!online||!account)+'<p class="muted">'+(account?safe(cloudStatus):'Sign in to submit scores.')+'</p><p class="muted">'+safe(submission)+'</p></section><section class="panel pad stack"><div class="row spread"><h2>Leaderboard</h2>'+btn('↻','refresh','small')+'</div><p class="muted">'+safe(boardStatus||'Loading …')+'</p><div>'+board.map((r,i)=>'<div class="board-row"><b class="gold">'+(i+1)+'</b><span>'+safe(r.name)+'</span><b>'+r.score+'</b></div>').join('')+'</div><hr style="border:0;border-top:1px solid #ffffff20;width:100%"><h3>Notifications and installation</h3><p class="muted">Get an optional notification when a new challenge is ready.</p>'+btn('Enable notifications','notify','ghost')+btn('Disable notifications','unnotify','ghost small')+btn('Add to home screen','install','ghost')+'<p class="muted">'+(online?'Online':'Offline · Campaign available')+'</p></section></div>'}
 function render(){initialize(s);unmount?.();unmount=null;app.innerHTML='<main class="app">'+header()+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>';document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let root=document.querySelector('#havly');if(root)showIsland(root);let canvas=document.querySelector('#world,#atlas');if(canvas){world(canvas,view==='map',sites());let sea=canvas.closest('.sea');if(view==='home')sea.scrollLeft=(sea.scrollWidth-sea.clientWidth)/2}}
 function start(i,daily=false){if(!daily&&(i<0||i>=B.stages.length||(i>0&&!s.clears[i-1])))return;stageIndex=i;mode=daily?'daily':'campaign';battleDate=dayKey();battle=createBattle(daily?dailyStage(battleDate):B.stages[i],daily?DAILY_TEAM:s.team,daily?{}:s.levels);if(!daily)for(let x of battle.players){let buff=(level(6)+level(1+B.elements.indexOf(dragon(x.id).element)))*B.hpBuff;x.max+=buff;x.hp+=buff;x.atk+=level(5)*B.atkBuff}view='battle';paused=false;done=false;earned=0;unlockedNow=[];render();scrollTo(0,0)}
@@ -124,6 +126,7 @@ async function unnotify(){try{let reg=await navigator.serviceWorker.getRegistrat
 async function install(){if(installPrompt){await installPrompt.prompt();installPrompt=null}else modal('<h2>Install game</h2><p>On iPhone, open Safari, tap Share and choose Add to Home Screen. On Android, choose Install app in Chrome. Launch from the new icon.</p>'+btn('Close','close','primary'))}
 document.addEventListener('input',e=>{if(e.target.id==='name'){s.name=e.target.value;save()}});
 document.addEventListener('click',async e=>{let target=e.target.closest('[data-action]');if(!target||target.disabled)return;let [a,v,w]=target.dataset.action.split(':');sound();switch(a){
+case 'filter':bookFilter=v;render();break
 case 'inspect':inspect(v);break
 case 'preview':inspect(v,+w);break
 case 'equip':if(unlocked(s).some(x=>x.id===v)&&[0,1,2].includes(+w)){
@@ -244,6 +247,8 @@ function updateNest(){
 setInterval(updateNest,1000)
 document.addEventListener('visibilitychange',updateNest)
 function shell(id){
+ const n=tides.indexOf(id)
+ if(n>=0)return '<i class="shell tideEgg" style="background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*50)+'%" aria-hidden="true"></i>'
  return '<i class="shell '+id+'" aria-hidden="true"></i>'
 }
 function jobCard(j){
@@ -259,12 +264,12 @@ function nest(){
  const available=recipes.filter(d=>!pending(d)&&!owned.includes(d.id))
  const busyDen=jobs.some(j=>j.name==='Breeding')
  const needs=d=>[...(count()<d.unlock?[d.unlock+' campaign wins ('+count()+'/'+d.unlock+')']:[]),...d.recipe.filter(id=>!owned.includes(id)).map(id=>dragon(id).name)].join(' · ')
- const guide=available.map(d=>btn(shell(d.id)+'<span><b>'+d.name+' · '+d.element+'</b><small>'+d.recipe.map(id=>dragon(id).name).join(' + ')+'</small><small>'+(needs(d)?'Needs '+needs(d):'Select parents')+'</small></span>','recipe:'+d.id,'recipeCard',!!needs(d))).join('')
+ const guide=available.sort((a,b)=>Number(!!needs(a))-Number(!!needs(b))||a.unlock-b.unlock).map(d=>btn(shell(d.id)+'<span><b>'+d.name+' · '+d.element+'</b><small>'+d.recipe.map(id=>dragon(id).name).join(' + ')+'</small><small>'+(needs(d)?'Needs '+needs(d):'Select parents')+'</small></span>','recipe:'+d.id,'recipeCard',!!needs(d))).join('')
  let body=jobs.map(jobCard).join('')
  if(!busyDen&&available.length){
    const parents=unlocked(s).filter(x=>available.some(d=>!needs(d)&&d.recipe.includes(x.id)))
    const d=child(),missing=d&&needs(d)
-   const portrait=x=>btn(dragonArt(x.id)+x.name,'parent:'+x.id,'parentTile '+(pair.includes(x.id)?'chosen':''),pair.length===1&&!pair.includes(x.id)&&!available.some(y=>y.recipe.includes(pair[0])&&y.recipe.includes(x.id)))
+   const portrait=x=>btn(dragonArt(x.id)+x.name,'parent:'+x.id,'parentTile '+(pair.includes(x.id)?'chosen':''),pair.length===1&&!pair.includes(x.id)&&!available.some(y=>!needs(y)&&y.recipe.includes(pair[0])&&y.recipe.includes(x.id)))
    body+='<div class="denIntro"><b>Breeding Den</b><small>30 min breeding → 30 min hatching</small></div>'+
      (parents.length?'<div class="parents">'+parents.map(portrait).join('')+'</div>':'')+
      (d&&available.includes(d)?'<div class="prediction">'+dragonArt(d.id)+'<div><b>'+d.name+' · '+d.element+'</b>'+badge(d.id)+'<small>'+(missing?'Needs '+missing:'Guaranteed · Ready at <span class="forecast">'+atTime(Date.now()+2*B.phaseMs)+'</span>')+'</small></div>'+btn('Breed','mate','primary',!!missing)+'</div>':

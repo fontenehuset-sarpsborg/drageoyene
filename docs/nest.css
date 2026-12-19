@@ -33,3 +33,7 @@
 @media(max-width:500px){.guide{grid-template-columns:1fr}.recipeCard{justify-content:flex-start;gap:16px;padding-left:14px}.recipeCard .shell{width:48px}.parentTile{width:80px;font-size:11px}.parentTile canvas{width:66px}.pairArt canvas{width:42px}.jobCard{gap:7px}.prediction canvas{width:62px}}
 @media(prefers-reduced-motion:reduce){.ripeEgg .shell,.nestHub .born{animation:none}}
 @media(max-height:430px){.modal:has(.nestHub){padding:9px 14px}.nestHub summary,.nestHub .denIntro{margin:3px 0}.nestHub .nestNote{margin-top:4px}}
+.shell.tideEgg{background-image:url(./tides-eggs.webp);background-size:400% 300%}
+.bookFilters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.specimen .lore{color:#e9dbac;font:italic 16px/1.4 Georgia,serif}
+@media(min-width:620px){.nestHub .parents{gap:4px}.nestHub .parentTile{width:82px}}

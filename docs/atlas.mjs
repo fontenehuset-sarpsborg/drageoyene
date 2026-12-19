@@ -23,3 +23,28 @@ buildings.push([14,12,396,395],[430,6,394,407],[840,4,409,402],
  [0,939,424,239],[426,815,393,432],[842,807,402,437])
 buildings.push([32,0,567,414],[659,0,542,414],[41,415,566,411],
  [647,425,566,402],[76,831,482,422],[712,831,492,422])
+
+// Keep extra sprite sheets out of the initial island decode.
+export const tides='puff sprig flint ribbon coral acorn candle squall glacier orchid comet eclipse'.split(' ')
+const schools=new Map()
+for(const [n,id] of tides.entries()){
+ portraits[id]=[n%2*360,Math.floor(n%4/2)*360,360,360,3+Math.floor(n/4)]
+}
+export async function portraitImage(id){
+ const sheet=portraits[id][4]
+ if(!sheet)return (await artwork())[0]
+ if(!schools.has(sheet)){
+   const img=new Image()
+   img.src=new URL('./tides-'+(sheet-2)+'.webp',import.meta.url).href
+   schools.set(sheet,img.decode().then(()=>img).catch(e=>{schools.delete(sheet);throw e}))
+ }
+ return schools.get(sheet)
+}
+export async function islandImages(team){
+ const images=[...await artwork()]
+ await Promise.all(team.map(async({id})=>{
+   const sheet=portraits[id]?.[4]
+   if(sheet)images[sheet]=await portraitImage(id)
+ }))
+ return images
+}

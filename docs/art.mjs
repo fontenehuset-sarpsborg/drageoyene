@@ -1,5 +1,5 @@
 import {coat} from './traits.mjs'
-import {portraits,artwork} from './atlas.mjs'
+import {portraits,portraitImage} from './atlas.mjs'
 import {dragon} from './game.mjs';
 const TAU=Math.PI*2;
 function path(c,fill,stroke,fn,w=2){c.beginPath();fn(c);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
@@ -8,7 +8,7 @@ function shade(hex,f){let a=parseInt(hex.slice(1),16);return '#'+[a>>16,(a>>8)&2
 function canvas(c,w,h){let scale=Math.min(devicePixelRatio||1,2);c.canvas.width=w*scale;c.canvas.height=h*scale;c.scale(scale,scale);}
 export function drawDragon(el,id){
  const rect=portraits[id]
- if(rect)artwork().then(([img])=>{
+ if(rect)portraitImage(id).then((img)=>{
    if(!el.isConnected||el.dataset.dragon!==id)return
    const [x,y,w,h]=rect
    el.width=w;el.height=h

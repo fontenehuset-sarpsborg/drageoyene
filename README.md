@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Dragon Isles Studio](studio/README.md) · [Tides collection](design/DRAGON-FACTORY.md) · [Game audit](design/GAME-AUDIT.md) · [QA](design/QA-REPORT.md)
+
 [Breeding and hatching](design/NEST.md) · Recipes, automatic transfer and offline collection.
 
 [Habitats, farming and feeding](design/HABITATS-AND-FARMS.md) · Costs, timers and campaign rewards.

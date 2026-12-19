@@ -2,7 +2,7 @@ import {isHabitat,capacity,residents,fits,farmLimit,FARM,plant,harvest,cropStatu
 import {dragon,unlocked} from './game.mjs'
 import {obstacle} from './land.mjs'
 import {BALANCE as B} from './game.mjs'
-import {buildings,portraits,artwork} from './atlas.mjs'
+import {buildings,portraits,islandImages} from './atlas.mjs'
 import {groupPlan,moveGroup,regions,goods,cells,dx,dy,zone,unlockedZone,wins,bounds,shape,available,findSpace,reason,place,swap,unlock,storeItems,purchaseAction} from './land.mjs'
 
 const camera={x:715,y:507,zoom:1,first:true}
@@ -303,7 +303,7 @@ export function town(root,s,ui){
  resize.observe(root)
  populate();updatePlots();position()
  const fallback=()=>{renderer?.dispose();renderer=null;root.classList.add('basic')}
- Promise.all([import('./island.mjs'),artwork()]).then(([{mount},images])=>{
+ Promise.all([import('./island.mjs'),islandImages(team)]).then(([{mount},images])=>{
    if(!root.isConnected||ctrl.signal.aborted)return
    const objects=sites.map((p,index)=>{if(!p||p.stored)return null;
      const b=bounds(p);return {index,t:p.t,x:b.x+b.w/2,y:b.y+b.h/2}

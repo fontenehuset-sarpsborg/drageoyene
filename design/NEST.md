@@ -1,5 +1,7 @@
 # Dragon Nest
 
+The [Tides expansion](DRAGON-FACTORY.md) adds twelve guaranteed recipes to the three original pairs below.
+
 Open Breed or tap the Nest on Tidehaven. Pick the parents in either order or choose a recipe from the guide. The preview shows the guaranteed species and local completion time. Confirm with Breed. Parents remain available for battles.
 
 | New dragon | Parents | Distinct campaign stages cleared |

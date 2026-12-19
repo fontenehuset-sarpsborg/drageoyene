@@ -20,7 +20,19 @@ export const BALANCE = {
     {id:'star',name:'Stjerneglød',element:'Glo',hp:139,atk:31,skill:'Stjerneregn',color:'#ef9c6a',accent:'#fff5ba',unlock:12,form:3},
     {id:'sunroot',name:'Solrot',element:'Rot',hp:141,atk:25,skill:'Solspire',color:'#dbab67',accent:'#edecaa',unlock:0,form:2,recipe:['ember','fern']},
     {id:'skytide',name:'Skyflo',element:'Storm',hp:125,atk:27,skill:'Skybrudd',color:'#78b7d6',accent:'#e0c6ff',unlock:6,form:1,recipe:['brook','kite']},
-    {id:'jade',name:'Jadestrøm',element:'Flod',hp:153,atk:27,skill:'Jadeflom',color:'#53bca0',accent:'#d8ffbb',unlock:10,form:0,recipe:['fern','opal']}
+    {id:'jade',name:'Jadestrøm',element:'Flod',hp:153,atk:27,skill:'Jadeflom',color:'#53bca0',accent:'#d8ffbb',unlock:10,form:0,recipe:['fern','opal']},
+    {"id":"puff","element":"Flod"},
+    {"id":"sprig","element":"Rot"},
+    {"id":"flint","element":"Glo"},
+    {"id":"ribbon","element":"Storm"},
+    {"id":"coral","element":"Flod"},
+    {"id":"acorn","element":"Rot"},
+    {"id":"candle","element":"Glo"},
+    {"id":"squall","element":"Storm"},
+    {"id":"glacier","element":"Flod"},
+    {"id":"orchid","element":"Rot"},
+    {"id":"comet","element":"Glo"},
+    {"id":"eclipse","element":"Storm"}
   ],
   stages:[
     {name:'Sivstranden',region:'Havly',foes:['brook'],hp:88,atk:15,target:7},

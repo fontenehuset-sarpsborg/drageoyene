@@ -6,8 +6,9 @@
     "doc": "docs"
   },
   "scripts": {
+    "studio": "npm test && node --test qa/*.test.mjs && node qa-balance.mjs",
     "build": "esbuild cloud-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=docs/supabase-client.mjs && npm run island",
-    "test": "node --test tests.mjs tests-rigs.mjs",
+    "test": "node --test tests.mjs tests-rigs.mjs factory-tests.mjs && node studio/catalogue.mjs",
     "island": "esbuild src/island.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/island.mjs"
   },
   "keywords": [],

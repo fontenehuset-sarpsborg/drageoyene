@@ -1,0 +1,46 @@
+name: Dragon Isles Studio QA
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gameplay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Campaign, island, dragons, farms and nest
+        run: npm test
+      - name: Six campaign teams, daily replays and duel simulations
+        run: node qa-balance.mjs
+      - name: Offline duel handler tests
+        run: node --test qa/*.test.mjs
+      - name: Install the browser separately from game dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Mobile touch and offline smoke test
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/mobile.cjs
+      - name: Save mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-mobile-${{ github.run_attempt }}
+          path: qa-results/*.png
+          if-no-files-found: ignore
+          retention-days: 7
