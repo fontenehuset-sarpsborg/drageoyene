@@ -2,7 +2,10 @@ import {signatures} from '../docs/spells.mjs'
 import * as T from 'three'
 import {traits,coat,anatomy} from '../docs/traits.mjs'
 
-export type Genes={species:string,tier:number,ink:string,hue:number,mutations:string[]}
+type Specialization='fang'|'scale'|'wing'
+export type Genes=
+  | {species:string,tier:number,ink:string,hue:number,mutations:string[],specialization?:Specialization}
+  | {specialization:Specialization,tier?:never,ink?:never}
 
 // Curved relief, normalized pivots from the species sheet, four influences per vertex.
 export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,genes?:Genes){

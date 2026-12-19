@@ -47,6 +47,12 @@ export const BALANCE = {
   removal:{Kratt:10,Stein:25},
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350, specialMs:590, powerInterval:3, powerScale:1.3, perfectFocus:2,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   growth:[1,2,4], evolutionMs:3000, maxLevel: 5, levelHp: 13, levelAttack: 3,
+  mastery:{
+    ranks:3,pointsPerLevel:1,
+    fang:{title:'Sunfang',atk:2,threshold:.50,hunt:1.15,koFocus:1},
+    scale:{title:'Tideguard',hp:12,bonusHeal:6,surviveHp:1},
+    wing:{title:'Stormwing',startFocus:1,entryScale:.75,share:1}
+  },
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
   precision:{sweepMs:1500,good:1.10,perfect:1.22,goodRadius:.17,perfectRadius:.075,
     centers:[.58,.71,.48,.63],feedbackMs:510},
@@ -181,11 +187,60 @@ export function createBattle(stage,team,levels={}){
   });
   return {stage,players,enemies,p:0,e:0,turn:0,status:'active',moves:[],log:['Choose your first move.'],events:[]};
 }
+const M=BALANCE.mastery
+export const paths=['fang','scale','wing']
+const emptyRanks=()=>({fang:0,scale:0,wing:0})
+function earnedPoints(s,id){
+  const level=s.levels?.[id]??1
+  return Number.isInteger(level)?Math.max(0,Math.min(level,BALANCE.maxLevel)-1)*M.pointsPerLevel:0
+}
+function validRanks(r,earned){
+  return !!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===paths.length&&
+    paths.every(k=>Object.hasOwn(r,k)&&Number.isInteger(r[k])&&r[k]>=0&&r[k]<=M.ranks)&&
+    r.fang+r.scale+r.wing<=earned
+}
+// Derive the full budget from the existing level. Old saves require no migration.
+// A proposed allocation can be read for a preview without touching the save.
+export function mastery(s,id,proposed=s.mastery?.[id]){
+  const earned=earnedPoints(s,id)
+  const r=validRanks(proposed,earned)?proposed:emptyRanks()
+  const spent=r.fang+r.scale+r.wing
+  return {...r,earned,spent,free:earned-spent,specialization:paths.find(k=>r[k]===M.ranks)??null}
+}
+export function setMastery(s,id,ranks){
+  if(!validRanks(ranks,earnedPoints(s,id))||!unlocked(s).some(d=>d.id===id))return false
+  if(!ranks.fang&&!ranks.scale&&!ranks.wing){
+    if(s.mastery)delete s.mastery[id]
+  }else{
+    s.mastery??={}
+    s.mastery[id]={...ranks}
+  }
+  return true
+}
+export function personalStats(s,id,plan=mastery(s,id)){
+  const d=dragon(id),g=genes(s,id),levels=(s.levels[id]||1)-1
+  return {hp:d.hp+levels*BALANCE.levelHp+g.hpBonus+(plan.scale?M.scale.hp:0),
+    atk:d.atk+levels*BALANCE.levelAttack+g.atkBonus+(plan.fang?M.fang.atk:0)}
+}
+export function applyMastery(s,b){
+  if(!b.tactical||b.stage.region==='Daily Arena'||b.turn!==0||b.status!=='active')return
+  for(const p of b.players){
+    const plan=mastery(s,p.id)
+    if(!plan.spent||p.mastery)continue
+    p.mastery=plan
+    if(plan.fang)p.atk+=M.fang.atk
+    if(plan.scale){p.max+=M.scale.hp;p.hp+=M.scale.hp}
+    if(plan.wing)p.focus=Math.min(BALANCE.focusMax,p.focus+M.wing.startFocus)
+  }
+}
+export const guardHealing=p=>BALANCE.guardHeal+(p.mastery?.scale>=2?M.scale.bonusHeal:0)
 const alive = list=>list.some(d=>d.hp>0);
 export function damage(a,b,m=1){
  const cfg=BALANCE.atlas
  if(b.trait==='ward'&&b.hp===b.max)m*=cfg.ward
- if(b.trait==='root'&&m===1)m*=cfg.rootGuard
+ const basic=m===1
+ if(b.trait==='root'&&basic)m*=cfg.rootGuard
+ if(basic&&a.mastery?.fang>=2&&b.hp<=b.max*M.fang.threshold)m*=M.fang.hunt
  if(a.trait==='fury'&&a.hp*2<=a.max)m*=cfg.stormFury
  return Math.max(1,Math.round(a.atk*m*multiplier(dragon(a.id).element,dragon(b.id).element)))
 }
@@ -284,7 +339,7 @@ export function act(b,move){
   }
   const log=t=>{b.log.unshift(t);b.log=b.log.slice(0,6)};
   if(move.type==='switch'){b.p=move.index;p=b.players[b.p];reduction=BALANCE.switchReduction;log(dragon(p.id).name+' takes over.')}
-  else if(move.type==='guard'){const perfect=b.tactical&&b.turn%BALANCE.powerInterval===0;reduction=BALANCE.guardReduction;p.focus=Math.min(BALANCE.focusMax,p.focus+(perfect?BALANCE.perfectFocus:1));p.hp=Math.min(p.max,p.hp+BALANCE.guardHeal);log(perfect?'Perfect Guard!':'Guard restores focus and health.');b.events.push({target:'player',text:perfect?'PERFECT':'GUARD',type:'heal'})}
+  else if(move.type==='guard'){const perfect=b.tactical&&b.turn%BALANCE.powerInterval===0;reduction=BALANCE.guardReduction;p.focus=Math.min(BALANCE.focusMax,p.focus+(perfect?BALANCE.perfectFocus:1));p.hp=Math.min(p.max,p.hp+guardHealing(p));log(perfect?'Perfect Guard!':'Guard restores focus and health.');b.events.push({target:'player',text:perfect?'PERFECT':'GUARD',type:'heal'})}
   else if(move.type==='tag'){
     const cfg=BALANCE.tag
     p.focus-=cfg.cost
@@ -293,8 +348,14 @@ export function act(b,move){
       b.events.push({target:'enemy',text:'−'+n,type,hp:e.hp,source:b.p})
     }
     strike(p,cfg.opener,'hit')
+    const leader=p
     b.p=move.index
     p=b.players[b.p]
+    if(leader.mastery?.wing===M.ranks&&!leader.sharedFocus){
+      leader.sharedFocus=true
+      p.focus=Math.min(BALANCE.focusMax,p.focus+M.wing.share)
+      b.events[0].passive=M.wing.title
+    }
     if(e.hp)strike(p,cfg.finisher,'special')
     if(!e.hp)p.focus=Math.min(BALANCE.focusMax,p.focus+cfg.knockoutFocus)
     log(dragon(p.id).name+(e.hp?' takes the lead!':' · Tag KO! +1 focus'))
@@ -305,8 +366,11 @@ export function act(b,move){
     const hpBefore=e.hp
     const n=hit(p,special?BALANCE.skillMultiplier*boost:1)
     p.focus=special?p.focus-BALANCE.skillCost:Math.min(BALANCE.focusMax,p.focus+1)
+    // Reward the actor for direct hits only, before resolving lingering effects.
+    const finish=!e.hp&&p.mastery?.fang===M.ranks
+    if(finish)p.focus=Math.min(BALANCE.focusMax,p.focus+M.fang.koFocus)
     log(dragon(p.id).name+' hits for '+n+'.')
-    b.events.push({target:'enemy',text:'−'+Math.min(n,hpBefore),type:special?'special':'hit',hp:e.hp,grade:move.precision,effect:spell?.kind,amount:Math.min(hpBefore,n)})
+    b.events.push({target:'enemy',text:'−'+Math.min(n,hpBefore),type:special?'special':'hit',hp:e.hp,grade:move.precision,effect:spell?.kind,amount:Math.min(hpBefore,n),...(finish?{passive:M.fang.title}:{})})
   }
   // Only the rival involved in this exchange advances its effects. Tick the
   // old burn before refreshing it. A lethal tick cancels retaliation.
@@ -345,10 +409,16 @@ export function act(b,move){
     reduction*=1-attacker.weakened.amount
     if(!--attacker.weakened.turns)delete attacker.weakened
   }
+  if((move.type==='switch'||move.type==='tag')&&p.mastery?.wing>=2)reduction*=M.wing.entryScale
   const scale=casting?warning.scale:powerful?BALANCE.powerScale:1
-  const n=damage(attacker,p,scale*reduction)
+  let n=damage(attacker,p,scale*reduction)
+  const rescue=n>=p.hp&&p.mastery?.scale===M.ranks&&!p.savedByScale
+  if(rescue){
+    n=Math.max(0,p.hp-M.scale.surviveHp)
+    p.savedByScale=true
+  }
   p.hp=Math.max(0,p.hp-n)
-  const event={target:'player',text:'−'+n,type:'hit',amount:n}
+  const event={target:'player',text:'−'+n,type:'hit',amount:n,...(rescue?{passive:M.scale.title}:{})}
   if(casting){
     event.guardian=warning.name
     event.caster=warning.index

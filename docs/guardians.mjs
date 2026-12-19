@@ -29,7 +29,8 @@ export function guardianGuide(state){
 export function guardianHint(state,forecast){
  if(!state?.charging)return ''
  if(state.remaining>1)return 'Break early or build focus'
- if(!forecast.counter)return 'A knockout stops the cast'
+ if(forecast.rescue)return forecast.rescue+' · Survive at 1 HP · '+penalty(state)
+ if(forecast.ko&&!forecast.counter)return 'A knockout stops the cast'
  return 'Basic hit · Take '+forecast.counter+' · '+penalty(state)
 }
 

@@ -44,6 +44,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/sanctuary-mobile.cjs
       - name: Growth, evolution and replay
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/evolution-mobile.cjs
+      - name: Dragon progression, free resets and offline builds
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/mastery-mobile.cjs
       - name: Six-dragon formations, tactical targeting and simulated duels
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/combat-mobile.cjs
       - name: Precision timing, skills and interruption offline

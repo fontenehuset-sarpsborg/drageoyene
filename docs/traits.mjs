@@ -123,6 +123,71 @@ function ornaments(g,body,w,h,tier,ink,flags){
  g.restore()
 }
 
+// The specialization rides the same shoulder and wing joints as the skin.
+// Adult-only overlays are applied last, after inherited color and markings.
+function ascension(g,body,w,h,path){
+ if(body.age!==2||!['fang','scale','wing'].includes(path))return
+ g.save()
+ g.globalCompositeOperation='source-over'
+ g.scale(w/100,h/100)
+ g.lineJoin='round';g.lineCap='round'
+ const paint=(x1,y1,x2,y2,...colors)=>{
+   const ramp=g.createLinearGradient(x1,y1,x2,y2)
+   colors.forEach((color,i)=>ramp.addColorStop(i/(colors.length-1),color))
+   return ramp
+ }
+ const draw=(d,fill,edge,width=.66)=>{
+   const shape=new Path2D(d)
+   if(fill){g.fillStyle=fill;g.fill(shape)}
+   if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke(shape)}
+ }
+ const shade='#392340',shine='#fffbd8'
+ const brass=(x,y)=>paint(x,y,x+4,y+10,'#fffddc','#ffe380','#ae5119','#ffd765','#883721')
+ const gem=(x,y,tone)=>{
+   g.save();g.translate(x,y)
+   draw('M-4 0L0 -4.8L4 0L0 4.8Z',brass(-2,-5),shade)
+   draw('M-2.8 0L0 -3.3L2.8 0L0 3.3Z',paint(-1,-3,0,3,shine,tone,shade))
+   draw('M-1.9 -.2L0 -2.5L0 0Z',shine)
+   g.restore()
+ }
+ // The full upper wing fan reaches toward the left shoulder pivot.
+ if(path==='wing'){
+   g.translate(body.wx*100+1,body.wy*100-3)
+   for(const [dx,dy,s] of [[-5,9,.92],[-2,4,1],[0,-1,.94]]){
+     g.save();g.translate(dx,dy);g.scale(s,s)
+     draw('M0 1Q-10 -2 -16 -6L-22 -6L-21 -9Q-26 -11 -34 -11Q-23 -19 -11 -12Q-5 -8 0 1Z',paint(-13,-15,-15,1,'#ecffff','#bc95ff','#7045c5','#38175d'),shade)
+     draw('M-32 -11Q-13 -18 -1 -.3L-14 -9L-12 -6L-22 -11Z','#5e36af')
+     draw('M-32 -11L-15 -12L-17 -9L-2 0L-21 -8L-19 -10Z','#a3ffff','#7c46b2',.35)
+     draw('M-32 -11Q-13 -22 0 0M-15 -12L-18 -8.8L-7 -3',null,'#f6f5ff',.54)
+     g.restore()
+   }
+   gem(-2,-2,'#bd79ff')
+ }else{
+   g.translate(body.wx*100+16,body.wy*100+14)
+   if(path==='fang'){
+     // A pair of swept, flame-edged fangs with a shared ruby mount.
+     draw('M2 1Q-8 -1 -22 5L-18 1L-25 2Q-17 -4 -9 -5L-4 -4Z',paint(-12,-6,-12,5,'#ffdf71','#ff6524','#871931'),shade)
+     draw('M-23 1Q-14 -3 -3 -2L-16 2L-14 0Z','#ffce5d')
+     draw('M1 2Q-8 -9 -28 -9L-22 -12L-29 -16Q-19 -16 -13 -12L-15 -16Q-1 -12 3 -2Z',paint(-10,-15,-12,0,'#ffed79','#ff8226','#f73b12','#801546'),shade)
+     draw('M-27 -15Q-17 -14 -10 -9L-11 -12Q-5 -9 -2 -4Q-12 -11 -21 -11L-18 -12Z','#ffcf38')
+     draw('M-24 -10Q-4 -10 1 2L-8 -3L-8 -5Z',brass(-12,-11),shade,.45)
+     draw('M-26 -15Q-14 -13 -8 -7M-22 -9.5Q-8 -9 0 1',null,shine,.55)
+     gem(0,-1,'#ff531c')
+   }else{
+     for(const [x,y,s] of [[-13,3,.7],[-8,1,.87],[-2,0,1]]){
+       g.save();g.translate(x,y);g.scale(s,s)
+       draw('M-8 -4L-1 -8Q2 -5 6 -5L6 1Q5 6 0 11Q-8 7 -8 -4Z',brass(-4,-8),shade)
+       draw('M-6.5 -3L-1 -6Q1 -4 4.5 -4L4.5 1Q4 5 0 8.5Q-6 5 -6.5 -3Z',paint(-4,-5,2,9,'#d2ffeb','#28d8cb','#087c99','#132f63'),shade,.42)
+       draw('M-5 -.5L-1 2L3 -.7L-.5 5Z','#94ffec')
+       draw('M-7 -4L-1 -7L5 -5M-6.5 -2Q-6 4 0 8',null,shine,.55)
+       g.restore()
+     }
+     gem(-3,-4,'#16d4ce')
+   }
+ }
+ g.restore()
+}
+
 export function coat(id,image,rect,style=0,genes){
  const [base,,,hue,baseInk]=traits[id], [x,y,w,h]=rect
  const body=anatomy(id,rect)
@@ -178,6 +243,7 @@ export function coat(id,image,rect,style=0,genes){
    }
  }
  ctx.globalAlpha=1
- if(genes)ornaments(ctx,body,w,h,tier,ink,flags)
+ if(Number.isInteger(genes?.tier))ornaments(ctx,body,w,h,tier,ink,flags)
+ if(genes?.specialization)ascension(ctx,body,w,h,genes.specialization)
  return c
 }

@@ -1,6 +1,6 @@
 # Sunspire · Growth and combat
 
-Each of the 24 species has three separate illustrations with a shared nine-bone rig. Levels 1, 2–3 and 4–5 display Hatchling, Young and Adult respectively. BALANCE.growth sets the thresholds. Feeding changes the stage immediately. No new timers, save fields, extra bonuses or charges are involved.
+Each of the 24 species has three separate illustrations with a shared nine-bone rig. Levels 1, 2–3 and 4–5 display Hatchling, Young and Adult respectively. BALANCE.growth sets the thresholds. Feeding changes the stage immediately. Each level also unlocks a point in [Dragon Progression](PROGRESSION.md). Adult specialists display an ornament that moves with their rig.
 
 The Dragon Book displays the current stage by default. Other stages are previews. Changing a marking preserves the preview and equipping a marking preserves real growth. The first two age sheets contain hatchlings and the last two contain adults, each split into the original and Tides groups. Young dragons use the original sheets. Keep species IDs in the same atlas order. Precache all sheets for offline play and decode by group on demand.
 

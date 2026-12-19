@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Dragon Progression 2.0](design/PROGRESSION.md) · Personal skill trees, three specialist evolutions and free resets.
+
 [Boss Encounters 2.0](design/COMBAT.md#boss-encounters-20) · Three two-phase guardian battles with visible attack warnings and distinct counters.
 
 [World Map 2.0](design/WORLD-MAP.md) · Three illustrated regions, guardian battles and hidden trials.
