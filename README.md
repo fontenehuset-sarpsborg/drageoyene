@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
 
+**[Spilldesign for 3D-utgaven](design/SPILLDESIGN.md)** · Her står reglene for videre utvikling, inkludert 30 minutters parring og 30 minutters klekking. Avsnittene nedenfor beskriver dagens versjon.
+
 Gratis PWA med 12 originale dragearter, 12 kampanjenivåer, deterministiske hybrider, fellesarena og offline-støtte. Ingen mikrotransaksjoner, reklame, energisystem eller tilfeldige kjøp.
 
 ## Kjør lokalt
