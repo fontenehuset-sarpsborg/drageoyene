@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Dragon Collection 2.0](design/COLLECTION.md) · Find 24 species, trace your dragons’ family trees and complete nine sets for food and coins.
+
 [Keeper’s Journey 2.0](design/KEEPERS-JOURNEY.md) · Meet Mira, follow six chapters, earn nine crests and play three weekly challenges.
 
 [Dragon Academy 2.0](design/ACADEMY.md) · Three playable lessons, 12 alternative moves and individual training plans.

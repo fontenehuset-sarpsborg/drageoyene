@@ -1,0 +1,122 @@
+/* Kinship chart. The vertical layout also fits narrow dialogs on wide screens. */
+.lineage{container-type:inline-size;padding:2px 4px 5px}
+.kinTree{
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;
+ grid-template-areas:"parents" "ancestors" "up" "root" "down" "descendants" "children";
+ grid-template-rows:auto auto 19px auto 19px auto auto
+}
+.kinLabel,.kinHint{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--gold)}
+.kinLabel.kinPast{grid-area:parents;min-height:26px}
+.kinHint{grid-area:parents;justify-self:end;font-size:11px;font-weight:600;color:var(--muted)}
+.kinLabel.kinNext{grid-area:children;justify-content:center;flex-wrap:wrap;padding-top:6px}
+.kinLabel.kinNext span:first-child{margin-right:auto}
+.kinLabel.kinNext span:only-child{margin:auto}
+.kinCount{font-size:11px;color:var(--ink)}
+.kinGroup{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px}
+.kinGroup.kinPast{grid-area:ancestors}
+.kinGroup.kinNext{grid-area:descendants}
+.kinLink{width:100%;height:100%;min-height:0;min-width:0;fill:none;stroke:var(--gold);stroke-width:2}
+.kinLink.kinPast{grid-area:up}
+.kinLink.kinNext{grid-area:down}
+.kinLink path{transform-origin:center}
+.kinLink.kinPast path{transform:rotate(90deg)}
+.kinLink.kinNext path{transform:rotate(-90deg)}
+.kinEmpty{
+ min-height:62px;display:flex;gap:6px;justify-content:center;align-items:center;
+ border:1px dashed #7099ab;color:var(--muted);border-radius:15px;
+ font-size:13px;font-weight:700;background:#09223d7a
+}
+.kinEmpty .emblem{width:38px;height:38px;flex:none}
+body .lineage button.small.kinStep{padding:0;min-width:38px;min-height:36px;font-size:22px;line-height:1}
+.kinReader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+body .lineage button.kinCard{
+ min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ color:var(--ink);border:1px solid #75b6c8;padding:4px;gap:2px;
+ background:var(--glass);box-shadow:var(--raised);line-height:1.2;white-space:normal
+}
+.kinArt{
+ display:block;flex:none;width:75px;height:50px;
+ background:radial-gradient(closest-side,#94eeeb47,transparent)
+}
+.kinArt canvas{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #061e4280)}
+.kinName{min-width:0;max-width:100%;text-align:center;overflow-wrap:anywhere;display:grid;gap:2px;font-size:13px}
+.kinID,.kinTraits{display:block;font-size:11px}
+.kinID{color:#c9dfeb;font-weight:500}
+.kinTraits{color:var(--gem)}
+body .lineage button.kinRoot{
+ grid-area:root;justify-self:center;flex-direction:row;flex-wrap:wrap;
+ gap:6px;padding:6px;min-width:min(100%,215px);max-width:100%;
+ border:2px solid transparent;border-radius:18px;
+ background:radial-gradient(ellipse at 30% 25%,#267886,#143e60 55%,#102640) padding-box,var(--brass) border-box
+}
+.kinRoot .kinArt{width:88px;height:68px}
+.kinRoot .kinName{max-width:calc(100% - 96px);font-size:15px}
+.kinOpen{padding:4px 8px;border-radius:20px;color:var(--gold);font-size:12px;background:#091f39}
+@container (min-width:460px){
+ .kinTree{
+   grid-template-columns:minmax(0,1fr) 5% minmax(0,.84fr) 5% minmax(0,1fr);
+   grid-template-rows:43px auto;
+   grid-template-areas:"parents . hint . children" "ancestors up root down descendants"
+ }
+ .kinLabel.kinNext,.kinLabel.kinPast,.kinHint{justify-content:center;text-align:center;padding:0 0 4px;gap:3px}
+ .kinHint{grid-area:hint;justify-self:center}
+ .kinLabel.kinNext span:first-child{margin:0}
+ .kinGroup{grid-auto-flow:row;grid-auto-rows:1fr}
+ .kinLink.kinPast path{transform:none}
+ .kinLink.kinNext path{transform:scaleX(-1)}
+ .kinEmpty{flex-direction:column}
+ body .lineage button.kinCard:not(.kinRoot){flex-direction:row;gap:4px;padding:5px}
+ .kinGroup .kinName{text-align:left;flex:1}
+ .kinGroup .kinArt{width:35%;height:clamp(57px,10cqi,82px)}
+ body .lineage button.kinRoot{min-width:100%;flex-direction:column;flex-wrap:nowrap;gap:4px}
+ .kinRoot .kinArt{width:100%;height:clamp(62px,13cqi,94px)}
+ .kinRoot .kinName{max-width:100%}
+}
+@container (min-width:460px) and (max-width:685px){
+ .kinLabel.kinNext:has(.kinStep){
+   display:grid;grid-template-columns:32px auto 32px;grid-template-rows:16px 16px;
+   gap:0 2px;font-size:11px
+ }
+ .kinLabel.kinNext span{grid-column:2}
+ .kinLabel.kinNext button:first-of-type{grid-area:1/1/3/2}
+ .kinLabel.kinNext button:last-of-type{grid-area:1/3/3/4}
+ body .lineage button.small.kinStep{min-width:32px;min-height:32px;font-size:21px}
+ .kinGroup .kinName{font-size:12px;gap:0}
+}
+@container (min-width:460px) and (max-width:560px){
+ .kinTree{grid-template-rows:38px auto}
+ .kinRoot .kinArt{height:52px}
+ .kinRoot .kinName{font-size:13px;gap:0}
+ .kinGroup .kinArt{height:48px}
+ body .lineage button.kinCard:not(.kinRoot){padding:3px;gap:2px}
+ body .lineage button.kinRoot{padding:4px;gap:2px}
+}
+@container (max-width:320px){
+ .kinTree{grid-template-rows:auto auto 14px auto 14px auto auto}
+ body .lineage button.kinRoot{
+   display:grid;grid-template-columns:78px minmax(0,1fr);gap:3px;justify-items:center
+ }
+ .kinRoot .kinArt{grid-row:span 2;width:78px;height:62px}
+ .kinRoot .kinName{max-width:100%;font-size:14px}
+ .kinGroup .kinArt{height:44px}
+ .kinName{gap:1px}
+ .kinLabel.kinNext{gap:3px;font-size:12px}
+}
+
+@media (orientation:portrait) and (min-height:760px){
+ @container (max-width:459px){
+   .kinTree{grid-template-rows:auto auto 25px auto 25px auto auto}
+   .kinGroup .kinArt{width:106px;height:82px}
+   .kinRoot .kinArt{width:116px;height:96px;grid-row:span 2}
+   body .lineage button.kinRoot{
+     display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 8px;justify-items:center;
+     width:min(100%,302px)
+   }
+   .kinRoot .kinName{max-width:100%;font-size:16px}
+   .kinName{font-size:14px}
+   .kinID,.kinTraits{font-size:12px}
+ }
+}
+@container (min-width:460px) and (max-width:500px){
+ .kinLabel.kinNext:has(.kinStep){gap:0;font-size:10.5px}
+}

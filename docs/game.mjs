@@ -4,6 +4,21 @@ import {traits} from './traits.mjs'
 // Balance settings. All progression is earned in play.
 const plots=[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]]
 export const BALANCE = {
+  collection:{
+    pageSize:8,
+    // Permanent sets. Membership is by species, never rolled rarity or color.
+    families:[
+      {id:'first',name:'First Flight',members:['ember','brook','fern','kite'],coins:30,food:12},
+      {id:'roots',name:'Sunlit Roots',members:['ember','fern','sunroot'],coins:30,food:14},
+      {id:'shallows',name:'Reed Pool',members:['brook','puff','sprig'],coins:40,food:16},
+      {id:'forge',name:'Ember Forge',members:['cinder','flint','candle'],coins:55,food:20},
+      {id:'gale',name:'Wind Riders',members:['kite','ribbon','squall','skytide'],coins:65,food:24},
+      {id:'reef',name:'Crystal Reef',members:['opal','coral','jade'],coins:75,food:28},
+      {id:'bloom',name:'Old Canopy',members:['thicket','acorn','orchid'],coins:75,food:28},
+      {id:'polar',name:'Polar Night',members:['aurora','glacier','eclipse'],coins:90,food:32},
+      {id:'stars',name:'Star Seekers',members:['star','comet','jade','eclipse'],coins:120,food:40}
+    ]
+  },
   journey:{
     week:WEEK_BALANCE,
     levelXP:100,

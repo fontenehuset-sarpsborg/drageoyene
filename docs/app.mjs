@@ -1,3 +1,5 @@
+import {catalog,newSpecies} from './codex.mjs'
+import {openCollection,discovery} from './collection.mjs'
 import {journey,rememberBond} from './journey.mjs'
 import {journeyButton,openJournal} from './journal.mjs'
 import {recordWeek} from './keeper-week.mjs'
@@ -112,7 +114,7 @@ function geneCard(id,page=0){
  '<div class="geneProfile"><div>'+btn(dragonArt(id),'inspect:'+id,'inspectGene')+badge(id)+'</div><div><b>'+d.name+' · '+d.element+'</b><small>'+safe(id)+' · '+ages[ageAt(s.levels[id])]+' · '+homeName(s.homes[id]??-1)+'</small>'+
  '<div class="nameRow"><input id="petName" maxlength="20" aria-label="Dragon name" value="'+safe(g.name)+'">'+btn('Save','rename:'+id,'small')+'</div>'+
  '<small>Campaign bonus · +'+g.hpBonus+' HP · +'+g.atkBonus+' ATK</small></div></div>'+
- '<div class="geneStrip">'+(g.mutations.length?g.mutations.map(x=>'<b>'+safe(x)+'</b>').join(''):'<small>No mutations</small>')+'</div>'+
+ btn('Family Tree','lineage:'+id,'small openLineage')+'<div class="geneStrip">'+(g.mutations.length?g.mutations.map(x=>'<b>'+safe(x)+'</b>').join(''):'<small>No mutations</small>')+'</div>'+
  '<details class="stageAlbum"><summary>Evolution · '+ages[ageAt(s.levels[id])]+'</summary><div>'+ages.map((title,n)=>btn(dragonArt(id,n)+'<strong>'+title+'</strong><small>Lv. '+B.growth[n]+(n===ageAt(s.levels[id])?' · Now':n>ageAt(s.levels[id])?' · Preview':' · ✓')+'</small>','stageInspect:'+id+':'+n,'small '+(n===ageAt(s.levels[id])?'currentStage':''))).join('')+'</div></details>'+
  (family.length?'<h3>Parents</h3><div class="kin">'+family.map(relative).join('')+'</div>':'<small>Founder · No recorded parents</small>')+
  (kids.length?'<h3>Offspring</h3>'+children.controls+'<div class="kin">'+children.items.map(x=>relative(x.id)).join('')+'</div>':'')+
@@ -243,7 +245,21 @@ function rosterPage(list,index,size,action){
    link('«',0)+link('Prev',page-1)+'<small aria-live="polite">'+(page+1)+' / '+(last+1)+'</small>'+link('Next',page+1)+link('»',last)+'</div>':''
  return {items:list.slice(page*size,(page+1)*size),controls}
 }
+function completedSet(d){
+ const family=catalog(s).families.find(f=>f.ready&&f.members.includes(d.id))
+ return family?btn(emblem(4)+family.name+' complete ›','codexFamily:'+family.id,'small claimLink'):''
+}
+function visitCollection(initial){
+ const owner=s
+ openCollection(s,{btn,emblem,sigil,dragonArt,nameOf,modal:html=>{modal(html);app.inert=true},paint,sound,commit:(apply,f)=>{
+   if(owner!==s||!apply()){closeModal();toast('Reopen the Collection to refresh.');return false}
+   save();render();sound('win')
+   queueMicrotask(()=>toast(f.name+' · +'+f.coins+' coins · +'+f.food+' food'))
+   return true
+ }},initial)
+}
 function collection(){
+ const book=catalog(s),prizes=book.families.filter(f=>f.ready).length
  const roster=unlocked(s),u=roster.map(d=>d.id),owned=new Set(u)
  const wilds=roster.filter(d=>d.id.includes('~')).reverse()
  const ready=new Set(u.filter(id=>mastery(s,id).free))
@@ -257,8 +273,8 @@ function collection(){
    const canHatch=!!d.recipe&&count()>=d.unlock&&d.recipe.every(id=>owned.has(id))
    const spec=owns&&mastery(s,d.id).specialization
    const stats=owns&&personalStats(s,d.id)
-   return '<article class="panel dragon-card g'+profile(d.id).tier+' '+(!owns?'locked':'')+'">'+btn(badge(d.id)+dragonArt(d.id),'inspect:'+d.id,'illustration')+'<div class="row spread"><h3>'+nameOf(d.id)+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+stats.hp+' HP · '+stats.atk+' ATK'+(spec?'<br><b class="skillTitle">'+B.mastery[spec].title+'</b>':''):d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+(d.unlock?' after '+d.unlock+' wins':''):'Unlock after '+d.unlock+' expeditions')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn('Genes','genes:'+d.id,'small')+skillButton(s,d.id,btn)+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted lockMark">Locked</span>')+'</div></article>'}).join('')
- return '<section class="panel pad library"><div class="bookHead"><div class="bookName">'+emblem(12)+'<div><h2>Dragon Book</h2><small>'+(u.length-wilds.length)+' / '+B.dragons.length+' species · '+u.length+' dragons</small></div></div>'+btn(emblem(2)+'<span>Sanctuary</span>','sanctuary','primary visitBtn')+'</div><div class="bookFilters">'+['All',...(ready.size?['Unspent']:[]),'Wild','Tides','Owned','Breedable',...B.elements].map(x=>btn(x==='Unspent'?'Skill points · '+ready.size:x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div>'+controls+'<div class="collection">'+cards+'</div>'+controls+'</section>'
+   return '<article class="panel dragon-card g'+profile(d.id).tier+' '+(!owns?'locked':'')+'">'+btn(badge(d.id)+(owns?dragonArt(d.id):dragonArt(d.id,2,0).replace(/aria-label="[^"]*"/,'aria-label="Unknown '+d.element+' species · Show clue"')),(owns?'inspect:':'codexEntry:')+d.id,'illustration')+'<div class="row spread"><h3>'+(owns?nameOf(d.id):'Unknown')+'</h3>'+elem(d)+'</div><p>'+(owns?'Level '+l+' · '+stats.hp+' HP · '+stats.atk+' ATK'+(spec?'<br><b class="skillTitle">'+B.mastery[spec].title+'</b>':''):d.recipe?'Breed '+d.recipe.map(id=>dragon(id).name).join(' + ')+(d.unlock?' after '+d.unlock+' wins':''):'Clear '+B.stages[d.unlock-1].name+' to unlock')+'</p><div class="row">'+(owns?btn(on?'On team ✓':'Choose team','team:'+d.id,on?'ghost':'small',on)+btn('Genes','genes:'+d.id,'small')+skillButton(s,d.id,btn)+btn(l===B.maxLevel?'Manage':'Feed · '+serving(s,d.id).price,'care:'+d.id,'small'):canHatch?btn('Open nest','recipe:'+d.id,'primary small'):'<span class="muted lockMark">Locked</span>')+'</div></article>'}).join('')
+ return '<section class="panel pad library"><div class="bookHead"><div class="bookName">'+emblem(12)+'<div><h2>Dragon Book</h2><small>'+book.found+' / '+B.dragons.length+' species · '+u.length+' dragons</small></div></div><div class="bookVisits">'+btn(emblem(12)+'<span>Collection</span>'+(prizes?'<i class="readyCount">'+prizes+'</i>':''),'codex','primary visitBtn')+btn(emblem(2)+'<span>Sanctuary</span>','sanctuary','small visitBtn')+'</div></div><div class="bookFilters">'+['All',...(ready.size?['Unspent']:[]),'Wild','Tides','Owned','Breedable',...B.elements].map(x=>btn(x==='Unspent'?'Skill points · '+ready.size:x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div>'+controls+'<div class="collection">'+cards+'</div>'+controls+'</section>'
 }
 function onlineView(){return '<div class="layout dailyView"><section class="panel pad stack"><div class="bookName">'+emblem(4)+'<h2>Daily expedition</h2></div><p>Same team and rivals for everyone. Submit your best score before midnight UTC.</p><div class="team">'+DAILY_TEAM.map(id=>'<div class="dragon-mini">'+dragonArt(id)+'<strong>'+dragon(id).name+'</strong>'+elem(dragon(id))+'</div>').join('')+'</div>'+btn('Play challenge','daily','primary')+'<div class="notice">Today’s best score <b>'+(s.daily[dayKey()]?.score||0)+'</b></div><label for="name">Leaderboard name</label><input id="name" maxlength="24" placeholder="Your nickname" value="'+safe(s.name)+'">'+btn('Submit best score','publish','',!s.daily[dayKey()]||!online||!account)+'<p class="muted">'+(account?safe(cloudStatus):'Sign in to submit scores.')+'</p><p class="muted">'+safe(submission)+'</p></section><section class="panel pad stack"><div class="row spread"><h2>Leaderboard</h2>'+btn('↻','refresh','small')+'</div><p class="muted">'+safe(boardStatus||'Loading …')+'</p><div>'+board.map((r,i)=>'<div class="board-row"><b class="gold">'+(i+1)+'</b><span>'+safe(r.name)+'</span><b>'+r.score+'</b></div>').join('')+'</div><hr style="border:0;border-top:1px solid #ffffff20;width:100%"><h3>Notifications and installation</h3><p class="muted">Get an optional notification when a new challenge is ready.</p>'+btn('Enable notifications','notify','ghost')+btn('Disable notifications','unnotify','ghost small')+btn('Add to home screen','install','ghost')+'<p class="muted">'+(online?'Online':'Offline · Campaign available')+'</p></section></div>'}
 function render(){
@@ -512,9 +528,11 @@ function modal(content){app.inert=false;document.querySelector('#toast').classLi
 function closeModal(){
  const panel=document.querySelector('.abilityPanel')
  const journal=document.querySelector('.journeyPanel')
+ const codex=document.querySelector('.codexPanel')
  const student=document.querySelector('.academyPanel .student select')?.value
  document.querySelector('.modal-back')?.remove()
  app.inert=false
+ if(codex)app.querySelector('[data-action="codex"]')?.focus({preventScroll:true})
  if(journal)app.querySelector('.keeperKey')?.focus({preventScroll:true})
  if(panel)app.querySelector('[data-action="abilities"]')?.focus({preventScroll:true})
  if(student){
@@ -539,7 +557,7 @@ function resolveMove(m){
    return
  }
  done=true;if(battle.lesson){finishLesson();return}
- if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);weekReward=recordWeek(s,battle,stageIndex);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)
+ if(battle.status==='won'){sound('win');let before=unlocked(s);if(mode==='campaign'){earned=claim(s,stageIndex,battle);weekReward=recordWeek(s,battle,stageIndex);unlockedNow=newSpecies(s,before);}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)
 }
 function showResult(){if(view!=='battle'||!done)return;let won=battle.status==='won',r=result(battle)
  const breakCount=battle.guardianBreaks?'<div class="gold">'+battle.guardianBreaks+' guardian '+(battle.guardianBreaks===1?'break':'breaks')+'</div>':''
@@ -547,7 +565,10 @@ function showResult(){if(view!=='battle'||!done)return;let won=battle.status==='
   const message=won?(earned?'+'+earned+' coins · +'+B.atlas.trialFood+' food':'Reward already collected'):battle.turn>=battle.stage.target?'Turn limit reached':'Your team fell in battle'
   return modal('<div class="eyebrow">'+battle.stage.name+'</div><h2>'+(won?'Trial complete':'Try again')+'</h2><p>'+message+'</p><div class="stack">'+(won?resultJourney():'')+btn('Play again','retry','primary')+btn('Back to map','view:map')+'</div>')
  }
- modal('<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · <i class="coinChip" aria-label="coins"></i>'+earned+' · +'+B.care.victoryFood+' food':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+breakCount+unlockedNow.map(d=>'<div class="notice gold">Dragon discovered: '+d.name+'</div>').join('')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won?resultJourney():'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+(!won&&mode==='campaign'&&count()>=B.land.goods[5][2]&&level(5)<B.buildMax?btn(level(5)?'Upgrade Forge · +'+B.atkBuff+' ATK':'Find Forge · ◈ '+B.land.goods[5][1]+' · +'+B.atkBuff+' ATK','forge'):'')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode!=='daily'?'map':'online'),'ghost')+'</div>')}
+ const reveal=unlockedNow.map(d=>discovery(s,d,dragonArt)).join('')
+ modal((reveal?'<div class="firstEncounter">'+reveal+'<div class="firstActions">':'')+'<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · <i class="coinChip" aria-label="coins"></i>'+earned+' · +'+B.care.victoryFood+' food':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+breakCount+(reveal?completedSet(unlockedNow[0]):'')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won?resultJourney():'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+(!won&&mode==='campaign'&&count()>=B.land.goods[5][2]&&level(5)<B.buildMax?btn(level(5)?'Upgrade Forge · +'+B.atkBuff+' ATK':'Find Forge · ◈ '+B.land.goods[5][1]+' · +'+B.atkBuff+' ATK','forge'):'')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode!=='daily'?'map':'online'),'ghost')+'</div>'+(reveal?'</div></div>':''))
+ if(reveal)paint()
+}
 function pause(){
  if(view!=='battle'||done)return
  clearCast()
@@ -578,6 +599,13 @@ case 'childrenPage':{
  break
 }
 case 'filter':bookFilter=v;bookPage=0;render();break
+case 'codexFamily':
+ closeModal()
+ view='dragons';battle=null;paused=false;render()
+ visitCollection({family:v});break
+case 'codex':visitCollection();break
+case 'codexEntry':visitCollection({entry:v});break
+case 'lineage':visitCollection({root:v});break
 case 'journey':visitJournal();break
 case 'sanctuary':visitSanctuary(v);break
 case 'stageInspect':inspect(v,s.looks?.[v]||0,Number(w));break
@@ -713,7 +741,7 @@ window.addEventListener('online',()=>{online=true;if(dirty)syncCloud();if(view==
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='battle'&&!done&&!paused)pause()});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.defaultPrevented)return
- if(document.querySelector('.academyPanel,.abilityPanel,.journeyPanel')){closeModal();return}
+ if(document.querySelector('.academyPanel,.abilityPanel,.journeyPanel,.codexPanel')){closeModal();return}
  if(view!=='battle')return
  if(paused){paused=false;battle=structuredClone(battle);closeModal();render()}else pause()
 })
@@ -830,11 +858,14 @@ function nest(){
  paint()
 }
 function crack(id){
+ const before=unlocked(s)
  if(!hatch(s,id))return
  pair=[];initialize(s);save();render();sound('win')
  const d=dragon(id),home=s.homes[id]
  const homes=s.sites.map((p,i)=>fits(s,id,i)?btn(homeName(i),'homeFor:'+id+':'+i,'small'):'').join('')
- modal('<div class="nestHub"><div class="eyebrow">New hatchling · '+d.element+'</div><h2>'+nameOf(id)+'</h2>'+badge(id)+'<div class="born g'+profile(id).tier+'"><div class="release">'+wildEgg(d.element,profile(id).tier)+'</div>'+dragonArt(id)+'</div><small>'+safe(profile(id).mutations.join(' · '))+'</small><b>Home · '+homeName(home)+'</b><div class="row editOptions">'+homes+(home!==-1?btn('Nursery','homeFor:'+id+':-1','small'):'')+'</div><div class="row editOptions">'+btn('Feed','care:'+id,'primary')+btn('Genes','genes:'+id)+btn('Nest','breed')+btn('Done','close')+'</div></div>');paint()
+ const shell=wildEgg(d.element,profile(id).tier),first=newSpecies(s,before).length>0
+ const scene=first?discovery(s,d,dragonArt,shell):'<div class="eyebrow">New hatchling · '+d.element+'</div><h2>'+nameOf(id)+'</h2>'+badge(id)+'<div class="born g'+profile(id).tier+'"><div class="release">'+shell+'</div>'+dragonArt(id)+'</div>'
+ modal('<div class="nestHub'+(first?' firstEncounter':'')+'">'+scene+'<div class="hatchActions">'+(first?completedSet(d):'')+'<small>'+safe(profile(id).mutations.join(' · '))+'</small><b>Home · '+homeName(home)+'</b><div class="row editOptions">'+homes+(home!==-1?btn('Nursery','homeFor:'+id+':-1','small'):'')+'</div><div class="row editOptions">'+btn('Feed','care:'+id,'primary')+btn('Genes','genes:'+id)+btn('Nest','breed')+btn('Done','close')+'</div></div></div>');paint()
 }
 async function animateHit(ev){
  let to=document.getElementById(ev.target),from=document.getElementById(ev.target==='player'?'enemy':'player')

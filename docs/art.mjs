@@ -14,7 +14,7 @@ export function drawDragon(el,id){
    el.width=w;el.height=h
    const style=Number(el.dataset.look||0),genes=el.dataset.genes?JSON.parse(el.dataset.genes):undefined
    el.getContext('2d').drawImage(coat(id,img,rect,style,genes),0,0)
-   if(el.closest('.fighter,.specimen,.havenMeadow,.evolution,.masteryPanel,.academyPanel')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(el.closest('.fighter,.specimen,.havenMeadow,.evolution,.masteryPanel,.academyPanel,.lineage,.discovery,.codexVista:not(.unknown)')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
      import('./island.mjs').then(m=>{if(el.isConnected)m.animatePortrait(el,id,img,rect,style,genes)}).catch(()=>{})
    }
  }).catch(()=>{})

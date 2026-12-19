@@ -1,4 +1,4 @@
-name: Journey and Academy in iOS Safari
+name: Collection, Journey and Academy in iOS Safari
 on:
   workflow_dispatch:
   push:
