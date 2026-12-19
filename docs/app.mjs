@@ -100,6 +100,7 @@ function geneCard(id,page=0){
  '<div class="nameRow"><input id="petName" maxlength="20" aria-label="Dragon name" value="'+safe(g.name)+'">'+btn('Save','rename:'+id,'small')+'</div>'+
  '<small>Campaign bonus · +'+g.hpBonus+' HP · +'+g.atkBonus+' ATK</small></div></div>'+
  '<div class="geneStrip">'+(g.mutations.length?g.mutations.map(x=>'<b>'+safe(x)+'</b>').join(''):'<small>No mutations</small>')+'</div>'+
+ '<details class="stageAlbum"><summary>Evolution · '+ages[ageAt(s.levels[id])]+'</summary><div>'+ages.map((title,n)=>btn(dragonArt(id,n)+'<strong>'+title+'</strong><small>Lv. '+B.growth[n]+(n===ageAt(s.levels[id])?' · Now':n>ageAt(s.levels[id])?' · Preview':' · ✓')+'</small>','stageInspect:'+id+':'+n,'small '+(n===ageAt(s.levels[id])?'currentStage':''))).join('')+'</div></details>'+
  (family.length?'<h3>Parents</h3><div class="kin">'+family.map(relative).join('')+'</div>':'<small>Founder · No recorded parents</small>')+
  (kids.length?'<h3>Offspring</h3>'+children.controls+'<div class="kin">'+children.items.map(x=>relative(x.id)).join('')+'</div>':'')+
  '<div class="row editOptions">'+btn('Sanctuary','sanctuary:'+id,'small')+btn('Feed & move','care:'+id,'small')+btn('Breed','breedWith:'+id,'primary small')+btn('Dragon Book','view:dragons','small')+'</div></div>')
@@ -163,6 +164,32 @@ function visibleDragons(){
 }
 function header(){return '<header class="top"><div class="brand"><img class="brand-icon" src="./icon-192.png" alt=""><div><div class="brand-name">Dragon Isles</div><div class="subtitle">WINDFARERS</div></div></div><div class="stats"><span class="pill gold">◈ '+s.coins+'</span>'+btn(foodIcon+s.food,'pantry','pill foodHud',view==='battle')+'<span class="pill teal">✦ '+count()+'/12</span>'+btn(account?'Account ✓':'Sign in','account','small ghost',view==='battle')+btn(s.muted?'Muted':'♪ Sound','sound','small ghost')+'</div></header>'}
 function nav(){return '<nav class="nav">'+[['home','⌂','Island'],['map','✦','Map'],['dragons','♧','Dragons'],['duel','⚔','PvP'],['online','◎','Daily']].map(([id,icon,name])=>btn('<b>'+icon+'</b>'+name,'view:'+id,view===id?'active':'')).join('')+'</nav>'}
+function evolve(id,stage,replay=false){
+ const host=document.querySelector(replay?'.specimen':'.care')
+ if(!host||host.querySelector('.evolution')||stage<1||stage>2)return
+ clearTimeout(toastTimer);document.querySelector('#toast').classList.remove('show')
+ const d=dragon(id),g=profile(id)
+ const el=document.createElement('div')
+ el.className='evolution g'+g.tier
+ el.style.setProperty('--light',d.accent)
+ el.style.setProperty('--tone',d.color)
+ el.style.setProperty('--duration',B.evolutionMs+'ms')
+ el.setAttribute('role','status')
+ const details=g.mutations.filter(m=>['Special horns','Unique wings','Rare markings','Elemental aura','Prismatic'].includes(m))
+ const change=details.length?details.map(safe).join(' · '):stage===1?'Wings unfurl · Crest grows':'Full wingspan · Mature crest'
+ el.innerHTML='<div class="evoLabel">'+(replay?'Evolution replay':'Evolution · Level '+s.levels[id])+'</div>'+
+ '<div class="evoStage"><div class="evoHalo"></div><div class="evoOld">'+dragonArt(id,stage-1)+'</div><div class="evoNew">'+dragonArt(id,stage)+'</div>'+
+ Array.from({length:18},(_,i)=>'<i style="--angle:'+i*20+'deg;--reach:'+(46+i%4*10)+'px"></i>').join('')+'</div>'+
+ '<div class="evoTitle">'+ages[stage-1]+' → <strong>'+ages[stage]+'</strong></div>'+
+ '<small>'+change+'</small><div class="evoFoot">'+(replay?badge(id):'<b>+'+B.levelHp+' HP　+'+B.levelAttack+' ATK</b>')+btn(matchMedia('(prefers-reduced-motion: reduce)').matches?'Continue':'Skip','skipEvolution','small')+'</div>'
+ host.append(el)
+ host.closest('.modal').scrollTop=0
+ const canvases=el.querySelectorAll('canvas')
+ canvases[1].dataset.pose='reveal'
+ for(const c of canvases)drawDragon(c,c.dataset.dragon)
+ el.querySelector('button').focus({preventScroll:true})
+ setTimeout(()=>el.remove(),B.evolutionMs)
+}
 function inspect(id,look=s.looks?.[id]||0,age=ageAt(s.levels[id])){
  const d=dragon(id),g=profile(id),tier=g.tier,[,mark,palette]=traits[g.species],ornament=g.mode==="wild"?null:traits[id][12]
  const owns=unlocked(s).some(x=>x.id===id),l=s.levels[id]||1
@@ -173,6 +200,7 @@ function inspect(id,look=s.looks?.[id]||0,age=ageAt(s.levels[id])){
  '<div class="moves">'+['Idle','Flight','Strike'].map((label,i)=>btn(label,'pose:'+label.toLowerCase(),'small '+(!i?'selected':''))).join('')+'</div>'+
  '<p>'+elem(d)+' · '+(age!==ageAt(l)?'Preview · ':'')+'Lv. '+l+' · '+(d.hp+(l-1)*B.levelHp+profile(d.id).hpBonus)+' HP · '+(d.atk+(l-1)*B.levelAttack+profile(d.id).atkBonus)+' ATK</p>'+
  (d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<p>'+d.skill+(ornament?' · '+ornament:'')+'</p>'+
+ (owns&&age>0&&age<=ageAt(l)?btn('Replay evolution','evoReplay:'+id+':'+age,'small replayEvolution'):'')+
  '<div class="eyebrow">Appearance</div><div class="looks">'+appearances.map((label,i)=>btn(label,'preview:'+id+':'+i,'small '+(look===i?'selected':''))).join('')+'</div>'+
  '<p class="muted">Looks are cosmetic. Genetic bonuses apply only in the campaign.</p><div class="row spread">'+btn('Close','close')+
  (owns?btn(look===(s.looks?.[id]||0)?'Equipped':'Equip look','equip:'+id+':'+look,'primary',look===(s.looks?.[id]||0)):'<small>Unlock to equip</small>')+'</div></div>')
@@ -243,6 +271,7 @@ case 'childrenPage':{
 }
 case 'filter':bookFilter=v;bookPage=0;render();break
 case 'sanctuary':openSanctuary(s,{btn,dragonArt,nameOf,badge,homeName,modal,save,drawDragon},v);break
+case 'stageInspect':inspect(v,s.looks?.[v]||0,Number(w));break
 case 'inspect':inspect(v);break
 case 'age':inspect(v,Number(document.querySelector('.displayPet canvas').dataset.look),+w);break
 case 'preview':inspect(v,+w,Number(document.querySelector('.displayPet canvas').dataset.age));break
@@ -301,6 +330,8 @@ case 'gather':{
  pantry();break
 }
 case 'homeFor':if(moveIn(s,v,+w)){save();render();care(v)}break
+case 'skipEvolution':target.closest('.evolution')?.remove();break
+case 'evoReplay':if(ageAt(s.levels[v])>=Number(w))evolve(v,Number(w),true);break
 case 'care':care(v);break
 case 'meal':case 'finishMeal':{
  const previous=s.levels[v]||1
@@ -309,8 +340,7 @@ case 'meal':case 'finishMeal':{
    const pet=document.querySelector('.feedPortrait')
    if(pet&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pet.animate([{transform:'scale(.9)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:320})
    if(ageAt(previous)!==ageAt(s.levels[v])){
-     pet.classList.add('ascend')
-     toast(dragon(v).name+' evolved · '+ages[ageAt(s.levels[v])])
+     evolve(v,ageAt(s.levels[v]))
    }else if(s.levels[v]>previous)toast(dragon(v).name+' reached level '+s.levels[v])
  }
  break

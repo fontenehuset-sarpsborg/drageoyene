@@ -64,47 +64,58 @@ export function pigment(ctx,w,h,degrees,flags,accent){
  ctx.putImageData(pixels,0,0)
 }
 
-function ornaments(g,id,w,h,tier,ink,flags){
+// Shared by flat portraits and skinned actors. Sheets 6–7 are hatchlings,
+// 8–9 are adults. Young dragons use the original species anchors.
+export function anatomy(id,rect){
  const [,,,,,hx,hy,wx,wy,tx,ty]=traits[id]
+ const age=rect[4]>=8?2:rect[4]>=6?0:1
+ if(age===0)return {age,hx,hy:hy+.035,wx:wx-.055,wy:wy+.06,tx:tx-.06,ty:ty+.015,span:.55}
+ if(age===2)return {age,hx:hx+.085,hy:hy-.11,wx:wx+.08,wy:wy-.05,tx:tx-.045,ty:ty+.018,span:1.25}
+ return {age,hx,hy,wx,wy,tx,ty,span:1}
+}
+function ornaments(g,body,w,h,tier,ink,flags){
+ const {hx,hy,wx,wy,tx,ty,span,age}=body
  g.save()
  g.globalCompositeOperation='source-over'
  g.scale(w/100,h/100)
  g.lineJoin='round';g.lineCap='round'
  const metal=tier===4?'#ffc049':tier===3?'#bf92ff':tier===2?'#7edcff':ink
  const crest=(x,y,path,color,shine,scale=1)=>{
-   g.save();g.translate(x*100,y*100);g.scale(scale,scale)
-   const form=new Path2D(path),paint=g.createLinearGradient(-4,-9,2,3)
-   paint.addColorStop(0,'#fffbe2');paint.addColorStop(.33,color);paint.addColorStop(1,'#533668')
-   g.strokeStyle='#392139';g.lineWidth=1.05;g.stroke(form)
+   g.save();g.translate(x*100,y*100);g.scale(scale*span,scale*span)
+   const form=new Path2D(path),paint=g.createLinearGradient(-7,-14,1,3)
+   paint.addColorStop(0,'#fffbe2');paint.addColorStop(.35,color);paint.addColorStop(.77,metal);paint.addColorStop(1,'#553057')
+   g.strokeStyle='#442538';g.lineWidth=.78;g.stroke(form)
    g.fillStyle=paint;g.fill(form)
-   g.lineWidth=.68;g.strokeStyle='#fff7c7';g.stroke(new Path2D(shine))
+   g.lineWidth=.48;g.strokeStyle='#fff7c7';g.stroke(new Path2D(shine))
    g.restore()
  }
  if(flags.has('Unique wings')){
+   g.globalAlpha=.77
    // A second swept fan, rooted at the shoulder, rides both wing joints.
    crest(wx,wy,'M2 2Q-2 -16 -23 -18Q-15 -14 -15 -9Q-10 -10 -10 -5Q-5 -7 2 2Z',ink,'M0 0Q-8 -14 -20 -17M0 0Q-9 -12 -14 -10M0 0L-9 -6')
    crest(wx-.03,wy+.012,'M1 1Q-5 -9 -22 -7Q-15 -6 -15 0Q-10 -3 -8 2Q-4 -1 1 1Z',metal,'M-1 0Q-9 -6 -18 -6M-2 0L-13 -1')
  }
+ g.globalAlpha=1
  if(flags.has('Special horns')){
-   crest(hx+.075,hy-.154,'M-3 0Q-4 -7 -12 -14Q-1 -12 3 -2Q2 2 -3 0Z',metal,'M0 -2Q-2 -9 -10 -13',.84)
-   crest(hx-.008,hy-.11,'M3 0Q-1 -9 -9 -10L-15 -15Q-14 -6 -7 -5L-3 1Z',ink,'M0 -2Q-3 -8 -9 -8L-13 -12')
+   crest(hx+.055,hy-[.15,.154,.099][age],'M-3 0Q-4 -7 -12 -14Q-1 -12 3 -2Q2 2 -3 0Z',metal,'M0 -2Q-2 -9 -10 -13',.84)
+   crest(hx-.008,hy-[.12,.11,.082][age],'M3 0Q-1 -9 -9 -10L-15 -15Q-14 -6 -7 -5L-3 1Z',ink,'M0 -2Q-3 -8 -9 -8L-13 -12')
  }
  // Fin and inlaid jewel follow the species-specific tail pivot.
  if(tier>=2||flags.has('Elemental aura')){
-   const n=tier===4?1.06:.8
+   const n=Math.min(tier===4?1.06:.8,(tx-.04)*100/(16*span))
    crest(tx-.03,ty+.025,'M1 1Q-8 -7 -10 -14Q-14 -9 -9 -3L-16 -5Q-12 4 1 1Z',metal,'M-11 -10Q-11 -4 -3 0L-13 -4',n)
    crest(tx-.032,ty+.027,'M-4 0L0 -4L4 0L0 4Z',ink,'M-3 0L0 -3L2 -1',n)
  }
  if(tier>=3){
-   crest(hx+.009,hy-.13,'M-6 0L-11 -8L-4 -5L-4 -11L2 -5L5 -8L4 -2L0 1Z',metal,'M-6 -2L0 0L3 -2M-4 -9L-2 -5',tier===4?1:.68)
+   crest(hx+.067,hy-[.135,.13,.083][age],'M-6 0L-11 -8L-4 -5L-4 -11L2 -5L5 -8L4 -2L0 1Z',metal,'M-6 -2L0 0L3 -2M-4 -9L-2 -5',tier===4?.79:.59)
  }
  if(flags.has('Elemental aura')||flags.has('Prismatic')){
    g.globalCompositeOperation='destination-over'
-   g.shadowColor=ink;g.shadowBlur=w*.038
+   g.shadowColor=ink;g.shadowBlur=w*.038*span
    g.drawImage(g.canvas,0,0,100,100)
    g.shadowBlur=0;g.globalCompositeOperation='source-over'
    for(const [x,y,r] of [[15,43,3],[49,14,2],[85,73,4],[76,82,2]]){
-     g.save();g.translate(x,y);g.scale(r,r)
+     g.save();g.translate(x,y);g.scale(r*span,r*span)
      g.fillStyle=ink;g.fill(new Path2D('M0 -1Q.1 -.1 .82 0Q.1 .1 0 1Q-.1 .1 -.82 0Q-.1 -.1 0 -1Z'))
      g.restore()
    }
@@ -114,6 +125,7 @@ function ornaments(g,id,w,h,tier,ink,flags){
 
 export function coat(id,image,rect,style=0,genes){
  const [base,,,hue,baseInk]=traits[id], [x,y,w,h]=rect
+ const body=anatomy(id,rect)
  const tier=genes?.tier??base,flags=new Set(genes?.mutations)
  const ink=genes?.ink||baseInk
  const c=document.createElement('canvas')
@@ -153,17 +165,19 @@ export function coat(id,image,rect,style=0,genes){
 
    }
    const glyph=new Path2D(paths[id])
+   ctx.globalAlpha=.78
    if(flags.has('Rare markings')){
      ctx.globalAlpha=.85;ctx.shadowColor=ink;ctx.shadowBlur=5
      for(const [u,v] of [[.28,.49],[.4,.52],[.48,.6],[.54,.73],[.32,.76]]){
-       ctx.save();ctx.translate(w*u,h*v);ctx.scale(.38,.38);ctx.stroke(glyph);ctx.fill(glyph,'evenodd');ctx.restore()
+       ctx.save();ctx.translate(w*u,h*v);ctx.scale(.38*body.span,.38*body.span);ctx.stroke(glyph);ctx.fill(glyph,'evenodd');ctx.restore()
      }
-     ctx.shadowBlur=0;ctx.globalAlpha=1
+     ctx.shadowBlur=0;ctx.globalAlpha=.73
    }
    for(const [u,v,size] of [[.21,.24,.74],[.31,.29,.96],[.41,.34,.67],[.57,.56,.56],[.52,.64,.39],[.46,.7,.31],[.27,.75,.46]]){
-     ctx.save();ctx.translate(w*u,h*v);ctx.scale(size,size);ctx.stroke(glyph);ctx.fill(glyph,'evenodd');ctx.restore()
+     ctx.save();ctx.translate(w*u,h*v);ctx.scale(size*body.span,size*body.span);ctx.stroke(glyph);ctx.fill(glyph,'evenodd');ctx.restore()
    }
  }
- if(genes)ornaments(ctx,id,w,h,tier,ink,flags)
+ ctx.globalAlpha=1
+ if(genes)ornaments(ctx,body,w,h,tier,ink,flags)
  return c
 }

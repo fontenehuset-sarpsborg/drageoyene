@@ -43,3 +43,31 @@ test('Wild anatomy renders on all species, and inherited rarity drives rig embel
    actor.dispose()
  }
 })
+
+test('All 72 stage rigs have consistent pivots, growing ornaments and finite reveal poses',async t=>{
+ const {poseRect}=await import('../docs/atlas.mjs')
+ const {anatomy}=await import('../docs/traits.mjs')
+ const compiled=await build({entryPoints:['src/armature.ts'],bundle:true,write:false,format:'esm',platform:'node'})
+ const {rig}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+ const previous=globalThis.document
+ t.after(()=>{globalThis.document=previous})
+ globalThis.document={createElement:()=>({getContext:()=>({drawImage(){}})})}
+ for(const id of Object.keys(portraits)){
+   let last=0
+   for(const age of [0,1,2]){
+     const rect=poseRect(id,age),body=anatomy(id,rect)
+     assert.equal(body.age,age)
+     assert.ok(body.span>last)
+     last=body.span
+     for(const key of ['hx','hy','wx','wy','tx','ty'])assert.ok(body[key]>0&&body[key]<1)
+     const actor=rig(id,{},rect,0)
+     for(const time of [0,.4,1.7,2.9]){
+       actor.pose(time,'reveal')
+       actor.mesh.updateMatrixWorld(true)
+       actor.mesh.skeleton.update()
+       assert.ok(actor.mesh.skeleton.boneMatrices.every(Number.isFinite),id)
+     }
+     actor.dispose()
+   }
+ }
+})

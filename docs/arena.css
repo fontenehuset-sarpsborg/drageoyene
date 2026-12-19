@@ -93,3 +93,38 @@
  .encounter .actions button{min-height:42px;padding:4px}
  .encounter .fighter-info .hp{margin:2px 0}
 }
+
+/* A level is committed before the first frame. The reveal can close at any point. */
+.modal:has(.evolution){max-width:510px;padding:10px 14px}
+.modal .specimen:has(.evolution){display:block}
+:is(.care,.specimen):has(.evolution)>:not(.evolution):not(:first-child){display:none}
+.specimen:has(.evolution)>.row:first-child{display:flex;justify-content:space-between}
+.specimen .replayEvolution{margin:5px auto;color:#ffe4a1}
+.evolution{--duration:3000ms;border:1px solid #ffde9960;border-radius:18px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--tone) 55%,#1a3644),#081d2a 75%);color:white;text-align:center;padding:8px 5px}
+.evoLabel{letter-spacing:.17em;text-transform:uppercase;color:var(--light);font-size:11px;font-weight:800}
+.evoStage{height:clamp(112px,calc(85dvh - 200px),315px);position:relative;display:grid;place-items:center;isolation:isolate}
+.evoOld,.evoNew,.evoHalo{position:absolute;inset:0;display:grid;place-items:center}
+.evoStage canvas{position:absolute;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 4px #00101977)}
+.evoHalo{margin:auto;height:88%;aspect-ratio:1;border:1px solid var(--light);border-radius:50%;box-shadow:0 0 22px var(--tone),inset 0 0 30px var(--tone);animation:haloRise var(--duration) ease-out both}
+.evoHalo:before,.evoHalo:after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px dashed var(--light);opacity:.55}
+.evoHalo:after{inset:-6%;border-style:dotted;border-width:3px}
+.evoOld{animation:beforeGrowth var(--duration) ease-in-out both}
+.evoNew{animation:afterGrowth var(--duration) ease-out both}
+.evoStage i{position:absolute;top:50%;left:50%;width:6px;height:10px;background:var(--light);box-shadow:0 0 8px var(--tone);border-radius:80% 0;animation:evoDust var(--duration) ease-out both}
+.evoTitle{font-size:17px;font-weight:bold}
+.evoTitle strong{color:var(--light);font-size:22px}
+.evolution small{display:block;color:#cee5de;font-size:13px;margin:3px 0}
+.evoFoot{display:flex;align-items:center;justify-content:center;gap:16px;color:#ffde93;font-size:14px}
+.evoFoot button.small{min-height:38px;min-width:76px}
+@keyframes beforeGrowth{0%,20%{transform:scale(.77)}35%{transform:scale(.58);filter:brightness(2)}40%,100%{transform:scale(.25);opacity:0}}
+@keyframes afterGrowth{0%,33%{transform:scale(.25);opacity:0}44%{filter:brightness(1.9);opacity:1;transform:scale(1.07)}61%,100%{transform:scale(1);filter:none}}
+@keyframes haloRise{0%{opacity:.3;transform:scale(.62)}41%{opacity:1;transform:scale(.93) rotate(65deg)}100%{opacity:.38;transform:rotate(105deg)}}
+@keyframes evoDust{0%,33%{opacity:0;transform:rotate(var(--angle))}42%{opacity:1}79%,100%{opacity:0;transform:rotate(var(--angle)) translateY(calc(var(--reach)*-1.65))}}
+@media(max-height:440px){.modal:has(.evolution){padding:5px 9px;max-height:94dvh}.modal:has(.evolution) h2{margin:0;font-size:18px}.evolution{padding:4px}.evoTitle strong{font-size:18px}.evoStage{height:clamp(95px,calc(92dvh - 163px),235px)}}
+@media(prefers-reduced-motion:reduce){.evolution *{animation:none!important}.evoOld,.evoStage i{display:none}.evoHalo{opacity:.45}}
+.stageAlbum summary{cursor:pointer;list-style-position:inside;padding:10px;color:#ffde93;font-weight:bold}
+.stageAlbum>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.stageAlbum button.small{padding:4px;min-width:0;font-size:12px;display:block}
+.stageAlbum .currentStage{outline:1px solid var(--gem);color:var(--gem)}
+.stageAlbum canvas{display:block;width:100%;height:clamp(58px,15dvh,95px);object-fit:contain}
+.stageAlbum small{display:block;font-size:11px}

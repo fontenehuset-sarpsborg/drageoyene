@@ -1,11 +1,12 @@
 import * as T from 'three'
-import {traits,coat} from '../docs/traits.mjs'
+import {traits,coat,anatomy} from '../docs/traits.mjs'
 
 export type Genes={species:string,tier:number,ink:string,hue:number,mutations:string[]}
 
 // Curved relief, normalized pivots from the species sheet, four influences per vertex.
 export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,genes?:Genes){
- const [base,,,,baseInk,hx,hy,wx,wy,tx,ty,frequency]=traits[id]
+ const [base,,,,baseInk,,,,,,,frequency]=traits[id]
+ const {hx,hy,wx,wy,tx,ty,age,span}=anatomy(id,rect)
  const tier=genes?.tier??base,ink=genes?.ink||baseInk
  const map=new T.CanvasTexture(coat(id,atlas,rect,style,genes))
  map.colorSpace=T.SRGBColorSpace
@@ -21,8 +22,8 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
    }
    bones.push(b);return b
  }
- const root=joint('spine',.53,.58),neck=joint('neck',.61,.53,0),head=joint('head',hx,hy,1)
- const wing=joint('wing',wx,wy,0),tip=joint('wingTip',wx-.17,wy-.17,3)
+ const root=joint('spine',.53,.58),neck=joint('neck',hx-.08,hy+.115,0),head=joint('head',hx,hy,1)
+ const wing=joint('wing',wx,wy,0),tip=joint('wingTip',wx-.17*span,wy-.17*span,3)
  const tail=joint('tail',.45,.69,0),end=joint('tailTip',tx,ty,5)
  const hind=joint('hindLeg',.52,.75,0),fore=joint('foreLeg',.67,.63,0)
  const weights:number[]=[],indices:number[]=[],pos=geo.attributes.position
@@ -55,7 +56,12 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
    }
  }
  function pose(t:number,mode='idle'){
-   const beat=t*frequency,force=mode==='flight'?1.42:1,cast=mode==='strike'?Math.pow(Math.max(0,Math.sin(t*4)),4):0
+   const beat=t*frequency*[1.23,1,.82][age],force=(mode==='flight'?1.42:1)*[.75,1,1.12][age],cast=mode==='strike'?Math.pow(Math.max(0,Math.sin(t*4)),4):0
+   // Spread at the shoulder and tip. Keep legs planted during a reveal.
+   const flare=mode==='reveal'?Math.sin(t*3)*.08:0
+   wing.scale.setScalar([.91,1,1.045][age]+flare)
+   tip.scale.setScalar([.86,1,1.04][age])
+   head.scale.setScalar([1.04,1,.985][age])
    wing.rotation.set(.42*Math.sin(beat)*force,.24*Math.cos(beat),.14*Math.sin(beat)*force-.12*cast)
    tip.rotation.z=.17*Math.sin(beat-.85)*force
    neck.rotation.z=.047*Math.cos(t*2)-.18*cast
@@ -70,13 +76,13 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
    root.position.x=.03+.045*cast
    parts.forEach((p,j)=>{
      const a=j/(parts.length-1)-.5
-     p.position.set(.11+a*.31,hy*aspect-.044+.065*Math.cos(a*3)+.012*Math.sin(beat+j),.09)
+     p.position.set(.02+a*.31*span,hy*aspect-.044+.065*Math.cos(a*3)+.012*Math.sin(beat+j),.09)
      if(tier===2){
        const phase=t*1.8+j*2.094
-       p.position.x=.11+.155*Math.cos(phase)
+       p.position.x=.02+.155*span*Math.cos(phase)
        p.position.y+=.04*Math.sin(phase)
      }
-     p.scale.y=tier===4?2.4-2*Math.abs(a):id==='aurora'?1.9:1.1
+     p.scale.setScalar(span);p.scale.y*=tier===4?2.4-2*Math.abs(a):id==='aurora'?1.9:1.1
      p.rotation.z=tier===2?t*2:-a
      p.rotation.y=t+j
    })
@@ -93,7 +99,7 @@ export function animatePortrait(canvas:HTMLCanvasElement,id:string,image:HTMLIma
  const actor=rig(id,image,rect,style,genes)
  scene.add(actor.mesh)
  const ctx=canvas.getContext('2d')!
- const size=canvas.closest('.specimen')?420:280
+ const size=canvas.closest('.specimen,.evolution')?420:280
  canvas.width=canvas.height=size
  let last=-100
  function frame(ms:number){

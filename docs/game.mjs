@@ -46,7 +46,7 @@ export const BALANCE = {
   phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
-  growth:[1,2,4], maxLevel: 5, levelHp: 13, levelAttack: 3,
+  growth:[1,2,4], evolutionMs:3000, maxLevel: 5, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
   victoryBase: 40, firstClearBonus: 40, medalReward: 20, scoreBase: 1000,

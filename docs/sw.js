@@ -1,4 +1,4 @@
-const CACHE='vindfarerne-sanctuary-v15';
+const CACHE='vindfarerne-evolution-v16';
 const ASSETS=['./','./index.html','./app.mjs','./sanctuary.mjs','./sanctuary.webp','./sanctuary.css','./cloud.mjs','./cloud-config.mjs','./supabase-client.mjs','./game.mjs','./art.mjs','./world.mjs','./island.mjs','./atlas.mjs','./flock.webp','./havly.webp','./isles.webp','./goods.webp','./crops.webp','./care.mjs','./care.css','./nest.css','./arena.css','./grove.css','./genetics.css','./genesis.webp','./grove.mjs','./tier-2.webp','./tier-3.webp','./spells.mjs','./age-0.webp','./age-1.webp','./age-2.webp','./age-3.webp','./sunspire.webp','./eggs.webp','./tides-1.webp','./tides-2.webp','./tides-3.webp','./tides-eggs.webp','./land.mjs','./town.mjs','./town.css','./traits.mjs','./style.css','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('vindfarerne-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
