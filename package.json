@@ -1,0 +1,21 @@
+{
+  "name": "drageoyene-deploy",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "esbuild cloud-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=docs/supabase-client.mjs",
+    "test": "node --test tests.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
