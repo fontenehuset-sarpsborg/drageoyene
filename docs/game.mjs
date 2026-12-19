@@ -48,6 +48,7 @@ export const BALANCE = {
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350, specialMs:590, powerInterval:3, powerScale:1.3, perfectFocus:2,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   growth:[1,2,4], evolutionMs:3000, maxLevel: 5, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
+  tag:{bannerMs:500, cost:1, opener:.55, finisher:.85, knockoutFocus:1},
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
   victoryBase: 40, firstClearBonus: 40, medalReward: 20, scoreBase: 1000,
   scorePerTurn: 22, scorePerHp: 3, maxTurns: 70,
@@ -153,11 +154,12 @@ export function damage(a,b,m=1){
 export function act(b,move){
   if(b.status!=='active')return false;
   let p=b.players[b.p],e=b.enemies[b.e];
-  if(!['attack','skill','guard','switch'].includes(move.type))return false;
+  if(!['attack','skill','guard','switch','tag'].includes(move.type))return false;
   if(move.type==='skill'&&p.focus<BALANCE.skillCost)return false;
-  if(move.type==='switch'&&(!Number.isInteger(move.index)||move.index===b.p||!b.players[move.index]||b.players[move.index].hp<=0))return false;
+  if(move.type==='tag'&&(!b.tactical||p.focus<BALANCE.tag.cost))return false;
+  if(['switch','tag'].includes(move.type)&&(!Number.isInteger(move.index)||move.index===b.p||!b.players[move.index]||b.players[move.index].hp<=0))return false;
   if(move.target!==undefined){
-    if(!b.tactical||!['attack','skill'].includes(move.type)||!Number.isInteger(move.target)||!(b.enemies[move.target]?.hp>0))return false
+    if(!b.tactical||!['attack','skill','tag'].includes(move.type)||!Number.isInteger(move.target)||!(b.enemies[move.target]?.hp>0))return false
     b.e=move.target;e=b.enemies[b.e]
   }
   b.events=[]; b.moves.push({...move});b.turn++;
@@ -165,10 +167,30 @@ export function act(b,move){
   const log=t=>{b.log.unshift(t);b.log=b.log.slice(0,6)};
   if(move.type==='switch'){b.p=move.index;p=b.players[b.p];reduction=BALANCE.switchReduction;log(dragon(p.id).name+' takes over.')}
   else if(move.type==='guard'){const perfect=b.tactical&&b.turn%BALANCE.powerInterval===0;reduction=BALANCE.guardReduction;p.focus=Math.min(BALANCE.focusMax,p.focus+(perfect?BALANCE.perfectFocus:1));p.hp=Math.min(p.max,p.hp+BALANCE.guardHeal);log(perfect?'Perfect Guard!':'Guard restores focus and health.');b.events.push({target:'player',text:perfect?'PERFECT':'GUARD',type:'heal'})}
+  else if(move.type==='tag'){
+    const cfg=BALANCE.tag
+    p.focus-=cfg.cost
+    const strike=(unit,scale,type)=>{
+      const n=damage(unit,e,scale)
+      e.hp=Math.max(0,e.hp-n)
+      b.events.push({target:'enemy',text:'−'+n,type,hp:e.hp,source:b.p})
+    }
+    strike(p,cfg.opener,'hit')
+    b.p=move.index
+    p=b.players[b.p]
+    if(e.hp)strike(p,cfg.finisher,'special')
+    if(!e.hp)p.focus=Math.min(BALANCE.focusMax,p.focus+cfg.knockoutFocus)
+    log(dragon(p.id).name+(e.hp?' takes the lead!':' · Tag KO! +1 focus'))
+  }
   else {let special=move.type==='skill';let n=damage(p,e,special?BALANCE.skillMultiplier:1);e.hp=Math.max(0,e.hp-n);p.focus=special?p.focus-BALANCE.skillCost:Math.min(BALANCE.focusMax,p.focus+1);log(dragon(p.id).name+' hits for '+n+'.');b.events.push({target:'enemy',text:'−'+n,type:special?'special':'hit'});}
   if(!alive(b.enemies)){b.status='won';return true}
   if(b.turn>=(b.stage.trial!==undefined?b.stage.target:BALANCE.maxTurns)){b.status="lost";return true}if(e.hp===0){b.e=b.enemies.findIndex(x=>x.hp>0);log('Next opponent: '+dragon(b.enemies[b.e].id).name);return true}
   let powerful=b.turn%BALANCE.powerInterval===0;
+  if(powerful&&move.type==='tag'&&multiplier(dragon(p.id).element,dragon(e.id).element)>1){
+    log('Power Break! '+dragon(p.id).name+' stopped the counter.')
+    b.events.push({target:'player',type:'heal',text:'BREAK'})
+    return true
+  }
   let n=damage(e,p,(powerful?BALANCE.powerScale:1)*reduction);p.hp=Math.max(0,p.hp-n);log(dragon(e.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.');b.events.push({target:'player',text:'−'+n,type:'hit'});
   if(!alive(b.players)||b.turn>=BALANCE.maxTurns){b.status='lost';return true}
   if(p.hp===0){b.p=b.players.findIndex(x=>x.hp>0);log(dragon(b.players[b.p].id).name+' takes over automatically.')}

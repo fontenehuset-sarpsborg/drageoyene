@@ -69,3 +69,21 @@
 .formation .combatant .unitText b{color:#fff9e8}
 .formation .combatant .unitTag{padding-inline:4px}
 .formation .enemy.marked .matchup{outline:1px solid #ffe898}
+/* A tag is an optional two-dragon move in campaign and trials. */
+.combat .actions.squadMoves{grid-template-columns:repeat(4,minmax(0,1fr))}
+.combat .actions.squadMoves .tagStrike{background:linear-gradient(#2dab96,#086565);border-color:#98ffdd}
+.combat .actions.squadMoves .tagStrike:before{background:url(./emblems.webp) 100% 0/400% 400%}
+.combat .actions.squadMoves .tagStrike:disabled{background:#254250}
+.combat .actions.partners{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.combat .actions.partners button:before{display:none}
+.combat .partners button strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.combat .partners button.danger,.combat .partners button.cancelTag{background:linear-gradient(#ba5949,#852c3d)}
+.combat .formation .player[data-action^="allyTag:"]:enabled .unitTag{outline:2px solid #83ffdb;box-shadow:0 0 12px #1cffce}
+@media(max-width:760px){
+ .combat .actions.squadMoves button:before{display:none}
+ .combat .actions.squadMoves button{padding-inline:1px}
+ .combat .actions.squadMoves strong{font-size:12px;overflow-wrap:anywhere}
+ .combat .actions.squadMoves small,.combat .partners small{font-size:11px}
+}
+.comboBanner{position:absolute;pointer-events:none;z-index:9;top:7%;left:50%;translate:-50% 0;white-space:nowrap;text-transform:uppercase;color:#fff3aa;background:linear-gradient(100deg,transparent,#112942f2 14% 86%,transparent);font:900 clamp(15px,3vw,27px) Georgia,serif;padding:5px 2em;text-shadow:0 2px #73250a,0 0 10px #fa9b23;animation:comboIn .22s ease-out}
+@keyframes comboIn{from{opacity:0;transform:scale(1.4) rotate(-6deg)}to{opacity:1;transform:scale(1)}}

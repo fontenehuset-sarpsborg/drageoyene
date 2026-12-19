@@ -159,3 +159,54 @@ test('Every species has a distinct special and all campaign stages field three o
   assert.equal(profiles.size,B.dragons.length)
   for(const stage of B.stages)assert.equal(new Set(stage.foes).size,3)
 })
+
+test('Tag Strike requires tactical mode, a living partner and focus, without side effects on rejection',()=>{
+  const b=arena()
+  const tag={type:'tag',index:1,target:0}
+  reject(b,tag)
+  b.players[0].focus=1
+  for(const index of [0,-1,3,'1',null])reject(b,{...tag,index})
+  b.players[2].hp=0
+  reject(b,{...tag,index:2})
+  reject(b,{...tag,target:3})
+  b.tactical=false
+  reject(b,tag)
+})
+
+test('Tag strikes once per dragon, transfers the lead, and only the new lead receives the counter',()=>{
+  const b=arena(),[p,,ally]=b.players,e=b.enemies[1]
+  p.focus=2
+  const first=damage(p,e,B.tag.opener),second=damage(ally,e,B.tag.finisher)
+  assert.ok(act(b,{type:'tag',index:2,target:1}))
+  assert.equal(b.p,2)
+  assert.equal(b.turn,1)
+  assert.equal(p.focus,1)
+  assert.equal(e.hp,e.max-first-second)
+  assert.equal(p.hp,p.max)
+  assert.equal(ally.hp,ally.max-damage(e,ally))
+  assert.deepEqual(b.events.slice(0,2).map(x=>x.source),[0,2])
+})
+
+test('Elemental partner breaks power only on the right matchup and turn',()=>{
+  for(const [turn,index,broken] of [[2,2,true],[2,1,false],[1,2,false]]){
+    const b=arena()
+    b.turn=turn
+    b.players[0].focus=1
+    assert.ok(act(b,{type:'tag',index,target:2}))
+    assert.equal(b.events.at(-1).text==='BREAK',broken)
+    assert.equal(b.players[index].hp===b.players[index].max,broken)
+  }
+})
+
+test('A knockout on either tag hit earns capped focus and cannot draw a counter',()=>{
+  for(const hits of [1,2]){
+    const b=arena()
+    b.players[0].focus=1
+    b.players[1].focus=hits===1?0:B.focusMax
+    b.enemies[1].hp=hits===1?1:damage(b.players[0],b.enemies[1],B.tag.opener)+1
+    assert.ok(act(b,{type:'tag',index:1,target:1}))
+    assert.equal(b.enemies[1].hp,0)
+    assert.equal(b.events.length,hits)
+    assert.equal(b.players[1].focus,hits===1?1:B.focusMax)
+  }
+})

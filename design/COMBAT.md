@@ -15,3 +15,11 @@ The first five stages split their original health budgets across three foes. All
 The Sunspire arena uses the portrait skeletons in src/armature.ts. Species profiles in docs/spells.mjs control cast trajectory, sweep, projectile count, silhouette and body movement. The two endpoints come from live portrait bounds. Reduced motion suppresses camera movement, projectiles and impact animations.
 
 Run npm run island after editing the rig or spell profiles. Run npm run studio for gameplay, full campaign, server replay and balance checks. Run node qa/combat-mobile.cjs with Playwright and Chromium to test touch layouts, damage previews, power turns, interruption, victory, restart, offline play and simulated PvP.
+
+## Tag Strike and Power Break
+
+In campaign and hidden trials, earn a focus with Attack or Guard. Tap Tag Strike, then aim at any living rival. Both available partners display the actual damage and counter for that target. Select a partner by tapping the dragon or its action button. Cancel returns to normal actions without spending a turn or focus.
+
+The lead spends one focus and opens with 55% strength. If the target survives, the incoming partner follows at 85% strength. Each strike uses its own element. The incoming dragon takes the lead and receives any retaliation. A KO on either hit grants the partner one focus, capped at three. On a power turn an incoming partner with elemental advantage cancels the retaliation entirely. Look for Break! on the choice button. A regular attack or signature move may still deal more damage. A guard remains useful for healing and charging.
+
+BALANCE.tag sets cost, hit strengths, knockout focus and effect duration. The preview plays a copy through act(), including Ward, Fury and trial turn limits. Only the completed move commits. Daily and PvP keep their previous rules.
