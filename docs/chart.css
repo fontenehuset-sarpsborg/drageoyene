@@ -61,3 +61,6 @@ body .app[data-screen=map]{display:flex;flex-direction:column;height:100dvh}
  .modal .regionArt~.stack{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:8px}
  .regionArt+.team canvas{width:100%;height:auto;aspect-ratio:1}
 }
+@media(orientation:landscape) and (max-height:510px){
+ .modal .regionArt+.team .tag{display:flex;align-items:center;justify-content:center;flex-direction:column;white-space:nowrap;padding:3px 1px;gap:2px}
+}
