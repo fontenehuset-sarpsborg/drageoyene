@@ -35,5 +35,7 @@ export function briefing(t){
  if(!t.trait)return ''
  const pct=n=>Math.round(Math.abs(1-n)*100)+'%'
  const effects={mini:'Miniboss · Extra health and attack',ward:'Reef Ward · First hit deals '+pct(B.atlas.ward)+' less damage',root:'Root Armor · Basic attacks deal '+pct(B.atlas.rootGuard)+' less damage',fury:'Fury · Attack rises '+pct(B.atlas.stormFury)+' at half health'}
- return dragon(t.foes[t.boss]).name+' · '+effects[t.trait]
+ const cfg=B.encounters,ability=cfg.guardians[t.trait]
+ const phase=ability?'<span class="phaseNote">'+ability.name+' at '+Math.round(cfg.threshold*100)+'% · '+ability.hint+'</span>':''
+ return dragon(t.foes[t.boss]).name+' · '+effects[t.trait]+phase
 }

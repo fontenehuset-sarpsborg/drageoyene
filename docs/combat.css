@@ -140,3 +140,52 @@
 .castMend .aura i{width:12%;height:12%;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
 .castBurning .aura i{border-radius:80% 10% 60% 45%;clip-path:none;background:linear-gradient(#ff661799,#ffaf32 60%,#fffac8)}
 @keyframes shards{0%{transform:rotate(var(--angle)) translateY(-45%) scale(.1)}45%{opacity:1}100%{transform:rotate(var(--angle)) translateY(-240%) scale(1.1);opacity:0}}
+
+/* Windfarers guardians. The strip owns a row, keeping all six targets free. */
+.combat:has(.guardianStrip){grid-template-rows:auto auto minmax(0,1fr) auto auto}
+.guardianStrip{
+ --tint:#5befe8;
+ display:flex;align-items:center;gap:clamp(6px,1.4vw,16px);position:relative;min-width:0;
+ background:linear-gradient(95deg,#092741,#15475d 45%,#0e2b48);
+ padding:4px 12px 9px;font-size:clamp(12px,1.7vw,16px);font-weight:750;color:var(--ink);line-height:1.15
+}
+.guardianStrip.root{--tint:#cafa85}
+.guardianStrip.fury{--tint:#d6a0ff}
+.guardianStrip .phase{display:flex;align-items:center;gap:4px;color:var(--tint)}
+.guardianStrip .sigil{width:23px;height:23px}
+.guardianStrip strong{color:#ffe2a0}
+.guardianStrip .answer{margin-left:auto;text-align:right}
+.guardianStrip.charging{background:linear-gradient(105deg,#172846,#622746 55%,#461d30);box-shadow:inset 0 1px #ffc47b80}
+.guardianStrip.charging .answer{color:#fff1bb}
+.guardianStrip.charging strong{color:#ffdfa0}
+.guardianStrip .bossMeter{position:absolute;left:0;bottom:0;right:0;height:6px;background:#07162e}
+.bossMeter:before{content:"";display:block;height:100%;width:var(--hp);background:linear-gradient(#ffffffad,transparent 56%,#030d2899),var(--tint)}
+.guardianStrip[data-phase="1"] .bossMeter:after{content:"";width:3px;height:9px;position:absolute;bottom:0;left:var(--threshold);background:#ffdc7d;box-shadow:0 0 0 1px #5f3212}
+.guardianStrip[data-phase="2"]+.formation .boss:not(.fallen) .footprint{border:2px solid #ffe1a3;box-shadow:inset 0 0 8px var(--type),0 0 16px var(--type)}
+.guardianStrip.charging+.formation .boss .unitTag{outline-color:#ffc684;animation:bossSignal 1.3s ease-in-out infinite alternate}
+@keyframes bossSignal{from{box-shadow:0 0 4px #ffcc54}to{box-shadow:0 0 17px 2px #ff8847}}
+.combat.stopSwitch .formation .player:not(.lead):enabled .unitTag,
+.combat.stopTag .actions button[data-action=tagMenu]:enabled,
+.combat.stopSkill .actions button[data-action="move:skill"]:enabled,
+.combat.stopGuard .actions button[data-action="move:guard"]:enabled{
+ outline:2px solid #7cffe4;outline-offset:-1px;box-shadow:0 0 10px #76ffdeba,inset 0 2px #fff8
+}
+.formation .surgeTitle{top:1%;font-size:clamp(15px,2.6vw,24px);color:#b3fffd}
+.surgeTitle.root{color:#d0ff97}
+.surgeTitle.fury{color:#f3d1ff}
+.phaseNote{display:block;font-weight:800;color:#94ffeb;margin-top:4px}
+@media(max-width:540px){
+ .guardianStrip{padding:6px 6px 11px;font-size:12px}
+ .guardianStrip .sigil{width:20px;height:20px}
+ .guardianStrip .phase span{display:none}
+ .guardianStrip .answer{max-width:45%}
+}
+@media(orientation:landscape) and (max-height:410px){
+ .guardianStrip{padding:2px 8px 6px;min-height:27px}
+ .guardianStrip .sigil{height:18px;width:18px}
+ .guardianStrip .bossMeter{height:4px}
+}
+.guardianStrip.awaken{animation:awaken .66s ease-out both}
+.guardianStrip.awaken+.formation .boss canvas{animation:guardianRise .66s ease-out both;transform-origin:50% 90%}
+@keyframes awaken{from{box-shadow:inset 0 0 30px 6px var(--tint)}to{box-shadow:inset 0 1px #ffc47b80}}
+@keyframes guardianRise{0%,100%{transform:scale(1)}45%{transform:translateY(-2%) scale(1.06);filter:drop-shadow(0 0 12px var(--type)) brightness(1.2)}}

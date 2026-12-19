@@ -52,6 +52,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/interface-mobile.cjs
       - name: World Map mobile journeys
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/map-mobile.cjs
+      - name: Offline guardian phases, interruptions and charge warnings
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/guardians-mobile.cjs
       - name: Save mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -126,6 +126,14 @@ export const BALANCE = {
     starsToReveal:6, trialFood:30, miniHp:12, miniAtk:2, bossHp:24, bossAtk:3,
     ward:.65, rootGuard:.8, stormFury:1.18
   },
+  encounters:{
+    threshold:.7, repeat:3, expose:.25, surgeMs:650,
+    guardians:{
+      ward:{name:'Riptide',window:1,scale:1.45,drain:1,hint:'Guard',element:'Water'},
+      root:{name:'Briar Cage',window:2,scale:1.35,restore:10,hint:'Skill or Tag on Starflare',element:'Nature'},
+      fury:{name:'Nightfall',window:1,scale:1.55,hint:'Switch or Tag',element:'Storm'}
+    }
+  },
   trials:[
     {name:'Sunken Vault',region:'Tidehaven',foes:['coral','puff','skytide'],hp:79,atk:21,target:14,boss:2,trial:0,coins:100},
     {name:'Thorn Maze',region:'Mosscrest',foes:['acorn','sunroot','orchid'],hp:121,atk:24,target:17,boss:2,trial:1,coins:160},
@@ -212,6 +220,46 @@ function applySignature(b,p,e,spec){
   if(spec.weaken)e.weakened={turns:spec.counters,amount:spec.weaken}
   if(spec.expose)e.exposed=spec.expose
 }
+// The warning is measured in committed player actions. Aiming, pausing and
+// previewing a move cannot shorten it. A healed guardian stays in phase II.
+export function guardianState(b){
+  if(!b?.tactical||b.status!=='active'||b.stage.trial!==undefined)return null
+  const index=b.stage.boss,unit=b.enemies[index],cfg=BALANCE.encounters
+  const spec=cfg.guardians[unit?.trait]
+  if(!unit?.boss||!unit.hp||!spec)return null
+  const remaining=b.guardianTurn===undefined?0:b.guardianTurn-b.turn
+  const solo=b.players.every((x,i)=>i===b.p||!x.hp)
+  const hint=unit.trait==='fury'&&solo?'Guard':spec.hint
+  return {...spec,index,trait:unit.trait,phase:remaining?2:1,remaining,
+    charging:remaining>0&&remaining<=spec.window,solo,hint}
+}
+
+function guardianAction(b,warning,move,target,spell,actor,log){
+  if(!warning)return
+  const cfg=BALANCE.encounters,boss=b.enemies[warning.index]
+  if(!boss.hp)return
+  if(warning.phase===1){
+    if(boss.hp<=Math.floor(boss.max*cfg.threshold))b.guardianTurn=b.turn+warning.window
+    return
+  }
+  if(!warning.charging)return
+  const hitBoss=target===boss
+  const stop=hitBoss&&spell?.freeze||
+    (warning.trait==='ward'&&move.type==='guard')||
+    (warning.trait==='root'&&hitBoss&&['tag','skill'].includes(move.type))||
+    (warning.trait==='fury'&&(warning.solo?move.type==='guard':['tag','switch'].includes(move.type)))
+  if(!stop&&warning.remaining>1)return
+  b.guardianTurn=b.turn+cfg.repeat
+  if(stop){
+    boss.exposed=Math.max(boss.exposed||0,cfg.expose)
+    b.guardianBreaks=(b.guardianBreaks||0)+1
+    b.events.push({target:'player',type:'heal',text:'BREAK',hp:actor.hp,interrupted:warning.name})
+    log(warning.name+' stopped · '+dragon(boss.id).name+' exposed')
+    return 'blocked'
+  }
+  return 'cast'
+}
+
 export function act(b,move){
   if(b.status!=='active')return false;
   let p=b.players[b.p],e=b.enemies[b.e];
@@ -224,6 +272,7 @@ export function act(b,move){
     if(!b.tactical||!['attack','skill','tag'].includes(move.type)||!Number.isInteger(move.target)||!(b.enemies[move.target]?.hp>0))return false
     b.e=move.target;e=b.enemies[b.e]
   }
+  const warning=guardianState(b)
   b.events=[]; b.moves.push({...move});b.turn++;
   let reduction=1
   const spell=b.tactical&&move.type==='skill'?signature(p.id):null
@@ -271,22 +320,53 @@ export function act(b,move){
   if(spell)applySignature(b,p,e,spell)
   if(!e.hp){delete e.burning;delete e.exposed;delete e.weakened}
   if(!alive(b.enemies)){b.status='won';return true}
-  if(b.turn>=(b.stage.trial!==undefined?b.stage.target:BALANCE.maxTurns)){b.status="lost";return true}if(e.hp===0){b.e=b.enemies.findIndex(x=>x.hp>0);log('Next opponent: '+dragon(b.enemies[b.e].id).name);return true}
-  let powerful=b.turn%BALANCE.powerInterval===0;
+  if(b.turn>=(b.stage.trial!==undefined?b.stage.target:BALANCE.maxTurns)){b.status='lost';return true}
+  const outcome=guardianAction(b,warning,move,e,spell,p,log)
+  if(!e.hp){
+    b.e=b.enemies.findIndex(x=>x.hp>0)
+    log('Next opponent: '+dragon(b.enemies[b.e].id).name)
+    if(!outcome)return true
+  }
+  if(outcome==='blocked')return true
+  // A telegraphed attack takes the one counter slot even from the back row.
+  // It never stacks with a scheduled power strike or a second enemy's attack.
+  const casting=outcome==='cast',attacker=casting?b.enemies[warning.index]:e
+  const powerful=!casting&&b.turn%BALANCE.powerInterval===0
   if(powerful&&move.type==='tag'&&multiplier(dragon(p.id).element,dragon(e.id).element)>1){
     log('Power Break! '+dragon(p.id).name+' stopped the counter.')
     b.events.push({target:'player',type:'heal',text:'BREAK'})
     return true
   }
-  if(spell?.freeze){
+  if(!casting&&spell?.freeze){
     log(dragon(e.id).name+' is Frozen · counter stopped.')
     return true
   }
-  if(e.weakened){
-    reduction*=1-e.weakened.amount
-    if(!--e.weakened.turns)delete e.weakened
+  if(attacker.weakened){
+    reduction*=1-attacker.weakened.amount
+    if(!--attacker.weakened.turns)delete attacker.weakened
   }
-  let n=damage(e,p,(powerful?BALANCE.powerScale:1)*reduction);p.hp=Math.max(0,p.hp-n);log(dragon(e.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.');b.events.push({target:'player',text:'−'+n,type:'hit',amount:n});
+  const scale=casting?warning.scale:powerful?BALANCE.powerScale:1
+  const n=damage(attacker,p,scale*reduction)
+  p.hp=Math.max(0,p.hp-n)
+  const event={target:'player',text:'−'+n,type:'hit',amount:n}
+  if(casting){
+    event.guardian=warning.name
+    event.caster=warning.index
+    let penalty=''
+    if(warning.drain&&p.focus){
+      const lost=Math.min(p.focus,warning.drain)
+      p.focus-=lost
+      penalty=' · −'+lost+' focus'
+    }
+    if(warning.restore){
+      const gained=Math.min(attacker.max-attacker.hp,warning.restore)
+      attacker.hp+=gained
+      event.restored=gained
+      penalty=' · Boss +'+gained+' HP'
+    }
+    log(warning.name+' hits for '+n+penalty)
+  }else log(dragon(attacker.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.')
+  b.events.push(event)
   if(!alive(b.players)||b.turn>=BALANCE.maxTurns){b.status='lost';return true}
   if(p.hp===0){b.p=b.players.findIndex(x=>x.hp>0);log(dragon(b.players[b.p].id).name+' takes over automatically.')}
   return true;

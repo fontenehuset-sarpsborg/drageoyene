@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Boss Encounters 2.0](design/COMBAT.md#boss-encounters-20) · Three two-phase guardian battles with visible attack warnings and distinct counters.
+
 [World Map 2.0](design/WORLD-MAP.md) · Three illustrated regions, guardian battles and hidden trials.
 
 [Combat 3.0](design/COMBAT.md) · Species abilities, precision casting, status effects and two-dragon Tag Strikes.

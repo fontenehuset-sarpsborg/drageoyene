@@ -1,7 +1,8 @@
 import {openSanctuary} from './sanctuary.mjs'
 import {genes,rename,startWild,mutationOdds,wildOdds,wildRewardReady} from './game.mjs'
 import {chargeSkill,clearCast,reducedMotion} from './precision.mjs'
-import {signature} from './game.mjs'
+import {signature,guardianState} from './game.mjs'
+import {guardianStrip,guardianGuide,guardianHint,guardianCast} from './guardians.mjs'
 import {cast} from './spells.mjs'
 import {tides} from './atlas.mjs'
 import {capacity,residents,isHabitat,moveIn,fits,serving,feed,cropStatus,harvest,farmAt} from './care.mjs'
@@ -48,7 +49,7 @@ const sigil=type=>'<i aria-hidden="true" class="sigil '+type+'"></i>'
 function safe(t){return String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
 function save(){if(account){dirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(syncCloud,1200)}cacheOnly()}
 function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
-function sound(kind='click'){if(s.muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const now=audio.currentTime;let freqs=kind==='break'?[660,880,1320]:kind==='win'?[330,440,550,660]:kind==='hit'?[180,90]:kind==='skill'?[380,220,580]:[460];freqs.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type=kind==='hit'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.08);g.gain.exponentialRampToValueAtTime(.075,now+i*.08+.012);g.gain.exponentialRampToValueAtTime(.0001,now+i*.08+.17);o.connect(g).connect(audio.destination);o.start(now+i*.08);o.stop(now+i*.08+.18)})}catch{}}
+function sound(kind='click'){if(s.muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const now=audio.currentTime;let freqs=kind==='warning'?[294,220,147]:kind==='break'?[660,880,1320]:kind==='win'?[330,440,550,660]:kind==='hit'?[180,90]:kind==='skill'?[380,220,580]:[460];freqs.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type=kind==='hit'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.08);g.gain.exponentialRampToValueAtTime(.075,now+i*.08+.012);g.gain.exponentialRampToValueAtTime(.0001,now+i*.08+.17);o.connect(g).connect(audio.destination);o.start(now+i*.08);o.stop(now+i*.08+.18)})}catch{}}
 const medal=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 const count=()=>Object.keys(s.clears).length;
 const next=()=>B.stages.findIndex((_,i)=>!s.clears[i]);
@@ -311,16 +312,18 @@ function partnerChoices(target){
    const preview=structuredClone(battle)
    if(!act(preview,{type:'tag',index,target}))return ''
    const left=preview.enemies[target].hp
-   const hit=battle.enemies[target].hp-left
+   const counter=preview.events.find(x=>x.target==='player'&&x.type==='hit')
+   const hit=battle.enemies[target].hp-left+(counter?.caster===target?counter.restored||0:0)
    const after=preview.players[index].hp
-   const info=preview.status==='lost'?'Defeat':!left?'KO':preview.events.at(-1)?.text==='BREAK'?'Break!':!after?'Faints':'Take '+(ally.hp-after)
-   return btn('<strong>'+sigil(dragon(ally.id).element)+' '+nameOf(ally.id)+'</strong><small>'+hit+' DMG · '+info+'</small>','partner:'+index,info==='Defeat'||info==='Faints'?'danger':!left||info==='Break!'?'primary':'')
+   const info=preview.status==='lost'?'Defeat':!after?'Faints':!left&&counter?'KO · Take '+counter.amount:!left?'KO':preview.events.at(-1)?.text==='BREAK'?'Break!':'Take '+(ally.hp-after)
+   return btn('<strong>'+sigil(dragon(ally.id).element)+' '+nameOf(ally.id)+'</strong><small>'+hit+' DMG · '+info+'</small>','partner:'+index,info==='Defeat'||info==='Faints'?'danger':info==='KO'||info==='Break!'?'primary':'')
  }).join('')
  return '<div class="actions partners">'+options+btn('Cancel','tagMenu','cancelTag')+'</div>'
 }
 function battleView(){
  const target=aim??battle.e,p=battle.players[battle.p],e=battle.enemies[target],d=dragon(p.id),foe=dragon(e.id)
  const md=multiplier(d.element,foe.element),dis=paused||done,power=(battle.turn+1)%B.powerInterval===0
+ const state=guardianState(battle),due=state?.remaining===1
  const price=Math.max(0,B.skillCost-p.focus),perfect=power&&battle.tactical
  const canTag=battle.players.some((u,i)=>i!==battle.p&&u.hp>0)
  const tagReady=canTag&&p.focus>=B.tag.cost
@@ -332,38 +335,62 @@ function battleView(){
    const clone=structuredClone(battle)
    if(!act(clone,type==='guard'||!battle.tactical?{type}:{type,target}))return null
    const counter=clone.events.find(x=>x.target==='player'&&x.type==='hit')
-   return {hit:e.hp-clone.enemies[target].hp,ko:!clone.enemies[target].hp,counter:counter?.amount??0}
+   return {hit:e.hp-clone.enemies[target].hp+(counter?.caster===target?counter.restored||0:0),
+     ko:!clone.enemies[target].hp,counter:counter?.amount??0,breaks:clone.guardianBreaks!==battle.guardianBreaks}
  }
  const attack=forecast('attack'),skill=!price&&forecast('skill'),guard=forecast('guard')
- const counterHint=(name,f)=>f.ko?name+' KO':name+' · Take '+f.counter
+ const counterHint=(name,f)=>f.breaks?name+' breaks':name+(f.ko?' KO':'')+(f.counter||!f.ko?' · Take '+f.counter:'')
  const recent=battle.events.find(x=>x.effect)
  const incoming=battle.events.find(x=>x.target==='player'&&x.type==='hit')
  const recap=recent&&[(recent.grade==='perfect'?'Perfect! ':recent.grade==='good'?'Good! ':'')+recent.amount+' DMG',recent.hp?recent.effect:'KO',incoming?'Took '+incoming.amount:''].filter(Boolean).join(' · ')
- const hint=battle.tagging?(power?'Break with a strong partner to stop the counter!':'Pick your new lead · KO grants +1 focus'):
+ const broke=battle.events.find(x=>x.interrupted)
+ const tagBreak=state?.charging&&(state.trait==='fury'||state.trait==='root'&&target===state.index)
+ const hint=battle.tagging?(tagBreak?'Pick a partner to interrupt':power&&!due?'Break with a strong partner to stop the counter!':'Pick your new lead · KO grants +1 focus'):
    aim!==null&&attack?counterHint('Attack',attack)+(skill?' / '+counterHint('Skill',skill):''):
+   state?.charging?guardianHint(state,attack):
+   broke||incoming?.guardian?safe(battle.log[0]):
    battle.turn===0&&battle.tactical?'Tap a foe to aim or an ally to switch.':recap||safe(battle.log[0])
- return '<section class="panel encounter combat"><div class="battle-head"><strong>'+battle.stage.name+'</strong><span>Turn '+battle.turn+(mode==='trial'?' · Limit ':' · Goal ≤ ')+battle.stage.target+'</span>'+focusMeter(p)+btn('Pause','pause','small ghost',done)+'</div>'+
- formation(battle.players,battle.enemies,battle.p,battle.e,target,dis)+
- '<div class="battle-log '+(power?'warning':'')+'" role="status"><b>'+(battle.tagging?(power?'Power Break':'Tag Strike'):power?'Power strike incoming':md>1?'Strong ×'+md:md<1?'Weak ×'+md:'Even match')+'</b> · '+hint+'</div>'+
+ const heading=battle.tagging?(power&&!due?'Power Break':'Tag Strike'):due?'Incoming':power?'Power strike incoming':md>1?'Strong ×'+md:md<1?'Weak ×'+md:'Even match'
+ const response=state?.charging?[guard?.breaks?'stopGuard':'',tagBreak?'stopTag':'',skill?.breaks?'stopSkill':'',state.trait==='fury'&&!state.solo?'stopSwitch':''].join(' '):''
+ return '<section class="panel encounter combat '+response+'"><div class="battle-head"><strong>'+battle.stage.name+'</strong><span>Turn '+battle.turn+(mode==='trial'?' · Limit ':' · Goal ≤ ')+battle.stage.target+'</span>'+focusMeter(p)+btn('Pause','pause','small ghost',done)+'</div>'+
+ guardianStrip(battle,state)+formation(battle.players,battle.enemies,battle.p,battle.e,target,dis)+
+ '<div class="battle-log '+(power||due?'warning':'')+'" role="status"><b>'+heading+'</b> · '+hint+'</div>'+
  (battle.tagging?partnerChoices(target):'<div class="actions '+(battle.tactical?'squadMoves':'')+'">'+btn('<strong>Attack</strong><small>'+(attack?.hit??0)+' DMG · +1 focus</small>','move:attack','primary',dis)+
  btn('<strong>'+d.skill+'</strong><small>'+(price?'Need '+price+' focus':(skill?.hit??0)+' DMG · '+(spec?spec.kind:'−'+B.skillCost+' focus'))+'</small>','move:skill','ultimate',dis||!!price)+
  tagButton+btn('<strong>'+(perfect?'Perfect Guard':'Guard')+'</strong><small>Take '+(guard?.counter??0)+' · +'+(perfect?B.perfectFocus:1)+' focus</small>','move:guard',power?'edge':'',dis)+'</div>')+'</section>'
 }
 function modal(content){document.querySelector('.modal-back')?.remove();let el=document.createElement('div');el.className='modal-back';el.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+content+'</section>';document.body.append(el);el.querySelector('button')?.focus()}
 function closeModal(){document.querySelector('.modal-back')?.remove()}
-function effects(events){for(let ev of events){let el=document.querySelector('#'+ev.target);if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)continue;let f=document.createElement('span');f.className='float '+ev.type;f.textContent=ev.text;el.append(f);if(ev.type!=='heal')el.classList.add('shake');for(let i=0;i<10;i++){let p=document.createElement('i'),angle=i*Math.PI/5;p.className='spark';p.style.setProperty('--x',Math.cos(angle)*60+'px');p.style.setProperty('--y',Math.sin(angle)*60+'px');el.append(p)}setTimeout(()=>{f.remove();el.classList.remove('shake');el.querySelectorAll('.spark').forEach(x=>x.remove())},700)}}
-function resolveMove(m){if(view!=='battle'||paused||done)return;if(!act(battle,m))return;delete battle.tagging;aim=null;if(battle.status==='active')render();if(battle.status!=='active'){done=true;if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)}}
+function effects(events,recipient){for(let ev of events){let el=recipient||document.querySelector('#'+ev.target);if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)continue;let f=document.createElement('span');f.className='float '+ev.type;f.textContent=ev.text;el.append(f);if(ev.type!=='heal')el.classList.add('shake');for(let i=0;i<10;i++){let p=document.createElement('i'),angle=i*Math.PI/5;p.className='spark';p.style.setProperty('--x',Math.cos(angle)*60+'px');p.style.setProperty('--y',Math.sin(angle)*60+'px');el.append(p)}setTimeout(()=>{f.remove();el.classList.remove('shake');el.querySelectorAll('.spark').forEach(x=>x.remove())},700)}}
+function resolveMove(m){
+ if(view!=='battle'||paused||done)return
+ const phase=guardianState(battle)?.phase
+ if(!act(battle,m))return
+ delete battle.tagging
+ aim=null
+ if(battle.status==='active'){
+   render()
+   const state=guardianState(battle)
+   if(phase===1&&state?.phase===2){
+     sound('warning')
+     if(!reducedMotion())document.querySelector('.guardianStrip')?.classList.add('awaken')
+   }
+   return
+ }
+ done=true;if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)
+}
 function showResult(){if(view!=='battle'||!done)return;let won=battle.status==='won',r=result(battle)
+ const breakCount=battle.guardianBreaks?'<div class="gold">'+battle.guardianBreaks+' guardian '+(battle.guardianBreaks===1?'break':'breaks')+'</div>':''
  if(mode==='trial'){
   const message=won?(earned?'+'+earned+' coins · +'+B.atlas.trialFood+' food':'Reward already collected'):battle.turn>=battle.stage.target?'Turn limit reached':'Your team fell in battle'
   return modal('<div class="eyebrow">'+battle.stage.name+'</div><h2>'+(won?'Trial complete':'Try again')+'</h2><p>'+message+'</p><div class="stack">'+btn('Play again','retry','primary')+btn('Back to map','view:map')+'</div>')
  }
- modal('<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · <i class="coinChip" aria-label="coins"></i>'+earned+' · +'+B.care.victoryFood+' food':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+unlockedNow.map(d=>'<div class="notice gold">Dragon discovered: '+d.name+'</div>').join('')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+(!won&&mode==='campaign'&&count()>=B.land.goods[5][2]&&level(5)<B.buildMax?btn(level(5)?'Upgrade Forge · +'+B.atkBuff+' ATK':'Find Forge · ◈ '+B.land.goods[5][1]+' · +'+B.atkBuff+' ATK','forge'):'')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode!=='daily'?'map':'online'),'ghost')+'</div>')}
+ modal('<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · <i class="coinChip" aria-label="coins"></i>'+earned+' · +'+B.care.victoryFood+' food':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+breakCount+unlockedNow.map(d=>'<div class="notice gold">Dragon discovered: '+d.name+'</div>').join('')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+(!won&&mode==='campaign'&&count()>=B.land.goods[5][2]&&level(5)<B.buildMax?btn(level(5)?'Upgrade Forge · +'+B.atkBuff+' ATK':'Find Forge · ◈ '+B.land.goods[5][1]+' · +'+B.atkBuff+' ATK','forge'):'')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode!=='daily'?'map':'online'),'ghost')+'</div>')}
 function pause(){
  if(view!=='battle'||done)return
  clearCast()
  paused=true
- const tactics=battle.tactical?'<details class="skillHelp" open><summary>Team skills</summary>'+battle.players.map(p=>{
+ const tactics=battle.tactical?guardianGuide(guardianState(battle))+'<details class="skillHelp" open><summary>Team skills</summary>'+battle.players.map(p=>{
    const d=dragon(p.id),spec=signature(p.id)
    return '<p>'+sigil(d.element)+' <b>'+nameOf(p.id)+' · '+d.skill+'</b><br>'+spec.description+'</p>'
  }).join('')+'<p>Tap Strike when the marker reaches gold for +'+Math.round((B.precision.perfect-1)*100)+'% damage or teal for +'+Math.round((B.precision.good-1)*100)+'%. A miss still casts at full strength.</p></details>'+
@@ -619,12 +646,14 @@ function crack(id){
 }
 async function animateHit(ev){
  let to=document.getElementById(ev.target),from=document.getElementById(ev.target==='player'?'enemy':'player')
+ if(ev.caster!==undefined)from=document.querySelector('.enemy[data-action="target:'+ev.caster+'"]')
  if(ev.source!==undefined)from=document.querySelector('.player[data-action="allyTag:'+ev.source+'"]')
  if(ev.receiver!==undefined)to=document.querySelector('.player[data-action="allyTag:'+ev.receiver+'"]')
  if(!to||!from)return
  let a=from.querySelector('canvas'),b=to.querySelector('canvas')
  let ms=matchMedia('(prefers-reduced-motion: reduce)').matches?1:ev.type==='special'?B.specialMs:B.shotMs
- if(ms>1&&ev.type!=='heal'&&ev.type!=='burn')await cast(a,b,dragon(a.dataset.dragon).element,ev.type==='special',ms)
+ if(ms>1&&ev.guardian)await guardianCast(a,b,battle.stage.trait,ev.guardian)
+ else if(ms>1&&ev.type!=='heal'&&ev.type!=='burn')await cast(a,b,dragon(a.dataset.dragon).element,ev.type==='special',ms)
  if(!to.isConnected)return
  if(ev.type==='heal')to.classList.add('shielded')
  if(ms>1&&ev.effect){
@@ -649,7 +678,7 @@ async function animateHit(ev){
  if(ms>1&&(ev.source!==undefined&&ev.type==='special'||ev.text==='BREAK'||ev.text==='PERFECT')){
    const callout=document.createElement('b')
    callout.className='comboBanner'
-   callout.textContent=ev.text==='BREAK'?'Power Break!':ev.text==='PERFECT'?'Perfect Guard!':ev.hp?'Tag Strike ×2':'Tag KO!'
+   callout.textContent=ev.interrupted?ev.interrupted+' broken!':ev.text==='BREAK'?'Power Break!':ev.text==='PERFECT'?'Perfect Guard!':ev.hp?'Tag Strike ×2':'Tag KO!'
    to.closest('.formation').append(callout)
    setTimeout(()=>callout.remove(),B.tag.bannerMs)
  }
@@ -658,7 +687,7 @@ async function animateHit(ev){
    to.querySelector('.life i').style.width=ev.hp/ev.max*100+'%'
    if(!ev.hp)to.classList.add('knocked')
  }
- effects([ev]);sound(ev.grade==='perfect'||ev.text==='BREAK'?'break':ev.type==='special'?'skill':'hit')
+ effects([ev],to);sound(ev.grade==='perfect'||ev.text==='BREAK'?'break':ev.type==='special'?'skill':'hit')
  await new Promise(r=>setTimeout(r,ms>1&&ev.text==='BREAK'?B.tag.bannerMs:ms*.65))
 }
 async function move(m){
@@ -674,7 +703,7 @@ async function move(m){
    for(const ev of copy.events){
      const foe=ev.target==='enemy'
      const unit=foe?copy.enemies[m.target??old.e]:copy.players[m.type==='switch'||m.type==='tag'?m.index:old.p]
-     const power=!foe&&ev.type==='hit'&&copy.turn%B.powerInterval===0
+     const power=!foe&&ev.type==='hit'&&(ev.guardian||copy.turn%B.powerInterval===0)
      const hp=ev.type==='heal'&&m.type==='guard'?Math.min(unit.max,old.players[old.p].hp+B.guardHeal):unit.hp
      await animateHit({...ev,receiver:!foe&&m.type==='tag'?m.index:undefined,hp:ev.hp??hp,max:unit.max,type:power?'special':ev.type})
      if(battle!==old||paused)return

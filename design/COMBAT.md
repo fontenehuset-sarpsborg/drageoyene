@@ -1,5 +1,23 @@
 # Combat 3.0
 
+## Boss Encounters 2.0
+
+The crowned guardians in Mist Reef, Root Temple and Sky Guardian enter phase II at 70% HP or less. Their original passive stays active. The notch in the health bar shows the transition. There is no invulnerable phase, so a finishing hit can still win the battle immediately.
+
+Read the strip below the turn counter. The number counts player actions, including the one you are about to take. **NOW** means the guardian will cast after your next action. The red warning and highlighted controls show how to interrupt it. Inspecting a rival, pausing or waiting for a precision cast never spends an extra turn.
+
+| Guardian | Special | How to interrupt | If the attack lands |
+|---|---|---|---|
+| Jadestream | Riptide | Guard on the warning turn. | Takes up to one focus from the defending dragon. |
+| Starflare | Briar Cage | Target Starflare with a skill or Tag Strike on either warning turn. | Heals Starflare by up to 10 HP after the hit. |
+| Eclipsewing | Nightfall | Switch or Tag during the warning. Guard if only one ally survives. | Deals a heavy hit, amplified further by Fury at half health. |
+
+A freeze on the charging guardian also works. An interrupt cancels the counter and leaves the guardian Exposed for at least 25% bonus damage on the next hit. A stronger mark is preserved. A defeated guardian cannot cast. Knocking out or freezing a different rival still leaves the guardian free to attack.
+
+The special replaces a normal counter or power strike, including from the back row. There is never a second counter. The next cast is scheduled three actions after a break or a hit. Healing does not reset the phase. Retry clears the encounter. Daily, friendly duels, minibosses and hidden trials keep their existing rules.
+
+Tune thresholds, warning lengths, damage, effects and animation duration in BALANCE.encounters. The engine owns charge state in docs/game.mjs. The strip, pause guide and three cast animations are in docs/guardians.mjs. Test with node --test qa/guardians.test.mjs and node qa/guardians-mobile.cjs.
+
 ## Signature skills
 
 Every species has a distinct signature profile. Inspect a dragon in the Dragon Book, or open Pause → Team skills in a campaign battle or hidden trial. A wild dragon uses its species profile. Levels and genetics still affect its base stats.

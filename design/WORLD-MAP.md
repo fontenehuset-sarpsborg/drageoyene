@@ -1,6 +1,6 @@
 # World Map 2.0
 
-Open Map and tap a region or swipe across the chart. Gold marks the next expedition. Each region has two regular battles, a miniboss and a crowned guardian. The briefing previews the arena and explains the guardian’s ability. The gold outline follows that opponent during combat.
+Open Map and tap a region or swipe across the chart. Gold marks the next expedition. Each region has two regular battles, a miniboss and a crowned guardian. The briefing previews the arena and explains the guardian’s ability. The gold outline follows that opponent during combat. At 70% HP the guardian starts charging its [phase II special](COMBAT.md#boss-encounters-20).
 
 | Region | Guardian | Tactic | Hidden trial | Turn limit | First win |
 |---|---|---|---|---:|---|
@@ -12,6 +12,6 @@ Earn six stars in a single region to reveal its chest. Each expedition awards on
 
 ## Maintenance
 
-Keep route coordinates and chests in docs/world.mjs. Use the Windfarers palette in voyage.css, live labels, warm upper-left highlights and cool shadows. Keep navigation reachable in both orientations. Balance is in BALANCE.atlas, stages and trials in docs/game.mjs. Update the cache version in docs/sw.js when changing the map or its artwork.
+Keep route coordinates and chests in docs/world.mjs. Use the Windfarers palette in voyage.css, live labels, warm upper-left highlights and cool shadows. Keep navigation reachable in both orientations. Balance is in BALANCE.atlas, encounters, stages and trials in docs/game.mjs. Update the cache version in docs/sw.js when changing the map or its artwork.
 
 Run npm run studio and node qa/map-mobile.cjs with Playwright Chromium available. The mobile check uses an isolated local origin and saves screenshots for review.
