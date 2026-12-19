@@ -68,3 +68,86 @@ test('Looks have no effect on combat and survive a save round trip',()=>{
  assert.deepEqual(loaded.looks,s.looks)
  assert.deepEqual(createBattle(B.stages[0],loaded.team,loaded.levels),before)
 })
+import {cells,initialize,blocked,reason,place,unlock,storeItems,swap,findSpace,purchaseAction,moveGroup,groupPlan} from './docs/land.mjs'
+function townSave(wins=0){
+ const s=newSave()
+ for(let i=0;i<wins;i++)s.clears[i]={score:10,medals:1}
+ initialize(s);return s
+}
+test('Old plots preserve every index, level, cleared obstacle and breeding clock',()=>{
+ const s=newSave()
+ delete s.debris
+ s.sites=Array.from({length:9},(_,i)=>({t:i===4?0:1,l:1+i%3}))
+ s.pairedAt=123;s.egg='sunroot'
+ initialize(s)
+ const copy=structuredClone(s)
+ initialize(s)
+ assert.deepEqual(copy,s)
+ assert.equal(s.pairedAt,123)
+ for(let i=0;i<9;i++){
+  assert.equal(s.sites[i].l,1+i%3)
+  assert.equal(blocked(s,s.sites[i],[i]),'')
+ }
+ assert.equal(s.coins,90)
+})
+test('New game, bounds, obstacles, collisions, duplicate buildings and exact price',()=>{
+ const s=townSave()
+ const i=s.sites.length
+ assert.equal(cells.size,278)
+ for(const [x,y] of [[-2,0],[11,14],[8,10],[30,6],[7,9]]){
+   assert.equal(place(s,{t:1,x,y}),false)
+   assert.equal(s.coins,90)
+ }
+ assert.ok(purchaseAction(s,0,'clear'))
+ assert.ok(!purchaseAction(s,0,'clear'))
+ assert.ok(place(s,{t:1,x:8,y:10,l:3}))
+ assert.equal(s.coins,50)
+ assert.equal(s.sites[i].l,1)
+ assert.ok(!place(s,{t:1,x:14,y:10}))
+ assert.ok(!purchaseAction(s,i,'upgrade'))
+ s.coins=65
+ assert.ok(purchaseAction(s,i,'upgrade'))
+ assert.ok(storeItems(s,[i]))
+ assert.ok(!storeItems(s,[4]))
+ assert.ok(place(s,{t:1,x:14,y:10},i))
+ assert.equal(s.sites[i].l,2)
+ assert.equal(s.coins,0)
+})
+test('Expansion requires wins and coins, unlocks just once and accepts free cross-island moves',()=>{
+ const s=townSave(3);s.coins=280
+ assert.ok(!unlock(s,1))
+ s.clears[3]={}
+ assert.ok(unlock(s,1))
+ assert.ok(!unlock(s,1))
+ assert.ok(!unlock(s,2))
+ const p=findSpace(s,0,30,6)
+ assert.ok(p.x>=27)
+ assert.ok(place(s,p,4))
+ for(let i=4;i<8;i++)s.clears[i]={}
+ assert.ok(unlock(s,2))
+ assert.equal(s.coins,0)
+ assert.ok(place(s,findSpace(s,0,27,21),4))
+})
+test('Move and store multiple items atomically, swap only compatible footprints',()=>{
+ const s=townSave()
+ const i=s.sites.length
+ for(const x of [10,12])assert.ok(place(s,{t:13,x,y:13}))
+ const before=structuredClone(s)
+ assert.ok(!moveGroup(s,[i,i+1],11,14))
+ assert.ok(!storeItems(s,[4,i]))
+ assert.ok(!swap(s,i,4))
+ assert.deepEqual(s,before)
+ assert.ok(moveGroup(s,[i,i+1],8,17))
+ assert.equal(s.sites[i+1].x,10)
+ assert.ok(swap(s,i,i+1))
+ assert.ok(storeItems(s,[i,i+1]))
+ assert.equal(s.coins,74)
+})
+test('Windmill grants campaign coins only when placed',()=>{
+ const s=townSave(2)
+ assert.ok(place(s,findSpace(s,8,14,10)))
+ const i=s.sites.length-1
+ const b=play(createBattle(B.stages[0],DAILY_TEAM))
+ const other=structuredClone(s);storeItems(other,[i])
+ assert.equal(claim(s,0,b)-claim(other,0,b),B.land.millBonus)
+})

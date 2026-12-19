@@ -2,13 +2,13 @@ import {rig} from './armature'
 export {animatePortrait} from './armature'
 import * as T from 'three'
 
-type Plot = {t:number,l:number}|null
+type Plot = {t:number,x:number,y:number}
 type Dragon = {look:number,id:string,color:string,accent:string,form:number,habitat:number}
-const view={x:0,y:0,k:1}
+
 let renderer:T.WebGLRenderer
 const tau=Math.PI*2
 const clamp=T.MathUtils.clamp
-export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Record<number,string>, failed:()=>void,images:HTMLImageElement[],portraits:Record<string,number[]>,buildings:number[][]){
+export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], failed:()=>void,images:HTMLImageElement[],portraits:Record<string,number[]>){
   renderer ??= new T.WebGLRenderer({antialias:true,powerPreference:'low-power'})
   const canvas=renderer.domElement
   root.prepend(canvas)
@@ -47,26 +47,10 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     if(!batch.has(geo))batch.set(geo,[])
     batch.get(geo)!.push([m,new T.Color(c)])
   }
-  const wood='#965538',gold='#ffb636',ivory='#fff2be',stone='#657089'
-  const textures=images.map(image=>{
-    const tex=new T.Texture(image)
-    tex.colorSpace=T.SRGBColorSpace
-    tex.needsUpdate=true
-    return tex
-  })
-  const sprites:T.Sprite[]=[]
-  function cutout(sheet:number,rect:number[],size:number,x:number,y:number,z:number,flip=false){
-    const [u,v,w,h]=rect
-    const tex=textures[sheet].clone(),img=images[sheet]
-    tex.repeat.set((flip?-w:w)/img.width,h/img.height)
-    tex.offset.set((u+(flip?w:0))/img.width,1-(v+h)/img.height)
-    const node=new T.Sprite(new T.SpriteMaterial({map:tex,alphaTest:.1,depthWrite:false}))
-    node.position.set(x,y,z)
-    node.scale.set(size,size*h/w,1)
-    scene.add(node);sprites.push(node)
-    return node
-  }
-  const anchors=lots.map((_,i)=>new T.Vector3((i%3-1)*3.9+(Math.floor(i/3)-1)*.45,0,(Math.floor(i/3)-1)*3.18))
+  const pitch=Math.sin(Math.atan2(19,21))
+  const worldX=(x:number)=>(x-768)/80,worldZ=(y:number)=>(y-512)/80/pitch
+  const map=new T.Texture(images[2])
+  map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true
   // A single opaque pass for deep water, the turquoise shelf and moving foam.
   const water=new T.Mesh(new T.PlaneGeometry(150,150),new T.ShaderMaterial({
     uniforms:{time:{value:0}},
@@ -79,9 +63,12 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
       varying vec2 p;
       void main(){
         float ripple=.15*sin(p.x*2.5+time)+.1*cos(p.y*3.-time);
-        float r=length(p*vec2(.88,1.05))+ripple+.19*sin(p.x+p.y*1.6);
+        float mainDist=length((p+vec2(3.8,0.))*vec2(1.35,1.05));
+        float north=length((p-vec2(6.1,4.3))*vec2(2.25,2.05));
+        float south=length((p-vec2(5.5,-4.1))*vec2(2.2,1.94));
+        float r=min(mainDist,min(north,south))+ripple+.19*sin(p.x+p.y*1.6);
         vec3 sea=mix(vec3(.012,.62,.54),vec3(.001,.116,.33),smoothstep(7.,16.,r));
-        sea=mix(sea,vec3(.48,.96,.8),1.-smoothstep(7.,8.55,r));
+        sea=mix(sea,vec3(.48,.96,.8),1.-smoothstep(6.,7.65,r));
         float wave=sin(r*7.-time*1.9);
         sea+=vec3(.18,.19,.18)*smoothstep(.88,1.,wave)*(1.-smoothstep(7.,9.5,r));
         sea+=vec3(.003,.017,.021)*sin(p.y*2.+ripple+time*.52);
@@ -93,25 +80,11 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
   water.rotation.x=-Math.PI/2
   water.position.y=-1.01
   scene.add(water)
-  const floor=new T.Mesh(new T.PlaneGeometry(19,19*2/3/Math.sin(Math.atan2(19,21))),
-    new T.MeshBasicMaterial({map:textures[2],alphaTest:.25}))
+  const floor=new T.Mesh(new T.PlaneGeometry(19.2,12.8/pitch),
+    new T.MeshBasicMaterial({map,alphaTest:.25}))
   floor.rotation.x=-Math.PI/2
-  floor.position.y=-.15
+  floor.position.y=0
   scene.add(floor)
-  model(scene,()=>{
-    anchors.forEach(({x,z},i)=>{
-      const p=lots[i]
-      if(!p&&!debris[i]){
-        for(let j=0;j<8;j++)part('rock','#d3e673',x+.98*Math.cos(j*tau/8),.045,z+.77*Math.sin(j*tau/8),.31,.12,.24)
-        return
-      }
-      const idx=p?p.t:debris[i]==='Kratt'?7:8
-      const size=p?(p.t?2.65+.18*(p.l-1):2.48):2
-      part('ball','#59933a',x+.06,.12,z,size,.1,size*.73)
-      cutout(1,buildings[idx],size,x,1.05,z+.15)
-      if(p&&p.l>1)for(let j=0;j<p.l;j++)part('rock',gold,x+(j-(p.l-1)/2)*.36,.32,z+.98,.32,.39,.32)
-    })
-  })
   const waves=new T.Group()
   scene.add(waves)
   model(waves,()=>{
@@ -123,17 +96,17 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
   const shade=new T.MeshBasicMaterial({color:0x214033,transparent:true,opacity:.27,depthWrite:false})
   const flyers=team.map(({id,habitat},i)=>{
     const site=lots.findIndex(p=>p?.t===habitat)
-    const pos=site>=0?anchors[site]:null
-    const x=pos?pos.x+(pos.x>0?-1.32:1.32):[-2.22,2.17,-1.89][i]
-    const z=pos?pos.z+1.24:[2.41,-1.69,-1.5][i]
+    const pos=lots[site]
+    const x=worldX(pos?pos.x+(pos.x>700?-78:78):[338,610,426][i])
+    const z=worldZ(pos?pos.y+82:[620,484,431][i])
     const actor=rig(id,images[0],portraits[id],team[i].look)
     const body=actor.mesh
     body.quaternion.copy(cam.quaternion)
-    body.scale.set(x>0?-2.63:2.63,2.63,2.63)
+    body.scale.set(x>-3?-1.6:1.6,1.6,1.6)
     scene.add(body)
     body.renderOrder=2
     const shadow=new T.Mesh(shapes.disc,shade)
-    shadow.scale.set(1.58,.015,1.06)
+    shadow.scale.set(1.02,.015,.68)
     scene.add(shadow)
     const sparks=Array.from({length:5},()=>{
       const spark=new T.Mesh(shapes.rock,new T.MeshBasicMaterial({color:team[i].accent}))
@@ -142,51 +115,20 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     })
     return {actor,body,shadow,x,z,sparks}
   })
-  const pins=Array.from(root.querySelectorAll<HTMLElement>('[data-action^="lot:"]'))
-  let width=0,height=0,scale=1
-  function position(){
-    width=root.clientWidth; height=root.clientHeight
-    if(!width||!height)return
-    scale=Math.min(width/19.6,height/(width>height?14.6:15))*view.k
-    const w=width/scale/2,h=height/scale/2
-    view.x=clamp(view.x,-6,6);view.y=clamp(view.y,-4,4)
-    cam.left=view.x-w;cam.right=view.x+w;cam.top=view.y+h;cam.bottom=view.y-h
-    cam.updateProjectionMatrix();cam.updateMatrixWorld()
-    pins.forEach((pin,i)=>{
-      const v=anchors[i].clone();v.y=lots[i] ? 1.03 : .32
-      v.project(cam)
-      pin.style.left=(v.x+1)*50+'%';pin.style.top=(1-v.y)*50+'%'
-    })
-  }
-  const resize=new ResizeObserver(()=>{
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
-    renderer.setSize(root.clientWidth,root.clientHeight,false);position()
-  })
-  resize.observe(root)
-  const points=new Map<number,T.Vector2>()
   const ctrl=new AbortController(),opts={signal:ctrl.signal}
-  const distance=()=>{const [a,b]=points.values();return b?a.distanceTo(b):1}
-  function zoom(k:number){view.k=clamp(k,.9,2.75);position()}
-  root.addEventListener('wheel',e=>{e.preventDefault();zoom(view.k*Math.exp(-e.deltaY*.001))},{...opts,passive:false})
-  root.addEventListener('pointerdown',e=>{
-    if((e.target as Element).closest('button'))return
-    root.setPointerCapture(e.pointerId)
-    points.set(e.pointerId,new T.Vector2(e.clientX,e.clientY))
-  },opts)
-  root.addEventListener('pointermove',e=>{
-    const p=points.get(e.pointerId);if(!p)return
-    const d=distance()
-    if(points.size===1){view.x-=(e.clientX-p.x)/scale;view.y+=(e.clientY-p.y)/scale}
-    p.set(e.clientX,e.clientY)
-    if(points.size===2&&d)zoom(view.k*distance()/d)
-    else position()
-  },opts)
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(event,e=>points.delete((e as PointerEvent).pointerId),opts)
-  root.querySelectorAll<HTMLElement>('[data-camera]').forEach(el=>el.onclick=()=>{
-    const factor=Number(el.dataset.camera)
-    if(!factor)Object.assign(view,{x:0,y:0,k:1})
-    zoom(factor?view.k*factor:1)
-  })
+  let oldW=0,oldH=0
+  function position(x:number,y:number,k:number){
+    const width=root.clientWidth,height=root.clientHeight
+    if(width!==oldW||height!==oldH){
+      renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
+      renderer.setSize(width,height,false)
+      oldW=width;oldH=height
+    }
+    const w=width/(160*k),h=height/(160*k)
+    cam.left=worldX(x)-w;cam.right=worldX(x)+w
+    cam.top=-worldZ(y)*pitch+h;cam.bottom=-worldZ(y)*pitch-h
+    cam.updateProjectionMatrix()
+  }
   canvas.addEventListener('webglcontextlost',failed,opts)
   let last=-100
   renderer.setAnimationLoop(ms=>{
@@ -198,7 +140,7 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     flyers.forEach(({actor,body,shadow,x,z,sparks},i)=>{
       const phase=t*(1.6+i*.23)+i*2
       actor.pose(t+i,'flight')
-      body.position.set(x+.32*Math.sin(phase*.6),1.24+.18*Math.sin(phase),z+.23*Math.cos(phase*.6))
+      body.position.set(x+.32*Math.sin(phase*.6),.76+.12*Math.sin(phase),z+.23*Math.cos(phase*.6))
       shadow.position.set(body.position.x+.1,.18,body.position.z-.1)
       sparks.forEach((spark,j)=>{
         const f=(t*.53+j/5)%1
@@ -208,15 +150,14 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     })
     renderer.render(scene,cam)
   })
-  return ()=>{
-    ctrl.abort();resize.disconnect();renderer.setAnimationLoop(null)
+  return {position,dispose(){
+    ctrl.abort();renderer.setAnimationLoop(null)
     groups.forEach(m=>m.dispose());Object.values(shapes).forEach(g=>g.dispose());mat.dispose();shade.dispose()
-    sprites.forEach(node=>{node.material.map?.dispose();node.material.dispose()})
-    textures.forEach(tex=>tex.dispose())
+    map.dispose()
     flyers.forEach(f=>f.sparks.forEach(s=>s.material.dispose()))
     flyers.forEach(f=>f.actor.dispose())
     floor.geometry.dispose();floor.material.dispose()
     water.geometry.dispose();water.material.dispose()
     renderer.renderLists.dispose()
   }
-}
+}}

@@ -11,10 +11,13 @@ export const buildings=[
 ]
 let loading
 export function artwork(){
- return loading??=Promise.all(['flock','havly','shore'].map(async name=>{
+ return loading??=Promise.all(['flock','havly','isles'].map(async name=>{
    const image=new Image()
    image.src=new URL('./'+name+'.webp',import.meta.url).href
    await image.decode()
    return image
  }))
 }
+buildings.push([14,12,396,395],[430,6,394,407],[840,4,409,402],
+ [16,423,404,390],[429,420,394,389],[889,429,290,384],
+ [0,939,424,239],[426,815,393,432],[842,807,402,437])

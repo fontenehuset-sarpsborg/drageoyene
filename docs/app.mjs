@@ -1,7 +1,8 @@
+import {town} from './town.mjs'
+import {initialize} from './land.mjs'
 import {traits,rarity} from './traits.mjs'
-import {artwork,portraits,buildings} from './atlas.mjs'
 import {sb,api,leaderboard,loadProgress,writeProgress} from './cloud.mjs';
-import {BALANCE as B,clearField,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,upgradeCost,claim,multiplier,startPair,eggPhase,hatch} from './game.mjs';
+import {BALANCE as B,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,upgradeCost,claim,multiplier,startPair,eggPhase,hatch} from './game.mjs';
 import {drawDragon,drawLandscape} from './art.mjs';
 const app=document.querySelector('#app'), KEY='vindfarerne-save-1';
 const readLocal=k=>{try{let v=JSON.parse(localStorage.getItem(k));return v?.version===1?v:newSave()}catch{return newSave()}};
@@ -51,7 +52,6 @@ const dragonArt=id=>'<canvas data-look="'+(s.looks?.[id]||0)+'" data-dragon="'+i
 function header(){return '<header class="top"><div class="brand"><img class="brand-icon" src="./icon-192.png" alt=""><div><div class="brand-name">Dragon Isles</div><div class="subtitle">WINDFARERS</div></div></div><div class="stats"><span class="pill gold">◈ '+s.coins+'</span><span class="pill teal">✦ '+count()+'/12</span>'+btn(account?'Account ✓':'Sign in','account','small ghost',view==='battle')+btn(s.muted?'Muted':'♪ Sound','sound','small ghost')+'</div></header>'}
 function nav(){return '<nav class="nav">'+[['home','⌂','Island'],['map','✦','Map'],['dragons','♧','Dragons'],['duel','⚔','PvP'],['online','◎','Daily']].map(([id,icon,name])=>btn('<b>'+icon+'</b>'+name,'view:'+id,view===id?'active':'')).join('')+'</nav>'}
 const badge=id=>'<span class="grade g'+traits[id][0]+'">'+('✦'.repeat(traits[id][0]+1))+' '+rarity(id)+'</span>'
-const obstacleName=key=>key==='Kratt'?'brush':'rocks'
 function inspect(id,look=s.looks?.[id]||0){
  const d=dragon(id),[tier,mark,palette]=traits[id],ornament=traits[id][12]
  const owns=unlocked(s).some(x=>x.id===id),l=s.levels[id]||1
@@ -101,13 +101,7 @@ case 'logout':if(dirty)await syncCloud();if(dirty){toast('Local changes are unsy
 case 'sync':if(!cloudReady){toast('Cloud unavailable. Reconnect to load your save or sign in again.')}else{dirty=true;await syncCloud();closeModal();render();toast(cloudStatus)}break;
 case 'loadcloud':modal('<h2>Load cloud save?</h2><p>This replaces your account’s progress on this device.</p><div class="stack">'+btn('Load cloud save','confirmcloud','primary')+btn('Cancel','close','ghost')+'</div>');break;
 case 'confirmcloud':await loadCloud();break;
-case 'editIsland':building=!building;render();break;
-case 'clearField':if(clearField(s,+v)){save();closeModal();render();sound('win');toast('Plot cleared')}break;
-case 'lot':lot(+v);break;
 case 'node':node(+v);break;
-case 'build':construct(+v,+w);break;
-case 'relocate':moving=+v;closeModal();render();break;
-case 'cancelmove':moving=-1;render();break;
 case 'breed':pair=[];nest();break;
 case 'parent':pair=pair.includes(v)?pair.filter(x=>x!==v):[...pair.slice(-1),v];nest();break;
 case 'mate':if(child()&&startPair(s,child().id)){save();render();nest();sound('win')}break;
@@ -116,7 +110,7 @@ case 'room':closeModal();await requestRoom(v);break;
 case 'play':await requestRoom('play',v,w);break;
 case 'forget':forget();break;
 case 'surrender':modal('<h2>Forfeit?</h2><p>Your opponent will win.</p>'+btn('Forfeit','room:leave')+btn('Resume','close'));break;
-case 'view':moving=-1;closeModal();view=v;paused=false;battle=null;render();scrollTo(0,0);if(v==='online')fetchBoard();break;
+case 'view':closeModal();view=v;paused=false;battle=null;render();scrollTo(0,0);if(v==='online')fetchBoard();break;
 case 'sound':s.muted=!s.muted;save();render();break;
 case 'start':closeModal();start(Number(v));break;
 case 'daily':closeModal();start(0,true);break;
@@ -136,60 +130,28 @@ window.addEventListener('online',()=>{online=true;if(dirty)syncCloud();if(view==
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='battle'&&!done&&!paused)pause()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='battle'){if(paused){paused=false;closeModal();render()}else pause()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-import {plots,route,world} from './world.mjs'
+import {route,world} from './world.mjs'
 import {SUPABASE_URL,PUBLISHABLE_KEY} from './cloud-config.mjs'
-let moving=-1,pair=[],busy=false,room=null,pending=false
+let pair=[],busy=false,room=null,pending=false
 const sites=()=>s.sites??=Array.from({length:9},(_,i)=>i===4?{t:0,l:1}:null)
-const level=t=>sites().find(x=>x?.t===t)?.l||0
+const level=t=>sites().find(x=>x?.t===t&&!x.stored)?.l||0
 const pin=(pt,html,action,cls='',disabled=false)=>'<button class="pin '+cls+'" style="left:'+pt[0]+'%;top:'+pt[1]+'%" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+html+'</button>'
-let flat=false,unmount,building=false
+let unmount
 function home(){
- if(flat)return flatHome()
+ initialize(s)
  const n=next()<0?11:next()
- const markers=sites().map((p,i)=>{
-   const debris=s.debris?.[i]
-   const label=p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' •':''):debris?'Clear '+obstacleName(debris):'＋'
-   return btn(label,'lot:'+i,'marker '+(p?'house':debris?'brush':'vacant'),moving>=0&&!!p)
- }).join('')
- return '<section id="havly" class="'+(building||moving>=0?'editing':'')+'">'+markers+
+ return '<section id="havly"><div class="townLayer"><div class="cells"></div><div class="placed"></div><div class="gates"></div><div class="preview"></div></div>'+
  '<div class="islandName"><strong>Tidehaven</strong><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small></div><div class="lens"><button aria-label="Zoom in" data-camera="1.3">+</button><button aria-label="Center island" data-camera="0">⌖</button><button aria-label="Zoom out" data-camera=".77">−</button></div>'+
- '<div class="islandActions">'+(moving>=0?btn('Choose plot · Cancel','cancelmove'):btn(building?'Done':'Build','editIsland')+btn(nestLabel(),'breed')+btn('Play · '+(n+1),'start:'+n,'primary'))+'</div></section>'
+ '<div class="islandActions"><button data-town="shop:0" class="stall">Shop</button><button data-town="edit">Edit</button>'+btn(nestLabel(),'breed')+btn('Play · '+(n+1),'start:'+n,'primary')+'</div><div class="buildBar"></div></section>'
 }
 function showIsland(root){
- const fail=()=>{if(root.isConnected){flat=true;render()}}
- Promise.all([import('./island.mjs'),artwork()]).then(([{mount},images])=>{
-   if(root.isConnected)unmount=mount(root,sites(),s.team.map(id=>({...dragon(id),look:s.looks?.[id]||0,habitat:B.elements.indexOf(dragon(id).element)+1})),s.debris||{},fail,images,portraits,buildings)
- }).catch(err=>{console.warn('Tidehaven switched to 2D',err);fail()})
-}
-function flatHome(){
- const n=next()<0?11:next()
- return '<section class="sea panel"><div class="arch"><canvas id="world"></canvas>'+plots.map((pt,i)=>{let p=sites()[i];return pin(pt,p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' •':''):s.debris?.[i]?'Clear':'＋','lot:'+i,p?'built':'empty')}).join('')+s.team.map((id,i)=>'<div class="roam r'+i+'">'+dragonArt(id)+'</div>').join('')+'</div><div class="crest"><small>DRAGON ISLES</small><h2>Tidehaven</h2><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small></div><div class="dock">'+(moving>=0?btn('Choose empty plot · Cancel','cancelmove'):btn(nestLabel(),'breed')+btn('PvP','view:duel')+btn('Play · '+(n+1),'start:'+n,'primary'))+'</div></section><p class="muted tip">Tap + to build. Tap a building to move or upgrade it.</p>'
+ unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,breed:()=>{pair=[];nest()},team:s.team.map(id=>({...dragon(id),look:s.looks?.[id]||0,habitat:B.elements.indexOf(dragon(id).element)+1}))})
 }
 function map(){
  return '<section class="sea panel"><div class="arch"><canvas id="atlas"></canvas>'+route.map((pt,i)=>pin(pt,(i+1)+'<small>'+medal(s.clears[i]?.medals)+'</small>','node:'+i,'node '+(next()===i?'current':''),i>0&&!s.clears[i-1])).join('')+'</div></section><p class="tip">Tidehaven　→　Mosscrest　→　Northsail　 ·　'+Object.values(s.clears).reduce((a,b)=>a+b.medals,0)+'/36 ★</p>'
 }
 function node(i){let st=B.stages[i];modal('<b class="gold">'+st.region+' · '+(i+1)+'</b><h2>'+st.name+'</h2><div class="team">'+st.foes.map(id=>'<div class="dragon-mini">'+dragonArt(id)+elem(dragon(id))+'</div>').join('')+'</div><p>★ Victory　★ Max '+st.target+' turns　★ All survive</p><div class="stack">'+btn('Start battle','start:'+i,'primary')+btn('Back','close')+'</div>');paint()}
 function paint(){document.querySelectorAll('.modal [data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon))}
-const benefit=(t,l)=>!t?'Breed two dragons and hatch an egg':t===5?'Team gets +'+l*B.atkBuff+' attack':(t===6?'Team':B.elements[t-1])+' gets +'+l*B.hpBuff+' HP'
-function lot(i){
- const obstacle=s.debris?.[i]
- if(obstacle&&!sites()[i]){
-   const price=B.removal[obstacle]
-   modal('<h2>Clear '+obstacleName(obstacle)+'?</h2><p>Plot '+(i+1)+' will be cleared immediately. Balance ◈ '+s.coins+'.</p><div class="stack">'+btn('Clear · ◈ '+price,'clearField:'+i,'primary',s.coins<price)+btn('Cancel','close')+'</div>')
-   return
- }
- let p=sites()[i]
- if(moving>=0&&!p){sites()[i]=sites()[moving];sites()[moving]=null;moving=-1;save();render();sound('win');return}
- if(!p){modal('<h2>Build on the island</h2><p>◈ '+s.coins+' · Bonuses apply to the campaign.</p><div class="stack">'+B.plots.map(([name,c,n],t)=>!t||level(t)?'':btn(name+' · '+(count()<n?'Requires '+n+' wins':'◈ '+c)+'<br><small>'+benefit(t,1)+'</small>','build:'+i+':'+t,'',count()<n||s.coins<c)).join('')+btn('Close','close')+'</div>');return}
- let c=B.plots[p.t][1]+B.buildStep*p.l
- modal('<h2>'+B.plots[p.t][0]+'</h2><p>'+benefit(p.t,p.l)+'</p><div class="stack">'+(!p.t?btn('Open nest','breed','primary'):p.l<B.buildMax?btn('Upgrade · ◈ '+c,'build:'+i+':'+p.t,'primary',s.coins<c):'Max level')+btn('Move','relocate:'+i)+btn('Close','close')+'</div>')
-}
-function construct(i,t){
- if(s.debris?.[i])return
- let p=sites()[i],l=p?.l||0,[name,c,n]=B.plots[t];c+=B.buildStep*l
- if(!t||count()<n||l>=B.buildMax||s.coins<c||(p?p.t!==t:level(t)))return
- s.coins-=c;sites()[i]={t,l:l+1};save();closeModal();render();sound('win');toast(name+' · '+benefit(t,l+1))
-}
 function child(){return B.dragons.find(d=>d.recipe&&pair.length===2&&d.recipe.every(id=>pair.includes(id)))}
 function clock(ms){
  const sec=Math.ceil(ms/1000)

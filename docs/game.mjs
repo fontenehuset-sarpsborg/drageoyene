@@ -1,8 +1,23 @@
 // Balance settings. All progression is earned in play.
+const plots=[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]]
 export const BALANCE = {
+  land:{
+    regions:[['Tidehaven',0,0,470,512],['Cinder Ridge',100,4,1250,276],['Petal Bay',180,8,1190,714]],
+    millBonus:8,
+    // Name, coin price, required wins, width, height, category, sprite index.
+    goods:[
+      ...plots.map((p,i)=>[...p,i===6?2:3,i===6?2:3,'Buildings',i]),
+      ['Market',25,0,3,2,'Buildings',9],['Windmill',55,2,3,3,'Buildings',16],
+      ['Dragon Fountain',30,1,2,2,'Decor',10],['Blossom Tree',15,0,2,2,'Decor',12],
+      ['Amethyst',20,2,2,2,'Decor',13],['Lantern',6,0,1,1,'Decor',14],
+      ['Garden Fence',8,0,2,1,'Decor',15],['Sun Guardian',120,8,3,3,'Decor',17],
+      ['Ancient Arch',45,3,3,2,'Decor',11],
+      ['Brush',10,0,2,2,'Obstacle',7],['Boulders',25,0,2,2,'Obstacle',8],['Ruins',50,0,2,2,'Obstacle',11]
+    ]
+  },
   phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
-  plots:[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]],buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
+  plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   maxLevel: 5, upgradeBase: 45, upgradeStep: 35, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
@@ -83,7 +98,7 @@ export function result(b){
 export function newSave(){return {version:1,debris:{0:"Kratt",8:"Stein"},coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
 export function unlocked(s){return BALANCE.dragons.filter(d=>d.unlock<=Object.keys(s.clears).length&&(!d.recipe||(s.hatched||[]).includes(d.id)))}
 export function upgradeCost(level){return BALANCE.upgradeBase+(level-1)*BALANCE.upgradeStep}
-export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
+export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0)+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
 
 function eligible(s,id){
  const d=dragon(id),owned=new Set(unlocked(s).map(x=>x.id))
