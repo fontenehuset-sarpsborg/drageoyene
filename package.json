@@ -9,7 +9,9 @@
     "studio": "npm test && node --test qa/*.test.mjs && node qa-balance.mjs",
     "build": "esbuild cloud-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=docs/supabase-client.mjs && npm run island",
     "test": "node --test tests.mjs tests-rigs.mjs factory-tests.mjs && node studio/catalogue.mjs",
-    "island": "esbuild src/island.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/island.mjs"
+    "island": "esbuild src/island.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/island.mjs",
+    "lab": "esbuild src/lab/live.ts src/lab/export.ts --bundle --format=esm --minify --target=es2020 --outdir=docs/lab --out-extension:.js=.mjs",
+    "lab:bake": "npm run lab && node studio/bake-lab.cjs"
   },
   "keywords": [],
   "author": "",

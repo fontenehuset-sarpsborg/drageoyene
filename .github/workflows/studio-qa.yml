@@ -72,6 +72,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/map-mobile.cjs
       - name: Offline guardian phases, interruptions and charge warnings
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/guardians-mobile.cjs
+      - name: Graphics Lab, WebGL and offline 2.5D fallback
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/lab-mobile.cjs
       - name: Save mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4

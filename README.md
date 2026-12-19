@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Open Graphics Lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/) · [Embertail.glb](docs/lab/Embertail.glb) · [Models, rendering and mobile tests](design/GRAPHICS-LAB.md)
+
 [Dragon Progression 3.0](design/PROGRESSION.md) · Raise dragons to level 20, build a specialty and take on 12 Master expeditions after the story.
 
 [Dragon Identity 2.0](design/IDENTITY.md) · Six combat roles, 24 species passives and 72 original growth portraits. [Art direction](design/ART-DIRECTION.md)

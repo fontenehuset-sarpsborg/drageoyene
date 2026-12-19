@@ -35,6 +35,29 @@ async function journey(){
   try{
     const phase=sessionStorage.getItem('qaPhase')
     await report('Safari',[navigator.userAgent,innerWidth,innerHeight,phase])
+    if(location.pathname.endsWith('/lab/')){
+      await until('lab rendering',()=>document.body.dataset.ready==='true')
+      await report('Graphics Lab',document.body.dataset.mode)
+      await until('lab worker',()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/lab/sw.js'))
+      if(phase==='lab'){
+        sessionStorage.setItem('qaPhase','labOffline')
+        await report('stop serving lab')
+        return location.reload()
+      }
+      check(phase==='labOffline','lab phase')
+      const pick=id=>click('#'+id)
+      await pick('baked')
+      await until('2.5D',()=>document.body.dataset.mode==='baked')
+      await pick('prev')
+      await until('tier two',()=>document.body.dataset.tier==='2')
+      await click('[data-move="flight"]')
+      await until('flight',()=>document.body.dataset.motion==='flight')
+      await pick('compare')
+      await until('comparison',()=>document.querySelector('#reference[open]'))
+      check(localStorage.getItem(key)===sessionStorage.getItem('labSave'),'lab wrote to the game')
+      await report('pass','Offline game, growth, collection, Journey, Academy, lab and comparison')
+      return
+    }
     await until('island',()=>find('[data-action^="start:"]'))
     await until('service worker',()=>navigator.serviceWorker?.controller)
     if(!phase){
@@ -122,13 +145,16 @@ async function journey(){
     const panel=document.querySelector('.academyPanel')
     check(panel.scrollWidth<=panel.clientWidth+1,'Academy overflow')
     check(getComputedStyle(panel.querySelector('select')).fontSize==='16px','student font size')
-    await report('pass','Collection, Journey, crest, Academy training and equipped signature after offline reload')
+    await report('game complete','Collection, Journey, crest, Academy training and equipped signature after offline reload')
+    sessionStorage.setItem('qaPhase','lab')
+    sessionStorage.setItem('labSave',localStorage.getItem(key))
+    location.href='./lab/'
   }catch(e){await report('fail',String(e))}
 }
 
 const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css',
   '.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'}
-let offline=false
+let offline=false,labOffline=false
 function finish(ok){
   clearTimeout(timer)
   process.exitCode=ok?0:1
@@ -137,26 +163,28 @@ function finish(ok){
 }
 const server=createServer(async(req,res)=>{
   try{
-    const file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
+    let file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
+    if(file==='lab/')file='lab/index.html'
     if(file==='api/ios'&&req.method==='POST'){
       let body=''
       for await(const part of req){body+=part;if(body.length>4096)throw Error()}
       const {stage,detail}=JSON.parse(body)
       console.log(JSON.stringify({stage,detail}))
       if(stage==='stop serving assets')offline=true
+      if(stage==='stop serving lab')labOffline=true
       res.writeHead(200).end('ok')
-      if(stage==='pass'||stage==='fail')finish(stage==='pass'&&offline)
+      if(stage==='pass'||stage==='fail')finish(stage==='pass'&&offline&&labOffline)
       return
     }
-    if(offline)return res.writeHead(503).end()
+    if(labOffline||(offline&&!file.startsWith('lab/')&&file!=='icon-192.png'))return res.writeHead(503).end()
     const mime=types[extname(file)]
-    if(!mime||!/^[\w.-]+$/.test(file))throw Error()
+    if(!mime||!/^(lab\/)?[\w.-]+$/.test(file))throw Error()
     let data=await readFile(new URL('../docs/'+file,import.meta.url))
-    if(file==='index.html')data=data.toString().replace('</body>','<script type="module">('+journey.toString()+')()</script></body>')
+    if(file==='index.html'||file==='lab/index.html')data=data.toString().replace('</body>','<script type="module">('+journey.toString()+')()</script></body>')
     res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store','Content-Security-Policy':"connect-src 'self'"}).end(data)
   }catch{res.writeHead(404).end()}
 })
-const timer=setTimeout(()=>{console.error('iOS Safari timed out');finish(false)},180000)
+const timer=setTimeout(()=>{console.error('iOS Safari timed out');finish(false)},240000)
 server.listen(0,'127.0.0.1',()=>{
   const url='http://127.0.0.1:'+server.address().port+'/'
   console.log(url)

@@ -234,7 +234,7 @@ function inspect(id,look=s.looks?.[id]||0,age=ageAt(s.levels[id])){
  '<div class="growthTabs">'+ages.map((label,n)=>btn(label+' · '+B.growth[n],'age:'+id+':'+n,'small '+(age===n?'selected':''))).join('')+'</div>'+
  '<div class="moves">'+['Idle','Flight','Strike'].map((label,i)=>btn(label,'pose:'+label.toLowerCase(),'small '+(!i?'selected':''))).join('')+'</div>'+
  '<p>'+elem(d)+' · '+(age!==ageAt(l)?'Preview · ':'')+'Lv. '+l+' · '+personalStats(s,d.id).hp+' HP · '+personalStats(s,d.id).atk+' ATK</p>'+
- (owns?growthTrack(s,id):'')+identityPanel(id)+(d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<div class="abilityNote"><b>'+spec.name+' · '+spec.kind+'</b><br>'+spec.description+'</div>'+(ornament?'<small>'+ornament+'</small>':'')+
+ (owns?growthTrack(s,id):'')+(id==='ember'?'<a class="labLink" href="./lab/">Graphics Lab · Explore in 3D</a>':'')+identityPanel(id)+(d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<div class="abilityNote"><b>'+spec.name+' · '+spec.kind+'</b><br>'+spec.description+'</div>'+(ornament?'<small>'+ornament+'</small>':'')+
  abilityGuide(id,training)+(owns?skillButton(s,id,btn)+academyEntry(id):'')+(owns&&age>0&&age<=ageAt(l)?btn('Replay evolution','evoReplay:'+id+':'+age,'small replayEvolution'):'')+
  '<div class="eyebrow">Appearance</div><div class="looks">'+appearances.map((label,i)=>btn(label,'preview:'+id+':'+i,'small '+(look===i?'selected':''))).join('')+'</div>'+
  '<p class="muted">Looks are cosmetic. Genetic bonuses and skills apply in the campaign and trials.</p><div class="row spread">'+btn('Close','close')+

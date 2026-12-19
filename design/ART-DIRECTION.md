@@ -1,5 +1,13 @@
 # Windfarers • 2.5D art direction
 
+## Graphics Lab • Sunrise Cay
+
+Use [Graphics Lab](GRAPHICS-LAB.md) to review a new model beside the existing adult portrait and the building at the same level. Approve the silhouette at phone size before judging surface detail. Keep the original right-facing profile, separation between tail and wings, highlights in both eyes and a readable entrance. Preserve the base shape and add a distinct feature at each upgrade. Keep the path clear of feet.
+
+Use a shared orthographic view for studio renders and the first live view. Keep key light above left, highlights warm and shaded planes cool. Place the contact shadow under the model so it stays on the ground through Flight. Anchor VFX to the actual mouth joint. Each sheet cell must come from a posed model. Inspect Idle, Walk, Flight and Strike, including one held pose per move with reduced motion.
+
+On the preview screen keep the island edge, torso and den crown clear of the controls during orbit. Let the player rotate one selected model without moving the other into its path. Use the raised lagoon surfaces, brass rim and warm gold active state. Every action needs an English name and an accessible tap target. Always provide a usable view when WebGL is unavailable.
+
 ## Dragon Progression 3.0
 
 - Keep the dragon and the next action visible together. The short four-part meal indicator belongs next to the food price. For the full growth track, show brass diamonds at 1, 5, 12 and 20, placed in proportion to the level span. Fill the teal line with fractional meal progress. Pair every color cue with numbers or text.

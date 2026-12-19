@@ -1,4 +1,4 @@
-name: Collection, Journey and Academy in iOS Safari
+name: Dragon Isles and Graphics Lab in iOS Safari
 on:
   workflow_dispatch:
   push:
@@ -38,7 +38,7 @@ jobs:
           ')
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b
-      - name: Verify the Academy, quest rewards and equipped crest after a cached reload
+      - name: Verify Dragon Isles and Graphics Lab after cached reloads
         run: node qa/ios-safari.mjs "$DEVICE"
       - name: Capture simulator on failure
         if: failure() && env.DEVICE != ''

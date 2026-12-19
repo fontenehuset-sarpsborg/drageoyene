@@ -42,3 +42,5 @@
 }
 @keyframes rolePulse{25%{transform:scale(1.34);filter:drop-shadow(0 0 3px currentColor) brightness(1.5)}}
 @keyframes aidPulse{22%{box-shadow:0 0 7px 2px #72fff0;filter:brightness(1.4)}}
+.specimen .labLink{display:flex;align-items:center;justify-content:center;min-height:44px;max-width:520px;margin:8px auto;padding:6px;color:var(--ink);background:var(--lagoon);box-shadow:var(--raised);border-radius:14px;border:1px solid var(--rim);font-size:14px;font-weight:800;text-decoration:none}
+.specimen .labLink:focus-visible{outline:3px solid var(--gold)}

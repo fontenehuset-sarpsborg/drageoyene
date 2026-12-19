@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#113d59"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Graphics Lab · Dragon Isles</title>
+<link rel="icon" href="../icon-192.png"><link rel="stylesheet" href="lab.css">
+</head>
+<body data-motion="idle" data-tier="3" data-yaw="0">
+<svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M15 4 6 12l9 8"/></symbol>
+<symbol id="compareIcon" viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5M16 5h5v14h-5"/><path d="m4 16 4-5m8-1 4 5"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 19h18M5 15v-4m7 4V4m7 11V8"/></symbol>
+<symbol id="center" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="fire" viewBox="0 0 32 32"><path fill="#f44c23" stroke="#ffbc3e" d="M16 30C4 30 1 18 9 10l1 6q8-7 4-14 10 5 8 14l4-5c6 10 1 19-10 19Z"/><path stroke="none" fill="#ffeb71" d="M13 29c-5-6 3-9 4-15 6 8 8 15-4 15"/></symbol>
+<symbol id="idleIcon" viewBox="0 0 32 32"><path d="M3 17Q15 2 29 17 16 31 3 17Z"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></symbol>
+<symbol id="walkIcon" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><ellipse cx="6" cy="12" rx="3" ry="4.3" transform="rotate(-22 6 12)"/><ellipse cx="15" cy="8" rx="3.4" ry="5"/><ellipse cx="24" cy="11" rx="3" ry="4.6" transform="rotate(20 24 11)"/><path d="M15 15q4-1 10 7c4 10-6 5-10 5s-13 5-10-4q5-8 10-8"/></g></symbol>
+<symbol id="flightIcon" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M2 28C2 9 11 8 30 3c-1 4-5 7-12 10l10-2q-3 5-14 8l9-1q-2 5-14 5l-4 6Z"/></symbol>
+<symbol id="strikeIcon" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="m3 23 7-8-6-6 10 2L19 1l1 10 10-4-7 9 7 5-10-1 2 10-8-8-10 7 9-13Z"/></symbol>
+</defs></svg>
+<main>
+ <div id="stage" tabindex="0" role="group" aria-label="Embertail and the Ember Den. Drag to orbit in 3D. Pinch or use plus and minus to zoom.">
+  <canvas id="model"></canvas><canvas id="sprites" hidden></canvas><canvas id="effects"></canvas>
+ </div>
+ <header>
+  <div class="brand glass"><a id="back" href="../" aria-label="Return to Dragon Isles"><svg><use href="#arrow"/></svg></a><div><small>Dragon Isles</small><h1>Graphics Lab</h1></div></div>
+  <div class="switch glass" role="group" aria-label="Graphics mode"><button id="live" aria-pressed="true">3D</button><button id="baked" aria-pressed="false">2.5D</button></div>
+  <div class="tools">
+   <button id="compare" class="glass" aria-label="Compare with game art"><svg><use href="#compareIcon"/></svg><span>Compare</span></button>
+   <button id="settings" class="glass" aria-label="Performance and options"><svg><use href="#chart"/></svg></button>
+  </div>
+ </header>
+ <button id="reset" class="glass" aria-label="Reset camera" hidden><svg><use href="#center"/></svg></button>
+ <output id="counter" hidden></output>
+ <div id="loading" class="glass" role="status">Landing on Sunrise Cay…</div>
+ <div id="notice" aria-live="polite" hidden></div>
+ <footer>
+  <button id="focusDragon" class="badge glass" aria-label="Focus on Embertail">
+   <svg class="element"><use href="#fire"/></svg><span><b>Embertail</b><small>Fire · Bruiser</small></span>
+  </button>
+  <div class="den glass">
+   <button id="prev" aria-label="Previous habitat level"><svg><use href="#arrow"/></svg></button>
+   <button id="focusDen" aria-label="Focus on the Ember Den"><b>Ember Den</b><small id="tier" aria-live="polite">Level 3</small></button>
+   <button id="next" aria-label="Next habitat level"><svg><use href="#arrow"/></svg></button>
+  </div>
+  <div class="moves glass" role="group" aria-label="Dragon actions">
+   <button data-move="idle" aria-pressed="true"><svg><use href="#idleIcon"/></svg>Idle</button>
+   <button data-move="walk" aria-pressed="false"><svg><use href="#walkIcon"/></svg>Walk</button>
+   <button data-move="flight" aria-pressed="false"><svg><use href="#flightIcon"/></svg>Flight</button>
+   <button data-move="strike" aria-pressed="false"><svg><use href="#strikeIcon"/></svg>Strike</button>
+  </div>
+ </footer>
+</main>
+<dialog id="reference" class="glass">
+ <div class="bar"><h2>Art comparison</h2><button data-close aria-label="Close comparison">×</button></div>
+ <div class="pairs"><b>In game</b><b>3D render</b><canvas width="840" height="600" id="sheet" aria-label="Current game art beside the new renders"></canvas></div>
+ <p id="subjects"></p>
+</dialog>
+<dialog id="panel" class="glass">
+ <div class="bar"><h2>Graphics Lab</h2><button data-close aria-label="Close options">×</button></div>
+ <p id="info"></p>
+ <p id="hint">Drag to orbit in 3D. Pinch to zoom. Tap the dragon or the den to inspect it. Tap again for the full island.</p>
+ <div class="options"><button id="stats" aria-pressed="false">Show FPS</button><button id="motion" aria-pressed="false">Reduce motion</button><button id="sound" aria-pressed="false">Sound</button></div>
+ <div class="options"><button id="export" class="gold">Save Embertail · GLB</button></div>
+ <p id="offline">Preview only · Your island and progress stay unchanged.</p>
+</dialog>
+<script type="module" src="./ui.mjs"></script>
+</body></html>
