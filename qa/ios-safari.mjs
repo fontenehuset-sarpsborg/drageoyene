@@ -67,12 +67,26 @@ async function journey(){
       await act('saveAcademy')
       const training=save().academy.ember
       check(training.best[1]===2&&training.build.skill&&training.build.power===1,'lesson reward')
+      await act('close')
+      await act('journey')
+      await until('Mira',()=>document.querySelector('.journeyPanel .mira')?.naturalWidth)
+      await act('collect:beach')
+      await act('journalTab:honors')
+      await act('wear:pilot')
+      check(save().journey.worn==='pilot'&&save().coins===coins-60+20,'Journey reward and crest')
+      sessionStorage.setItem('keeper',JSON.stringify(save().journey))
+      await report('Reed Beach reward collected and pilot crest equipped')
       sessionStorage.setItem('expected',JSON.stringify(training))
       sessionStorage.setItem('qaPhase','offline')
       await report('stop serving assets')
       return location.reload()
     }
     check(phase==='offline'&&JSON.stringify(save().academy.ember)===sessionStorage.getItem('expected'),'saved build after reload')
+    check(JSON.stringify(save().journey)===sessionStorage.getItem('keeper'),'Journey after reload')
+    await until('island crest',()=>document.querySelector('.keeperKey .keeperCrest'))
+    await act('journey')
+    check(!find('[data-action="collect:beach"]'),'repeated reward')
+    await act('close')
     await act('view:dragons')
     await act('inspect:ember')
     await act('academy:ember')
@@ -82,7 +96,7 @@ async function journey(){
     const panel=document.querySelector('.academyPanel')
     check(panel.scrollWidth<=panel.clientWidth+1,'Academy overflow')
     check(getComputedStyle(panel.querySelector('select')).fontSize==='16px','student font size')
-    await report('pass','Break the Cage, training and equipped signature after offline reload')
+    await report('pass','Journey, crest, Academy training and equipped signature after offline reload')
   }catch(e){await report('fail',String(e))}
 }
 

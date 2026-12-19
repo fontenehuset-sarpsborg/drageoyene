@@ -54,7 +54,9 @@ export function town(root,s,ui){
      const top=h/2+k*(parseFloat(gate.style.top)-cam.y)
      const margin=clamp(12/k,14,27)*k*5
      const inset=w>h?Math.min(94,h*.25):0
-     gate.style.marginTop=inset?(clamp(top,inset,h-inset-6)-top)/k+'px':''
+     // Leave space for the raised action icons and the landscape home indicator.
+     const bottom=Math.min(h*.38,Math.max(108,inset+14))
+     gate.style.marginTop=inset?(clamp(top,inset,h-bottom)-top)/k+'px':''
      gate.hidden=left<margin||left>w-margin||top<32||top>h-32
    }
    root.classList.toggle('compact',k<.89)

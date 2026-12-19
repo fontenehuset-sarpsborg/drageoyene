@@ -1,4 +1,4 @@
-name: Academy in iOS Safari
+name: Journey and Academy in iOS Safari
 on:
   workflow_dispatch:
   push:
@@ -38,7 +38,7 @@ jobs:
           ')
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b
-      - name: Place the Academy and verify training through a cached reload
+      - name: Verify the Academy, quest rewards and equipped crest after a cached reload
         run: node qa/ios-safari.mjs "$DEVICE"
       - name: Capture simulator on failure
         if: failure() && env.DEVICE != ''

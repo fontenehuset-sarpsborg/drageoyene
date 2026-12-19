@@ -1,8 +1,71 @@
+import {WEEK_BALANCE} from './keeper-week.mjs'
 import {evaluateLesson,startLesson} from './lessons.mjs'
 import {traits} from './traits.mjs'
 // Balance settings. All progression is earned in play.
 const plots=[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]]
 export const BALANCE = {
+  journey:{
+    week:WEEK_BALANCE,
+    levelXP:100,
+    ranks:['Deckhand','Scout','Wayfinder','Cloud Rider','Navigator','Pathfinder','Sky Captain','Star Seeker','Windcaller','Windfarer'],
+    // Stable ID, title, instruction, metric, goal, destination, XP, coins, food.
+    chapters:[
+      {title:'First Light',intro:'I’m Mira. My compass went dark in the storm. Let’s feed your crew and look for its first spark on Reed Beach.',tasks:[
+        ['beach','A spark in the sand','Win at Reed Beach.','wins',1,'map',40,20,0],
+        ['meal','A hungry friend','Feed any dragon one meal.','meals',1,'care',30,0,8],
+        ['farm','Roots in Tidehaven','Build a Farm on your island.','farms',1,'buildings',30,15,0]
+      ]},
+      {title:'Ember Trail',intro:'That spark points inland. A warm den will keep our little ones safe while we search Ember Cave.',tasks:[
+        ['grow','Growing wings','Raise a dragon to level 2.','level',2,'care',30,0,12],
+        ['den','A roof for the crew','Build any elemental habitat.','dens',1,'buildings',30,25,0],
+        ['cave','Follow the embers','Clear the first three expeditions.','wins',3,'map',40,30,0]
+      ]},
+      {title:'The Reef Bell',intro:'Hear that bell under the waves? Jadestream guards the second spark. Train at the Academy before taking on Mist Reef.',tasks:[
+        ['school','School on the shore','Build the Dragon Academy.','school',1,'buildings',30,20,0],
+        ['practice','A lesson in courage','Complete one Academy lesson.','lessons',1,'academy',40,0,16],
+        ['reef','Ring the bell','Defeat Jadestream at Mist Reef.','wins',4,'map',50,40,0]
+      ]},
+      {title:'Through the Canopy',intro:'The compass points to a green flame. Claim Cinder Ridge and follow the old roots to Starflare’s temple.',tasks:[
+        ['ridge','A wider horizon','Unlock Cinder Ridge.','ridge',1,'islands',40,35,0],
+        ['upgrade','Room to grow','Upgrade a building to level 2.','buildingLevel',2,'upgrade',40,0,18],
+        ['temple','The hidden flame','Defeat Starflare at Root Temple.','wins',8,'map',50,45,0]
+      ]},
+      {title:'Northern Lights',intro:'We’ve found a trail of stars above the trees. We need a strong flier to cross the clouds at Aurora Peak.',tasks:[
+        ['adult','A seasoned flier','Raise a dragon to level 4.','level',4,'care',40,0,24],
+        ['stars','Read the sky','Earn 18 campaign stars.','stars',18,'stars',50,40,0],
+        ['peak','Into Northsail','Reach and clear Aurora Peak.','wins',9,'map',50,50,0]
+      ]},
+      {title:'The Last Beacon',intro:'One spark left. We’ll need every lesson and the light from a hidden vault to guide Eclipsewing home.',tasks:[
+        ['scholar','All three arts','Clear all three Academy lessons.','lessons',3,'academy',50,0,30],
+        ['vault','Beyond the chart','Win any hidden trial.','trials',1,'trial',60,50,0],
+        ['beacon','Light the beacon','Win the Sky Guardian expedition.','wins',12,'map',70,60,0]
+      ]}
+    ],
+    ending:'The compass shines again. Every dragon can follow its light home. Keep the helm, Keeper. The next chart is yours to draw.',
+    side:[
+      ['pair','Two of a kind','Start a pair in the Nest.','pairs',1,'nest',30,15,0],
+      ['hatch','A little miracle','Hatch your first dragon.','hatched',1,'nest',40,0,20],
+      ['wild','Wild at heart','Hatch a Wild dragon.','wild',1,'wild',40,25,0],
+      ['friend','My favorite','Star a friend in the Sanctuary.','favorite',1,'sanctuary',20,0,8],
+      ['decor','Make it yours','Place a decoration.','decor',1,'decor',20,10,0],
+      ['twelve','A colorful crew','Discover 12 distinct species.','species',12,'book',50,35,0],
+      ['bay','The other shore','Unlock Petal Bay.','bay',1,'islands',50,45,0],
+      ['flock','Full flight','Raise three dragons to level 3.','flock',3,'care',50,0,25],
+      ['alltrials','Secrets of the isles','Win all three hidden trials.','trials',3,'trial',60,60,0]
+    ],
+    // Cosmetic crests use the Windfarers emblem atlas. Each has a distinct enamel color.
+    honors:[
+      ['pilot','Reef Pilot','Win your first expedition.','wins',1,14,'#127e9b'],
+      ['bloom','Dawn Bloom','Reach Keeper level 2.','rank',2,10,'#bb4562'],
+      ['keeper','Nest Keeper','Hatch a dragon.','hatched',1,7,'#9254bc'],
+      ['sage','Academy Sage','Master all three lessons.','lessons',3,12,'#266cba'],
+      ['pioneer','Isle Pioneer','Reach Keeper level 5.','rank',5,0,'#149775'],
+      ['aurora','Aurora Rider','Reach Keeper level 7.','rank',7,2,'#ae5b2f'],
+      ['voyager','Sky Warden','Defeat Eclipsewing.','wins',12,8,'#813390'],
+      ['crown','Star Crown','Earn all 36 campaign stars.','stars',36,11,'#c98213'],
+      ['legend','Windfarer','Reach Keeper level 10.','rank',10,4,'#c43b28']
+    ]
+  },
   genetics:{
     // Unordered parent tiers indexed from 0 (Common) through 4 (Legendary).
     // All rows are percentages, low to high offspring tier.

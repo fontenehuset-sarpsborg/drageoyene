@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Keeper’s Journey 2.0](design/KEEPERS-JOURNEY.md) · Meet Mira, follow six chapters, earn nine crests and play three weekly challenges.
+
 [Dragon Academy 2.0](design/ACADEMY.md) · Three playable lessons, 12 alternative moves and individual training plans.
 
 [Dragon Abilities 2.0](design/COMBAT.md#dragon-abilities-20) · 24 techniques, 24 signatures, 24 ultimate attacks and six elemental combinations.

@@ -54,6 +54,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/abilities-mobile.cjs
       - name: Dragon Academy training, equipment and persistence
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/academy-mobile.cjs
+      - name: Keeper's Journey, weekly rewards and returning players
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/journey-mobile.cjs
       - name: Island HUD, menu navigation and offline interfaces
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/interface-mobile.cjs
       - name: World Map mobile journeys

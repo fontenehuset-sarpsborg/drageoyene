@@ -1,3 +1,6 @@
+import {journey,rememberBond} from './journey.mjs'
+import {journeyButton,openJournal} from './journal.mjs'
+import {recordWeek} from './keeper-week.mjs'
 import {academyOpen,academyPlan,battleAbility,applyAcademy,claimLesson} from './game.mjs'
 import {lessonHint,startLesson} from './lessons.mjs'
 import {openAcademy,lessonResult} from './academy.mjs'
@@ -12,7 +15,7 @@ import {guardianState} from './game.mjs'
 import {guardianStrip,guardianGuide,guardianHint,guardianCast} from './guardians.mjs'
 import {cast} from './spells.mjs'
 import {tides} from './atlas.mjs'
-import {capacity,residents,isHabitat,moveIn,fits,serving,feed,cropStatus,harvest,farmAt} from './care.mjs'
+import {FARM,capacity,residents,isHabitat,moveIn,fits,serving,feed,cropStatus,harvest,farmAt} from './care.mjs'
 import {town} from './town.mjs'
 import {initialize} from './land.mjs'
 import {traits,tiers} from './traits.mjs'
@@ -280,6 +283,93 @@ function render(){
   },{passive:true})
  }
 }
+// The book is a modal on the island. Returning from a completed battle
+// always leaves a working island beneath it and never resumes the old turn.
+let weekReward=0
+function refreshJournalKey(){
+ const key=app.querySelector('.keeperKey')
+ if(key)key.outerHTML=journeyButton(s,emblem)
+ const stats=app.querySelector('.skyBar .stats')
+ if(stats){
+   const el=document.createElement('div')
+   el.innerHTML=header()
+   stats.replaceWith(el.querySelector('.stats'))
+ }
+}
+function journalOwner(owner){
+ if(s===owner)return true
+ closeModal()
+ toast('Your profile changed. Reopen the journey.')
+ return false
+}
+function visitJournal(){
+ if(view==='battle'){
+   if(!done)return
+   closeModal()
+   battle=null;done=false;view='home';mode='campaign';render()
+ }
+ if(view!=='home')return
+ openJournal(s,{btn,modal,emblem,sound,go:followGuide,
+   commit:(owner,write)=>{
+     if(!journalOwner(owner))return false
+     const reward=write()
+     if(reward){save();refreshJournalKey()}
+     return reward
+   }})
+ app.inert=true
+}
+function visitSanctuary(id){
+ const owner=s
+ rememberBond(s)
+ openSanctuary(s,{btn,dragonArt,nameOf,badge,homeName,modal,drawDragon,save:()=>{
+   if(owner!==s)return
+   rememberBond(s);save();refreshJournalKey()
+ }},id)
+}
+function followGuide(owner,task){
+ if(!journalOwner(owner))return
+ closeModal()
+ const dest=task.destination
+ if(['map','weekly','stars','trial'].includes(dest)){
+   let trial=false,index=Math.max(0,next())
+   if(dest==='weekly')index=0
+   if(dest==='stars')index=B.stages.findIndex((_,i)=>!s.clears[i]||s.clears[i].medals<3)
+   if(dest==='trial'){
+     const n=B.trials.findIndex((_,i)=>!s.trials?.[i]&&trialOpen(s,i))
+     if(n>=0){trial=true;index=n}
+     else index=B.stages.findIndex((_,i)=>!s.trials?.[Math.floor(i/4)]&&(!s.clears[i]||s.clears[i].medals<3))
+   }
+   index=Math.max(0,index)
+   view='map';mapRegion=trial?index:Math.floor(index/4);render();scrollTo(0,0);node(index,trial)
+   return
+ }
+ if(dest==='care'){
+   const target=task.id==='flock'?3:task.id==='meal'?2:task.goal
+   const crew=unlocked(s).filter(d=>(s.levels[d.id]||1)<target)
+   crew.sort((a,b)=>(s.levels[b.id]||1)-(s.levels[a.id]||1))
+   care(crew[0]?.id||s.team[0]);return
+ }
+ if(dest==='academy'){
+   if(academyOpen(s))visitAcademy(s.team[0])
+   else islandCommand('shop:'+(s.sites.some(p=>p?.t===B.academy.building)?3:0))
+   return
+ }
+ if(dest==='sanctuary'){visitSanctuary();return}
+ if(dest==='nest'||dest==='wild'){wild=dest==='wild';pair=[];nest();return}
+ if(dest==='book'){view='dragons';bookFilter='All';bookPage=0;render();scrollTo(0,0);return}
+ if(dest==='upgrade'){
+   const i=s.sites.findIndex(p=>p&&!p.stored&&(p.t===FARM||p.t>=1&&p.t<=6)&&p.l<B.buildMax)
+   islandCommand(i>=0?'property:'+i:'shop:3');return
+ }
+ if(dest==='islands'){islandCommand('region:'+(task.id==='ridge'?1:2));return}
+ islandCommand('shop:'+(dest==='decor'?1:0))
+}
+function resultJourney(){
+ if(mode!=='campaign'&&mode!=='trial')return ''
+ const j=journey(s)
+ const note=mode==='campaign'&&weekReward?'Weekly +'+weekReward+' XP':j.ready.length?j.ready.length+' ready':'Lv. '+j.level
+ return btn('Journey · '+note,'journey','small journeyResult')
+}
 let academyOrigin='home',studentSave,lessonAward
 function academyEntry(id){
  if(academyOpen(s))return btn('Academy','academy:'+id,'small academyEntry')
@@ -421,9 +511,11 @@ function battleView(){
 function modal(content){app.inert=false;document.querySelector('#toast').classList.remove('show');document.querySelector('.modal-back')?.remove();let el=document.createElement('div');el.className='modal-back';el.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+content+'</section>';document.body.append(el);el.querySelector('button')?.focus()}
 function closeModal(){
  const panel=document.querySelector('.abilityPanel')
+ const journal=document.querySelector('.journeyPanel')
  const student=document.querySelector('.academyPanel .student select')?.value
  document.querySelector('.modal-back')?.remove()
  app.inert=false
+ if(journal)app.querySelector('.keeperKey')?.focus({preventScroll:true})
  if(panel)app.querySelector('[data-action="abilities"]')?.focus({preventScroll:true})
  if(student){
    const origin=view==='home'?'.placed [data-kind="'+B.academy.building+'"]':'[data-action="inspect:'+CSS.escape(student)+'"]'
@@ -447,15 +539,15 @@ function resolveMove(m){
    return
  }
  done=true;if(battle.lesson){finishLesson();return}
- if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)
+ if(battle.status==='won'){sound('win');let before=unlocked(s).map(d=>d.id);if(mode==='campaign'){earned=claim(s,stageIndex,battle);weekReward=recordWeek(s,battle,stageIndex);unlockedNow=unlocked(s).filter(d=>!before.includes(d.id));}else if(mode==='trial'){earned=claimTrial(s,stageIndex,battle)}else{let r=result(battle);if(r.score>(s.daily[battleDate]?.score||0))s.daily[battleDate]={score:r.score,moves:battle.moves};s.high=Math.max(s.high,r.score)}save()}render();setTimeout(showResult,300)
 }
 function showResult(){if(view!=='battle'||!done)return;let won=battle.status==='won',r=result(battle)
  const breakCount=battle.guardianBreaks?'<div class="gold">'+battle.guardianBreaks+' guardian '+(battle.guardianBreaks===1?'break':'breaks')+'</div>':''
  if(mode==='trial'){
   const message=won?(earned?'+'+earned+' coins · +'+B.atlas.trialFood+' food':'Reward already collected'):battle.turn>=battle.stage.target?'Turn limit reached':'Your team fell in battle'
-  return modal('<div class="eyebrow">'+battle.stage.name+'</div><h2>'+(won?'Trial complete':'Try again')+'</h2><p>'+message+'</p><div class="stack">'+btn('Play again','retry','primary')+btn('Back to map','view:map')+'</div>')
+  return modal('<div class="eyebrow">'+battle.stage.name+'</div><h2>'+(won?'Trial complete':'Try again')+'</h2><p>'+message+'</p><div class="stack">'+(won?resultJourney():'')+btn('Play again','retry','primary')+btn('Back to map','view:map')+'</div>')
  }
- modal('<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · <i class="coinChip" aria-label="coins"></i>'+earned+' · +'+B.care.victoryFood+' food':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+breakCount+unlockedNow.map(d=>'<div class="notice gold">Dragon discovered: '+d.name+'</div>').join('')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+(!won&&mode==='campaign'&&count()>=B.land.goods[5][2]&&level(5)<B.buildMax?btn(level(5)?'Upgrade Forge · +'+B.atkBuff+' ATK':'Find Forge · ◈ '+B.land.goods[5][1]+' · +'+B.atkBuff+' ATK','forge'):'')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode!=='daily'?'map':'online'),'ghost')+'</div>')}
+ modal('<div class="eyebrow">'+(won?'Expedition complete':'Team defeated')+'</div><div class="medals">'+(won?medal(r.medals):'✧')+'</div><h2>'+(won?'Victory!':'Try again')+'</h2><p>'+(won?r.score+' points · '+battle.turn+' turns'+(earned?' · <i class="coinChip" aria-label="coins"></i>'+earned+' · +'+B.care.victoryFood+' food':''):'Switch for an elemental advantage and guard against power strikes.')+'</p>'+breakCount+unlockedNow.map(d=>'<div class="notice gold">Dragon discovered: '+d.name+'</div>').join('')+'<div class="stack">'+(won&&mode==='campaign'&&stageIndex<11?btn('Next expedition','start:'+(stageIndex+1),'primary'):'')+(won?resultJourney():'')+(won&&mode==='daily'?btn('View leaderboard','view:online','primary'):'')+btn('Play again','retry',won?'':'primary')+(!won&&mode==='campaign'&&count()>=B.land.goods[5][2]&&level(5)<B.buildMax?btn(level(5)?'Upgrade Forge · +'+B.atkBuff+' ATK':'Find Forge · ◈ '+B.land.goods[5][1]+' · +'+B.atkBuff+' ATK','forge'):'')+btn('Back to '+(mode==='campaign'?'map':'daily arena'),'view:'+(mode!=='daily'?'map':'online'),'ghost')+'</div>')}
 function pause(){
  if(view!=='battle'||done)return
  clearCast()
@@ -486,7 +578,8 @@ case 'childrenPage':{
  break
 }
 case 'filter':bookFilter=v;bookPage=0;render();break
-case 'sanctuary':openSanctuary(s,{btn,dragonArt,nameOf,badge,homeName,modal,save,drawDragon},v);break
+case 'journey':visitJournal();break
+case 'sanctuary':visitSanctuary(v);break
 case 'stageInspect':inspect(v,s.looks?.[v]||0,Number(w));break
 case 'skills':
  if(view!=='battle'&&view!=='duel')openSkills(s,v,{modal,btn,paint,dragonArt,nameOf,sound,saveBuild:(commit,owner)=>{
@@ -620,7 +713,7 @@ window.addEventListener('online',()=>{online=true;if(dirty)syncCloud();if(view==
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='battle'&&!done&&!paused)pause()});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.defaultPrevented)return
- if(document.querySelector('.academyPanel,.abilityPanel')){closeModal();return}
+ if(document.querySelector('.academyPanel,.abilityPanel,.journeyPanel')){closeModal();return}
  if(view!=='battle')return
  if(paused){paused=false;battle=structuredClone(battle);closeModal();render()}else pause()
 })
@@ -637,7 +730,7 @@ function home(){
  const n=next()<0?11:next()
  return '<section id="havly"><div class="townLayer"><div class="cells"></div><div class="placed"></div><div class="gates"></div><div class="preview"></div></div>'+
  '<div class="islandName"><strong>Tidehaven</strong><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small><button class="weather" data-town="weather">Weather</button></div><div class="lens"><button aria-label="Zoom in" data-camera="1.3">+</button><button aria-label="Center island" data-camera="0">'+emblem(14)+'</button><button aria-label="Zoom out" data-camera=".77">−</button></div>'+
- '<div class="islandActions"><button data-town="shop:0" class="stall">'+emblem(5)+'<span>Shop</span></button><button data-town="edit">'+emblem(6)+'<span>Edit</span></button>'+btn(emblem(7)+'<span>'+nestLabel()+'</span>','breed')+btn(emblem(8)+'<span>Play · '+(n+1)+'</span>','start:'+n,'primary')+'</div><div class="buildBar"></div></section>'
+ journeyButton(s,emblem)+'<div class="islandActions"><button data-town="shop:0" class="stall">'+emblem(5)+'<span>Shop</span></button><button data-town="edit">'+emblem(6)+'<span>Edit</span></button>'+btn(emblem(7)+'<span>'+nestLabel()+'</span>','breed')+btn(emblem(8)+'<span>Play · '+(n+1)+'</span>','start:'+n,'primary')+'</div><div class="buildBar"></div></section>'
 }
 function showIsland(root){
  unmount=town(root,s,{modal,close:closeModal,save,render,toast,sound,nestLabel,breed:()=>{wild=false;pair=[];nest()},team:visibleDragons(),art:dragonArt,nameOf,paint,care,paintResting:group=>group.querySelectorAll("canvas").forEach(c=>drawDragon(c,c.dataset.dragon))})
@@ -793,6 +886,12 @@ async function animateHit(ev){
 async function move(m){
  if(busy===battle||paused||done||view!=='battle')return
  let old=battle,copy=structuredClone(old);if(!act(copy,m))return;busy=old
+ // The animation owns the current turn. Keep Pause available and avoid
+ // offering another move until the committed result is on screen.
+ const scene=app.querySelector('.combat')
+ const pending=[...scene.querySelectorAll('.actions button:enabled,.abilityButton:enabled')]
+ scene.setAttribute('aria-busy','true')
+ for(const button of pending)button.disabled=true
  if(m.type==='switch'||m.type==='guard'){
    aim=null
    const field=document.querySelector('.formation')
@@ -809,7 +908,13 @@ async function move(m){
      if(battle!==old||paused)return
    }
    if(battle===old)resolveMove(m)
- }finally{if(busy===old)busy=false}
+ }finally{
+   if(busy===old)busy=false
+   if(scene.isConnected){
+     scene.removeAttribute('aria-busy')
+     for(const button of pending)button.disabled=false
+   }
+ }
 }
 function duel(){
  if(!room&&new Set(s.team.map(id=>profile(id).species)).size<3)return '<section class="panel pad stack"><h2>Friendly duel</h2><p>PvP needs three different species. Wild dragons fight at equal power.</p>'+btn('Choose team','view:dragons','primary')+(localStorage.getItem('duelCode')?btn('Reopen last room','room:read'):'')+'</section>'

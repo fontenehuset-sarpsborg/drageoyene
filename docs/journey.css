@@ -1,0 +1,129 @@
+/* Windfarers • Mira's logbook and enamel crests */
+#havly .keeperKey{
+ position:absolute;top:max(185px,calc(env(safe-area-inset-top) + 177px));left:max(14px,env(safe-area-inset-left));z-index:3;
+ display:flex;align-items:center;gap:6px;padding:2px 10px 3px 3px;min-height:44px;border-radius:32px 15px 15px 32px;
+ text-align:left;font-weight:800;font-size:13px;line-height:1.1;color:#ffe6ab;text-shadow:0 2px #0b1932;
+ border:2px solid #f2cc80;background:var(--glass);box-shadow:var(--raised)
+}
+#havly.editing .keeperKey{display:none}
+.keeperKey small{display:block;font-size:10px;color:white;margin:1px 0 2px}
+.keeperKey>b{position:absolute;top:-7px;right:-7px;min-width:21px;padding:2px 4px;border-radius:99px;background:linear-gradient(#ff734a,#b32135);border:1px solid #fff0aa;color:white;text-align:center}
+.keeperFace{position:relative;display:block;width:40px;height:40px;border-radius:50%;background:radial-gradient(#4ecdd2,#245d77);box-shadow:0 0 0 1px #ffd36a}
+.keeperFace img{display:block;width:45px;height:45px;margin:-5px 0 0 -3px;border-radius:0 0 50% 50%}
+.logBar{display:block;height:7px;border-radius:99px;background:#041d34;box-shadow:0 1px #9ddfe056,inset 0 2px #03101c;overflow:hidden}
+.logBar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(#e0fff8,#51e7d2 35%,#0cacaf)}
+.keeperKey .logBar{height:5px}
+.keeperCrest{position:relative;display:grid;place-items:center;width:44px;height:47px;isolation:isolate;background:var(--brass);clip-path:polygon(50% 0,99% 16%,93% 70%,78% 86%,50% 100%,22% 86%,7% 70%,1% 16%)}
+.keeperCrest:before{content:"";position:absolute;inset:3px;clip-path:inherit;background:linear-gradient(155deg,#ffffff7a,transparent 43%,#0b0c348f),var(--enamel);z-index:-1}
+.keeperFace .keeperCrest{position:absolute;right:-5px;bottom:-3px;width:23px;height:25px}
+.keeperFace .emblem{width:17px;height:17px}
+@media(orientation:portrait){
+ #havly .keeperKey{left:auto;right:max(12px,env(safe-area-inset-right));top:max(132px,calc(env(safe-area-inset-top) + 126px))}
+}
+@media(orientation:landscape) and (max-width:770px){
+ #havly .keeperKey{top:max(134px,calc(env(safe-area-inset-top) + 130px))}
+}
+@media(orientation:landscape) and (max-height:355px){
+ #havly .keeperKey{top:max(66px,calc(env(safe-area-inset-top) + 60px))}
+}
+html:has(.journeyPanel),body:has(.journeyPanel){overflow:hidden;overscroll-behavior:none}
+body .modal-back>.modal:has(.journeyPanel){
+ width:min(454px,100%);max-width:none;padding:12px;border-radius:23px;border:2px solid #ecc170;
+ color:var(--ink);background:radial-gradient(ellipse at 10% 0,#25778b,transparent 55%),linear-gradient(155deg,#183c57,#0a1f38 78%,#15485c);
+ box-shadow:inset 0 2px #fff5, inset 0 0 0 3px #163449,0 4px #49341d,0 13px 38px #020d21ae;scrollbar-width:thin
+}
+.journeyPanel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "scene" "level" "tabs" "page";text-align:left;gap:9px;line-height:1.15;--gap:8px}
+.journeyPanel *{min-width:0}
+body .modal .journeyPanel button{font-size:13px;min-height:40px;line-height:1.15;padding:5px 9px}
+.logHead,.logPager,.keeperLevel{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.logHead{grid-area:head}
+body .modal .logHead h2{margin:0 0 0 4px;line-height:1.05;font-size:21px}
+.miraScene{grid-area:scene;position:relative;isolation:isolate;display:flex;align-items:center;background:linear-gradient(90deg,#12506012 0%,#071e32db 42%,#0c2239f5),var(--vista) center/cover;border-radius:15px;box-shadow:inset 0 1px 6px #031833ab,0 1px #ffe2a398;overflow:hidden}
+.miraScene .mira{width:35%;height:auto;align-self:end;filter:drop-shadow(1px 4px 3px #091d3d88)}
+.miraScene>div{flex:1;padding:10px 10px 10px 0}
+.miraScene b{font:900 15px Georgia,serif;color:#ffdf8d;text-shadow:0 2px #07152c}
+body .modal .miraScene p{font-size:13px;font-weight:500;line-height:1.32;margin:5px 0 0;color:white}
+.keeperLevel{grid-area:level;background:#051c32bd;border-radius:12px;padding:7px 10px;gap:9px;min-height:58px}
+.keeperLevel>div{flex:1}
+.keeperLevel b,.keeperLevel small{display:block;font-size:12px;color:#ffe2a3}
+.keeperLevel small{font-size:11px;color:#beefe9}
+.keeperLevel .logBar{margin:4px 0}
+.keeperRank,.logNotice{font-size:13px;font-weight:800;text-align:right;color:#a6fff0;max-width:46%}
+.keeperRank{padding:5px 8px;border:1px solid #77bbbd;border-radius:12px;background:var(--glass);color:#ffdfa2}
+.logNotice .coinChip{width:16px;height:16px}
+.logTabs{grid-area:tabs;display:grid;grid-template-columns:1fr 1.32fr 1fr 1fr;gap:5px}
+body .modal .logTabs button{padding:4px 2px;position:relative}
+.logTabs i{position:absolute;top:-3px;right:-2px;width:10px;height:10px;border:1px solid #fff192;border-radius:50%;background:#ff5555;box-shadow:0 1px 3px #460e10aa}
+.logPage{grid-area:page;display:grid;grid-template-rows:auto 1fr;gap:var(--gap)}
+.logPager{justify-content:center;text-align:center}
+.logPager>div{flex:1}
+.logPager b{display:block;font:900 19px/1.05 Georgia,serif;color:#ffe5aa}
+.logPager small{color:#95e7e6;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+body .modal .logPager button{font:900 25px/1 Georgia,serif;width:40px;padding:2px 2px 5px;border-radius:13px}
+.questList{display:grid;grid-template-rows:repeat(3,1fr);gap:var(--gap)}
+.questRow{position:relative;display:grid;grid-template-columns:47px 1fr auto;align-items:center;gap:8px;padding:9px 10px 10px 7px;min-height:76px;border-radius:16px;
+ background:radial-gradient(ellipse at 8% 10%,#248b9580,transparent 60%),linear-gradient(155deg,#214e68,#102d49);
+ border:1px solid #4c8ca2;box-shadow:var(--raised)}
+.questRow.ready{border-color:#f0bc61;background:radial-gradient(ellipse at 8% 10%,#207e76,transparent 66%),#103651}
+.questRow.paid{background:#0b263e91;box-shadow:inset 0 1px 4px #051535}
+.questIcon{display:flex;justify-content:center}
+.questIcon>.emblem,.questIcon>img{width:44px;height:44px}
+.questIcon .keeperCrest .emblem{width:32px;height:32px}
+.questText b{display:block;color:#ffe5a6;text-shadow:0 2px #082643;font-size:15px}
+.questText small{display:block;font-size:12px;color:#edf7ff;line-height:1.2;margin:3px 0}
+.questPrize{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12px;color:var(--teal);font-weight:800}
+.questPrize>span{display:inline-flex;align-items:center;gap:2px}
+.questPrize .coinChip,.questPrize .emblem{width:16px;height:16px}
+.questPrize .questCount{color:var(--gold)}
+.questLock{font-size:12px;color:#c8e1ef;text-align:center}
+.questTick{font-size:24px;text-align:center;color:var(--teal)}
+.questRow>button,.questLock,.questTick{min-width:56px}
+body .modal .journeyPanel .questRow>button{min-width:57px}
+@media(min-width:540px) and (max-height:660px),(min-width:760px){
+ body .modal-back>.modal:has(.journeyPanel){width:min(850px,100%)}
+ .journeyPanel{grid-template-columns:minmax(0,39fr) minmax(0,61fr);grid-template-areas:"head tabs" "scene page" "level page";grid-template-rows:auto 1fr auto;column-gap:12px}
+ .miraScene{flex-direction:column;justify-content:end;background:linear-gradient(#061b3600 8%,#05172ba8 48%,#071f36ed 75%),var(--vista) center/cover}
+ .miraScene .mira{width:auto;height:clamp(115px,26dvh,180px);align-self:center}
+ .miraScene>div{flex:none;padding:9px 14px 12px;background:#071c32bb;align-self:stretch;box-shadow:0 -1px #ecc17088}
+}
+@media(max-width:370px),(max-height:660px){
+ body .modal-back>.modal:has(.journeyPanel){padding:8px}
+ .journeyPanel{gap:6px;--gap:6px}
+ body .modal .journeyPanel button{padding:4px 6px;font-size:12px;min-height:36px}
+ body .modal .logHead h2{font-size:18px}
+ .miraScene b{font-size:14px}
+ body .modal .miraScene p{font-size:12px;line-height:1.2;margin-top:3px}
+ .questRow{grid-template-columns:36px 1fr auto;min-height:64px;gap:5px;padding:6px 6px 7px 4px;border-radius:13px}
+ .questIcon>.emblem,.questIcon>img{width:35px;height:35px}
+ .questIcon .keeperCrest{width:35px;height:39px}
+ .questIcon .keeperCrest .emblem{width:26px;height:26px}
+ .questText b{font-size:13px}
+ .questPrize,.questLock,.questText small{font-size:11px}
+ .questText small{margin:2px 0}
+ .keeperLevel{padding:5px 7px;min-height:51px}
+ .keeperLevel b,.keeperLevel small,.keeperRank,.logNotice{font-size:11px}
+ body .modal .logTabs button{font-size:11px;padding:3px 0}
+ body .modal .logPager button{font-size:22px;width:36px}
+ .logPager b{font-size:17px}
+ .logPager small{font-size:10px}
+}
+@media(min-width:540px) and (max-height:430px){
+ .miraScene>div{padding:6px 10px 8px}
+ .miraScene .mira{height:clamp(85px,25dvh,108px)}
+ .keeperLevel{min-height:52px}
+ .journeyPanel{column-gap:9px}
+}
+@media(min-width:540px) and (max-height:359px){
+ body .modal .logHead h2{font-size:16px}
+ .miraScene .mira{height:69px}
+ body .modal .miraScene p{font-size:11px}
+ .questRow{min-height:58px;padding-block:4px 5px}
+ .questPrize .emblem,.questPrize .coinChip{width:13px;height:13px}
+ .logPager small{display:block}
+ .journeyPanel{--gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .logNotice{animation:logPrize .42s ease-out}
+ .keeperKey>b{animation:logPrize .48s ease-out}
+ @keyframes logPrize{0%{transform:scale(.78);opacity:.3}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+}
