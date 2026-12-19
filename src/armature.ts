@@ -1,3 +1,4 @@
+import {identity} from '../docs/identity.mjs'
 import {signatures} from '../docs/spells.mjs'
 import * as T from 'three'
 import {traits,coat,anatomy} from '../docs/traits.mjs'
@@ -11,7 +12,13 @@ export type Genes=
 export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,genes?:Genes){
  const [base,,,,baseInk,,,,,,,frequency]=traits[id]
  const [rise,waves,sweep,fan]=signatures[id]
- const {hx,hy,wx,wy,tx,ty,age,span}=anatomy(id,rect)
+ const {hx,hy,wx,wy,tx,ty,age,span,slim}=anatomy(id,rect)
+ // Shells breathe as a single mass. The light hunters lead with the head
+ // and follow through with the tail. Actual wings keep a broad downstroke.
+ const role=identity(id).role
+ const plated=role==='Tank'||id==='flint'
+ const flex=plated?.12:['ribbon','comet','candle','skytide'].includes(id)?.38:1
+ const reach=plated?.48:role==='Assassin'?1.36:1
  const tier=genes?.tier??base,ink=genes?.ink||baseInk
  const map=new T.CanvasTexture(coat(id,atlas,rect,style,genes))
  map.colorSpace=T.SRGBColorSpace
@@ -29,14 +36,17 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
  }
  const root=joint('spine',.53,.58),neck=joint('neck',hx-.08,hy+.115,0),head=joint('head',hx,hy,1)
  const wing=joint('wing',wx,wy,0),tip=joint('wingTip',wx-.17*span,wy-.17*span,3)
- const tail=joint('tail',.45,.69,0),end=joint('tailTip',tx,ty,5)
+ const tail=joint('tail',.45,slim?ty:.69,0),end=joint('tailTip',tx,ty,5)
  const hind=joint('hindLeg',.52,.75,0),fore=joint('foreLeg',.67,.63,0)
  const weights:number[]=[],indices:number[]=[],pos=geo.attributes.position
  for(let i=0;i<pos.count;i++){
    const u=pos.getX(i)+.5,v=.5-pos.getY(i)/aspect
    const smooth=(x:number)=>T.MathUtils.smoothstep(x,0,1)
    const left=smooth((wx+.16-u)/.17),top=smooth((wy+.12-v)/.18)
-   const w=left*top,t=smooth((.51-u)/.2)*smooth((v-.48)/.19)
+   // Swept tails share height with the far wing. Keep the bolt and
+   // streamers on the tail chain throughout the full downstroke.
+   const t=slim?smooth((.55-u)/.16):smooth((.51-u)/.2)*smooth((v-Math.min(.48,ty-.13))/.19)
+   const w=left*top*(1-t)
    const h=smooth((u-hx+.17)/.16)*smooth((hy+.18-v)/.16)
    const l=smooth((v-.66)/.18)*smooth((u-.39)/.1)
    const a=smooth((wx-.02-u)/.22),b=smooth((tx+.07-u)/.22)
@@ -64,14 +74,14 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
    const beat=t*frequency*[1.23,1,.82][age],force=(mode==='flight'?1.42:1)*[.75,1,1.12][age],cast=mode==='strike'||mode==='skill'?Math.pow(Math.max(0,Math.sin(t*4)),4):0
    // Spread at the shoulder and tip. Keep legs planted during a reveal.
    const flare=mode==='reveal'?Math.sin(t*3)*.08:0
-   wing.scale.setScalar([.91,1,1.045][age]+flare)
-   tip.scale.setScalar([.86,1,1.04][age])
+   wing.scale.setScalar(1+([-.09,0,.045][age]+flare)*flex)
+   tip.scale.setScalar(1+[-.14,0,.04][age]*flex)
    head.scale.setScalar([1.04,1,.985][age])
-   wing.rotation.set(.42*Math.sin(beat)*force,.24*Math.cos(beat),.14*Math.sin(beat)*force-.12*cast)
-   tip.rotation.z=.17*Math.sin(beat-.85)*force
+   wing.rotation.set(.42*Math.sin(beat)*force*flex,.24*Math.cos(beat)*flex,(.14*Math.sin(beat)*force-.12*cast)*flex)
+   tip.rotation.z=.17*Math.sin(beat-.85)*force*flex
    neck.rotation.z=.047*Math.cos(t*2)-.18*cast
    head.rotation.z=.056*Math.sin(t*2.5)+.12*cast
-   tail.rotation.z=.12*Math.sin(beat*.64);end.rotation.z=.22*Math.sin(beat*.64-1)
+   tail.rotation.z=.12*Math.sin(beat*.64)*reach;end.rotation.z=.22*Math.sin(beat*.64-1)*reach
    hind.rotation.z=.09*Math.cos(beat);fore.rotation.z=-.14*Math.cos(beat)+.21*cast
    if(mode==='walk'){
      const step=Math.sin(t*5)*.34
@@ -79,7 +89,7 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
      head.rotation.z+=.04*Math.sin(t*10)
    }
    const surge=mode==='skill'?cast:0
-   root.position.x=.03+.045*cast+.06*surge
+   root.position.x=.03+(.045*cast+.06*surge)*reach
    root.position.y=-.08+rise*.43*surge
    root.rotation.z=(rise-.11)*surge
    tip.rotation.z+=fan*.06*surge
@@ -88,7 +98,7 @@ export function rig(id:string,atlas:HTMLImageElement,rect:number[],style:number,
    end.rotation.z+=.36*Math.sin(t*waves*5)*surge
    parts.forEach((p,j)=>{
      const a=j/(parts.length-1)-.5
-     p.position.set(.02+a*.31*span,hy*aspect-.044+.065*Math.cos(a*3)+.012*Math.sin(beat+j),.09)
+     p.position.set(.02+a*.31*span,(slim?.095:.14)*aspect+.048*Math.cos(a*3)+.012*Math.sin(beat+j),.09)
      if(tier===2){
        const phase=t*1.8+j*2.094
        p.position.x=.02+.155*span*Math.cos(phase)

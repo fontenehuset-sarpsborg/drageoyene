@@ -1,24 +1,42 @@
-# Havly • visuell håndbok for 2,5D
+# Windfarers • 2.5D art direction
 
-## Målet
-På en skjerm på 844 × 390 skal du kjenne igjen laget før du leser et navn. Ha én klar silhuett, ett karaktertrekk i hodet og ett i halen per art. Sjekk også 390 × 844 og 64 piksler bred miniatyr. En ny farge alene er en variant.
+## Dragon Identity 2.0
 
-## Tegneregler
-- Sett mykt hovedlys fra øvre venstre hjørne. Bruk mørkere lokal farge i konturer, lys kant på oversiden, kalde skygger under kroppen og kontrast i øynene.
-- Tegn hele dragen i trekvart profil mot høyre med blikket vendt mot motspilleren. Vinger og hale skal kunne leses hver for seg. Hold ansiktet stort. Unngå tekst og innbakt bakkeskygge. Spillet speiler motstanderen.
-- Glørhale har bakoverbøyde horn, glør og varm buk. Sivvinge har finnekam og lang vannhale. Moserygg har gevir, bladkrage og tett kropp. Bruk disse tre som visuelle målestokker.
-- Bygg tegnes skrått ovenfra med avrundet sokkel, lesbar åpning og ett tydelig kjennetegn. Unngå små detaljer som må leses for å forstå funksjonen.
-- Behold fri sikt mot drager, rede og handlinger i normalvisningen. Vis tomteknapper bare under bygging og flytting.
+A player should predict a dragon’s job from its silhouette before reading its name. Sketch the hatchling, young and adult side by side. Reduce them to black silhouettes at 64 px. Test the role first, then the species. Repeat on a phone at 390 × 844 and 844 × 390. When readers confuse two species, change the mass, posture or distinctive anatomy before changing the palette.
 
-## Legg til innhold
-1. Definer en stabil arts-ID, element, egenskaper, opplåsing og eventuelle foreldre i docs/game.mjs. Sjekk at foreldrene kan låses opp før barnet.
-2. Lag originalillustrasjon med gjennomsiktig bakgrunn. Eksporter som WebP med luft langs alle sider. Samle i små grupper. Første gruppe er docs/flock.webp og bygninger ligger i docs/havly.webp.
-3. Registrer utsnitt i docs/atlas.mjs i bildepiksler fra øvre venstre hjørne. Verifiser alle kanter mot både mørk og lys bakgrunn. Rekkefølgen i spillbalansen må kunne endres uten å bytte portrett.
-4. Kontroller samling, kamp, rede og Havly i begge retninger. Sjekk speiling, skygge, dybde, lesbarhet, tomtemarkører og at en frakoblet spiller får riktige illustrasjoner.
-5. Kjør npm test og npm run island. Oppdater versjonen og ressurslisten i docs/sw.js ved publisering.
+| Role | At a glance | Motion and gameplay | Reference species |
+| --- | --- | --- | --- |
+| Tank | Low, wide stance, short legs and a continuous shell or plates | Planted feet and subtle breathing. Large health pool and conditional or constant protection | Mossback, Acornshield |
+| Bruiser | Broad shoulders, strong jaw, visible striking limb or club | Step into the hit. Can trade blows and push through an injury or a tough target | Embertail, Flintjaw |
+| Assassin | Slender waist, swept outline, oversized bolt, ribbon or flame trail | Long forward strike and tail follow-through. High attack and low health. Pick the right moment | Galespark, Cometmane |
+| Healer | Open fins, petals or a bell with a soft, rounded outline | Flowing arcs. Restore teammates through ordinary hits or spells | Reedwing, Coralbell |
+| Mage | Upright profile, radiant focus above the eyes or along the crest | Build a readable casting pose. Extra damage depends on a spell or matchup | Candlewick, Pearlfin |
+| Controller | Encircling mist, sweeping fins or a wing that can close around the body | Hint at the incoming attack the dragon can weaken. Keep any protected silhouette legible | Mistpuff, Eclipsewing |
 
-## Før større artsutvidelser
-Dagens klient laster to ark med 12 drager og 9 miljømotiver. Del videre utvidelser i mindre ark som lastes ved behov, med små portretter for drageboken. Mål minne og bildefrekvens på fysisk mobil. Animerte posisjoner og partikler er første trinn. Neste trinn er separate ledd og gjenbrukbare bevegelser per kroppsform. Bevar lagdelte kildefiler for nye figurer.
+### Three independent signals
+
+- **Species and role** come from the body shape, head and tail. Give every species one signature feature that survives all three ages. Hatchlings have larger faces and short limbs. Adults have mature crests, shells, fins or wings. Keep the core silhouette recognizable after a Wild mutation.
+- **Element** comes from materials, the native palette and the elemental emblem. Use embers and hot stone for Fire, fins and ripples for Water, leaves and seeds for Nature, arcs and streamers for Storm. A recolor remains the same element. Dark wings on Eclipsewing still carry Storm markings.
+- **Rarity** comes from the border, stars and small ornaments. A Common tank can outlast a Legendary assassin. Cosmetic looks do not change power. Genetic bonuses, mastery and training are separate from native growth.
+
+### Illustration and animation
+
+Use original, full-body art facing right in three-quarter profile. The game mirrors opponents. Light from above left, give edges dark local color, keep eye highlights crisp and shade the underside with cool tones. Keep air between the tail and wing, avoid text and omit baked ground shadows. Buildings use a high three-quarter view, rounded bases, a legible entrance and one unmistakable feature. Keep the nest, dragons and actions in view. Reveal placement controls only in build and move modes.
+
+Measure the head, shoulder and tail on every pose. On a wingless dragon the shoulder moves the shell or mantle gently. Armor, crest and mutations must attach to the painted body. Inspect all three ages with original and Wild markings, in Idle, Flight and Strike, in both directions, and with reduced motion.
+
+### UI and balance
+
+Use a small shape for each role. Shield, fist, crossed blades, heart, star and eye must read without color. Pair the seal with live English text in the Book, profile and matchup. In combat use one seal inside each nameplate with an accessible role name. Keep the dragon and its tap target clear. Put passive conditions under Abilities, next to the selected opponent’s rule. Preserve guardian warnings and timing feedback.
+
+Separate current HP and ATK from level-one values and growth per level. Compare every species against the same maximum for each stat. Show signed increments in numbers. Role filters include Wild dragons and keep undiscovered species anonymous. [The roster](IDENTITY.md) lists the mechanical contract.
+
+### Adding a species
+
+1. Choose a stable ID, element, role, weakness, unlock and attainable parents. Add the entry to `docs/game.mjs` and its native numbers and conditional passive to `docs/identity.mjs`. The same rule applies to both sides of a campaign encounter. Check that the effect can actually trigger.
+2. Export all three transparent WebP poses with at least eight clear pixels on each edge. Register pixel rectangles in `docs/atlas.mjs` and stage landmarks in `docs/traits.mjs`. Group new species on bounded sheets. Check both light and dark backgrounds.
+3. Verify the Dragon Book, Collection, nest, island and battle on mobile. Inspect overlap, mirroring, legibility and stage changes. Test an existing save, a newly hatched Wild dragon, a mirror matchup and a target change offline.
+4. Run `npm run island`, `npm run studio`, `node qa/identity-balance.mjs` and `node qa/identity-mobile.cjs`. A phone playtest should also check frame rate and whether an unfamiliar player can identify the role without labels. Update the PWA cache and asset list before publishing.
 
 ## Windfarers interface
 

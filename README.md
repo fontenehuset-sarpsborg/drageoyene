@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
  
+[Dragon Identity 2.0](design/IDENTITY.md) · Six combat roles, 24 species passives and 72 original growth portraits. [Art direction](design/ART-DIRECTION.md)
+
 [Dragon Collection 2.0](design/COLLECTION.md) · Find 24 species, trace your dragons’ family trees and complete nine sets for food and coins.
 
 [Keeper’s Journey 2.0](design/KEEPERS-JOURNEY.md) · Meet Mira, follow six chapters, earn nine crests and play three weekly challenges.
@@ -30,7 +32,7 @@
 
 **[Spilldesign for 3D-utgaven](design/SPILLDESIGN.md)** · Her står reglene for videre utvikling, inkludert 30 minutters parring og 30 minutters klekking. Avsnittene nedenfor beskriver dagens versjon.
 
-Gratis PWA med 12 originale dragearter, 12 kampanjenivåer, deterministiske hybrider, fellesarena og offline-støtte. Ingen mikrotransaksjoner, reklame, energisystem eller tilfeldige kjøp.
+Gratis PWA med 24 originale dragearter, 12 kampanjenivåer, deterministiske hybrider, fellesarena og offline-støtte. Ingen mikrotransaksjoner, reklame, energisystem eller tilfeldige kjøp.
 
 ## Kjør lokalt
 ```sh

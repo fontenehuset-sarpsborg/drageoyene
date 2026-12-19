@@ -111,8 +111,9 @@ test('Only committed actions in won campaign fights count, including every survi
   assert.equal(casualty.status,'won')
   assert.equal(casualty.players[0].hp,0)
   assert.equal(recordWeek(s,casualty,1,monday),0)
-  const lost=play('guard',B.stages[3])
+  const lost=play('guard',B.stages[11])
   assert.equal(lost.status,'lost')
+  assert.equal(recordWeek(s,lost,11,monday),0)
   for(const battle of [lost,{...b,status:'active'},{...b,lesson:{index:0}},
     {...b,stage:B.trials[0]},{...b,stage:dailyStage('2026-12-16')},
     {...b,tactical:false},{...b,moves:[]},{...b,enemies:[{hp:1}]},null]){

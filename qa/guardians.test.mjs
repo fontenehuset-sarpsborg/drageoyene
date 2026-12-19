@@ -95,6 +95,9 @@ test('Special replaces the entire counter even when a different rival was target
       const b=encounter(index)
       // Offset the trigger so the same special lands both on and off a power turn.
       b.turn=B.powerInterval-(1+delay)+(power?0:1)
+      // Account for Moonshadow on the opening strike when the offset changes.
+      const e=boss(b)
+      e.hp=Math.floor(e.max*.70)+damage(b.players[0],e,1,{power:(b.turn+1)%B.powerInterval===0})
       play(b,attack(b.stage.boss))
       if(delay===2)play(b,attack(0))
       assert.equal(guardianState(b).remaining,1)

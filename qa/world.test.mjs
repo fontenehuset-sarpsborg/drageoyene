@@ -37,14 +37,15 @@ test('The third and fourth fights in each region have a stronger boss in a singl
       assert.ok(Number.isInteger(stage.boss)&&b.enemies[stage.boss],stage.name)
       if(index%4===3)assert.equal(rarity(stage.foes[stage.boss]),'Legendary',stage.name)
     }
+    const normal=createBattle({...stage,boss:undefined},DAILY_TEAM).enemies
     for(const [slot,e] of b.enemies.entries()){
       assert.equal(e.hp,e.max)
       if(index%4>=2&&slot===stage.boss){
-        assert.equal(e.max,stage.hp+slot*5+(index%4===2?B.atlas.miniHp:B.atlas.bossHp))
-        assert.equal(e.atk,stage.atk+slot+(index%4===2?B.atlas.miniAtk:B.atlas.bossAtk))
+        assert.equal(e.max,normal[slot].max+(index%4===2?B.atlas.miniHp:B.atlas.bossHp))
+        assert.equal(e.atk,normal[slot].atk+(index%4===2?B.atlas.miniAtk:B.atlas.bossAtk))
       }else{
-        assert.equal(e.max,stage.hp+slot*5)
-        assert.equal(e.atk,stage.atk+slot)
+        assert.equal(e.max,normal[slot].max)
+        assert.equal(e.atk,normal[slot].atk)
       }
     }
   }

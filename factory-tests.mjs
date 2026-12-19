@@ -40,7 +40,7 @@ test('Breed at the advertised gate, hatch after an hour, feed and use a skill',(
   assert.equal(s.homes[d.id],-1)
   assert.ok(feed(s,d.id,true))
   const b=createBattle(B.stages[0],[d.id],s.levels)
-  assert.equal(b.players[0].hp,d.hp+B.levelHp)
+  assert.equal(b.players[0].hp,d.hp+d.hpStep)
   for(const type of ['guard','guard','skill'])assert.ok(act(b,{type}))
   assert.ok(b.enemies[0].hp<b.enemies[0].max)
  }

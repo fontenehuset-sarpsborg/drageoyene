@@ -109,6 +109,8 @@ async function journey(){
     await report('Collection offline',document.querySelector('.codexTally').textContent)
     await act('close')
     await act('inspect:ember')
+    check(document.querySelector('.identityPanel .passiveName')?.textContent==='Last Ember','species passive offline')
+    check(document.querySelector('.identityGrowth')?.textContent.includes('116 HP'),'species growth offline')
     await act('academy:ember')
     await act('academyTab:build')
     const selected=await until('equipped signature',()=>find('[data-action="equipAlt:skill"]'))

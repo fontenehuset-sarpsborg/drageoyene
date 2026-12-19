@@ -76,7 +76,7 @@ async function test(page){
   // Win the opening formation with the original starter team.
   await page.emulateMedia({reducedMotion:'reduce'})
   await tap('start:0')
-  for(const [index,action] of ['attack','attack','skill','attack','attack'].entries()){
+  for(const [index,action] of ['attack','attack','skill','attack'].entries()){
     await turn(index)
     await tap('move:'+action)
   }

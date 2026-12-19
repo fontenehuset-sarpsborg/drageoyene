@@ -33,7 +33,7 @@ body .modal-back>.modal:has(.codexPanel){
 }
 .codexPanel{height:100%;text-align:left;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;line-height:1.15;grid-template-columns:minmax(0,1fr)}
 .codexPanel *{min-width:0}
-.codexPanel header,.codexPager,.codexFamily h3,.codexFamily footer,.codexModes,.fieldNotes>div{display:flex;align-items:center;gap:7px}
+.codexPanel header,.codexPager,.codexFamily h3,.codexFamily footer,.codexModes,.fieldNotes>div:last-child{display:flex;align-items:center;gap:7px}
 .codexPanel header>.emblem{width:40px;height:40px}
 body .modal .codexPanel h2{font-size:23px;margin:0}
 .codexTally{margin-left:auto;min-width:23%;font-size:14px;color:var(--ink);text-align:center;font-weight:800}
@@ -95,7 +95,7 @@ body .codexPanel button.codexMutation:disabled{opacity:1;color:#b7d3dc;backgroun
 .codexDetail h3{margin-top:6px;font-size:25px}
 .fieldNotes small{color:var(--gem);font-weight:800}
 .fieldNotes p{font-size:15px;line-height:1.45}
-.fieldNotes>div{justify-content:center;flex-wrap:wrap}
+.fieldNotes>div:last-child{justify-content:center;flex-wrap:wrap}
 .fieldNotes button{min-height:42px}
 .codexVista,.nestHub .discovery.born{
  position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(175px,35dvh,350px);

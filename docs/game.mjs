@@ -1,9 +1,13 @@
+import {IDENTITY,identity,speciesStats,rivalStats,traitFactor,aidTeam} from './identity.mjs'
 import {WEEK_BALANCE} from './keeper-week.mjs'
 import {evaluateLesson,startLesson} from './lessons.mjs'
 import {traits} from './traits.mjs'
 // Balance settings. All progression is earned in play.
 const plots=[['Nest',0,0],['Ember Den',30,0],['Tide Hall',35,1],['Root Grove',40,2],['Storm Spire',50,3],['Forge',60,4],['Watchtower',75,5]]
 export const BALANCE = {
+  identity:IDENTITY,
+  // The ranked Daily replay uses these fixed values on the server.
+  dailyTeam:{ember:[106,22],brook:[112,20],fern:[126,18]},
   collection:{
     pageSize:8,
     // Permanent sets. Membership is by species, never rolled rarity or color.
@@ -157,7 +161,7 @@ export const BALANCE = {
   phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350, specialMs:590, powerInterval:3, powerScale:1.3, perfectFocus:2,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
-  growth:[1,2,4], evolutionMs:3000, maxLevel: 5, levelHp: 13, levelAttack: 3,
+  growth:[1,2,4], evolutionMs:3000, maxLevel: 5,
   mastery:{
     ranks:3,pointsPerLevel:1,
     fang:{title:'Sunfang',atk:2,threshold:.50,hunt:1.15,koFocus:1},
@@ -268,43 +272,43 @@ export const BALANCE = {
   elements: ['Fire','Water','Nature','Storm'],
   strong: {Fire:'Nature',Nature:'Storm',Storm:'Water',Water:'Fire'},
   dragons: [
-    {id:'ember',name:'Embertail',element:'Fire',hp:106,atk:22,skill:'Solar Burst',color:'#ee8254',accent:'#ffcf6d',unlock:0,form:0},
-    {id:'brook',name:'Reedwing',element:'Water',hp:112,atk:20,skill:'Tidal Wave',color:'#55beca',accent:'#a7f5e9',unlock:0,form:1},
-    {id:'fern',name:'Mossback',element:'Nature',hp:126,atk:18,skill:'Primal Force',color:'#80b56a',accent:'#dbec9b',unlock:0,form:2},
-    {id:'kite',name:'Galespark',element:'Storm',hp:96,atk:25,skill:'Thunder Trail',color:'#a89ce5',accent:'#ecdeff',unlock:1,form:3},
-    {id:'cinder',name:'Copperhide',element:'Fire',hp:137,atk:23,skill:'Flame Crown',color:'#c56751',accent:'#ffd083',unlock:3,form:2},
-    {id:'opal',name:'Pearlfin',element:'Water',hp:124,atk:24,skill:'Moon Current',color:'#668cd6',accent:'#d2f8ff',unlock:5,form:3},
-    {id:'thicket',name:'Barkhorn',element:'Nature',hp:151,atk:23,skill:'Giant Root',color:'#557e62',accent:'#c8f3a1',unlock:7,form:0},
-    {id:'aurora',name:'Northsail',element:'Storm',hp:118,atk:30,skill:'Sky Rift',color:'#9775c8',accent:'#ffb9ec',unlock:9,form:1},
-    {id:'star',name:'Starflare',element:'Fire',hp:139,atk:31,skill:'Starfall',color:'#ef9c6a',accent:'#fff5ba',unlock:12,form:3},
-    {id:'sunroot',name:'Sunroot',element:'Nature',hp:141,atk:25,skill:'Sun Bloom',color:'#dbab67',accent:'#edecaa',unlock:0,form:2,recipe:['ember','fern']},
-    {id:'skytide',name:'Skytide',element:'Storm',hp:125,atk:27,skill:'Cloudburst',color:'#78b7d6',accent:'#e0c6ff',unlock:6,form:1,recipe:['brook','kite']},
-    {id:'jade',name:'Jadestream',element:'Water',hp:153,atk:27,skill:'Jade Flood',color:'#53bca0',accent:'#d8ffbb',unlock:10,form:0,recipe:['fern','opal']},
-    {id:'puff',name:'Mistpuff',element:'Water',hp:121,atk:19,skill:'Bubble Barrage',color:'#62cdc9',accent:'#d0ffff',unlock:0,form:1,recipe:['ember','brook'],
+    {id:'ember',name:'Embertail',element:'Fire',skill:'Solar Burst',color:'#ee8254',accent:'#ffcf6d',unlock:0,form:0},
+    {id:'brook',name:'Reedwing',element:'Water',skill:'Tidal Wave',color:'#55beca',accent:'#a7f5e9',unlock:0,form:1},
+    {id:'fern',name:'Mossback',element:'Nature',skill:'Primal Force',color:'#80b56a',accent:'#dbec9b',unlock:0,form:2},
+    {id:'kite',name:'Galespark',element:'Storm',skill:'Thunder Trail',color:'#a89ce5',accent:'#ecdeff',unlock:1,form:3},
+    {id:'cinder',name:'Copperhide',element:'Fire',skill:'Flame Crown',color:'#c56751',accent:'#ffd083',unlock:3,form:2},
+    {id:'opal',name:'Pearlfin',element:'Water',skill:'Moon Current',color:'#668cd6',accent:'#d2f8ff',unlock:5,form:3},
+    {id:'thicket',name:'Barkhorn',element:'Nature',skill:'Giant Root',color:'#557e62',accent:'#c8f3a1',unlock:7,form:0},
+    {id:'aurora',name:'Northsail',element:'Storm',skill:'Sky Rift',color:'#9775c8',accent:'#ffb9ec',unlock:9,form:1},
+    {id:'star',name:'Starflare',element:'Fire',skill:'Starfall',color:'#ef9c6a',accent:'#fff5ba',unlock:12,form:3},
+    {id:'sunroot',name:'Sunroot',element:'Nature',skill:'Sun Bloom',color:'#dbab67',accent:'#edecaa',unlock:0,form:2,recipe:['ember','fern']},
+    {id:'skytide',name:'Skytide',element:'Storm',skill:'Cloudburst',color:'#78b7d6',accent:'#e0c6ff',unlock:6,form:1,recipe:['brook','kite']},
+    {id:'jade',name:'Jadestream',element:'Water',skill:'Jade Flood',color:'#53bca0',accent:'#d8ffbb',unlock:10,form:0,recipe:['fern','opal']},
+    {id:'puff',name:'Mistpuff',element:'Water',skill:'Bubble Barrage',color:'#62cdc9',accent:'#d0ffff',unlock:0,form:1,recipe:['ember','brook'],
      lore:'Mistpuff carries fresh rain in its cheeks and sneezes tiny clouds when startled.'},
-    {id:'sprig',name:'Sprigstep',element:'Nature',hp:110,atk:23,skill:'Briar Leap',color:'#70cb9a',accent:'#dcffab',unlock:1,form:2,recipe:['brook','fern'],
+    {id:'sprig',name:'Sprigstep',element:'Nature',skill:'Briar Leap',color:'#70cb9a',accent:'#dcffab',unlock:1,form:2,recipe:['brook','fern'],
      lore:'A trail of curled ferns marks every shortcut Sprigstep takes through the woods.'},
-    {id:'flint',name:'Flintjaw',element:'Fire',hp:143,atk:21,skill:'Basalt Break',color:'#e57848',accent:'#ffba6a',unlock:3,form:0,recipe:['ember','cinder'],
+    {id:'flint',name:'Flintjaw',element:'Fire',skill:'Basalt Break',color:'#e57848',accent:'#ffba6a',unlock:3,form:0,recipe:['ember','cinder'],
      lore:'Flintjaw taps its heavy tail against the cliffs to hear where the lava runs.'},
-    {id:'ribbon',name:'Ribbonbolt',element:'Storm',hp:102,atk:26,skill:'Static Spiral',color:'#b98ee4',accent:'#ffe7ff',unlock:2,form:3,recipe:['ember','kite'],
+    {id:'ribbon',name:'Ribbonbolt',element:'Storm',skill:'Static Spiral',color:'#b98ee4',accent:'#ffe7ff',unlock:2,form:3,recipe:['ember','kite'],
      lore:'Sailors watch its fluttering horns to spot a change of wind before the sails turn.'},
-    {id:'coral',name:'Coralbell',element:'Water',hp:117,atk:26,skill:'Reef Chime',color:'#5f8cdb',accent:'#ffaea7',unlock:5,form:1,recipe:['brook','opal'],
+    {id:'coral',name:'Coralbell',element:'Water',skill:'Reef Chime',color:'#5f8cdb',accent:'#ffaea7',unlock:5,form:1,recipe:['brook','opal'],
      lore:'The shell on its tail rings at low tide to guide stranded reef fish home.'},
-    {id:'acorn',name:'Acornshield',element:'Nature',hp:154,atk:22,skill:'Oakwall Roll',color:'#ab6939',accent:'#cded75',unlock:7,form:2,recipe:['fern','thicket'],
+    {id:'acorn',name:'Acornshield',element:'Nature',skill:'Oakwall Roll',color:'#ab6939',accent:'#cded75',unlock:7,form:2,recipe:['fern','thicket'],
      lore:'Acornshield curls around fallen seeds until their first roots take hold.'},
-    {id:'candle',name:'Candlewick',element:'Fire',hp:113,atk:27,skill:'Wick Flare',color:'#eaa447',accent:'#fff1bc',unlock:4,form:0,recipe:['cinder','fern'],
+    {id:'candle',name:'Candlewick',element:'Fire',skill:'Wick Flare',color:'#eaa447',accent:'#fff1bc',unlock:4,form:0,recipe:['cinder','fern'],
      lore:'On foggy nights Candlewick perches on the pier and lights the last boat in.'},
-    {id:'squall',name:'Squallfin',element:'Storm',hp:130,atk:25,skill:'Gale Sweep',color:'#6168ba',accent:'#fff382',unlock:6,form:3,recipe:['kite','cinder'],
+    {id:'squall',name:'Squallfin',element:'Storm',skill:'Gale Sweep',color:'#6168ba',accent:'#fff382',unlock:6,form:3,recipe:['kite','cinder'],
      lore:'One sweep of its fins parts a rainstorm just long enough for the gulls to pass.'},
-    {id:'glacier',name:'Glacierune',element:'Water',hp:158,atk:24,skill:'Crystal Surge',color:'#85bde5',accent:'#e3ffff',unlock:9,form:1,recipe:['opal','aurora'],
+    {id:'glacier',name:'Glacierune',element:'Water',skill:'Crystal Surge',color:'#85bde5',accent:'#e3ffff',unlock:9,form:1,recipe:['opal','aurora'],
      lore:'Each winter a new blue line freezes into its crest, recording the coldest night.'},
-    {id:'orchid',name:'Orchidveil',element:'Nature',hp:131,atk:28,skill:'Petal Veil',color:'#53b897',accent:'#ff9dde',unlock:8,form:2,recipe:['thicket','opal'],
+    {id:'orchid',name:'Orchidveil',element:'Nature',skill:'Petal Veil',color:'#53b897',accent:'#ff9dde',unlock:8,form:2,recipe:['thicket','opal'],
      lore:'When its frill opens at dusk, moths gather to dance in the perfumed air.'},
-    {id:'comet',name:'Cometmane',element:'Fire',hp:129,atk:32,skill:'Meteor Pounce',color:'#ed5355',accent:'#ffe88b',unlock:12,form:0,recipe:['star','cinder'],
+    {id:'comet',name:'Cometmane',element:'Fire',skill:'Meteor Pounce',color:'#ed5355',accent:'#ffe88b',unlock:12,form:0,recipe:['star','cinder'],
      lore:'Its fiery mane sheds gold sparks that drift over Tidehaven like a shower of stars.'},
-    {id:'eclipse',name:'Eclipsewing',element:'Storm',hp:144,atk:28,skill:'Midnight Arc',color:'#625faa',accent:'#ffdd76',unlock:11,form:3,recipe:['aurora','kite'],
+    {id:'eclipse',name:'Eclipsewing',element:'Storm',skill:'Midnight Arc',color:'#625faa',accent:'#ffdd76',unlock:11,form:3,recipe:['aurora','kite'],
      lore:'At midnight it stretches its wings across the bay and traces lost constellations.'}
-  ],
+  ].map(d=>({...d,...identity(d.id)})),
   atlas:{
     starsToReveal:6, trialFood:30, miniHp:12, miniAtk:2, bossHp:24, bossAtk:3,
     ward:.65, rootGuard:.8, stormFury:1.18
@@ -355,13 +359,21 @@ export function dailyStage(date){
 }
 export function multiplier(a,b){return BALANCE.strong[a]===b?BALANCE.advantageous:BALANCE.strong[b]===a?BALANCE.disadvantaged:1}
 export function createBattle(stage,team,levels={}){
-  const players=team.map(id=>{const d=dragon(id),l=levels[id]||1;let max=d.hp+(l-1)*BALANCE.levelHp;return {id,max,hp:max,atk:d.atk+(l-1)*BALANCE.levelAttack,focus:0}});
+  const daily=stage.region==='Daily Arena'
+  const profiled=BALANCE.stages.some(s=>s.region===stage.region)||stage.trial!==undefined
+  const flags=profiled?{identity:true}:{}
+  const players=team.map(id=>{
+    const preset=daily&&BALANCE.dailyTeam[id]
+    const {hp,atk}=preset?{hp:preset[0],atk:preset[1]}:speciesStats(id,levels[id]||1)
+    return {id,max:hp,hp,atk,focus:0,...flags}
+  })
   const enemies=stage.foes.map((id,i)=>{
     const boss=stage.boss===i,mini=stage.trait==='mini',cfg=BALANCE.atlas
-    const hp=stage.hp+i*5+(boss?(mini?cfg.miniHp:cfg.bossHp):0)
-    const atk=stage.atk+i+(boss?(mini?cfg.miniAtk:cfg.bossAtk):0)
-    return {id,max:hp,hp,atk,focus:0,...(boss?{boss:true,trait:stage.trait||'trial'}:{})}
-  });
+    const base=profiled?rivalStats(id,stage):{hp:stage.hp+i*5,atk:stage.atk+i}
+    const hp=base.hp+(boss?(mini?cfg.miniHp:cfg.bossHp):0)
+    const atk=base.atk+(boss?(mini?cfg.miniAtk:cfg.bossAtk):0)
+    return {id,max:hp,hp,atk,focus:0,...flags,...(boss?{boss:true,trait:stage.trait||'trial'}:{})}
+  })
   return {stage,players,enemies,p:0,e:0,turn:0,status:'active',moves:[],log:['Choose your first move.'],events:[]};
 }
 const M=BALANCE.mastery
@@ -395,9 +407,9 @@ export function setMastery(s,id,ranks){
   return true
 }
 export function personalStats(s,id,plan=mastery(s,id),training=academyPlan(s,id).build){
-  const d=dragon(id),g=genes(s,id),levels=(s.levels[id]||1)-1
-  return {hp:d.hp+levels*BALANCE.levelHp+g.hpBonus+(plan.scale?M.scale.hp:0)+training.vitality*school.vitality,
-    atk:d.atk+levels*BALANCE.levelAttack+g.atkBonus+(plan.fang?M.fang.atk:0)+training.power*school.power}
+  const d=speciesStats(id,s.levels[id]||1),g=genes(s,id)
+  return {hp:d.hp+g.hpBonus+(plan.scale?M.scale.hp:0)+training.vitality*school.vitality,
+    atk:d.atk+g.atkBonus+(plan.fang?M.fang.atk:0)+training.power*school.power}
 }
 export function applyMastery(s,b){
   if(!b.tactical||b.stage.region==='Daily Arena'||b.turn!==0||b.status!=='active')return
@@ -412,14 +424,15 @@ export function applyMastery(s,b){
 }
 export const guardHealing=p=>BALANCE.guardHeal+(p.mastery?.scale>=2?M.scale.bonusHeal:0)+(p.training?.recovery||0)*school.recovery
 const alive = list=>list.some(d=>d.hp>0);
-export function damage(a,b,m=1){
+export function damage(a,b,m=1,context={cast:m>1}){
  const cfg=BALANCE.atlas
  if(b.trait==='ward'&&b.hp===b.max)m*=cfg.ward
  const basic=m===1
  if(b.trait==='root'&&basic)m*=cfg.rootGuard
  if(basic&&a.mastery?.fang>=2&&b.hp<=b.max*M.fang.threshold)m*=M.fang.hunt
  if(a.trait==='fury'&&a.hp*2<=a.max)m*=cfg.stormFury
- return Math.max(1,Math.round(a.atk*m*multiplier(dragon(a.id).element,dragon(b.id).element)))
+ const match=multiplier(dragon(a.id).element,dragon(b.id).element)
+ return Math.max(1,Math.round(a.atk*m*match*traitFactor(a,b,match,context)))
 }
 const percent=n=>Math.round(n*100)+'%'
 export function signature(id){
@@ -557,6 +570,9 @@ function resolveTurn(b,move){
   }
   const warning=guardianState(b)
   b.events=[]; b.moves.push({...move});b.turn++;
+  const procs=[]
+  if(p.identity)b.traitEvents=procs
+  const powerTurn=b.turn%BALANCE.powerInterval===0
   let reduction=1
   let combo=null
   const hit=(unit,scale)=>{
@@ -565,9 +581,10 @@ function resolveTurn(b,move){
       combo=trigger
       delete e.mark
     }
-    const n=Math.round(damage(unit,e,scale)*(1+(e.exposed||0)))+(trigger?.bonus||0)
+    const n=Math.round(damage(unit,e,scale,{cast:castingAbility,power:powerTurn,procs})*(1+(e.exposed||0)))+(trigger?.bonus||0)
     delete e.exposed
     e.hp=Math.max(0,e.hp-n)
+    aidTeam(unit,b.players,castingAbility,procs)
     return n
   }
   const log=t=>{b.log.unshift(t);b.log=b.log.slice(0,6)};
@@ -648,7 +665,8 @@ function resolveTurn(b,move){
   }
   if((move.type==='switch'||move.type==='tag')&&p.mastery?.wing>=2)reduction*=M.wing.entryScale
   const scale=casting?warning.scale:powerful?BALANCE.powerScale:1
-  let n=damage(attacker,p,scale*reduction)
+  let n=damage(attacker,p,scale*reduction,{cast:casting||powerful,power:powerTurn,procs,counter:true})
+  aidTeam(attacker,b.enemies,casting||powerful,procs,true)
   const rescue=n>=p.hp&&p.mastery?.scale===M.ranks&&!p.savedByScale
   if(rescue){
     n=Math.max(0,p.hp-M.scale.surviveHp)

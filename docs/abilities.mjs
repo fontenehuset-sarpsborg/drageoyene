@@ -1,3 +1,4 @@
+import {identityDuel} from './identity-view.mjs'
 import {BALANCE as B,battleAbility,act,combination,dragon} from './game.mjs'
 
 const types=['technique','skill','ultimate']
@@ -13,8 +14,9 @@ export function forecastMove(b,target,type){
   const clone=structuredClone(b)
   if(!act(clone,type==='guard'||!b.tactical?{type}:{type,target}))return null
   const counter=clone.events.find(x=>x.target==='player'&&x.type==='hit')
+  const aid=clone.traitEvents?.find(e=>e.rival&&e.recipient===b.enemies[target].id)?.heal||0
   return {
-    hit:b.enemies[target].hp-clone.enemies[target].hp+(counter?.caster===target?counter.restored||0:0),
+    hit:b.enemies[target].hp-clone.enemies[target].hp+aid+(counter?.caster===target?counter.restored||0:0),
     ko:!clone.enemies[target].hp,rescue:counter?.passive,gain:clone.players[b.p].focus-b.players[b.p].focus,
     counter:counter?.amount??0,breaks:clone.guardianBreaks!==b.guardianBreaks,
     combo:clone.events.find(e=>e.combo)?.combo,lost:clone.status==='lost',down:!clone.players[b.p].hp
@@ -75,7 +77,7 @@ export function abilityPanel(b,target,{nameOf,btn}){
     '<b>'+p.focus+' focus</b>'+btn('Close','close','small')+'</div>'+
     '<div class="spellCards">'+cards+'</div>'+
     '<div class="comboCue">'+cue(b,foe,element)+'</div>'+
-    '<small class="spellNote">Ultimate once per dragon · Damage before timing bonus</small></div>'
+    '<small class="spellNote">Ultimate once per dragon · Damage before timing bonus</small>'+identityDuel(p,foe)+'</div>'
 }
 
 // Use the same species profiles in the book and in battle, including Wild IDs.

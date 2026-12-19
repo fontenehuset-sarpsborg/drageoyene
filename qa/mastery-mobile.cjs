@@ -67,11 +67,12 @@ async function test(page){
   await page.goto(origin+'/')
   await action('view:dragons').waitFor()
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
-  // Seed food only. Old saves earn their points via the normal feeding flow.
+  // Seed food and unlock Wind Pass so a full-health Galespark survives an untrained hit. Old saves earn their points via the normal feeding flow.
   await page.evaluate(()=>{
     const key='vindfarerne-save-1',s=JSON.parse(localStorage.getItem(key))
     delete s.mastery
     s.food=300
+    s.clears[0]={medals:3,score:100}
     localStorage.setItem(key,JSON.stringify(s))
   })
   await page.context().setOffline(true)
@@ -139,17 +140,23 @@ async function test(page){
   await closed()
   assert.deepEqual(await save(),saved,'Closing a reset draft must retain both builds')
   await page.reload()
-  await action('start:0').waitFor()
+  await action('start:1').waitFor()
   assert.deepEqual((await save()).mastery,saved.mastery)
-  await tap('start:0')
+  await tap('start:1')
   await page.locator('.combat').waitFor()
   assert.equal(await focus(),B.mastery.wing.startFocus+' focus')
-  assert.equal(await hp(1),dragon('brook').hp+B.levelHp+B.mastery.scale.hp)
-  await tap('target:2')
+  assert.equal(await hp(1),dragon('brook').hp+dragon('brook').hpStep+B.mastery.scale.hp)
+  await tap('target:0')
   const damage=async()=>Number((await action('move:attack').innerText()).match(/(\d+)\s*DMG/)[1])
   const trained=await damage()
-  assert.equal(trained,Math.min(Number(await action('target:2').getAttribute('data-hp')),dragon('ember').atk+4*B.levelAttack+B.mastery.fang.atk))
+  assert.equal(trained,Math.min(Number(await action('target:0').getAttribute('data-hp')),dragon('ember').atk+4*dragon('ember').atkStep+B.mastery.fang.atk))
   await shot('campaign')
+  // Check focus separately on a foe whose HP is below the trained hit.
+  await tap('pause')
+  await tap('view:map')
+  await tap('node:0')
+  await tap('start:0')
+  await tap('target:2')
   // Attack a full-health rival. Wing opens at one focus, the attack adds
   // one and the Sunfang knockout passive fills the last pip.
   await tap('move:attack')
@@ -162,7 +169,7 @@ async function test(page){
   await tap('daily')
   await page.locator('.combat').waitFor()
   assert.equal(await focus(),'0 focus','Daily must use the fixed team')
-  assert.equal(await hp(1),dragon('brook').hp)
+  assert.equal(await hp(1),B.dailyTeam.brook[0])
   await tap('pause')
   await tap('view:online')
   await tap('view:dragons')
@@ -175,10 +182,10 @@ async function test(page){
   assert.deepEqual(reset.mastery.brook,saved.mastery.brook)
   for(const key of ['food','coins','levels','meals','team','clears','genes','daily'])assert.deepEqual(reset[key],before[key],key+' changed')
   await page.reload()
-  await tap('start:0')
+  await tap('start:1')
   await page.locator('.combat').waitFor()
   assert.equal(await focus(),'0 focus')
-  await tap('target:2')
+  await tap('target:0')
   assert.ok((await damage())<trained,'Reset must remove the damage bonus')
   assert.deepEqual(errors,[])
   console.log('PASS Offline progression, independent builds, draft cancellation, free reset, campaign and Daily on four layouts')

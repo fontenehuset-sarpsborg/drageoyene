@@ -1,3 +1,4 @@
+import {identityPanel,roleBadge} from './identity-view.mjs'
 import {BALANCE as B,dragon,genes,nestJobs} from './game.mjs'
 import {tiers,traits} from './traits.mjs'
 import {catalog,claimFamily} from './codex.mjs'
@@ -50,7 +51,7 @@ export function openCollection(s,ui,initial={}){
    return '<div class="codexDetail g'+e.tier+'"><div class="codexVista '+(e.owned?'':'unknown')+'">'+hero(e)+'</div>'+
      '<div class="fieldNotes"><small>'+number(e.no)+' · '+e.element+' · '+tiers[e.tier]+'</small><h3>'+title(e)+'</h3>'+
      (e.owned?'<p>'+e.ids.length+' in your care · '+traits[e.id][1]+'<br>'+family+'</p>':'<p>'+clue+'</p>')+
-     '<div>'+btn('‹ Back','codexBack','small')+(e.owned?btn('Family Tree','lineage:'+e.ids[0],'small')+
+     (e.owned?identityPanel(e.id):roleBadge(e.id))+'<div>'+btn('‹ Back','codexBack','small')+(e.owned?btn('Family Tree','lineage:'+e.ids[0],'small')+
        btn('Profile','inspect:'+e.ids[0],'primary small'):action)+'</div></div></div>'
  }
  function species(){

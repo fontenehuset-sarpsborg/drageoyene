@@ -265,7 +265,7 @@ async function test(page,dir){
   await tap('view:online')
   await tap('daily')
   await turn(0)
-  assert.equal(Number(await action('switch:0').getAttribute('data-hp')),dragon('ember').hp)
+  assert.equal(Number(await action('switch:0').getAttribute('data-hp')),B.dailyTeam.ember[0])
   assert.ok((await action('move:skill').innerText()).includes(ability('ember','skill').name))
   assert.equal(await action('abilities').count(),0)
   assert.deepEqual(errors,[])

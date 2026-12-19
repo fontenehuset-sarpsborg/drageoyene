@@ -47,6 +47,7 @@ function campaign(team, policy, builder) {
       assert.ok(feed(s,id,true))
     }
     const b = createBattle(B.stages[index],team,s.levels)
+    b.tactical=true
     // Mirror campaign-only buffs from app.mjs start().
     for (const p of b.players) {
       p.max += (level(6) + level(1 + B.elements.indexOf(dragon(p.id).element))) * B.hpBuff

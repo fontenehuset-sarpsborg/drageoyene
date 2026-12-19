@@ -1,30 +1,60 @@
+// Pivots measured on each transparent cell, in percent from the top left.
+// Hatchling, young and adult. Each pose has head, shoulder and tail x/y pairs.
+const pivots={
+ ember:[[71,44,48,58,23,66], [78,39,51,53,24,65], [80,36,51,52,23,64]],
+ brook:[[76,43,59,53,33,64], [82,40,64,50,28,58], [85,41,63,54,30,57]],
+ fern:[[77,43,53,55,30,63], [79,42,55,54,30,62], [83,42,56,53,30,60]],
+ kite:[[79,48,63,53,35,58], [82,46,63,52,37,55], [87,47,68,50,36,54]],
+ cinder:[[74,47,51,56,24,60], [78,48,54,55,22,60], [81,48,55,55,23,61]],
+ opal:[[74,31,59,55,31,80], [79,36,60,56,29,77], [83,38,61,56,28,75]],
+ thicket:[[77,43,52,55,28,69], [79,41,53,54,27,68], [80,39,54,53,27,72]],
+ aurora:[[77,43,55,55,29,60], [80,35,57,53,27,64], [82,30,58,53,29,63]],
+ star:[[71,41,50,54,34,74], [76,39,52,53,32,74], [77,35,54,54,33,73]],
+ sunroot:[[72,42,52,57,24,76], [74,41,54,58,31,75], [78,40,57,58,31,76]],
+ skytide:[[77,42,65,53,30,69], [81,42,66,51,33,73], [81,34,67,50,30,70]],
+ jade:[[78,47,56,54,26,55], [81,44,56,54,28,55], [83,44,58,55,29,56]],
+ puff:[[70,49,51,58,29,66], [78,44,53,56,26,64], [80,42,56,56,26,64]],
+ sprig:[[75,43,55,56,29,49], [77,39,57,55,31,51], [80,40,58,54,30,48]],
+ flint:[[72,43,54,54,30,54], [74,42,54,54,29,55], [78,41,56,54,29,54]],
+ ribbon:[[80,49,64,55,33,54], [81,47,64,54,33,53], [85,46,64,53,32,56]],
+ coral:[[75,41,57,54,30,62], [81,35,61,52,27,66], [83,38,61,52,28,63]],
+ acorn:[[72,36,51,51,30,63], [77,36,53,52,29,65], [80,37,54,52,31,65]],
+ candle:[[60,49,50,64,33,75], [68,44,53,60,33,73], [70,41,54,59,35,72]],
+ squall:[[78,47,59,56,30,71], [80,44,59,55,29,73], [82,35,61,55,27,70]],
+ glacier:[[76,46,53,55,29,66], [79,44,54,54,29,65], [84,41,55,53,29,64]],
+ orchid:[[77,39,56,56,28,76], [81,34,58,55,28,73], [84,34,58,54,30,69]],
+ comet:[[78,47,62,52,31,48], [80,45,62,52,29,47], [83,44,63,52,36,44]],
+ eclipse:[[76,48,56,56,28,71], [78,44,56,55,27,70], [80,36,58,52,27,70]],
+}
+const anchors=(id,age)=>pivots[id][age].map(point=>point/100)
+
 // tier, marking, palette, hue shift, ink, head pivot, shoulder, tail, wing beat, ornament
 export const tiers=['Common','Uncommon','Rare','Epic','Legendary']
 export const traits={
- ember:[0,'Cinder bars','Rosefire',-30,'#fff27a',.68,.43,.40,.48,.31,.73,4.7],
- brook:[0,'Tide pearls','Deepwater',34,'#aeffff',.72,.41,.46,.46,.30,.66,3.6],
- fern:[0,'Fern veins','Autumn',-46,'#ffef91',.69,.43,.43,.48,.34,.66,3.1],
- kite:[1,'Thunder forks','Volt blue',-56,'#fffb98',.70,.44,.42,.49,.29,.68,5.7],
- cinder:[1,'Forge plates','Brass',27,'#fff4b0',.69,.45,.44,.47,.34,.72,3.3],
- opal:[2,'Lunar crescents','Orchid ice',66,'#ffe8ff',.71,.43,.47,.45,.29,.68,3.7,'Pearl orbit'],
- thicket:[2,'Blossom rings','Redwood',-32,'#ffadcc',.67,.43,.43,.46,.31,.67,2.8,'Petal orbit'],
- aurora:[3,'Peacock eyes','Borealis',-97,'#87fffd',.68,.40,.48,.45,.30,.69,4.2,'Aurora crest'],
- star:[4,'Solar flares','White flame',-43,'#ffffca',.70,.42,.44,.48,.30,.66,4.9,'Solar crown'],
- sunroot:[1,'Sun petals','Wild lilac',-88,'#ffeffc',.70,.42,.42,.48,.33,.68,3.2],
- skytide:[3,'Cloud spirals','Dusk',53,'#fff5bb',.70,.41,.44,.48,.33,.64,3.5,'Cloud crest'],
- jade:[4,'Crystal facets','Royal sapphire',60,'#ffe997',.68,.40,.40,.45,.30,.69,3.9,'Jade crown'],
- puff:[0,'Bubble rings','Raspberry mist',141,'#efffff',.68,.44,.42,.47,.29,.71,3.8],
- sprig:[0,'Vine curls','Maple blush',-112,'#f0ff92',.72,.41,.43,.49,.32,.68,4.2],
- flint:[1,'Fault lines','Blue basalt',-152,'#ffca69',.69,.47,.44,.51,.30,.70,2.7],
- ribbon:[1,'Kite knots','Seafoam',-107,'#fff5ac',.70,.40,.42,.46,.27,.66,5.9],
- coral:[2,'Shell fans','Lagoon',-52,'#ffdbbe',.71,.42,.46,.47,.29,.66,3.9,'Reef orbit'],
- acorn:[2,'Oak scales','Mulberry',-68,'#d8ff8f',.71,.46,.44,.50,.30,.71,2.6,'Amber orbit'],
- candle:[1,'Wax drops','Ice lantern',159,'#fff4af',.70,.42,.43,.47,.30,.70,4.6],
- squall:[2,'Gale chevrons','Rose thunder',91,'#fff575',.68,.45,.41,.49,.28,.69,3.4,'Voltage orbit'],
- glacier:[3,'Frost spires','Polar violet',72,'#dbffff',.70,.44,.43,.47,.32,.73,2.9,'Rime crest'],
- orchid:[3,'Orchid masks','Sunset garden',-83,'#ffb4ef',.68,.41,.41,.47,.31,.67,3.7,'Bloom crest'],
- comet:[4,'Meteor trails','Ghost fire',-153,'#ffe981',.69,.43,.44,.46,.30,.70,5.1,'Meteor crown'],
- eclipse:[4,'Moon sigils','Crimson dusk',105,'#ffe899',.70,.42,.44,.49,.30,.64,3.8,'Lunar crown']
+ ember:[0,'Cinder bars','Rosefire',-30,'#fff27a',...anchors('ember',1),4.7],
+ brook:[0,'Tide pearls','Deepwater',34,'#aeffff',...anchors('brook',1),3.6],
+ fern:[0,'Fern veins','Autumn',-46,'#ffef91',...anchors('fern',1),3.1],
+ kite:[1,'Thunder forks','Volt blue',-56,'#fffb98',...anchors('kite',1),5.7],
+ cinder:[1,'Forge plates','Brass',27,'#fff4b0',...anchors('cinder',1),3.3],
+ opal:[2,'Lunar crescents','Orchid ice',66,'#ffe8ff',...anchors('opal',1),3.7,'Pearl orbit'],
+ thicket:[2,'Blossom rings','Redwood',-32,'#ffadcc',...anchors('thicket',1),2.8,'Petal orbit'],
+ aurora:[3,'Peacock eyes','Borealis',-97,'#87fffd',...anchors('aurora',1),4.2,'Aurora crest'],
+ star:[4,'Solar flares','White flame',-43,'#ffffca',...anchors('star',1),4.9,'Solar crown'],
+ sunroot:[1,'Sun petals','Wild lilac',-88,'#ffeffc',...anchors('sunroot',1),3.2],
+ skytide:[3,'Cloud spirals','Dusk',53,'#fff5bb',...anchors('skytide',1),3.5,'Cloud crest'],
+ jade:[4,'Crystal facets','Royal sapphire',60,'#ffe997',...anchors('jade',1),3.9,'Jade crown'],
+ puff:[0,'Bubble rings','Raspberry mist',141,'#efffff',...anchors('puff',1),3.8],
+ sprig:[0,'Vine curls','Maple blush',-112,'#f0ff92',...anchors('sprig',1),4.2],
+ flint:[1,'Fault lines','Blue basalt',-152,'#ffca69',...anchors('flint',1),2.7],
+ ribbon:[1,'Kite knots','Seafoam',-107,'#fff5ac',...anchors('ribbon',1),5.9],
+ coral:[2,'Shell fans','Lagoon',-52,'#ffdbbe',...anchors('coral',1),3.9,'Reef orbit'],
+ acorn:[2,'Oak scales','Mulberry',-68,'#d8ff8f',...anchors('acorn',1),2.6,'Amber orbit'],
+ candle:[1,'Wax drops','Ice lantern',159,'#fff4af',...anchors('candle',1),4.6],
+ squall:[2,'Gale chevrons','Rose thunder',91,'#fff575',...anchors('squall',1),3.4,'Voltage orbit'],
+ glacier:[3,'Frost spires','Polar violet',72,'#dbffff',...anchors('glacier',1),2.9,'Rime crest'],
+ orchid:[3,'Orchid masks','Sunset garden',-83,'#ffb4ef',...anchors('orchid',1),3.7,'Bloom crest'],
+ comet:[4,'Meteor trails','Ghost fire',-153,'#ffe981',...anchors('comet',1),5.1,'Meteor crown'],
+ eclipse:[4,'Moon sigils','Crimson dusk',105,'#ffe899',...anchors('eclipse',1),3.8,'Lunar crown']
 }
 export const rarity=id=>tiers[traits[id][0]]
 // Genetic colors are baked once into the skin so the portrait, reduced-motion
@@ -64,14 +94,12 @@ export function pigment(ctx,w,h,degrees,flags,accent){
  ctx.putImageData(pixels,0,0)
 }
 
-// Shared by flat portraits and skinned actors. Sheets 6–7 are hatchlings,
-// 8–9 are adults. Young dragons use the original species anchors.
+// The flat and skinned renderers share the same attachment points.
 export function anatomy(id,rect){
- const [,,,,,hx,hy,wx,wy,tx,ty]=traits[id]
  const age=rect[4]>=8?2:rect[4]>=6?0:1
- if(age===0)return {age,hx,hy:hy+.035,wx:wx-.055,wy:wy+.06,tx:tx-.06,ty:ty+.015,span:.55}
- if(age===2)return {age,hx:hx+.085,hy:hy-.11,wx:wx+.08,wy:wy-.05,tx:tx-.045,ty:ty+.018,span:1.25}
- return {age,hx,hy,wx,wy,tx,ty,span:1}
+ const [hx,hy,wx,wy,tx,ty]=anchors(id,age)
+ const slim=['kite','ribbon','comet','sprig','brook'].includes(id)
+ return {age,hx,hy,wx,wy,tx,ty,span:[.55,.81,1.03][age]*(slim?.72:1),slim}
 }
 function ornaments(g,body,w,h,tier,ink,flags){
  const {hx,hy,wx,wy,tx,ty,span,age}=body
@@ -97,17 +125,17 @@ function ornaments(g,body,w,h,tier,ink,flags){
  }
  g.globalAlpha=1
  if(flags.has('Special horns')){
-   crest(hx+.055,hy-[.15,.154,.099][age],'M-3 0Q-4 -7 -12 -14Q-1 -12 3 -2Q2 2 -3 0Z',metal,'M0 -2Q-2 -9 -10 -13',.84)
-   crest(hx-.008,hy-[.12,.11,.082][age],'M3 0Q-1 -9 -9 -10L-15 -15Q-14 -6 -7 -5L-3 1Z',ink,'M0 -2Q-3 -8 -9 -8L-13 -12')
+   crest(hx,hy-(body.slim?.035:.06),'M-3 0Q-4 -7 -12 -14Q-1 -12 3 -2Q2 2 -3 0Z',metal,'M0 -2Q-2 -9 -10 -13',.84)
+   crest(hx-.028,hy-(body.slim?.02:.045),'M3 0Q-1 -9 -9 -10L-15 -15Q-14 -6 -7 -5L-3 1Z',ink,'M0 -2Q-3 -8 -9 -8L-13 -12')
  }
  // Fin and inlaid jewel follow the species-specific tail pivot.
  if(tier>=2||flags.has('Elemental aura')){
    const n=Math.min(tier===4?1.06:.8,(tx-.04)*100/(16*span))
-   crest(tx-.03,ty+.025,'M1 1Q-8 -7 -10 -14Q-14 -9 -9 -3L-16 -5Q-12 4 1 1Z',metal,'M-11 -10Q-11 -4 -3 0L-13 -4',n)
-   crest(tx-.032,ty+.027,'M-4 0L0 -4L4 0L0 4Z',ink,'M-3 0L0 -3L2 -1',n)
+   crest(tx,ty,'M1 1Q-8 -7 -10 -14Q-14 -9 -9 -3L-16 -5Q-12 4 1 1Z',metal,'M-11 -10Q-11 -4 -3 0L-13 -4',n)
+   crest(tx,ty,'M-4 0L0 -4L4 0L0 4Z',ink,'M-3 0L0 -3L2 -1',n)
  }
  if(tier>=3){
-   crest(hx+.067,hy-[.135,.13,.083][age],'M-6 0L-11 -8L-4 -5L-4 -11L2 -5L5 -8L4 -2L0 1Z',metal,'M-6 -2L0 0L3 -2M-4 -9L-2 -5',tier===4?.79:.59)
+   crest(hx-.008,hy-(body.slim?.03:.065),'M-6 0L-11 -8L-4 -5L-4 -11L2 -5L5 -8L4 -2L0 1Z',metal,'M-6 -2L0 0L3 -2M-4 -9L-2 -5',tier===4?.79:.59)
  }
  if(flags.has('Elemental aura')||flags.has('Prismatic')){
    g.globalCompositeOperation='destination-over'
@@ -152,7 +180,8 @@ function ascension(g,body,w,h,path){
  }
  // The full upper wing fan reaches toward the left shoulder pivot.
  if(path==='wing'){
-   g.translate(body.wx*100+1,body.wy*100-3)
+   g.translate(body.wx*100,body.wy*100)
+   if(body.slim)g.scale(.68,.68)
    for(const [dx,dy,s] of [[-5,9,.92],[-2,4,1],[0,-1,.94]]){
      g.save();g.translate(dx,dy);g.scale(s,s)
      draw('M0 1Q-10 -2 -16 -6L-22 -6L-21 -9Q-26 -11 -34 -11Q-23 -19 -11 -12Q-5 -8 0 1Z',paint(-13,-15,-15,1,'#ecffff','#bc95ff','#7045c5','#38175d'),shade)
@@ -163,7 +192,8 @@ function ascension(g,body,w,h,path){
    }
    gem(-2,-2,'#bd79ff')
  }else{
-   g.translate(body.wx*100+16,body.wy*100+14)
+   g.translate(body.wx*100+5,body.wy*100+3)
+   if(body.slim)g.scale(.62,.62)
    if(path==='fang'){
      // A pair of swept, flame-edged fangs with a shared ruby mount.
      draw('M2 1Q-8 -1 -22 5L-18 1L-25 2Q-17 -4 -9 -5L-4 -4Z',paint(-12,-6,-12,5,'#ffdf71','#ff6524','#871931'),shade)
@@ -238,7 +268,7 @@ export function coat(id,image,rect,style=0,genes){
      }
      ctx.shadowBlur=0;ctx.globalAlpha=.73
    }
-   for(const [u,v,size] of [[.21,.24,.74],[.31,.29,.96],[.41,.34,.67],[.57,.56,.56],[.52,.64,.39],[.46,.7,.31],[.27,.75,.46]]){
+   for(const [u,v,size] of [[body.wx,body.wy,.55],[body.tx,body.ty,.42],[.21,.24,.74],[.31,.29,.96],[.41,.34,.67],[.57,.56,.56],[.52,.64,.39],[.46,.7,.31],[.27,.75,.46]]){
      ctx.save();ctx.translate(w*u,h*v);ctx.scale(size*body.span,size*body.span);ctx.stroke(glyph);ctx.fill(glyph,'evenodd');ctx.restore()
    }
  }
