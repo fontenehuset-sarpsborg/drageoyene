@@ -58,3 +58,8 @@
 #havly .house,#havly .brush{height:45px}
 @media(max-width:670px),(orientation:portrait){.islandName{top:16%;transform:translateY(-50%)}}
 @media(max-height:350px){.islandName{display:none}.lens{top:48%;right:max(12px,env(safe-area-inset-right));left:auto;flex-direction:column}.app:has(#havly) .nav{left:8px;transform:none}.islandActions{right:8px;left:auto;bottom:10px;transform:none}.islandActions button{padding:5px 7px}}
+.previewPet canvas{display:block;max-width:160px;height:112px;object-fit:contain;margin:8px auto}
+#nestTimer+progress{accent-color:#ffce64;width:85%;height:16px;margin:10px}
+.islandActions [data-action=breed]{font-variant-numeric:tabular-nums}
+.dragon-card canvas,.dragon-mini canvas{filter:drop-shadow(0 6px 4px #04172160)}
+@media(max-width:390px){.islandActions button{font-size:12px;padding-inline:9px}}

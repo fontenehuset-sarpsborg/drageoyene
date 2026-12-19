@@ -1,10 +1,21 @@
+import {portraits,artwork} from './atlas.mjs'
 import {dragon} from './game.mjs';
 const TAU=Math.PI*2;
 function path(c,fill,stroke,fn,w=2){c.beginPath();fn(c);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
 function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill()}
 function shade(hex,f){let a=parseInt(hex.slice(1),16);return '#'+[a>>16,(a>>8)&255,a&255].map(x=>Math.max(0,Math.min(255,Math.round(x*f))).toString(16).padStart(2,'0')).join('')}
 function canvas(c,w,h){let scale=Math.min(devicePixelRatio||1,2);c.canvas.width=w*scale;c.canvas.height=h*scale;c.scale(scale,scale);}
-export function drawDragon(el,id){const d=dragon(id);if(!d)return;let c=el.getContext('2d');canvas(c,320,240);let col=d.color,lit=d.accent,edge=shade(col,.45),shadow=shade(col,.74),light=shade(col,1.18);c.lineJoin='round';c.lineCap='round';
+export function drawDragon(el,id){
+ const rect=portraits[id]
+ if(rect)artwork().then(([img])=>{
+   if(!el.isConnected||el.dataset.dragon!==id)return
+   const [x,y,w,h]=rect
+   el.width=w;el.height=h
+   el.getContext('2d').drawImage(img,x,y,w,h,0,0,w,h)
+ }).catch(()=>{})
+ drawFallback(el,id)
+}
+function drawFallback(el,id){const d=dragon(id);if(!d)return;let c=el.getContext('2d');canvas(c,320,240);let col=d.color,lit=d.accent,edge=shade(col,.45),shadow=shade(col,.74),light=shade(col,1.18);c.lineJoin='round';c.lineCap='round';
 ellipse(c,159,215,108,12,'#061e2480');
 // Far wing, curled tail and broad webbed near wing.
 path(c,shadow,edge,c=>{c.moveTo(154,145);c.bezierCurveTo(87,123,68,48,80,23);c.bezierCurveTo(104,50,128,27,148,74);c.bezierCurveTo(162,105,175,108,188,128);c.lineTo(164,158)},3);

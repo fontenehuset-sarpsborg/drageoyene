@@ -1,5 +1,6 @@
 // Endre alle spillbalanseverdier her. Ingen betalingsmekanikker.
 export const BALANCE = {
+  phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
   plots:[['Rede',0,0],['Glødhule',30,0],['Tidehall',35,1],['Rotlund',40,2],['Stormspir',50,3],['Smie',60,4],['Vakttårn',75,5]],buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   maxLevel: 5, upgradeBase: 45, upgradeStep: 35, levelHp: 13, levelAttack: 3,
@@ -84,7 +85,35 @@ export function unlocked(s){return BALANCE.dragons.filter(d=>d.unlock<=Object.ke
 export function upgradeCost(level){return BALANCE.upgradeBase+(level-1)*BALANCE.upgradeStep}
 export function claim(s,index,b){if(b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
 
-export function hatch(s,id){let d=dragon(id);if(!d?.recipe||d.unlock>Object.keys(s.clears).length||unlocked(s).some(x=>x.id===id)||!d.recipe.every(id=>unlocked(s).some(x=>x.id===id)))return false;s.hatched??=[];s.hatched.push(id);s.levels[id]=1;return true}
+function eligible(s,id){
+ const d=dragon(id),owned=new Set(unlocked(s).map(x=>x.id))
+ return !!d?.recipe && d.unlock<=Object.keys(s.clears).length && !owned.has(id) && d.recipe.every(parent=>owned.has(parent))
+}
+export function startPair(s,id,now=Date.now()){
+ if(s.egg||!eligible(s,id))return false
+ s.egg=id
+ s.pairedAt=now
+ return true
+}
+export function eggPhase(s,now=Date.now()){
+ if(!s.egg)return null
+ // An egg in a v5 save had already completed both phases.
+ const elapsed=Number.isFinite(s.pairedAt)?Math.max(0,now-s.pairedAt):Infinity
+ const duration=BALANCE.phaseMs
+ if(elapsed>=2*duration)return {name:'Klar',remaining:0}
+ const pairing=elapsed<duration
+ return {name:pairing?'Parring':'Klekking',remaining:(pairing?duration:2*duration)-elapsed}
+}
+export function hatch(s,id,now=Date.now()){
+ if(!id||id!==s.egg||eggPhase(s,now)?.remaining!==0||!eligible(s,id))return false
+ s.hatched??=[]
+ s.hatched.push(id)
+ s.levels[id]=1
+ s.egg=null
+ delete s.pairedAt
+ return true
+}
+
 
 export function clearField(save,i){
   const price=BALANCE.removal[save.debris?.[i]]

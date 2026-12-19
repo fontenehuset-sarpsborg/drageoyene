@@ -1,0 +1,20 @@
+// Pixel rectangles [left, top, width, height]. Stable species IDs, independent of balance order.
+export const portraits=Object.fromEntries(
+ 'ember brook fern kite cinder opal thicket aurora star sunroot skytide jade'.split(' ').map((id,n)=>{
+  const x=[0,364,722,1085,1448], y=[0,340,706,1086],i=n%4,j=Math.floor(n/4)
+  return [id,[x[i]+2,y[j]+2,x[i+1]-x[i]-4,y[j+1]-y[j]-4]]
+ }))
+export const buildings=[
+ [5,836,400,392],[8,2,415,389],[427,13,380,377],[828,2,419,391],
+ [15,396,391,420],[420,401,405,416],[864,395,378,423],
+ [416,819,410,414],[829,845,421,388]
+]
+let loading
+export function artwork(){
+ return loading??=Promise.all(['flock','havly'].map(async name=>{
+   const image=new Image()
+   image.src=new URL('./'+name+'.webp',import.meta.url).href
+   await image.decode()
+   return image
+ }))
+}

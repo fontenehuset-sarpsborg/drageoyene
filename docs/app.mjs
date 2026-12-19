@@ -1,5 +1,6 @@
+import {artwork,portraits,buildings} from './atlas.mjs'
 import {sb,api,leaderboard,loadProgress,writeProgress} from './cloud.mjs';
-import {BALANCE as B,clearField,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,upgradeCost,claim,multiplier,hatch} from './game.mjs';
+import {BALANCE as B,clearField,dragon,dayKey,DAILY_TEAM,dailyStage,createBattle,act,result,newSave,unlocked,upgradeCost,claim,multiplier,startPair,eggPhase,hatch} from './game.mjs';
 import {drawDragon,drawLandscape} from './art.mjs';
 const app=document.querySelector('#app'), KEY='vindfarerne-save-1';
 const readLocal=k=>{try{let v=JSON.parse(localStorage.getItem(k));return v?.version===1?v:newSave()}catch{return newSave()}};
@@ -83,7 +84,7 @@ case 'relocate':moving=+v;closeModal();render();break;
 case 'cancelmove':moving=-1;render();break;
 case 'breed':pair=[];nest();break;
 case 'parent':pair=pair.includes(v)?pair.filter(x=>x!==v):[...pair.slice(-1),v];nest();break;
-case 'mate':if(child()&&count()>=child().unlock&&!s.hatched.includes(child().id)){s.egg=child().id;save();render();nest();sound('win')}break;
+case 'mate':if(child()&&startPair(s,child().id)){save();render();nest();sound('win')}break;
 case 'crack':crack();break;
 case 'room':closeModal();await requestRoom(v);break;
 case 'play':await requestRoom('play',v,w);break;
@@ -121,22 +122,22 @@ function home(){
  const n=next()<0?11:next()
  const markers=sites().map((p,i)=>{
    const debris=s.debris?.[i]
-   const label=p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' · Egg':''):debris?'Rydd '+debris.toLowerCase():'＋'
+   const label=p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' •':''):debris?'Rydd '+debris.toLowerCase():'＋'
    return btn(label,'lot:'+i,'marker '+(p?'house':debris?'brush':'vacant'),moving>=0&&!!p)
  }).join('')
  return '<section id="havly" class="'+(building||moving>=0?'editing':'')+'">'+markers+
  '<div class="islandName"><strong>Havly</strong><small>'+unlocked(s).length+' drager · Rekord '+s.high+'</small></div><div class="lens"><button aria-label="Zoom inn" data-camera="1.3">+</button><button aria-label="Sentrer øya" data-camera="0">⌖</button><button aria-label="Zoom ut" data-camera=".77">−</button></div>'+
- '<div class="islandActions">'+(moving>=0?btn('Velg tomt · Avbryt','cancelmove'):btn(building?'Ferdig':'Bygg','editIsland')+btn(s.egg?'Klekk egg':'Par drager','breed')+btn('Spill · '+(n+1),'start:'+n,'primary'))+'</div></section>'
+ '<div class="islandActions">'+(moving>=0?btn('Velg tomt · Avbryt','cancelmove'):btn(building?'Ferdig':'Bygg','editIsland')+btn(nestLabel(),'breed')+btn('Spill · '+(n+1),'start:'+n,'primary'))+'</div></section>'
 }
 function showIsland(root){
  const fail=()=>{if(root.isConnected){flat=true;render()}}
- import('./island.mjs').then(({mount})=>{
-   if(root.isConnected)unmount=mount(root,sites(),s.team.map(id=>({...dragon(id),habitat:B.elements.indexOf(dragon(id).element)+1})),s.debris||{},fail)
+ Promise.all([import('./island.mjs'),artwork()]).then(([{mount},images])=>{
+   if(root.isConnected)unmount=mount(root,sites(),s.team.map(id=>({...dragon(id),habitat:B.elements.indexOf(dragon(id).element)+1})),s.debris||{},fail,images,portraits,buildings)
  }).catch(err=>{console.warn('Havly bruker 2D',err);fail()})
 }
 function flatHome(){
  const n=next()<0?11:next()
- return '<section class="sea panel"><div class="arch"><canvas id="world"></canvas>'+plots.map((pt,i)=>{let p=sites()[i];return pin(pt,p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' · Egg':''):s.debris?.[i]?'Rydd':'＋','lot:'+i,p?'built':'empty')}).join('')+s.team.map((id,i)=>'<div class="roam r'+i+'">'+dragonArt(id)+'</div>').join('')+'</div><div class="crest"><small>DRAGEØYENE</small><h2>Havly</h2><small>'+unlocked(s).length+' drager · Rekord '+s.high+'</small></div><div class="dock">'+(moving>=0?btn('Velg ledig tomt · Avbryt','cancelmove'):btn(s.egg?'Klekk egg':'Par drager','breed')+btn('PvP','view:duel')+btn('Spill · '+(n+1),'start:'+n,'primary'))+'</div></section><p class="muted tip">Trykk + for å bygge. Trykk på et bygg for å flytte eller oppgradere det.</p>'
+ return '<section class="sea panel"><div class="arch"><canvas id="world"></canvas>'+plots.map((pt,i)=>{let p=sites()[i];return pin(pt,p?B.plots[p.t][0]+(p.t?' · '+p.l:s.egg?' •':''):s.debris?.[i]?'Rydd':'＋','lot:'+i,p?'built':'empty')}).join('')+s.team.map((id,i)=>'<div class="roam r'+i+'">'+dragonArt(id)+'</div>').join('')+'</div><div class="crest"><small>DRAGEØYENE</small><h2>Havly</h2><small>'+unlocked(s).length+' drager · Rekord '+s.high+'</small></div><div class="dock">'+(moving>=0?btn('Velg ledig tomt · Avbryt','cancelmove'):btn(nestLabel(),'breed')+btn('PvP','view:duel')+btn('Spill · '+(n+1),'start:'+n,'primary'))+'</div></section><p class="muted tip">Trykk + for å bygge. Trykk på et bygg for å flytte eller oppgradere det.</p>'
 }
 function map(){
  return '<section class="sea panel"><div class="arch"><canvas id="atlas"></canvas>'+route.map((pt,i)=>pin(pt,(i+1)+'<small>'+medal(s.clears[i]?.medals)+'</small>','node:'+i,'node '+(next()===i?'current':''),i>0&&!s.clears[i-1])).join('')+'</div></section><p class="tip">Havly　→　Mosekrone　→　Nordseil　 ·　'+Object.values(s.clears).reduce((a,b)=>a+b.medals,0)+'/36 ★</p>'
@@ -164,14 +165,45 @@ function construct(i,t){
  s.coins-=c;sites()[i]={t,l:l+1};save();closeModal();render();sound('win');toast(name+' · '+benefit(t,l+1))
 }
 function child(){return B.dragons.find(d=>d.recipe&&pair.length===2&&d.recipe.every(id=>pair.includes(id)))}
+function clock(ms){
+ const sec=Math.ceil(ms/1000)
+ return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
+}
+function nestLabel(){
+ const phase=eggPhase(s)
+ return !phase?'Par drager':phase.remaining?phase.name+' '+clock(phase.remaining):'Hent unge'
+}
+function updateNest(){
+ if(!s.egg)return
+ const phase=eggPhase(s)
+ const badge=document.querySelector('.islandActions [data-action="breed"],.dock [data-action="breed"]')
+ if(badge)badge.textContent=nestLabel()
+ const live=document.querySelector('#nestTimer')
+ if(!live)return
+ if(!phase.remaining){nest();return}
+ live.textContent=phase.name+' · '+clock(phase.remaining)
+ live.nextElementSibling.value=B.phaseMs-phase.remaining
+}
+setInterval(updateNest,1000)
+document.addEventListener('visibilitychange',updateNest)
 function nest(){
- if(s.egg){modal('<h2>Egget er klart</h2><button class="egg" data-action="crack" aria-label="Klekk egg"></button><p>'+dragon(s.egg).name+' · Trykk på egget for å klekke</p>'+btn('Senere','close'));return}
+ if(s.egg){
+   const phase=eggPhase(s),d=dragon(s.egg)
+   if(phase.remaining){
+     const end=new Date(s.pairedAt+2*B.phaseMs).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
+     modal('<div class="eyebrow">Drageredet</div><h2>'+d.name+'</h2><div class="previewPet">'+dragonArt(d.id)+'</div><h3 id="nestTimer"></h3><progress max="'+B.phaseMs+'"></progress><p>30 min parring → 30 min klekking</p><p>Klar kl. '+end+'. Du kan spille videre eller lukke spillet.</p>'+btn('Tilbake','close','primary'))
+     paint();updateNest()
+   }else{
+     modal('<h2>'+d.name+' er klar!</h2><button class="egg" data-action="crack" aria-label="Hent unge"></button><p>Trykk på egget for å hente dragen.</p>'+btn('Senere','close'))
+   }
+   return
+ }
  const d=child(),parents=unlocked(s).filter(x=>B.dragons.some(y=>y.recipe?.includes(x.id)))
- modal('<h2>Drageredet</h2><p>Velg to foreldre. Du beholder begge.</p><div class="team">'+parents.map(x=>btn(dragonArt(x.id)+x.name,'parent:'+x.id,'dragon-mini '+(pair.includes(x.id)?'picked':''))).join('')+'</div><p>'+(d?(s.hatched.includes(d.id)?'Allerede klekket':d.name+' · '+(count()<d.unlock?'Krever '+d.unlock+' seire':'Klar for parring')):pair.length===2?'Ingen hybrid for dette paret':'Velg et par')+'</p>'+btn('Par drager','mate','primary',!d||s.hatched.includes(d.id)||count()<d.unlock)+'<p class="muted">'+B.dragons.filter(x=>x.recipe).map(x=>x.recipe.map(id=>dragon(id).name).join(' + ')+' → '+x.name+' ('+x.unlock+' seire)').join('<br>')+'</p>'+btn('Lukk','close'));paint()
+ modal('<h2>Drageredet</h2><p>Velg to foreldre. Begge kan fortsatt kjempe.<br>30 min parring + 30 min klekking.</p><div class="team">'+parents.map(x=>btn(dragonArt(x.id)+x.name,'parent:'+x.id,'dragon-mini '+(pair.includes(x.id)?'picked':''))).join('')+'</div><p>'+(d?(s.hatched.includes(d.id)?'Allerede klekket':d.name+' · '+(count()<d.unlock?'Krever '+d.unlock+' seire':'Klar for parring')):pair.length===2?'Ingen hybrid for dette paret':'Velg et par')+'</p>'+btn('Par drager','mate','primary',!d||s.hatched.includes(d.id)||count()<d.unlock)+'<p class="muted">'+B.dragons.filter(x=>x.recipe).map(x=>x.recipe.map(id=>dragon(id).name).join(' + ')+' → '+x.name+' ('+x.unlock+' seire)').join('<br>')+'</p>'+btn('Lukk','close'));paint()
 }
 function crack(){
  let id=s.egg;if(!id||!hatch(s,id))return
- s.egg=null;pair=[];save();render();sound('win');modal('<h2>'+dragon(id).name+'</h2><div class="born">'+dragonArt(id)+'</div><p>Ny drage i samlingen!</p>'+btn('Velg lag','view:dragons','primary'));paint()
+ pair=[];save();render();sound('win');modal('<h2>'+dragon(id).name+'</h2><div class="born">'+dragonArt(id)+'</div><p>Ny drage i samlingen!</p>'+btn('Velg lag','view:dragons','primary'));paint()
 }
 async function animateHit(ev){
  let to=document.getElementById(ev.target),from=document.getElementById(ev.target==='player'?'enemy':'player')

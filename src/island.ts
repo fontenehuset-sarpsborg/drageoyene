@@ -1,12 +1,12 @@
 import * as T from 'three'
 
 type Plot = {t:number,l:number}|null
-type Dragon = {color:string,accent:string,form:number,habitat:number}
+type Dragon = {id:string,color:string,accent:string,form:number,habitat:number}
 const view={x:0,y:0,k:1}
 let renderer:T.WebGLRenderer
 const tau=Math.PI*2
 const clamp=T.MathUtils.clamp
-export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Record<number,string>, failed:()=>void){
+export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Record<number,string>, failed:()=>void,images:HTMLImageElement[],portraits:Record<string,number[]>,buildings:number[][]){
   renderer ??= new T.WebGLRenderer({antialias:true,powerPreference:'low-power'})
   const canvas=renderer.domElement
   root.prepend(canvas)
@@ -46,14 +46,55 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     batch.get(geo)!.push([m,new T.Color(c)])
   }
   const wood='#965538',gold='#ffb636',ivory='#fff2be',stone='#657089'
+  const textures=images.map(image=>{
+    const tex=new T.Texture(image)
+    tex.colorSpace=T.SRGBColorSpace
+    tex.needsUpdate=true
+    return tex
+  })
+  const sprites:T.Sprite[]=[]
+  function cutout(sheet:number,rect:number[],size:number,x:number,y:number,z:number,flip=false){
+    const [u,v,w,h]=rect
+    const tex=textures[sheet].clone(),img=images[sheet]
+    tex.repeat.set((flip?-w:w)/img.width,h/img.height)
+    tex.offset.set((u+(flip?w:0))/img.width,1-(v+h)/img.height)
+    const node=new T.Sprite(new T.SpriteMaterial({map:tex,alphaTest:.1,depthWrite:false}))
+    node.position.set(x,y,z)
+    node.scale.set(size,size*h/w,1)
+    scene.add(node);sprites.push(node)
+    return node
+  }
   function tree(x:number,z:number,h:number,y=0){
-    part('disc',wood,x,y+h*.23,z,h*.15,h*.48,h*.15)
-    const leaf=rand()>.5?['#15615b','#168566','#57bc58']:['#247647','#67ab34','#b0da40']
-    leaf.forEach((c,i)=>part('cone',c,x,y+h*(.45+.175*i),z,h*(.73-.13*i),h*.59,h*(.73-.13*i)))
+    cutout(1,buildings[7],h,x,y+h*.43,z,rand()>.5)
   }
   const anchors=lots.map((_,i)=>new T.Vector3((i%3-1)*3.9+(Math.floor(i/3)-1)*.45,0,(Math.floor(i/3)-1)*3.18))
+  // A single opaque pass for deep water, the turquoise shelf and moving foam.
+  const water=new T.Mesh(new T.PlaneGeometry(150,150),new T.ShaderMaterial({
+    uniforms:{time:{value:0}},
+    vertexShader:`
+      varying vec2 p;
+      void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }
+    `,
+    fragmentShader:`
+      uniform float time;
+      varying vec2 p;
+      void main(){
+        float ripple=.15*sin(p.x*2.5+time)+.1*cos(p.y*3.-time);
+        float r=length(p*vec2(.88,1.05))+ripple+.19*sin(p.x+p.y*1.6);
+        vec3 sea=mix(vec3(.012,.62,.54),vec3(.001,.116,.33),smoothstep(7.,16.,r));
+        sea=mix(sea,vec3(.48,.96,.8),1.-smoothstep(7.,8.55,r));
+        float wave=sin(r*7.-time*1.9);
+        sea+=vec3(.18,.19,.18)*smoothstep(.88,1.,wave)*(1.-smoothstep(7.,9.5,r));
+        sea+=vec3(.003,.017,.021)*sin(p.y*2.+ripple+time*.52);
+        gl_FragColor=vec4(sea,1.);
+        #include <colorspace_fragment>
+      }
+    `
+  }))
+  water.rotation.x=-Math.PI/2
+  water.position.y=-1.01
+  scene.add(water)
   model(scene,()=>{
-    for(let i=0;i<4;i++)part('disc',['#078bb5','#0aaaba','#20c7c2','#83e6d4'][i],0,-1.18+i*.04,0,35-i*5,.1,30-i*4.4,0,.16)
     part('hill','#ffe0a0',0,-.72,0,18.1,.86,14.6)
     part('disc','#92ca45',0,-.25,0,15,.5,12.8)
     for(let i=0;i<54;i++){
@@ -65,13 +106,18 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
         tree(x,z,.75+rand()*1.5)
         part('rock',stone,x*1.11,-.25,z*1.12,1,.85,1)
       }
+      if(i%5===0&&Math.abs(x)>3.6)cutout(1,buildings[8],1.05,x*1.14,-.33,z*1.14)
       if(i%3===0)part('rock','#72999e',x*1.29,-1,z*1.31,1.3*rand()+.4,rand()+.5,1)
     }
     for(let i=-3;i<=3;i++){
       const h=3.6-Math.abs(i)*.68+rand()*.6,x=i*1.24-1
       part('hill',i%2?'#63768e':'#889098',x,h/2-.51,-5.95,2.5,h,2.6)
       part('hill','#90be42',x,h-.48,-5.95,1.95,.28,2.03)
-      tree(x,-5.96,.9,h-.35)
+      if(i!==0){
+        cutout(1,buildings[8],1.97,x,h*.46,-4.85,i<0)
+        cutout(1,buildings[8],1.6,x,h-.33,-5.22,i>0)
+      }
+      tree(x,-5.96,1.16,h-.35)
     }
     for(let i=0;i<6;i++)part('cube',i%2?'#98f4ff':'#3ad7fc',-1.55+.18*i,1.57,-4.93,.19,3.13,.32,0,0,-.12)
     part('disc','#53dfeb',-1,.06,-4.64,2.6,.1,1.1)
@@ -90,35 +136,15 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     for(let x of [1,2.36])for(let z of [5.9,7.1,8.43])part('disc',wood,x,-.33,z,.19,1.47,.19)
     anchors.forEach(({x,z},i)=>{
       const p=lots[i]
-      if(!p){
-        if(debris[i]==='Kratt')for(let j=-1;j<=1;j++)tree(x+.53*j,z+.12*j,1.7-.48*Math.abs(j))
-        else if(debris[i])for(let j=-1;j<=1;j++)part('rock',stone,x+j*.48,.38,z,1.1,1.9-Math.abs(j),1.08)
-        else for(let j=0;j<8;j++)part('rock','#d3e673',x+.98*Math.cos(j*tau/8),.045,z+.77*Math.sin(j*tau/8),.31,.12,.24)
+      if(!p&&!debris[i]){
+        for(let j=0;j<8;j++)part('rock','#d3e673',x+.98*Math.cos(j*tau/8),.045,z+.77*Math.sin(j*tau/8),.31,.12,.24)
         return
       }
-      const {t,l}=p
-      part('disc','#5c9f48',x+.12,.06,z,2.96,.09,2.7)
-      part('hill',stone,x,.16,z,2.8,.29,2.52)
-      if(!t){
-        for(let j=0;j<16;j++){
-          const a=j*tau/16
-          part('ball',j%2?wood:'#dc8432',x+Math.cos(a),.41,z+.83*Math.sin(a),.42,.65,1,0,-a)
-        }
-        for(let j=-1;j<=1;j++)part('ball',[gold,ivory,'#77efe3'][j+1],x+j*.56,.87,z+Math.abs(j)*.21,.8,1.33,.84,-j*.26)
-        return
-      }
-      const roof=['', '#da4931','#068eca','#379749','#855bcd','#953b32','#21668d'][t],h=.73+l*.23+(t===4||t===6?.57:0)
-      part('disc',t===5?stone:'#ffdf9a',x,.28+h/2,z,1.74,h,1.74)
-      for(let j=0;j<l;j++)part('cone',roof,x,.65+h+j*.26,z,2.45-j*.47,1.12,2.45-j*.47)
-      part('disc',gold,x,h+.21,z,2.18,.16,2.18)
-      part('cube',wood,x,.65,z+.84,.54,.78,.18)
-      for(let j of [-1,1]){
-        part('cube','#523849',x+j*.56,.91,z+.69,.32,.43,.19)
-        part('cube',gold,x+j*.56,.91,z+.79,.18,.28,.07)
-      }
-      part('rock',gold,x,h+.95+l*.26,z,.38,.6,.38)
-      if(t===5)part('cube',stone,x+.56,1.48,z,.47,2.1,.45)
-      if(t===3)tree(x-.89,z,2.1)
+      const idx=p?p.t:debris[i]==='Kratt'?7:8
+      const size=p?(p.t?2.65+.18*(p.l-1):2.48):2
+      part('ball','#59933a',x+.06,.12,z,size,.1,size*.73)
+      cutout(1,buildings[idx],size,x,1.05,z+.15)
+      if(p&&p.l>1)for(let j=0;j<p.l;j++)part('rock',gold,x+(j-(p.l-1)/2)*.36,.32,z+.98,.32,.39,.32)
     })
   })
   const boat=new T.Group()
@@ -138,36 +164,22 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     }
   })
   const shade=new T.MeshBasicMaterial({color:0x214033,transparent:true,opacity:.27,depthWrite:false})
-  const flyers=team.map(({color,accent,form},i)=>{
-    const body=new T.Group(),wings=[new T.Group(),new T.Group()]
+  const flyers=team.map(({id,habitat},i)=>{
+    const site=lots.findIndex(p=>p?.t===habitat)
+    const pos=site>=0?anchors[site]:null
+    const x=pos?pos.x+(pos.x>0?-1.32:1.32):[-2.22,2.17,-1.89][i]
+    const z=pos?pos.z+1.24:[2.41,-1.69,-1.5][i]
+    const body=cutout(0,portraits[id],2.45,x,1,z,x>0)
+    body.renderOrder=2
     const shadow=new T.Mesh(shapes.disc,shade)
     shadow.scale.set(1.58,.015,1.06)
-    scene.add(body,shadow)
-    model(body,()=>{
-      part('ball',color,0,0,0,.91,.93,1.31)
-      part('ball',accent,0,-.08,.29,.73,.77,.93)
-      for(let j=0;j<8;j++)part('ball',j===7?accent:color,.012*j*j,-.12+.013*j*j,-.5-.164*j,.53-j*.05,.54-j*.05,.55-j*.04)
-      part('ball',color,0,.54,.59,1.19,1.07,1.08)
-      part('ball',accent,0,.39,1,.86,.49,.67)
-      for(let d of [-1,1]){
-        part('cone',ivory,.39*d,1.07,.34,.26,.61,.28,-d*.36,0,-.47)
-        part('ball','#231c36',.35*d,.7,.985,.23,.33,.16)
-        part('ball','#ffffff',.35*d,.77,1.055,.08,.1,.07)
-        part('ball',wood,.18*d,.47,1.3,.075,.075,.07)
-        for(let j of [-1,1])part('ball',color,.34*d,-.32,.32*j,.33,.46,.39)
-      }
-      for(let j=0;j<4;j++)part('cone',accent,0,.58-.09*j,-.19*j,.24,.43,.3)
+    scene.add(shadow)
+    const sparks=Array.from({length:5},()=>{
+      const spark=new T.Mesh(shapes.rock,new T.MeshBasicMaterial({color:team[i].accent}))
+      scene.add(spark)
+      return spark
     })
-    wings.forEach((wing,j)=>{
-      body.add(wing)
-      wing.position.set(j?.29:-.29,.15,-.08)
-      wing.scale.x=j?1:-1
-      model(wing,()=>{
-        for(let k=0;k<3;k++)part('ball',k===0?color:accent,.54-k*.1,.28,-.32*k,.95+.07*(form%3),.15,.53,.54,.16)
-        part('cone',ivory,.98,.56,-.12,.14,.41,.15,-.85)
-      })
-    })
-    return {body,wings,shadow}
+    return {body,shadow,x,z,sparks}
   })
   const pins=Array.from(root.querySelectorAll<HTMLElement>('[data-action^="lot:"]'))
   let width=0,height=0,scale=1
@@ -222,22 +234,27 @@ export function mount(root:HTMLElement, lots:Plot[], team:Dragon[], debris:Recor
     const t=ms/1000
     boat.position.set(3.55,-.82+.06*Math.cos(t*2),8.23)
     boat.rotation.z=.09*Math.sin(t)
+    water.material.uniforms.time.value=t
     waves.position.x=.32*Math.sin(t)
-    flyers.forEach(({body,wings,shadow},i)=>{
-      const phase=t*1.9+i*2
-      const site=lots.findIndex(p=>p?.t===team[i].habitat)
-      const pos=site>=0?anchors[site]:null
-      body.position.set((pos?pos.x+1.04:[-2.1,2.02,-1.92][i])+.24*Math.sin(phase*.55),1.04+.19*Math.sin(phase),pos?pos.z+.94:[2.4,-1.7,-1.52][i])
-      shadow.position.set(body.position.x+.16,.104,body.position.z-.15)
-      body.rotation.y=(i===1?-.85:.84)+.34*Math.sin(phase*.5)
-      body.scale.setScalar(.89)
-      wings.forEach(wing=>wing.rotation.z=.54*Math.sin(phase*2.2))
+    flyers.forEach(({body,shadow,x,z,sparks},i)=>{
+      const phase=t*(1.6+i*.23)+i*2
+      body.position.set(x+.32*Math.sin(phase*.6),1.24+.18*Math.sin(phase),z+.23*Math.cos(phase*.6))
+      shadow.position.set(body.position.x+.1,.18,body.position.z-.1)
+      sparks.forEach((spark,j)=>{
+        const f=(t*.53+j/5)%1
+        spark.position.set(body.position.x+Math.sin(j*5+phase*.4)*1.03,.35+f*1.85,body.position.z+.72)
+        spark.scale.setScalar(.115*Math.sin(f*Math.PI))
+      })
     })
     renderer.render(scene,cam)
   })
   return ()=>{
     ctrl.abort();resize.disconnect();renderer.setAnimationLoop(null)
     groups.forEach(m=>m.dispose());Object.values(shapes).forEach(g=>g.dispose());mat.dispose();shade.dispose()
+    sprites.forEach(node=>{node.material.map?.dispose();node.material.dispose()})
+    textures.forEach(tex=>tex.dispose())
+    flyers.forEach(f=>f.sparks.forEach(s=>s.material.dispose()))
+    water.geometry.dispose();water.material.dispose()
     renderer.renderLists.dispose()
   }
 }
