@@ -4,7 +4,7 @@
 
 Open **Dragons → Skills** on an owned dragon. Feed it to earn one point at each level from 2 to 5. The Dragon Book highlights the number of points left. The **Skill points** filter shows dragons with points to spend. Older saves immediately receive the budget for their current levels.
 
-Tap the first skill on a path to learn it. Tap a higher locked rank to read its effect. Learn three consecutive ranks in a path to unlock a specialization and its adult ornament. Spend a fourth point on a second path or spread points across all three. For instance, a Sunfang with one Wing point can open with a Tag Strike or build focus toward a signature skill.
+Tap the first skill on a path to learn it. Tap a higher locked rank to read its effect. Learn three consecutive ranks in a path to unlock a specialization and its adult ornament. Spend a fourth point on a second path or spread points across all three. For instance, a Sunfang with one Wing point can open with a Tag Strike or build focus toward a technique, signature or ultimate.
 
 Tap a learned rank to refund that rank and those above it. **Reset** clears the preview for this dragon. **Save skills** commits the preview. **Close** discards it. Both refunds and resets are free and immediate.
 
@@ -12,7 +12,7 @@ Tap a learned rank to refund that rank and those above it. **Reset** clears the 
 
 | Path | First point | Second point | Third point |
 | --- | --- | --- | --- |
-| Fang | +2 ATK | Hunt adds 15% to Attack against foes at half health or lower. | Sunfang gains 1 focus on a direct knockout with Attack or a signature skill. |
+| Fang | +2 ATK | Hunt adds 15% to Attack against foes at half health or lower. | Sunfang gains 1 focus on a direct knockout with Attack, a technique, a signature or an ultimate. |
 | Scale | +12 HP | Mend increases healing from Guard by 6 HP. | Tideguard survives the first lethal counter at 1 HP. |
 | Wing | Start with 1 focus | Slipstream reduces damage on entry through Switch or Tag Strike by 25%. | Stormwing passes 1 bonus focus to a partner on its first outgoing Tag Strike per battle. |
 

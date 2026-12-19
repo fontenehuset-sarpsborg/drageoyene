@@ -84,6 +84,72 @@ export const BALANCE = {
     comet:   {kind:'Burning',burn:12,ticks:1,expose:.25},
     eclipse: {kind:'Exposed',expose:.35,weaken:.50,counters:1}
   },
+  // A technique plants the dragon's element. A different element can then
+  // trigger one pair effect on that foe. Each ultimate is personal to its user.
+  abilities:{
+    techniqueCost:1,ultimateCost:3,ultimateMs:820,
+    techniques:{
+      ember:   {name:'Cinder Fang',scale:1.14,expose:.20},
+      brook:   {name:'Foam Guard',scale:1.06,weaken:.35,counters:1},
+      fern:    {name:'Briar Snare',scale:1.12,weaken:.25,counters:1},
+      kite:    {name:'Arc Needle',scale:1.10,burn:6,ticks:1},
+      cinder:  {name:'Copper Bash',scale:1.08,weaken:.30,counters:1},
+      opal:    {name:'Pearl Lance',scale:1.08,expose:.25},
+      thicket: {name:'Thorn Toss',scale:1.16,expose:.15},
+      aurora:  {name:'Dawn Wind',scale:1.08,heal:9},
+      star:    {name:'Flare Lens',scale:1.04,expose:.28},
+      sunroot: {name:'Solar Seed',scale:1.06,burn:4,ticks:2},
+      skytide: {name:'Sail Cutter',scale:1.18,expose:.14},
+      jade:    {name:'Jade Coil',scale:1.12,weaken:.20,counters:2},
+      puff:    {name:'Dew Drop',scale:1.04,heal:12},
+      sprig:   {name:'Root Hook',scale:1.10,weaken:.30,counters:1},
+      flint:   {name:'Magma Bite',scale:1.12,burn:5,ticks:1},
+      ribbon:  {name:'Silk Current',scale:1.06,weaken:.22,counters:2},
+      coral:   {name:'Shell Echo',scale:1.10,expose:.23},
+      acorn:   {name:'Oak Spur',scale:1.08,expose:.24},
+      candle:  {name:'Lantern Kiss',scale:1.07,heal:10},
+      squall:  {name:'Wind Shear',scale:1.06,expose:.27},
+      glacier: {name:'Ice Mirror',scale:1.10,heal:8},
+      orchid:  {name:'Petal Dart',scale:1.16,expose:.18},
+      comet:   {name:'Tail Sweep',scale:1.12,weaken:.27,counters:1},
+      eclipse: {name:'Night Spark',scale:1.08,burn:5,ticks:2}
+    },
+    ultimates:{
+      ember:   {name:'Crown of Embers',scale:2.35,burn:10,ticks:2,expose:.20},
+      brook:   {name:'Winter Tide',scale:2.08,freeze:true,heal:14},
+      fern:    {name:'Heart of the Grove',scale:2.12,heal:30,weaken:.35,counters:2},
+      kite:    {name:'Forked Horizon',scale:2.40,expose:.50,refund:1},
+      cinder:  {name:'Molten Aegis',scale:2.22,burn:8,ticks:2,weaken:.45,counters:1},
+      opal:    {name:'Moonlit Abyss',scale:2.20,weaken:.55,counters:2,heal:15},
+      thicket: {name:'Ancient Grasp',scale:2.04,freeze:true,expose:.38},
+      aurora:  {name:'Polar Tempest',scale:2.28,expose:.35,heal:18},
+      star:    {name:'Supernova',scale:2.48,burn:12,ticks:1,refund:1},
+      sunroot: {name:'Solstice Bloom',scale:2.26,heal:25,refund:1},
+      skytide: {name:'Eye of the Storm',scale:2.14,freeze:true,expose:.28},
+      jade:    {name:'Emerald Maelstrom',scale:2.10,freeze:true,weaken:.30,counters:2},
+      puff:    {name:'Fogbound Sea',scale:2.16,weaken:.60,counters:2,refund:1},
+      sprig:   {name:'Bramble Rush',scale:2.32,heal:16,expose:.34},
+      flint:   {name:'Caldera Crash',scale:2.36,expose:.40,burn:7,ticks:2},
+      ribbon:  {name:'Tempest Waltz',scale:2.30,expose:.60,weaken:.28,counters:1},
+      coral:   {name:'Song of the Deep',scale:2.06,heal:36,expose:.25},
+      acorn:   {name:'Ironwood Oath',scale:2.14,heal:24,weaken:.45,counters:2},
+      candle:  {name:'Everflame',scale:2.20,burn:9,ticks:3,heal:12},
+      squall:  {name:'Hurricane Fang',scale:2.34,weaken:.45,counters:2,refund:1},
+      glacier: {name:'Absolute Zero',scale:2.02,freeze:true,refund:1},
+      orchid:  {name:'Garden of Dreams',scale:2.08,freeze:true,heal:15},
+      comet:   {name:'Orbital Blaze',scale:2.55,burn:10,ticks:1,expose:.16},
+      eclipse: {name:'Total Eclipse',scale:2.24,expose:.50,weaken:.40,counters:2}
+    },
+    // Pair keys are alphabetical, independent of who set up the mark.
+    combos:{
+      FireWater:   {name:'Steam Burst',bonus:18},
+      FireNature:  {name:'Wildfire',burn:10,ticks:2},
+      FireStorm:   {name:'Thunderclap',expose:.55},
+      NatureWater: {name:'Bloom',heal:24},
+      StormWater:  {name:'Static Surge',weaken:.50,counters:2},
+      NatureStorm: {name:'Tailwind',refund:1,heal:8}
+    }
+  },
   tag:{bannerMs:500, cost:1, opener:.55, finisher:.85, knockoutFocus:1},
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
   victoryBase: 40, firstClearBonus: 40, medalReward: 20, scoreBase: 1000,
@@ -248,7 +314,11 @@ const percent=n=>Math.round(n*100)+'%'
 export function signature(id){
   const spec=BALANCE.signatures[wildID(id)?id.split('~')[0]:id]
   if(!spec)return null
-  const description=[
+  return {...spec,description:describeEffects(spec)}
+}
+function describeEffects(spec){
+  return [
+    spec.bonus&&'Deal '+spec.bonus+' extra damage.',
     spec.burn&&'Burn for '+spec.burn+' damage on the next '+(spec.ticks===1?'exchange':spec.ticks+' exchanges')+' with this foe.',
     spec.freeze&&'Freeze this foe to cancel its counter, even on a power turn.',
     spec.heal&&'Recover up to '+spec.heal+' HP before the counter.',
@@ -256,8 +326,44 @@ export function signature(id){
     spec.weaken&&'Cut '+(spec.counters===1?'the next counter':'the next '+spec.counters+' counters')+' by '+percent(spec.weaken)+'.',
     spec.refund&&'Recover '+spec.refund+' focus.'
   ].filter(Boolean).join(' ')
-  return {...spec,description}
 }
+const A=BALANCE.abilities
+export function ability(id,type){
+  const species=wildID(id)?id.split('~')[0]:id
+  const d=dragon(species)
+  if(!d)return null
+  if(type==='skill')return {...signature(id),name:d.skill,cost:BALANCE.skillCost,scale:BALANCE.skillMultiplier}
+  const tech=type==='technique'
+  const spec=(tech?A.techniques:type==='ultimate'?A.ultimates:{})[species]
+  if(!spec)return null
+  const kind=spec.freeze?'Frozen':spec.burn?'Burning':spec.expose?'Exposed':spec.weaken?'Weakened':'Mend'
+  return {...spec,kind,cost:tech?A.techniqueCost:A.ultimateCost,description:describeEffects(spec)}
+}
+
+export function combination(from,to){
+  const effect=from&&to&&A.combos[[from,to].sort().join('')]
+  if(!effect)return null
+  return {...effect,from,to,description:describeEffects(effect)}
+}
+
+// Resolve the pair once per action. For a Tag Strike the incoming partner
+// receives any healing or focus, even if the opener consumed the mark.
+function applyCombo(b,p,e,combo){
+  if(!combo)return
+  const oldBurn=e.burning,oldWeak=e.weakened,oldExpose=e.exposed
+  applySignature(b,p,e,combo)
+  if(!e.hp)return
+  if(combo.expose&&oldExpose)e.exposed=Math.max(oldExpose,e.exposed)
+  if(combo.burn&&oldBurn){
+    e.burning.damage=Math.max(oldBurn.damage,e.burning.damage)
+    e.burning.turns=Math.max(oldBurn.turns,e.burning.turns)
+  }
+  if(combo.weaken&&oldWeak){
+    e.weakened.amount=Math.max(oldWeak.amount,e.weakened.amount)
+    e.weakened.turns=Math.max(oldWeak.turns,e.weakened.turns)
+  }
+}
+
 export function timingGrade(position,center){
   if(![position,center].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return null
   const gap=Math.abs(position-center)-Number.EPSILON
@@ -301,7 +407,7 @@ function guardianAction(b,warning,move,target,spell,actor,log){
   const hitBoss=target===boss
   const stop=hitBoss&&spell?.freeze||
     (warning.trait==='ward'&&move.type==='guard')||
-    (warning.trait==='root'&&hitBoss&&['tag','skill'].includes(move.type))||
+    (warning.trait==='root'&&hitBoss&&['tag','skill','ultimate'].includes(move.type))||
     (warning.trait==='fury'&&(warning.solo?move.type==='guard':['tag','switch'].includes(move.type)))
   if(!stop&&warning.remaining>1)return
   b.guardianTurn=b.turn+cfg.repeat
@@ -318,21 +424,31 @@ function guardianAction(b,warning,move,target,spell,actor,log){
 export function act(b,move){
   if(b.status!=='active')return false;
   let p=b.players[b.p],e=b.enemies[b.e];
-  if(!['attack','skill','guard','switch','tag'].includes(move.type))return false;
-  if(move.precision!==undefined&&(!b.tactical||move.type!=='skill'||!['good','perfect'].includes(move.precision)))return false
-  if(move.type==='skill'&&p.focus<BALANCE.skillCost)return false;
+  const type=move.type,castingAbility=['technique','skill','ultimate'].includes(type)
+  if(!castingAbility&&!['attack','guard','switch','tag'].includes(type))return false
+  const advanced=b.tactical&&b.stage.region!=='Daily Arena'
+  if((type==='technique'||type==='ultimate')&&!advanced)return false
+  if(type==='ultimate'&&p.ultimateUsed)return false
+  if(move.precision!==undefined&&(!advanced||!['skill','ultimate'].includes(type)||!['good','perfect'].includes(move.precision)))return false
+  const spell=advanced&&castingAbility?ability(p.id,type):null
+  if(castingAbility&&p.focus<(spell?.cost??BALANCE.skillCost))return false
   if(move.type==='tag'&&(!b.tactical||p.focus<BALANCE.tag.cost))return false;
   if(['switch','tag'].includes(move.type)&&(!Number.isInteger(move.index)||move.index===b.p||!b.players[move.index]||b.players[move.index].hp<=0))return false;
   if(move.target!==undefined){
-    if(!b.tactical||!['attack','skill','tag'].includes(move.type)||!Number.isInteger(move.target)||!(b.enemies[move.target]?.hp>0))return false
+    if(!b.tactical||!['attack','skill','tag','technique','ultimate'].includes(move.type)||!Number.isInteger(move.target)||!(b.enemies[move.target]?.hp>0))return false
     b.e=move.target;e=b.enemies[b.e]
   }
   const warning=guardianState(b)
   b.events=[]; b.moves.push({...move});b.turn++;
   let reduction=1
-  const spell=b.tactical&&move.type==='skill'?signature(p.id):null
+  let combo=null
   const hit=(unit,scale)=>{
-    const n=Math.round(damage(unit,e,scale)*(1+(e.exposed||0)))
+    const trigger=advanced&&e.mark&&combination(e.mark,dragon(unit.id).element)
+    if(trigger){
+      combo=trigger
+      delete e.mark
+    }
+    const n=Math.round(damage(unit,e,scale)*(1+(e.exposed||0)))+(trigger?.bonus||0)
     delete e.exposed
     e.hp=Math.max(0,e.hp-n)
     return n
@@ -344,8 +460,8 @@ export function act(b,move){
     const cfg=BALANCE.tag
     p.focus-=cfg.cost
     const strike=(unit,scale,type)=>{
-      const n=hit(unit,scale)
-      b.events.push({target:'enemy',text:'−'+n,type,hp:e.hp,source:b.p})
+      const before=combo,n=hit(unit,scale)
+      b.events.push({target:'enemy',text:'−'+n,type,hp:e.hp,source:b.p,...(combo!==before?{combo}:{})})
     }
     strike(p,cfg.opener,'hit')
     const leader=p
@@ -361,16 +477,17 @@ export function act(b,move){
     log(dragon(p.id).name+(e.hp?' takes the lead!':' · Tag KO! +1 focus'))
   }
   else {
-    const special=move.type==='skill'
+    const special=castingAbility
+    if(type==='ultimate')p.ultimateUsed=true
     const boost=move.precision?BALANCE.precision[move.precision]:1
     const hpBefore=e.hp
-    const n=hit(p,special?BALANCE.skillMultiplier*boost:1)
-    p.focus=special?p.focus-BALANCE.skillCost:Math.min(BALANCE.focusMax,p.focus+1)
+    const n=hit(p,special?(spell?.scale??BALANCE.skillMultiplier)*boost:1)
+    p.focus=special?p.focus-(spell?.cost??BALANCE.skillCost):Math.min(BALANCE.focusMax,p.focus+1)
     // Reward the actor for direct hits only, before resolving lingering effects.
     const finish=!e.hp&&p.mastery?.fang===M.ranks
     if(finish)p.focus=Math.min(BALANCE.focusMax,p.focus+M.fang.koFocus)
     log(dragon(p.id).name+' hits for '+n+'.')
-    b.events.push({target:'enemy',text:'−'+Math.min(n,hpBefore),type:special?'special':'hit',hp:e.hp,grade:move.precision,effect:spell?.kind,amount:Math.min(hpBefore,n),...(finish?{passive:M.fang.title}:{})})
+    b.events.push({target:'enemy',text:'−'+Math.min(n,hpBefore),type:special?'special':'hit',hp:e.hp,grade:move.precision,effect:spell?.kind,...(combo?{combo}:{}),...(spell?{ability:type}:{}),amount:Math.min(hpBefore,n),...(finish?{passive:M.fang.title}:{})})
   }
   // Only the rival involved in this exchange advances its effects. Tick the
   // old burn before refreshing it. A lethal tick cancels retaliation.
@@ -382,7 +499,10 @@ export function act(b,move){
     if(!e.hp&&move.type==='tag')p.focus=Math.min(BALANCE.focusMax,p.focus+BALANCE.tag.knockoutFocus)
   }
   if(spell)applySignature(b,p,e,spell)
-  if(!e.hp){delete e.burning;delete e.exposed;delete e.weakened}
+  applyCombo(b,p,e,combo)
+  if(combo)log(combo.name+' · '+combo.description)
+  if(type==='technique'&&e.hp)e.mark=dragon(p.id).element
+  if(!e.hp){delete e.burning;delete e.exposed;delete e.weakened;delete e.mark}
   if(!alive(b.enemies)){b.status='won';return true}
   if(b.turn>=(b.stage.trial!==undefined?b.stage.target:BALANCE.maxTurns)){b.status='lost';return true}
   const outcome=guardianAction(b,warning,move,e,spell,p,log)

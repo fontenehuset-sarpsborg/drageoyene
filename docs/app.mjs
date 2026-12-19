@@ -1,3 +1,6 @@
+import {ability} from './game.mjs'
+import {abilityButton,abilityPanel,abilityGuide,forecastMove,shortEffect} from './abilities.mjs'
+import {abilityCast} from './ability-fx.mjs'
 import {applyMastery,guardHealing,mastery,personalStats} from './game.mjs'
 import {openSkills,skillButton,skillGuide} from './mastery.mjs'
 import {openSanctuary} from './sanctuary.mjs'
@@ -218,7 +221,7 @@ function inspect(id,look=s.looks?.[id]||0,age=ageAt(s.levels[id])){
  '<div class="moves">'+['Idle','Flight','Strike'].map((label,i)=>btn(label,'pose:'+label.toLowerCase(),'small '+(!i?'selected':''))).join('')+'</div>'+
  '<p>'+elem(d)+' · '+(age!==ageAt(l)?'Preview · ':'')+'Lv. '+l+' · '+personalStats(s,d.id).hp+' HP · '+personalStats(s,d.id).atk+' ATK</p>'+
  (d.lore?'<p class="lore">'+d.lore+'</p>':'')+'<div class="abilityNote"><b>'+d.skill+' · '+signature(id).kind+'</b><br>'+signature(id).description+'</div>'+(ornament?'<small>'+ornament+'</small>':'')+
- (owns?skillButton(s,id,btn):'')+(owns&&age>0&&age<=ageAt(l)?btn('Replay evolution','evoReplay:'+id+':'+age,'small replayEvolution'):'')+
+ abilityGuide(id)+(owns?skillButton(s,id,btn):'')+(owns&&age>0&&age<=ageAt(l)?btn('Replay evolution','evoReplay:'+id+':'+age,'small replayEvolution'):'')+
  '<div class="eyebrow">Appearance</div><div class="looks">'+appearances.map((label,i)=>btn(label,'preview:'+id+':'+i,'small '+(look===i?'selected':''))).join('')+'</div>'+
  '<p class="muted">Looks are cosmetic. Genetic bonuses and skills apply in the campaign and trials.</p><div class="row spread">'+btn('Close','close')+
  (owns?btn(look===(s.looks?.[id]||0)?'Equipped':'Equip look','equip:'+id+':'+look,'primary',look===(s.looks?.[id]||0)):'<small>Unlock to equip</small>')+'</div></div>')
@@ -279,12 +282,13 @@ function start(i,daily=false,trial=false){if(trial?!trialOpen(s,i):!daily&&(i<0|
 // preview until an attack commits, so inspecting enemies never costs a turn.
 let aim=null
 function statusLabel(unit){
- return [unit.burning&&'Burning for '+unit.burning.damage+' damage, '+unit.burning.turns+' left',
+ return [unit.mark&&unit.mark+' mark',unit.burning&&'Burning for '+unit.burning.damage+' damage, '+unit.burning.turns+' left',
    unit.exposed&&'Exposed, next hit +'+Math.round(unit.exposed*100)+'%',
    unit.weakened&&'Weakened, '+unit.weakened.turns+' counters left'].filter(Boolean).join(', ')
 }
 function ailments(unit){
  const effects=[]
+ if(unit.mark)effects.push('<span class="elementMark">'+sigil(unit.mark)+' Mark</span>')
  if(unit.burning)effects.push('<span class="burning">Burning '+unit.burning.turns+'</span>')
  if(unit.exposed)effects.push('<span class="exposed">Exposed</span>')
  if(unit.weakened)effects.push('<span class="weakened">Weak '+unit.weakened.turns+'</span>')
@@ -323,9 +327,9 @@ function partnerChoices(target){
    const left=preview.enemies[target].hp
    const counter=preview.events.find(x=>x.target==='player'&&x.type==='hit')
    const hit=battle.enemies[target].hp-left+(counter?.caster===target?counter.restored||0:0)
-   const after=preview.players[index].hp
-   const info=preview.status==='lost'?'Defeat':!after?'Faints':counter?.passive?'Survive · 1 HP':!left&&counter?'KO · Take '+counter.amount:!left?'KO':preview.events.at(-1)?.text==='BREAK'?'Break!':'Take '+(ally.hp-after)
-   return btn('<strong>'+sigil(dragon(ally.id).element)+' '+nameOf(ally.id)+'</strong><small>'+hit+' DMG · '+info+'</small>','partner:'+index,info==='Defeat'||info==='Faints'?'danger':info==='KO'||info==='Break!'?'primary':'')
+   const after=preview.players[index].hp,combo=preview.events.find(ev=>ev.combo)?.combo
+   const info=preview.status==='lost'?'Defeat':!after?'Faints':counter?.passive?'Survive · 1 HP':!left&&counter?'KO · Take '+counter.amount:!left?'KO':preview.events.at(-1)?.text==='BREAK'?'Break!':'Take '+(counter?.amount||0)
+   return btn('<strong>'+sigil(dragon(ally.id).element)+' '+nameOf(ally.id)+'</strong>'+(combo?'<small class="comboName">'+combo.name+'</small>':'')+'<small>'+hit+' DMG · '+info+'</small>','partner:'+index,info==='Defeat'||info==='Faints'?'danger':info==='KO'||info==='Break!'?'primary':'')
  }).join('')
  return '<div class="actions partners">'+options+btn('Cancel','tagMenu','cancelTag')+'</div>'
 }
@@ -340,37 +344,39 @@ function battleView(){
  const spec=battle.tactical?signature(p.id):null
  // Use the same rules for forecasts and actual moves (burn ticks, boss powers,
  // the last turn of a trial, defensive buffs and disabled counters included).
- const forecast=type=>{
-   const clone=structuredClone(battle)
-   if(!act(clone,type==='guard'||!battle.tactical?{type}:{type,target}))return null
-   const counter=clone.events.find(x=>x.target==='player'&&x.type==='hit')
-   return {hit:e.hp-clone.enemies[target].hp+(counter?.caster===target?counter.restored||0:0),
-     ko:!clone.enemies[target].hp,rescue:counter?.passive,gain:clone.players[battle.p].focus-p.focus,counter:counter?.amount??0,breaks:clone.guardianBreaks!==battle.guardianBreaks}
- }
+ const forecast=type=>forecastMove(battle,target,type)
  const attack=forecast('attack'),skill=!price&&forecast('skill'),guard=forecast('guard')
  const counterHint=(name,f)=>f.rescue?name+' · Survive at 1 HP':f.breaks?name+' breaks':name+(f.ko?' KO':'')+(f.counter||!f.ko?' · Take '+f.counter:'')
  const recent=battle.events.find(x=>x.effect)
  const incoming=battle.events.find(x=>x.target==='player'&&x.type==='hit')
  const passive=battle.events.filter(e=>e.passive).map(e=>e.passive).join(' · ')
  const recap=recent&&[(recent.grade==='perfect'?'Perfect! ':recent.grade==='good'?'Good! ':'')+recent.amount+' DMG',recent.hp?recent.effect:'KO',incoming?'Took '+incoming.amount:''].filter(Boolean).join(' · ')
+ const combo=battle.events.find(x=>x.combo)?.combo
+ const comboHint=combo&&combo.name+' · '+shortEffect(combo)
+ const markHint=e.mark&&(attack?.combo?attack.combo.name+' · '+shortEffect(attack.combo):e.mark+' mark · Hit with another element')
  const broke=battle.events.find(x=>x.interrupted)
  const tagBreak=state?.charging&&(state.trait==='fury'||state.trait==='root'&&target===state.index)
  const hint=battle.tagging?(tagBreak?'Pick a partner to interrupt':power&&!due?'Break with a strong partner to stop the counter!':'Pick your new lead · KO grants +1 focus'):
-   aim!==null&&attack?counterHint('Attack',attack)+(skill?' / '+counterHint('Skill',skill):''):
+   aim!==null&&attack?(attack.combo?attack.combo.name+' · ':'')+counterHint('Attack',attack)+(skill?' / '+counterHint('Skill',skill):''):
    state?.charging?guardianHint(state,attack):
    broke||incoming?.guardian?safe(battle.log[0]):
-   battle.turn===0&&battle.tactical?'Tap a foe to aim or an ally to switch.':passive||recap||safe(battle.log[0])
+   comboHint||markHint||(battle.turn===0&&battle.tactical?'Tap Abilities to plan your next move.':passive||recap||safe(battle.log[0]))
  const heading=battle.tagging?(power&&!due?'Power Break':'Tag Strike'):due?'Incoming':power?'Power strike incoming':md>1?'Strong ×'+md:md<1?'Weak ×'+md:'Even match'
  const response=state?.charging?[guard?.breaks?'stopGuard':'',tagBreak?'stopTag':'',skill?.breaks?'stopSkill':'',state.trait==='fury'&&!state.solo?'stopSwitch':''].join(' '):''
- return '<section class="panel encounter combat '+response+'"><div class="battle-head"><strong>'+battle.stage.name+'</strong><span>Turn '+battle.turn+(mode==='trial'?' · Limit ':' · Goal ≤ ')+battle.stage.target+'</span>'+focusMeter(p)+btn('Pause','pause','small ghost',done)+'</div>'+
+ return '<section class="panel encounter combat '+response+'"><div class="battle-head"><strong>'+battle.stage.name+'</strong><span class="turnGoal">Turn '+battle.turn+' <span>'+(mode==='trial'?'Limit ':'Goal ≤ ')+battle.stage.target+'</span></span>'+(battle.tactical?abilityButton(p,focusMeter(p),dis,btn):focusMeter(p))+btn('Pause','pause','small ghost',done)+'</div>'+
  guardianStrip(battle,state)+formation(battle.players,battle.enemies,battle.p,battle.e,target,dis)+
  '<div class="battle-log '+(power||due?'warning':'')+'" role="status"><b>'+heading+'</b> · '+hint+'</div>'+
  (battle.tagging?partnerChoices(target):'<div class="actions '+(battle.tactical?'squadMoves':'')+'">'+btn('<strong>Attack</strong><small>'+(attack?.hit??0)+' DMG · '+((attack?.gain??1)>=0?'+':'')+(attack?.gain??1)+' focus</small>','move:attack','primary',dis)+
  btn('<strong>'+d.skill+'</strong><small>'+(price?'Need '+price+' focus':(skill?.hit??0)+' DMG · '+(spec?spec.kind:'−'+B.skillCost+' focus'))+'</small>','move:skill','ultimate',dis||!!price)+
  tagButton+btn('<strong>'+(perfect?'Perfect Guard':'Guard')+'</strong><small>Take '+(guard?.counter??0)+' · +'+(perfect?B.perfectFocus:1)+' focus</small>','move:guard',power?'edge':'',dis)+'</div>')+'</section>'
 }
-function modal(content){document.querySelector('#toast').classList.remove('show');document.querySelector('.modal-back')?.remove();let el=document.createElement('div');el.className='modal-back';el.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+content+'</section>';document.body.append(el);el.querySelector('button')?.focus()}
-function closeModal(){document.querySelector('.modal-back')?.remove()}
+function modal(content){app.inert=false;document.querySelector('#toast').classList.remove('show');document.querySelector('.modal-back')?.remove();let el=document.createElement('div');el.className='modal-back';el.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+content+'</section>';document.body.append(el);el.querySelector('button')?.focus()}
+function closeModal(){
+ const panel=document.querySelector('.abilityPanel')
+ document.querySelector('.modal-back')?.remove()
+ app.inert=false
+ if(panel)app.querySelector('[data-action="abilities"]')?.focus({preventScroll:true})
+}
 function effects(events,recipient){for(let ev of events){let el=recipient||document.querySelector('#'+ev.target);if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)continue;let f=document.createElement('span');f.className='float '+ev.type;f.textContent=ev.text;el.append(f);if(ev.type!=='heal')el.classList.add('shake');for(let i=0;i<10;i++){let p=document.createElement('i'),angle=i*Math.PI/5;p.className='spark';p.style.setProperty('--x',Math.cos(angle)*60+'px');p.style.setProperty('--y',Math.sin(angle)*60+'px');el.append(p)}setTimeout(()=>{f.remove();el.classList.remove('shake');el.querySelectorAll('.spark').forEach(x=>x.remove())},700)}}
 function resolveMove(m){
  if(view!=='battle'||paused||done)return
@@ -402,7 +408,7 @@ function pause(){
  paused=true
  const tactics=battle.tactical?guardianGuide(guardianState(battle))+'<details class="skillHelp" open><summary>Team skills</summary>'+battle.players.map(p=>{
    const d=dragon(p.id),spec=signature(p.id)
-   return '<p>'+sigil(d.element)+' <b>'+nameOf(p.id)+' · '+d.skill+'</b><br>'+spec.description+skillGuide(p)+'</p>'
+   return '<p>'+sigil(d.element)+' <b>'+nameOf(p.id)+' · '+d.skill+'</b><br>'+spec.description+skillGuide(p)+'</p>'+abilityGuide(p.id)
  }).join('')+'<p>Tap Strike when the marker reaches gold for +'+Math.round((B.precision.perfect-1)*100)+'% damage or teal for +'+Math.round((B.precision.good-1)*100)+'%. A miss still casts at full strength.</p></details>'+
  '<details class="skillHelp"><summary>Combat guide</summary><p>Tap a rival to aim. A surviving rival counters. Guard and Switch face the front rival. Guard on a power turn for two focus.</p><p>Tag Strike costs one focus. Pick a partner to follow your hit and take the lead. A knockout grants them one focus. On power turns a partner with elemental advantage stops the counter.</p><p>Burning deals damage on later exchanges with that rival. Frozen cancels one counter. Exposed boosts the next hit. Weak reduces counters. Reapplying an effect refreshes it.</p></details>':''
  modal('<h2>Pause</h2><div class="stack">'+btn('Resume','resume','primary')+
@@ -493,13 +499,23 @@ case 'partner':
  if(battle?.tagging)move({type:'tag',index:+v,target:aim??battle.e})
  break
 case 'toggleTiming':s.skipTiming=!s.skipTiming;save();pause();break
+case 'abilities':
+ if(view==='battle'&&battle.tactical&&!done&&!paused&&busy!==battle&&!document.querySelector('.precision')){
+   modal(abilityPanel(battle,aim??battle.e,{nameOf,btn}))
+   const dialog=document.querySelector('.abilityPanel').closest('.modal')
+   dialog.setAttribute('aria-label','Abilities')
+   app.inert=true
+ }
+ break
 case 'move':{
+ if(target.closest('.abilityPanel'))closeModal()
  const m=aim!==null&&v!=='guard'?{type:v,target:aim}:{type:v}
- if(v!=='skill'||!battle?.tactical||s.skipTiming||reducedMotion()){move(m);break}
+ if(!['skill','ultimate'].includes(v)||!battle?.tactical||s.skipTiming||reducedMotion()){move(m);break}
  if(busy===battle||done||paused)break
  const initial=battle,p=battle.players[battle.p]
- if(p.focus<B.skillCost)break
- chargeSkill(battle,aim??battle.e,dragon(p.id).skill,signature(p.id).kind,grade=>{
+ const spell=ability(p.id,v)
+ if(p.focus<spell.cost||(v==='ultimate'&&p.ultimateUsed))break
+ chargeSkill(battle,aim??battle.e,spell.name,spell.kind,grade=>{
    if(battle===initial&&!paused)move(grade?{...m,precision:grade}:m)
  })
  break
@@ -541,7 +557,7 @@ case 'refresh':fetchBoard();break;case 'publish':publish();break;case 'notify':n
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 window.addEventListener('online',()=>{online=true;if(dirty)syncCloud();if(view==='online')fetchBoard()});window.addEventListener('offline',()=>{online=false;if(view==='online')render()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='battle'&&!done&&!paused)pause()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='battle'){if(paused){paused=false;battle=structuredClone(battle);closeModal();render()}else pause()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='battle'){if(document.querySelector('.abilityPanel')){closeModal();return}if(paused){paused=false;battle=structuredClone(battle);closeModal();render()}else pause()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 import {claimTrial,trialOpen} from './game.mjs'
 import {chart,center,briefing} from './world.mjs'
@@ -668,18 +684,19 @@ async function animateHit(ev){
  if(ev.receiver!==undefined)to=document.querySelector('.player[data-action="allyTag:'+ev.receiver+'"]')
  if(!to||!from)return
  let a=from.querySelector('canvas'),b=to.querySelector('canvas')
- let ms=matchMedia('(prefers-reduced-motion: reduce)').matches?1:ev.type==='special'?B.specialMs:B.shotMs
+ let ms=matchMedia('(prefers-reduced-motion: reduce)').matches?1:ev.ability==='ultimate'?B.abilities.ultimateMs:ev.type==='special'?B.specialMs:B.shotMs
  if(ms>1&&ev.guardian)await guardianCast(a,b,battle.stage.trait,ev.guardian)
+ else if(ms>1&&(ev.combo||ev.ability==='technique'||ev.ability==='ultimate'))await abilityCast(a,b,dragon(a.dataset.dragon).element,ms,ev.ability==='ultimate',ev.combo)
  else if(ms>1&&ev.type!=='heal'&&ev.type!=='burn')await cast(a,b,dragon(a.dataset.dragon).element,ev.type==='special',ms)
  if(!to.isConnected)return
  if(ev.type==='heal')to.classList.add('shielded')
- if(ms>1&&ev.effect){
+ if(ms>1&&(ev.effect||ev.combo)){
    const flash=document.createElement('b')
-   flash.className='comboBanner skillFlash '+ev.effect
-   flash.textContent=(ev.grade==='perfect'?'Perfect! · ':ev.grade==='good'?'Good! · ':'')+ev.effect
+   flash.className='comboBanner skillFlash '+(ev.combo?'reaction':ev.effect)
+   flash.textContent=(ev.grade==='perfect'?'Perfect! · ':ev.grade==='good'?'Good! · ':'')+(ev.combo?.name||ev.effect)
    to.closest('.formation').append(flash)
    const affected=ev.effect==='Mend'?from:to
-   affected.classList.add('cast'+ev.effect)
+   if(ev.effect)affected.classList.add('cast'+ev.effect)
    const ring=document.createElement('span')
    ring.className='aura'
    ring.setAttribute('aria-hidden','true')
@@ -692,7 +709,7 @@ async function animateHit(ev){
    setTimeout(()=>ring.remove(),B.precision.feedbackMs)
    setTimeout(()=>flash.remove(),B.precision.feedbackMs)
  }
- if(ms>1&&(ev.passive||ev.source!==undefined&&ev.type==='special'||ev.text==='BREAK'||ev.text==='PERFECT')){
+ if(ms>1&&(ev.passive||!ev.combo&&ev.source!==undefined&&ev.type==='special'||ev.text==='BREAK'||ev.text==='PERFECT')){
    const callout=document.createElement('b')
    callout.className='comboBanner'+(ev.passive?' passiveFlash':'')
    callout.textContent=ev.passive?ev.passive:ev.interrupted?ev.interrupted+' broken!':ev.text==='BREAK'?'Power Break!':ev.text==='PERFECT'?'Perfect Guard!':ev.hp?'Tag Strike ×2':'Tag KO!'

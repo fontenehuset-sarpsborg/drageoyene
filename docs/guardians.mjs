@@ -21,7 +21,7 @@ export function guardianStrip(b,state){
 export function guardianGuide(state){
  if(!state)return ''
  const cycle=state.window===1?'on your next move':'after two moves'
- const extra=state.trait==='fury'?' Guard instead if you have only one dragon left.':''
+ const extra=state.trait==='fury'?' Guard instead if you have only one dragon left.':state.trait==='root'?' An ultimate on Starflare also works. A technique does not interrupt Briar Cage.':''
  return '<section class="abilityNote"><b>'+state.name+' · '+penalty(state)+'</b><br>At '+threshold+' HP the guardian enters phase II and strikes '+cycle+
  '. The special replaces the usual counter, even if you attack another foe. It returns every '+cfg.repeat+' turns.<br><b>'+state.hint+
  '</b> during the warning to interrupt.'+extra+' Freezing the guardian also works. A break adds at least '+Math.round(cfg.expose*100)+'% to the next hit on the guardian.</section>'

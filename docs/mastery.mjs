@@ -5,7 +5,7 @@ const branches={
   fang:{name:'Fang',skills:[
     ['+'+M.fang.atk+' ATK','Increase attack power.'],
     ['Hunt','Deal +'+pct(M.fang.hunt-1)+' damage with Attack against foes at or below '+pct(M.fang.threshold)+' HP.'],
-    [M.fang.title,'Gain '+M.fang.koFocus+' focus when Attack or a skill directly knocks out a foe.']
+    [M.fang.title,'Gain '+M.fang.koFocus+' focus on a direct KO with Attack, a technique, a signature or an ultimate.']
   ]},
   scale:{name:'Scale',skills:[
     ['+'+M.scale.hp+' HP','Increase maximum health.'],

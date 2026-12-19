@@ -1,5 +1,40 @@
 # Combat 3.0
 
+## Dragon Abilities 2.0
+
+Tap **Abilities** next to Pause to open the active dragon's moves. The diamonds show the focus cost. Tap a rival first to check damage and counters against that specific target. Close the panel to change target without spending a turn. The original signature button remains a shortcut.
+
+| Move | Cost | Use |
+| --- | --- | --- |
+| Technique | 1 focus | Immediately strike, apply the species effect and mark a surviving foe with your element. |
+| Signature | 2 focus | Cast the species' signature skill with optional precision timing. |
+| Ultimate | 3 focus | Cast a powerful move with two effects and optional precision timing. Each individual can use it once per battle. |
+
+Each of the 24 species has its own three moves. Wild dragons follow their species and keep their own stats, talents and ultimate use. A retry restores every dragon's ultimate. Pausing before the timing sweep commits spends nothing. The panel shows standard damage before a timing boost. A well-timed cast can change a knockout or a counter.
+
+### Elemental combinations
+
+Build two focus with Attack or Guard. Try Embertail's **Cinder Fang** on a healthy rival. Then use **Tag Strike** and choose Reedwing for **Steam Burst**, or Mossback for **Wildfire**. The partner preview includes immediate combination damage. Watch for a knockout on the opening hit, which can end a Tag Strike before the partner can attack.
+
+A mark stays on its own rival through Guard, switches, burn ticks and same-element hits. The next direct hit from another element consumes the mark. Either order works. A technique can consume a different mark and leave a new one. Healing and focus from a Tag combination go to the incoming partner. Repeated effects retain the stronger value and longer duration when a combination and skill apply together.
+
+| Elements | Combination | Effect |
+| --- | --- | --- |
+| Fire + Water | Steam Burst | 18 extra damage on the triggering hit. |
+| Fire + Nature | Wildfire | 10 burn damage on each of the next two exchanges with that foe. |
+| Fire + Storm | Thunderclap | The next hit deals 55% extra damage. |
+| Nature + Water | Bloom | Restore up to 24 HP. |
+| Storm + Water | Static Surge | Reduce the next two counters by 50%. |
+| Nature + Storm | Tailwind | Recover one focus and up to 8 HP. |
+
+Open **Dragons → portrait → Abilities & combinations** to study a species, or inspect team members in the pause menu. These moves are free in the campaign and trials. Daily challenges and PvP keep their existing rules. No new save fields or account setup are needed.
+
+### Tuning and verification
+
+Tune `BALANCE.abilities` and `BALANCE.signatures` in `docs/game.mjs`. New species need a technique, signature and ultimate. The art sheet `docs/abilities.webp` contains Fire, Water, Nature and Storm columns, with technique, signature and ultimate rows. Keep this order aligned with `BALANCE.elements`. The battle engine and previews share the same turn resolver. `docs/ability-fx.mjs` draws elemental effects and honors reduced motion.
+
+Run `npm run studio` and `node qa/abilities-mobile.cjs` with Playwright and Chromium installed. The mobile journey checks the Dragon Book, selecting a reserve, Tag combinations, interrupted and completed precision casts, the once-per-battle limit, retry, trials and Daily while offline.
+
 ## Boss Encounters 2.0
 
 The crowned guardians in Mist Reef, Root Temple and Sky Guardian enter phase II at 70% HP or less. Their original passive stays active. The notch in the health bar shows the transition. There is no invulnerable phase, so a finishing hit can still win the battle immediately.
@@ -9,7 +44,7 @@ Read the strip below the turn counter. The number counts player actions, includi
 | Guardian | Special | How to interrupt | If the attack lands |
 |---|---|---|---|
 | Jadestream | Riptide | Guard on the warning turn. | Takes up to one focus from the defending dragon. |
-| Starflare | Briar Cage | Target Starflare with a skill or Tag Strike on either warning turn. | Heals Starflare by up to 10 HP after the hit. |
+| Starflare | Briar Cage | Target Starflare with a signature, ultimate or Tag Strike on either warning turn. | Heals Starflare by up to 10 HP after the hit. |
 | Eclipsewing | Nightfall | Switch or Tag during the warning. Guard if only one ally survives. | Deals a heavy hit, amplified further by Fury at half health. |
 
 A freeze on the charging guardian also works. An interrupt cancels the counter and leaves the guardian Exposed for at least 25% bonus damage on the next hit. A stronger mark is preserved. A defeated guardian cannot cast. Knocking out or freezing a different rival still leaves the guardian free to attack.
