@@ -48,6 +48,36 @@ export const BALANCE = {
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350, specialMs:590, powerInterval:3, powerScale:1.3, perfectFocus:2,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
   growth:[1,2,4], evolutionMs:3000, maxLevel: 5, levelHp: 13, levelAttack: 3,
   advantageous: 1.45, disadvantaged: .76, guardReduction: .42, guardHeal: 8,
+  precision:{sweepMs:1500,good:1.10,perfect:1.22,goodRadius:.17,perfectRadius:.075,
+    centers:[.58,.71,.48,.63],feedbackMs:510},
+  // Burn ticks on the next exchanges with this rival. Weakness counts counters.
+  // Expose boosts the next hit only, including the opener of a tag.
+  signatures:{
+    ember:   {kind:'Burning',burn:7,ticks:2},
+    brook:   {kind:'Frozen',freeze:true},
+    fern:    {kind:'Mend',heal:20},
+    kite:    {kind:'Exposed',expose:.45},
+    cinder:  {kind:'Burning',burn:5,ticks:2,heal:7},
+    opal:    {kind:'Weakened',weaken:.30,counters:2,heal:6},
+    thicket: {kind:'Weakened',weaken:.50,counters:2},
+    aurora:  {kind:'Exposed',expose:.25,refund:1},
+    star:    {kind:'Burning',burn:6,ticks:3},
+    sunroot: {kind:'Mend',heal:14,refund:1},
+    skytide: {kind:'Weakened',weaken:.35,counters:2,expose:.20},
+    jade:    {kind:'Frozen',freeze:true,heal:6},
+    puff:    {kind:'Weakened',weaken:.65,counters:1,refund:1},
+    sprig:   {kind:'Mend',heal:12,expose:.30},
+    flint:   {kind:'Exposed',expose:.35,burn:6,ticks:1},
+    ribbon:  {kind:'Exposed',expose:.55},
+    coral:   {kind:'Mend',heal:24},
+    acorn:   {kind:'Weakened',weaken:.45,counters:1,heal:14},
+    candle:  {kind:'Burning',burn:9,ticks:1,refund:1},
+    squall:  {kind:'Weakened',weaken:.35,counters:3},
+    glacier: {kind:'Frozen',freeze:true,expose:.15},
+    orchid:  {kind:'Mend',heal:10,weaken:.25,counters:3},
+    comet:   {kind:'Burning',burn:12,ticks:1,expose:.25},
+    eclipse: {kind:'Exposed',expose:.35,weaken:.50,counters:1}
+  },
   tag:{bannerMs:500, cost:1, opener:.55, finisher:.85, knockoutFocus:1},
   focusMax: 3, skillCost: 2, skillMultiplier: 1.72, switchReduction: .78,
   victoryBase: 40, firstClearBonus: 40, medalReward: 20, scoreBase: 1000,
@@ -151,10 +181,42 @@ export function damage(a,b,m=1){
  if(a.trait==='fury'&&a.hp*2<=a.max)m*=cfg.stormFury
  return Math.max(1,Math.round(a.atk*m*multiplier(dragon(a.id).element,dragon(b.id).element)))
 }
+const percent=n=>Math.round(n*100)+'%'
+export function signature(id){
+  const spec=BALANCE.signatures[wildID(id)?id.split('~')[0]:id]
+  if(!spec)return null
+  const description=[
+    spec.burn&&'Burn for '+spec.burn+' damage on the next '+(spec.ticks===1?'exchange':spec.ticks+' exchanges')+' with this foe.',
+    spec.freeze&&'Freeze this foe to cancel its counter, even on a power turn.',
+    spec.heal&&'Recover up to '+spec.heal+' HP before the counter.',
+    spec.expose&&'The next hit deals '+percent(spec.expose)+' extra damage.',
+    spec.weaken&&'Cut '+(spec.counters===1?'the next counter':'the next '+spec.counters+' counters')+' by '+percent(spec.weaken)+'.',
+    spec.refund&&'Recover '+spec.refund+' focus.'
+  ].filter(Boolean).join(' ')
+  return {...spec,description}
+}
+export function timingGrade(position,center){
+  if(![position,center].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return null
+  const gap=Math.abs(position-center)-Number.EPSILON
+  return gap<=BALANCE.precision.perfectRadius?'perfect':gap<=BALANCE.precision.goodRadius?'good':null
+}
+function applySignature(b,p,e,spec){
+  if(spec.heal&&p.hp<p.max){
+    const gain=Math.min(p.max-p.hp,spec.heal)
+    p.hp+=gain
+    b.events.push({target:'player',type:'heal',text:'+'+gain,hp:p.hp})
+  }
+  if(spec.refund)p.focus=Math.min(BALANCE.focusMax,p.focus+spec.refund)
+  if(!e.hp)return
+  if(spec.burn)e.burning={turns:spec.ticks,damage:spec.burn}
+  if(spec.weaken)e.weakened={turns:spec.counters,amount:spec.weaken}
+  if(spec.expose)e.exposed=spec.expose
+}
 export function act(b,move){
   if(b.status!=='active')return false;
   let p=b.players[b.p],e=b.enemies[b.e];
   if(!['attack','skill','guard','switch','tag'].includes(move.type))return false;
+  if(move.precision!==undefined&&(!b.tactical||move.type!=='skill'||!['good','perfect'].includes(move.precision)))return false
   if(move.type==='skill'&&p.focus<BALANCE.skillCost)return false;
   if(move.type==='tag'&&(!b.tactical||p.focus<BALANCE.tag.cost))return false;
   if(['switch','tag'].includes(move.type)&&(!Number.isInteger(move.index)||move.index===b.p||!b.players[move.index]||b.players[move.index].hp<=0))return false;
@@ -163,7 +225,14 @@ export function act(b,move){
     b.e=move.target;e=b.enemies[b.e]
   }
   b.events=[]; b.moves.push({...move});b.turn++;
-  let reduction=1;
+  let reduction=1
+  const spell=b.tactical&&move.type==='skill'?signature(p.id):null
+  const hit=(unit,scale)=>{
+    const n=Math.round(damage(unit,e,scale)*(1+(e.exposed||0)))
+    delete e.exposed
+    e.hp=Math.max(0,e.hp-n)
+    return n
+  }
   const log=t=>{b.log.unshift(t);b.log=b.log.slice(0,6)};
   if(move.type==='switch'){b.p=move.index;p=b.players[b.p];reduction=BALANCE.switchReduction;log(dragon(p.id).name+' takes over.')}
   else if(move.type==='guard'){const perfect=b.tactical&&b.turn%BALANCE.powerInterval===0;reduction=BALANCE.guardReduction;p.focus=Math.min(BALANCE.focusMax,p.focus+(perfect?BALANCE.perfectFocus:1));p.hp=Math.min(p.max,p.hp+BALANCE.guardHeal);log(perfect?'Perfect Guard!':'Guard restores focus and health.');b.events.push({target:'player',text:perfect?'PERFECT':'GUARD',type:'heal'})}
@@ -171,8 +240,7 @@ export function act(b,move){
     const cfg=BALANCE.tag
     p.focus-=cfg.cost
     const strike=(unit,scale,type)=>{
-      const n=damage(unit,e,scale)
-      e.hp=Math.max(0,e.hp-n)
+      const n=hit(unit,scale)
       b.events.push({target:'enemy',text:'−'+n,type,hp:e.hp,source:b.p})
     }
     strike(p,cfg.opener,'hit')
@@ -182,7 +250,26 @@ export function act(b,move){
     if(!e.hp)p.focus=Math.min(BALANCE.focusMax,p.focus+cfg.knockoutFocus)
     log(dragon(p.id).name+(e.hp?' takes the lead!':' · Tag KO! +1 focus'))
   }
-  else {let special=move.type==='skill';let n=damage(p,e,special?BALANCE.skillMultiplier:1);e.hp=Math.max(0,e.hp-n);p.focus=special?p.focus-BALANCE.skillCost:Math.min(BALANCE.focusMax,p.focus+1);log(dragon(p.id).name+' hits for '+n+'.');b.events.push({target:'enemy',text:'−'+n,type:special?'special':'hit'});}
+  else {
+    const special=move.type==='skill'
+    const boost=move.precision?BALANCE.precision[move.precision]:1
+    const hpBefore=e.hp
+    const n=hit(p,special?BALANCE.skillMultiplier*boost:1)
+    p.focus=special?p.focus-BALANCE.skillCost:Math.min(BALANCE.focusMax,p.focus+1)
+    log(dragon(p.id).name+' hits for '+n+'.')
+    b.events.push({target:'enemy',text:'−'+Math.min(n,hpBefore),type:special?'special':'hit',hp:e.hp,grade:move.precision,effect:spell?.kind,amount:Math.min(hpBefore,n)})
+  }
+  // Only the rival involved in this exchange advances its effects. Tick the
+  // old burn before refreshing it. A lethal tick cancels retaliation.
+  if(e.burning&&e.hp){
+    const tick=e.burning.damage
+    e.hp=Math.max(0,e.hp-tick)
+    b.events.push({target:'enemy',type:'burn',text:'−'+tick,hp:e.hp})
+    if(!--e.burning.turns)delete e.burning
+    if(!e.hp&&move.type==='tag')p.focus=Math.min(BALANCE.focusMax,p.focus+BALANCE.tag.knockoutFocus)
+  }
+  if(spell)applySignature(b,p,e,spell)
+  if(!e.hp){delete e.burning;delete e.exposed;delete e.weakened}
   if(!alive(b.enemies)){b.status='won';return true}
   if(b.turn>=(b.stage.trial!==undefined?b.stage.target:BALANCE.maxTurns)){b.status="lost";return true}if(e.hp===0){b.e=b.enemies.findIndex(x=>x.hp>0);log('Next opponent: '+dragon(b.enemies[b.e].id).name);return true}
   let powerful=b.turn%BALANCE.powerInterval===0;
@@ -191,7 +278,15 @@ export function act(b,move){
     b.events.push({target:'player',type:'heal',text:'BREAK'})
     return true
   }
-  let n=damage(e,p,(powerful?BALANCE.powerScale:1)*reduction);p.hp=Math.max(0,p.hp-n);log(dragon(e.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.');b.events.push({target:'player',text:'−'+n,type:'hit'});
+  if(spell?.freeze){
+    log(dragon(e.id).name+' is Frozen · counter stopped.')
+    return true
+  }
+  if(e.weakened){
+    reduction*=1-e.weakened.amount
+    if(!--e.weakened.turns)delete e.weakened
+  }
+  let n=damage(e,p,(powerful?BALANCE.powerScale:1)*reduction);p.hp=Math.max(0,p.hp-n);log(dragon(e.id).name+(powerful?' uses a power strike':' attacks')+' for '+n+'.');b.events.push({target:'player',text:'−'+n,type:'hit',amount:n});
   if(!alive(b.players)||b.turn>=BALANCE.maxTurns){b.status='lost';return true}
   if(p.hp===0){b.p=b.players.findIndex(x=>x.hp>0);log(dragon(b.players[b.p].id).name+' takes over automatically.')}
   return true;

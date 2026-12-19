@@ -32,7 +32,7 @@ test('A selected campaign target takes the hit and supplies the one counterattac
     for(const side of [b.enemies,b.players])for(const other of side)if(other!==e&&other!==p)assert.equal(other.hp,other.max)
     assert.ok(act(b,{type:'attack'}))
     assert.equal(b.e,1)
-    assert.equal(e.hp,e.max-cost-damage(p,e))
+    assert.equal(e.hp,e.max-cost-damage(p,e)-(type==='skill'?B.signatures.ember.burn:0))
     assert.ok(act(b,{type:'attack',target:0}))
     assert.equal(b.e,0)
   }

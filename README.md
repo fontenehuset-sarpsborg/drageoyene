@@ -2,7 +2,7 @@
  
 [World Map 2.0](design/WORLD-MAP.md) · Three illustrated regions, guardian battles and hidden trials.
 
-[Combat 2.0](design/COMBAT.md) · Six-dragon formations, targeting, Perfect Guard and signature moves.
+[Combat 3.0](design/COMBAT.md) · Species abilities, precision casting, status effects and two-dragon Tag Strikes.
 
 [Dragon Sanctuary](design/SANCTUARY.md) · Visit dragons, search the collection, pick favorites and play together.
 
