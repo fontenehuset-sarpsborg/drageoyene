@@ -53,9 +53,13 @@ async function test(page){
     assert.equal(await page.locator('.ailment').count(),0,'Retry clears effects')
     await charge()
   }
-  async function startCast(width,height){
+  // A slow screenshot must not use up the player's 1.5-second input window.
+  // Hold only the casts that need a manual action. Auto-release still runs live.
+  const hold=async()=>page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+3000))
+  async function startCast(width,height,manual=false){
     await page.setViewportSize({width,height})
     await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[width,height])
+    if(manual)await hold()
     await tap('move:skill')
     await action('release').waitFor()
     const problems=await page.evaluate(()=>{
@@ -96,9 +100,11 @@ async function test(page){
 
   // A paused cast neither resolves in the background nor spends focus on resume.
   const initial=await hp()
-  await startCast(844,390)
+  await page.clock.install()
+  await startCast(844,390,true)
   await capture('844x390')
   await tap('pause')
+  await page.clock.resume()
   await tap('resume')
   await meter.waitFor({state:'hidden'})
   await turn(2)
@@ -122,9 +128,10 @@ async function test(page){
   await fresh()
   await tap('target:2')
   await page.locator('#enemy[data-action="target:2"]').waitFor()
-  await startCast(320,568)
+  await startCast(320,568,true)
   await capture('320x568')
   await tap('release')
+  await page.clock.resume()
   await turn(3)
   await meter.waitFor({state:'hidden'})
   await page.locator('#enemy[data-action="target:2"] .ailment').waitFor()
@@ -136,9 +143,7 @@ async function test(page){
   // actual gold band, then release before any more frames can advance it.
   const {BALANCE}=await import('../docs/game.mjs')
   await fresh()
-  const now=Date.now()
-  await page.clock.install({time:new Date(now)})
-  await page.clock.pauseAt(new Date(now+1000))
+  await hold()
   await action('move:skill').evaluate(button=>button.click())
   const center=await page.locator('.aimTrack').evaluate(track=>{
     const gold=track.querySelector('.aimGold').getBoundingClientRect()

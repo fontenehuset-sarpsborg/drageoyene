@@ -30,6 +30,8 @@ jobs:
         run: node qa-balance.mjs
       - name: Species passives and tactical role balance
         run: node qa/identity-balance.mjs
+      - name: Story and Master progression playthroughs
+        run: node qa/progression-balance.mjs
       - name: Offline duel handler tests
         run: node --test qa/*.test.mjs
       - name: Install the browser separately from game dependencies
@@ -62,6 +64,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/collection-mobile.cjs
       - name: Dragon Identity and legacy saves offline
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/identity-mobile.cjs
+      - name: Level progression, legacy saves and Master map
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/progression-mobile.cjs
       - name: Island HUD, menu navigation and offline interfaces
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/interface-mobile.cjs
       - name: World Map mobile journeys

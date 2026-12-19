@@ -5,6 +5,7 @@ const fs = require('node:fs/promises')
 const path = require('node:path')
 const {chromium} = require('playwright')
 const docs = path.resolve(__dirname, '../docs')
+const dir = process.env.QA_DIR||'qa-results'
 const mime = {html:'text/html',css:'text/css',mjs:'text/javascript',js:'text/javascript',
   webmanifest:'application/manifest+json',webp:'image/webp',png:'image/png'}
 const server = http.createServer(async (req,res)=>{
@@ -27,7 +28,7 @@ async function test(page) {
   const town = command=>page.locator('[data-town="'+command+'"]').first().tap()
   const plot = i=>page.locator('.placed [data-index="'+i+'"]').tap()
   const save = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('vindfarerne-save-1')))
-  const screenshot = name=>page.screenshot({path:'qa-results/'+name+'.png',timeout:12000})
+  const screenshot = name=>page.screenshot({path:path.join(dir,name+'.png'),timeout:12000})
   const noOverflow = async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1))
   await page.goto('http://127.0.0.1:'+server.address().port+'/')
   await page.locator('[data-action="start:0"]').waitFor()
@@ -58,7 +59,8 @@ async function test(page) {
   assert.equal((await save()).food,food-4)
   await tap('finishMeal:ember')
   assert.equal((await save()).levels.ember,2)
-  assert.equal(await page.locator('.feedPortrait canvas').getAttribute('data-age'),'1')
+  assert.equal(await page.locator('.feedPortrait canvas').getAttribute('data-age'),'0','Level two is still a hatchling')
+  assert.equal(await page.locator('[data-action="skipEvolution"]').count(),0,'No evolution before level five')
   await tap('close')
   console.log('PASS Island placement, farm purchase and feeding')
 
@@ -135,6 +137,7 @@ async function test(page) {
 }
 
 async function main(){
+  await fs.mkdir(dir,{recursive:true})
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
     args:['--enable-unsafe-swiftshader']})
   try{
@@ -142,7 +145,7 @@ async function main(){
     const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
     try{await test(page)}catch(e){
       console.error(await page.locator('body').innerText().catch(()=>''))
-      await page.screenshot({path:'qa-results/failure.png',timeout:5000}).catch(()=>{})
+      await page.screenshot({path:path.join(dir,'failure.png'),timeout:5000}).catch(()=>{})
       throw e
     }
   }finally{

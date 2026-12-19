@@ -1,27 +1,37 @@
-import {BALANCE as B, dragon, regionStars, trialOpen} from './game.mjs'
+import {BALANCE as B, dragon, regionStars, trialOpen, masterOpen} from './game.mjs'
 
 const route=[[7,72],[16,53],[10,28],[24,29],[39,57],[48,73],[46,34],[59,26],[74,56],[83,73],[80,26],[93,28]]
 const chests=[[24,75],[59,58],[93,61]]
 const at=([x,y])=>'style="left:'+x+'%;top:'+y+'%"'
-function trail(s){
+function trail(clears){
  const lines=route.slice(1).map(([x,y],i)=>{
    const [a,b]=route[i]
-   return '<path class="'+(s.clears[i]?'sailed':'')+'" d="M'+a+' '+b+' Q'+(a+x)/2+' '+(Math.max(b,y)+6)+' '+x+' '+y+'"/>'
+   return '<path class="'+(clears[i]?'sailed':'')+'" d="M'+a+' '+b+' Q'+(a+x)/2+' '+(Math.max(b,y)+6)+' '+x+' '+y+'"/>'
  }).join('')
  return '<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><g>'+lines+'</g><g class="dots">'+lines+'</g></svg>'
 }
-export function chart(s,current,region,art,icon){
- const tabs=B.trials.map((t,i)=>'<button data-action="region:'+i+'" aria-pressed="'+(i===region)+'">'+t.region+' <span>★ '+regionStars(s,i)+'/12</span></button>')
- const nodes=B.stages.map((t,i)=>{
-   const locked=i>0&&!s.clears[i-1],stars=s.clears[i]?.medals||0
+export function chart(s,current,region,art,icon,master=false){
+ const clears=master?s.masterClears||{}:s.clears
+ const stages=master?B.masterStages:B.stages
+ const starsAt=r=>master?stages.slice(r*4,r*4+4).reduce((n,t)=>n+(clears[t.master]?.medals||0),0):regionStars(s,r)
+ const toggle=masterOpen(s,0)?'<button class="routeToggle" data-action="'+(master?'storyMap':'masterMap')+'">'+(master?'Story':'Master')+' ›</button>':icon(14)
+ const tabs=B.trials.map((t,i)=>'<button data-action="region:'+i+'" aria-pressed="'+(i===region)+'">'+t.region+' <span>★ '+starsAt(i)+'/12</span></button>')
+ const nodes=stages.map((t,i)=>{
+   const locked=master?!masterOpen(s,i):i>0&&!clears[i-1],stars=clears[i]?.medals||0
    const type=t.trait==='mini'?'Miniboss':t.trait?'Guardian':''
-   const label=[i+1,t.name,type,locked?'Locked':stars+' stars'].filter(Boolean).join(' · ')
-   return '<button class="port '+type+'" '+at(route[i])+' data-action="node:'+i+'" aria-label="'+label+'" title="'+label+'" '+(locked?'disabled':current===i?'aria-current="step"':'')+'>'+
+   const label=[(master?'Master ':'')+(i+1),t.name,type,locked?'Locked':stars+' stars'].filter(Boolean).join(' · ')
+   return '<button class="port '+type+'" '+at(route[i])+' data-action="'+(master?'masterNode:':'node:')+i+'" aria-label="'+label+'" title="'+label+'" '+(locked?'disabled':current===i?'aria-current="step"':'')+'>'+
      (type?art(t.foes[t.boss],2):'')+'<b>'+(i+1)+'</b>'+
      (locked?'<i aria-hidden="true"></i>':'<small>'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</small>')+'</button>'
  })
- const secrets=B.trials.map((t,i)=>trialOpen(s,i)?'<button class="cache" '+at(chests[i])+' data-action="secret:'+i+'" aria-label="'+t.name+(s.trials?.[i]?' completed':' challenge')+'">'+icon(15)+(s.trials?.[i]?'<b>✓</b>':'')+'</button>':'')
- return '<section class="worldChart"><div class="ports">'+tabs.join('')+'</div><div class="strait"><div class="journey">'+trail(s)+nodes.join('')+secrets.join('')+'</div></div><div class="chartFoot">'+icon(14)+B.trials.map((t,i)=>'<span data-hint="'+i+'" '+(i===region?'':'hidden')+'>'+(trialOpen(s,i)?t.name+(s.trials?.[i]?' · Complete':' · Tap the chest'):'Hidden trial · '+regionStars(s,i)+'/'+B.atlas.starsToReveal+' stars')+'</span>').join('')+'<strong>★ '+B.trials.reduce((n,_,i)=>n+regionStars(s,i),0)+'/36</strong></div></section>'
+ const secrets=master?[]:B.trials.map((t,i)=>trialOpen(s,i)?'<button class="cache" '+at(chests[i])+' data-action="secret:'+i+'" aria-label="'+t.name+(s.trials?.[i]?' completed':' challenge')+'">'+icon(15)+(s.trials?.[i]?'<b>✓</b>':'')+'</button>':'')
+ const hints=B.trials.map((t,i)=>{
+   const text=master?'Master · '+starsAt(i)+'/12 ★':trialOpen(s,i)?t.name+(s.trials?.[i]?' · Complete':' · Tap the chest'):'Hidden trial · '+regionStars(s,i)+'/'+B.atlas.starsToReveal+' stars'
+   return '<span data-hint="'+i+'" '+(i===region?'':'hidden')+'>'+text+'</span>'
+ })
+ return '<section class="worldChart'+(master?' masterRoute':'')+'"><div class="ports">'+tabs.join('')+'</div>'+
+   '<div class="strait"><div class="journey">'+trail(clears)+nodes.join('')+secrets.join('')+'</div></div>'+
+   '<div class="chartFoot">'+toggle+hints.join('')+'<strong>★ '+B.trials.reduce((n,_,i)=>n+starsAt(i),0)+'/36</strong></div></section>'
 }
 export function center(region,scroll=true){
  const el=document.querySelector('.strait')

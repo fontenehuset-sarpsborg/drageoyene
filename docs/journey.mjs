@@ -32,6 +32,8 @@ function metrics(s){
     lessons:academyPlan(s,crew[0].id).unlocked.filter(Boolean).length,
     ridge:Number(list(s.isles).includes(1)),bay:Number(list(s.isles).includes(2)),
     trials:B.trials.filter((_,i)=>s.trials?.[i]===true).length,
+    master:B.masterStages.filter((_,i)=>integer(s.masterClears?.[i]?.medals)>0).length,
+    masterStars:B.masterStages.reduce((n,_,i)=>n+Math.min(3,integer(s.masterClears?.[i]?.medals)),0),
     species:new Set(crew.map(d=>d.id.split('~')[0])).size,
     pairs:hatches.size+Number(!!s.egg),hatched:hatches.size,
     wild:[...hatches].filter(id=>id.includes('~')).length,

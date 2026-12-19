@@ -19,7 +19,10 @@ const server = http.createServer(async (req,res)=>{
 
 const dir=process.env.QA_DIR||'qa-results'
 async function test(page){
-  const {BALANCE:B,dragon}=await import('../docs/game.mjs')
+  const {BALANCE:B}=await import('../docs/game.mjs')
+  const {speciesStats}=await import('../docs/identity.mjs')
+  const [firstPoint,,,fourthPoint]=B.mastery.pointLevels
+  const foodTo=level=>B.care.serving.slice(0,level-1).reduce((sum,n)=>sum+n*B.care.meals,0)
   const origin='http://127.0.0.1:'+server.address().port
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -67,14 +70,16 @@ async function test(page){
   await page.goto(origin+'/')
   await action('view:dragons').waitFor()
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
-  // Seed food and unlock Wind Pass so a full-health Galespark survives an untrained hit. Old saves earn their points via the normal feeding flow.
-  await page.evaluate(()=>{
+  // A mirror match in Ember Cave avoids both elemental multipliers and the
+  // damage cap on low-health targets. Earn all skill points through feeding.
+  await page.evaluate(food=>{
     const key='vindfarerne-save-1',s=JSON.parse(localStorage.getItem(key))
     delete s.mastery
-    s.food=300
+    s.food=food
     s.clears[0]={medals:3,score:100}
+    s.clears[1]={medals:3,score:100}
     localStorage.setItem(key,JSON.stringify(s))
-  })
+  },foodTo(fourthPoint)+foodTo(firstPoint))
   await page.context().setOffline(true)
   await page.reload()
   await tap('view:dragons')
@@ -93,11 +98,12 @@ async function test(page){
   assert.equal(await learned('fang:1'),'false','Level one cannot spend points')
   assert.ok(await action('saveTalents').isDisabled())
   assert.equal(await panel.locator('[data-action="care:ember"]').count(),1)
-  await levelTo('ember',5)
-  await levelTo('brook',2)
+  await levelTo('ember',fourthPoint)
+  await levelTo('brook',firstPoint)
   await tap('filter:Unspent')
   assert.equal(await page.locator('.dragon-card').count(),2)
   const before=await save()
+  assert.equal(before.food,0)
   await tap('skills:ember')
   await panel.waitFor()
   await layout(844,390,'start')
@@ -140,16 +146,17 @@ async function test(page){
   await closed()
   assert.deepEqual(await save(),saved,'Closing a reset draft must retain both builds')
   await page.reload()
-  await action('start:1').waitFor()
+  await action('start:2').waitFor()
   assert.deepEqual((await save()).mastery,saved.mastery)
-  await tap('start:1')
+  await tap('start:2')
   await page.locator('.combat').waitFor()
   assert.equal(await focus(),B.mastery.wing.startFocus+' focus')
-  assert.equal(await hp(1),dragon('brook').hp+dragon('brook').hpStep+B.mastery.scale.hp)
+  assert.equal(await hp(1),speciesStats('brook',firstPoint).hp+B.mastery.scale.hp)
   await tap('target:0')
   const damage=async()=>Number((await action('move:attack').innerText()).match(/(\d+)\s*DMG/)[1])
   const trained=await damage()
-  assert.equal(trained,Math.min(Number(await action('target:0').getAttribute('data-hp')),dragon('ember').atk+4*dragon('ember').atkStep+B.mastery.fang.atk))
+  assert.equal(trained,speciesStats('ember',fourthPoint).atk+B.mastery.fang.atk)
+  assert.ok(Number(await action('target:0').getAttribute('data-hp'))>trained)
   await shot('campaign')
   // Check focus separately on a foe whose HP is below the trained hit.
   await tap('pause')
@@ -182,11 +189,11 @@ async function test(page){
   assert.deepEqual(reset.mastery.brook,saved.mastery.brook)
   for(const key of ['food','coins','levels','meals','team','clears','genes','daily'])assert.deepEqual(reset[key],before[key],key+' changed')
   await page.reload()
-  await tap('start:1')
+  await tap('start:2')
   await page.locator('.combat').waitFor()
   assert.equal(await focus(),'0 focus')
   await tap('target:0')
-  assert.ok((await damage())<trained,'Reset must remove the damage bonus')
+  assert.equal(await damage(),trained-B.mastery.fang.atk,'Reset must remove the damage bonus')
   assert.deepEqual(errors,[])
   console.log('PASS Offline progression, independent builds, draft cancellation, free reset, campaign and Daily on four layouts')
 }

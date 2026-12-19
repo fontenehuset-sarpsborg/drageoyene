@@ -50,7 +50,7 @@ export const BALANCE = {
         ['temple','The hidden flame','Defeat Starflare at Root Temple.','wins',8,'map',50,45,0]
       ]},
       {title:'Northern Lights',intro:'We’ve found a trail of stars above the trees. We need a strong flier to cross the clouds at Aurora Peak.',tasks:[
-        ['adult','A seasoned flier','Raise a dragon to level 4.','level',4,'care',40,0,24],
+        ['adult','A seasoned flier','Raise a dragon to level 12.','level',12,'care',40,0,24],
         ['stars','Read the sky','Earn 18 campaign stars.','stars',18,'stars',50,40,0],
         ['peak','Into Northsail','Reach and clear Aurora Peak.','wins',9,'map',50,50,0]
       ]},
@@ -82,7 +82,10 @@ export const BALANCE = {
       ['aurora','Aurora Rider','Reach Keeper level 7.','rank',7,2,'#ae5b2f'],
       ['voyager','Sky Warden','Defeat Eclipsewing.','wins',12,8,'#813390'],
       ['crown','Star Crown','Earn all 36 campaign stars.','stars',36,11,'#c98213'],
-      ['legend','Windfarer','Reach Keeper level 10.','rank',10,4,'#c43b28']
+      ['legend','Windfarer','Reach Keeper level 10.','rank',10,4,'#c43b28'],
+      ['elder','Dragon Elder','Raise a dragon to level 20.','level',20,9,'#008879'],
+      ['master','Eclipse Master','Complete all 12 Master expeditions.','master',12,3,'#534dba'],
+      ['zenith','Zenith','Earn all 36 Master stars.','masterStars',36,13,'#a95027']
     ]
   },
   genetics:{
@@ -103,7 +106,9 @@ export const BALANCE = {
   },
   care:{
     beds:[1,2,3], secondHabitatWins:4, farmWins:[0,4,8],
-    startFood:16, victoryFood:12, meals:4, serving:[4,7,10,14],
+    startFood:16, meals:4,
+    // Four identical servings buy one level. Index zero is 1 → 2.
+    serving:[4,6,8,10,12,14,16,18,21,24,27,30,34,38,42,46,50,54,60],
     yieldPercent:[100,125,150],
     crops:[
       {name:'Rubyberries',level:1,minutes:3,coins:0,food:8},
@@ -161,9 +166,24 @@ export const BALANCE = {
   phaseMs:30*60*1000,
   removal:{Kratt:10,Stein:25},
   plots,buildStep:35,buildMax:3,hpBuff:6,atkBuff:2,shotMs:350, specialMs:590, powerInterval:3, powerScale:1.3, perfectFocus:2,duelHp:100,duelAtk:24,duelLimit:60,duelPoll:2200,
-  growth:[1,2,4], evolutionMs:3000, maxLevel: 5,
+  growth:[1,5,12], evolutionMs:3000, maxLevel:20,
+  progression:{
+    version:3,legacy:[1,5,8,12,15],
+    // The first victory includes the replay amount. Later battles feed
+    // late hatchlings without imposing a minimum level or a timer.
+    firstFood: [8,12,20,36,42,52,66,86,88,100,116,156],
+    replayFood:[12,14,16,20,22,24,26,30,32,36,40,48],
+    suggested: [1,1,2,3,3,4,5,6,6,7,8,9],
+    masterFirstCoins:120,masterReplayCoins:60,masterStarCoins:30,
+    goals:{
+      tag:'Use Tag Strike twice',guard:'Land a Perfect Guard',
+      signature:'Cast two signatures',technique:'Use a technique',
+      relay:'Switch the lead twice',ultimate:'Cast an ultimate',
+      break:'Interrupt the guardian',survive:'Keep all three alive'
+    }
+  },
   mastery:{
-    ranks:3,pointsPerLevel:1,
+    ranks:3,pointLevels:[2,7,12,15,20],
     fang:{title:'Sunfang',atk:2,threshold:.50,hunt:1.15,koFocus:1},
     scale:{title:'Tideguard',hp:12,bonusHeal:6,surviveHp:1},
     wing:{title:'Stormwing',startFocus:1,entryScale:.75,share:1}
@@ -322,23 +342,43 @@ export const BALANCE = {
     }
   },
   trials:[
-    {name:'Sunken Vault',region:'Tidehaven',foes:['coral','puff','skytide'],hp:79,atk:21,target:14,boss:2,trial:0,coins:100},
-    {name:'Thorn Maze',region:'Mosscrest',foes:['acorn','sunroot','orchid'],hp:121,atk:24,target:17,boss:2,trial:1,coins:160},
-    {name:'Midnight Rift',region:'Northsail',foes:['glacier','squall','comet'],hp:156,atk:28,target:20,boss:2,trial:2,coins:220}
+    {name:'Sunken Vault',region:'Tidehaven',foes:['coral','puff','skytide'],hp:98,atk:24,target:15,boss:2,trial:0,coins:100},
+    {name:'Thorn Maze',region:'Mosscrest',foes:['acorn','sunroot','orchid'],hp:175,atk:34,target:20,boss:2,trial:1,coins:160},
+    {name:'Midnight Rift',region:'Northsail',foes:['glacier','squall','comet'],hp:245,atk:45,target:25,boss:2,trial:2,coins:220}
   ],
+  // Master expeditions have their own formation, pace, stars and rewards.
+  // Only the terrain and the established guardian break rules carry over.
+  masterStages:[
+    ['Glasswater','puff sprig flint',218,43,22,10,60,156,'tag'],
+    ['Thunder Bay','aurora ribbon coral',226,45,23,10,66,182,'guard'],
+    ['Ashen Keep','candle jade cinder',231,46,25,11,72,208,'signature','mini'],
+    ['Tidal Crown','opal comet jade',250,47,24,12,80,234,'break','ward'],
+    ['Thornwatch','orchid acorn kite',256,49,25,12,86,254,'technique'],
+    ['Moon Garden','coral ember thicket',268,50,26,13,94,280,'relay'],
+    ['Blazing Grove','sunroot squall glacier',279,51,27,14,100,304,'ultimate','mini'],
+    ['Solar Thorn','ribbon opal star',290,52,27,15,108,336,'break','root'],
+    ['Frostline','glacier sprig squall',298,53,27,15,116,358,'signature'],
+    ['Falling Stars','star comet candle',300,55,26,16,124,390,'survive'],
+    ['Storm Citadel','skytide fern aurora',314,57,29,17,132,414,'tag','mini'],
+    ['Last Eclipse','jade star eclipse',326,59,30,18,148,480,'break','fury']
+  ].map(([name,ids,hp,atk,target,level,food,firstFood,goal,trait],master)=>({
+    name,foes:ids.split(' '),hp,atk,target,level,food,firstFood,goal,master,
+    region:['Tidehaven','Mosscrest','Northsail'][Math.floor(master/4)],
+    ...(trait?{trait,boss:2}:{})
+  })),
   stages:[
     {name:'Reed Beach',region:'Tidehaven',foes:['brook','fern','ember'],hp:25,atk:15,target:7},
     {name:'Wind Pass',region:'Tidehaven',foes:['kite','fern','puff'],hp:53,atk:16,target:12},
-    {name:'Ember Cave',boss:2,trait:'mini',region:'Tidehaven',foes:['ember','fern','flint'],hp:64,atk:19,target:13},
-    {name:'Mist Reef',boss:2,trait:'ward',region:'Tidehaven',foes:['brook','kite','jade'],hp:71,atk:21,target:15},
-    {name:'Verdant Ridge',region:'Mosscrest',foes:['fern','cinder','ribbon'],hp:76,atk:22,target:15},
-    {name:'Pearl Strait',region:'Mosscrest',foes:['opal','kite','ember'],hp:104,atk:22,target:19},
-    {name:'Scorched Woods',boss:2,trait:'mini',region:'Mosscrest',foes:['cinder','thicket','brook'],hp:119,atk:24,target:20},
-    {name:'Root Temple',boss:2,trait:'root',region:'Mosscrest',foes:['thicket','fern','star'],hp:137,atk:25,target:22},
-    {name:'Aurora Peak',region:'Northsail',foes:['aurora','kite','cinder'],hp:137,atk:27,target:22},
-    {name:'Moon Lake',region:'Northsail',foes:['opal','aurora','thicket'],hp:150,atk:28,target:24},
-    {name:'Stargate',boss:2,trait:'mini',region:'Northsail',foes:['star','opal','cinder'],hp:160,atk:30,target:25},
-    {name:'Sky Guardian',boss:2,trait:'fury',region:'Northsail',foes:['thicket','aurora','eclipse'],hp:166,atk:31,target:28}
+    {name:'Ember Cave',boss:2,trait:'mini',region:'Tidehaven',foes:['ember','fern','flint'],hp:68,atk:21,target:13},
+    {name:'Mist Reef',boss:2,trait:'ward',region:'Tidehaven',foes:['brook','kite','jade'],hp:86,atk:25,target:16},
+    {name:'Verdant Ridge',region:'Mosscrest',foes:['fern','cinder','ribbon'],hp:102,atk:26,target:17},
+    {name:'Pearl Strait',region:'Mosscrest',foes:['opal','kite','ember'],hp:123,atk:28,target:19},
+    {name:'Scorched Woods',boss:2,trait:'mini',region:'Mosscrest',foes:['cinder','thicket','brook'],hp:144,atk:31,target:20},
+    {name:'Root Temple',boss:2,trait:'root',region:'Mosscrest',foes:['thicket','fern','star'],hp:166,atk:34,target:22},
+    {name:'Aurora Peak',region:'Northsail',foes:['aurora','kite','cinder'],hp:178,atk:36,target:22},
+    {name:'Moon Lake',region:'Northsail',foes:['opal','aurora','thicket'],hp:197,atk:39,target:24},
+    {name:'Stargate',boss:2,trait:'mini',region:'Northsail',foes:['star','opal','cinder'],hp:218,atk:43,target:25},
+    {name:'Sky Guardian',boss:2,trait:'fury',region:'Northsail',foes:['thicket','aurora','eclipse'],hp:241,atk:46,target:27}
   ]
 };
 // The original member of each species keeps its historic ID. Additional
@@ -381,7 +421,7 @@ export const paths=['fang','scale','wing']
 const emptyRanks=()=>({fang:0,scale:0,wing:0})
 function earnedPoints(s,id){
   const level=s.levels?.[id]??1
-  return Number.isInteger(level)?Math.max(0,Math.min(level,BALANCE.maxLevel)-1)*M.pointsPerLevel:0
+  return Number.isInteger(level)?M.pointLevels.filter(n=>n<=level).length:0
 }
 function validRanks(r,earned){
   return !!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===paths.length&&
@@ -696,12 +736,36 @@ function resolveTurn(b,move){
   if(p.hp===0){b.p=b.players.findIndex(x=>x.hp>0);log(dragon(b.players[b.p].id).name+' takes over automatically.')}
   return true;
 }
+export function masterGoal(b){
+  const count=type=>b.moves.filter(m=>m.type===type).length
+  switch(b.stage.goal){
+    case 'tag':return count('tag')>=2
+    case 'guard':return b.moves.some((m,i)=>m.type==='guard'&&(i+1)%BALANCE.powerInterval===0)
+    case 'signature':return count('skill')>=2
+    case 'technique':return count('technique')>0
+    case 'relay':return count('switch')>=2
+    case 'ultimate':return count('ultimate')>0
+    case 'break':return b.guardianBreaks>0
+    case 'survive':return b.players.every(p=>p.hp>0)
+    default:return false
+  }
+}
 export function result(b){
   if(b.status!=='won')return {score:0,medals:0};
   let hp=b.players.reduce((s,p)=>s+p.hp,0),count=b.players.filter(p=>p.hp>0).length;
-  return {score:Math.max(1,BALANCE.scoreBase-b.turn*BALANCE.scorePerTurn+hp*BALANCE.scorePerHp),medals:1+Number(b.turn<=b.stage.target)+Number(count===3)};
+  return {score:Math.max(1,BALANCE.scoreBase-b.turn*BALANCE.scorePerTurn+hp*BALANCE.scorePerHp),medals:1+Number(b.turn<=b.stage.target)+Number(b.stage?.master!==undefined?masterGoal(b):count===3)};
 }
-export function newSave(){return {version:1,food:BALANCE.care.startFood,meals:{},debris:{0:"Kratt",8:"Stein"},coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
+// Retain the storage envelope, including cloud revisions and player IDs.
+export function migrateGrowth(s){
+  const cfg=BALANCE.progression
+  if(s.growthVersion>=cfg.version)return s
+  for(const [id,level] of Object.entries(s.levels||{})){
+    if(Number.isInteger(level)&&level>=1&&level<=cfg.legacy.length)s.levels[id]=cfg.legacy[level-1]
+  }
+  s.growthVersion=cfg.version
+  return s
+}
+export function newSave(){return {version:1,growthVersion:BALANCE.progression.version,food:BALANCE.care.startFood,meals:{},debris:{0:"Kratt",8:"Stein"},coins:90,hatched:[],clears:{},levels:{ember:1,brook:1,fern:1},team:[...DAILY_TEAM],muted:false,high:0,name:'',daily:{},playerId:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)}}
 export function unlocked(s){
  const hatched=new Set(s.hatched||[]),wins=Object.keys(s.clears).length
  const result=BALANCE.dragons.filter(d=>d.unlock<=wins&&(!d.recipe||hatched.has(d.id)))
@@ -712,7 +776,36 @@ export function unlocked(s){
  }
  return result
 }
-export function claim(s,index,b){if(b.lesson||b.status!=='won')return 0;let r=result(b),old=s.clears[index],bonus=BALANCE.victoryBase+(s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0)+(!old?BALANCE.firstClearBonus:0)+Math.max(0,r.medals-(old?.medals||0))*BALANCE.medalReward;s.coins+=bonus;s.food=(s.food??BALANCE.care.startFood)+BALANCE.care.victoryFood;s.clears[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)};s.high=Math.max(s.high,r.score);return bonus;}
+export function masterOpen(s,index){
+ return Number.isInteger(index)&&!!BALANCE.masterStages[index]&&
+   BALANCE.stages.every((_,i)=>s.clears?.[i]?.medals>=1)&&
+   BALANCE.masterStages.slice(0,index).every((_,i)=>s.masterClears?.[i]?.medals>=1)
+}
+export function victoryFood(s,index,master=false){
+ const cfg=BALANCE.progression,stage=BALANCE.masterStages[index]
+ if(master)return stage.food+(s.masterClears?.[index]?0:stage.firstFood)
+ return cfg.replayFood[index]+(s.clears[index]?0:cfg.firstFood[index])
+}
+function awardExpedition(s,index,b,master){
+ const stage=(master?BALANCE.masterStages:BALANCE.stages)[index]
+ if(!Number.isInteger(index)||!stage||b?.lesson||b?.status!=='won'||b.stage?.name!==stage.name||
+   b.stage?.master!==stage.master||b.stage?.trial!==undefined||b.stage?.region!==stage.region||
+   !Array.isArray(b.enemies)||b.enemies.length!==stage.foes.length||b.enemies.some(e=>!(e.hp<=0)))return 0
+ if(master?!masterOpen(s,index):index>0&&!s.clears[index-1])return 0
+ const records=master?(s.masterClears??={}):s.clears
+ const cfg=BALANCE.progression,r=result(b),old=records[index]
+ const stars=Math.max(0,r.medals-(old?.medals||0))
+ const mill=s.sites?.some(p=>p?.t===8&&!p.stored)?BALANCE.land.millBonus:0
+ const coins=mill+(master?cfg.masterReplayCoins+(old?0:cfg.masterFirstCoins)+stars*cfg.masterStarCoins:
+   BALANCE.victoryBase+(old?0:BALANCE.firstClearBonus)+stars*BALANCE.medalReward)
+ s.coins+=coins
+ s.food=(s.food??BALANCE.care.startFood)+victoryFood(s,index,master)
+ records[index]={medals:Math.max(old?.medals||0,r.medals),score:Math.max(old?.score||0,r.score)}
+ s.high=Math.max(s.high,r.score)
+ return coins
+}
+export const claim=(s,index,b)=>awardExpedition(s,index,b,false)
+export const claimMaster=(s,index,b)=>awardExpedition(s,index,b,true)
 
 function eligible(s,id){
  const d=dragon(id),owned=new Set(unlocked(s).map(x=>x.id))

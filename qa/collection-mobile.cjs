@@ -242,6 +242,7 @@ async function test(page,dir){
     academy:{ember:{best:[4,2,4],build:{power:2,vitality:1,recovery:0,technique:false,skill:true,ultimate:false}}},
     favorites:['ember']}
   delete old.collection
+  delete old.growthVersion
   const hour=3600000
   const wild=(parents,start)=>{
     assert.ok(startWild(old,parents,start,()=>0))
@@ -260,7 +261,9 @@ async function test(page,dir){
   await page.reload()
   await tap('view:dragons')
   const migrated=await save()
-  for(const field of ['coins','food','high','clears','levels','mastery','academy','egg','pairedAt','hatched','genes','favorites','team'])
+  assert.equal(migrated.growthVersion,3)
+  assert.deepEqual(migrated.levels,{...old.levels,ember:15},'Legacy level five keeps its four mastery points')
+  for(const field of ['coins','food','high','clears','mastery','academy','egg','pairedAt','hatched','genes','favorites','team'])
     assert.deepEqual(migrated[field],old[field],field+' changed on migration')
   assert.match(await book.innerText(),/9 \/ 24 species · 13 dragons/)
   await open()

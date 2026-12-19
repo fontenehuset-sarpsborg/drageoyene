@@ -117,7 +117,7 @@ async function test(page,dir){
       }
     }
   }
-  // A running timer and double-digit stage make the island dock widest.
+  // Check the completed campaign dock with a running timer and Master access.
   await page.evaluate(()=>{
     const key='vindfarerne-save-1',save=JSON.parse(localStorage.getItem(key))
     save.coins=9999
@@ -128,7 +128,7 @@ async function test(page,dir){
     localStorage.setItem(key,JSON.stringify(save))
   })
   await page.reload()
-  await action('start:11').waitFor()
+  await action('masterMap').waitFor()
   for(const [width,height] of [[320,568],[568,320]]){
     await page.setViewportSize({width,height})
     await page.locator('#havly.settled,#havly.basic').waitFor()

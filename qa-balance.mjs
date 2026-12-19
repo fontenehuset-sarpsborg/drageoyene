@@ -1,9 +1,10 @@
 // Run from the repository root with node qa-balance.mjs. No browser, credentials or writes.
 import assert from 'node:assert/strict'
 import { BALANCE as B, newSave, createBattle, act, claim, result, dragon, multiplier,
-  DAILY_TEAM, dailyStage, unlocked, startPair, hatch } from './docs/game.mjs'
-import { feed, serving, yieldFor } from './docs/care.mjs'
-import { initialize, place, findSpace, purchaseAction, available } from './docs/land.mjs'
+  DAILY_TEAM, dailyStage, unlocked, startPair, hatch, mastery, setMastery } from './docs/game.mjs'
+import { serving, yieldFor } from './docs/care.mjs'
+import { initialize } from './docs/land.mjs'
+import { invest, prepare } from './qa/identity-balance.mjs'
 import * as server from './supabase/functions/game-api/game.mjs'
 import * as duel from './supabase/functions/duel/game.mjs'
 
@@ -24,40 +25,23 @@ function fight(b, policy) {
   }
   return b
 }
-function build(s) {
-  for (const t of [5,6,1,2,3]) {
-    if (!available(s,t)) {
-      const spot = findSpace(s,t,10,11)
-      if (spot) assert.ok(place(s,spot))
-    }
-    const i = s.sites.findIndex(p => p?.t === t)
-    if (i >= 0) while (purchaseAction(s,i,'upgrade')) assert.ok(s.coins >= 0)
-  }
-}
 function campaign(team, policy, builder) {
   const s = newSave()
+  s.team = team
   initialize(s)
-  const level = t => Math.max(0,...s.sites.filter(p => p?.t === t && !p.stored).map(p => p.l))
   function attempt(index) {
-    if (builder) build(s)
-    for (;;) {
-      const id = team.filter(id => !serving(s,id).max && serving(s,id).total <= s.food)
-        .sort((a,b) => serving(s,a).level - serving(s,b).level)[0]
-      if (!id) break
-      assert.ok(feed(s,id,true))
+    invest(s,builder)
+    // The player investing in buildings spends the first two earned points
+    // on attack, then starting focus. No simulated levels or bonus income.
+    if (builder) for (const id of team) {
+      const points = mastery(s,id).earned
+      assert.ok(setMastery(s,id,{fang:Number(points>0),scale:0,wing:Number(points>1)}))
     }
-    const b = createBattle(B.stages[index],team,s.levels)
-    b.tactical=true
-    // Mirror campaign-only buffs from app.mjs start().
-    for (const p of b.players) {
-      p.max += (level(6) + level(1 + B.elements.indexOf(dragon(p.id).element))) * B.hpBuff
-      p.hp = p.max
-      p.atk += level(5) * B.atkBuff
-    }
+    const b = prepare(B.stages[index],s)
     if (fight(b,policy).status !== 'won') return false
-    const before = s.food
+    const before = s.food, first = !s.clears[index]
     claim(s,index,b)
-    assert.equal(s.food - before,B.care.victoryFood)
+    assert.equal(s.food - before,B.progression.replayFood[index]+(first?B.progression.firstFood[index]:0))
     return true
   }
   let replays = 0, firstLoss = null
@@ -66,7 +50,10 @@ function campaign(team, policy, builder) {
       firstLoss ??= i + 1
       if (i === 0 || replays >= 50 || team.every(id => serving(s,id).max) && !builder)
         return {completed:i,firstLoss,replays}
-      assert.ok(attempt(0))
+      // Seek the latest accessible replay, since later wins now give more food.
+      let replay=i-1
+      while(replay>0&&!attempt(replay))replay--
+      if(!replay)assert.ok(attempt(0))
       replays++
     }
   }

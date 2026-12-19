@@ -1,0 +1,56 @@
+/* A brass pin at each evolution, a single continuous track for meals. */
+.growthTrack{color:var(--ink);text-align:left;margin:8px 0;padding:8px 13px;background:linear-gradient(130deg,#113f59,#0b233f);border:1px solid #8bdad96b;border-radius:14px;box-shadow:inset 0 1px #eaf8ff22,0 2px #061b30;min-width:0}
+.growthTitle{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25;flex-wrap:wrap}
+.growthTitle b,.growthStop.reached{color:var(--gold)}
+.growthTitle span{color:var(--teal);font-size:12px}
+.growthRail{height:7px;margin:12px 8px 23px;background:#041932;box-shadow:0 1px #c2f9ff45,inset 0 1px 2px #000;border-radius:8px;position:relative}
+.growthRail>div{height:100%;background:linear-gradient(#bcfffa,#36d1bc 50%,#169a93);border-radius:8px}
+.growthStop{position:absolute;top:50%;transform:translateX(-50%);color:#bdd6e4;font-size:11px;line-height:1.1}
+.growthStop i{position:absolute;width:12px;height:12px;background:#12304d;border:2px solid #90b9d2;border-radius:3px;box-shadow:0 0 0 1px #0b1a31;transform:translate(-50%,-50%) rotate(45deg)}
+.growthStop.reached i{background:var(--brass);border-color:#fff2b3}
+.growthStop b{position:absolute;transform:translate(-50%,10px);font-variant-numeric:tabular-nums}
+.growthNext{font-size:12px;color:#e0f5f9;text-align:center;line-height:1.35}
+.care .feedPortrait{background:radial-gradient(closest-side,#29809c60,transparent);text-align:center}
+.care .feedGrid .editOptions{display:flex;flex-wrap:wrap;gap:5px}
+.care .feedGrid .editOptions button{flex:1 0 auto}
+.care .feedGrid small{line-height:1.32}
+.care .feedGrid .servings{margin:7px 0}
+.specimen .growthTrack{margin:7px 0}
+.worldChart .routeToggle{flex:none;color:var(--ink);background:var(--lagoon);min-height:36px;padding:4px 10px;line-height:1.15;border-radius:11px;border:1px solid var(--rim);box-shadow:var(--raised);font-size:13px;font-weight:800}
+.worldChart .routeToggle:focus-visible{outline:2px solid var(--gold)}
+.worldChart .chartFoot:has(.routeToggle){padding:3px 5px;gap:6px;min-height:42px}
+.chartFoot:has(.routeToggle)>span{min-width:0;line-height:1.14}
+.masterRoute .journey{background-image:linear-gradient(160deg,#28175177,#04243d3d 60%,#68388672),url(./chart.webp)}
+.masterRoute .ports button,.masterRoute .chartFoot{background:linear-gradient(#493673,#1d244b)}
+.masterRoute .ports [aria-pressed=true]{background:linear-gradient(#8556ae,#414187)}
+.masterRoute .strait{border-color:#ddb1ff}
+.masterRoute .dots .sailed{stroke:#fcce79}
+.masterRoute .port:enabled:not([aria-current]){background:linear-gradient(#7c63ab,#363068)}
+.masterRoute .routeToggle{background:var(--glass)}
+.regionArt .recommended{display:block;color:#c5fff3;font-size:12px;font-weight:bold;margin-top:3px;line-height:1.3}
+.masterGoal,.masterEarned{color:var(--gold);font-size:14px;margin:6px 0}
+.masterHeader{color:#e7d0ff;font-size:13px;font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.masterTarget{white-space:normal}
+.masterInfo .stars{color:var(--gold)}
+.masterInfo .notice{font-size:13px;line-height:1.25}
+@media(max-width:380px){
+ .worldChart .chartFoot:has(.routeToggle){font-size:11px}
+ .worldChart .routeToggle{font-size:12px;padding-inline:6px}
+ .care .feedGrid .editOptions button{padding:7px 4px;font-size:12px}
+ .growthTitle{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ .worldChart .chartFoot:has(.routeToggle){min-height:34px;padding:0 4px}
+ .worldChart .routeToggle{min-height:32px;padding:3px 8px}
+ .care .growthTrack{padding-block:6px;margin-block:6px}
+ .care .feedGrid .editOptions{margin-top:6px}
+ .care .feedGrid .editOptions button{padding:5px 6px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ .modal:has(>.masterHeader){width:min(94vw,520px);padding:10px 14px}
+ .masterHeader~.stack{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+ .masterHeader~.stack button{min-height:42px;padding:6px 4px}
+ .masterHeader~.stack button:last-child:nth-child(odd){grid-column:1/-1}
+ .modal>.masterHeader~:is(h2,p,.medals){margin:4px 0;line-height:1.15}
+ .masterHeader~.medals{font-size:24px}
+}

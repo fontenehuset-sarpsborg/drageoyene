@@ -56,9 +56,9 @@ function section(j,tab,page){
       message:'Win any campaign battle with these tactics. Replays count. XP is automatic and yours to keep.'}
   }
   const honors=tab==='honors',list=honors?j.honors:j.side
-  return {rows:list.slice(page*3,page*3+3),region:page,
+  return {rows:list.slice(page*3,page*3+3),region:Math.min(2,page),
     heading:pager(page,Math.ceil(list.length/3),honors?'Crests':'Side quests',
-      (honors?['First colors','Rising colors','Sky legends']:['From the nest','Island life','Beyond the bay'])[page]),
+      (honors?['First colors','Rising colors','Sky legends','Master skies']:['From the nest','Island life','Beyond the bay'])[page]),
     message:honors?'Wear a crest beside my portrait on your island. You can swap it for free. Crests never change combat stats.':
       ['Breeding takes 30 minutes, then hatching takes 30 more. Explore the islands while your egg rests.',
        'Your island is a home. Visit the Sanctuary, decorate the shore and meet new species.',
@@ -107,7 +107,7 @@ export function openJournal(owner,{btn,modal,emblem,sound,commit,go}){
       if(tab==='side')page=Math.max(0,Math.floor(state.side.findIndex(t=>t.done&&!t.claimed)/3))
       dialog.scrollTop=0
     }else if(a==='journalPage'){
-      if(+v<0||+v>(tab==='story'?state.current:2))return
+      if(+v<0||+v>(tab==='story'?state.current:tab==='honors'?Math.ceil(state.honors.length/3)-1:2))return
       page=+v
     }else if(a==='guide'){
       const task=section(state,tab,page).rows.find(t=>t.id===v)

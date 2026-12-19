@@ -81,7 +81,8 @@ test('A Wild hatchling inherits its species, keeps its own level and receives it
   assert.equal(passiveText(id),passiveText('fern'))
   const {hp,atk}=speciesStats('fern',B.maxLevel)
   assert.deepEqual(personalStats(s,id),{hp:hp+B.genetics.hpBonus[4],atk:atk+B.genetics.atkBonus[4]})
-  const b=createBattle(B.stages[1],[id,'fern'],s.levels)
+  // The rival must survive the max-level hatchling's hit to trigger its defensive trait.
+  const b=createBattle({...B.stages[1],hp:600},[id,'fern'],s.levels)
   assert.deepEqual(b.players.map(p=>p.hp),[hp,dragon('fern').hp])
   assert.ok(act(b,{type:'attack'}))
   assert.ok(b.traitEvents.some(e=>e.id===id&&e.def&&e.name===dragon('fern').passive.name))

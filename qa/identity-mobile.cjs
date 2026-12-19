@@ -210,7 +210,7 @@ async function test(page,dir){
   await tap('close')
   assert.deepEqual(await save(),initial)
 
-  // Restore a pre-Identity profile with an adult Wild Galespark, pending egg,
+  // Restore a v30 profile with an adult Wild Galespark, pending egg,
   // Academy training, spent skill points and previously claimed rewards.
   const old={...structuredClone(initial),high:1234,coins:745,food:95,
     clears:Object.fromEntries(B.stages.map((_,i)=>[i,{medals:3,score:3000+i}])),
@@ -219,14 +219,17 @@ async function test(page,dir){
   const wild=old.egg
   assert.ok(hatch(old,wild,now))
   assert.ok(rename(old,wild,'Bright Storm & Flash'))
-  old.levels[wild]=B.maxLevel
+  old.levels[wild]=5
   old.mastery={[wild]:{wing:3,scale:0,fang:1}}
   old.academy={[wild]:{best:[4,2,4],build:{power:2,vitality:1,recovery:0,technique:false,skill:true,ultimate:false}}}
   assert.ok(startPair(old,'sunroot',now))
   initialize(old)
+  delete old.growthVersion
+  const upgraded={...old,growthVersion:3,levels:{...old.levels,[wild]:15}}
   await page.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,old])
   await page.reload()
   await tap('view:dragons')
+  assert.deepEqual(await save(),upgraded,'The old Wild dragon should retain its build at the new adult level')
   await resize(sizes[0])
   const seals=new Set()
   for(const role of Object.keys(B.identity.roles)){
@@ -257,7 +260,7 @@ async function test(page,dir){
   assert.equal(await passive(),trait)
   await growth('kite')
   assert.match(await dialog.innerText(),/Bright Storm & Flash/)
-  const {hp,atk}=personalStats(old,wild)
+  const {hp,atk}=personalStats(upgraded,wild)
   assert.ok((await dialog.innerText()).includes(hp+' HP')&&(await dialog.innerText()).includes(atk+' ATK'))
   await tap('close')
   for(const size of sizes){
@@ -268,7 +271,7 @@ async function test(page,dir){
     await layout('wild','.specimen')
     await tap('close')
   }
-  assert.deepEqual(await save(),old,'Viewing identity must preserve the full old save')
+  assert.deepEqual(await save(),upgraded,'Viewing identity must preserve the migrated save')
   assert.deepEqual(errors,[])
   console.log('PASS Role filters, Wild builds, target previews, keyboard focus, legacy save and five mobile layouts')
 }

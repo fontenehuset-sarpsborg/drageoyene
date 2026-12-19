@@ -118,7 +118,12 @@ async function test(page,dir){
       await tap('journalPage:1')
       await tap('journalPage:2')
       assert.equal(await panel.locator('.questRow').count(),3)
-      assert.ok(await action('journalPage:3').isDisabled())
+      if(id==='honors'){
+        await tap('journalPage:3')
+        assert.equal(await panel.locator('.questRow').count(),3)
+        assert.match(await panel.textContent(),/Eclipse Master/)
+        assert.ok(await action('journalPage:4').isDisabled())
+      }else assert.ok(await action('journalPage:3').isDisabled())
     }
     for(const size of [sizes[0],sizes[2]])await layout(id,size)
   }
@@ -216,6 +221,7 @@ async function test(page,dir){
     trials:{0:true},egg:'sunroot',pairedAt:now
   }
   delete old.journey
+  delete old.growthVersion
   delete old.meals.ember
   assert.ok(place(old,findSpace(old,20,15,15)))
   assert.ok(place(old,findSpace(old,1,8,11)))
@@ -223,9 +229,11 @@ async function test(page,dir){
   assert.ok(unlock(old,1))
   await page.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,old])
   await page.reload()
-  await action('start:11').waitFor()
+  await action('masterMap').waitFor()
   const migrated=await save()
-  for(const field of ['coins','food','high','clears','levels','mastery','academy','sites','egg','pairedAt','isles','trials'])
+  assert.equal(migrated.growthVersion,3)
+  assert.deepEqual(migrated.levels,{...old.levels,ember:15},'Legacy level five keeps its four mastery points')
+  for(const field of ['coins','food','high','clears','mastery','academy','sites','egg','pairedAt','isles','trials'])
     assert.deepEqual(migrated[field],old[field],field+' changed on migration')
   const ready=journey(migrated,now)
   assert.ok(ready.complete,'v26 campaign should qualify for every chapter')

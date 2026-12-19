@@ -42,7 +42,7 @@ export function serving(s,id){
 }
 export function feed(s,id,all=false){
  const v=serving(s,id),n=all?v.left:1
- if(v.max||v.left<=0||!unlocked(s).some(d=>d.id===id)||!(s.food>=n*v.price))return false
+ if(v.max||!Number.isInteger(v.level)||v.price<=0||!Number.isInteger(v.done)||v.done<0||v.left<=0||!unlocked(s).some(d=>d.id===id)||!(s.food>=n*v.price))return false
  s.food-=n*v.price
  s.meals??={}
  s.meals[id]=v.done+n

@@ -4,20 +4,20 @@
 // inspect future moves, or consult species-specific scripts.
 import assert from 'node:assert/strict'
 import {BALANCE as B,newSave,createBattle,act,result,dragon,genes,claim,
-  applyAcademy,applyMastery,trialOpen,guardianState,damage} from '../docs/game.mjs'
+  applyAcademy,applyMastery,trialOpen,claimTrial,guardianState,damage} from '../docs/game.mjs'
 import {initialize,available,place,findSpace,purchaseAction} from '../docs/land.mjs'
 import {feed,serving} from '../docs/care.mjs'
 
 const stats=(xs,key)=>xs.reduce((n,x)=>n+x[key],0)
 const injured=xs=>xs.filter(x=>!x.hp).length
 const mean=(xs,key)=>Number((stats(xs,key)/xs.length).toFixed(1))
-const policies=[
+export const policies=[
   {name:'Attack',protect:.38,focus:5,mark:2,preview:0},
   {name:'Relay',protect:1,focus:7,mark:10,preview:.6}
 ]
 
 // Match the app's campaign and trial bonuses, including the species rarity.
-function prepare(stage,s){
+export function prepare(stage,s){
   const b=createBattle(stage,s.team,s.levels)
   b.tactical=true
   applyMastery(s,b)
@@ -67,7 +67,7 @@ function plan(b,policy){
     const matchup=swap?efficiency(c.p,c.enemies)-efficiency(b.p,c.enemies):0
     const mark=move.type==='technique'&&c.enemies[move.target].mark
     const score=gain+20*knockout+policy.protect*(health-90*casualty)+policy.focus*focus+
-      policy.preview*matchup+(mark?policy.mark:0)+(interrupt?35:0)+
+      policy.preview*matchup+(mark?policy.mark:0)+(interrupt?35:0)+(policy.goal?.(b,c,move)||0)+
       (c.status==='won'?1000:c.status==='lost'?-1000:0)
     if(score>best){pick=move;best=score}
   }
@@ -75,14 +75,14 @@ function plan(b,policy){
 }
 
 const actions=new Map()
-function play(s,stage,policy){
+export function play(s,stage,policy){
   const b=prepare(stage,s)
   let leadHits=0,passive=false
   while(b.status==='active'){
     const move=plan(b,policy)
     const lead=b.p===0,previous=stats(b.enemies,'hp')
     assert.ok(act(b,move))
-    if(b.traitEvents?.some(event=>event.id===s.team[0]))passive=true
+    if(b.traitEvents?.some(event=>!event.rival&&event.id===s.team[0]))passive=true
     if(lead&&move.target!==undefined&&stats(b.enemies,'hp')<previous)leadHits++
     assert.ok(b.turn<=B.maxTurns)
     for(const u of [...b.players,...b.enemies])assert.ok(Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=u.max)
@@ -96,8 +96,8 @@ function play(s,stage,policy){
 
 // First clear from a fresh save. Spend only campaign rewards on feeding,
 // Forge, Watchtower and habitats. No repeat battles, timers or extra income.
-function invest(s){
-  for(const t of [5,6,1,2,3]){
+export function invest(s,builder=true){
+  if(builder)for(const t of [5,6,1,2,3]){
     if(!available(s,t)){
       const spot=findSpace(s,t,10,11)
       if(spot)assert.ok(place(s,spot))
@@ -113,7 +113,7 @@ function invest(s){
   }
 }
 
-function* orders(ids){
+export function* orders(ids){
   if(!ids.length)yield []
   for(const id of ids)for(const rest of orders(ids.filter(other=>other!==id)))yield [id,...rest]
 }
@@ -131,14 +131,19 @@ function journey(team,policy){
     claim(s,index,r.b)
   }
   invest(s)
-  const trials=B.trials.filter(stage=>trialOpen(s,stage.trial)&&play(s,stage,policy).won)
+  // Hidden trials have a hard turn limit. Prioritize a fast knockout there.
+  let trials=0
+  for(const stage of B.trials){
+    if(!trialOpen(s,stage.trial))continue
+    const r=play(s,stage,policies[0])
+    if(!r.won)continue
+    assert.ok(claimTrial(s,stage.trial,r.b)>0)
+    trials++
+    invest(s)
+  }
   return {policy:policy.name,team:team.join(' '),wins:run.length,stars:stats(run,'stars'),
-    breaks:stats(run,'breaks'),trials:trials.length}
+    breaks:stats(run,'breaks'),trials}
 }
-
-const first=policies.flatMap(policy=>Array.from(orders(newSave().team),team=>journey(team,policy)))
-console.log('First clear from a fresh save. Trials attempted after the last win.')
-console.table(first)
 
 // Fixed comparison fixture, not a progression run. Put each species in front
 // of two contrasting pairs across all guardians and hidden trials. Omit any
@@ -175,23 +180,29 @@ function sample({id,name,role},level){
     netHpLost:wins.length?mean(wins,'damage'):null}
 }
 
-const adult=B.growth[2],young=B.growth[1]
-console.log('Opening basic attack vs each foe: hit is mean HP removed, risk is % of lead HP lost.')
-console.log('Contributed counts wins with a damaging action led by the candidate. Turns and net HP lost use wins only.')
-console.log('Triggered counts fights where the lead passive activated. Eligible excludes mirror matches.')
-const activated=new Set()
-for(const level of [young,adult]){
-  const rows=B.dragons.map(d=>sample(d,level))
-  for(const r of rows)if(r.triggered>0)activated.add(r.name)
-  console.log('Level '+level+' without building or training bonuses', {
-    wins:stats(rows,'wins'),attempts:stats(rows,'attempts'),fullCrew:stats(rows,'fullCrew'),
-    contributors:rows.filter(r=>r.contributed>0).length
-  })
-  if(level===adult){
-    console.table(rows)
-    assert.ok(rows.every(r=>r.contributed>0),'A lead failed to contribute to any guardian or trial win')
+if(import.meta.main){
+  const first=policies.flatMap(policy=>Array.from(orders(newSave().team),team=>journey(team,policy)))
+  console.log('First clear from a fresh save. Timed trials use Attack after the last win.')
+  console.table(first)
+
+  const adult=B.growth[2],young=B.growth[1]
+  console.log('Opening basic attack vs each foe: hit is mean HP removed, risk is % of lead HP lost.')
+  console.log('Contributed counts wins with a damaging action led by the candidate. Turns and net HP lost use wins only.')
+  console.log('Triggered counts fights where the lead passive activated. Eligible excludes mirror matches.')
+  const activated=new Set()
+  for(const level of [young,adult]){
+    const rows=B.dragons.map(d=>sample(d,level))
+    for(const r of rows)if(r.triggered>0)activated.add(r.name)
+    console.log('Level '+level+' without building or training bonuses', {
+      wins:stats(rows,'wins'),attempts:stats(rows,'attempts'),fullCrew:stats(rows,'fullCrew'),
+      contributors:rows.filter(r=>r.contributed>0).length
+    })
+    if(level===adult){
+      console.table(rows)
+      assert.ok(rows.every(r=>r.contributed>0),'A lead failed to contribute to any guardian or trial win')
+    }
   }
+  console.log('Action and combo totals',Object.fromEntries(actions))
+  assert.ok(first.some(r=>r.stars===B.stages.length*3&&r.trials===B.trials.length),'No starter run earned all stars and cleared all trials')
+  for(const d of B.dragons)if(d.passive)assert.ok(activated.has(d.name),d.name+' never triggered '+d.passive.name)
 }
-console.log('Action and combo totals',Object.fromEntries(actions))
-assert.ok(first.some(r=>r.stars===B.stages.length*3&&r.trials===B.trials.length),'No starter run earned all stars and cleared all trials')
-for(const d of B.dragons)if(d.passive)assert.ok(activated.has(d.name),d.name+' never triggered '+d.passive.name)

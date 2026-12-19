@@ -12,14 +12,14 @@ Mira’s compass has lost its light. Find its sparks across the three campaign r
 | Ember Trail | Raise a dragon to level 2, build an elemental habitat and reach three wins. |
 | The Reef Bell | Build the Academy, complete a lesson and defeat Jadestream. |
 | Through the Canopy | Unlock Cinder Ridge, upgrade a building and defeat Starflare. |
-| Northern Lights | Raise a dragon to level 4, collect 18 stars and clear Aurora Peak. |
+| Northern Lights | Raise a dragon to level 12, collect 18 stars and clear Aurora Peak. |
 | The Last Beacon | Finish all three Academy lessons across the collection, win a hidden trial and defeat Eclipsewing. |
 
 ## Side quests and honors
 
 Nine side quests cover the Nest, Wild hatching, Sanctuary favorites, decor, species discovery, Petal Bay, dragon growth and hidden trials. Starting a pair counts immediately. Hatching requires the existing 30 minutes for pairing and 30 minutes for incubation. Story chapters have no timer. Players can reach the last rank without breeding, waiting for crops or playing weekly challenges.
 
-**Honors** shows nine enamel crests. Earn them through campaign milestones, training, hatching or Keeper levels. Wear one on Mira’s island portrait or remove it for free. Crests are cosmetic. Rank advances every 100 XP from Deckhand to Windfarer at level 10. Story and side quests offer 1,130 XP in total. No Keeper level, time limit or purchase blocks an existing game mode.
+**Honors** shows twelve enamel crests. The fourth page covers Dragon Elder at level 20, Eclipse Master after 12 Master victories on distinct nodes and Zenith for all 36 Master stars. Earn them through campaign milestones, training, hatching or Keeper levels. Wear one on Mira’s island portrait or remove it for free. Crests are cosmetic. Rank advances every 100 XP from Deckhand to Windfarer at level 10. Story and side quests offer 1,130 XP in total. No Keeper level, time limit or purchase blocks an existing game mode.
 
 ## Weekly tactics
 

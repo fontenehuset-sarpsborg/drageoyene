@@ -136,6 +136,27 @@ function veteran(){
   return s
 }
 
+test('Keeper goals separate the first level, a level-three flock and adult evolution',()=>{
+  const s=veteran()
+  s.levels.ember=1
+  assert.equal(task(s,'grow').done,false)
+  s.levels.ember=2
+  assert.ok(task(s,'grow').done)
+  s.levels.fern=s.levels.brook=3
+  assert.equal(task(s,'flock').progress,2)
+  s.levels.ember=3
+  assert.ok(task(s,'flock').done)
+  s.levels.ember=11
+  const adult=task(s,'adult')
+  assert.ok(adult.open)
+  assert.equal(adult.goal,B.growth[2])
+  assert.equal(adult.progress,11)
+  reject(s,'adult')
+  s.levels.ember=12
+  assert.ok(collectQuest(s,'adult'))
+  reject(reload(s),'adult')
+})
+
 test('A veteran save can finish the story retroactively and collecting all preserves previous rewards',()=>{
   const s=veteran()
   assert.ok(startWild(s,['ember','fern'],0,()=>.4))
@@ -246,6 +267,7 @@ test('One level is earned per 100 XP and eligibility for each Keeper crest survi
 
 test('Every permanent objective is achievable and individual payouts equal Collect all',()=>{
   const s=veteran()
+  s.levels.ember=19
   s.levels.fern=s.levels.brook=3
   let now=0
   for(const id of ['sunroot','skytide','jade']){
@@ -264,8 +286,40 @@ test('Every permanent objective is achievable and individual payouts equal Colle
   assert.equal(s.food,all.food)
   assert.equal(s.coins,all.coins)
   assert.equal(journey(s).xp,journey(all).xp)
-  assert.ok(journey(s).honors.every(h=>h.open))
+  const honors=journey(s).honors
+  assert.equal(honors.length,12)
+  assert.deepEqual(honors.filter(h=>h.open).map(h=>h.id),
+    ['pilot','bloom','keeper','sage','pioneer','aurora','voyager','crown','legend'])
+  s.levels.ember=20
+  s.masterClears=Object.fromEntries(B.masterStages.map((_,i)=>[i,{medals:3,score:1900}]))
+  assert.ok(journey(reload(s)).honors.every(h=>h.open))
   reject(reload(all),'all')
+})
+
+test('Elder, Master and Zenith require their own level, win and star milestones',()=>{
+  const s=veteran()
+  s.levels.ember=19
+  const crest=id=>journey(reload(s)).honors.find(h=>h.id===id)
+  for(const id of ['elder','master','zenith'])reject(s,id,wearHonor)
+  assert.equal(crest('elder').progress,19)
+  s.levels.ember=20
+  assert.ok(wearHonor(s,'elder'))
+  assert.equal(journey(reload(s)).worn,'elder')
+
+  s.masterClears={}
+  for(let i=0;i<11;i++)s.masterClears[i]={medals:3,score:1900}
+  assert.equal(crest('master').progress,11)
+  assert.equal(crest('zenith').progress,33)
+  reject(s,'master',wearHonor)
+  reject(s,'zenith',wearHonor)
+  s.masterClears[11]={medals:2,score:1700}
+  assert.ok(wearHonor(s,'master'))
+  assert.equal(journey(reload(s)).worn,'master')
+  assert.equal(crest('zenith').progress,35)
+  reject(s,'zenith',wearHonor)
+  s.masterClears[11].medals=3
+  assert.ok(wearHonor(s,'zenith'))
+  assert.equal(journey(reload(s)).worn,'zenith')
 })
 
 test('A forged receipt alone cannot unlock a chapter or grant Keeper levels',()=>{

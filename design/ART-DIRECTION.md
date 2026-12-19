@@ -1,5 +1,14 @@
 # Windfarers • 2.5D art direction
 
+## Dragon Progression 3.0
+
+- Keep the dragon and the next action visible together. The short four-part meal indicator belongs next to the food price. For the full growth track, show brass diamonds at 1, 5, 12 and 20, placed in proportion to the level span. Fill the teal line with fractional meal progress. Pair every color cue with numbers or text.
+- Use the same track in feeding and the specimen view. Show the current form or available points, then the next evolution and skill milestone. At the cap, remove spending controls. Keep the three original silhouettes and all inherited marks. An adult specialist wears its existing rigged ornament.
+- Reuse the painted chart for Master. Violet shadows, a named route switch, matching star count and the tactical objective distinguish it from Story. Use gold for the next voyage. Keep enemy roles, food and suggested level readable before entry. Use a single live objective and the pause panel in combat.
+- Arrange result actions in two columns on short landscape screens. Check the first meal, both evolutions, level 20, a guardian victory and a route change at 320 × 568, 390 × 844, 568 × 320, 667 × 375 and 844 × 390. Respect safe areas and reduced motion. Save the new level before any reveal.
+
+See [Dragon Progression](PROGRESSION.md) for the level curve and the Master chart.
+
 ## Dragon Identity 2.0
 
 A player should predict a dragon’s job from its silhouette before reading its name. Sketch the hatchling, young and adult side by side. Reduce them to black silhouettes at 64 px. Test the role first, then the species. Repeat on a phone at 390 × 844 and 844 × 390. When readers confuse two species, change the mass, posture or distinctive anatomy before changing the palette.

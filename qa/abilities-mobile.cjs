@@ -18,7 +18,7 @@ const server = http.createServer(async (req,res)=>{
 })
 
 async function test(page,dir){
-  const {ability,combination}=await import('../docs/game.mjs')
+  const {BALANCE,ability,combination}=await import('../docs/game.mjs')
   const errors=[]
   const steam=combination('Fire','Water')
   const origin='http://127.0.0.1:'+server.address().port
@@ -98,12 +98,12 @@ async function test(page,dir){
   await action('start:0').waitFor()
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
   // Seed only existing progression. Earn every point of focus on the battlefield.
-  await page.evaluate(()=>{
+  await page.evaluate(level=>{
     const key='vindfarerne-save-1',s=JSON.parse(localStorage.getItem(key))
-    s.levels.ember=s.levels.brook=s.levels.fern=5
+    s.levels.ember=s.levels.brook=s.levels.fern=level
     s.clears=Object.fromEntries(Array.from({length:11},(_,i)=>[i,{medals:3,score:100+i}]))
     localStorage.setItem(key,JSON.stringify(s))
-  })
+  },BALANCE.maxLevel)
   await page.context().setOffline(true)
   await page.reload()
   await tap('view:dragons')

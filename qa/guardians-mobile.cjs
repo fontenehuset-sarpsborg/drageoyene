@@ -69,12 +69,14 @@ async function test(page,dir){
   await action('start:0').waitFor()
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
   // Seed an existing campaign only. The live app computes each phase and counter.
-  await page.evaluate(()=>{
+  await page.evaluate(level=>{
     const key='vindfarerne-save-1',s=JSON.parse(localStorage.getItem(key))
-    s.levels.ember=s.levels.brook=s.levels.fern=5
+    s.levels.ember=s.levels.brook=s.levels.fern=level
+    // Mossback survives an uninterrupted Nightfall, so its full damage is measurable.
+    s.team=['fern','brook','ember']
     s.clears=Object.fromEntries(Array.from({length:11},(_,i)=>[i,{medals:3,score:100+i}]))
     localStorage.setItem(key,JSON.stringify(s))
-  })
+  },BALANCE.maxLevel)
   await page.context().setOffline(true)
   await page.reload()
   await tap('view:map')

@@ -1,16 +1,16 @@
 # Drageøyene – Vindfarerne
  
+[Dragon Progression 3.0](design/PROGRESSION.md) · Raise dragons to level 20, build a specialty and take on 12 Master expeditions after the story.
+
 [Dragon Identity 2.0](design/IDENTITY.md) · Six combat roles, 24 species passives and 72 original growth portraits. [Art direction](design/ART-DIRECTION.md)
 
 [Dragon Collection 2.0](design/COLLECTION.md) · Find 24 species, trace your dragons’ family trees and complete nine sets for food and coins.
 
-[Keeper’s Journey 2.0](design/KEEPERS-JOURNEY.md) · Meet Mira, follow six chapters, earn nine crests and play three weekly challenges.
+[Keeper’s Journey 2.0](design/KEEPERS-JOURNEY.md) · Meet Mira, follow six chapters, earn twelve crests and play three weekly challenges.
 
 [Dragon Academy 2.0](design/ACADEMY.md) · Three playable lessons, 12 alternative moves and individual training plans.
 
 [Dragon Abilities 2.0](design/COMBAT.md#dragon-abilities-20) · 24 techniques, 24 signatures, 24 ultimate attacks and six elemental combinations.
-
-[Dragon Progression 2.0](design/PROGRESSION.md) · Personal skill trees, three specialist evolutions and free resets.
 
 [Boss Encounters 2.0](design/COMBAT.md#boss-encounters-20) · Three two-phase guardian battles with visible attack warnings and distinct counters.
 

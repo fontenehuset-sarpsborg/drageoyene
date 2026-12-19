@@ -72,12 +72,12 @@ async function test(page,dir){
     await chart.waitFor()
   }
   const seed=async medals=>{
-    await page.evaluate(points=>{
+    await page.evaluate(([points,level])=>{
       const key='vindfarerne-save-1',s=JSON.parse(localStorage.getItem(key))
-      s.levels.ember=s.levels.brook=s.levels.fern=5
+      s.levels.ember=s.levels.brook=s.levels.fern=level
       s.clears=Object.fromEntries(points.map((n,i)=>[i,{medals:n,score:100+i}]))
       localStorage.setItem(key,JSON.stringify(s))
-    },medals)
+    },[medals,BALANCE.maxLevel])
     await page.reload()
     await tap('view:map')
     await chart.waitFor()

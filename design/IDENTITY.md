@@ -8,30 +8,30 @@ A concrete opening at Wind Pass illustrates the trade. Galespark gets a first-hi
 
 | Species | Element | Role | HP / ATK at Lv. 1 | Gain per level | Automatic effect |
 | --- | --- | --- | ---: | ---: | --- |
-| Embertail | Fire | Bruiser | 116 / 24 | +15 / +3 | **Last Ember** · Deal 22% more damage at half health or less. |
-| Reedwing | Water | Healer | 104 / 23 | +13 / +2 | **Spring Tide** · Spells restore 14 HP to the most injured teammate. |
-| Mossback | Nature | Tank | 168 / 17 | +21 / +2 | **Stone Shell** · Take 18% less damage from direct hits. |
-| Galespark | Storm | Assassin | 72 / 43 | +7 / +4 | **Live Wire** · Deal 12% more damage to a full-health foe. |
-| Copperhide | Fire | Tank | 161 / 20 | +19 / +2 | **Copper Guard** · Take 40% less damage while at full health. |
-| Pearlfin | Water | Mage | 96 / 31 | +10 / +4 | **Moon Lens** · Spells deal 20% more damage. |
-| Barkhorn | Nature | Bruiser | 146 / 26 | +16 / +3 | **Antler Rush** · Deal 18% more damage to a foe with higher current HP. |
-| Northsail | Storm | Mage | 103 / 32 | +11 / +4 | **Polar Lights** · Spells deal 26% more damage above half health. |
-| Starflare | Fire | Mage | 113 / 34 | +10 / +5 | **Solar Crown** · Deal 18% more damage on strong elemental hits. |
-| Sunroot | Nature | Healer | 132 / 22 | +14 / +3 | **Bloom Chorus** · Spells restore 8 HP to each living teammate. |
-| Skytide | Storm | Controller | 128 / 24 | +14 / +3 | **Cloud Veil** · Cut strong elemental hits against you by 35%. |
-| Jadestream | Water | Bruiser | 149 / 28 | +17 / +3 | **River Rush** · Deal 16% more damage while above half health. |
-| Mistpuff | Water | Controller | 127 / 19 | +15 / +2 | **Bubble Screen** · Cut incoming hits by 28% while above half health. |
-| Sprigstep | Nature | Assassin | 83 / 34 | +9 / +4 | **Briar Ambush** · Deal 25% more damage to injured foes above half health. |
-| Flintjaw | Fire | Bruiser | 142 / 27 | +17 / +3 | **Fault Line** · Deal 18% more damage to foes with higher max HP. |
-| Ribbonbolt | Storm | Assassin | 79 / 38 | +8 / +4 | **Slipstream** · Deal 15% more damage while at full health. |
-| Coralbell | Water | Healer | 116 / 25 | +13 / +3 | **Rescue Chime** · On hit, restore 20 HP to the most injured teammate at half health or less. |
-| Acornshield | Nature | Tank | 177 / 19 | +22 / +2 | **Curl Up** · Take 32% less damage at half health or less. |
-| Candlewick | Fire | Mage | 91 / 30 | +9 / +5 | **Long Wick** · Spells deal 30% more damage in neutral matchups. |
-| Squallfin | Storm | Controller | 135 / 25 | +16 / +3 | **Wind Shear** · Cut incoming spells by 35%. |
-| Glacierune | Water | Tank | 186 / 20 | +21 / +2 | **Ice Bastion** · Take 27% less damage from foes with lower max HP. |
-| Orchidveil | Nature | Healer | 119 / 26 | +14 / +3 | **Dew Mist** · Every hit restores 7 HP to the most injured teammate. |
-| Cometmane | Fire | Assassin | 88 / 40 | +8 / +5 | **Meteor Chase** · Deal 30% more damage to foes at half health or less. |
-| Eclipsewing | Storm | Controller | 137 / 28 | +15 / +3 | **Moonshadow** · Cut incoming hits by 45% on power turns. |
+| Embertail | Fire | Bruiser | 116 / 24 | +6 / +1 | **Last Ember** · Deal 22% more damage at half health or less. |
+| Reedwing | Water | Healer | 104 / 23 | +5 / +1 | **Spring Tide** · Spells restore 14 HP to the most injured teammate. |
+| Mossback | Nature | Tank | 168 / 17 | +9 / +1 | **Stone Shell** · Take 18% less damage from direct hits. |
+| Galespark | Storm | Assassin | 72 / 43 | +3 / +2 | **Live Wire** · Deal 12% more damage to a full-health foe. |
+| Copperhide | Fire | Tank | 161 / 20 | +8 / +1 | **Copper Guard** · Take 40% less damage while at full health. |
+| Pearlfin | Water | Mage | 96 / 31 | +4 / +2 | **Moon Lens** · Spells deal 20% more damage. |
+| Barkhorn | Nature | Bruiser | 146 / 26 | +7 / +1 | **Antler Rush** · Deal 18% more damage to a foe with higher current HP. |
+| Northsail | Storm | Mage | 103 / 32 | +5 / +2 | **Polar Lights** · Spells deal 26% more damage above half health. |
+| Starflare | Fire | Mage | 113 / 34 | +4 / +2 | **Solar Crown** · Deal 18% more damage on strong elemental hits. |
+| Sunroot | Nature | Healer | 132 / 22 | +6 / +1 | **Bloom Chorus** · Spells restore 8 HP to each living teammate. |
+| Skytide | Storm | Controller | 128 / 24 | +6 / +1 | **Cloud Veil** · Cut strong elemental hits against you by 35%. |
+| Jadestream | Water | Bruiser | 149 / 28 | +7 / +1 | **River Rush** · Deal 16% more damage while above half health. |
+| Mistpuff | Water | Controller | 127 / 19 | +6 / +1 | **Bubble Screen** · Cut incoming hits by 28% while above half health. |
+| Sprigstep | Nature | Assassin | 83 / 34 | +4 / +2 | **Briar Ambush** · Deal 25% more damage to injured foes above half health. |
+| Flintjaw | Fire | Bruiser | 142 / 27 | +7 / +1 | **Fault Line** · Deal 18% more damage to foes with higher max HP. |
+| Ribbonbolt | Storm | Assassin | 79 / 38 | +3 / +2 | **Slipstream** · Deal 15% more damage while at full health. |
+| Coralbell | Water | Healer | 116 / 25 | +5 / +1 | **Rescue Chime** · On hit, restore 20 HP to the most injured teammate at half health or less. |
+| Acornshield | Nature | Tank | 177 / 19 | +9 / +1 | **Curl Up** · Take 32% less damage at half health or less. |
+| Candlewick | Fire | Mage | 91 / 30 | +4 / +2 | **Long Wick** · Spells deal 30% more damage in neutral matchups. |
+| Squallfin | Storm | Controller | 135 / 25 | +7 / +1 | **Wind Shear** · Cut incoming spells by 35%. |
+| Glacierune | Water | Tank | 186 / 20 | +9 / +1 | **Ice Bastion** · Take 27% less damage from foes with lower max HP. |
+| Orchidveil | Nature | Healer | 119 / 26 | +6 / +1 | **Dew Mist** · Every hit restores 7 HP to the most injured teammate. |
+| Cometmane | Fire | Assassin | 88 / 40 | +3 / +2 | **Meteor Chase** · Deal 30% more damage to foes at half health or less. |
+| Eclipsewing | Storm | Controller | 137 / 28 | +6 / +1 | **Moonshadow** · Cut incoming hits by 45% on power turns. |
 
 ## Rules
 

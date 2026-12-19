@@ -1,28 +1,32 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {BALANCE as B,clearField,createBattle,act,dragon,multiplier,dailyStage,DAILY_TEAM,result,newSave,claim,unlocked,startPair,eggPhase,hatch} from './docs/game.mjs';
+import {BALANCE as B,clearField,createBattle,act,dragon,multiplier,dailyStage,DAILY_TEAM,result,newSave,migrateGrowth,claim,unlocked,startPair,eggPhase,hatch} from './docs/game.mjs';
+import {orders,play as playTactically,policies} from './qa/identity-balance.mjs'
 export function play(b){if(b.stage.region!=='Daily Arena')b.tactical=true;while(b.status==='active'){let p=b.players[b.p],e=b.enemies[b.e],m=multiplier(dragon(p.id).element,dragon(e.id).element),best=b.players.map((x,i)=>({i,v:x.hp>0?x.atk*multiplier(dragon(x.id).element,dragon(e.id).element):0})).sort((a,b)=>b.v-a.v)[0];let move=best.i!==b.p&&best.v>p.atk*m*1.35?{type:'switch',index:best.i}:p.focus>=2?{type:'skill'}:(b.turn+1)%3===0&&p.hp<45?{type:'guard'}:{type:'attack'};act(b,move)}return b}
 test('element cycle and illegal action checks',()=>{assert.equal(multiplier('Fire','Nature'),B.advantageous);assert.equal(multiplier('Nature','Fire'),B.disadvantaged);let b=createBattle(B.stages[0],DAILY_TEAM);assert.equal(act(b,{type:'skill'}),false);assert.equal(act(b,{type:'switch',index:20}),false);assert.equal(act(b,{type:'guard'}),true);assert.equal(b.players[0].focus,1);assert.equal(b.turn,1)});
 test('all 365 daily seeds are winnable with a simple strategy',()=>{for(let i=0;i<365;i++){let date=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10),b=play(createBattle(dailyStage(date),DAILY_TEAM));assert.equal(b.status,'won',date);let replay=createBattle(dailyStage(date),DAILY_TEAM);for(let m of b.moves)assert.ok(act(replay,m));assert.deepEqual(result(replay),result(b))}});
 import {capacity,residents,moveIn,feed,plant,harvest,FARM,prepare,serving,cropStatus} from './docs/care.mjs'
-test('campaign can be completed by feeding solely from active play',()=>{
+test('The newest recruit can finish each stage on the starter ration and first wins alone',()=>{
  const s=newSave()
+ const relay=policies.find(p=>p.name==='Relay')
  for(let i=0;i<B.stages.length;i++){
    const u=unlocked(s).filter(x=>!x.recipe),team=[u[0].id,u[1].id,u.at(-1).id]
-   function train(){
-     let id
-     while((id=team.filter(id=>!serving(s,id).max&&serving(s,id).total<=s.food)
-       .sort((a,b)=>serving(s,a).level-serving(s,b).level)[0]))assert.ok(feed(s,id,true))
-   }
-   train()
+   let id
+   while((id=team.filter(id=>!serving(s,id).max&&serving(s,id).total<=s.food)
+     .sort((a,b)=>serving(s,a).level-serving(s,b).level)[0]))assert.ok(feed(s,id,true))
    let b=play(createBattle(B.stages[i],team,s.levels))
-   for(let j=0;j<12&&b.status!=='won';j++){
-     const easy=play(createBattle(B.stages[0],team,s.levels))
-     assert.equal(easy.status,'won');claim(s,0,easy);train()
-     b=play(createBattle(B.stages[i],team,s.levels))
+   // On a loss, try changing the lead and using tactical moves before earning any more food.
+   for(const order of orders(team)){
+     if(b.status==='won')break
+     b=playTactically({...s,team:order,sites:[]},B.stages[i],relay).b
    }
    assert.equal(b.status,'won',B.stages[i].name);assert.ok(claim(s,i,b)>0)
    assert.ok(s.food>=0)
+   // Test a starter replay on a copy, keeping the main run free of repeat rewards.
+   const replay=structuredClone(s),easy=play(createBattle(B.stages[0],team,s.levels))
+   assert.equal(easy.status,'won')
+   assert.ok(claim(replay,0,easy)>0)
+   assert.equal(replay.food,s.food+B.progression.replayFood[0])
  }
  assert.equal(Object.keys(s.clears).length,12)
  assert.ok(unlocked(s).some(d=>d.id==='star'))
@@ -195,7 +199,8 @@ test('Homes keep individual capacity, element and occupancy across moves and sto
  assert.ok(!moveIn(s,'ember',i))
 })
 test('Legacy saves get a single starter ration, with instant partial and full meals',()=>{
- const s=townSave();delete s.food;delete s.meals;prepare(s)
+ const s=townSave();delete s.food;delete s.meals;delete s.growthVersion
+ migrateGrowth(s);prepare(s)
  assert.ok(!feed(s,'star'))
  assert.ok(feed(s,'ember'))
  assert.equal(serving(s,'ember').total,12)
@@ -203,10 +208,21 @@ test('Legacy saves get a single starter ration, with instant partial and full me
  assert.equal(s.levels.ember,2)
  prepare(s);assert.equal(s.food,0)
  assert.ok(!feed(s,'ember'))
- s.food=500
- for(let i=2;i<5;i++)assert.ok(feed(s,'ember',true))
+ const cost=B.care.serving.slice(1,B.maxLevel-1).reduce((sum,price)=>sum+B.care.meals*price,0)
+ s.food=cost+B.care.startFood
+ for(let i=2;i<B.maxLevel;i++){
+   assert.equal(s.levels.ember,i)
+   const before=s.food
+   assert.ok(feed(s,'ember',true))
+   assert.equal(before-s.food,B.care.meals*B.care.serving[i-1])
+ }
+ assert.equal(s.food,B.care.startFood)
+ assert.equal(s.levels.ember,20)
+ assert.ok(serving(s,'ember').max)
+ const capped=structuredClone(s)
  assert.ok(!feed(s,'ember'))
- assert.equal(s.levels.ember,5)
+ assert.ok(!feed(s,'ember',true))
+ assert.deepEqual(s,capped)
 })
 test('Crops preserve planting yield, survive relocation and reload, pay out once',()=>{
  const s=townSave();s.coins=1000

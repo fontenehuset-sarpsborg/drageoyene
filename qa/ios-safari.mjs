@@ -40,6 +40,8 @@ async function journey(){
     if(!phase){
       const s=save()
       s.clears[0]={medals:3,score:800}
+      delete s.growthVersion
+      s.levels.fern=5
       localStorage.setItem(key,JSON.stringify(s))
       sessionStorage.setItem('qaPhase','build')
       await report('cache ready',await caches.keys())
@@ -111,6 +113,8 @@ async function journey(){
     await act('inspect:ember')
     check(document.querySelector('.identityPanel .passiveName')?.textContent==='Last Ember','species passive offline')
     check(document.querySelector('.identityGrowth')?.textContent.includes('116 HP'),'species growth offline')
+    check(save().levels.fern===15&&save().growthVersion===3,'legacy adult offline')
+    check(document.querySelector('.specimen .growthTrack')?.textContent.includes('Level 1 / 20'),'growth track offline')
     await act('academy:ember')
     await act('academyTab:build')
     const selected=await until('equipped signature',()=>find('[data-action="equipAlt:skill"]'))

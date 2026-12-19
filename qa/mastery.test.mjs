@@ -9,6 +9,8 @@ import {feed} from '../docs/care.mjs'
 import * as server from '../supabase/functions/game-api/game.mjs'
 
 const ranks=(fang=0,scale=0,wing=0)=>({fang,scale,wing})
+const pointsAt=level=>B.mastery.pointLevels.filter(at=>at<=level).length
+const fullRation=()=>B.care.serving.reduce((n,price)=>n+B.care.meals*price,0)
 function trained(){
   const s=newSave()
   for(const id of s.team)s.levels[id]=B.maxLevel
@@ -26,11 +28,11 @@ function reject(s,id,allocation){
   assert.deepEqual(s,snapshot)
 }
 
-test('Legacy levels earn points retroactively, and feeding grants one point only on a full level',()=>{
+test('Saved levels fund mastery retroactively and partial meals cannot grant milestone points',()=>{
   const s=newSave()
   delete s.mastery
-  s.food=1000
-  s.levels.fern=5
+  s.food=fullRation()
+  s.levels.fern=15
   const old=structuredClone(s)
   assert.equal(mastery(s,'fern').free,4)
   assert.equal(mastery(s,'fern').spent,0)
@@ -38,14 +40,14 @@ test('Legacy levels earn points retroactively, and feeding grants one point only
   assert.deepEqual(s,old)
   for(let level=1;level<B.maxLevel;level++){
     assert.ok(feed(s,'ember'))
-    assert.equal(mastery(s,'ember').earned,level-1)
+    assert.equal(mastery(s,'ember').earned,pointsAt(level))
     assert.ok(feed(s,'ember',true))
-    assert.equal(mastery(s,'ember').earned,level)
+    assert.equal(mastery(s,'ember').earned,pointsAt(level+1))
     if(level===1)assert.ok(setMastery(s,'ember',ranks(1)))
-    assert.equal(mastery(s,'ember').free,level-1)
+    assert.equal(mastery(s,'ember').free,pointsAt(level+1)-1)
   }
   assert.equal(feed(s,'ember'),false)
-  assert.equal(mastery(s,'ember').earned,4)
+  assert.equal(mastery(s,'ember').earned,5)
   assert.equal(mastery(s,'brook').free,0)
 })
 
@@ -58,8 +60,10 @@ test('Only whole ranks for owned dragons within both budgets can be saved',()=>{
   assert.ok(setMastery(s,'ember',ranks(1,2,1)))
   for(const invalid of [-1,4,1.5,'2',true,NaN,Infinity,null])reject(s,'ember',ranks(invalid))
   for(const invalid of [null,[],{},[1,0,0],{...ranks(),free:99}])reject(s,'ember',invalid)
-  reject(s,'ember',ranks(3,2))
-  reject(s,'ember',ranks(2,2,1))
+  assert.ok(setMastery(s,'ember',ranks(3,2)))
+  assert.ok(setMastery(s,'ember',ranks(2,2,1)))
+  reject(s,'ember',ranks(3,3))
+  reject(s,'ember',ranks(2,2,2))
   s.levels.brook=2
   reject(s,'brook',ranks(1,1))
 })
@@ -68,17 +72,17 @@ test('Specialization and hybrid builds can be changed or reset free without affe
   const s=trained()
   s.clears[0]={score:1400,medals:3}
   const old=structuredClone(s)
-  for(const [build,key] of [[ranks(3,1),'fang'],[ranks(0,3,1),'scale'],[ranks(1,0,3),'wing'],[ranks(2,0,2),null]]){
+  for(const [build,key] of [[ranks(3,2),'fang'],[ranks(0,3,2),'scale'],[ranks(2,0,3),'wing'],[ranks(2,1,2),null]]){
     assert.ok(setMastery(s,'ember',build))
     const m=mastery(JSON.parse(JSON.stringify(s)),'ember')
     assert.equal(m.free,0)
-    assert.equal(m.spent,4)
+    assert.equal(m.spent,5)
     assert.equal(m.specialization,key)
     assert.deepEqual(ranks(m.fang,m.scale,m.wing),build)
     assert.equal(mastery(s,'fern').spent,0)
   }
   assert.ok(setMastery(s,'ember',ranks()))
-  assert.equal(mastery(s,'ember').free,4)
+  assert.equal(mastery(s,'ember').free,5)
   assert.equal(s.mastery?.ember,undefined)
   delete old.mastery
   delete s.mastery
@@ -88,7 +92,7 @@ test('Specialization and hybrid builds can be changed or reset free without affe
 test('Two wild siblings and their founder inherit neither ranks nor unlocks from each other',()=>{
   const s=trained(),cycle=2*B.phaseMs
   const ids=[]
-  s.food=1000
+  s.food=2*fullRation()
   for(let i=0;i<2;i++){
     assert.ok(startWild(s,['ember','brook'],cycle*i,()=>.45))
     const id=s.egg
@@ -106,7 +110,7 @@ test('Two wild siblings and their founder inherit neither ranks nor unlocks from
   const b=fight(loaded)
   assert.equal(mastery(loaded,ids[0]).specialization,'fang')
   assert.equal(mastery(loaded,ids[1]).specialization,'scale')
-  assert.equal(mastery(loaded,'ember').free,4)
+  assert.equal(mastery(loaded,'ember').free,5)
   assert.equal(b.players[0].atk,b.players[2].atk+2)
   assert.equal(b.players[1].max,b.players[2].max+12)
 })
@@ -131,7 +135,7 @@ test('Campaign and hidden trials apply the same initial bonuses exactly once',()
 test('Daily progression, damage, guard and focus remain identical to a server replay',()=>{
   const date='2026-12-19',s=trained()
   assert.ok(setMastery(s,'ember',ranks(1,2,1)))
-  const b=createBattle(dailyStage(date),DAILY_TEAM)
+  const b=createBattle(dailyStage(date),DAILY_TEAM,s.levels)
   const replay=server.createBattle(server.dailyStage(date),DAILY_TEAM)
   applyMastery(s,b)
   assert.deepEqual(b.players,replay.players)
@@ -160,6 +164,7 @@ test('Fang amplifies only basic hits at half HP or below and refunds focus only 
     }
   }
   const b=fight(s),p=b.players[0],e=b.enemies[2]
+  e.max=400
   e.hp=Math.round(p.atk*1.15)+1
   e.burning={turns:1,damage:2}
   assert.ok(act(b,{type:'attack',target:2}))
@@ -171,6 +176,7 @@ test('Scale heals on Guard and survives a lethal counter only once, independentl
   const s=trained()
   assert.ok(setMastery(s,'ember',ranks(0,3)))
   const b=fight(s),p=b.players[0],e=b.enemies[0]
+  e.hp=e.max=500
   p.hp=40
   assert.ok(act(b,{type:'guard'}))
   assert.equal(p.hp,40+B.guardHeal+6-damage(e,p,B.guardReduction))
@@ -249,9 +255,10 @@ test('Every legal allocation round-trips by level, with at most one specializati
   const s=newSave()
   for(let level=1;level<=B.maxLevel;level++){
     s.levels.ember=level
+    const budget=pointsAt(level)
     for(let fang=0;fang<=3;fang++)for(let scale=0;scale<=3;scale++)for(let wing=0;wing<=3;wing++){
       const build=ranks(fang,scale,wing),spent=fang+scale+wing
-      if(spent>level-1){
+      if(spent>budget){
         reject(s,'ember',build)
         continue
       }
@@ -259,7 +266,7 @@ test('Every legal allocation round-trips by level, with at most one specializati
       const m=mastery(JSON.parse(JSON.stringify(s)),'ember')
       assert.deepEqual(ranks(m.fang,m.scale,m.wing),build)
       assert.equal(m.spent,spent)
-      assert.equal(m.free,level-1-spent)
+      assert.equal(m.free,budget-spent)
       assert.equal(m.specialization,Object.keys(build).find(branch=>build[branch]===3)??null)
     }
   }
@@ -292,7 +299,7 @@ test('An invalid stored build grants no passives and can be replaced safely',()=
   const plain=createBattle(b.stage,s.team,s.levels)
   assert.deepEqual(b.players,plain.players)
   for(const id of s.team){
-    assert.equal(mastery(s,id).free,4)
+    assert.equal(mastery(s,id).free,5)
     assert.ok(setMastery(s,id,ranks(0,3,1)))
   }
   const playing=fight(s)

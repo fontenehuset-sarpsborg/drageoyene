@@ -18,6 +18,13 @@ const server = http.createServer(async (req,res)=>{
 })
 
 async function test(page) {
+  const {BALANCE:B}=await import('../docs/game.mjs')
+  const [,young,adult]=B.growth
+  const price=level=>B.care.meals*B.care.serving[level-1]
+  const before=young-1
+  // Fund only the two reveals, intervening levels and one reduced-motion reveal.
+  let food=price(before)
+  for(let level=before;level<adult;level++)food+=price(level)
   const errors = []
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:') && r.status()>=400)errors.push(r.url())})
@@ -46,12 +53,13 @@ async function test(page) {
   await page.goto('http://127.0.0.1:'+server.address().port+'/')
   await button('view:dragons').waitFor()
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
-  await page.evaluate(()=>{
+  await page.evaluate(({before,food})=>{
     const key='vindfarerne-save-1'
     const state=JSON.parse(localStorage.getItem(key))
-    state.food=100
+    state.levels.ember=state.levels.brook=before
+    state.food=food
     localStorage.setItem(key,JSON.stringify(state))
-  })
+  },{before,food})
   await page.context().setOffline(true)
   await page.reload()
   await tap('view:dragons')
@@ -65,15 +73,19 @@ async function test(page) {
   await tap('finishMeal:ember')
   await button('skipEvolution').waitFor()
   assert.equal(await transformation.count(),1)
-  assert.equal((await save()).levels.ember,2,'Level must save before the reveal finishes')
+  assert.equal((await save()).levels.ember,young,'Level must save before the reveal finishes')
   await capture('young')
   await tap('skipEvolution')
   await transformation.waitFor({state:'hidden',timeout:1200})
   await page.clock.resume()
-  await check(2,84,1)
-  await tap('finishMeal:ember')
-  await check(3,56,1)
-  assert.equal(await transformation.count(),0,'Ordinary level-ups do not evolve')
+  food-=price(before)
+  await check(young,food,1)
+  for(let level=young;level<adult-1;level++){
+    await tap('finishMeal:ember')
+    food-=price(level)
+    await check(level+1,food,1)
+    assert.equal(await transformation.count(),0,'Ordinary level-ups do not evolve')
+  }
   await page.setViewportSize({width:390,height:844})
   const start=Date.now()
   await tap('finishMeal:ember')
@@ -82,8 +94,8 @@ async function test(page) {
   await page.waitForFunction(()=>{const el=document.querySelector('.evoNew');return el&&+getComputedStyle(el).opacity>.98})
   await capture('adult')
   await transformation.waitFor({state:'hidden',timeout:6000})
-  assert.ok(Date.now()-start>=2750,'Evolution ended early')
-  await check(4,16,2)
+  assert.ok(Date.now()-start>=B.evolutionMs-250,'Evolution ended early')
+  await check(adult,price(before),2)
   await tap('close')
   await dialog.waitFor({state:'hidden'})
   const beforeReplay=await save()
@@ -110,7 +122,7 @@ async function test(page) {
   await page.emulateMedia({reducedMotion:'reduce'})
   await tap('care:brook')
   await tap('finishMeal:brook')
-  assert.equal((await save()).levels.brook,2)
+  assert.equal((await save()).levels.brook,young)
   assert.equal((await save()).food,0)
   assert.equal(await dialog.locator('.care').evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().duration>100).length),0,'Reduced motion should suppress animations')
   assert.equal(await button('skipEvolution').textContent(),'Continue')
@@ -120,7 +132,7 @@ async function test(page) {
   await page.reload()
   await tap('view:dragons')
   await tap('care:ember')
-  await check(4,0,2)
+  await check(adult,0,2)
   assert.equal(await transformation.count(),0)
   await capture('persisted')
   assert.deepEqual(errors,[])

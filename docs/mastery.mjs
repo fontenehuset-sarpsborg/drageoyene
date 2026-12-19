@@ -94,7 +94,7 @@ export function openSkills(s,id,{modal,btn,paint,dragonArt,nameOf,saveBuild,soun
       '<b aria-live="polite">'+points+'</b></div></div>'+
       '<div class="skillTree">'+tree+'</div>'+
       '<div class="skillTip" aria-live="polite">'+(tip?'<b>'+tip[0]+' · '+status+'</b>'+tip[1]:
-        '<b>'+(level<B.maxLevel?'Earn a point each level':'All points earned')+'</b>Complete a path to specialize. Tap a learned skill to refund it and later ranks.')+'</div>'+
+        '<b>'+(level<B.maxLevel?'Next point · Lv. '+M.pointLevels.find(n=>n>level):'All points earned')+'</b>Complete a path to specialize. Tap a learned skill to refund it and later ranks.')+'</div>'+
       '<div class="skillFoot"><small>Campaign &amp; trials · Free resets</small><div>'+
       (plan.earned?btn('Reset','resetTalents','small',!plan.spent):btn('Feed','care:'+id,'small'))+
       btn('Save skills','saveTalents','primary',!dirty)+'</div></div>'
