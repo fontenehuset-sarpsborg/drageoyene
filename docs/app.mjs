@@ -797,14 +797,14 @@ function shell(id){
  if(n>=0)return '<i class="shell tideEgg" style="background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*50)+'%" aria-hidden="true"></i>'
  return '<i class="shell '+id+'" aria-hidden="true"></i>'
 }
-function jobCard(j){
+function jobCard(j,busyDen){
  const d=dragon(j.egg),breeding=j.name==='Breeding',random=j.mode==='wild',g=profile(j.egg)
  const shellArt=wildEgg(d.element,g.tier)
  const label=random?(breeding?'Wild pairing':tiers[g.tier]+' · '+d.element):d.name
  if(!j.remaining)return btn(shellArt+'<span>Hatch '+label+'<small>Tap to open · Ready</small></span>','crack:'+j.egg,'jobCard ripeEgg')
  return '<div class="jobCard">'+(breeding?'<div class="pairArt">'+(j.parents||d.recipe).map(id=>dragonArt(id)).join('')+'</div>':shellArt)+
  '<div><b>'+label+'</b> · <span data-egg="'+j.egg+'">'+j.name+' · '+clock(j.remaining)+'</span><progress max="'+B.phaseMs+'" value="'+(B.phaseMs-j.remaining)+'"></progress><small>'+
- (breeding?'Egg at '+atTime(j.pairedAt+B.phaseMs)+' · ':'Den free · ')+'Ready at '+atTime(j.pairedAt+2*B.phaseMs)+'</small></div></div>'
+ (breeding?'Egg at '+atTime(j.pairedAt+B.phaseMs)+' · ':busyDen?'':'Den free · ')+'Ready at '+atTime(j.pairedAt+2*B.phaseMs)+'</small></div></div>'
 }
 function nest(){
  const jobs=nestJobs(s),owned=unlocked(s).map(d=>d.id)
@@ -813,7 +813,7 @@ function nest(){
  const busyDen=jobs.some(j=>j.name==='Breeding')
  const needs=d=>[...(count()<d.unlock?[d.unlock+' campaign wins ('+count()+'/'+d.unlock+')']:[]),...d.recipe.filter(id=>!owned.includes(id)).map(id=>dragon(id).name)].join(' · ')
  const guide=available.sort((a,b)=>Number(!!needs(a))-Number(!!needs(b))||a.unlock-b.unlock).map(d=>btn(shell(d.id)+'<span><b>'+d.name+' · '+d.element+'</b><small>'+d.recipe.map(id=>dragon(id).name).join(' + ')+'</small><small>'+(needs(d)?'Needs '+needs(d):'Select parents')+'</small></span>','recipe:'+d.id,'recipeCard',!!needs(d))).join('')
- let body=jobs.map(jobCard).join('')
+ let body=jobs.map(j=>jobCard(j,busyDen)).join('')
  body+='<div class="modeBar">'+btn('Selective Breeding','selective',wild?'small':'primary small')+btn('Wild Breeding','wild',wild?'primary small':'small')+'</div>'
  if(!busyDen&&wild)body+=wildPanel()
  else if(!busyDen&&available.length){

@@ -36,3 +36,12 @@ The existing local and cloud profile stores claim IDs, a remembered Sanctuary bo
 Keep quest IDs stable. Tune Keeper ranks, rewards, requirements, crests and the weekly pools through `BALANCE.journey` in `docs/game.mjs`. The weekly configuration is imported from `docs/keeper-week.mjs`. Eligibility and payouts live in `docs/journey.mjs`. The book and island portrait use `docs/journal.mjs`, `docs/journey.css` and `docs/mira.webp`.
 
 Run `npm run studio`, then `node qa/journey-mobile.cjs` with Playwright and Chromium. Run the same journey with `QA_BROWSER=webkit` and Playwright WebKit installed. The mobile test covers an empty profile, five layouts, real input, a weekly victory, crest selection, offline reload and an advanced save. The iOS Safari workflow checks the quest receipt, equipped crest and Academy loadout in Apple’s simulator after the test server stops serving game assets.
+
+## Opening playtest
+
+An automated player started with a fresh guest profile and used the mobile interface. It reached the first pairing transition after about 7½ minutes of active play and 23 minutes of accelerated waits. The test used reduced motion, knew the mechanics and never edited its save. This is a check for progress blockers. A new human player's pace and enjoyment need a separate test.
+
+- The first three objectives helped the player find feeding, the Farm and the campaign. The chapter now turns automatically after the last individual reward. Side quests open at the first available reward.
+- A single Wind Pass victory fulfilled all three weekly tactics. The first guardian encounter ended with Mossback on 6 HP. Guard mattered even with a trained team.
+- The player earned 24 stars in eight wins, unlocked both island expansions and reached Keeper level 7 with 723 coins and 96 food left. The opening rewards were generous. Check where players spend their coins in the final region before adjusting rewards.
+- Breeding changed to hatching at the 30-minute mark offline. A follow-up test started a second pairing during incubation. The Nest now only reports a free den when no pairing is active. Both hatch rewards survived a reload.
