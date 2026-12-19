@@ -1,4 +1,4 @@
-name: Dragon Isles and Graphics Lab in iOS Safari
+name: Standalone Graphics Lab in iOS Safari
 on:
   workflow_dispatch:
   push:
@@ -26,7 +26,7 @@ jobs:
           import json, re, sys
           devices = json.load(sys.stdin)["devices"]
           runtimes = [r for r in devices if ".iOS-" in r]
-          for r in sorted(runtimes, key=lambda r: [int(n) for n in re.findall(r"\d+", r)], reverse=True):
+          for r in sorted(runtimes, key=lambda r: [int(n) for n in re.findall(r"\d+", r)], reverse=False):
               iphones = [d for d in devices[r] if d["name"].startswith("iPhone")]
               if iphones:
                   d = next((i for i in iphones if i["name"] in ("iPhone 13", "iPhone 16", "iPhone 17")), iphones[0])
@@ -38,9 +38,10 @@ jobs:
           ')
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b
-      - name: Verify Dragon Isles and Graphics Lab after cached reloads
+      - name: Verify the lab and its own cache in isolation
         run: node qa/ios-safari.mjs "$DEVICE"
       - name: Capture simulator on failure
+        timeout-minutes: 1
         if: failure() && env.DEVICE != ''
         run: xcrun simctl io "$DEVICE" screenshot safari.png
       - uses: actions/upload-artifact@v4
