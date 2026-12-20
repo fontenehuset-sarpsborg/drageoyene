@@ -83,14 +83,38 @@ async function runBloodline(browser){
       const pen=c.getContext('2d')
       pen.drawImage(img,r.left+(r.width-size)/2,r.top+(r.height-size)/2,size,size,0,0,80,80)
       const pixels=pen.getImageData(0,0,80,80).data
-      let dark=0,yellow=0
+      let dark=0,yellow=0,warm=0
       for(let i=0;i<pixels.length;i+=4){
         const r=pixels[i],g=pixels[i+1],b=pixels[i+2]
+        if(r>g+35&&r>100)warm++
         if(b>r&&b<165&&r<100&&g<110)dark++
         if(r>175&&g>110&&b<110&&r>1.6*b)yellow++
       }
-      return {dark,yellow}
+      return {dark,yellow,warm}
     },image.toString('base64'))
+  }
+  // Exercise the same growth controls in live WebGL and the cached atlas.
+  // Previewing a species must never unlock it or advance the breeding clock.
+  async function growthPreview(tag){
+    const old=await nest()
+    for(const [id,family] of [['hook','wyvern'],['ribbon','serpent']]){
+      await tap('#openBook')
+      await page.fill('#search',family)
+      await tap('[data-entry="'+id+'"]')
+      await state({species:id,family,age:'Adult'})
+      for(const [age,label] of ['Baby','Young','Adult'].entries()){
+        await tap('[data-age-pick="'+age+'"]')
+        await state({age:label})
+        await page.waitForSelector('#stage[data-shown="'+id+'-'+age+'"]')
+        const params=new URL(page.url()).searchParams
+        assert.equal(params.get('age'),age===2?null:label.toLowerCase())
+        assert.equal(await page.innerText('#ages [aria-pressed=true]'),label)
+        const photo=await check(tag+'-'+id+'-'+label)
+        const {warm}=await pigment(photo)
+        assert.ok(warm>180,id+' missing colour in '+tag+' '+label+' '+warm)
+      }
+    }
+    assert.deepEqual(await nest(),old)
   }
   async function resize(width,height){
     await page.setViewportSize({width,height})
@@ -184,6 +208,9 @@ async function runBloodline(browser){
         await state({view:'gallery',species,tier:3,count:10})
       }else await tap('#keep')
     }
+    await resize(320,568)
+    await growthPreview('growth')
+    await resize(390,844)
     const saved=await nest()
     // A fresh tab without WebGL or access to the server must use the cached
     // gallery and reopen the same nest under a deep link.
@@ -199,6 +226,9 @@ async function runBloodline(browser){
     await page.goto(url+'?species=star&tier=0')
     await state({renderer:'atlas',view:'gallery',species:'star',tier:4,count:saved.roster.length})
     await check('offline')
+    await resize(568,320)
+    await growthPreview('cached')
+    await resize(390,844)
     await tap('#nest')
     await state({view:'nest'})
     assert.deepEqual(await nest(),saved)

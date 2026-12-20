@@ -89,6 +89,11 @@ async function main(){
    }}]
  })
  const out=path.join(dir,'spar')
+ if(process.argv.includes('--check')){
+   if(!(await fs.readFile(path.join(out,'arena.mjs'))).equals(bundle.outputFiles[0].contents)||
+     await fs.readFile(path.join(out,'index.html'),'utf8')!==html)throw Error('Stale sparring preview')
+   return
+ }
  await fs.mkdir(out,{recursive:true})
  await fs.writeFile(path.join(out,'arena.mjs'),bundle.outputFiles[0].contents)
  await fs.writeFile(path.join(out,'index.html'),html)

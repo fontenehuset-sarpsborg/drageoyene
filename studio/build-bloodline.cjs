@@ -49,10 +49,14 @@ async function art(){
 }
 
 async function main(){
- if(!process.argv.includes('--live'))await art()
+ const check=process.argv.includes('--check')
+ if(!check&&!process.argv.includes('--live'))await art()
  if(process.argv.includes('--art'))return
- await build({entryPoints:['src/lab/bloodline/app.ts'],target:'es2020',bundle:true,minify:true,
+ const bundle=await build({write:!check,entryPoints:['src/lab/bloodline/app.ts'],target:'es2020',bundle:true,minify:true,
    splitting:true,format:'esm',outdir:out,outExtension:{'.js':'.mjs'},chunkNames:'[name]'})
- require('./bloodline-cache.cjs').refresh()
+ if(check)for(const file of bundle.outputFiles){
+   if(!fs.readFileSync(file.path).equals(file.contents))throw Error('Stale book file '+file.path)
+ }
+ require('./bloodline-cache.cjs').refresh(check)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

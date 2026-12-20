@@ -1,11 +1,14 @@
+import {ids,book} from './spec'
 import {createStage,facing} from './scene'
 import {DURATION} from '../../../docs/lab/motion.mjs'
 const $=(id:string)=>document.getElementById(id)!
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x))
+const inNest=ids.filter((key:string)=>book[key].parents.length)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function turntable(){
  const stage=$('stage')
  let canvas=stage.querySelector('canvas')!,live:ReturnType<typeof createStage>|undefined
+ let age=2,greeting=2
  let art=new Image(),id='',yaw=facing,tilt=7,zoom=1,focus=false,rotate=false
  let running=false,paused=reduced.matches,anim='idle',time=0,last=0,frame=0
  const held:Record<string,number>={idle:0,flight:.90,walk:.19,strike:.62}
@@ -20,15 +23,21 @@ export function turntable(){
    stage.dataset.yaw=String(yaw)
    stage.classList.toggle('zoom',focus||zoom>1.16)
    if(live){
-     live.draw(anim,(time/DURATION[anim])%1,yaw,tilt,zoom,focus,time)
-     if(rotate||!paused)request()
+     greeting+=dt
+     live.draw(anim,(time/DURATION[anim])%1,yaw,tilt,zoom,focus,time,greeting)
+     if(rotate||!paused||greeting<1)request()
    }else{
      if(!art.complete||!art.naturalWidth)return
      const pen=canvas.getContext('2d')!,s=Math.min(canvas.width,canvas.height*1.08)*zoom
      pen.clearRect(0,0,canvas.width,canvas.height)
-     pen.drawImage(art,(canvas.width-s)/2,(canvas.height-s)/2,s,s)
+     if(age===2)pen.drawImage(art,(canvas.width-s)/2,(canvas.height-s)/2,s,s)
+     else{
+       const i=inNest.indexOf(id),w=Math.min(canvas.width,canvas.height*256/208)*zoom,h=w*208/256
+       pen.drawImage(art,(i%8)*256,Math.floor(i/8)*208,256,208,(canvas.width-w)/2,(canvas.height-h)/2,w,h)
+     }
    }
    if(!frame)last=0
+   stage.dataset.shown=id+'-'+age
    $('loading').hidden=true
    document.body.dataset.renderer=live?'live':'atlas'
  }
@@ -42,7 +51,8 @@ export function turntable(){
    for(const [key,value] of Object.entries({orbit:rotate,pause:paused,focus}))$(key).setAttribute('aria-pressed',String(value))
    $('pause').innerHTML='<svg viewBox="0 0 24 24"><use href="#ico-'+(paused?'play':'pause')+'"/></svg>'
    $('pause').ariaLabel=paused?'Play animation':'Pause animation'
-   $('motion').innerText=anim[0].toUpperCase()+anim.slice(1)+'  ›'
+   $('motion').innerText=age===2?anim[0].toUpperCase()+anim.slice(1)+'  ›':'Greet'
+   $('motion').title=age===2?'Change animation':'Greet this dragon'
    request()
  }
  function reset(){
@@ -52,7 +62,7 @@ export function turntable(){
  function still(){
    art=new Image()
    art.onload=request
-   art.src=id+'.webp'
+   art.src=age===2?id+'.webp':'../../world/'+(age===0?'babies':'young')+'.webp'
  }
  function fallback(){
    live=undefined;paused=true;rotate=focus=false
@@ -65,12 +75,14 @@ export function turntable(){
    live=createStage(canvas)
    canvas.addEventListener('webglcontextlost',fallback,{once:true})
  }catch{fallback()}
- function select(next:string){
-   if(id===next){resize();return}
-   id=next;time=0;anim='idle'
-   if(live)live.select(id)
+ function select(next:string,nextAge=2){
+   if(id===next&&age===nextAge){resize();return}
+   const same=id===next
+   id=next;age=nextAge;time=0;anim='idle';greeting=2
+   if(live)live.select(id,age!==2,age)
    else still()
-   reset();resize()
+   if(same)update();else reset()
+   resize()
  }
  const points=new Map<number,[number,number]>()
  function distance(){
@@ -115,6 +127,7 @@ export function turntable(){
  $('focus').onclick=()=>{focus=!focus;zoom=1;update()}
  $('orbit').onclick=()=>{rotate=!rotate;update()}
  $('motion').onclick=()=>{
+   if(age!==2){greeting=0;request();return}
    const names=['idle','walk','flight','strike']
    anim=names[(names.indexOf(anim)+1)%names.length]
    time=paused?held[anim]*DURATION[anim]:0

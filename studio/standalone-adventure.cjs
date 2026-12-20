@@ -5,7 +5,6 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const {build}=require('esbuild')
-const {adventureActors}=require('./build-adventure.cjs')
 const root=path.resolve(__dirname,'..')
 const dir=path.join(root,'docs/adventure')
 const output=path.join(root,'proof/Dragon-Isles-11.1.html')
@@ -99,7 +98,7 @@ if(!returning)about.showModal()
         edit("round('leave','back','Back to Tidehaven')", "'<button id=\"leave\" class=\"awRound\" aria-label=\"About this demo\">i</button>'")
         edit("parent.postMessage({type:'wilds-nursery',token},location.origin)","map()")
         edit("Hatch more species in the nursery.","Tap a slot, then choose a dragon to swap in.")
-        edit("roster.length+' of 50 species'","roster.length+' visiting dragons'")
+        edit("roster.length+' of '+ids.length+' species'","roster.length+' visiting dragons'")
         edit("return '../lab/bloodline/'+id+'.webp'","return offlineImage('../lab/bloodline/'+id+'.webp')")
       }else{
         edit("image.src='../lab/bloodline/'+id+'.webp'","image.src=offlineImage('../lab/bloodline/'+id+'.webp')")
@@ -147,7 +146,7 @@ async function main(){
   })
   const bytes=file=>fs.readFileSync(path.resolve(dir,file)).toString('base64')
   const bundle=await build({absWorkingDir:root,entryPoints:['src/adventure/app.ts'],
-    bundle:true,format:'iife',write:false,minify:true,target:'es2020',plugins:[adapter(initial),adventureActors]})
+    bundle:true,format:'iife',write:false,minify:true,target:'es2020',plugins:[adapter(initial)]})
   const code=bundle.outputFiles[0].text
   if(/parent\.postMessage|navigator\.serviceWorker|wilds-ready/.test(code))throw Error('Residual Adventure host integration')
   const script=`(()=>{

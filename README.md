@@ -1,5 +1,22 @@
 # Drageøyene – Vindfarerne
 
+## Dragon Isles · Production Foundation
+
+[**Galehook · Wyvern**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=hook) · [**Ribbonbolt · Serpent**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=ribbon) · [Embertail · Classic](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=ember)
+
+I **Dragon Book** kan du nå velge **Baby**, **Young** og **Adult** for hver art som kan klekkes på Starfall Cay. Dra for å snu dragen. Prøv **Greet** på en unge, eller velg **Flight** og **Strike** med animasjonsknappen på den voksne. **Book** lar deg søke etter kroppstype. **3D file** gir deg en animert voksenmodell i GLB-format. Forhåndsvisningen påvirker ingen lagringer i hovedspillet.
+
+Vil du finne dem selv? Start i [Starfall Nursery](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#nursery). Velg **Discover**, finn side 44 og bruk **Show guided pair**. Du møter Ribbonbolt på vei til Galehook.
+
+### Start en utviklingsrunde
+
+[Status og testresultater](PROJECT-STATUS.md) · [Veikart mot v1.0](ROADMAP.md) · [Spilldesign](GAME-DESIGN.md) · [Stilark](design/ART-DIRECTION.md) · [Beslutninger](DECISIONS.md) · [Åpne saker](KNOWN-ISSUES.md) · [Arbeidsflyt](AGENTS.md)
+
+- `npm run foundation:build` lager aldersportretter, dragebok, treningskamp, øy, eventyr og kamparena i riktig rekkefølge. Byggingen av portretter bruker Playwright og Chromium med WebGL.
+- `npm run foundation:status` regner ut antall tilgjengelige former, kroppstyper og oppskrifter i prosjektstatus. Den følger faktiske foreldrepar og sjekker aldersgrensene.
+- `npm run foundation:check` kontrollerer status, ferdige kodepakker, hurtigbuffere, modeller og spillregler uten å skrive om filene.
+- `npm run foundation:mobile` prøver aldersvelgeren i drageboka, en kamp med de to kroppstypene, frakoblet spill og ny innlasting av eksporterte GLB-filer.
+
 ### [Prøv Frostspire · The Seven Bells](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/frostspire/)
 
 Dette er en egen prøve på neste del av reisen. Her kan du følge Northsail ut på isen uten å endre lagringen på øya. Sveip eller bruk pilene for å gli. Steinene og kanten bremser deg. Samle alle krystallene og stopp på den gylne bjellen. **Clue** viser ett trekk, og **Undo** tar deg tilbake. På tastatur bruker du piltastene, H og Z.
@@ -187,7 +204,7 @@ Prosjekt: rdxcxruoqluttdgrmugh. Kun en offentlig publishable key ligger i docs/c
 5. Kjør notifications.sql før game-api installeres. Daglig push kl. 08 UTC er frivillig for innloggede spillere. Nøkler opprettes automatisk i en serverbeskyttet tabell. Test på fysisk enhet. Maks 100 abonnement per kjøring.
 
 Kampanje kan spilles uten Supabase; registrering, skyprogresjon, resultater og push krever at Supabase-oppsettet er fullført. Kampanjefremdriften er en klientstyrt personlig save og brukes aldri til konkurransestyrke. Global konkurranse er verifisert, men ikke botbeskyttet. Skjemasikkerhet og integrasjon må testes mot faktisk prosjekt før offentlig lansering.
-All balanse styres fra docs/game.mjs, og den identiske motoren i supabase/functions/game-api/game.mjs skal oppdateres samtidig.
+Kampanjen bruker `docs/game.mjs`. Daily og vennedueller har egne versjoner av kampreglene. Ved en endring i felles regler, sammenlign de berørte kampene i alle tre modusene. Se [åpne saker](KNOWN-ISSUES.md).
 
 ## Øyoppdatering
 Velg Shop for å bygge. Velg et eksisterende bygg for å flytte det eller forbedre det. De fire elementbyggene gir ekstra helse til sine egne drager. Smia og vakttårnet styrker hele laget i kampanjen. Redet er klart fra start. Glørhale + Moserygg gir Solrot. Skyflo og Jadestrøm krever henholdsvis seks og ti ulike seire. Parring tar 30 minutter. Klekking starter automatisk og tar 30 minutter til. Tid beregnes fra lagret starttid på enheten. Gamle ferdige egg kan hentes straks.

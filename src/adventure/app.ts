@@ -1,4 +1,4 @@
-import {book} from '../../docs/species.mjs'
+import {book,ids} from '../../docs/species.mjs'
 import {soundscape} from '../world/audio'
 import {mountPuzzle} from './puzzles'
 import {mountBattle} from './battle'
@@ -152,7 +152,7 @@ function party(){
  const grid='<div class="awRoster">'+roster.map(k=>
    '<button data-dragon="'+k+'" aria-pressed="'+(id===k)+'">'+emblem(k)+'<img src="'+photo(k)+'" alt=""><b>'+book[k].name+'</b>'+
    '<small>'+(state.party.includes(k)?'Slot '+(state.party.indexOf(k)+1):'Lv '+level(state,k))+'</small></button>').join('')+'</div>'
- panel('Expedition team',roster.length+' of 50 species',lineup+info+'<h3>Choose a dragon for slot '+(slot+1)+'</h3>'+grid+
+ panel('Expedition team',roster.length+' of '+ids.length+' species',lineup+info+'<h3>Choose a dragon for slot '+(slot+1)+'</h3>'+grid+
    '<p class="awHelp">Each win trains your trio. Adventure levels stay here. Hatch more species in the nursery.</p>',
    '<button id="nursery">Nursery</button>'+(current?'<button id="returnQuest" class="awGold">Ready</button>':''),'awTeam')
  root.querySelector('.awRoster')!.scrollTop=scroll

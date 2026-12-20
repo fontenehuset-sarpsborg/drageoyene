@@ -3,7 +3,13 @@
 import * as T from 'three'
 import {makeDragon} from './dragon'
 import {DURATION} from '../../../docs/lab/motion.mjs'
+import type {BodyPlan} from './anatomy'
 export const facing=30
+export const BOOK_WIDTH=6.93
+// Extended wyvern forewings reach furthest edge-on, halfway through flight.
+export function bookSpread(family:BodyPlan,mode:string){
+ return mode==='flight'?(family==='wyvern'?1.44:1.22):mode==='strike'?1.135:1
+}
 const {min,max,sin,cos,abs,PI}=Math,R=PI/180
 
 function halo(){
@@ -51,7 +57,7 @@ export function createStage(canvas:HTMLCanvasElement,bake=false){
  scene.add(sky,key,key.target,kick,light,bloom,fire,jet,sparks)
  const feet:T.Object3D[]=[],v=new T.Vector3(),target=new T.Vector3(),dummy=new T.Object3D()
  let dragon:ReturnType<typeof makeDragon>,aspect=1
- function select(id:string,small=false){
+ function select(id:string,small=false,stage=2){
    if(dragon){
      scene.remove(dragon.root)
      const materials=new Set<T.Material>()
@@ -60,7 +66,7 @@ export function createStage(canvas:HTMLCanvasElement,bake=false){
      })
      materials.forEach(m=>m.dispose())
    }
-   dragon=makeDragon(id,small)
+   dragon=makeDragon(id,small,stage)
    const s=dragon.look
    scene.add(dragon.root)
    light.color.set(s.accent);bloom.material.color.set(s.glow)
@@ -69,7 +75,7 @@ export function createStage(canvas:HTMLCanvasElement,bake=false){
    key.color.set(cool?0xe8f3ff:0xffefd9)
    kick.color.set(cool?0x9aeaff:0xffebca)
    feet.length=0
-   dragon.root.traverse(m=>{
+   dragon.root.traverseVisible(m=>{
      if(!(m instanceof T.Mesh))return
      if(m.name.endsWith('paw'))feet.push(m)
      if(m.material.isMeshStandardMaterial){
@@ -83,6 +89,7 @@ export function createStage(canvas:HTMLCanvasElement,bake=false){
        }
      }
    })
+   contacts.forEach((contact,i)=>contact.visible=i<feet.length)
    for(let i=0;i<jet.count;i++){
      const c=new T.Color(i%2?s.accent:s.glow)
      jet.setColorAt(i,c.lerp(new T.Color(s.light),.18*i/jet.count))
@@ -95,11 +102,14 @@ export function createStage(canvas:HTMLCanvasElement,bake=false){
    renderer.setPixelRatio(min(scale,2.6,Math.sqrt(2090000/(w*h))))
    renderer.setSize(w,h,false)
  }
- function draw(mode='idle',p=0,yaw=facing,tilt=7,zoom=1,focus=false,clock=0){
+ function draw(mode='idle',p=0,yaw=facing,tilt=7,zoom=1,focus=false,clock=0,greeting=2){
    const s=dragon.look,r=yaw*R
    const flight=mode==='flight',attack=mode==='strike'
-   dragon.pose(mode,DURATION[mode]*p,p)
-   dragon.root.position.y=flight?.35+.18*cos(2*PI*p):0
+   const age=dragon.stage
+   if(age===2){
+     dragon.pose(mode,DURATION[mode]*p,p)
+     dragon.root.position.y=flight?.35+.18*cos(2*PI*p):0
+   }else dragon.pose('idle',clock,(clock%3)/3,greeting)
    dragon.root.updateMatrixWorld(true)
    const heat=attack?max(0,sin(PI*(p-.36)/.51))**2:0
    dragon.fire.getWorldPosition(light.position);bloom.position.copy(light.position)
@@ -135,14 +145,18 @@ export function createStage(canvas:HTMLCanvasElement,bake=false){
    key.position.set(8*sin(r-.62),11,8*cos(r-.62))
    kick.position.set(-6*sin(r+.28),3,-6*cos(r+.28))
    const rise=s.tier>=4?.60:s.tier>=2?.23:0
-   const spread=flight?1.22:attack?1.135:1
-   const width=6.93+.75*max(0,1-abs(sin(r))/.535)
+   const spread=bookSpread(dragon.family,mode)
+   const width=BOOK_WIDTH+.75*max(0,1-abs(sin(r))/.535)
    const height=max(6.11+rise, (5.12+rise)*cos(tilt*R)+6.65*sin(tilt*R)+.19)
    const portrait=max((s.tier===4?3.84:3.39)/aspect,2.78+rise, (2.1+rise)*cos(tilt*R)+3.07*sin(tilt*R)+.08)
-   const h=(focus?portrait:max(width/aspect,height)*spread)*.5/zoom
+   const full=age===2?max(width/aspect,height)*spread:
+     max([5.49,5.87][age]+rise+max(0,sin(tilt*R)-.12)*3.3,([6.95,7.18][age]+.5*abs(cos(r)))/aspect)
+   const h=(focus?portrait*[1.54,1.26,1][age]:full)*.5/zoom
    cam.left=-h*aspect;cam.right=h*aspect;cam.top=h;cam.bottom=-h
    cam.updateProjectionMatrix()
-   if(focus)target.set(2.02,4+rise*.48+dragon.root.position.y,.03)
+   if(age<2&&focus)target.set(.68,.48,0).applyMatrix4(dragon.root.getObjectByName('Head')!.matrixWorld)
+   else if(age<2)target.set(-.04,[2.17,2.39][age]+rise*.5,0)
+   else if(focus)target.set(2.02,4+rise*.48+dragon.root.position.y,.03)
    else target.set(attack?.28:0,(flight?2.94:2.50)+rise*.48,0)
    cam.position.setFromSphericalCoords(17,(90-tilt)*R,r).add(target);cam.lookAt(target)
    renderer.render(scene,cam)

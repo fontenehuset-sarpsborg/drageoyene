@@ -48,6 +48,11 @@
    <div id="stage" tabindex="0" role="group" aria-label="Drag to turn. Pinch or scroll to zoom. Arrow keys rotate, Home resets."><canvas></canvas></div>
    <button id="prev" class="circle" aria-label="Previous species"><svg viewBox="0 0 24 24"><use href="#ico-right"/></svg></button>
    <button id="next" class="circle" aria-label="Next species"><svg viewBox="0 0 24 24"><use href="#ico-right"/></svg></button>
+   <div id="ages" role="group" aria-label="Preview a life stage" hidden>
+    <button data-age-pick="0" aria-pressed="false">Baby</button>
+    <button data-age-pick="1" aria-pressed="false">Young</button>
+    <button data-age-pick="2" aria-pressed="true">Adult</button>
+   </div>
    <div id="loading">Opening the dragon book…</div>
   </div>
   <div id="camera">
@@ -90,7 +95,7 @@
 </main>
 <dialog id="bookDialog" class="library panel" aria-labelledby="bookTitle">
  <div class="bar"><h2 id="bookTitle">Dragon book</h2><button data-close aria-label="Close book"></button></div>
- <div class="filters"><input id="search" type="search" placeholder="Search book" aria-label="Name or element"><select id="rarity" aria-label="Rarity"></select></div>
+ <div class="filters"><input id="search" type="search" placeholder="Search book" aria-label="Name, element or body type"><select id="rarity" aria-label="Rarity"></select></div>
  <div id="entries" class="cards"></div>
 </dialog>
 <dialog id="detail" class="panel" aria-labelledby="bioName">

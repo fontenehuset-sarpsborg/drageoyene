@@ -1,3 +1,4 @@
+import {bodyPlans,bodyPlanFor} from './anatomy'
 import {fieldNote} from './movements'
 import {book,ids,rarities,affinity,getLook} from './spec'
 import {newNest,guide,predict,recipe,hatch,restore} from '../../../docs/lab/bloodline/nest.mjs'
@@ -66,7 +67,24 @@ function updateTarget(){
  const option=match(current)
  markup('target',icon(option?'egg':'compass')+(option?(option.again?'Hatch again':'Breed'):'Find parents'))
 }
-function select(id:string){
+const ageLabels=['Baby','Young','Adult']
+const familyName=(id:string)=>bodyPlans[bodyPlanFor(id)].name
+function showAge(age:number){
+ const id=current,d=book[id]
+ if(!d.parents.length)age=2
+ state.grow=d.parents.length?'yes':'no'
+ state.age=ageLabels[age]
+ state.family=bodyPlanFor(id)
+ $('ages').hidden=!d.parents.length
+ for(const el of $('ages').querySelectorAll('button'))el.setAttribute('aria-pressed',String(Number(el.dataset.agePick)===age))
+ $('stage').setAttribute('aria-label',d.name+' · '+state.age+' '+familyName(id)+'. Drag to rotate, pinch or scroll to zoom. Arrow keys rotate. Home resets.')
+ display.select(id,age)
+ const query=new URLSearchParams({species:id})
+ if(age!==2)query.set('age',ageLabels[age].toLowerCase())
+ try{history.replaceState(null,'','?'+query)}catch{}
+}
+for(const el of $('ages').querySelectorAll('button'))el.onclick=()=>showAge(Number(el.dataset.agePick))
+function select(id:string,age=2){
  const d=book[id]
  current=id
  for(const element of document.querySelectorAll('dialog[open]'))(element as HTMLDialogElement).close()
@@ -76,7 +94,7 @@ function select(id:string){
  const look=getLook(id)
  document.body.style.setProperty('--tone',look.main)
  text('name',d.name)
- markup('tier','Nº '+num(id)+' <i></i> '+d.rarity)
+ markup('tier','Nº '+num(id)+' <i></i> '+d.rarity+' <i></i> '+familyName(id))
  text('affinity',affinity(id));text('role',d.role)
  markup('power',icon('bolt')+d.power)
  text('pageCount',d.no+' / '+ids.length)
@@ -84,9 +102,7 @@ function select(id:string){
  updateTarget()
  $('spar').setAttribute('href','../spar/?species='+id)
  for(const item of $('rail').querySelectorAll<HTMLButtonElement>('button'))item.setAttribute('aria-pressed',String(item.dataset.pick===id))
- $('stage').setAttribute('aria-label',d.name+' · Drag to rotate, pinch or scroll to zoom. Arrow keys rotate. Home resets.')
- display.select(id);scroll(id)
- try{history.replaceState(null,'','?species='+id)}catch{}
+ showAge(age);scroll(id)
 }
 markup('rail',ids.map((id:string)=>'<button data-pick="'+id+'" aria-label="'+book[id].name+'" title="'+book[id].name+'" class="t'+book[id].tier+'">'+head(id)+'</button>').join(''))
 $('rail').addEventListener('click',e=>{
@@ -107,7 +123,7 @@ function entries(){
  const q=search.value.trim().toLowerCase()
  const visible=ids.filter((id:string)=>{
    const d=book[id]
-   return (!rarity.value||d.tier===Number(rarity.value))&&[d.name,d.role,affinity(id),d.skill,d.trait,d.passive].join(' ').toLowerCase().includes(q)
+   return (!rarity.value||d.tier===Number(rarity.value))&&[d.name,d.role,affinity(id),familyName(id),d.skill,d.trait,d.passive].join(' ').toLowerCase().includes(q)
  })
  markup('entries',visible.map((id:string)=>{
    const d=book[id]
@@ -138,13 +154,13 @@ function profile(id:string){
  markup('bio','<div class="biohero">'+head(id)+'<div>'+badge(id)+'<p>'+affinity(id)+' · '+d.role+'</p></div></div>'+
    '<div class="stats">'+stats.map(([v,k])=>'<div><strong>'+v+'</strong>'+k+'</div>').join('')+'</div>'+
    '<div class="fact"><span>Trait</span><b>'+d.trait+' · +'+d.traitBonus+' '+d.traitStat+'</b></div><div class="fact"><span>Skill</span><b>'+d.skill+'</b></div>'+
-   '<h3>Field note</h3><p>'+fieldNote(id)+'</p><h3>Passive · '+d.passive+'</h3><p>'+d.effect+'</p>'+
+   '<h3>'+familyName(id)+' · Field note</h3><p>'+fieldNote(id)+'</p><h3>Passive · '+d.passive+'</h3><p>'+d.effect+'</p>'+
    '<h3>'+(parents.length?'Breeding clue':'Starter dragon')+'</h3><p>'+d.hint+'</p>'+
    (parents.length?'<div class="ancestors">'+parents.map(link).join('+')+'</div>':'')+
    (path.length>1?'<h3>Hatch order</h3><p class="path">'+path.map(k=>book[k].name).join(' → ')+'</p>':'')+
    '<button class="gold" data-track>'+icon('egg')+(option?(option.again?'Hatch another '+d.name:'Breed with '+d.name):'Plan '+path.length+' '+(path.length===1?'hatch':'hatches'))+'</button>'+
    (children.length?'<h3>Possible offspring</h3><div class="ancestors">'+children.map(link).join('')+'</div>':'<p class="note">This species ends its breeding line.</p>')+
-   '<p class="note">Stats include the trait bonus. Sparring previews the model using Embertail’s moves and stats. Book stats are for comparison.</p>')
+   '<p class="note">Stats include the trait bonus. Sparring and 3D downloads use the adult form. Sparring previews the model using Embertail’s moves and stats. Book stats are for comparison.</p>')
  open('detail')
 }
 $('profile').onclick=()=>profile(current)
@@ -242,7 +258,7 @@ $('export').onclick=async()=>{
    if(url)URL.revokeObjectURL(url)
    url=URL.createObjectURL(blob)
    anchor.href=url;anchor.download=d.name+'.glb';anchor.hidden=false
-   text('fileMessage',d.name+' · '+d.rarity+' · '+(blob.size/1e6).toFixed(1)+' MB. Includes Idle, Walk, Flight and Strike.')
+   text('fileMessage',d.name+' · Adult · '+d.rarity+' · '+(blob.size/1e6).toFixed(1)+' MB. Includes Idle, Walk, Flight and Strike.')
  }catch{text('fileMessage','Could not prepare this file. Please reopen the book and try again.')}
 }
 addEventListener('storage',e=>{
@@ -254,7 +270,8 @@ addEventListener('storage',e=>{
  updateTarget()
  if(state.view==='nest')showNest()
 })
-select(current)
+const initialAge=new URLSearchParams(location.search).get('age')
+select(current,initialAge==='baby'?0:initialAge==='young'?1:2)
 if(memoryOnly)announce('The nest can only be saved in this tab.')
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})
 

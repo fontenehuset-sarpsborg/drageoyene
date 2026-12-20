@@ -56,7 +56,7 @@ export function createAlbum(dialog:HTMLDialogElement,api:any){
  function grid(reset=false){
    if(reset){scroll=0;filter='all';tier=query=''}
    const log=api.log(),n=countPages(log),next=target(),cover=log.cover||ids.find(found)||'ember'
-   const prompt=next?(log.seek?'Resume '+title(next):!n?'Find your first dragon':ready(next)&&visitor(next)?'Follow a new trail':'Find another dragon'):'All 50 dragons found'
+   const prompt=next?(log.seek?'Resume '+title(next):!n?'Find your first dragon':ready(next)&&visitor(next)?'Follow a new trail':'Find another dragon'):'All '+ids.length+' dragons found'
    const caption=next?(!n?'Meet Embertail on the shore.':visitor(next)?'Clues lead to a wild visitor.':'Make a memory on the island.'):'Choose your journal cover.'
    page=''
    show(head('Starfall Cay · '+n+' / '+ids.length,'Dragon Collection')+

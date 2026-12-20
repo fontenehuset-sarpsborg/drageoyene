@@ -133,7 +133,7 @@ export async function download(id:string):Promise<Blob>{
   actor.pose('idle',0,0)
   actor.root.name=look.name
   const rig=bind(actor.root)
-  rig.scene.userData={species:look.id,tier:look.tier,mark:look.mark}
+  rig.scene.userData={species:look.id,tier:look.tier,mark:look.mark,bodyPlan:actor.family}
   const animations=(Object.keys(DURATION) as Mode[]).map(mode=>clip(actor,rig,mode))
   const bytes=await new GLTFExporter().parseAsync(rig.scene,{binary:true,animations})
   return new Blob([bytes as ArrayBuffer],{type:'model/gltf-binary'})

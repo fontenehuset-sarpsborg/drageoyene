@@ -4,18 +4,8 @@ const fs=require('node:fs')
 const path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const output=path.join(root,'docs/adventure')
-// Solstice's 35 meshes exceed the old arena's 32. Keep the original
-// arena and its checked-in bundle identical. Apply only to this entry.
-const adventureActors={name:'wilds-actors',setup(builder){
- builder.onLoad({filter:/[\\/]lab[\\/]arena[\\/]actors\.ts$/},({path:file})=>{
-   const source=fs.readFileSync(file,'utf8')
-   const contents=source.replace('span=6.93,limit=32','span=6.93,limit=36')
-   if(contents===source)throw Error('Verify the Adventure mesh limit against Solstice')
-   return {contents,loader:'ts'}
- })
-}}
 async function buildAdventure(check=false){
- const bundle=await build({absWorkingDir:root,entryPoints:['src/adventure/app.ts'],plugins:[adventureActors],format:'esm',bundle:true,target:'es2020',minify:true,write:false})
+ const bundle=await build({absWorkingDir:root,entryPoints:['src/adventure/app.ts'],format:'esm',bundle:true,target:'es2020',minify:true,write:false})
  function emit(file,content){
    const name=path.join(output,file)
    if(check){
@@ -48,5 +38,5 @@ self.addEventListener('fetch',e=>{
  emit('sw.js',sw)
  console.log('Adventure World',files.length,'cached resources',tag)
 }
-module.exports={buildAdventure,adventureActors}
+module.exports={buildAdventure}
 if(require.main===module)buildAdventure(process.argv.includes('--check')).catch(e=>{console.error(e);process.exitCode=1})

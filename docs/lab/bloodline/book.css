@@ -221,3 +221,19 @@ input{flex:1}input::placeholder{color:#bdcee1}
 body[data-renderer=atlas] #camera button:not(#reset){display:none}
 body[data-renderer=atlas] #camera:before{content:"Still view · Pinch to zoom";font-size:13px}
 [hidden]{display:none!important}
+
+/* Place the three growth studies between the page arrows on a phone. */
+#ages{display:flex;align-items:center;justify-content:center;position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:2px;background:#103557e8;border:1px solid #e6bd77;border-radius:28px;box-shadow:0 2px 5px #0e365d47}
+#ages button{min-width:clamp(60px,16.5vw,84px);padding:0 8px;box-shadow:none;border:0;border-radius:24px;background:none;font-size:14px;color:#edfaff}
+#ages button[aria-pressed=true]{background:linear-gradient(#fff6bd,#ffd477);color:#462919;text-shadow:none;box-shadow:inset 0 2px #fffbe1}
+body[data-grow=yes] #stage{height:calc(100% - 52px)}
+.heading .kicker:before,.heading .kicker:after{width:22px}
+@media(max-height:540px),(max-width:365px){
+ #ages button{min-width:58px;font-size:13px;padding:0 7px}
+ .heading .kicker{gap:6px;letter-spacing:.115em}
+ .heading .kicker:before,.heading .kicker:after{display:none}
+}
+@media(orientation:landscape) and (max-height:540px) and (max-width:540px){
+ #galleryView{grid-template-columns:minmax(0,1fr) 220px;column-gap:3px}
+ #ages button{min-width:45px;font-size:12px;padding:0 4px}
+}

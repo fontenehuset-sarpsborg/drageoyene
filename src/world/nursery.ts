@@ -1,15 +1,16 @@
-import {book,ids} from '../../docs/species.mjs'
+import {book} from '../../docs/species.mjs'
 import {readNursery,nextPair,pairPreview,careClue,careSteps,growth,lessonPath} from '../../docs/nursery.mjs'
 import {discovered} from '../../docs/field-guide.mjs'
 import {art} from './collection'
 import {glyph as g,name,face} from './art'
-import {iconBtn} from './ui'
+import {iconBtn,hatchable as babies,hatchCount} from './ui'
 import {eggArt,nestIcon} from './egg'
 import {roost} from './roost'
 import {mountBaby} from './hatchling'
 import {flightGame} from './flight'
 
-const babies=ids.filter(id=>book[id].parents.length)
+// Keep the same row-major order and column count as studio/bake-babies.cjs.
+const columns=8,rows=Math.ceil(babies.length/columns)
 const ageNames=['Baby','Young','Adult']
 const no=(id:string)=>String(book[id].no).padStart(2,'0')
 const stars=(id:string)=>'<span class="nstars" aria-hidden="true">'+'✦'.repeat(book[id].tier+1)+'</span>'
@@ -26,7 +27,9 @@ const remaining=(ms:number)=>{
 }
 const mini=(id:string,age:number)=>{
  const i=babies.indexOf(id)
- return age===2||i<0?art(id):'<span class="nurMini age'+age+'" aria-hidden="true" style="background-position:'+((i%8)*100/7)+'% '+(Math.floor(i/8)*20)+'%"></span>'
+ if(age===2||i<0)return art(id)
+ const x=(i%columns)*100/(columns-1),y=Math.floor(i/columns)*100/Math.max(1,rows-1)
+ return '<span class="nurMini age'+age+'" aria-hidden="true" style="background-size:'+columns*100+'% '+rows*100+'%;background-position:'+x+'% '+y+'%"></span>'
 }
 const hero=(body:string,kind:string)=>'<div class="nestView '+kind+'">'+roost()+body+'</div>'
 const gen=(d:any)=>d.generation?'Generation '+d.generation:'Founder'
@@ -84,7 +87,7 @@ export function createNursery(dialog:HTMLDialogElement,api:any){
      '<span>'+label(d)+'<i aria-hidden="true"></i></span></button>'
  }
  function home(){
-   const state=n(),count=state.roster.length-5
+   const state=n(),count=hatchCount(state)
    if(state.egg){egg();return}
    if(count===babies.length){familyList();return}
    const pair=pairPreview(state,a,b),step=nextPair(state),goal=state.goal
@@ -112,9 +115,9 @@ export function createNursery(dialog:HTMLDialogElement,api:any){
      btn('availablePair','Try another line'):(alternate&&goal?btn('returnGoal','Back to '+title(goal)):'')
    const tracker=state.featured?'<button class="nestPal" data-kin="'+bySpecies(state.featured).id+'">'+mini(state.featured,growth(bySpecies(state.featured)).age)+
      '<span><small>Island companion</small><b>'+name(state.featured)+'</b></span>'+g('next')+'</button>':''
-   show('Starfall Nursery',count+' / 46 hatched · '+state.roster.length+' dragons',
+   show('Starfall Nursery',count+' / '+babies.length+' hatched · '+state.roster.length+' dragons',
      body(both,'<h3>'+titleText+'</h3>'+heading+tip+'<p id="pairNote">'+msg+'</p>'+primary+(planned&&matches&&showAnswer?'':automatic)+extra)+tracker+
-     '<details class="nestHelp"><summary>How breeding works</summary><p>Five adults start your family. Each successful pair has a single recipe. Hatch all 46 species by raising new parents over nine generations. Changing a pair is free.</p><p>Dragons grow while you’re away. Fly with a baby or a young dragon to help it grow faster. Wild trails and your battle team keep their own progress.</p></details>')
+     '<details class="nestHelp"><summary>How breeding works</summary><p>Five adults start your family. Each successful pair has a single recipe. Hatch all '+babies.length+' species by raising new parents over nine generations. Changing a pair is free.</p><p>Dragons grow while you’re away. Fly with a baby or a young dragon to help it grow faster. Wild trails and your battle team keep their own progress.</p></details>')
    if(waiting&&(!planned||matches))tick=window.setInterval(()=>{
      const ms=growth(waiting).remaining
      if(!ms)home()
@@ -156,7 +159,7 @@ export function createNursery(dialog:HTMLDialogElement,api:any){
    const list=babies.filter(id=>!bySpecies(id))
    const hint=id=>book[id].parents.every(k=>bySpecies(k))?(book[id].parents.every(k=>growth(bySpecies(k)).age===2)?'Ready to pair':'Growing'):'Find parents'
    show('Discover','Recipes · '+list.length+' left',
-     '<p>'+(list.length?'Choose a goal. Follow the clues or ask the compass to find the parents.':'All 46 recipes discovered! Meet your dragons in Family.')+'</p>'+
+     '<p>'+(list.length?'Choose a goal. Follow the clues or ask the compass to find the parents.':'All '+babies.length+' recipes discovered! Meet your dragons in Family.')+'</p>'+
      '<div class="nestCards">'+list.map(id=>'<button data-goal="'+id+'" class="grade'+book[id].tier+(known(id)?'':' unknown')+'">'+
      '<small class="nnumber">'+no(id)+' '+stars(id)+'</small>'+art(id)+'<b>'+(known(id)?name(id):book[id].elements[0])+'</b><small>'+hint(id)+'</small></button>').join('')+'</div>','goals')
  }
@@ -171,12 +174,13 @@ export function createNursery(dialog:HTMLDialogElement,api:any){
    return '<button class="kinCard" data-kin="'+d.id+'">'+mini(d.species,growth(d).age)+'<span><b>'+label(d)+'</b><small>'+sub+'</small></span></button>'
  }
  function familyList(){
-   const state=n(),num=state.roster.length-5
+   const state=n(),num=hatchCount(state)
    const list=[...state.roster].reverse()
    const adults=list.filter(d=>growth(d).age===2).length
-   const headline=num===46?'The whole family':num?'Family tree':'Five founders'
-   show(headline,num+' / 46 hatched · '+adults+' adults',
-    '<div class="kinStats">'+g(num===46?'crown':'heart')+'<div><b>'+(num===46?'All nine generations!':'Follow a family line')+'</b><p>Tap a dragon to see its parents, offspring and lessons.</p></div></div>'+
+   const complete=num===babies.length
+   const headline=complete?'The whole family':num?'Family tree':'Five founders'
+   show(headline,num+' / '+babies.length+' hatched · '+adults+' adults',
+    '<div class="kinStats">'+g(complete?'crown':'heart')+'<div><b>'+(complete?'All nine generations!':'Follow a family line')+'</b><p>Tap a dragon to see its parents, offspring and lessons.</p></div></div>'+
     '<div class="kinList">'+list.map(d=>kin(d,d.generation?ageNames[growth(d).age]+' · Gen '+d.generation:'Founder')).join('')+'</div>','family')
  }
  function profile(i:number,reveal=false,message=''){
@@ -187,7 +191,7 @@ export function createNursery(dialog:HTMLDialogElement,api:any){
    const children=state.roster.filter(x=>x.parents.includes(i))
    const extra=discovered(api.log(),id)
    const next=babies.filter(x=>book[x].parents.includes(id)&&!bySpecies(x))
-   const done=state.roster.length===51
+   const done=hatchCount(state)===babies.length
    const image=hero((reveal?eggArt(id,4,'opened'):'')+'<button id="littleOne" aria-label="Greet '+name(id)+'">'+mini(id,age)+'</button>'+
       (reveal?'<div class="hatchGlints" aria-hidden="true">'+Array.from({length:12},(_,j)=>'<i style="--angle:'+(j*30)+'deg">✦</i>').join('')+'</div>':''),
       'babyView'+(reveal?' hatched':''))+
@@ -199,7 +203,7 @@ export function createNursery(dialog:HTMLDialogElement,api:any){
     (age!==2?'<div class="growthMeter"><i id="growing" style="width:'+100*status.progress+'%"></i></div>'+
       '<p>Adult in <b id="timeLeft">'+remaining(status.remaining)+'</b>. '+(status.lesson?'Fly together to grow faster.':'Growing even while you’re away.')+'</p>':
       '<p>'+(next.length?next.length+(next.length===1?' new pairing':' new pairings')+' to discover.':'All pairings found.')+'</p>')+
-    lesson+btn('nextEgg',nestIcon()+(done?'All 46 hatchlings':state.egg?'Back to egg':'Next pairing'),!lesson)+
+    lesson+btn('nextEgg',nestIcon()+(done?'All '+babies.length+' hatchlings':state.egg?'Back to egg':'Next pairing'),!lesson)+
     (d.generation&&state.featured===id?btn('seeBuddy','Visit on Starfall Cay'):'')
    const branch='<section class="pedigree">'+(d.generation?
      '<h3>Parents</h3><div class="kinList">'+d.parents.map(k=>kin(at(k),gen(at(k)))).join('')+'</div>':'')+
@@ -207,7 +211,7 @@ export function createNursery(dialog:HTMLDialogElement,api:any){
      (next.length?'<h3>Possible offspring</h3><div class="offspring">'+next.map(x=>
        '<button data-goal="'+x+'">'+title(x)+' '+stars(x)+'</button>').join('')+'</div>':'')+
      btn('inWild',g('journal')+(extra?'View field notes':'Find in the wild'))+feature+'</section>'
-   show(label(d),reveal?'Just hatched · '+(state.roster.length-5)+' / 46':('Nº '+no(id)+' · '+ageNames[age]),
+   show(label(d),reveal?'Just hatched · '+hatchCount(state)+' / '+babies.length:('Nº '+no(id)+' · '+ageNames[age]),
      body(image,tools)+branch,'profile','nestHome')
    if(api.graphics()==='live')cleanup=mountBaby(id,current('littleOne'),api.low(),age)
    if(age!==2)tick=window.setInterval(()=>{

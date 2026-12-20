@@ -11,7 +11,9 @@ type Actor={
   pose:'idle'|'strike', p:number, tilt?:number, yaw?:number, highlight?:string|null
 }
 
-const RAD=Math.PI/180,span=6.93,limit=32
+// Shared by Adventure and Sky League. Solstice uses 35 visible parts.
+export const ACTOR_PART_LIMIT=36
+const RAD=Math.PI/180,span=6.93,limit=ACTOR_PART_LIMIT
 
 function material(baking:boolean){
   return new T.ShaderMaterial({
@@ -58,7 +60,7 @@ function material(baking:boolean){
   })
 }
 
-function pack(id:string){
+export function pack(id:string){
   const rig=makeDragon(id,true)
   const parts:T.Mesh[]=[]
   let vertices=0,indices=0

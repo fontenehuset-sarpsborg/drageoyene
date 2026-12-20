@@ -1,5 +1,16 @@
 # Windfarers • 2.5D art direction
 
+## Production Foundation · Three dragon families
+
+Compare [Classic](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=ember), [Wyvern](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=hook) and [Serpent](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=ribbon) at 64 px and again in the rotating view. Keep Embertail’s sculpted brow, expressive eyes, warm ivory horns, curved jaw and broad colour shapes. Every family needs its own weight distribution and a silhouette that still reads in black.
+
+- **Classic · Embertail.** Four paws support the chest and haunches. Leave clear sky between the folded wing and the tail flame. Keep the existing gait and camera framing.
+- **Wyvern · Galehook.** Two hind feet carry the weight. The arms fold at the elbow and extend into scalloped wings. Keep the gold hook clear of the wing tip. Check the full reach from the front and back in Flight. Both claws stay on the perch during a grounded strike.
+- **Serpent · Ribbonbolt.** Read the broad coil first, then follow the S of the neck to the face. Keep the lower cream sweep, gold lozenges, neck sails and single raised flame. The coil supports the body. Draw contact at the coil, with no paw shadows.
+- **Growth.** A baby has a short muzzle, a rounder skull and generous eyes. A young dragon keeps those features but stretches toward the adult silhouette. A smaller wing arm and a shorter coil each have their own proportions. Use the same age rig in the book and the nursery. Founders enter the nursery as adults. Adventure, sparring and GLB export show the adult.
+- **Presentation.** Keep the three age buttons between the page arrows on phones. Maintain 44 px touch targets. Reuse the navy, pale sky and gold selection of the book. Greet is a deliberate action. Respect reduced motion and show the matching age portrait without WebGL. Test the tiny landscape layout with long rarity and family names.
+- **Implementation.** Assign each species in [anatomy.ts](../src/lab/bloodline/anatomy.ts). Apply shared colour and age proportions before articulation. Attach breath and glow to the live sockets. Hidden geometry must stay out of the packed actor, contact shadows and exported skin. Check the reference camera, animations, stage changes, fallback sheets and original saves using [the foundation checks](../AGENTS.md).
+
 ## Frostspire · The Seven Bells
 
 - Keep the gold bell tower and aurora visible above the lake on portrait screens. Put the title in the open blue sky. On short screens give the ice its own column beside the controls. Keep the brass rim, dark enamel, large warm serif title and bright action highlights from Adventure World.
