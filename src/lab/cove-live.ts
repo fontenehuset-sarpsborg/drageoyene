@@ -52,6 +52,7 @@ const shader=(rig=false,bright=.015,side:T.Side=T.DoubleSide)=>new T.ShaderMater
 // each actor its own palette of animated joint matrices.
 function batch(index:number,small:boolean){
  const actor=makeBrood(index,small)
+ const head=actor.root.getObjectByName('Head'),neck=actor.root.getObjectByName('Neck')
  const parts:T.Mesh[]=[]
  actor.root.traverse(m=>{if((m as T.Mesh).isMesh)parts.push(m as T.Mesh)})
  if(parts.length>maxJoints)throw Error('Bone limit exceeded: '+parts.length)
@@ -72,8 +73,12 @@ function batch(index:number,small:boolean){
  for(const [key,list] of Object.entries({position:positions,normal:normals,color:colors,bone:bones}))
    geo.setAttribute(key,new T.Float32BufferAttribute(list,key==='bone'?2:3))
  geo.setIndex(ix)
- return {geo,pose(m:T.ShaderMaterial,mode:any,t:number,phase:number){
+ return {geo,pose(m:T.ShaderMaterial,mode:any,t:number,phase:number,aim=0){
    actor.pose(mode,t,phase)
+   if(head&&neck&&aim){
+     head.rotation.z+=.68*aim
+     neck.rotation.z+=.32*aim
+   }
    actor.root.updateMatrixWorld(true)
    for(let i=0;i<parts.length;i++)parts[i].matrixWorld.toArray(m.uniforms.joints.value,i*16)
    return actor.mouth.getWorldPosition(new T.Vector3())
@@ -228,3 +233,6 @@ export function createScene(canvas:HTMLCanvasElement,baking=false){
  }
  return {bake,draw,stats:()=>({...renderer.info.render}),dispose}
 }
+
+// Reuse the same skinning and lighting for the optional combat scene.
+export {shader, batch}

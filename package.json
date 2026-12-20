@@ -13,7 +13,9 @@
     "lab": "esbuild src/lab/live.ts src/lab/export.ts --bundle --format=esm --minify --target=es2020 --outdir=docs/lab --out-extension:.js=.mjs",
     "lab:bake": "npm run lab && node studio/bake-lab.cjs",
     "cove": "esbuild src/lab/cove-live.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/lab/cove/live.mjs",
-    "cove:bake": "npm run cove && node studio/bake-cove.cjs"
+    "cove:bake": "npm run cove && node studio/bake-cove.cjs",
+    "combat": "esbuild src/lab/duel-live.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/lab/combat/rig.mjs",
+    "combat:ring": "node studio/bake-ring.cjs"
   },
   "keywords": [],
   "author": "",

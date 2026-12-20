@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
 
+[Play Combat Lab 4.0](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/combat/) · Pick three dragons and take on three practice battles. Try a tag combo or time an ultimate. [Controls and tests](design/COMBAT.md)
+
 [Graphics Lab 2.0 · Suncrest Cove](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/cove/) · Try four species, three building levels and two treasures in 3D, Mix and Sprites. [Mobile test results](design/GRAPHICS-LAB.md)
  
 [Open Graphics Lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/) · [Embertail.glb](docs/lab/Embertail.glb) · [Models, rendering and mobile tests](design/GRAPHICS-LAB.md)

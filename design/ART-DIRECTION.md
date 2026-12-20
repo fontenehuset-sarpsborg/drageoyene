@@ -1,5 +1,12 @@
 # Windfarers • 2.5D art direction
 
+## Combat Lab 4.0 · Sky arenas
+
+- Place the player on the lower left and the rival on the upper right. Keep the eye line between the two clear. Frame both faces, tails and shadows before allowing camera movement. In portrait, keep charge warnings below Team and away from the rival's head.
+- Use the four Suncrest Cove rigs with the same key light and silhouettes. Render the stone and brass compass court from its 3D model once. Keep the vegetation muted so Mossback's green profile reads against the edge. Use the painted clouds and waterfalls for depth.
+- Anchor breath at the jaw and end it at the rival. Put the impact, health change and hit sound on the same beat. Keep the camera still during a precision cast. With reduced motion, keep the damage and counter legible and allow an untimed cast.
+- Use navy panels with brass trim, white labels, a gold confirmation button and visible element icons. Stripe the predicted HP loss. Keep live HP solid until impact. Review the same moves in live 3D and pre-rendered poses at all six phone and tablet sizes below.
+
 ## Graphics Lab 2.0 · Suncrest Cove
 
 - Build the characters, buildings, treasures, shoreline and foliage as 3D models. Pose each rig once for both live and pre-rendered views. The illustrated lagoon, interface and breath effects can stay flat. Look down 32° from +Z with a shared orthographic camera, Y up. Keep the main light high on the left, brass edges warm and shadows cool blue.

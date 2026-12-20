@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#113a5f">
+<link rel="icon" href="../../icon-192.png">
+<link rel="stylesheet" href="combat.css">
+<title>Combat Lab 4.0 · Dragon Isles</title>
+</head>
+<body>
+<svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M7 5v14m10-14v14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="aim" viewBox="0 0 24 24"><path d="M2 12h5m10 0h5M12 2v5m0 10v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2"/></symbol>
+ <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="Bruiser" viewBox="0 0 24 24"><path d="M6 22v-3l-4-7 1-5h3l1-4h3l1-2h4v2h4v2h3v8l-4 5v4zm0-12 1 4 2-2h6V9H9l3 1z" fill-rule="evenodd"/></symbol>
+ <symbol id="Healer" viewBox="0 0 24 24"><path d="M12 22C10 20 1 13 1 8a6 6 0 0 1 11-3A6 6 0 0 1 23 8c0 5-9 12-11 14Z"/></symbol>
+ <symbol id="Tank" viewBox="0 0 24 24"><path d="m12 1 10 4-2 10-8 8-8-8L2 5Zm0 4v13l5-5 1-6Z" fill-rule="evenodd"/></symbol>
+ <symbol id="Assassin" viewBox="0 0 24 24"><path d="m1 2 5 1 10 10 3-2 1 2-2 3 5 5-2 2-5-5-3 2-2-1 2-3L3 6zM23 2l-5 1-6 6 3 3 6-6zM7 13l-3-2-1 2 2 3-5 5 2 2 5-5 3 2 2-1-2-3 1-1-3-3z"/></symbol>
+</defs></svg>
+<main inert>
+ <div id="air" aria-hidden="true"><canvas id="floor"></canvas><canvas id="gpu"></canvas><canvas id="fx"></canvas></div>
+ <header>
+  <section class="side">
+   <div id="hero" class="plate"></div>
+   <button class="crew" id="team" aria-label="Team · switch or tag a dragon"></button>
+  </section>
+  <div id="turnBox"><button id="pause" class="frame" aria-label="Pause and settings"><svg><use href="#pauseIcon"/></svg></button>
+   <div id="turn"></div></div>
+  <section class="side rival">
+   <div id="foe" class="plate"></div>
+   <button class="crew" id="target" aria-label="Target · choose a rival"></button>
+  </section>
+ </header>
+ <div id="alert" hidden role="status"></div>
+ <div id="feedback" hidden aria-live="polite"></div>
+ <footer>
+  <div id="dock">
+   <div id="belt" class="frame" role="group" aria-label="Choose a move"></div>
+   <div id="review" class="frame">
+    <button id="info" aria-label="Move details, passives and combos"><span>i</span></button>
+    <div id="forecast" aria-live="polite"></div>
+    <button id="commit" class="gold"></button>
+   </div>
+  </div>
+  <div id="timing" class="frame" hidden>
+   <div><b id="timingName"></b><span id="timingHint">Tap in the gold for a perfect cast</span>
+    <div id="track"><i></i><i></i><strong></strong></div>
+   </div><button id="strikeNow" class="gold">Cast now</button>
+  </div>
+  <div id="playing" hidden class="frame"></div>
+ </footer>
+ <div id="read" aria-live="polite" class="sr"></div>
+</main>
+<div id="loading" role="status" class="frame">Flying to the arena…</div>
+<dialog id="sheet" aria-labelledby="heading" class="frame">
+ <div class="head"><h1 id="heading"></h1><button id="close" aria-label="Close">×</button></div>
+ <div id="inside"></div>
+</dialog>
+<script type="module" src="battle.mjs"></script>
+</body></html>

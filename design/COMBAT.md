@@ -1,4 +1,30 @@
-# Combat 3.0
+# Combat 4.0
+
+[Play Combat Lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/combat/) · [Art direction](ART-DIRECTION.md)
+
+The standalone lab uses the campaign combat rules. Each dragon starts with one focus. A preview resolves a copy of the turn, including traits, counters and healing. Confirming a move uses that result. A timed skill or ultimate can improve on its base forecast. No campaign save, rewards, account or analytics are involved.
+
+## First duel
+
+- Attack is already selected. Press **Strike** twice, waiting for each response. Choose **Ultimate → Cast** and press **Cast now** in the gold zone. A perfect cast grants a 22% bonus. Waiting gives an ordinary cast. Reduced motion skips the timing bonus.
+- Restart for a combo. Keep Mossback targeted and press **Strike**, then **Mark → Cast**. Choose **Team → Reedwing → Tag Strike → Tag**. Steam Burst finishes the marked rival and Reedwing stays in.
+- Try **Target** to change rivals, or the **i** button for the current move, passives and combos. Check both striped bars before confirming. The forecast includes damage from a counter and caps healing at missing HP.
+- Open **Pause → Choose arena & team**. Tap members to remove them and select three in order. The first leads. Pause also controls speed, sound, motion, rendering and vibration on supported devices.
+
+| Arena | Difficulty | Tactic to try |
+| --- | --- | --- |
+| Sunrise Run | Practice | Build focus and finish a rival on a power turn. |
+| Coral Strait | Veteran | Guard to break Reedwing's Riptide charge. |
+| Thunder Peak | Expert | Use Switch or Tag Strike to interrupt Nightfall. |
+
+## Build and verify
+
+Run `npm ci` and `npm run combat` to bundle the live rigs. For browser tests and court renders install `npm install --no-save --package-lock=false playwright@1.62.1` and `npx playwright install chromium webkit`. Run `npm run combat:ring` when the court changes. Bump the cache version in `docs/lab/combat/sw.js` when updating cached resources.
+
+- `node --test qa/combat-lab.test.mjs` checks forecasts, counters, combos, boss interruptions and the 24 ordered parties in every arena. The tactical simulation uses the visible previews and takes no timing bonus.
+- `node qa/combat-lab-mobile.cjs` and `QA_BROWSER=webkit node qa/combat-lab-mobile.cjs` exercise touch layouts and offline behavior in test browsers. Verify heat, frame pacing, touch timing, sound and haptics separately on physical phones.
+
+## Combat 3.0
 
 ## Dragon Academy 2.0
 
