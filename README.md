@@ -1,8 +1,12 @@
 # Drageøyene – Vindfarerne
 
+[**Play Combat Lab 5.0**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Lead with Umbracrown on Eclipse Peak](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Moves, balance and tests](design/COMBAT.md)
+
+Pick three of eleven book species under **Squad**. On Sunlit Grove, tap Reedwing, drag **Mark** to Ashdrift and switch to Voltclaw. Drag **Skill** onto Ashdrift to chain lightning to a second rival. Each species brings its own trait, passive, skill and ultimate. Practice uses a separate save for settings and squad choices.
+
 [Open Dragon Book](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/) · [Breed towards Wraith](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=wraith) · [Species design and tests](design/DRAGON-BOOK.md)
 
-Discover 36 named species from four starters. Find a page by name, element or ability. Open **Details** to see the parents, trait and passive. Use **Find parents** to work through exactly the missing discoveries. The book has a separate local nest and a 3D export for every species. The crossed swords preview the chosen model in Combat Lab with Embertail’s moves and stats.
+Discover 36 named species from four starters. Find a page by name, element or ability. Open **Details** to see the parents, trait and passive. Use **Find parents** to work through exactly the missing discoveries. The book has a separate local nest and a 3D export for every species. The book’s crossed swords still open the earlier 36-model preview with Embertail’s moves and stats.
 
 [Embertail in 3D](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/ember/) · [Try the new model in battle](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/?ember=1) · [Animated GLB](docs/lab/ember/Embertail.glb) · [Art direction and automatic checks](design/ART-DIRECTION.md)
 

@@ -23,6 +23,9 @@
     "ember:build": "node studio/watch-ember.cjs --once",
     "ember:test": "node --test qa/ember-*.test.mjs && node qa/ember-mobile.cjs && node qa/ember-battle.cjs",
     "combat:ring": "node studio/bake-ring.cjs",
+    "arena": "node studio/build-arena.cjs",
+    "arena:bake": "node studio/bake-arena.cjs && npm run arena",
+    "arena:test": "node --test qa/arena-*.test.mjs && node qa/arena-mobile.cjs",
     "book": "node studio/build-bloodline.cjs && node studio/build-spar.cjs",
     "book:live": "node studio/build-bloodline.cjs --live && node studio/build-spar.cjs",
     "book:test": "node --test qa/bloodline-*.test.mjs && node qa/bloodline-mobile.cjs && node qa/spar-mobile.cjs && node qa/bloodline-glb.cjs"

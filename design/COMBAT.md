@@ -1,3 +1,45 @@
+# Combat 5.0
+
+[Play the standalone lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Try Total Eclipse](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Art direction](ART-DIRECTION.md)
+
+### First match
+
+1. Start with Embertail, Reedwing and Voltclaw in Sunlit Grove. Tap Reedwing and drag **Mark** onto Ashdrift. Release in open space to cancel. If using taps or a keyboard, select a spell, pick a rival and confirm with the gold button.
+2. Tap Voltclaw to preview **Shock**. Drag **Skill** to Ashdrift or press **Cast**. The forecast counts damage to both opponents. Open the portrait for the individual numbers. Try Embertail instead for **Steam Burst** and a burn.
+3. Follow the curved arrow to see the next attacker. Knock that rival out to cancel the response. The striped bars predict the change through both actions. Tap the lead dragon to inspect all six kits, statuses and passive abilities. Open **Pause → Battle log** to review a turn.
+4. Choose **Squad** to change arena or replace a teammate. Tap an occupied slot and pick a new member. **All 11** includes loan dragons. **My nest** reads discoveries in this browser from the 36-species book. The book and campaign remain independent. Only lineup, arena and preferences persist under `windfarers-arena-v1`. Reloading starts a fresh match.
+
+### Combat rules
+
+One ally acts each turn, then one rival answers if still able. Switch allies for free. Everyone starts with one focus and can bank three. Strike gains one, Mark gains two, Skill costs one and Ultimate costs three. A Mark primes a rival for the next Skill or Ultimate. Elements can be paired in either order. Other pairs give 20% more damage. A surviving team wins. A double knockout or 30 unresolved turns ends in a draw.
+
+| Pair | Combo | Effect |
+| --- | --- | --- |
+| Water + Electric | Shock | 20% more damage and 16 to another rival |
+| Fire + Water | Steam Burst | 50% more damage |
+| Fire + Smoke | Flashover | 20% more damage and 8 to each other rival |
+| Smoke + Dark | Blackout | 20% more damage and Haze on the target |
+| Water + Nature | Bloom | 20% more damage and 10 HP for each living ally |
+
+Practice scales the base stats to a shared training budget while keeping the species’ health and attack split, full trait bonus and passive. Book rarity and appearance stay fixed. The starter four and seven discoveries on the route to Umbracrown have distinct combat kits. The book’s separate sparring preview remains available for all 36 models.
+
+### Encounters and balance
+
+| Arena | Opposing team | What to try |
+| --- | --- | --- |
+| Sunlit Grove | Mossback, Ashdrift, Cinderwing | Chain an elemental combo and try cleansing burns with Reedwing. |
+| Phantom Falls | Duskfire, Nightveil, Wraith | Spend a free Strike to remove Dodge before casting. |
+| Eclipse Peak | Umbracrown, Wraith, Nightbolt | Protect wounded allies and interrupt announced attacks. |
+
+The deterministic simulation tries 165 trios in all six orders against all three arenas with three policies. A further 90 runs check whether Wraith can win alone by repeating the same dodge loop. In the launch build the forecast-based policy won 990, 794 and 635 of 990 matches, respectively. All-starter trios won 15 of 24 on Eclipse Peak. These figures describe the scripts. Human difficulty still needs playtesting.
+
+### Build and test
+
+- `npm run arena` bundles the lab and refreshes the isolated offline cache. `node studio/build-arena.cjs --check` checks both artifacts.
+- `npm run arena:bake` rebuilds both sets of 132 fallback poses, checks margins and jaw positions and rebuilds the lab. Use Playwright with Chromium available as in Studio QA.
+- `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The mobile test covers six viewport sizes, live rendering, touch controls, cancellation, pause during a cast, knockouts, a complete win, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
+- `?species=wraith` changes the lead for a trial. `?arena=0`, `?arena=1` and `?arena=2` pick the encounter. The settings menu offers sound, speed, reduced motion and 3D or 2.5D. The fallback uses poses baked from the same models.
+
 # Combat 4.1
 
 [Play the 3 vs 3 lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/) · [Compare the original duel](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/combat/)

@@ -1,5 +1,16 @@
 # Windfarers • 2.5D art direction
 
+## Combat 5.0 · Six dragons at a glance
+
+[Play the arena](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Rules and checks](COMBAT.md)
+
+Use the approved Dragon Book model at combat detail for both teams, including mirrored matches. Each dragon keeps its coat, wings, eyes, tail tip and tier accents in the book, squad portraits, live arena and offline poses. Let Umbracrown’s crest and fitted shoulders carry the Legendary silhouette. Save the eclipse for the attack.
+
+- Keep the gold ring under the acting ally and the coral ring under the selected rival. Repeat the curved counter arrow on the rival’s name and in the forecast. Keep HP and focus under the feet. Anchor status labels to their own dragons, clear of the next row.
+- Show four round spell buttons in front of the lead. Use an arc across the gap in portrait and a vertical arc in landscape. Gold confirms a choice. Purple and gold signal a charged ultimate. Use the blue panels, warm brass edges, white serif titles and illustrated glyphs throughout.
+- Keep the sky, floating perches and contact shadows separate from the actors. Keep the face above the rim. Project breath from the moving jaw. Clear the spell row during a cast, move the name to the header and reserve the centre for the flight and impact. Limit the strongest camera move to ultimates.
+- Review the six starting silhouettes at 320 × 568 and 568 × 320 before judging larger screens. Check the Water mark on Ashdrift, Haze on a lower reserve and a mirror match at Eclipse Peak. Test the no-WebGL poses and low motion separately.
+
 ## Dragon Book · One identity per species
 
 [Open the collection](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/) · [Fixed species, tiers and breeding](DRAGON-BOOK.md)

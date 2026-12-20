@@ -268,6 +268,7 @@ async function main(){
     await require('./ember-battle.cjs').runEmberBattle(browser)
     await require('./bloodline-mobile.cjs').runBloodline(browser)
     await require('./spar-mobile.cjs').runSpar(browser)
+    await require('./arena-mobile.cjs').runArena(browser)
     if(!onWebKit)await require('./bloodline-glb.cjs').runBloodlineGLB(browser)
   }finally{await browser.close()}
 }
