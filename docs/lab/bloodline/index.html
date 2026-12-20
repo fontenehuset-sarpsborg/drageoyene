@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12304e">
+<title>Dragon Book · Dragon Isles</title>
+<link rel="icon" href="../../icon-192.png">
+<link rel="stylesheet" href="book.css">
+<link rel="preload" href="faces.webp" as="image">
+</head>
+<body>
+<svg viewBox="0 0 24 24" class="defs" aria-hidden="true"><defs>
+ <path id="ico-book" d="M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>
+ <path id="ico-egg" d="M12 2C7 2 3.8 11 4 15a8 7 0 0 0 16 0c.2-4-3-13-8-13ZM5 11l4 3 4-4 3 3 3-2M10 17l1 1"/>
+ <path id="ico-wing" d="M3 20Q3 7 13 5l9-2q-2 6-9 7l6-1q-2 5-9 5h4q-4 6-11 6ZM3 21l6-8"/>
+ <path id="ico-down" d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/>
+ <path id="ico-bolt" d="m14 2-11 12h7l-1 8 12-13h-8l1-7Z" fill="currentColor"/>
+ <path id="ico-fight" d="M4 3l4 1 11 12-3 3L4 7Zm16 0-4 1-2 2m6-3-1 4-2 2M7 13l-2 3 3 3 3-3M3 13l8 8M3 21l3-3m15 3-3-3m-5 3 8-8"/>
+ <path id="ico-eye" d="M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/>
+ <path id="ico-pause" d="M8 5v14m8-14v14" stroke-width="4"/>
+ <path id="ico-play" d="M7 4l12 8-12 8V4Z" fill="currentColor"/>
+ <path id="ico-orbit" d="M9 17c-4-.5-7-2-7-5s4-5 10-5 10 2 10 5c0 2.3-2 3.8-5 4.5m0-3.5-3 4 4 3M9 4l3-2 3 2"/>
+ <path id="ico-zoom" d="M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5 6 6M10 7v6m-3-3h6"/>
+ <path id="ico-reset" d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/>
+ <path id="ico-x" d="m5 5 14 14m0-14L5 19"/>
+ <path id="ico-right" d="m9 5 7 7-7 7" stroke-width="3"/>
+ <path id="ico-compass" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-5-5-3 7-7 3 3-7Z"/>
+ <path id="ico-info" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-10 4v-5m0-4v.1" stroke-width="2.25"/>
+ <path id="ico-star" d="m12 2 2.7 6.7L22 9l-5.6 4.8 1.8 7-6.2-4-6.2 4 1.8-7L2 9l7.3-.3Z" fill="currentColor"/>
+</defs></svg>
+<main>
+ <header>
+   <button id="openBook" class="wide" aria-label="Open dragon book"><svg viewBox="0 0 24 24"><use href="#ico-book"/></svg><span>Book</span></button>
+   <nav>
+    <button id="gallery" aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#ico-wing"/></svg>Dragons</button>
+    <button id="nest" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#ico-egg"/></svg>Breeding</button>
+   </nav>
+   <button id="export" class="wide" aria-label="Download animated dragon"><svg viewBox="0 0 24 24"><use href="#ico-down"/></svg><span>3D file</span></button>
+ </header>
+ <section id="galleryView">
+  <div class="heading">
+   <div id="tier" class="kicker"></div>
+   <h1 id="name">Dragon Isles</h1>
+   <div class="sub"><span id="affinity"></span><i></i><span id="role"></span>
+    <span id="power" title="Base power"></span></div>
+  </div>
+  <div class="visual">
+   <div id="stage" tabindex="0" role="group" aria-label="Drag to turn. Pinch or scroll to zoom. Arrow keys rotate, Home resets."><canvas></canvas></div>
+   <button id="prev" class="circle" aria-label="Previous species"><svg viewBox="0 0 24 24"><use href="#ico-right"/></svg></button>
+   <button id="next" class="circle" aria-label="Next species"><svg viewBox="0 0 24 24"><use href="#ico-right"/></svg></button>
+   <div id="loading">Opening the dragon book…</div>
+  </div>
+  <div id="camera">
+   <button id="orbit" class="circle" aria-pressed="false" aria-label="Auto-rotate"><svg viewBox="0 0 24 24"><use href="#ico-orbit"/></svg></button>
+   <button id="focus" class="circle" aria-pressed="false" aria-label="Inspect face"><svg viewBox="0 0 24 24"><use href="#ico-zoom"/></svg></button>
+   <button id="motion" title="Change animation">Idle</button>
+   <button id="pause" class="circle" aria-pressed="false" aria-label="Pause animation"><svg viewBox="0 0 24 24"><use href="#ico-pause"/></svg></button>
+   <button id="reset" class="circle" aria-label="Reset camera"><svg viewBox="0 0 24 24"><use href="#ico-reset"/></svg></button>
+  </div>
+  <div id="dock" class="panel">
+   <div class="railhead"><span>Dragon book</span><span id="pageCount"></span></div>
+   <div id="rail" aria-label="Choose a dragon"></div>
+   <div id="summary"></div>
+   <div class="actions">
+    <button id="profile"><svg viewBox="0 0 24 24"><use href="#ico-info"/></svg>Details</button>
+    <button class="gold" id="target">Breed</button>
+    <a id="spar" aria-label="Preview this dragon with Embertail’s combat stats" title="Practice with Embertail’s moves and stats"><svg viewBox="0 0 24 24"><use href="#ico-fight"/></svg><span>Spar</span></a>
+   </div>
+  </div>
+ </section>
+ <section id="nestView" hidden>
+  <div class="nesttitle"><div class="kicker" id="discovered"></div><h1>Sky Nursery</h1></div>
+  <div class="pair">
+   <button id="parentA"></button>
+   <div class="cross">+</div>
+   <button id="parentB"></button>
+  </div>
+  <div class="nestbase panel">
+   <div id="goal"></div>
+   <div id="outcome" aria-live="polite"></div>
+   <div id="hint"></div>
+   <div class="actions">
+    <button id="guide"><svg viewBox="0 0 24 24"><use href="#ico-compass"/></svg><span>Next pair</span></button>
+    <button id="hatch" class="gold"><svg viewBox="0 0 24 24"><use href="#ico-egg"/></svg>Hatch egg</button>
+   </div>
+   <button id="history">My dragons</button>
+  </div>
+ </section>
+ <div role="status" id="status" hidden></div>
+</main>
+<dialog id="bookDialog" class="library panel" aria-labelledby="bookTitle">
+ <div class="bar"><h2 id="bookTitle">Dragon book</h2><button data-close aria-label="Close book"></button></div>
+ <div class="filters"><input id="search" type="search" placeholder="Search book" aria-label="Name or element"><select id="rarity" aria-label="Rarity"></select></div>
+ <div id="entries" class="cards"></div>
+</dialog>
+<dialog id="detail" class="panel" aria-labelledby="bioName">
+ <div class="bar"><h2 id="bioName"></h2><button data-close aria-label="Close details"></button></div>
+ <div id="bio"></div>
+</dialog>
+<dialog id="choose" class="panel" aria-labelledby="chooseTitle">
+ <div class="bar"><h2 id="chooseTitle"></h2><button data-close aria-label="Close roster"></button></div>
+ <div id="roster"></div>
+</dialog>
+<dialog id="result" class="panel" aria-labelledby="bornName">
+ <div id="baby"></div>
+ <div class="actions"><button id="inspect">View in 3D</button><button id="keep" class="gold">Continue</button></div>
+</dialog>
+<dialog id="fileDialog" class="panel" aria-labelledby="fileTitle">
+ <div class="bar"><h2 id="fileTitle">3D model</h2><button data-close aria-label="Close export"></button></div>
+ <p id="fileMessage" role="status"></p>
+ <a id="save" hidden class="gold">Download GLB</a>
+</dialog>
+<script type="module" src="app.mjs"></script>
+</body></html>

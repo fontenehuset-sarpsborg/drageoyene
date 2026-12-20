@@ -22,7 +22,10 @@
     "ember:watch": "node studio/watch-ember.cjs",
     "ember:build": "node studio/watch-ember.cjs --once",
     "ember:test": "node --test qa/ember-*.test.mjs && node qa/ember-mobile.cjs && node qa/ember-battle.cjs",
-    "combat:ring": "node studio/bake-ring.cjs"
+    "combat:ring": "node studio/bake-ring.cjs",
+    "book": "node studio/build-bloodline.cjs && node studio/build-spar.cjs",
+    "book:live": "node studio/build-bloodline.cjs --live && node studio/build-spar.cjs",
+    "book:test": "node --test qa/bloodline-*.test.mjs && node qa/bloodline-mobile.cjs && node qa/spar-mobile.cjs && node qa/bloodline-glb.cjs"
   },
   "keywords": [],
   "author": "",

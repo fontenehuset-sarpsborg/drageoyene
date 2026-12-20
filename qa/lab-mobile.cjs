@@ -258,7 +258,7 @@ async function exercise(browser,forceFallback){
 
 async function main(){
   await fs.mkdir(directory,{recursive:true})
-  const browser=onWebKit?await webkit.launch():await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']})
+  const browser=onWebKit?await webkit.launch({executablePath:process.env.WEBKIT_PATH||undefined}):await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']})
   try{
     await exercise(browser,true)
     await exercise(browser,false)
@@ -266,6 +266,9 @@ async function main(){
     await require('./formation-mobile.cjs').runFormation(browser)
     await require('./ember-mobile.cjs').runEmber(browser)
     await require('./ember-battle.cjs').runEmberBattle(browser)
+    await require('./bloodline-mobile.cjs').runBloodline(browser)
+    await require('./spar-mobile.cjs').runSpar(browser)
+    if(!onWebKit)await require('./bloodline-glb.cjs').runBloodlineGLB(browser)
   }finally{await browser.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

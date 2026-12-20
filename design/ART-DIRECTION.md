@@ -1,5 +1,15 @@
 # Windfarers • 2.5D art direction
 
+## Dragon Book · One identity per species
+
+[Open the collection](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/) · [Fixed species, tiers and breeding](DRAGON-BOOK.md)
+
+Keep the approved Embertail face, proportions, paws, joint hierarchy and four motions. Author one visual recipe for every named page. The species ID determines the recipe across the book, portraits, nursery, export and arena preview. The display tier is part of the species. Two individuals of that species always wear the same markings and hardware.
+
+Start with a broad coat color. Draw a single motif on the coat and let it recur in the tail or wing edge. Voltclaw wears black bands over yellow with a hard lightning zigzag. Nightveil has a charcoal body, cool cyan details, small tears in the wing and a blue wisp. Ashdrift curls into a soft smoke spiral. Spot-check these three at reserve size before judging the large model.
+
+Keep the face readable as rarity increases. Common uses the natural silhouette. Uncommon adds narrow horn bands and a tail accent. Rare lifts a short crest. Epic adds a fitted shoulder scale on each foreleg. Legendary layers the shoulder scales, broadens the crest around a single stone and adds sparse lights in the viewer. Leave the eyes, moving jaw, elbows and wing roots clear. Keep the chest and belly visible. Test against both bright clouds and the darker combat scene.
+
 ## Embertail · First 3D species study
 
 [Approved concept sheet](../docs/lab/ember/concept.webp) · [Turntable](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/ember/) · [Optional battle](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/?ember=1)

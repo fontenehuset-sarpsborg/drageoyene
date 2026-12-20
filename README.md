@@ -1,5 +1,9 @@
 # Drageøyene – Vindfarerne
 
+[Open Dragon Book](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/) · [Breed towards Wraith](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=wraith) · [Species design and tests](design/DRAGON-BOOK.md)
+
+Discover 36 named species from four starters. Find a page by name, element or ability. Open **Details** to see the parents, trait and passive. Use **Find parents** to work through exactly the missing discoveries. The book has a separate local nest and a 3D export for every species. The crossed swords preview the chosen model in Combat Lab with Embertail’s moves and stats.
+
 [Embertail in 3D](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/ember/) · [Try the new model in battle](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/?ember=1) · [Animated GLB](docs/lab/ember/Embertail.glb) · [Art direction and automatic checks](design/ART-DIRECTION.md)
 
 [Play Combat Lab 4.1 · 3 vs 3](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/) · Drag a move to a rival, switch with a teammate or compare both art styles under **Pause → Dragon silhouettes**. [Controls and automated tests](design/COMBAT.md)
