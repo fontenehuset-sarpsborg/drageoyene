@@ -6,7 +6,7 @@ const clamp=(v:number)=>min(1,max(0,v))
 const smooth=(x:number)=>clamp(x)**2*(3-2*clamp(x))
 const pulse=(p:number,a:number,b:number,c:number)=>smooth((p-a)/(b-a))*(1-smooth((p-b)/(c-b)))
 type Point={x:number,y:number,w:number}
-type View={slots:Point[][],state:any,active:number,target:number,clock:number,low:boolean,cast:any}
+type View={slots:Point[][],state:any,active:number,target:number,clock:number,low:boolean,cast:any,highlights?:(string|null)[][]}
 function canvas(id:string){return document.getElementById(id) as HTMLCanvasElement}
 
 export async function stage(preferSprites:boolean,changed:()=>void){
@@ -51,7 +51,7 @@ export async function stage(preferSprites:boolean,changed:()=>void){
    last='';changed()
  }
  resize();await renderer(preferSprites)
- function draw({slots,state,active,target,clock,low,cast}:View){
+ function draw({slots,state,active,target,clock,low,cast,highlights}:View){
    const t=low?0:clock,beat=cast?.beat,p=cast?.p??0,actor=beat?.actor,side=beat?.side
    const big=beat?.move==='ultimate'
    const hit=low?0:pulse(p,.56,.625,.88),rush=low?0:pulse(p,.03,.42,.87)
@@ -63,7 +63,7 @@ export async function stage(preferSprites:boolean,changed:()=>void){
      const dy=(h/2-a.y-(b.y-a.y)*r+b.w*.37)*(zoom-1)+cos(90*p)*strength
      scene.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')'
    }else scene.style.transform=''
-   const token=[active,target,...slots.flat().map(o=>o.x+','+o.y+','+o.w),...state.teams.flat().map(u=>u.hp)].join('/')
+   const token=[active,target,highlights?.flat().join(','),...slots.flat().map(o=>o.x+','+o.y+','+o.w),...state.teams.flat().map(u=>u.hp)].join('/')
    const redraw=!!beat||token!==last
    last=beat?'':token
    if(redraw)ctx.clearRect(0,0,w,h)
@@ -90,22 +90,21 @@ export async function stage(preferSprites:boolean,changed:()=>void){
      const phase=acting&&!low?p:(t/3+.17*i+.32*s)%1
      const yaw=acting?-10*thrust:22*evade
      const tilt=dir*(jolt*-.92+yTilt*.17+(low?0:gone*.66))
-     const move={id:unit.id,x,y,w:a.w*(1-gone*.99),dir,pose:acting&&!low?'strike':'idle',p:phase,tilt,yaw}
+     const highlight=gone>.38?null:highlights?.[s]?.[i]??null
+     const move={id:unit.id,x,y,w:a.w*(1-gone*.99),dir,pose:acting&&!low?'strike':'idle',p:phase,tilt,yaw,highlight}
      list.push({s,i,move,a,acting,dir,gone,lift})
    }
    list.sort((a,b)=>Number(a.acting)-Number(b.acting)||a.a.y-b.a.y)
-   if(redraw)for(const {a,s,i,gone,dir,lift} of list){
-     const selected=i===(s?target:active)
+   if(redraw)for(const {a,s,i,gone,dir,lift,move} of list){
+     const selected=!beat&&i===(s?target:active)&&move.highlight
      const m=a.w*.973
      ctx.save();ctx.translate(a.x,a.y);ctx.scale(dir,1)
      ctx.globalAlpha=1-gone
      ctx.drawImage(stone,-m*.5,-m*.268,m,m*.75)
      if(selected){
-       const blue=s?'#ff663c':'#ffb11e'
-       ctx.shadowColor=blue;ctx.shadowBlur=9
-       ctx.strokeStyle=blue;ctx.lineWidth=max(3,m*.035)
+       ctx.strokeStyle=selected;ctx.lineWidth=max(1.4,m*.013)
+       ctx.globalAlpha*=.82
        ctx.beginPath();ctx.ellipse(0,0,m*.446,m*.215,0,0,PI*2);ctx.stroke()
-       ctx.shadowBlur=0;ctx.strokeStyle='#fffbba';ctx.lineWidth=max(1,m*.017);ctx.stroke()
      }
      ctx.translate(.012*m,0);ctx.scale(m*.39,m*.091)
      const grad=ctx.createRadialGradient(0,0,0,0,0,1)

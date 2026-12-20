@@ -92,7 +92,7 @@ test('Burn is independent of the active unit, expires twice, and can be cleansed
  r.burn=4
  r.ticks=1
  const black=cast(dusk,'skill')
- assert.equal(mainLoss(dusk,'skill'),round(profile('duskfire').moves.skill.power*dusk.teams[0][0].attack*1.18))
+ assert.equal(mainLoss(dusk,'skill'),round(profile('duskfire').moves.skill.power*dusk.teams[0][0].attack*1.18*.76))
  assert.equal(black.after.teams[1][0].ticks,2)
  assert.ok(triggers(black,'duskfire').length)
 })
@@ -296,3 +296,121 @@ test('Last-breath wins, simultaneous knockouts and the round limit end cleanly',
  assert.equal(preview(limit,choice('attack')).after.winner,2)
 })
 
+test('Every species uses the move element against the whole target, once per direct hit',()=>{
+ // Columns follow the defenders below. Repeated weaknesses never stack.
+ // A defender with both a weakness and a resistance takes a neutral hit.
+ const defenders=['ember','brook','fern','voltclaw','ashdrift','nightveil','cinderwing','duskfire','wraith','nightbolt','umbra']
+ const advantage=1.45,resist=.76
+ const matrix={
+   Fire:    [-1,-1, 1, 0, 0, 0, -1,-1, 0, 0, 0],
+   Water:   [ 1,-1, 0,-1, 0, 0,  1, 1, 0,-1,-1],
+   Nature:  [-1, 0,-1, 1,-1, 0, -1,-1,-1, 1, 0],
+   Electric:[ 0, 1,-1,-1, 0, 1,  0, 1, 1, 0, 0],
+   Smoke:   [ 0, 0, 1, 0,-1,-1, -1,-1,-1,-1,-1],
+   Dark:    [ 0, 0, 0,-1, 1,-1,  1,-1, 0,-1, 0]
+ }
+ for(const id of ids)for(const [column,foe] of defenders.entries()){
+   const s=clash(id,foe)
+   const actor=s.teams[0][0]
+   actor.struck=true
+   s.teams[1][0].hit=true
+   for(const move of moves){
+     const spell=profile(id).moves[move]
+     const edge=move==='attack'?0:matrix[spell.element][column]
+     const multiplier=edge>0?advantage:edge<0?resist:1
+     const defence=foe==='fern' ? .82 : foe==='nightveil'&&(move==='skill'||move==='ultimate') ? .90 : 1
+     const expected=round(actor.attack*spell.power*multiplier*defence)
+     const hit=cast(s,move),label=id+' '+move+' vs '+foe
+     assert.equal(s.teams[1][0].hp-hit.after.teams[1][0].hp,expected,label)
+     const damage=hit.events.find(e=>e.side===1&&e.index===0&&e.delta<0)
+     assert.equal(damage.factor,multiplier,label)
+   }
+ }
+ // Cinderwing's Smoke skill and Fire ultimate use different affinities.
+ const cinder=clash('cinderwing','brook')
+ const power=cinder.teams[0][0].attack
+ assert.equal(mainLoss(cinder,'skill'),round(power*1.08))
+ assert.equal(mainLoss(cinder,'ultimate'),round(power*1.50*.76))
+})
+
+test('Reaction bonuses, chain damage and shields are resolved separately for each defender',()=>{
+ const s=clash('voltclaw')
+ s.teams[1]=start(['brook','fern','nightveil']).teams[0]
+ const bolt=s.teams[0][0]
+ bolt.struck=true
+ const [primary,tank,shadow]=s.teams[1]
+ primary.mark='Water'
+ tank.mark='Fire'
+ shadow.ward=30
+ shadow.veil=50
+ // Nightveil has the least HP of the two reserves. Shock and the normal
+ // splash land as a single hit, which uses both shields exactly once.
+ assert.ok(shadow.hp<tank.hp)
+ const event=cast(s,'ultimate')
+ const [hit,left,right]=event.after.teams[1]
+ assert.equal(event.combo,'Shock')
+ assert.equal(primary.hp-hit.hp,round(bolt.attack*1.58*1.2*1.45))
+ assert.equal(tank.hp-left.hp,round(bolt.attack*.6*.76*.82))
+ assert.equal(shadow.hp-right.hp,round((bolt.attack*.6+16)*1.45*.90*.70*.5))
+ assert.equal(event.events.filter(e=>e.side===1&&e.index===2&&e.delta<0).length,1)
+ assert.equal(hit.mark,null)
+ assert.equal(left.mark,'Fire')
+ assert.equal(right.ward,0)
+ assert.equal(right.veil,0)
+
+ const fire=clash('ember','fern')
+ const hero=fire.teams[0][0],victim=fire.teams[1][0]
+ victim.mark='Water'
+ const steam=preview(fire,choice('skill'))
+ assert.equal(steam.beats[0].combo,'Steam Burst')
+ assert.equal(victim.hp-steam.beats[0].after.teams[1][0].hp,round(hero.attack*1.18*1.5*1.45*.82))
+ assert.equal(steam.beats[0].after.teams[1][0].hp-steam.after.teams[1][0].hp,6)
+ victim.mark='Smoke'
+ const flash=cast(fire,'skill')
+ assert.equal(flash.combo,'Flashover')
+ assert.equal(fire.teams[1][1].hp-flash.after.teams[1][1].hp,round(8*.76))
+ assert.equal(fire.teams[1][2].hp-flash.after.teams[1][2].hp,8)
+})
+
+test('Smoke Screen filters only secondary Haze by every element of a living target',()=>{
+ for(const id of ['ashdrift','cinderwing','wraith','umbra']){
+   const s=clash('ashdrift')
+   s.teams[1]=start([id,'brook','fern']).teams[0]
+   const targeted=cast(s,'ultimate')
+   assert.equal(targeted.after.teams[1][0].haze,true,id+' takes a direct Haze')
+   assert.ok(targeted.after.teams[1][0].hp<s.teams[1][0].hp)
+   const area=cast(s,'ultimate',0,1)
+   assert.deepEqual(area.after.teams[1].map(u=>u.haze),[false,true,true])
+   assert.equal(area.after.teams[1][0].hp,s.teams[1][0].hp)
+   assert.equal(area.after.teams[1][2].hp,s.teams[1][2].hp)
+   assert.deepEqual(area.events.filter(e=>e.side===1&&e.label==='Haze').map(e=>e.index).sort(),[1,2])
+   assert.deepEqual(area.events.filter(e=>e.side===1&&e.label==='Immune').map(e=>e.index),[0])
+   s.teams[1][2].hp=0
+   const dead=cast(s,'ultimate',0,1)
+   assert.equal(dead.after.teams[1][2].haze,false)
+ }
+})
+
+test('Flashover still hits a Smoke reserve without bypassing its secondary Haze immunity',()=>{
+ const s=clash('ashdrift')
+ s.teams[1]=start(['brook','cinderwing','fern']).teams[0]
+ s.teams[1][0].mark='Fire'
+ const spell=cast(s,'ultimate')
+ assert.equal(spell.combo,'Flashover')
+ assert.equal(s.teams[1][1].hp-spell.after.teams[1][1].hp,round(8*.76))
+ assert.equal(s.teams[1][2].hp-spell.after.teams[1][2].hp,round(8*1.45*.82))
+ assert.deepEqual(spell.after.teams[1].map(u=>u.haze),[true,false,true])
+})
+
+test('An enemy Smoke Screen uses the same damage and secondary status rules',()=>{
+ const s=start(['wraith','brook','fern'])
+ s.turn=1
+ s.teams[1][1].focus=3
+ const [ours,theirs]=preview(s,choice('attack')).beats
+ assert.equal(theirs.move,'ultimate')
+ assert.equal(theirs.target,2)
+ const caster=s.teams[1][theirs.actor]
+ assert.equal(caster.id,'ashdrift')
+ assert.equal(ours.after.teams[0][2].hp-theirs.after.teams[0][2].hp,round(caster.attack*1.68*1.45*.82))
+ assert.deepEqual(theirs.after.teams[0].map(u=>u.haze),[false,true,true])
+})

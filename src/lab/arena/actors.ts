@@ -4,18 +4,19 @@ import * as T from 'three'
 import {makeDragon} from '../bloodline/dragon'
 import {DURATION} from '../../../docs/lab/motion.mjs'
 import {atlas} from '../../../docs/lab/arena/poses.mjs'
+import {outlinePass,spriteEdges} from './outline'
 
 type Actor={
   id:string, x:number, y:number, w:number, dir:1|-1,
-  pose:'idle'|'strike', p:number, tilt?:number, yaw?:number
+  pose:'idle'|'strike', p:number, tilt?:number, yaw?:number, highlight?:string|null
 }
 
 const RAD=Math.PI/180,span=6.93,limit=32
 
-function material(){
+function material(baking:boolean){
   return new T.ShaderMaterial({
     side:T.DoubleSide, vertexColors:true,
-    uniforms:{joints:{value:new Float32Array(limit*16)},facing:{value:1}},
+    uniforms:{joints:{value:new Float32Array(limit*16)},facing:{value:1},rim:{value:new T.Vector4()}},
     vertexShader:`
       uniform mat4 joints[${limit}];
       uniform float facing;
@@ -33,6 +34,7 @@ function material(){
       }
     `,
     fragmentShader:`
+      ${baking?'':'layout(location=1) out vec4 silhouette; uniform vec4 rim;'}
       varying vec3 pigment;
       varying vec3 normalView;
       varying float gloss;
@@ -49,7 +51,8 @@ function material(){
         float spec=gloss*pow(max(0.,dot(n,halfVec)),31.);
         vec3 lit=pigment*light+spec+vec3(.68,.60,.52)*edge;
         gl_FragColor=vec4(gloss<0.?pigment:lit,1.);
-        #include <colorspace_fragment>
+        gl_FragColor=sRGBTransferOETF(gl_FragColor);
+        ${baking?'':'silhouette=rim;'}
       }
     `
   })
@@ -100,13 +103,16 @@ function pack(id:string){
 }
 
 export function createActors(canvas:HTMLCanvasElement,baking=false){
-  const cfg={alpha:true,antialias:true,powerPreference:'low-power' as const,preserveDrawingBuffer:baking}
+  // The live pass already resolves depth and antialiasing off-screen.
+  // Keep its final color frame on WebKit, even when low motion pauses RAF.
+  const cfg={alpha:true,antialias:baking,depth:baking,powerPreference:'low-power' as const,preserveDrawingBuffer:true}
   const gl=canvas.getContext('webgl2',cfg)
   if(!gl)throw Error('WebGL2 unavailable')
   const renderer=new T.WebGLRenderer({canvas,context:gl,...cfg})
   const camera=new T.OrthographicCamera(0,1,1,0,.1,30000)
   camera.position.z=16000
   const scene=new T.Scene()
+  const outline=baking?null:outlinePass(renderer)
   const rigs=new Map<string,ReturnType<typeof pack>>()
   const actors:T.Mesh<T.BufferGeometry,T.ShaderMaterial>[]=[]
   const point=new T.Vector3(),matrix=new T.Matrix4()
@@ -122,7 +128,7 @@ export function createActors(canvas:HTMLCanvasElement,baking=false){
       const rig=rigs.get(id)!
       let body=actors[i]
       if(!body){
-        body=new T.Mesh(rig.geo,material())
+        body=new T.Mesh(rig.geo,material(baking))
         body.frustumCulled=false
         body.matrixAutoUpdate=false
         scene.add(body);actors.push(body)
@@ -133,6 +139,10 @@ export function createActors(canvas:HTMLCanvasElement,baking=false){
       // independently, even when both sides use the exact same species.
       const uniforms=body.material.uniforms
       uniforms.facing.value=dir
+      if(player.highlight){
+        const c=parseInt(player.highlight.slice(1),16)
+        uniforms.rim.value.set((c>>16)/255,((c>>8)&255)/255,(c&255)/255,1)
+      }else uniforms.rim.value.set(0,0,0,0)
       const mouth=rig.pose(player,uniforms.joints.value,point)
       const s=player.w/span
       body.matrix.makeRotationZ(-tilt)
@@ -144,10 +154,12 @@ export function createActors(canvas:HTMLCanvasElement,baking=false){
       mouth.applyMatrix4(body.matrix)
       return {x:mouth.x,y:h-mouth.y}
     })
-    renderer.render(scene,camera)
+    if(outline)outline.render(scene,camera,width,height,ratio)
+    else renderer.render(scene,camera)
     return sockets
   }
   function dispose(){
+    outline?.dispose()
     for(const mesh of actors)mesh.material.dispose()
     for(const rig of rigs.values())rig.geo.dispose()
     actors.length=0;rigs.clear();scene.clear()
@@ -172,6 +184,7 @@ export async function createSprites(canvas:HTMLCanvasElement){
   }
   const [idle,strike]=await Promise.all([load('idle'),load('strike')])
   const sheets={idle,strike}
+  const edges=spriteEdges(width,height)
   function render(w:number,h:number,ratio:number,players:Actor[]){
     if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
       canvas.width=Math.round(w*ratio)
@@ -179,16 +192,25 @@ export async function createSprites(canvas:HTMLCanvasElement){
     }
     ctx!.resetTransform()
     ctx!.clearRect(0,0,canvas.width,canvas.height)
-    return players.map(({id,pose,p,w:span,tilt=0,dir,x,y})=>{
+    const frames=players.map(({id,pose,p,w:span,tilt=0,dir,x,y,highlight})=>{
       const row=ids.indexOf(id),cells=anchors[pose]
       if(row===-1)throw Error('Unbaked fighter '+id)
       const col=Math.round(p*cells.length)%cells.length
       const [dx,dy]=cells[col],s=span/size
       const a=s*Math.cos(tilt),b=s*Math.sin(tilt)
-      ctx!.setTransform(a*dir*ratio,b*dir*ratio,-b*ratio,a*ratio,x*ratio,y*ratio)
+      function transform(){ctx!.setTransform(a*dir*ratio,b*dir*ratio,-b*ratio,a*ratio,x*ratio,y*ratio)}
+      if(highlight){
+        const {image,pad}=edges.get(sheets[pose],pose,col,row,highlight,s)
+        transform()
+        ctx!.drawImage(image,-width/2-pad,-floor-pad)
+      }
+      return {transform,pose,col,row,mouth:{x:x+a*dir*dx-b*dy,y:y+b*dir*dx+a*dy}}
+    })
+    return frames.map(({transform,pose,col,row,mouth})=>{
+      transform()
       ctx!.drawImage(sheets[pose],col*width,row*height,width,height,-width/2,-floor,width,height)
-      return {x:x+a*dir*dx-b*dy,y:y+b*dir*dx+a*dy}
+      return mouth
     })
   }
-  return {render,dispose(){idle.removeAttribute('src');strike.removeAttribute('src')}}
+  return {render,dispose(){edges.clear();idle.removeAttribute('src');strike.removeAttribute('src')}}
 }

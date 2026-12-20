@@ -1,13 +1,21 @@
-# Combat 5.0
+# Combat 5.1
 
 [Play the standalone lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Try Total Eclipse](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Art direction](ART-DIRECTION.md)
 
 ### First match
 
-1. Start with Embertail, Reedwing and Voltclaw in Sunlit Grove. Tap Reedwing and drag **Mark** onto Ashdrift. Release in open space to cancel. If using taps or a keyboard, select a spell, pick a rival and confirm with the gold button.
-2. Tap Voltclaw to preview **Shock**. Drag **Skill** to Ashdrift or press **Cast**. The forecast counts damage to both opponents. Open the portrait for the individual numbers. Try Embertail instead for **Steam Burst** and a burn.
-3. Follow the curved arrow to see the next attacker. Knock that rival out to cancel the response. The striped bars predict the change through both actions. Tap the lead dragon to inspect all six kits, statuses and passive abilities. Open **Pause → Battle log** to review a turn.
+1. Start with Embertail, Reedwing and Voltclaw in Sunlit Grove. Hold **Skill** to compare the same Fire spell on Mossback (▲ ×1.45, −41 HP), Ashdrift (×1, −31) and Cinderwing (▼ ×0.76, −26). These are three possible choices. Drag over a rival to preview one cast. Release on that rival to commit or drag into open space and release to cancel. With taps or a keyboard, select the spell, pick a rival and confirm with the gold button.
+2. Try [Voltclaw first](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=voltclaw&arena=0). Aim **Skill** at Ashdrift. The coral target loses 40 HP and the cyan reserve Cinderwing loses 18. For a bigger chain, use Reedwing’s **Mark** on Ashdrift first, then switch to Voltclaw and cast **Skill** for **Shock**.
+3. Stripes while aiming show the immediate change to each dragon. A signed number shows HP lost or restored. Haze and Ward can apply without damage. Outside aiming, follow the curved arrow and ally bars to anticipate a counter. Knock the attacker out to cancel it. Open the portrait for a breakdown of attacks, upkeep and the response. Tap the lead dragon to inspect all six kits, statuses and passives. Open **Pause → Battle log** to review a turn.
 4. Choose **Squad** to change arena or replace a teammate. Tap an occupied slot and pick a new member. **All 11** includes loan dragons. **My nest** reads discoveries in this browser from the 36-species book. The book and campaign remain independent. Only lineup, arena and preferences persist under `windfarers-arena-v1`. Reloading starts a fresh match.
+
+### Aim and elemental rules
+
+Mark, Skill and Ultimate each use their own element. Strike is physical (×1). Fire beats Nature, Nature beats Electric, Electric beats Water and Dark, Water beats Fire, Dark beats Smoke, and Smoke beats Nature. A favorable matchup gives ×1.45. A matching or opposing element gives ×0.76. With two types, opposing bonuses cancel to ×1. A multiplier describes affinity alone. The HP prediction includes passives, marks, shields, evasion and remaining health.
+
+The forecast uses the same first action as the animation. A chain and its combo bonus form one hit per recipient, so a single shield or dodge protects against both. Every recipient uses its own defenses. Upkeep and counters are separate events.
+
+A move may use `filter.only` or `filter.except` on the primary target. Its `spread` can have its own filter, a damage scale, a status and a mode of `all` or `weakest`. Check every element of living candidates before choosing the weakest. Exclusions take precedence. In [Phantom Falls](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=ashdrift&arena=1), use Ashdrift’s Mark then Smoke Screen on Duskfire. Nightveil gets Haze, Wraith resists this secondary Haze. Wraith can still take a direct hit or separate Flashover damage.
 
 ### Combat rules
 
@@ -15,9 +23,9 @@ One ally acts each turn, then one rival answers if still able. Switch allies for
 
 | Pair | Combo | Effect |
 | --- | --- | --- |
-| Water + Electric | Shock | 20% more damage and 16 to another rival |
+| Water + Electric | Shock | 20% more damage and 16 base damage to another rival |
 | Fire + Water | Steam Burst | 50% more damage |
-| Fire + Smoke | Flashover | 20% more damage and 8 to each other rival |
+| Fire + Smoke | Flashover | 20% more damage and 8 base damage to each other rival |
 | Smoke + Dark | Blackout | 20% more damage and Haze on the target |
 | Water + Nature | Bloom | 20% more damage and 10 HP for each living ally |
 
@@ -31,13 +39,13 @@ Practice scales the base stats to a shared training budget while keeping the spe
 | Phantom Falls | Duskfire, Nightveil, Wraith | Spend a free Strike to remove Dodge before casting. |
 | Eclipse Peak | Umbracrown, Wraith, Nightbolt | Protect wounded allies and interrupt announced attacks. |
 
-The deterministic simulation tries 165 trios in all six orders against all three arenas with three policies. A further 90 runs check whether Wraith can win alone by repeating the same dodge loop. In the launch build the forecast-based policy won 990, 794 and 635 of 990 matches, respectively. All-starter trios won 15 of 24 on Eclipse Peak. These figures describe the scripts. Human difficulty still needs playtesting.
+The deterministic simulation tries 165 trios in all six orders against all three arenas with three policies. A further 90 runs check whether Wraith can win alone by repeating the same dodge loop. In 5.1 the forecast-based policy won 990, 918 and 597 of 990 matches, respectively. All-starter trios won 10 of 24 on Eclipse Peak. Wraith won none of the 90 solo trials. These figures describe the scripts. Human difficulty still needs playtesting.
 
 ### Build and test
 
 - `npm run arena` bundles the lab and refreshes the isolated offline cache. `node studio/build-arena.cjs --check` checks both artifacts.
 - `npm run arena:bake` rebuilds both sets of 132 fallback poses, checks margins and jaw positions and rebuilds the lab. Use Playwright with Chromium available as in Studio QA.
-- `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The mobile test covers six viewport sizes, live rendering, touch controls, cancellation, pause during a cast, knockouts, a complete win, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
+- `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The forecast tests compare 396 casts across all species, moves, targets and arenas. The mobile test covers six viewport sizes, moving outlines in both renderers, touch controls, elemental comparisons, striped HP previews, type exclusions, cancellation, pause during a cast, knockouts, a complete win, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
 - `?species=wraith` changes the lead for a trial. `?arena=0`, `?arena=1` and `?arena=2` pick the encounter. The settings menu offers sound, speed, reduced motion and 3D or 2.5D. The fallback uses poses baked from the same models.
 - With full motion, sustained slow 3D rendering switches to 2.5D between actions. This leaves your saved preference alone. Choose **Pause → Art** to switch back for the rest of the session. The monitor ignores warmup frames and resets after a resize, a dialog or a hidden tab.
 

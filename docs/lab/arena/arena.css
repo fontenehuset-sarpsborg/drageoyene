@@ -48,7 +48,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #reply svg,#book svg{width:1.1em;height:1.1em;vertical-align:-.18em;stroke-width:2.7}
 #reply{white-space:nowrap}
 #forecast{container-type:inline-size}
-@container (max-width:255px){.caster{display:none}}
+@container (max-width:300px){.caster{display:none}}
 #commit{border-radius:16px;min-height:50px;min-width:98px;font-size:17px;font-weight:850}
 #commit:after{content:"";width:7px;height:7px;transform:rotate(45deg);border-top:3px solid;border-right:3px solid}
 #commit:disabled{filter:saturate(.52);opacity:.86}
@@ -70,7 +70,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 [data-rival] .focus i.on{background:#ffa775}
 [data-friend][aria-pressed=true] .hp,[data-rival][aria-pressed=true] .hp{border-color:#ffe775;box-shadow:0 0 0 2px #ffaf27,0 2px 5px #041833cc}
 .fighter[aria-pressed=true] .tag{color:#ffedb5;background:#10284d}
-.fighter.aimed{outline:3px solid white;box-shadow:inset 0 0 28px #ffe682bf,0 0 24px #ffda5f}
 .tag svg{width:1.12em;height:1.12em;margin-right:2px;vertical-align:-.15em;stroke-width:3;color:#ffb288}
 .ailments{display:flex;align-items:center;justify-content:center;position:absolute;bottom:calc(100% - 5px);font-size:10px;gap:2px;transform:var(--status)}
 .ailments i{background:#251c44;color:#fff5b4;padding:2px 4px;border:1px solid #ffd572;font-style:normal;border-radius:8px;white-space:nowrap}
@@ -87,7 +86,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #belt small:before{content:"";width:6px;height:6px;transform:rotate(45deg);border-radius:1px;background:linear-gradient(145deg,#fff,#74f5ff 50%,#129ff7)}
 #belt small.gain{color:#baffcb}#belt small.gain:before{display:none}
 #belt button.holding{transform:translate(-50%,-50%) scale(1.095)}
-#aim{z-index:3;overflow:visible}
+#aim{z-index:2;overflow:visible}
+/* The transform on each fighter creates its own stacking context. Raise
+   the whole field while aiming so the path cannot cover a forecast. */
+#board:has(.holding) #field{z-index:3}
+#board:has(.holding) .tag{background:#0b2a49}
 #aim path{stroke:#163550a6;stroke-width:8;fill:none}
 #aim path+path{stroke:#ffed8c;stroke-width:4;stroke-dasharray:5 9}
 #aim circle{fill:#ffcf58;stroke:#fff;stroke-width:3}
@@ -208,3 +211,34 @@ dialog button,dialog a{border-color:#6c9bb9}
  @keyframes shine{to{filter:drop-shadow(0 0 5px #ffcc49) brightness(1.12)}}
 }
 [hidden]{display:none!important}
+
+/* Forecast tags take the name's place to keep the health bar and the
+   gesture anchor still. Shape and numerals repeat each color signal. */
+body:not([data-aim=idle]) .fighter:not([data-impact=none]) .tag{
+ display:flex;align-items:center;justify-content:center;gap:2px;
+ color:#f5faff;font-weight:850;font-size:clamp(11px,1.7vmin,14px);letter-spacing:0;line-height:1.1;
+ padding:3px 6px 4px;background:#0b2a49;border-radius:8px;
+ box-shadow:0 1px 4px #05204470;white-space:nowrap
+}
+body:not([data-aim=idle]) .tag svg{color:#fff;margin:0;width:13px;height:13px;stroke-width:2.6}
+.fighter[data-affinity=up] .factor{color:#a1ffac}
+.fighter[data-affinity=down] .factor{color:#ffae95}
+body:not([data-aim=idle]) .fighter[data-impact=primary] .hp{box-shadow:0 0 0 2px #ff795a,0 1px 4px 2px #59152c66;border-color:#fff6ba}
+body:not([data-aim=idle]) .fighter[data-impact=secondary] .hp{box-shadow:0 0 0 2px #2fc7f7,0 1px 4px 2px #05294355;border-color:#fff}
+body:not([data-aim=idle]) .fighter[data-impact=support] .hp{box-shadow:0 0 0 2px #66efa4,0 1px 4px 2px #19434577}
+body:not([data-aim=idle]) .fighter[data-impact=secondary] .tag svg{color:#63eaff}
+body:not([data-aim=idle]) .fighter[data-impact=primary] .tag svg{color:#ff9276}
+body:not([data-aim=idle]) .fighter[data-impact=blocked] .tag{color:#d2deec;background:#283950}
+body:not([data-aim=idle]) .fighter[data-impact=support] .tag{color:#a6ffc5}
+body:not([data-aim=idle]) .fighter:not([data-impact=none]) .hp b{font-weight:900;letter-spacing:.01em;text-shadow:0 1px 1px #07132c,1px 0 #07132c,-1px 0 #07132c,0 -1px #07132c}
+#board:has(.holding) #belt button:not(.holding){filter:saturate(.7) brightness(.85)}
+#board:has(.holding) #commit{padding:0 6px;opacity:.86;filter:saturate(.75)}
+#board:has(.holding) #commit:after{display:none}
+#board:has(.holding) #live{font-weight:800;line-height:1.22;max-width:49%;background:#102e50fa;box-shadow:0 0 0 1px #ffdb89,0 2px 4px #314063}
+#belt button.holding{box-shadow:inset 0 0 0 3px #fff4af,0 0 0 2px #efab47,0 0 15px 4px #fff8b9}
+@media(max-width:375px),(max-height:635px){
+ body:not([data-aim=idle]) .fighter:not([data-impact=none]) .tag{padding:2px 4px 3px}
+ body:not([data-aim=idle]) .tag svg{height:11px;width:11px}
+ #board:has(.holding) #live{font-size:11px}
+}
+

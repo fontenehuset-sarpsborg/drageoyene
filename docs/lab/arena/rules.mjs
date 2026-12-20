@@ -1,6 +1,7 @@
-// Combat Lab 5.0. A single deterministic resolver feeds both previews and
+// Combat Lab 5.1. A single deterministic resolver feeds both previews and
 // animation beats. No random state, campaign state, or clock is consulted.
 import {book} from '../bloodline/book.mjs'
+import {accepts,affinity,recipients} from './matchups.mjs'
 
 export const ids=Object.freeze(['ember','brook','fern','voltclaw','ashdrift','cinderwing','duskfire','nightveil','wraith','nightbolt','umbra'])
 export const moves=Object.freeze(['attack','mark','skill','ultimate'])
@@ -11,8 +12,8 @@ export const arenas=[
 ]
 export const combos=[
  {name:'Steam Burst',elements:['Fire','Water'],desc:'Deal 50% extra damage.'},
- {name:'Flashover',elements:['Fire','Smoke'],desc:'Deal 20% more damage. Both other foes take 8.'},
- {name:'Shock',elements:['Water','Electric'],desc:'Deal 20% more damage. Chain 16 to one other foe.'},
+ {name:'Flashover',elements:['Fire','Smoke'],desc:'Deal 20% more damage. Add 8 base damage to each other foe.'},
+ {name:'Shock',elements:['Water','Electric'],desc:'Deal 20% more damage. Chain 16 base damage to one other foe.'},
  {name:'Blackout',elements:['Smoke','Dark'],desc:'Deal 20% more damage. Haze halves their next hit.'},
  {name:'Bloom',elements:['Water','Nature'],desc:'Deal 20% more damage. Heal each ally by 10.'}
 ]
@@ -26,7 +27,7 @@ const kits={
  brook:['Water',1.16,'Wash burns off all allies.','Spring Surge','Water',1.60,'Heal each ally by 12. Clear all burns.'],
  fern:['Nature',1.23,'Cut the next hit on each ally by 30%.','Wild Rampart','Nature',1.86,'Cut the next hit on each ally by 55%.'],
  voltclaw:['Electric',1.12,'Chain 50% attack to one other foe.','Sky Breaker','Electric',1.58,'Chain 60% attack to both other foes.'],
- ashdrift:['Smoke',1.13,'Haze halves the target’s next hit.','Smoke Screen','Smoke',1.68,'Haze every rival for one hit.'],
+ ashdrift:['Smoke',1.13,'Haze halves the target’s next hit.','Smoke Screen','Smoke',1.68,'Haze the target and all other rivals without Smoke.'],
  cinderwing:['Smoke',1.08,'Hit one other foe for 40% attack.','Cinderstorm','Fire',1.50,'Hit both others for 50% attack.'],
  duskfire:['Fire',1.36,'Extend an existing burn by one tick.','Obsidian Pyre','Dark',2.01,'Black fire burns for 7 HP twice.'],
  nightveil:['Dark',1.18,'Cut the next spell on each ally by 50%.','Phantom Tide','Dark',1.78,'Cut the next spell on each ally by 80%.'],
@@ -35,6 +36,14 @@ const kits={
  umbra:['Dark',1.19,'Drain up to 10 HP from the target.','Total Eclipse','Dark',1.55,'Drain up to 18 HP. Both others take 45% attack.']
 }
 
+// Each move can have an independent primary filter, a splash or a secondary
+// status. Additional hits reuse the direct damage resolver on each recipient.
+const spread={
+ voltclaw:{skill:{mode:'weakest',scale:.50},ultimate:{mode:'all',scale:.60}},
+ cinderwing:{skill:{mode:'weakest',scale:.40},ultimate:{mode:'all',scale:.50}},
+ umbra:{ultimate:{mode:'all',scale:.45}},
+ ashdrift:{ultimate:{mode:'all',status:'Haze',filter:{except:['Smoke']}}}
+}
 // Equal training in this lab. Compress book power to a common budget before
 // restoring the full fixed trait. The book's HP/attack split preserves the role.
 const profiles=Object.fromEntries(ids.map(id=>{
@@ -44,10 +53,10 @@ const profiles=Object.fromEntries(ids.map(id=>{
  const attack=16+Math.round(.50*(d.attack-force)*ratio)+force
  const [element,power,desc,name,ultElement,ultPower,ultDesc]=kits[id]
  const unitMoves={
-   attack:{name:'Strike',desc:'Gain 1 focus. Physical hit.',cost:0,element:d.elements[0],power:1},
+   attack:{name:'Strike',desc:'Gain 1 focus. Physical hit.',cost:0,element:d.elements[0],power:1,physical:true},
    mark:{name:'Mark',desc:'Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.',cost:0,element:d.elements[0],power:.65},
-   skill:{name:id==='umbra'?'Dark Siphon':d.skill,element,power,desc,cost:1},
-   ultimate:{name,desc:ultDesc,cost:3,element:ultElement,power:ultPower}
+   skill:{name:id==='umbra'?'Dark Siphon':d.skill,element,power,desc,cost:1,spread:spread[id]?.skill},
+   ultimate:{name,desc:ultDesc,cost:3,element:ultElement,power:ultPower,spread:spread[id]?.ultimate}
  }
  Object.values(unitMoves).forEach(Object.freeze)
  return [id,Object.freeze({hp,attack,moves:Object.freeze(unitMoves)})]
@@ -85,7 +94,7 @@ const copy=s=>({...s,teams:s.teams.map(team=>team.map(u=>({...u})))})
 function allowed(s,a,side){
  const user=s?.teams?.[side]?.[a?.actor],foe=s?.teams?.[1-side]?.[a?.target]
  return s?.winner===null && Number.isInteger(a?.actor)&&Number.isInteger(a.target)&&moves.includes(a.move)&&
-   user?.hp>0&&foe?.hp>0&&user.focus>=profiles[user.id].moves[a.move].cost
+   user?.hp>0&&accepts(foe,profiles[user.id].moves[a.move].filter)&&user.focus>=profiles[user.id].moves[a.move].cost
 }
 export function legal(s,a){return !!allowed(s,a,0)}
 
@@ -154,11 +163,12 @@ function cast(s,side,{actor,target,move}){
    u.hp+=value
    emit(side,i,label,value)
  }
- const damage=(side,i,value,label)=>{
+ const damage=(side,i,value,label,factor)=>{
    const u=after.teams[side][i]
    const hit=Math.min(u.hp,Math.max(1,Math.round(value)))
    u.hp-=hit
    emit(side,i,label,-hit)
+   if(factor!==undefined)events[events.length-1].factor=factor
    return hit
  }
  const haze=i=>{
@@ -224,7 +234,8 @@ function cast(s,side,{actor,target,move}){
      rival.veil=0
      note('Veil')
    }
-   const hit=damage(1-side,i,value*defense,label)
+   const factor=affinity(action,rival)
+   const hit=damage(1-side,i,value*defense*factor,label,factor)
    if(id==='umbra'&&marked)heal(actor,12,book.umbra.passive)
    if(!rival.hp){
      if(id==='nightbolt'&&move==='skill'){
@@ -248,7 +259,7 @@ function cast(s,side,{actor,target,move}){
        rival.ticks++
        note('+1 burn')
      }
-     if(id==='ashdrift'||id==='wraith'&&ult)haze(i)
+     if(primary&&(id==='ashdrift'||id==='wraith'&&ult))haze(i)
    }
    return hit
  }
@@ -275,15 +286,19 @@ function cast(s,side,{actor,target,move}){
      emit(side,actor,'Dodge')
    }
    if(id==='umbra')heal(actor,Math.min(first,ult?18:10),'Drain')
-   if(id==='ashdrift'&&ult)for(const i of others)haze(i)
    // Combine intrinsic and elemental splash into one impact. A single
    // dodge, ward or first-hit passive must protect against the full hit.
-   const splash=id==='voltclaw'?(ult ? .6 : .5):id==='cinderwing'?(ult ? .5 : .4):id==='umbra'&&ult ? .45 : 0
+   const area=action.spread,group=recipients(foes,target,area)
    const linked=weakest(foes,target)
    for(const i of others){
+     const applies=group.includes(i)
+     if(applies&&area.status==='Haze')haze(i)
      const extra=beat.combo==='Flashover'?8:beat.combo==='Shock'&&i===linked?16:0
-     const value=extra+((ult||i===linked)?splash*self.attack:0)
-     if(value)strike(i,value,extra?beat.combo:id==='voltclaw'?'Chain':'Splash')
+     const value=extra+(applies&&area.scale?area.scale*self.attack:0)
+     if(area?.filter&&!accepts(foes[i],area.filter)){
+       events.push({side:1-side,index:i,label:'Immune',blocked:area.status||'spread',delta:0})
+     }
+     if(value)strike(i,value,extra?beat.combo:area.mode==='weakest'?'Chain':'Splash')
    }
    if(beat.combo==='Blackout')haze(target)
    if(beat.combo==='Bloom')for(const i of alive(friends))heal(i,10,'Bloom')

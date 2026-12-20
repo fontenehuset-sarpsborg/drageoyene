@@ -73,7 +73,7 @@ function inspectLayout(){
 }
 
 async function runArena(browser){
-  const {start,preview,ids}=await import('../docs/lab/arena/rules.mjs')
+  const {start,preview,ids,intent}=await import('../docs/lab/arena/rules.mjs')
   const {newNest,hatch}=await import('../docs/lab/bloodline/nest.mjs')
   const {book}=await import('../docs/lab/bloodline/book.mjs')
   const saves={'vindfarerne-save-1':'{"coins":7261}','vindfarerne-save-1:account':'{"food":339}',
@@ -119,21 +119,126 @@ async function runArena(browser){
   // Chromium drives the native touch recognizer including touchcancel. WebKit
   // runs pointer capture with a real mouse and independently tests touch taps.
   let cdp=null
-  async function drag(move,to,cancel=false){
-    const a=await centre(spell(move)),b=typeof to==='string'?await centre(to):to
-    if(cdp){
-      const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]})
-      await touch('touchStart',a)
-      for(let i=1;i<=4;i++)await touch('touchMove',{x:a.x+(b.x-a.x)*i/4,y:a.y+(b.y-a.y)*i/4})
-      // Release a stationary finger, avoiding the native high-speed fling gesture.
-      await page.waitForTimeout(100)
-      await touch(cancel?'touchCancel':'touchEnd')
-    }else{
+  async function press(move){
+    let a=await centre(spell(move))
+    const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]})
+    if(cdp)await touch('touchStart',a)
+    else{
       await page.mouse.move(a.x,a.y)
       await page.mouse.down()
-      await page.mouse.move(b.x,b.y,{steps:4})
-      await page.mouse.up()
     }
+    return {
+      async over(to){
+        const b=typeof to==='string'?await centre(to):to
+        if(cdp){
+          for(let i=1;i<=4;i++)await touch('touchMove',{x:a.x+(b.x-a.x)*i/4,y:a.y+(b.y-a.y)*i/4})
+        }else await page.mouse.move(b.x,b.y,{steps:4})
+        a=b
+      },
+      async release(cancel=false){
+        if(cdp){
+          // Release a stationary finger, avoiding the native high-speed fling gesture.
+          await page.waitForTimeout(100)
+          await touch(cancel?'touchCancel':'touchEnd')
+        }else{
+          if(cancel)await page.keyboard.press('Escape')
+          await page.mouse.up()
+        }
+      }
+    }
+  }
+  async function drag(move,to,cancel=false){
+    const pointer=await press(move)
+    await pointer.over(to)
+    await pointer.release(cancel)
+  }
+  // Read the painted stripes as well as their numeric labels. A cancelled
+  // gesture must restore the previous spell, target, forecast and focus.
+  const snapshot=()=>page.evaluate(()=>({
+    state:{...document.body.dataset},
+    cards:Array.from(document.querySelectorAll('.fighter'),b=>[
+      b.getAttribute('aria-label'),b.dataset.impact,b.dataset.loss,b.dataset.gain,b.dataset.factor,
+      b.querySelectorAll('.focus .on').length,b.innerText
+    ]),
+    forecast:document.getElementById('forecast').innerText
+  }))
+  async function targeting(s,actor,move,target=null){
+    await settle()
+    const compare=target===null
+    const d=await state()
+    assert.equal(d.aim,compare?'compare':'target')
+    assert.equal(d.turn,String(s.turn))
+    assert.equal(d.phase,'ready')
+    const cards=await page.locator('button[data-rival]').evaluateAll(buttons=>buttons.map(b=>{
+      const bar=b.querySelector('.hp span')
+      const width=el=>el?.getBoundingClientRect().width||0
+      const stripe=width(bar.querySelector('.loss'))-width(bar.querySelector('i'))
+      const factor=b.querySelector('.tag .factor')
+      const rect=factor?.getBoundingClientRect()
+      return {impact:b.dataset.impact,loss:b.dataset.loss,factor:b.dataset.factor,
+        tag:b.querySelector('.tag').innerText,number:b.querySelector('.hp b').innerText,
+        stripe:Math.max(0,stripe)/width(bar),multiplier:factor?.innerText,
+        visible:!!rect?.width&&!!rect.height&&rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight}
+    }))
+    const beat=i=>preview(s,{actor,move,target:target??i}).beats[0]
+    for(const [i,u] of s.teams[1].entries()){
+      const card=cards[i],loss=u.hp-beat(i).after.teams[1][i].hp
+      const label=u.id+' '+move+' '+(compare?'comparison':'target '+target)
+      assert.equal(card.loss,String(loss),label+' preview damage')
+      assert.equal(Math.round(card.stripe*u.max),loss,label+' projected HP bar')
+      if(!loss)continue
+      assert.equal(card.impact,compare?'option':target===i?'primary':'secondary',label+' effect')
+      assert.match(card.number,new RegExp('[−-]'+loss+'$'),label+' displayed damage')
+      assert.ok(card.visible,label+' multiplier hidden or clipped')
+      assert.equal(Number(card.multiplier.replace(/[^0-9.]/g,'')),Number(card.factor),label+' multiplier')
+    }
+    return cards
+  }
+  async function firePreview(s){
+    const before=await snapshot()
+    assert.equal(before.state.aim,'idle')
+    const pointer=await press('skill')
+    const rivals=await targeting(s,0,'skill')
+    assert.deepEqual(rivals.map(c=>Number(c.factor)),[1.45,1,.76],'Fire bonus, neutral and resistance')
+    assert.deepEqual(rivals.map(c=>Number(c.loss)),[41,31,26],'Fire preview must include defensive passives')
+    await check('fire-hold-'+before.state.mode)
+    for(const target of [0,2]){
+      await pointer.over(unit(1,target))
+      const cards=await targeting(s,0,'skill',target)
+      for(const [i,other] of cards.entries())if(i!==target){
+        assert.equal(other.impact,'none','Stale marker on a rival outside the attack')
+        assert.ok(!other.visible&&!Number(other.loss),'Stale damage on a rival outside the attack')
+      }
+    }
+    await pointer.release(true)
+    await settle()
+    assert.deepEqual(await snapshot(),before,'Cancelled aim left a stale preview')
+    await drag('skill',unit(0,2))
+    await settle()
+    assert.deepEqual(await snapshot(),before,'Release over an ally changed the turn')
+    const still=await press('skill')
+    await settle()
+    await still.release()
+    await targeting(s,0,'skill',0)
+    assert.equal((await state()).move,'skill','Stationary release selects without casting')
+    await tap(spell('attack'))
+  }
+  async function healingPreview(s){
+    const before=await snapshot()
+    const cast=preview(s,{actor:1,move:'skill',target:1}).beats[0]
+    const gain=cast.after.teams[0][1].hp-s.teams[0][1].hp
+    assert.equal(gain,14)
+    const pointer=await press('skill')
+    await pointer.over(unit(1,1))
+    await targeting(s,1,'skill',1)
+    const caster=page.locator(unit(0,1))
+    assert.equal(await caster.getAttribute('data-impact'),'support')
+    assert.equal(await caster.getAttribute('data-gain'),String(gain))
+    assert.equal(await caster.locator('.hp b').innerText(),'+'+gain)
+    await check('healing-aim')
+    await pointer.release(true)
+    await settle()
+    assert.deepEqual(await snapshot(),before,'Cancelled heal changed the next move')
   }
   async function checkSaves(){
     const actual=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(saves))
@@ -221,18 +326,20 @@ async function runArena(browser){
   async function win(s){
     // A reproducible starter strategy. The first knockout must release the
     // old target, and a defeated ally must be replaced without a dead turn.
-    let knockout=false
+    let knockout=false,lostLead=false
     while(s.winner===null&&s.turn<30){
       const actor=s.teams[0][2].hp?2:s.teams[0].findIndex(d=>d.hp)
-      const target=s.teams[1].findIndex(d=>d.hp)
+      const target=intent(s).actor
       const f=s.teams[0][actor].focus
       s=await take(s,actor,f===3?'ultimate':f===0?'attack':'mark',target)
+      if(s.winner===null&&!s.teams[0][actor].hp)lostLead=true
       if(!knockout&&s.teams[1].some(d=>!d.hp)){
         knockout=true
         await check('knockout')
       }
     }
     assert.ok(knockout)
+    assert.ok(lostLead,'The scripted match should exercise automatic lead replacement')
     assert.equal(s.winner,0,'Starter team must win Sunlit Grove')
     await check('victory')
     await tap('#retry')
@@ -283,6 +390,9 @@ async function runArena(browser){
     assert.ok(preview(s,{actor:i,move:'ultimate',target:0}))
     await tap(spell('ultimate'))
     assert.match(await page.locator('#action').textContent(),/Total Eclipse/)
+    const eclipse=await targeting(s,i,'ultimate',0)
+    assert.equal(eclipse.filter(c=>c.impact==='secondary').length,2)
+    await check('eclipse-aim')
     await take(s,i,'ultimate',0,true)
     // Open pause in the same task as the next cast, even on a fast CPU.
     await page.evaluate(()=>{
@@ -297,8 +407,32 @@ async function runArena(browser){
     await board(start(team,2))
     await checkSaves()
   }
+  async function smokeScreen(){
+    // Nightveil is susceptible to the secondary effect, Wraith is Smoke.
+    await page.goto(url+'?species=ashdrift&arena=1')
+    await ready(0)
+    let s=start(['ashdrift','ember','voltclaw'],1)
+    await board(s)
+    s=await take(s,0,'mark',0)
+    await tap(spell('ultimate'))
+    const cards=await targeting(s,0,'ultimate',0)
+    assert.equal(cards[1].impact,'secondary')
+    assert.match(cards[1].tag,/haze/i)
+    assert.equal(cards[2].impact,'blocked')
+    assert.match(cards[2].tag,/no haze/i)
+    for(const i of [1,2]){
+      assert.equal(cards[i].loss,'0')
+      assert.ok(!cards[i].visible,'No damage multiplier for status-only effects')
+    }
+    await check('smoke-aim')
+    s=await take(s,0,'ultimate',0)
+    assert.ok(s.teams[1][1].haze&&!s.teams[1][2].haze)
+    assert.match(await page.locator(unit(1,1)).innerText(),/haze/i)
+    assert.doesNotMatch(await page.locator(unit(1,2)).innerText(),/haze/i)
+  }
   try{
     await page.goto(server.base+'seed')
+    await require('./arena-outline.cjs').runOutline(page,ids)
     await page.evaluate(values=>{for(const [k,v] of Object.entries(values))localStorage.setItem(k,v)},saves)
     await page.goto(url)
     await ready(0)
@@ -320,6 +454,7 @@ async function runArena(browser){
     await check('details')
     await tap('#details [data-close]')
     cdp=engine==='chromium'?await ctx.newCDPSession(page):null
+    await firePreview(battle)
     assert.equal(await page.locator(spell('ultimate')).getAttribute('aria-disabled'),'true')
     const locked=await centre(spell('ultimate'))
     await page.touchscreen.tap(locked.x,locked.y)
@@ -334,6 +469,7 @@ async function runArena(browser){
     battle=await take(battle,1,'mark',1,true)
     await check('marked')
     assert.match(await page.locator('#live').textContent(),/Voltclaw.*Shock/)
+    await healingPreview(battle)
     await tap(unit(0,2))
     // A slow paint can delay the compatibility click. The old position of
     // Voltclaw now belongs to Reedwing. The first touch selected Voltclaw.
@@ -343,6 +479,19 @@ async function runArena(browser){
     assert.equal((await state()).move,'skill','Tapping the suggested ally should preview its combo')
     assert.equal((await state()).turn,'1','Preview must not spend a turn')
     assert.equal(preview(battle,{actor:2,move:'skill',target:1}).beats[0].combo,'Shock')
+    const chain=await targeting(battle,2,'skill',1)
+    assert.equal(chain.filter(c=>c.impact==='secondary').length,1)
+    assert.ok(chain.some(c=>c.impact==='secondary'&&+c.loss>0&&+c.loss<+chain[1].loss))
+    assert.equal(chain.filter(c=>c.impact==='none'&&!c.visible).length,1)
+    await check('shock-aim')
+    const selected=await snapshot()
+    const redirect=await press('skill')
+    await redirect.over(unit(1,2))
+    const redirected=await targeting(battle,2,'skill',2)
+    assert.equal(redirected[1].impact,'secondary','The former target should now receive only the chain')
+    await redirect.release(true)
+    await settle()
+    assert.deepEqual(await snapshot(),selected,'Aiming should restore a previously selected combo on cancel')
     await take(battle,2,'skill',1)
     await page.locator(unit(0,1)).press('Enter')
     assert.equal((await state()).actor,'1','Keyboard should still work after a tap')
@@ -369,11 +518,14 @@ async function runArena(browser){
     await board(battle)
     await check('offline')
     await painted()
+    await firePreview(battle)
     await win(battle)
     await resize(320,568)
     await editor()
+    await smokeScreen()
+    await checkSaves()
     assert.deepEqual(issues,[])
-    console.log('PASS arena '+engine,mode,'six sizes, touch, cancelled drag, combo, KO, victory, retry, offline squad and legendary ultimate')
+    console.log('PASS arena '+engine,mode,'six sizes, held comparisons, HP stripes, retarget, cancel, chain, typed status, KO, victory, retry, offline squad and ultimate')
   }catch(e){
     console.error('Arena',engine,await state().catch(()=>null),issues)
     await shot('failure').catch(()=>{})
