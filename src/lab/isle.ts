@@ -18,7 +18,7 @@ const mix=(a:Paint,b:Paint,t:number)=>tint(a).clone().lerp(tint(b),T.MathUtils.c
 const smooth=T.MathUtils.smoothstep
 const step=(a:Point,angle:number,distance:number,h=0)=>v(a.x+cos(angle)*distance,a.y+h,a.z+sin(angle)*distance)
 
-export function makeIsle():T.Group{
+export function makeIsle(village=false):T.Group{
   const island=new T.Group()
   island.name='Sunrise Cay'
   let seed=29427
@@ -87,9 +87,9 @@ export function makeIsle():T.Group{
           const d=Math.hypot(p.x-x-.22,p.z-z+.2)
           c=mix(c,'#195a34',.76*(1-smooth(d,0,h*.68)))
         }
-        c=mix(c,'#31632b',.72*(1-smooth(Math.hypot(p.x-2,p.z+.78),1.42,2.12)))
+        if(!village)c=mix(c,'#31632b',.72*(1-smooth(Math.hypot(p.x-2,p.z+.78),1.42,2.12)))
         c=mix(c,'#0c523a',.41*smooth(r+sin(20*a)*.041,.62,.89))
-        c=mix(c,'#bec844',.7*(1-smooth(Math.abs(p.x-1.53-.31*sin((p.z-.98)*2.2-.74)),.24,.74))*smooth(p.z,.18,1))
+        if(!village)c=mix(c,'#bec844',.7*(1-smooth(Math.abs(p.x-1.53-.31*sin((p.z-.98)*2.2-.74)),.24,.74))*smooth(p.z,.18,1))
       }
       ring.push(p);tone.push(c)
     }
@@ -136,11 +136,26 @@ export function makeIsle():T.Group{
     if(rand()>.35)stone(step(p,a,.74),.22,range(.25,.48),.2,'#788499',5,a)
   }
   // Pale stone path winding from the shore to the doorway.
-  for(let n=0;n<7;n++){
+  if(!village)for(let n=0;n<7;n++){
     const z=.98+n*.39,x=1.53+.31*sin(n*.86-.74)
     stone(v(x,-.037,z),range(.3,.43),range(.068,.097),range(.17,.225),
       mix('#e5bb78','#fff3b6',rand()*.54),7,range(-.26,.26),false)
     if(n%2===0)stone(v(x-.5,-.022,z+.08),.116,.069,.091,'#ecc782',5,0,false)
+  }
+  if(village){
+    // Three worn paths emerge at the doorsteps and meet the beach.
+    const path=(x:number,z:number,r:number,i:number)=>{
+      stone(v(x,-.029,z),r,range(.047,.069),r*.57,
+        mix('#dbaa64','#ffe3a4',range(.26,.96)),7,range(-.39,.39),false)
+      if(i%3===0)stone(v(x+r+.09,-.019,z+.06),.07,.056,.055,'#ffe292',5,0,false)
+    }
+    for(let k=0;k<14;k++){
+      const z=-1.26+k*.354
+      path(.11*sin(k*1.42)+.38+.46*Math.tanh(z*2-3.72)+.50*Math.max(0,z-2.22),z,.245+rand()*.11,k)
+    }
+    for(const side of [-1,1])for(let k=0;k<6;k++){
+      path(side*(2.48-.37*k),-.45+k*.23+.22*sin(.87*k),range(.17,.25),k)
+    }
   }
   for(let i=0;i<44;i++){
     const a=range(.94,1.74),r=range(.935,1.09),s=range(.025,.087)
@@ -257,7 +272,7 @@ export function makeIsle():T.Group{
     }
   }
   crystal(-4.57,-.05,.71);crystal(3.97,1.54,.64)
-  crystal(-2.86,-2.21,.69)
+  if(!village)crystal(-2.86,-2.21,.69)
   for(let i=0;i<115;i++){
     const a=rand()*tau,p=coast(a,Math.sqrt(rand())*.86,.012)
     if(Math.abs(p.x-1.6)<.47&&p.z>1)continue

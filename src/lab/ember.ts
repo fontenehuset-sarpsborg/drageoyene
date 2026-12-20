@@ -18,7 +18,7 @@ const joint=(parent:T.Group,name:string,[x,y,z]:V=[0,0,0])=>{
  const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g
 }
 
-export function makeEmber(){
+export function makeEmber(small=false){
  const root=new T.Group()
  root.name='Embertail'
  const enamel=new T.MeshStandardMaterial({vertexColors:true,roughness:.51})
@@ -37,6 +37,11 @@ export function makeEmber(){
  // Parallel-transport rings around a sculpted centerline. Each ring's fourth
  // coordinate is its side-profile radius, the fifth its transverse radius.
  function sweep(g:T.Group,rows:Ring[],paint:Paint,n=10,steps=2,m:T.Material=enamel){
+   if(small){
+     // Retain the actual sculpt controls, thin out only the in-between rings.
+     n=n>15?8:n>=12?6:4
+     steps=1
+   }
    const d=data(g,m),base=d.p.length/3
    const path=curve(rows.map(r=>[r[0],r[1],r[2]]))
    const size=curve(rows.map(r=>[r[3],r[4]??r[3],0]))
@@ -62,6 +67,7 @@ export function makeEmber(){
    }
  }
  function oval(g:T.Group,pos:V,r:V,paint:Paint,tilt=0,n=10,m:T.Material=enamel,yaw=0){
+   if(small)n=n>=16?8:n>=13?6:4
    const d=data(g,m),base=d.p.length/3,lat=Math.ceil(.62*n)
    const rot=new T.Euler(0,yaw,tilt,'YXZ'),p=new T.Vector3(...pos)
    for(let i=0;i<=lat;i++)for(let j=0;j<n;j++){
@@ -168,11 +174,11 @@ export function makeEmber(){
      return curve([wrist,bend,tip2])
    })
    const web=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83})
-   const d=data(wing,web)
+   const d=data(wing,web),length=small?5:12,width=small?4:10,stride=width+1
    for(let i=0;i<4;i++){
      const base=d.p.length/3
-     for(let a=0;a<=12;a++)for(let b=0;b<=10;b++){
-       const u=a/12,v=b/10,bend=sin(pi*v),p=ribs[i].getPoint(u).lerp(ribs[i+1].getPoint(u),v)
+     for(let a=0;a<=length;a++)for(let b=0;b<=width;b++){
+       const u=a/length,v=b/width,bend=sin(pi*v),p=ribs[i].getPoint(u).lerp(ribs[i+1].getPoint(u),v)
        p.y+=bend*u**4*[.229,.276,.22,.161][i]
        p.x+=bend*u**4*[.109,.088,.046,-.03][i]
        p.z+=s*(.085*sin(pi*u)-.008)*bend
@@ -180,9 +186,9 @@ export function makeEmber(){
        c.lerp(color('ffec6a'),u*.56+bend*.42).lerp(color('b22e09'),.45*(1-bend)**3)
        vert(d,p,c)
        if(a&&b){
-         const q=base+a*11+b
-         if(a>1)d.ix.push(q-12,q-1,q)
-         d.ix.push(q-12,q,q-11)
+         const q=base+a*stride+b
+         if(a>1)d.ix.push(q-stride-1,q-1,q)
+         d.ix.push(q-stride-1,q,q-stride)
        }
      }
    }

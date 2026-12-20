@@ -94,7 +94,7 @@ export function createLive(canvas:HTMLCanvasElement,baking=false){
  }
  return {draw,stats:()=>({...renderer.info.render}),renderer}
 }
-function shadow(){
+export function shadow(){
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=96
  const c=canvas.getContext('2d')!,g=c.createRadialGradient(48,48,0,48,48,48)
@@ -156,7 +156,7 @@ function paintedLight(original:T.MeshStandardMaterial){
  })
 }
 // Only shade the narrow ring outside the beach.
-function shelf(){
+export function shelf(){
  const geo=new T.PlaneGeometry(1,1,144,7)
  return new T.Mesh(geo,new T.ShaderMaterial({
   transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,

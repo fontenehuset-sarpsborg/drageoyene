@@ -1,0 +1,120 @@
+// Recreate the mobile fallback directly from the live renderer, without a server.
+// CHROMIUM_PATH=/usr/bin/chromium node studio/bake-cove.cjs
+const path = require('node:path')
+const fs = require('node:fs/promises')
+const { build } = require('esbuild')
+const { chromium } = require('playwright')
+
+const root = path.resolve(__dirname, '..')
+const output = path.join(root, 'docs/lab/cove')
+
+// This function runs in Chromium. Never substitute the composited game canvas:
+// each isolated pose needs its own transparent silhouette and ground anchor.
+async function renderSheets(duration) {
+  const model = document.createElement('canvas')
+  const scene = Bake.createScene(model, true)
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  const results = []
+  const anchors = []
+  const problems = []
+
+  async function sheet(name, kind, width, height, cols, rows, mode = 'idle') {
+    canvas.width = width * cols
+    canvas.height = height * rows
+    ctx.imageSmoothingQuality = 'high'
+    const samples = kind === 'ground' ? 1 : 2
+    model.width = samples * width
+    model.height = samples * height
+    const min = [width, height, width, height]
+    for (let row = 0; row < rows; row++) {
+      const hashes = new Set()
+      for (let col = 0; col < cols; col++) {
+        const phase = kind === 'dragon' ? col / cols : 0
+        const jaw = scene.bake(kind, row, kind === 'building' ? col + 1 : 3, mode, phase * duration[mode], phase)
+        if (mode === 'strike') {
+          if (jaw?.length !== 2 || !jaw.every(Number.isFinite)) throw Error('Missing strike anchor for ' + [row, col])
+          if (col === 0) anchors.push([])
+          anchors[row].push(jaw.map(v => +v.toFixed(4)))
+        }
+        const x = col * width, y = row * height
+        ctx.drawImage(model, x, y, width, height)
+        const pixels = ctx.getImageData(x, y, width, height).data
+        const pad = [width, height, width, height]
+        let count = 0, hash = 0
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] <= 12) continue
+          const px = (i / 4) % width, py = Math.floor(i / 4 / width)
+          pad[0] = Math.min(pad[0], px)
+          pad[1] = Math.min(pad[1], py)
+          pad[2] = Math.min(pad[2], width - px - 1)
+          pad[3] = Math.min(pad[3], height - py - 1)
+          count++
+          hash = Math.imul(hash ^ i ^ pixels[i] ^ (pixels[i + 1] << 8) ^ (pixels[i + 2] << 16), 16777619)
+        }
+        if (count < width * height / 100) problems.push(name + ' empty cell ' + [row, col])
+        if (pad.includes(0)) problems.push(name + ' touches edge, row/col ' + [row, col] + ', LTRB ' + pad)
+        for (let j = 0; j < 4; j++) min[j] = Math.min(min[j], pad[j])
+        hashes.add(hash)
+      }
+      if (cols > 1 && hashes.size < 3) problems.push(name + ' static row ' + row)
+    }
+    // Leave a margin below the per-file budget for WebP encoder variance.
+    let blob
+    for (const quality of [.93, .90, .87, .84, .81]) {
+      blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality))
+      if (!blob || blob.type !== 'image/webp') throw Error('WebP output unavailable')
+      if (blob.size <= 390000) break
+    }
+    const image = await createImageBitmap(blob)
+    if (image.width !== canvas.width || image.height !== canvas.height) throw Error('Invalid sheet: ' + name)
+    image.close()
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result.split(',')[1])
+      reader.onerror = reject
+      reader.readAsDataURL(blob)
+    })
+    results.push({ name, data, min })
+  }
+  await sheet('ground', 'ground', 1440, 920, 1, 1)
+  await sheet('perch', 'perch', 896, 448, 1, 1)
+  await sheet('towns', 'building', 336, 336, 3, 3)
+  for (const mode of ['idle', 'walk', 'flight', 'strike']) {
+    await sheet('crew-' + mode, 'dragon', 224, 192, 8, 4, mode)
+  }
+  if (problems.length) throw Error(problems.join('\n'))
+  return { results, anchors }
+}
+
+async function bake() {
+  const { DURATION } = await import('../docs/lab/motion.mjs')
+  const bundle = await build({
+    absWorkingDir: root, entryPoints: ['src/lab/cove-live.ts'], write: false,
+    bundle: true, platform: 'browser', format: 'iife', globalName: 'Bake', target: 'es2020'
+  })
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ['--no-sandbox', '--enable-unsafe-swiftshader']
+  })
+  try {
+    const page = await browser.newPage()
+    page.on('console', msg => { if (msg.type() === 'error') console.error(msg.text()) })
+    await page.addScriptTag({ content: bundle.outputFiles[0].text })
+    // Finish the entire validation pass before touching any existing sheets.
+    const { results, anchors } = await page.evaluate(renderSheets, DURATION)
+    await fs.mkdir(output, { recursive: true })
+    await fs.writeFile(path.join(output, 'breath.mjs'),
+      '// Generated by studio/bake-cove.cjs. Projected jaw by species and Strike frame.\n' +
+      'export const anchors=' + JSON.stringify(anchors) + '\n')
+    for (const { name, data, min } of results) {
+      const bytes = Buffer.from(data, 'base64')
+      await fs.writeFile(path.join(output, name + '.webp'), bytes)
+      console.log(name, bytes.length, 'bytes, minimum padding L/T/R/B', min)
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+bake().catch(error => { console.error(error); process.exitCode = 1 })

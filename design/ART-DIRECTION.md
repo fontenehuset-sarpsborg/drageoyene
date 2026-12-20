@@ -1,5 +1,15 @@
 # Windfarers • 2.5D art direction
 
+## Graphics Lab 2.0 · Suncrest Cove
+
+- Build the characters, buildings, treasures, shoreline and foliage as 3D models. Pose each rig once for both live and pre-rendered views. The illustrated lagoon, interface and breath effects can stay flat. Look down 32° from +Z with a shared orthographic camera, Y up. Keep the main light high on the left, brass edges warm and shadows cool blue.
+- Test the silhouette against grass and the roofs at actual phone size. Embertail needs its flame and heavy front feet, Reedwing its swept fins, Mossback a low armoured back and Galespark sharp lightning shapes. Keep eyes, tails and wing tips distinct. Inspect all eight samples of each move against transparent cell edges. Export the jaw position with each Strike pose.
+- Keep the mill blades, den entrance and spire roof readable at level one. Change the outline at each upgrade. Use the lid and latch to identify the chest and a curved shell on a stand for the egg. Avoid mistaking either for a small dragon.
+- Use a dedicated foreground perch on tall and wide displays. Move the selected dragon onto it and count it once. Preserve a clear face and wing arc between the controls. Keep the loss of opaque area below 20% for every resting dragon in the crowd check. Check flight and breathing by eye too.
+- Keep the body of each HUD button at least 44 CSS pixels on each axis. Use the same gold selection, icon and English text across modes. Check 320 × 568, 390 × 844, 568 × 320, 667 × 375, 844 × 390 and 1024 × 768. Include a held pose, disabled WebGL and offline reload in each release review.
+
+See [Suncrest Cove](GRAPHICS-LAB.md) for the bake and test commands.
+
 ## Graphics Lab • Sunrise Cay
 
 Use [Graphics Lab](GRAPHICS-LAB.md) to review a new model beside the existing adult portrait and the building at the same level. Approve the silhouette at phone size before judging surface detail. Keep the original right-facing profile, separation between tail and wings, highlights in both eyes and a readable entrance. Preserve the base shape and add a distinct feature at each upgrade. Keep the path clear of feet.

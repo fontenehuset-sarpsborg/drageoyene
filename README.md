@@ -1,4 +1,6 @@
 # Drageøyene – Vindfarerne
+
+[Graphics Lab 2.0 · Suncrest Cove](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/cove/) · Try four species, three building levels and two treasures in 3D, Mix and Sprites. [Mobile test results](design/GRAPHICS-LAB.md)
  
 [Open Graphics Lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/) · [Embertail.glb](docs/lab/Embertail.glb) · [Models, rendering and mobile tests](design/GRAPHICS-LAB.md)
 
