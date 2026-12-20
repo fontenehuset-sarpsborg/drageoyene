@@ -1,4 +1,5 @@
-// Isolated Pages-like origin for the optional Graphics Lab. Run with
+// Graphics Lab and Formation Lab share the Studio QA browser.
+// Each exercise uses an isolated Pages-like origin. Run with
 // node qa/lab-mobile.cjs or QA_BROWSER=webkit node qa/lab-mobile.cjs.
 const assert = require('node:assert/strict')
 const fs = require('node:fs/promises')
@@ -261,6 +262,8 @@ async function main(){
   try{
     await exercise(browser,true)
     await exercise(browser,false)
+    console.log('Combat Lab 4.1 · drag, tap, silhouette and offline tests')
+    await require('./formation-mobile.cjs').runFormation(browser)
   }finally{await browser.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

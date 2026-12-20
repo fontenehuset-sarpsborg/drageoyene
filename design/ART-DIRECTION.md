@@ -1,5 +1,20 @@
 # Windfarers • 2.5D art direction
 
+## Combat Lab 4.1 · Six dragons in view
+
+Test each new species at 65 px wide with its colors hidden. The shape should tell you which dragon you are facing. Give it one dominant feature, a readable gaze, a broad area of its main color and just enough contrast to see where body, feet and wings meet. Keep the forehead and cheeks clear.
+
+| Species | Primary shape | Motion |
+| --- | --- | --- |
+| Embertail | Short body, broad flame tail | Plants its feet and springs forward |
+| Reedwing | Long wave of fins, split tail | Floats above the stone |
+| Mossback | Low dome with a two-leaf sprout | Shifts its weight close to the ground |
+| Galespark | Tall forked wings and pointed tail | Holds a high wing line |
+
+The two front platforms sit closest to the spell arc. In portrait the rival team occupies the top half. In landscape the player stands on the left. Keep reserves visible behind the lead and orient the lead toward the chosen rival. Highlight the landing target and preview HP before release. Use **Pause → Dragon silhouettes** to compare the new and original models in full color or solid black.
+
+Use the same rig, jaw anchor, light and camera for live and baked poses. Verify that all 128 frames have clear margins and that a defeated dragon leaves no visible mesh or active touch target.
+
 ## Combat Lab 4.0 · Sky arenas
 
 - Place the player on the lower left and the rival on the upper right. Keep the eye line between the two clear. Frame both faces, tails and shadows before allowing camera movement. In portrait, keep charge warnings below Team and away from the rival's head.

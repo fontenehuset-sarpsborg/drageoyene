@@ -1,7 +1,6 @@
 // Both renderers share camera, motion paths, timing, altitude and jaw positions.
 import {cast} from './effects.mjs'
 import {DURATION} from '../motion.mjs'
-import {anchors} from '../cove/breath.mjs'
 import {breeds,tile} from '../cove/world.mjs'
 export const ids=['ember','brook','fern','kite']
 const $=id=>document.getElementById(id)
@@ -11,7 +10,8 @@ const smooth=t=>clamp(t)**2*(3-2*clamp(t))
 const pulse=(t,a,b,c)=>smooth((t-a)/(b-a))*(1-smooth((t-b)/(c-b)))
 const lerp=(a,b,p)=>a+(b-a)*p
 const images={}
-export async function scenery(onLost){
+export async function scenery(onLost,group=false){
+ const {anchors}=await (group?import('../formation/breath.mjs'):import('../cove/breath.mjs'))
  const floor=$('floor'),gpu=$('gpu'),fx=$('fx'),air=$('air')
  const base=floor.getContext('2d'),over=fx.getContext('2d')
  let gl=null,live=false,unavailable=false,last='',w,h,dpr,stopped=false
@@ -22,13 +22,13 @@ export async function scenery(onLost){
  gpu.addEventListener('webglcontextlost',fallback)
  async function use3D(value){
    if(value&&!unavailable&&!gl){
-     try{gl=(await import('./rig.mjs')).actors(gpu)}catch{fallback()}
+     try{gl=(await (group?import('../formation/rig.mjs'):import('./rig.mjs'))).actors(gpu)}catch{fallback()}
    }
    live=!!(value&&gl&&!unavailable);gpu.hidden=!live;last=''
  }
  await Promise.all(['ring',...Object.keys(DURATION)].map(async key=>{
    const img=new Image()
-   img.src=key==='ring'?'ring.webp':'../cove/crew-'+key+'.webp'
+   img.src=key==='ring'?'../combat/ring.webp':(group?'':'../cove/')+'crew-'+key+'.webp'
    await img.decode();images[key]=img
  }))
  // Shade each landing once. The subdued foliage keeps green characters readable.
@@ -61,16 +61,16 @@ export async function scenery(onLost){
    const [a,b]=anchors[id][frame]
    return {x:x+dir*(a*cos(tilt)-b*sin(tilt))*scale,y:y-lift-(a*sin(tilt)+b*cos(tilt))*scale}
  }
- function draw({hero,foe,clock,action,reduced,area,arena}){
+ function draw({hero,foe,clock,action,reduced,area,arena,formation}){
    if(stopped)return
-   const key=[hero,foe,w,h,area.top,area.bottom,live,reduced,arena].join()
+   const key=[hero,foe,w,h,area.top,area.bottom,live,reduced,arena,formation?.key].join()
    const still=key===last&&!action
    if(still&&reduced)return
    last=action?'':key
    const t=reduced?0:clock
    const {top,bottom}=area,space=bottom-top
-   const tall=space/w>.71
-   const width=tall?min(w*.604,space*.58):min(w*.424,space*.923)
+   const tall=group?area.tall:space/w>.71
+   const width=group?formation.slots[0].w:tall?min(w*.604,space*.58):min(w*.424,space*.923)
    const left=tall?w*.31:w/2-min(w*.265,width*.668)
    const right=w-left,mid=top+space*(.526)
    const heights=tall?[mid+space*.194,mid-space*.194]:[mid+space*.034,mid-space*.034]
@@ -80,21 +80,25 @@ export async function scenery(onLost){
    const guard=kind==='guard',switching=kind==='switch'
    const motion=reduced?0:1
    const hit=action&&!reduced&&!switching&&!guard?pulse(p,.61,.676,.99):0
-   const who=side?right:left,other=side?left:right
+   const who=group?formation.slots[side].x:side?right:left,other=group?formation.slots[1-side].x:side?left:right
    const pre=magic?pulse(p,0,.23,.65):0
    const zoom=1+motion*(pre*(big?.205:.065)+hit*(big?.14:.048))
    const origin=lerp(who,other,smooth((p-.31)/.31))
    const kick=(big?6:2.8)*hit
    const dx=w/2-zoom*lerp(w/2,origin,(zoom-1)*1.8)+kick*sin(107*p)
    const dy=mid-zoom*mid+kick*cos(89*p)
-   const pos=[left,right].map((x,i)=>{
+   const pos=group?formation.slots.map(a=>({...a,x:a.x*zoom+dx,y:a.y*zoom+dy,w:a.w*zoom})):[left,right].map((x,i)=>{
      const s=(tall?(i?.87:1):1)*width*zoom
      return {x:x*zoom+dx,y:heights[i]*zoom+dy+sin(t*.94+i*3)*s*.008,w:s}
    })
    const team=pos.map(({x,y,w:size},i)=>{
-     const id=ids.indexOf(i?foe:hero),dir=i?-1:1,home=pos[1-i],active=side===i
-     let scale=size*(id===2?.143:.138)*(tall?1.04:1.116),tilt=0,lift=0,yaw=0
+     const id=group?pos[i].id:ids.indexOf(i?foe:hero)
+     const dir=group?pos[i].dir:i?-1:1,home=pos[1-i],active=side===i
+     let scale=group?size*.183:size*(id===2?.143:.138)*(tall?1.04:1.116),tilt=0,lift=0,yaw=0
      let pose='idle',phase=((t+.6*i+.21*id)%3)/3
+     if(i>1){
+       return {x,y,id,dir,tilt,lift,yaw,aim:0,scale,pose,p:phase,t:t+.45*i}
+     }
      if(action&&active){
        const q=motion*p
        if(switching){
@@ -104,9 +108,20 @@ export async function scenery(onLost){
          lift=away*size*.18;scale*=1-.94*away
        }else if(melee){
          const reach=pulse(q,.21,.59,.99)
-         const path=reach*min(.85,max(.25,1-size*(tall?.47:.535)/Math.abs(x-home.x)))
-         x=lerp(x,home.x,path)-dir*size*.053*pulse(q,0,.22,.39)
-         y=lerp(y,home.y,reach*(tall?.84:1))
+         if(group){
+           const shrink=tall?min(.30,max(.06,1-home.w/size)*.91):.07
+           scale*=1-reach*shrink
+           const far=tall&&x!==home.x
+           const stop=size*(1-shrink)
+           const tx=home.x-dir*stop*(tall?.35:.56),ty=home.y+(tall?.28*stop:0)
+           x=lerp(x,tx,reach)-dir*size*.053*pulse(q,0,.22,.39)
+           if(far)x+=dir*sin(PI*reach)*stop*.36
+           y=lerp(y,ty,reach)
+         }else{
+           const path=reach*min(.85,max(.25,1-size*(tall?.47:.535)/Math.abs(x-home.x)))
+           x=lerp(x,home.x,path)-dir*size*.053*pulse(q,0,.22,.39)
+           y=lerp(y,home.y,reach*(tall?.84:1))
+         }
          lift=sin(PI*reach)*size*.17+reach*size*.022
          pose=p<.22?'walk':(p>.79?'flight':'strike');phase=pose==='strike'?p:(p*2)%1
          yaw=.20*sin(q*PI)
@@ -129,16 +144,24 @@ export async function scenery(onLost){
          tilt+=.49*fall;scale*=1-.99*fall;lift+=size*.135*fall
        }
      }
-     const aim=Math.atan2(y-home.y,Math.abs(x-home.x))*.38
+     const aim=Math.atan2(y-home.y,Math.abs(x-home.x))*(group?.23:.38)
      return {x,y,id,dir,tilt,lift,yaw,aim,scale,pose,p:phase,t:pose==='idle'?t+.45*i:phase*DURATION[pose]}
    })
    base.clearRect(0,0,w,h)
-   for(const i of [1,0]){
+   const depth=group?pos.map((_,i)=>i).sort((a,b)=>pos[a].y-pos[b].y):[1,0]
+   for(const i of depth){
      const a=pos[i],o=team[i]
      base.save()
      base.translate(a.x,a.y)
-     if(i)base.scale(-1,1)
+     if(o.dir<0)base.scale(-1,1)
      base.drawImage(platform,-a.w*.5,-a.w*300/1120,a.w,a.w*.75)
+     if(group&&i<2){
+       const c=i?'#ff8352':'#ffeb70'
+       base.lineWidth=max(2,a.w*.022)
+       base.strokeStyle=c;base.shadowColor=c;base.shadowBlur=5
+       base.beginPath();base.ellipse(0,0,a.w*.439,a.w*.225,0,0,PI*2);base.stroke()
+       base.strokeStyle='#fff9bc';base.lineWidth=1.5;base.stroke()
+     }
      base.restore()
      base.save()
      base.translate(a.x,a.y+a.w*.018)
@@ -153,7 +176,10 @@ export async function scenery(onLost){
      try{mouths=gl.render(w,h,dpr,team)}
      catch{fallback()}
    }
-   if(!mouths)mouths=team.map(sprite)
+   if(!mouths){
+     mouths=[]
+     for(const i of (group?depth:[0,1]))mouths[i]=sprite(team[i])
+   }
    over.clearRect(0,0,w,h)
    if(!reduced)for(let j=0;j<24;j++){
      const alt=(j*71.169+t*8)%h,xx=(j*134.183+sin(t*.6+j)*19+w)%w
@@ -174,7 +200,7 @@ export async function scenery(onLost){
      const q=clamp((p-.60)/.4)
      if(!q)return
      const px=min(55,max(24,width*.137))*(1+motion*.22*sin(PI*clamp(q*2)))
-     const x=pos[i].x-pos[i].w*(i?-.19:.19)
+     const x=min(w-px*1.35,max(px*1.35,pos[i].x-pos[i].w*(i?-.19:.19)))
      const y=max(top+px*.5,pos[i].y-pos[i].w*(.22+motion*.15*q))
      over.save();over.translate(x,y);over.font='1000 '+px+'px system-ui';over.textAlign='center'
      over.strokeStyle='#13213c';over.lineWidth=px*.16;over.lineJoin='round';over.strokeText(txt,0,0)

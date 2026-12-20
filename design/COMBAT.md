@@ -1,4 +1,21 @@
-# Combat 4.0
+# Combat 4.1
+
+[Play the 3 vs 3 lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/) · [Compare the original duel](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/combat/)
+
+All six dragons start on the field. The dragon by the gold ring leads. The party, abilities, encounters and turn resolver are shared with the 4.0 lab. The 4.1 artwork and controls are an independent experiment. Neither lab reads or writes campaign progress.
+
+- Drag an available offensive move onto a rival. The target ring lights up and the preview changes. Release to commit. A skill or ultimate opens the existing timing meter. Drag Guard onto the lead dragon.
+- Release in empty space or cancel the gesture to keep the original selection and turn. A locked move cannot spend a turn.
+- Alternatively tap a move, tap a rival, then confirm with the gold button. Tap a reserve to switch or start a tag attack. Tap the lead for move details.
+- Open **Pause → Dragon silhouettes**. Toggle **Silhouettes** and **4.0 models** independently to compare the same four species. Open **Choose arena & team** to change the lineup or encounter.
+
+### Automated checks
+
+Studio QA runs on pushes to main, pull requests and manual dispatch. Its Node test step includes `qa/formation.test.mjs`. Its existing Graphics Lab browser step runs `qa/lab-mobile.cjs`, which also calls `runFormation(browser)` in `qa/formation-mobile.cjs`. Each lab uses its own local server. The formation checks cover six layouts, two renderers, drag cancellation, taps, casting, victory, replay, model comparisons, offline use and unchanged save data. A failure fails the shared job. Run `npm run formation:test` for this lab alone or `QA_BROWSER=webkit npm run formation:test` for WebKit.
+
+Use the browser prerequisites below. Run `npm run formation:bake` after a model change, or `npm run formation` to rebuild just the live renderer. Both builds select `src/lab/shapes.ts` in the existing rig builder. Bump the formation service worker version for any dependency change, and the duel worker version for shared code.
+
+## Combat 4.0
 
 [Play Combat Lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/combat/) · [Art direction](ART-DIRECTION.md)
 

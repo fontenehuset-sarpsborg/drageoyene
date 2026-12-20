@@ -5,6 +5,8 @@ import {scenery,ids} from './stage.mjs'
 import {sound} from './effects.mjs'
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const doc=document.body.dataset,panel=$('sheet'),inside=$('inside')
+const formation='formation' in doc
+let board
 const names={attack:'Attack',guard:'Guard',technique:'Mark',skill:'Skill',ultimate:'Ultimate',tag:'Tag Strike',switch:'Switch'}
 const moves=Object.keys(names).slice(0,5)
 const svg=key=>'<svg aria-hidden="true"><use href="#'+key+'"/></svg>'
@@ -16,7 +18,8 @@ const advantage=m=>m>1?'Strong ×'+m:m<1?'Weak ×'+m:'Even'
 const icon=(id,type)=>type==='guard'?sigil(2,1):type==='attack'?sigil(0,1):sigil(ids.indexOf(id),moves.indexOf(type)-2,true)
 function portrait(u,badge=false){
  const i=ids.indexOf(u.id)
- return '<span class="portrait'+(u.hp===0?' retired':'')+'" style="--color:'+d(u).color+';--crop:url(../cove/crew-idle.webp) 7.55% '+[7.3,34.27,64.05,89.89][i]+'% / 3200% auto" aria-hidden="true">'+(badge?sigil(i):'')+'</span>'
+ const crop=formation?'../formation/crew-idle.webp) '+[6.52,6.05,6.81,6.58][i]+'% '+[6.03,30.89,63.79,88.51][i]+'% / 2489%':'../cove/crew-idle.webp) 7.55% '+[7.3,34.27,64.05,89.89][i]+'% / 3200%'
+ return '<span class="portrait'+(u.hp===0?' retired':'')+'" style="--color:'+d(u).color+';--crop:url('+crop+' auto" aria-hidden="true">'+(badge?sigil(i):'')+'</span>'
 }
 let b,arena=0,line=['ember','brook','kite'],pick,forecast,phase='loading',scene,dialog='',partner,clock=0
 let last=0,area={},queue=[],pending=null,step=null,elapsed=0,center=0,sweep=0,history=[],visibleHP
@@ -44,6 +47,7 @@ function measure(){
  if(!scene)return
  scene.resize()
  if(phase!=='ready'&&area.width===innerWidth&&area.height===innerHeight)return
+ if(board){area=board.place();return}
  const top=$('hero').getBoundingClientRect().bottom
  const edge=document.querySelector('footer').getBoundingClientRect().top
  area={top:top+(innerHeight<500?14:32),bottom:Math.max(top+56,edge-3),width:innerWidth,height:innerHeight}
@@ -70,6 +74,7 @@ function hud(){
  $('alert').hidden=!msg||phase!=='ready'
  $('alert').textContent=msg
  $('feedback').hidden=true
+ board?.update(b,after,msg,phase,pick.type)
 }
 function choose(type='attack',index){
  if(phase!=='ready')return
@@ -104,12 +109,12 @@ function choose(type='attack',index){
  sync();hud();measure()
 }
 function begin(n=arena,team=line){
- dismiss();arena=n;line=[...team];b=start(arena,line);phase='ready'
+ board?.cancel();dismiss();arena=n;line=[...team];b=start(arena,line);phase='ready'
  pending=step=null;queue=[];history=[];clock=elapsed=0;last=0;$('read').textContent=''
  choose()
 }
 function dialogBox(kind,heading,html,closable=true){
- dialog=kind;sync()
+ board?.cancel();dialog=kind;sync()
  $('heading').textContent=heading;$('close').hidden=!closable
  inside.innerHTML=html
  if(!panel.open)panel.showModal()
@@ -123,6 +128,7 @@ function dismiss(){
 }
 function leave(){
  if(dialog==='result')return
+ if(dialog==='guide'){pause();return}
  if(dialog==='setup'){phase==='result'?finish():pause();return}
  dismiss()
 }
@@ -134,18 +140,21 @@ function toggle(id,name,yes){
 function pause(){
  if(phase==='result')return
  sound('mute')
- dialogBox('paused','Combat Lab 4.0',
+ dialogBox('paused',formation?'Combat Lab 4.1':'Combat Lab 4.0',
    '<p><strong>'+b.stage.name+' · Turn '+(b.turn+1)+'</strong><br>'+b.stage.hint+'</p>'+
    '<div class="row"><button class="gold" id="resume">Resume</button><button id="restart">Restart</button></div>'+
    '<button id="setup">Choose arena &amp; team</button><hr>'+
+   (formation?'<button id="guide">Dragon silhouettes</button>':'')+
    '<div class="row">'+toggle('sound','Sound',!muted)+toggle('motion','Reduce motion',reduced)+'</div>'+
    '<div class="row"><button id="renderer" '+(scene.lost?'disabled':'')+'>'+(scene.live?'Live 3D':scene.lost?'Sprites only':'Sprites')+'</button>'+toggle('speed','Fast play',fast)+'</div>'+
    (navigator.vibrate?toggle('vibration','Vibration',haptic):'')+
-   '<p>Choose a move, check the striped HP preview, then confirm. Win by defeating all three rivals. This practice arena uses no saved progress.</p>'+
+   (formation?'<p>Drag a move to a rival and release to attack. Drop Guard on your lead dragon. Or tap a move and a target, then confirm. Tap a teammate to switch or tag.</p><a href="../combat/">Duel view · 4.0</a>':'<a href="../formation/">Play 3 vs 3 · 4.1</a>')+
+   '<p>Win by defeating all three rivals. This practice arena uses no saved progress.</p>'+
    '<a href="../cove/">Graphics Lab</a>')
  $('resume').onclick=dismiss
  $('restart').onclick=()=>begin()
  $('setup').onclick=setup
+ if(board)$('guide').onclick=()=>board.guide(dialogBox,pause)
  $('sound').onclick=()=>{muted=!muted;if(muted)sound('mute');else audio('tap');pauseOptions()}
  $('motion').onclick=()=>{reduced=!reduced;pauseOptions()}
  $('speed').onclick=()=>{fast=!fast;pauseOptions()}
@@ -239,7 +248,7 @@ function finish(){
 
 // The resolver runs once per forecast. A turn commits when the visible sequence ends.
 function confirmMove(){
- if(phase!=='ready'||dialog||!forecast)return
+ if(phase!=='ready'||dialog||!forecast||board?.dragging)return
  if(['skill','ultimate'].includes(pick.type)){
    phase='timing';sweep=0;last=0
    center=B.precision.centers[b.turn%B.precision.centers.length]
@@ -335,7 +344,8 @@ function animate(dt){
 }
 function draw(){
  const u=step?(step.next&&step.p>=.5?step.next:step.hero):hero()
- scene.draw({hero:u.id,foe:(step?.foe||foe()).id,clock,action:step,reduced,area,arena})
+ scene.draw({hero:u.id,foe:(step?.foe||foe()).id,clock,action:step,reduced,area,arena,
+   formation:board?.actors(b,step,visibleHP)})
 }
 function loop(now){
  const dt=last?Math.max(0,now-last):0;last=now
@@ -361,21 +371,32 @@ $('pause').onclick=pause
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!muted)audio('tap')},true)
 document.addEventListener('keydown',e=>{
  if(e.repeat||dialog||phase==='loading')return
+ if(board?.dragging){if(e.key==='Escape')board.cancel();return}
  if(e.key==='Escape')pause()
  else if(phase==='ready'&&/^[1-5]$/.test(e.key))choose(moves[+e.key-1])
  else if(e.code==='Space'&&phase==='timing'){e.preventDefault();release()}
 })
 document.addEventListener('visibilitychange',()=>{
  last=0
+ if(document.hidden)board?.cancel()
  if(document.hidden&&!dialog&&['timing','acting'].includes(phase))pause()
 })
 window.addEventListener('pagehide',e=>{if(!e.persisted)scene?.dispose()})
-window.addEventListener('resize',()=>{if(scene){measure();draw()}})
+window.addEventListener('resize',()=>{if(scene){board?.cancel();measure();draw()}})
 async function boot(){
+ if(formation){
+   const {field}=await import('../formation/board.mjs')
+   board=field({
+     ready:()=>phase==='ready'&&!dialog,
+     current:()=>({...pick,target:b.e}),
+     select:({type,index,target})=>{b.e=target;choose(type,index);return !!forecast},
+     team:i=>{partner=i;allies()},details,commit:confirmMove,dragon,sigil,ids
+   })
+ }
  scene=await scenery(()=>{
    doc.mode='sprites'
    if(scene&&b){$('read').textContent='3D unavailable. Switched to sprites.';if(dialog==='paused')pauseOptions()}
- })
+ },formation)
  begin()
  new ResizeObserver(()=>{if(phase==='ready')measure()}).observe($('dock'))
  draw()

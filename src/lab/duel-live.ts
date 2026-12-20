@@ -9,12 +9,14 @@ export function actors(canvas:HTMLCanvasElement){
  camera.position.set(0,12000*sp,12000*cp)
  camera.lookAt(0,0,0)
  const rigs=new Map<number,ReturnType<typeof batch>>()
- const meshes=[0,1].map(()=>{
-   const m=new T.Mesh(new T.BufferGeometry(),shader(true))
+ const meshes:T.Mesh<T.BufferGeometry,T.ShaderMaterial>[]=[]
+ function addActor(geo:T.BufferGeometry){
+   const m=new T.Mesh(geo,shader(true))
    scene.add(m)
    m.frustumCulled=false
+   meshes.push(m)
    return m
- })
+ }
  // Keep the supporting plane and the mouth joint in the same projection.
  const jaw=new T.Vector3()
  function render(w:number,h:number,ratio:number,players:any[]){
@@ -22,9 +24,11 @@ export function actors(canvas:HTMLCanvasElement){
      renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false)
    }
    camera.top=h;camera.right=w;camera.updateProjectionMatrix()
+   for(let i=players.length;i<meshes.length;i++)meshes[i].visible=false
    const mouths=players.map(({id,x,y,lift,tilt,yaw,dir,t,pose,p,scale,aim},i)=>{
      if(!rigs.has(id))rigs.set(id,batch(id,false))
-     const rig=rigs.get(id)!,m=meshes[i]
+     const rig=rigs.get(id)!,m=meshes[i]??addActor(rig.geo)
+     m.visible=true
      m.geometry=rig.geo
      // Lift the rig slightly above its local clip plane.
      m.position.set(x,lift/cp+scale*.37,(y+scale*.37*cp-h)/sp)

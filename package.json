@@ -15,6 +15,9 @@
     "cove": "esbuild src/lab/cove-live.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/lab/cove/live.mjs",
     "cove:bake": "npm run cove && node studio/bake-cove.cjs",
     "combat": "esbuild src/lab/duel-live.ts --bundle --format=esm --minify --target=es2020 --outfile=docs/lab/combat/rig.mjs",
+    "formation": "node studio/bake-formation.cjs --live",
+    "formation:bake": "npm run formation && node studio/bake-formation.cjs",
+    "formation:test": "node --test qa/formation.test.mjs && node qa/formation-mobile.cjs",
     "combat:ring": "node studio/bake-ring.cjs"
   },
   "keywords": [],
