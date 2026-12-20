@@ -1,6 +1,6 @@
 // Built by studio/build-arena.cjs. Only the standalone combat lab uses this worker.
 const prefix='windfarers-arena5-'
-const version=prefix+'264b80b8f63e90c1'
+const version=prefix+'295400070ee391f6'
 const files=["./","index.html","arena.css","arena.mjs","crew-idle.webp","crew-strike.webp","../combat/sky.webp","../combat/ring.webp","../../icon-192.png","../bloodline/faces.webp","../bloodline/ember.webp","../bloodline/brook.webp","../bloodline/fern.webp","../bloodline/voltclaw.webp","../bloodline/ashdrift.webp","../bloodline/cinderwing.webp","../bloodline/duskfire.webp","../bloodline/nightveil.webp","../bloodline/wraith.webp","../bloodline/nightbolt.webp","../bloodline/umbra.webp"]
 self.addEventListener('install',e=>e.waitUntil(
  caches.open(version).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())))

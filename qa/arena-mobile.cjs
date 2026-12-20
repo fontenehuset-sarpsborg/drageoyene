@@ -162,7 +162,7 @@ async function runArena(browser){
   const snapshot=()=>page.evaluate(()=>({
     state:{...document.body.dataset},
     cards:Array.from(document.querySelectorAll('.fighter'),b=>[
-      b.getAttribute('aria-label'),b.dataset.impact,b.dataset.loss,b.dataset.gain,b.dataset.factor,
+      b.getAttribute('aria-label'),b.dataset.impact,b.dataset.loss,b.dataset.gain,b.dataset.factor,b.dataset.critical,
       b.querySelectorAll('.focus .on').length,b.innerText
     ]),
     forecast:document.getElementById('forecast').innerText
@@ -181,6 +181,7 @@ async function runArena(browser){
       const factor=b.querySelector('.tag .factor')
       const rect=factor?.getBoundingClientRect()
       return {impact:b.dataset.impact,loss:b.dataset.loss,factor:b.dataset.factor,
+        critical:b.dataset.critical==='true',badge:/CRIT/.test(b.innerText),
         tag:b.querySelector('.tag').innerText,number:b.querySelector('.hp b').innerText,
         stripe:Math.max(0,stripe)/width(bar),multiplier:factor?.innerText,
         visible:!!rect?.width&&!!rect.height&&rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight}
@@ -198,6 +199,12 @@ async function runArena(browser){
       assert.equal(Number(card.multiplier.replace(/[^0-9.]/g,'')),Number(card.factor),label+' multiplier')
     }
     return cards
+  }
+  function criticalOnly(cards,primary=-1){
+    for(const [i,card] of cards.entries()){
+      assert.equal(card.critical,i===primary,'Wrong critical target on rival '+i)
+      assert.equal(card.badge,i===primary,'Missing or stale CRIT badge on rival '+i)
+    }
   }
   async function firePreview(s){
     const before=await snapshot()
@@ -431,6 +438,55 @@ async function runArena(browser){
     const next=await take(s,0,'signature',target)
     assert.ok(next.teams[1][0].hp<plan.beats[0].after.teams[1][0].hp,'Thorns should reflect the counter')
   }
+  async function result(s){
+    const win=s.winner===0
+    const team=s.teams[0].map(u=>u.id)
+    await page.waitForSelector('canvas#podium[data-ready=true]')
+    await check(win?'victory':'defeat')
+    const rows=await page.locator('#score [data-performance]').evaluateAll(list=>list.map(el=>({
+      id:el.dataset.performance,points:parseInt(el.querySelector('strong').innerText,10)
+    })))
+    assert.deepEqual(rows.map(r=>r.id).sort(),[...team].sort(),'Missing result for a teammate')
+    assert.ok(rows[0].points>0&&rows[0].points>=rows[1].points&&rows[1].points>=rows[2].points)
+    assert.equal(rows[0].id,win?'voltclaw':'ember')
+    assert.equal(await page.locator('#score [data-mvp]').getAttribute('data-mvp'),rows[0].id)
+    assert.equal(await page.locator('#advance').isVisible(),win)
+    // Reduced motion must paint a frame without waiting for a second tick.
+    assert.ok(await page.locator('#podium').evaluate(c=>{
+      const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+      const shades=new Set()
+      for(let i=0;i<pixels.length;i+=64)if(pixels[i+3]>100){
+        shades.add((pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2])
+        if(shades.size>32)return true
+      }
+      return false
+    }),'Blank podium')
+    await tap('#report')
+    await page.waitForSelector('#record[open]')
+    const turns=await page.locator('#entries h3').allInnerTexts()
+    assert.equal(turns.length,s.turn,'Battle log is missing turns')
+    assert.equal(turns[0],'Turn '+s.turn)
+    await tap('#record [data-close]')
+    await page.waitForSelector('#result[open]')
+    await tap('#retry')
+    await ready(0)
+    assert.equal(await page.locator('dialog[open]').count(),0)
+    await board(start(team,s.arena))
+  }
+  async function lose(s){
+    // Eclipse Peak punishes repeated Strikes. Use the actual commit control
+    // after each counter, including after an ally has been knocked out.
+    while(s.winner===null&&s.turn<20){
+      const d=await state()
+      assert.equal(d.move,'attack')
+      const plan=preview(s,{actor:+d.actor,target:+d.target,move:d.move})
+      assert.ok(plan)
+      await tap('#commit')
+      s=await outcome(plan)
+    }
+    assert.equal(s.winner,1,'The defeat scenario should finish with a rival win')
+    await result(s)
+  }
   async function win(s){
     // A reproducible starter strategy. The first knockout must release the
     // old target, and a defeated ally must be replaced without a dead turn.
@@ -449,10 +505,7 @@ async function runArena(browser){
     assert.ok(knockout)
     assert.ok(lostLead,'The scripted match should exercise automatic lead replacement')
     assert.equal(s.winner,0,'Starter team must win Sunlit Grove')
-    await check('victory')
-    await tap('#retry')
-    await ready(0)
-    await board(start(home))
+    await result(s)
   }
   async function editor(){
     await tap('#squad')
@@ -513,6 +566,7 @@ async function runArena(browser){
     await ready(0)
     assert.ok(await page.locator('#commit').isEnabled(),'Restart after pause left casting locked')
     await board(start(team,2))
+    await lose(start(team,2))
     await checkSaves()
   }
   async function smokeScreen(){
@@ -591,14 +645,29 @@ async function runArena(browser){
     assert.equal((await state()).turn,'1','Preview must not spend a turn')
     assert.equal(preview(battle,{actor:2,move:'skill',target:1}).beats[0].combo,'Shock')
     const chain=await targeting(battle,2,'skill',1)
+    criticalOnly(chain,1)
+    assert.deepEqual(chain.map(c=>+c.loss),[0,66,34],'Only the marked rival should take the 25% critical bonus')
+    assert.match(await page.locator('#forecast').innerText(),/crit/i)
     assert.equal(chain.filter(c=>c.impact==='secondary').length,1)
     assert.ok(chain.some(c=>c.impact==='secondary'&&+c.loss>0&&+c.loss<+chain[1].loss))
     assert.equal(chain.filter(c=>c.impact==='none'&&!c.visible).length,1)
     await check('shock-aim')
+    await tap('#info')
+    await page.waitForSelector('#details[open]')
+    const guide=await page.locator('#guide').innerText()
+    assert.match(guide,/crit/i)
+    assert.match(guide,/25%/)
+    const effects=await page.locator('#guide .effect').allInnerTexts()
+    assert.equal(effects.filter(text=>/CRIT/.test(text)).length,1)
+    assert.match(effects.find(text=>/CRIT/.test(text)),/Ashdrift.*66 HP.*25%/)
+    await check('critical-guide')
+    await tap('#details [data-close]')
     const selected=await snapshot()
     const redirect=await press('skill')
+    criticalOnly(await targeting(battle,2,'skill'),1)
     await redirect.over(unit(1,2))
     const redirected=await targeting(battle,2,'skill',2)
+    criticalOnly(redirected)
     assert.equal(redirected[1].impact,'secondary','The former target should now receive only the chain')
     await redirect.release(true)
     await settle()
@@ -641,6 +710,8 @@ async function runArena(browser){
     // suggested signature by switching allies must not spend a second turn.
     await resize(568,320)
     await tap('#squad')
+    const presets=await page.locator('#presets [data-preset]').evaluateAll(bs=>bs.map(b=>b.dataset.preset))
+    assert.deepEqual(presets.sort(),['frost','guard','storm','venom'])
     await tap('[data-preset="venom"]')
     await check('quick-teams')
     const launch=await page.locator('#launch').boundingBox()
@@ -658,7 +729,7 @@ async function runArena(browser){
     await outcome(preview(poisoned,{actor:1,target:0,move:'signature'}))
     await checkSaves()
     assert.deepEqual(issues,[])
-    console.log('PASS arena '+engine,mode,'six sizes, hold aim, HP, cancel, chain, typed status, KO, victory, offline, signature, allies, cooldown, stun and thorns')
+    console.log('PASS arena '+engine,mode,'six sizes, hold aim, HP, cancel, critical chain, typed status, KO, victory, defeat, MVP, battle log, offline, signature, allies, cooldown, stun and thorns')
   }catch(e){
     console.error('Arena',engine,await state().catch(()=>null),issues)
     await shot('failure').catch(()=>{})

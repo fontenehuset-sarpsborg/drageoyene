@@ -1,6 +1,6 @@
 # Windfarers • 2.5D art direction
 
-## Combat 6.0 · Six dragons at a glance
+## Combat 7.0 · Battle Feel
 
 [Play the arena](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Rules and checks](COMBAT.md)
 
@@ -13,6 +13,10 @@ Use the approved Dragon Book model at combat detail for both teams, including mi
 - Use a teal rim for the signature and a greener face for ally support. Repeat the signature glyph on the squad card, in the guide and beside a rival who is about to use it. A clock and remaining turn count replace the focus gem while it recharges. Align labels clear of the aim path, even on 320px displays.
 - Give every signature a distinct shape at impact. Reserve rain, falling lights and a thorn shield for teammates. Nightveil moves between two portals. Wraith leaves an ice burst on the next hit. Draw Umbracrown’s trails inward. Let numbers, icons and text preserve the same information at low motion and with sound off.
 - Keep the sky, floating perches and contact shadows separate from the actors. Keep the face above the rim. Project breath from the moving jaw. Clear the spell row during a cast, move the name to the header and reserve the centre for the flight and impact. Limit the strongest camera move to ultimates.
+- Give attacks a visible preparation, release and recovery. Move the jaw with the body and let the element leave it on release. Draw fire in pointed tongues, Water in curling ribbons, Nature in leaves and thorns, Electric in forks, Smoke in spirals and Dark in tapered shadows. Keep one dominant shape per ultimate. Embertail sends a phoenix, Reedwing a cresting wave and Umbracrown a crowned eclipse. Match the effect to the move’s element, including on dual-element dragons.
+- At contact, let the target recoil and the HP change together. Scale the reaction to damage, soften it under a shield and show a dodge as a sidestep. Stop briefly on heavy hits. Keep the camera, actors, HP plates and effects in register. Keep the controls still. Use an outlined number with its own dark backing for a short qualifier such as Guard or KO. Separate the gold CRIT badge from the type multiplier. Only the affected dragon gets the badge.
+- When sound is on, give the projectile a windup, then start the contact sound on the exact frame of the HP change. Give each dragon a short musical call. Preserve the silence of Pause. Respect low motion with a stationary camera, stationary subjects and one held victory pose. The player can read the outcome with sound off.
+- Place the team MVP on the central floating perch, with two smaller teammates facing in. Repeat the portrait, name and point breakdown below. Reserve the gold rays, rising sparkles, three celebratory hops and the winning call for victory. Use softer light for a draw or loss. Check the podium at both phone orientations and keep every button at least 44 pixels.
 - Review the six starting silhouettes at 320 × 568 and 568 × 320 before judging larger screens. Check the Water mark on Ashdrift, Haze on a lower reserve and a mirror match at Eclipse Peak. Test the no-WebGL poses and low motion separately.
 
 ## Dragon Book · One identity per species

@@ -1,14 +1,16 @@
-// Combat 6.0. A cast is a function of the battle clock and the current jaw
+// Combat 7.0. A cast is a function of the battle clock and the current jaw
 // projection. Pausing, changing speed or scrubbing leaves the particles in place.
-type Pen=CanvasRenderingContext2D
+import {ultimates} from './ultimate'
+export type Pen=CanvasRenderingContext2D
 type Pt={x:number,y:number}
 type Cast={
   id:string,move:'attack'|'mark'|'skill'|'signature'|'ultimate',p:number,
   source:Pt,target:Pt,others:Pt[],size:number,reduced:boolean,dodged?:boolean,
+  critical?:boolean,element?:string,
   caster?:Pt,home?:Pt,kindled?:boolean,self?:boolean,reflections?:Pt[],shattered?:Pt[]
 }
 type Paint=string|CanvasGradient
-type Tones=[string,string,string,string,string]
+export type Tones=[string,string,string,string,string]
 const {PI,sin,cos,min,max,hypot,atan2}=Math, tau=PI*2
 const hit=.57
 const limit=(x:number)=>min(1,max(0,x))
@@ -284,11 +286,122 @@ function progress(p:number){
   const u=flight(p)
   return u*(.64+.36*u)
 }
+// All marks carry the element of the spell. A mixed dragon can use a
+// different element for its Mark and Skill, even with the same silhouette.
+const families:Record<string,string>={
+  Fire:'ember',Water:'brook',Nature:'fern',Electric:'voltclaw',Smoke:'ashdrift',Dark:'nightveil'
+}
+function element(c:Pen,t:Tones,key:string,x:number,y:number,r:number){
+  switch(key){
+    case 'ember':
+      stamp(c,'blaze',x,y,r,-1.48,t[2],t[0],.2)
+      stamp(c,'blaze',x,y+r*.17,r*.62,-1.56,t[4]);break
+    case 'brook':
+      stamp(c,'drop',x,y,r,1.57,t[2],t[0],.19)
+      stamp(c,'drop',x-r*.14,y+r*.23,r*.38,1.57,t[4]);break
+    case 'fern':leaf(c,t,x,y,r,-.75);break
+    case 'voltclaw':
+      stamp(c,'spark',x,y,r*.89,.08,t[3],t[0],.18)
+      stamp(c,'spark',x,y,r*.62,.08,t[4]);break
+    case 'ashdrift':
+      for(const [dx,dy] of [[-.38,.2],[.37,.15],[0,-.34]]){
+        circle(c,x+r*dx,y+r*dy,r*.51,t[0]);circle(c,x+r*dx,y+r*dy,r*.38,t[3])
+      }
+      break
+    default:
+      stamp(c,'crescent',x+r*.18,y,r,3.7,t[3],t[0],.22)
+      stamp(c,'star',x+r*.33,y-r*.21,r*.36,0,t[4],t[0],.12)
+  }
+}
+function wakeLines(c:Pen,t:Tones,l:number,r:number,u:number,swing:number){
+  for(const k of [-1,1]){
+    const a=k*r*(.72+.33*sin(11*u+k)),b=r*(.91+.44*cos(u*10+k))
+    const path=new Path2D()
+    path.moveTo(-l,0)
+    path.bezierCurveTo(-l*.69,a*3,-l*.31,-k*b*swing,0,0)
+    path.bezierCurveTo(-l*.32,-k*(b-r*.16)*swing,-l*.69,a*2.19,-l,0)
+    const ribbon=c.createLinearGradient(-l,0,0,0)
+    ribbon.addColorStop(0,t[1]+'00')
+    ribbon.addColorStop(.36,t[2]+'e6')
+    ribbon.addColorStop(.85,t[3])
+    ribbon.addColorStop(1,t[4])
+    c.fillStyle=ribbon;c.fill(path)
+  }
+}
+function embers(c:Pen,s:Cast,t:Tones,r:number,q:number){
+  // Save the largest silhouette for the primary. Secondary impact flecks
+  // follow the actual element, including Smoke on Cinderwing's skill.
+  const family=families[s.element||'']||s.id
+  const u=1-(1-q)**3
+  for(let i=0;i<5;i++){
+    const a=i*tau/5-.61+q*.88,k=r*(.24+.15*seed(i+3))*(1-.61*q)
+    const d=r*(.43+1.03*u)
+    const x=cos(a)*d,y=sin(a)*d
+    if(family==='fern')leaf(c,t,x,y,k,a+q)
+    else if(family==='voltclaw')stamp(c,'spark',x,y,k,a+PI*.5,t[3],t[0],.17)
+    else if(family==='brook')stamp(c,'drop',x,y,k,a,t[3],t[1],.21)
+    else if(family==='ashdrift'){
+      circle(c,x,y,k,t[0]+'b5')
+      circle(c,x,y,k*.76,t[3])
+    }else if(family==='ember')stamp(c,'blaze',x,y,k*1.4,a,t[3],t[1],.19)
+    else stamp(c,'crescent',x,y,k,a+.38,t[3],t[0],.2)
+  }
+}
+function charge(c:Pen,t:Tones,r:number,p:number){
+  // A ring of fragments converges on the moving jaw as the wings lift.
+  const u=ease(p/.17)
+  const radius=(2.13-u*1.28)*r
+  glyph(c,t,0,0,r*(.55+u*.46),p*5)
+  for(let i=0;i<6;i++){
+    const a=i*PI/3-u*.75
+    stamp(c,'shard',cos(a)*radius,sin(a)*radius,r*(.14+.23*(1-u)),a,t[3],t[0],.19)
+  }
+}
+function strike(c:Pen,t:Tones,l:number,r:number,u:number){
+  for(let k=-1;k<=1;k++){
+    const w=r*(k?.64:1),len=l*(k?.78:1)
+    const y=r*k*(1+.22*sin(8*u))
+    const g=c.createLinearGradient(-len,0,0,0)
+    g.addColorStop(0,t[1]+'00');g.addColorStop(.45,t[2]);g.addColorStop(1,t[4])
+    c.beginPath();c.moveTo(-l,0)
+    c.quadraticCurveTo(-len*.43,y*1.47+w*.87,0,y)
+    c.quadraticCurveTo(-len*.43,y*1.47-w*.87,-l,0)
+    c.fillStyle=g;c.fill()
+    stamp(c,'shard',-w*1.17-Math.abs(y),y,1.18*w,.02*k,t[3],t[0],.21)
+    stamp(c,'shard',-w*.98-Math.abs(y),y,.79*w,.02*k,'#ffffff')
+  }
+}
+function critical(c:Pen,s:Cast,r:number){
+  const q=limit((s.p-hit)/.31)
+  if(q>=1)return
+  const u=s.reduced?.36:ease(q*2.45)
+  const d=r*(s.reduced?1.11:.7+.84*u)
+  c.save();c.translate(s.target.x,s.target.y)
+  c.globalAlpha*=1-ease((q-.38)/.62)
+  for(let i=0;i<4;i++){
+    const a=PI*.5*i+.08,b=a+PI*.5-.16
+    circle(c,0,0,d,'#8c380e',3.3,a,b);circle(c,0,0,d,'#fff28c',1.7,a,b)
+    stamp(c,'star',cos(a-.08)*d,sin(a-.08)*d,r*.33,a+.12,'#ffec70','#7c2b18',.17)
+  }
+  const flare=s.reduced?0:1-ease(q*2.46)
+  if(flare>0){
+    const length=r*flare*1.35
+    stamp(c,'star',0,0,length,.21,'#ffd34d','#792c1a',.054)
+    stamp(c,'star',0,0,length*.72,.98,'#fff8a5')
+    stamp(c,'star',0,0,length*.8,.21,'#ffffff')
+  }
+  c.restore()
+}
+
+const effects={stamp,halo,circle,leaf,bubble,eclipse,bolt,seed,ease}
+export type Effects=typeof effects
+const {crest}=ultimates(effects)
+
 // Taper both ends of the projectile, including on the shortest cast.
 function send(c:Pen,s:Cast,t:Tones,d:number,r:number){
   const {id,p,move}=s
   const u=flight(p)
-  const x=d*progress(p),l=min(x,11*r)*(1-ease((p-hit)/.088))
+  const x=d*progress(p),l=min(x,(move==='ultimate'?15:12)*r)*(1-ease((p-hit)/.088))
   if(l<.5)return
   r=min(r,l*.28)
   const simple=move==='attack'||move==='mark'
@@ -296,29 +409,46 @@ function send(c:Pen,s:Cast,t:Tones,d:number,r:number){
   c.globalAlpha*=1-ease((p-hit)/.095)
   c.translate(x,0)
   halo(c,-r,0,r*2.16,t[2])
-  if(simple){
-    const path=new Path2D()
-    path.moveTo(-l,0);path.quadraticCurveTo(-l*.4,-r*1.22,0,0)
-    path.quadraticCurveTo(-l*.36,r*1.22,-l,0)
-    const g=c.createLinearGradient(-l,0,0,0)
-    g.addColorStop(0,t[2]+'00');g.addColorStop(.55,t[1]);g.addColorStop(1,t[3])
-    c.fillStyle=g;c.fill(path)
-    stamp(c,move==='mark'?'star':'shard',-.72*r,0,.94*r,move==='mark'?p*5:0,t[4],t[0],.13)
+  const angle=atan2(s.target.y-s.source.y,s.target.x-s.source.x)
+  if(move==='attack')strike(c,t,l,r,u)
+  else if(move==='mark'){
+    wakeLines(c,t,l,r*1.21,u,2.78)
+    for(let i=0;i<5;i++){
+      const v=(seed(i)-u+1)%1
+      stamp(c,'star',-v*l,sin(PI*v*2)*r*.68,r*.36*sin(PI*v),i+u,t[4],t[1],.11)
+    }
+    c.save();c.translate(-.81*r,0);c.rotate(-angle)
+    circle(c,0,0,r*1.09,t[0]+'cd')
+    glyph(c,t,0,0,r*1.13,u*1.34)
+    element(c,t,families[s.element||'']||id,0,0,r*.78)
+    c.restore()
   }else{
+    const full=move==='ultimate'
+    wakeLines(c,t,l,r*(full?1.44:1.18),u,full?3.57:2.32)
     if(id==='ember'||id==='duskfire')plume(c,t,l,r,p,id==='duskfire')
     else if(id==='brook')tide(c,t,l,r,p)
     else if(id==='fern')vine(c,t,l,r,p)
     else if(id==='voltclaw'||id==='nightbolt')bolt(c,t,l,r,p,id==='nightbolt')
     else if(id==='ashdrift')haze(c,t,l,r,p)
-    else if(id==='cinderwing')coal(c,t,l,r,p)
+    else if(id==='cinderwing'){
+      if(!full)haze(c,t,l,r*.92,p)
+      coal(c,t,l,r*(full?1:.78),p)
+    }
     else{
       wake(c,t,l,r,p,id==='wraith')
-      if(id==='umbra'){
+      if(id==='umbra'&&!full){
         c.save();c.translate(-r,0)
         c.rotate(-atan2(s.target.y-s.source.y,s.target.x-s.source.x))
-        eclipse(c,t,0,0,r,p,move==='ultimate');c.restore()
+        eclipse(c,t,0,0,r,p,false);c.restore()
       }
     }
+  }
+  if(move==='ultimate'&&p<hit){
+    c.save();c.translate(-r*.94,0)
+    c.rotate(id==='ember'?PI*.5:-angle)
+    c.globalAlpha*=1-ease((p-.50)/.07)
+    crest(c,id,t,r*(.88+.42*ease(u*2)),u,true)
+    c.restore()
   }
   if(!simple)for(let i=0;i<12;i++){
     const v=(seed(i)-u*1.23+2)%1,k=sin(v*PI)
@@ -362,48 +492,6 @@ function branch(c:Pen,s:Cast,t:Tones,point:Pt,r:number){
     else stamp(c,'star',0,0,r*.81*u,.2,t[3],t[1],.21)
   }
   c.restore()
-}
-// An ultimate has a distinct impact silhouette. Keep the brightest shape at
-// the chest, leaving space on either side for the face and the damage label.
-function finish(c:Pen,id:string,t:Tones,r:number,q:number){
-  const a=q*1.22
-  if(id==='umbra'){
-    eclipse(c,t,0,0,r*.88*(1-ease((q-.35)/.55)),.57+q*.43,true)
-  }else if(id==='ember'){
-    for(const side of [-1,1]){
-      c.save();c.scale(side,1)
-      for(let k=0;k<3;k++){
-        const x=.23+q*.86-k*.29
-        stamp(c,'feather',0,0,r*(1.24-k*.19),x,t[k+1],t[0],.044)
-      }
-      c.restore()
-    }
-    stamp(c,'blaze',0,0,r*.76,-1.38,t[3])
-  }else if(id==='brook'||id==='ashdrift'){
-    for(let i=0;i<4;i++){
-      const b=i*PI*.5+a
-      stamp(c,'crescent',r*.63*cos(b),r*.63*sin(b),r*.83,b+.62,t[2],t[0],.075)
-      stamp(c,'crescent',r*.68*cos(b),r*.68*sin(b),r*.57,b+.62,t[3])
-    }
-  }else if(id==='wraith'||id==='nightveil'){
-    for(const k of [1,-1]){
-      const b=(k===1?0:PI)+a
-      stamp(c,'crescent',cos(b)*r*.51,sin(b)*r*.51,r,b,t[2],t[0],.08)
-      if(id==='nightveil')stamp(c,'blaze',k*.75*r,-.6*r,r*.76,-1.6,t[3],t[1],.11)
-      else stamp(c,'star',-.76*r*sin(b),.76*r*cos(b),r*.32,0,t[3],t[1],.16)
-    }
-  }else{
-    for(let i=0;i<6;i++){
-      const b=i*PI/3+a
-      if(id==='fern')stamp(c,'thorn',r*.3*cos(b),r*.3*sin(b),r*.83,b,t[2],t[0],.071)
-      else if(id==='duskfire'||id==='cinderwing')stamp(c,'blaze',r*.54*cos(b),r*.54*sin(b),r*.73,b,t[1],t[2],.19)
-      else{
-        c.save();c.rotate(b);c.translate(1.17*r,0)
-        bolt(c,t,r*.7,r*.14,q*.55,id==='nightbolt')
-        c.restore()
-      }
-    }
-  }
 }
 // Signatures borrow the silhouettes and palette of the actors. Their paths
 // meet on the same frame as the turn resolver, including team-wide support.
@@ -672,21 +760,33 @@ function impact(c:Pen,s:Cast,t:Tones,point:Pt,r:number,secondary=false){
   }
   if(reduced){
     // A stable cue with no moving projectile, growing ring or flare.
-    if(move==='mark')glyph(c,t,0,0,r*.65,0)
+    if(move==='mark'){
+      glyph(c,t,0,0,r*.76,0)
+      element(c,t,families[s.element||'']||id,0,0,r*.49)
+    }
     else if(full){
-      finish(c,id,t,r*.48,.14)
+      crest(c,id,t,r*.59,.14)
       stamp(c,'star',0,0,r*.18,0,t[4])
     }else if(move==='attack')stamp(c,'slash',0,0,r*.81,-.21,t[3],t[0],.18)
     else stamp(c,'star',0,0,r*.37,.24,t[3],t[0],.14)
     c.restore();return
   }
   const radius=r*(.47+.7*out)
-  if(full)finish(c,id,t,radius,q)
-  if(move==='mark')glyph(c,t,0,0,r*(.69+out*.42),q*.78)
+  if(full){
+    c.save()
+    c.translate(0,r*out*.42)
+    crest(c,id,t,radius*.86*(1-.25*ease((q-.43)/.46)),q)
+    c.restore()
+  }
+  if(!full&&move!=='attack'&&move!=='mark')embers(c,s,t,r,q)
+  if(move==='mark'){
+    circle(c,0,0,r*(.69+out*.42),t[0]+'ab')
+    glyph(c,t,0,0,r*(.69+out*.42),q*.78)
+    element(c,t,families[s.element||'']||id,0,0,r*.78)
+  }
   else if(move==='attack'){
     for(let i=-1;i<=1;i++){
-      const x=(q-.3)*r*.45+i*r*.45
-      stamp(c,'slash',x,-i*r*.27,r*1.06,-.07,t[4],t[0],.15)
+      blade(c,t,r*(i?.97:1.34),-.07+i*.26)
     }
   }else if(full&&id==='umbra'){
     circle(c,0,0,radius*1.48,t[3],1.7*(1-q))
@@ -715,7 +815,9 @@ export function magic(c:Pen,s:Cast):void{
   if(!(p>0&&p<1&&size>0))return
   const dx=target.x-source.x,dy=target.y-source.y
   const special=move==='signature',full=move==='ultimate'
-  const t=(special&&signatureTones[id])||tones[id]||tones.ember
+  const family=families[s.element||'']
+  const t=(special&&signatureTones[id])||(move==='mark'&&tones[family])||
+    (move==='skill'&&id==='cinderwing'&&tones.ashdrift)||tones[id]||tones.ember
   const r=max(11,min(size*.104,21))*(full ? 1.32 : move==='skill'||special ? 1 : move==='mark' ? .8 : .67)
   c.save()
   c.lineJoin=c.lineCap='round'
@@ -727,7 +829,7 @@ export function magic(c:Pen,s:Cast):void{
     if(p<.31){
       const u=ease(p/.13)*(1-ease((p-.14)/.17))
       c.save();c.translate(source.x,source.y);c.globalAlpha*=u
-      if(full)glyph(c,t,0,0,r*1.02,p*4)
+      if(full)charge(c,t,r,p)
       starburst(c,t,r*.68*u,.25);c.restore()
     }
     if(special&&id==='brook'){
@@ -756,6 +858,7 @@ export function magic(c:Pen,s:Cast):void{
   if(p>=hit){
     impact(c,s,t,target,r*1.47)
     for(const point of others)impact(c,s,t,point,r*.94,true)
+    if(s.critical&&!s.dodged)critical(c,s,r*(full?1.73:1.49))
     if(s.shattered?.length&&!reduced){
       const q=limit((p-hit)/.32)
       for(const pt of s.shattered)for(let i=0;i<6;i++){

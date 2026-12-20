@@ -269,7 +269,7 @@ body[data-side="0"] #action b{color:#adffc1}
 
 .tag .threat{display:inline-grid;place-items:center;border-radius:50%;margin:-4px -4px -3px 2px;width:18px;height:18px;background:#381b4a;box-shadow:0 0 0 1px #ffda87;vertical-align:middle}
 .fighter .tag .threat svg{width:16px;height:16px;margin:0;stroke:none}
-#presets:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 10px}
+#presets:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 10px}
 #presets button{padding:4px 0;gap:2px;flex-direction:column;line-height:1.1;font-size:12px;border-radius:12px}
 #presets button>span{display:flex}
 #presets .face{width:24px;background-color:#85bad4;box-shadow:0 0 0 1px #c4edfe}
@@ -293,3 +293,93 @@ body[data-side="0"] #action b{color:#adffc1}
  #arenaHint{font-size:12px}
 }
 
+
+/* Combat 7.0 · Separate the team bonus from elemental affinity. */
+[data-critical=true] .ailments i:first-child,#action em,[data-mvp] span{
+ background:linear-gradient(#fff9bd 0%,#ffd465 57%,#ffaf41);color:#4c250c;
+ text-shadow:0 1px #fff4ad;box-shadow:0 1px 3px #0b1b45a8;
+ border:1px solid #fff0a6;border-radius:7px;font-weight:900;font-style:normal
+}
+#action em{display:inline-block;font-size:.7em;letter-spacing:.02em;vertical-align:2px;padding:2px 4px 1px}
+[data-critical=true] .ailments i:first-child{letter-spacing:.025em}
+@container(max-width:205px){#action:has(em){font-size:13px}}
+@media(max-width:385px){
+ #presets .face{width:20px}
+ #presets .face+.face{margin-left:-4px}
+}
+#result{overflow-y:auto;scrollbar-width:thin}
+#score{display:grid;gap:8px;min-width:0;flex:none}
+.ceremony{position:relative;isolation:isolate}
+.ceremony:before{content:"";position:absolute;inset:-14px -14px 0;z-index:-1;border-radius:19px;
+ background:linear-gradient(#09244de6,#12549485 41%,#96e1ff33 72%,#123553),url(../combat/sky.webp) 20% 30%/cover}
+#score h2{font-size:clamp(31px,5.5vh,46px);color:#fff2b5;letter-spacing:-.04em;text-shadow:0 2px #ce732c,0 4px #48312c,0 5px 12px #0c214e}
+#podium{width:100%;max-height:24vh;display:block;aspect-ratio:420/172;object-fit:contain;margin:0 auto}
+[data-mvp]{position:relative;display:inline-flex;align-items:center;gap:8px;justify-content:center;
+ font-size:clamp(19px,4vh,26px);margin-top:-7px;border:1.5px solid #ffdc77;border-radius:30px;padding:5px 17px 5px 9px;
+ background:linear-gradient(#204a78,#0a2046);color:#fff9cf;box-shadow:inset 0 1px #ffefb840,0 3px 0 #472b19,0 6px 9px #13275263}
+[data-mvp] span{font:900 12px/1.1 system-ui;letter-spacing:.06em;padding:3px 6px}
+.best{font-size:13px;color:var(--light);text-wrap:balance;margin:4px 0 8px}
+.breakdown{min-width:0}
+[data-performance]{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 9px;border-radius:12px;margin-top:4px;background:#061c3696;border:1px solid #6cafdd52}
+[data-performance]:nth-child(2){border-color:#f1b14b;background:linear-gradient(90deg,#78462877,#10284e)}
+[data-performance] .face{width:34px;flex:none;background-color:#72b2da;box-shadow:0 0 0 1px #99e5ff}
+[data-performance] strong{margin-left:auto;color:var(--gold);font-size:17px;white-space:nowrap}
+[data-performance] small{font-size:10px}
+#score [data-performance] p{margin:0;color:#cbe9ff;font-weight:600;font-size:12px;line-height:1.3}
+#result[data-won=false] .ceremony:before{filter:saturate(.58) brightness(.8)}
+#result[data-won=false] #ending{color:#daeaff;text-shadow:0 3px #11385e}
+@media(max-height:720px),(max-width:375px){
+ #score{gap:4px}
+ #score h2{font-size:31px}
+ #result[open]{gap:9px;padding:10px;font-size:13px}
+ .ceremony:before{inset:-9px -9px 0}
+ #podium{max-height:21vh}
+ .best{margin:5px 0;font-size:12px}
+ [data-performance]{padding:3px 6px}
+ [data-performance] .face{width:29px}
+ [data-performance] strong{font-size:15px}
+ #score [data-performance] p{font-size:11px}
+ #result .row button{padding-inline:4px}
+}
+@media(orientation:landscape) and (min-width:534px) and (max-height:550px){
+ #result[open]{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:min(96vw,780px);padding:10px}
+ #result>*{margin:0}
+ #result #score{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+ #result .ceremony:before{inset:-9px -4px -2px -9px;border-radius:19px 9px 9px 9px}
+ #podium{max-height:37vh}
+ #result .row{display:contents}
+ #advance:not([hidden])~#report{grid-column:1/-1}
+ #result:has(#advance:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #result:has(#advance:not([hidden])) #report{grid-column:auto}
+ #result .row button,#result>button{padding:0 3px}
+}
+body[data-motion=low] dialog[open],body[data-motion=low] #belt button.charged .glyph{animation:none}
+
+.tools{display:flex;gap:6px}
+#volume[aria-pressed=true] .off,#volume[aria-pressed=false] .on{display:none}
+#volume[aria-pressed=false]{color:#e5f5ff;border-color:#a1c6e4}
+#volume svg{width:20px}
+#field.touching .fighter:focus-visible{outline:none}
+body[data-phase=casting] #reply{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:420px){
+ .tools{gap:4px}
+ .tools button{width:44px;height:44px}
+ #top #live{max-width:calc(100% - 190px)}
+ #top #live:not(:empty){padding-inline:5px}
+ body[data-phase=casting] #top #live{font-size:clamp(14px,4vmin,17px)}
+}
+@media(max-width:353px){
+ #top #location,#top #live{left:45%}
+ #top #live{max-width:calc(100% - 165px)}
+ #top #place{font-size:17px}
+ #squad{padding:0 8px}
+}
+
+@media(max-width:353px){
+ body[data-phase=ready] #top:has(#live:not(:empty)) #location{visibility:hidden}
+ body[data-phase=ready] #board #top #live{top:50%;font-size:11px;max-width:calc(100% - 165px)}
+}
+@media(max-height:590px) and (orientation:portrait){
+ #podium{max-height:18vh}
+ #result[open]{gap:7px}
+}

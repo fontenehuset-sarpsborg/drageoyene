@@ -4,7 +4,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#112e51">
- <title>Combat Lab 6.0 · Dragon Isles</title>
+ <title>Combat Lab 7.0 · Dragon Isles</title>
  <link rel="icon" href="../../icon-192.png">
  <link rel="stylesheet" href="arena.css">
  <link rel="preload" as="image" href="../combat/sky.webp">
@@ -12,7 +12,7 @@
 </head>
 <body data-phase="loading">
 <div id="symbols"></div>
-<main id="board" aria-label="Combat Lab 6.0">
+<main id="board" aria-label="Combat Lab 7.0">
  <div id="sky"></div>
  <div id="scene">
   <canvas id="floor" aria-hidden="true"></canvas>
@@ -23,7 +23,10 @@
   <button id="squad" aria-label="Choose squad and arena"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5L12 2Z"/><path d="m8 12 4-5 4 5-4 4Z"/></svg>Squad</button>
   <div id="location"><h1 id="place">Dragon Isles</h1><div id="round"></div></div>
   <div id="live" role="status" aria-live="polite"></div>
-  <button id="pause" class="round" aria-label="Pause and options"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button>
+  <div class="tools">
+   <button id="volume" class="round" aria-label="Turn sound on"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+   <button id="pause" class="round" aria-label="Pause and options"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button>
+  </div>
  </header>
  <div id="field"></div>
  <div id="belt" role="group" aria-label="Spells"></div>
@@ -53,12 +56,12 @@
  <div class="scroll" id="guide"></div>
 </dialog>
 <dialog id="settings" class="panel" aria-labelledby="settingsTitle">
- <div class="row"><div><small>COMBAT LAB 6.0</small><h2 id="settingsTitle">Game paused</h2></div><button class="round" data-close aria-label="Resume"></button></div>
+ <div class="row"><div><small>COMBAT LAB 7.0</small><h2 id="settingsTitle">Game paused</h2></div><button class="round" data-close aria-label="Resume"></button></div>
  <div class="settingsgrid">
   <button id="sound">Sound</button><button id="speed">Speed</button>
   <button id="reduce">Motion</button><button id="graphics">Graphics</button>
  </div>
- <p id="help">Pick an ally. Hold to compare, then drag or tap a target and Cast. The fourth spell is unique to each dragon. Rain and Thorns go on your team. Strike gains one focus, Mark gains two. An attack spell on a mark triggers a combo.</p>
+ <p id="help">Pick an ally. Hold to compare, then drag or tap a target and Cast. The fourth spell is unique to each dragon. Rain and Thorns go on your team. Strike gains one focus, Mark gains two. Switch dragons to trigger an elemental combo for a critical hit.</p>
  <button id="log">Battle log</button>
  <div class="row"><button id="restart">Restart</button><button id="change">Change squad</button></div>
  <button class="gold" data-close>Resume</button>

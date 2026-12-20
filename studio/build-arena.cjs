@@ -35,7 +35,7 @@ self.addEventListener('fetch',e=>{
    if(fs.readFileSync(worker,'utf8')!==source)throw Error('Stale arena cache')
    if(!fs.readFileSync(file).equals(bundle.outputFiles[0].contents))throw Error('Stale combat bundle')
  }else fs.writeFileSync(worker,source)
- console.log('Combat 6.0',ids.length,'species',assets.length,'cached resources',version)
+ console.log('Combat 7.0',ids.length,'species',assets.length,'cached resources',version)
 }
 module.exports={buildArena}
 if(require.main===module)buildArena(process.argv.includes('--check')).catch(e=>{console.error(e);process.exitCode=1})

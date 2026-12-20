@@ -8,7 +8,7 @@ import {ids} from '../docs/lab/arena/rules.mjs'
 import {buildArena} from '../studio/build-arena.cjs'
 import {frameMonitor} from '../src/lab/arena/pacing.mjs'
 
-test('Combat 6.0 · only sustained low frame rates request the 2.5D renderer',()=>{
+test('Combat 7.0 · only sustained low frame rates request the 2.5D renderer',()=>{
   const m=frameMonitor()
   const feed=(n,dt)=>Array.from({length:n},()=>m.add(dt)).some(Boolean)
   assert.equal(feed(2,1800),false)
@@ -24,7 +24,7 @@ test('Combat 6.0 · only sustained low frame rates request the 2.5D renderer',()
   assert.equal(m.add(520),true)
 })
 
-test('Combat 6.0 · shared actor, gesture and spell layout',()=>{
+test('Combat 7.0 · shared actor, gesture and spell layout',()=>{
   for(const [w,h] of [[320,568],[375,667],[390,844],[430,932],[568,320],[844,390],[768,1024],[1366,768]]){
     const top=h<635?54:58,bottom=h-(h<=390?65:h<635?73:91)
     const {seats,belt,size,tall}=layout(w,top,bottom)
@@ -46,7 +46,7 @@ test('Combat 6.0 · shared actor, gesture and spell layout',()=>{
   }
 })
 
-test('Combat 6.0 · every baked pose has a matching jaw and atlas cell',()=>{
+test('Combat 7.0 · every baked pose has a matching jaw and atlas cell',()=>{
   assert.deepEqual(atlas.ids,ids)
   for(const [pose,jaw] of Object.entries(atlas.anchors)){
     assert.equal(jaw.length,12)
@@ -57,7 +57,7 @@ test('Combat 6.0 · every baked pose has a matching jaw and atlas cell',()=>{
     for(const [x,y] of jaw)assert.ok(x>0&&x<atlas.width/2&&y<0&&y>-atlas.floor)
   }
 })
-test('Combat 6.0 · bundle, offline files and cache key are current',()=>buildArena(true))
-test('Combat 6.0 · all 165 squads and the Wraith regression',()=>{
+test('Combat 7.0 · bundle, offline files and cache key are current',()=>buildArena(true))
+test('Combat 7.0 · all 165 squads and the Wraith regression',()=>{
   execFileSync(process.execPath,['qa/arena-balance.mjs'],{stdio:'inherit'})
 })

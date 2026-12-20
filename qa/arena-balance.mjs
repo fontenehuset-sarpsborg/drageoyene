@@ -1,4 +1,4 @@
-// Combat Lab 6.0 sweeps. These win counts describe deterministic policies.
+// Combat Lab 7.0 sweeps. These win counts describe deterministic policies.
 // --quick checks one seating per trio.
 import assert from 'node:assert/strict'
 import {ids,arenas,allMoves,legal,start,preview,intent,profile} from '../docs/lab/arena/rules.mjs'

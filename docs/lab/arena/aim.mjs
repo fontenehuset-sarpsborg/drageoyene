@@ -19,7 +19,7 @@ export function project(state,beat){
    const role=blocked&&!loss&&!dodged?'blocked':rival?
      main?'primary':loss||status?'secondary':'none':
      main||gain||status?'support':'none'
-   return {role,main,status,loss,gain,hp:unit.hp-loss+gain,factor:struck?.factor??null}
+   return {role,main,critical:!!struck?.critical,status,loss,gain,hp:unit.hp-loss+gain,factor:struck?.factor??null}
  }))
 }
 

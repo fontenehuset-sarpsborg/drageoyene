@@ -1,6 +1,8 @@
 # Drageøyene – Vindfarerne
 
-[**Play Combat Lab 6.0**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Lead with Umbracrown on Eclipse Peak](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Moves, balance and tests](design/COMBAT.md)
+[**Play Combat Lab 7.0 · Battle Feel**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Lead with Umbracrown on Eclipse Peak](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Moves, balance and tests](design/COMBAT.md)
+
+[Try a critical Shock](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=storm&arena=0). Drag **Mark** to Ashdrift with Reedwing. Tap Voltclaw, check the predicted damage and tap **Cast**. Turn on the speaker to hear each dragon’s call. The winning team celebrates on the podium, with the MVP in the centre.
 
 Pick three of eleven species under **Squad**. Each has a unique fourth spell. Drag it to a rival, or use Rain and Thorns on allies. Try [Venom](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=venom&arena=0), [Shatter](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=frost&arena=0) or [Guard](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=guard&arena=0). On the Venom team, drag Ashdrift’s **Venom** to Mossback, tap Duskfire and use **Burst** on the same rival. Practice stores squad choices and settings separately from the book and campaign.
 

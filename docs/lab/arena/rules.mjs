@@ -1,10 +1,11 @@
-// Combat Lab 6.0. A single deterministic resolver feeds both previews and
+// Combat Lab 7.0. A single deterministic resolver feeds both previews and
 // animation beats. No random state, campaign state, or clock is consulted.
 import {book} from '../bloodline/book.mjs'
 import {accepts,affinity,recipients} from './matchups.mjs'
 import {signatures} from './signatures.mjs'
 
 export const ids=Object.freeze(['ember','brook','fern','voltclaw','ashdrift','cinderwing','duskfire','nightveil','wraith','nightbolt','umbra'])
+export const criticalMultiplier=1.25
 export const moves=Object.freeze(['attack','mark','skill','ultimate'])
 export const allMoves=Object.freeze([...moves.slice(0,3),'signature','ultimate'])
 export const arenas=[
@@ -71,7 +72,7 @@ export function profile(id){
 
 function unit(id){
  const {hp,attack}=profile(id)
- return {id,hp,max:hp,attack,focus:1,mark:null,burn:0,ticks:0,haze:false,ward:0,veil:0,dodge:false,
+ return {id,hp,max:hp,attack,focus:1,mark:null,markBy:null,burn:0,ticks:0,haze:false,ward:0,veil:0,dodge:false,
    struck:false,hit:false,faded:false,cooldown:0,freeze:false,poison:0,poisonTicks:0,thorns:0}
 }
 export function start(team=['ember','brook','voltclaw'],arena=0){
@@ -180,7 +181,7 @@ function cast(s,side,{actor,target,move},response=null){
  const self=friends[actor],id=self.id,action=profiles[id].moves[move]
  const magic=spell(move),ult=move==='ultimate'
  const sig=move==='signature'
- const events=[],beat={side,actor,target,move,targetSide:action.ally?side:1-side,after,events}
+ const events=[],beat={side,actor,target,move,element:action.element,targetSide:action.ally?side:1-side,after,events}
  const emit=(side,index,label,delta=0)=>events.push({side,index,delta,label})
  const passive=()=>emit(side,actor,book[id].passive)
  const heal=(i,hp,label)=>{
@@ -210,6 +211,7 @@ function cast(s,side,{actor,target,move},response=null){
  const shield=(key,percent,label)=>{
    for(const i of alive(friends))if(friends[i][key]<percent){
      friends[i][key]=percent
+     friends[i][key+'By']=id
      emit(side,i,label)
    }
  }
@@ -223,6 +225,7 @@ function cast(s,side,{actor,target,move},response=null){
        if(!u.hp||!u[count])continue
        damage(s,i,u[power],label)
        events.at(-1).upkeep=true
+       events.at(-1).source=u[power+'By']
        if(!--u[count])u[power]=0
      }
    }
@@ -233,7 +236,9 @@ function cast(s,side,{actor,target,move},response=null){
  if(action.ally){
    const ally=friends[target]
    if(action.ward){
+     if(ally.ward<action.ward)ally.wardBy=id
      ally.ward=Math.max(ally.ward,action.ward)
+     ally.thornsBy=id
      ally.thorns=action.thorns
      emit(side,target,'Thorns')
    }
@@ -247,6 +252,7 @@ function cast(s,side,{actor,target,move},response=null){
        }
        heal(i,i===target?action.heal:action.splashHeal,action.name)
      }
+     if(ally.veil<action.veil)ally.veilBy=id
      ally.veil=Math.max(ally.veil,action.veil)
      emit(side,target,'Veil')
      heal(injured(friends),14,book[id].passive)
@@ -262,7 +268,7 @@ function cast(s,side,{actor,target,move},response=null){
  }
  // Every direct impact uses the same defensive pipeline, including chain hits.
  // Secondary impacts cannot spend a second mark or trigger another combo.
- let reflected=0,drain=0
+ let reflected=0,drain=0,reflectBy
  function strike(i,base,label,primary=false){
    const rival=foes[i]
    if(!rival?.hp)return 0
@@ -296,7 +302,12 @@ function cast(s,side,{actor,target,move},response=null){
    if(marked){
      beat.combo=reactions.get(pairKey(marked,action.element))||'Mark burst'
      value*=beat.combo==='Steam Burst'?1.5:1.2
-     rival.mark=null
+     if(rival.markBy!==id&&friends.some(u=>u.id===rival.markBy)&&beat.combo!=='Mark burst'){
+       value*=criticalMultiplier
+       beat.critical=true
+       beat.setupBy=rival.markBy
+     }
+     rival.mark=rival.markBy=null
    }
    let defense=1
    if(rival.id==='fern'){defense*=.82;note(book.fern.passive)}
@@ -313,21 +324,25 @@ function cast(s,side,{actor,target,move},response=null){
      note('Pierce')
    }
    if(rival.thorns){
+     reflectBy=rival.thornsBy
      reflected+=rival.thorns
      rival.thorns=0
    }
-   if(rival.ward){
-     defense*=1-rival.ward/100
-     rival.ward=0
-     note('Ward')
-   }
-   if(rival.veil&&magic){
-     defense*=1-rival.veil/100
-     rival.veil=0
-     note('Veil')
-   }
    const factor=affinity(action,rival)
+   // Record the HP each layer actually saved, in resolution order. Cap
+   // both values to the remaining HP so an overkill cannot earn protection.
+   const incoming=()=>Math.min(rival.hp,Math.max(1,Math.round(value*defense*factor)))
+   const guard=(key,label)=>{
+     const before=incoming()
+     defense*=1-rival[key]/100
+     rival[key]=0
+     note(label)
+     Object.assign(events.at(-1),{source:rival[key+'By'],saved:before-incoming()})
+   }
+   if(rival.ward)guard('ward','Ward')
+   if(rival.veil&&magic)guard('veil','Veil')
    const hit=damage(1-side,i,value*defense*factor,label,factor)
+   if(primary&&beat.critical)events.at(-1).critical=true
    if(action.leech)drain+=Math.min(hit,action.leech)
    if(id==='umbra'&&marked)heal(actor,12,book.umbra.passive)
    if(!rival.hp){
@@ -344,11 +359,13 @@ function cast(s,side,{actor,target,move},response=null){
    }
    if(move==='mark'){
      rival.mark=action.element
+     rival.markBy=id
      note(action.element+' mark')
    }
    if(magic){
      const burn=action.ignite||(id==='ember'?(ult?10:6):id==='cinderwing'?4:id==='duskfire'&&ult?7:0)
      if(burn){
+       rival.burnBy=id
        rival.burn=burn
        rival.ticks=2
        note(id==='cinderwing'?book[id].passive:'Burn')
@@ -358,7 +375,7 @@ function cast(s,side,{actor,target,move},response=null){
        note('+1 burn')
      }
      if(primary&&(id==='ashdrift'&&!sig||id==='wraith'&&ult))haze(i)
-     if(primary&&action.poison){rival.poison=action.poison;rival.poisonTicks=3;note('Poison')}
+     if(primary&&action.poison){rival.poisonBy=id;rival.poison=action.poison;rival.poisonTicks=3;note('Poison')}
      if(primary&&action.freeze){rival.freeze=true;note('Freeze')}
      if(primary&&action.interrupt){
        if(response?.actor===i){
@@ -411,7 +428,7 @@ function cast(s,side,{actor,target,move},response=null){
    if(drain)heal(actor,drain,'Drain')
  }
  // Reflected hits resolve once, after the whole spell, without ricocheting.
- if(reflected)damage(side,actor,reflected,'Reflect')
+ if(reflected&&damage(side,actor,reflected,'Reflect'))events.at(-1).source=reflectBy
  upkeep(side)
  if(beat.interrupted){advance(foes);upkeep(1-side)}
  after.winner=result(after)

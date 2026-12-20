@@ -1,6 +1,12 @@
-# Combat 6.0
+# Combat 7.0 · Battle Feel
 
 [Play the standalone lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Try Total Eclipse](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Art direction](ART-DIRECTION.md)
+
+### First critical hit
+
+[Play Storm in Sunlit Grove](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=storm&arena=0). Drag Reedwing’s **Mark** to Ashdrift. After the counter, tap Voltclaw. **Shock** is selected for preview. Check the two striped HP bars, then tap **Cast**. Ashdrift takes 66 and Cinderwing takes 34. The forecast shows 100 in total. The other target is never credited with a critical hit.
+
+The speaker toggles sound, initially off. For a different finish, [lead with Umbracrown](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2). Mark a rival, then use **Ultimate**. Every species has its own attack motif and musical call. Low motion keeps the numbers, HP and target feedback while disabling camera movement, impact stops and podium motion.
 
 ### Try a quick team
 
@@ -8,6 +14,7 @@ The fourth button is each species’ signature. One focus pays for it, then the 
 
 | Team | Opening in Sunlit Grove | Result |
 | --- | --- | --- |
+| [Storm](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=storm&arena=0) | Mark Ashdrift with Reedwing. Tap Voltclaw and Cast. | A 17 HP mark sets up a critical Shock and one chain hit. |
 | [Venom](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=venom&arena=0) | Drag Venom to Mossback. Switch to Duskfire and use Burst on Mossback. | Venom deals 25, Poison ticks for 9, then Detonate deals 86 and spends the remaining poison. |
 | [Shatter](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=frost&arena=0) | Use Frost on Mossback, switch to Embertail and cast Skill on the same rival. | Frostbite deals 31. Shattering the ice increases Solar Burst to 57. |
 | [Guard](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=guard&arena=0) | Drag Thorns onto Reedwing before Mossback strikes. Switch to Reedwing and drag Rain onto yourself. | Reedwing takes 8 instead of 24. Mossback takes 22 in return. Rain restores the missing 8 and grants Veil. |
@@ -57,6 +64,12 @@ One ally acts each turn, then one rival answers if still able. Switch allies for
 | Smoke + Dark | Blackout | 20% more damage and Haze on the target |
 | Water + Nature | Bloom | 20% more damage and 10 HP for each living ally |
 
+**Team criticals.** The five listed combinations gain a further ×1.25 on the main hit when one dragon places the mark and another on that team spends it. Apply this after the normal combo multiplier and before defense, affinity, rounding and the remaining HP cap. Both teams follow this rule. A dodge preserves the mark and its owner. Replacing the mark also replaces the owner. Self-combos, ordinary Mark bursts, physical strikes, healing, timed damage and collateral hits receive no critical multiplier.
+
+**Battle rhythm.** Strike lasts 0.82 seconds, Mark, Skill and signatures 1.08, and ultimates 1.52 before impact adjustments. The cast reaches contact at 57%. Heavy hits briefly hold a visible impact frame for 72–96 ms at normal speed. The 2× setting also speeds up windups and impact holds. A low-motion action takes 0.31 seconds. A single animation clock advances the turn, including after a pause.
+
+**MVP.** Each HP dealt, healed or actually saved by Ward or Veil is worth one point. The dragon that sets up a team critical or cancels a response with Stun earns 12 assist points. Credit ticks and Thorns to their source. Count Detonate on the finisher and never count the spent ticks again. Cap damage at remaining HP and healing at missing HP. Apply Ward then Veil, awarding each only the extra HP that survived that layer. Ties follow squad order. The MVP can be a support dragon or a fallen teammate. The battle log explains the scoring. The best hit totals direct damage across its recipients.
+
 Practice scales the base stats to a shared training budget while keeping the species’ health and attack split, full trait bonus and passive. Book rarity and appearance stay fixed. The starter four and seven discoveries on the route to Umbracrown have distinct combat kits. The book’s separate sparring preview remains available for all 36 models.
 
 ### Encounters and balance
@@ -67,13 +80,13 @@ Practice scales the base stats to a shared training budget while keeping the spe
 | Phantom Falls | Duskfire, Nightveil, Wraith | Spend a free Strike to remove Dodge before casting. |
 | Eclipse Peak | Umbracrown, Wraith, Nightbolt | Protect wounded allies and interrupt announced attacks. |
 
-The deterministic simulation tries 165 trios in all six orders against all three arenas with three policies. A further 90 runs check whether Wraith can win alone by repeating the same dodge loop. In 6.0 the forecast-based policy accounts for pending Poison, Burn and Freeze. It won 990, 982 and 698 of 990 matches, respectively. Every signature appeared in a tactical win. All-starter trios won 20 of 24 on Eclipse Peak. Wraith won none of the 90 solo trials. These figures describe the scripts. Human difficulty still needs playtesting.
+The deterministic simulation tries 165 trios in all six orders against all three arenas with three policies. A further 90 runs check whether Wraith can win alone by repeating the same dodge loop. In 7.0 the forecast-based policy accounts for pending Poison, Burn and Freeze. It won 990, 977 and 690 of 990 matches, respectively. Every signature appeared in a tactical win. All-starter trios won 20 of 24 on Eclipse Peak. Wraith won none of the 90 solo trials. These figures describe the scripts. Human difficulty still needs playtesting.
 
 ### Build and test
 
 - `npm run arena` bundles the lab and refreshes the isolated offline cache. `node studio/build-arena.cjs --check` checks both artifacts.
 - `npm run arena:bake` rebuilds both sets of 132 fallback poses, checks margins and jaw positions and rebuilds the lab. Use Playwright with Chromium available as in Studio QA.
-- `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The forecast tests compare 396 classic casts and 99 signatures, including ally targeting. Tests cover reflection, poison, freeze, stun, dispel, other side effects, cooldowns and exact damage accounting. The mobile test covers six viewport sizes, preset squads, allied casts, touch replay, moving outlines in both renderers, touch controls, elemental comparisons, striped HP previews, type exclusions, cancellation, pause during a cast, knockouts, a complete win, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
+- `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The forecast tests compare 396 classic casts and 99 signatures, including ally targeting. Tests cover reflection, poison, freeze, stun, dispel, other side effects, cooldowns and exact damage accounting. Critical and contribution tests cover both sides of the five pairs, evasion, scoring, a double KO, changing animation speed and contact during a dropped frame. The mobile test covers six viewport sizes, preset squads, allied casts, touch replay, moving outlines in both renderers, touch controls, elemental comparisons, striped HP previews, type exclusions, cancellation, pause during a cast, knockouts, a complete win and loss, podium painting, MVP rankings, retry, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
 - `?species=wraith` changes the lead for a trial. `?arena=0`, `?arena=1` and `?arena=2` pick the encounter. The settings menu offers sound, speed, reduced motion and 3D or 2.5D. The fallback uses poses baked from the same models.
 - With full motion, sustained slow 3D rendering switches to 2.5D between actions. This leaves your saved preference alone. Choose **Pause → Art** to switch back for the rest of the session. The monitor ignores warmup frames and resets after a resize, a dialog or a hidden tab.
 

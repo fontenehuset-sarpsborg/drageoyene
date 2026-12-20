@@ -4,6 +4,9 @@ import {start,profile,preview,statuses,legal,allMoves as moves,arenas,combos,ids
 import {layout} from '../../../docs/lab/arena/layout.mjs'
 import {icon,defs} from '../../../docs/lab/arena/icons.mjs'
 import {stage} from './stage'
+import {advanceCast} from './feel.mjs'
+import {honors,assistPoints} from '../../../docs/lab/arena/honors.mjs'
+import {podium,preparePodium} from './podium'
 import {sound} from './sound'
 import {frameMonitor} from './pacing.mjs'
 import {alternatives,project} from '../../../docs/lab/arena/aim.mjs'
@@ -27,6 +30,7 @@ const prefers=matchMedia('(prefers-reduced-motion:reduce)')
 const params=new URLSearchParams(location.search)
 const first=['ember','brook','voltclaw']
 const presets={
+ storm:{name:'Storm',team:['brook','voltclaw','ember'],hint:'Mark a rival with Reedwing. Tap Voltclaw and cast Shock on the same rival for a critical hit.'},
  venom:{name:'Venom',team:['ashdrift','duskfire','cinderwing'],hint:'Use Venom, then Duskfire’s Burst on the poisoned rival.'},
  frost:{name:'Shatter',team:['wraith','ember','nightbolt'],hint:'Freeze a rival, then break the ice with Embertail’s Skill.'},
  guard:{name:'Guard',team:['fern','brook','voltclaw'],hint:'Drag Thorns to the ally facing the counter. Follow up with Rain or Stun.'}
@@ -45,6 +49,8 @@ const species=params.get('species')
 if(species&&ids.includes(species))squad=[species,...squad.filter(id=>id!==species)].slice(0,3)
 if(['0','1','2'].includes(params.get('arena')!))arena=Number(params.get('arena'))
 const data=document.body.dataset
+const motion=()=>data.motion=low?'low':'full'
+motion()
 let battle=start(squad,arena),pick={actor:0,target:0,move:'attack'},forecast:any
 let view:Awaited<ReturnType<typeof stage>>,area:any,slots:any
 let clock=0,frame=0,last=0,cast:any=null,drag:any=null,history:any[]=[],bubble=0
@@ -62,6 +68,7 @@ function open(id:string){
  const dialog=modal(id)
  pacing.reset();slowFrames=false
  cancelDrag();$('bubble').hidden=true
+ if(id!=='result')audio.enable(false)
  dialog.showModal();dialog.scrollTop=0;last=0
 }
 const x='<svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg>'
@@ -70,7 +77,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>{
  el.onclick=()=>el.closest('dialog')!.close()
 })
 for(const d of document.querySelectorAll('dialog')){
- d.addEventListener('close',()=>{last=0;request()})
+ d.addEventListener('close',()=>{if(!opened()&&!document.hidden&&!mute)audio.enable(true);last=0;request()})
  d.addEventListener('cancel',e=>{if(d.id==='result')e.preventDefault()})
 }
 html('symbols',defs)
@@ -141,11 +148,7 @@ function tick(now:number){
  clock+=dt
  if(cast){
    const a=cast
-   const duration=low?.31:a.beat.move==='ultimate'?1.52:a.beat.move==='attack'?.82:1.08
-   a.p=Math.min(1,a.p+dt*speed/duration)
-   if(!a.hit&&a.p>=.57){
-     a.hit=true;impact(a.beat)
-   }
+   if(advanceCast(a,dt,speed,low))impact(a.beat)
    if(a.p>=1)finishBeat()
  }
  const to=drag?.side===1?drag.target:null
@@ -153,12 +156,17 @@ function tick(now:number){
  if(!low||cast)request()
  else last=0
 }
+let clearPodium=()=>{}
+let prepared:ReturnType<typeof preparePodium>|undefined
 function startBattle(){
+ clearPodium();clearPodium=()=>{}
+ prepared?.then(v=>v?.sprites.dispose());prepared=undefined
  for(const d of document.querySelectorAll<HTMLDialogElement>('dialog[open]'))d.close()
  battle=start(squad,arena);cast=null;history=[];last=0
- aimed=false;lastRival=0
+ aimed=false
+ lastRival=!arena&&presets.storm.team.every((id,i)=>squad[i]===id)?1:0
  btn('commit').disabled=false
- pick={actor:0,target:0,move:'attack'}
+ pick={actor:0,target:lastRival,move:'attack'}
  $('board').dataset.arena=String(arena)
  text('place',arenas[arena].name)
  data.phase='ready';data.ready='true'
@@ -184,7 +192,7 @@ function card(s:number,n:number,unit:any,entry:any=null){
  const b=buttons[s][n],d=book[unit.id]
  b.hidden=b.disabled=!unit.hp
  const {role='none',factor,status='',loss=0,gain=0}=entry||{}
- Object.assign(b.dataset,{impact:role,main:String(!!entry?.main&&role!=='option'),loss:String(loss),gain:String(gain),factor:factor==null?'':String(factor),
+ Object.assign(b.dataset,{critical:String(!!entry?.critical),impact:role,main:String(!!entry?.main&&role!=='option'),loss:String(loss),gain:String(gain),factor:factor==null?'':String(factor),
    affinity:factor>1?'up':factor&&factor<1?'down':'even'})
  if(!unit.hp)return
  const focus=unit.focus
@@ -194,13 +202,14 @@ function card(s:number,n:number,unit:any,entry:any=null){
  const special=detail&&role!=='none'
  const net=gain-loss
  const number=special&&net?(net>0?'+':'−')+Math.abs(net):String(unit.hp)
- const effectLabel=(factor!=null?', ×'+factor:'')+(loss?', lose '+loss+' HP':'')+(gain?', gain '+gain+' HP':'')+(status?', '+status:'')
+ const effectLabel=(entry?.critical?', Critical hit, 25% bonus':'')+(factor!=null?', ×'+factor:'')+(loss?', lose '+loss+' HP':'')+(gain?', gain '+gain+' HP':'')+(status?', '+status:'')
  label(b,d.name+', '+unit.hp+' / '+unit.max+' HP, '+focus+' focus, '+(s?'rival':'ally')+(counter?', next attacker':'')+
    (special?', '+role+effectLabel:''))
  const after=entry?.hp??unit.hp
  const diff=after-unit.hp
- const terms=statuses(unit).map(t=>t.name)
+ const terms=statuses(unit).map(t=>t.name).filter(name=>!entry?.critical||!name.endsWith(' mark'))
  if(special&&loss&&status&&s&&(role==='secondary'||['Stun','Poison','Freeze','Shatter','Pierce','Kindle','Detonate','−1 focus'].includes(status)))terms.unshift(status)
+ if(entry?.critical)terms.unshift('CRIT +25%')
  const info=terms.length?'<div class="ailments">'+terms.slice(0,1).map(v=>'<i>'+v+'</i>').join('')+(terms.length>1?'<i>+'+(terms.length-1)+'</i>':'')+'</div>':''
  const prefix=role==='primary'?cross:role==='secondary'?link:!s&&entry?.main?protect:role==='option'&&counter&&drag?.move==='signature'?counterArrow:''
  const incoming=counter?intent(battle)?.move:null
@@ -255,7 +264,7 @@ function predict(action:any,choice?:any){
    card(s,i,battle.teams[s][i],u)
  }
  const title=headline(hit),total=damage(hit)
- html('action',title+' <b>'+(stats.ally?'':'−'+total)+(gain?(stats.ally?'':' / ')+'+'+gain:'')+'</b>')
+ html('action',(hit.critical?'<em>CRIT</em> ':'')+title+' <b>'+(stats.ally?'':'−'+total)+(gain?(stats.ally?'':' / ')+'+'+gain:'')+'</b>')
  const counter=reply&&damage(reply)
  const reflect=reply?.events.find(e=>e.label==='Reflect')
  html('reply',reply?counterArrow+' <span class="caster">'+named(1,reply.actor)+' → </span>'+named(0,reply.target)+' <b>−'+counter+(counter>0&&reply.events.some(e=>e.side===0&&e.delta<0&&e.index!==reply.target)?' total':'')+'</b>':
@@ -276,15 +285,16 @@ function predict(action:any,choice?:any){
      text('reply',main.status==='Freeze'?'Next hit +40%':main.status==='Poison'?'Poison · 9 HP × 3':main.status||'Burn · '+hit.after.teams[1][action.target].burn+' per turn')
  }
  text('commit',drag?'Release':action.move==='attack'?'Strike':'Cast')
- label($('commit'),stats.name+' on '+named(hit.targetSide,action.target)+(stats.ally?', '+gain+' healed':', '+total+' total damage'))
+ label($('commit'),(hit.critical?'Critical ':'')+stats.name+' on '+named(hit.targetSide,action.target)+(stats.ally?', '+gain+' healed':', '+total+' total damage'))
  request()
 }
 let suggested=-1,suggestedMove='skill'
 function cue(){
  suggested=-1;suggestedMove='skill'
- if(forecast.beats[0].combo)return forecast.beats[0].combo
+ if(forecast.beats[0].combo)return (forecast.beats[0].critical?'Critical · ':'')+forecast.beats[0].combo
  if(pick.move==='mark')return profile(current().id).moves.mark.element+' mark · +2 focus'
  if(!battle.turn&&!aimed){
+   if(!arena&&!pick.actor&&presets.storm.team.every((id,i)=>squad[i]===id))return 'Drag Mark to Ashdrift'
    const a=profile(current().id).moves.signature
    if(a.ward)return 'Thorns → '+named(0,intent(battle).target)
    if(a.interrupt)return 'Stun → '+named(1,intent(battle).actor)
@@ -298,14 +308,19 @@ function cue(){
  if(reply&&(reply.move==='signature'||reply.move==='ultimate'))return '↶ '+effect(reply).name
  const foe=battle.teams[1][pick.target],marked=foe.mark
  if(marked&&pick.move==='attack'){
-   // Suggest only a usable skill that would actually trigger a combo.
-   for(const actor of [pick.actor,(pick.actor+1)%3,(pick.actor+2)%3]){
-     const plan=preview(battle,{actor,target:pick.target,move:'skill'})
-     const combo=plan?.beats[0].combo
-     if(combo&&combo!=='Mark burst'){
-       suggested=actor
-       return actor===pick.actor?'Skill → '+combo:'Tap '+named(0,actor)+' for '+combo
+   // Prefer an available team reaction. A tap only previews the suggestion.
+   let best:any
+   for(const move of ['skill','signature','ultimate']){
+     for(const actor of [pick.actor,(pick.actor+1)%3,(pick.actor+2)%3]){
+       const hit=preview(battle,{actor,target:pick.target,move})?.beats[0]
+       if(hit?.combo&&hit.combo!=='Mark burst'&&!best?.critical&&(!best||hit.critical))best=hit
      }
+     if(best?.critical)break
+   }
+   if(best){
+     suggested=best.actor;suggestedMove=best.move
+     const caption=best.move==='signature'?profile(current().id).moves.signature.badge:best.move==='skill'?'Skill':'Ult'
+     return suggested===pick.actor?caption+' → '+best.combo:'Tap '+named(0,suggested)+' for '+best.combo
    }
  }
  if(pick.move==='attack'&&!foe.dodge){
@@ -351,16 +366,20 @@ function commit(){
  $('bubble').hidden=true
  data.phase='casting';data.aim='idle';last=0
  const plan=preview(battle,pick)!
+ if(plan.after.winner!==null)prepared=preparePodium()
  history.push({turn:battle.turn+1,beats:plan.beats})
  beginBeat(plan,0)
 }
 function beginBeat(plan:any,index:number){
  const beat=plan.beats[index],id=battle.teams[beat.side][beat.actor].id
- cast={plan,index,beat,p:0,hit:false}
+ const ko=beat.after.teams.some((team,s)=>team.some((u,i)=>!u.hp&&battle.teams[s][i].hp))
+ const support=beat.targetSide===beat.side
+ const dodge=!support&&beat.events.some(e=>e.side===beat.targetSide&&e.index===beat.target&&e.label==='Dodge')
+ cast={plan,index,beat,p:0,hit:false,ko,dodge,soft:dodge||support}
  tint(beat,project(battle,beat))
  const who=named(beat.side,beat.actor),name=effect(beat).name
- audio.play('cast',id,beat.move)
- text('live',headline(beat))
+ audio.play('cast',id,beat.move,speed,low)
+ text('live',(beat.critical?'Critical · ':'')+headline(beat))
  text('action',who+' → '+named(beat.targetSide,beat.target))
  text('reply',(beat.side?'Rival':'Ally')+' · '+name)
  btn('commit').disabled=true;text('commit','•••')
@@ -369,15 +388,30 @@ function beginBeat(plan:any,index:number){
 }
 function impact(beat:any){
  const id=battle.teams[beat.side][beat.actor].id
- const ko=beat.after.teams.some((team,s)=>team.some((u,i)=>!u.hp&&battle.teams[s][i].hp))
- audio.play('hit',id,beat.move)
- if(ko)audio.play('ko',id,beat.move)
- else if(beat.combo)audio.play('combo',id,beat.move)
- for(const s of [0,1])for(let n=0;n<3;n++)card(s,n,beat.after.teams[s][n])
+ const {ko,dodge}=cast
+ const blocked=beat.events.some(e=>e.side===beat.targetSide&&e.index===beat.target&&e.saved>0)
+ const cue=dodge?'dodge':beat.critical?'critical':beat.targetSide===beat.side?(id==='brook'?'heal':'guard'):blocked?'guard':'hit'
+ audio.play(cue,id,beat.move,speed,low)
+ if(ko)audio.play('ko',id,beat.move,speed,low)
+ else if(beat.combo&&!beat.critical)audio.play('combo',id,beat.move,speed,low)
+ for(const s of [0,1])for(let n=0;n<3;n++){
+   const before=battle.teams[s][n].hp,u=beat.after.teams[s][n]
+   card(s,n,u)
+   if(!low&&u.hp&&before>u.hp){
+     const chip=buttons[s][n].querySelector<HTMLElement>('.hp u')
+     chip?.animate([{width:100*before/u.max+'%',background:'#fff5bb'},{width:100*u.hp/u.max+'%',background:'#ffb762'}],
+       {duration:285/speed,easing:'ease-in'})
+   }
+ }
  const reflect=beat.events.find(e=>e.label==='Reflect')
- text('reply',reflect?(beat.after.teams[beat.side][beat.actor].hp?'Reflected':'Reflect KO')+' · −'+(-reflect.delta):
-   (ko?'Knockout · ':'')+(beat.targetSide===beat.side?(healing(beat)?'+'+healing(beat)+' HP':'Guarded'):
-   damage(beat)+' damage'+(healing(beat)?' · +'+healing(beat)+' healed':beat.interrupted?' · Stun':'')))
+ const loss=damage(beat),gain=healing(beat)
+ let response=gain?'−'+loss+' · +'+gain+' HP':loss+' damage'
+ if(beat.targetSide===beat.side)response=gain?'+'+gain+' HP':'Guarded'
+ if(dodge&&!loss)response='Dodged'
+ if(beat.interrupted)response+=' · Stun'
+ if(ko)response='KO · '+response
+ if(reflect)response=(beat.after.teams[beat.side][beat.actor].hp?'Reflected':'Reflect KO')+' · −'+(-reflect.delta)
+ text('reply',response)
 }
 function finishBeat(){
  const {plan,index,beat}=cast
@@ -394,19 +428,30 @@ function finishBeat(){
  refresh()
 }
 function endBattle(){
- const win=battle.winner===0
- audio.play(win?'victory':'defeat')
- const score=history.flatMap(h=>h.beats.filter(b=>!b.side))
- const peak=score.reduce((a,b)=>damage(b)>damage(a)?b:a)
- html('score','<small>'+arenas[arena].name.toUpperCase()+' · '+battle.turn+' TURNS</small>'+
-  '<h2 id="ending">'+(win?'Victory!':battle.winner===2?'Draw':'Defeat')+'</h2>'+
-  '<div class="endteam">'+squad.map(id=>'<img src="../bloodline/'+id+'.webp" alt="'+book[id].name+'">').join('')+'</div>'+
-  '<h3>'+named(0,peak.actor)+' · '+headline(peak)+'</h3><p>Best hit '+damage(peak)+' · '+score.filter(b=>b.combo&&b.combo!=='Mark burst').length+' combos</p>'+
-  (!win?'<p>'+arenas[arena].hint+'</p>':''))
+ const win=battle.winner===0,draw=battle.winner===2
+ const rows=honors(squad,history),star=rows[0]
+ const scores=history.flatMap(h=>h.beats.filter(b=>!b.side))
+ const best=scores.reduce((a,b)=>damage(b)>damage(a)?b:a)
+ const count=rows.reduce((n,r)=>n+r.criticals,0)
+ const result=modal('result')
+ result.dataset.won=String(win)
+ html('score','<div class="ceremony"><small>'+arenas[arena].name.toUpperCase()+' · '+battle.turn+' TURNS</small>'+
+   '<h2 id="ending">'+(win?'Victory!':draw?'Draw':'Defeat')+'</h2>'+
+   '<canvas id="podium" aria-hidden="true"></canvas>'+
+   '<h3 data-mvp="'+star.id+'"><span>MVP</span> '+book[star.id].name+'</h3></div>'+
+   '<div class="breakdown"><div class="best">'+(win?'Best hit · '+headline(best)+' −'+damage(best)+' &nbsp;·&nbsp; '+count+' crit'+(count===1?'':'s'):arenas[arena].hint)+'</div>'+
+   rows.map(r=>{
+     const desc=[r.dealt+' dealt',r.healed?r.healed+' healed':'',r.saved?r.saved+' blocked':'',
+       r.assists?r.assists+' assist'+(r.assists>1?'s':''):''].filter(Boolean).join(' · ')
+     return '<div data-performance="'+r.id+'">'+face(r.id)+'<div><b>'+book[r.id].name+'</b><p>'+desc+'</p></div>'+
+       '<strong>'+r.points+'<small> PTS</small></strong></div>'
+   }).join('')+'</div>')
  $('advance').hidden=!win||arena===arenas.length-1
  text('live','');open('result')
+ audio.play(win?'victory':'defeat',star.id)
+ clearPodium=podium($('podium') as HTMLCanvasElement,rows.map(r=>r.id),win,()=>low,prepared!)
+ prepared=undefined
 }
-
 
 // A drag is a provisional action. Only release over an eligible dragon commits
 // the forecast. Taps and keyboard actions use the same resolver.
@@ -466,7 +511,7 @@ function controls(){
  // mouse or pen press should re-enable pointer clicks on this formation.
  let touching=false
  document.addEventListener('pointerdown',e=>{
-   if(e.isPrimary)touching=e.pointerType==='touch'
+   if(e.isPrimary){touching=e.pointerType==='touch';$('field').classList.add('touching')}
  },{capture:true})
  for(const s of [0,1])for(let i=0;i<3;i++){
    const b=document.createElement('button')
@@ -532,13 +577,13 @@ function explanation(beat:any){
  const entries=beat.events.map(e=>{
    const d=book[a[e.side][e.index].id]
    return '<span class="effect '+(e.delta>0?'plus':e.delta<0?'minus':'')+'">'+d.name+' '+
-     (e.delta?(e.delta>0?'+':'')+e.delta+' HP':'')+(e.factor!=null?' · ×'+e.factor:'')+(e.blocked?' · No '+e.blocked:e.label?' · '+e.label:'')+'</span>'
+     (e.delta?(e.delta>0?'+':'')+e.delta+' HP':'')+(e.factor!=null?' · ×'+e.factor:'')+(e.critical?' · CRIT +25%':'')+(e.saved?' · '+e.saved+' blocked':'')+(e.blocked?' · No '+e.blocked:e.label?' · '+e.label:'')+'</span>'
  })
  return '<section class="event"><strong>'+(beat.side?'Rival':'Ally')+' · '+named(beat.side,beat.actor)+' → '+named(beat.targetSide,beat.target)+'</strong>'+
-   '<p>'+effect(beat).name+(beat.combo?' · '+beat.combo:'')+'</p>'+[...new Set(entries)].join('')+'</section>'
+   '<p>'+effect(beat).name+(beat.combo?' · '+beat.combo:'')+(beat.critical?' · Set up by '+book[beat.setupBy].name:'')+'</p>'+[...new Set(entries)].join('')+'</section>'
 }
 function record(){
- html('entries',history.length?[...history].reverse().map(h=>'<h3>Turn '+h.turn+'</h3>'+h.beats.map(explanation).join('')).join(''):'<p>Cast a spell to record the first turn.</p>')
+ html('entries',(battle.winner!==null?'<p>Each HP dealt, restored or blocked by Ward or Veil earns one point. Setting up a critical hit or stopping a turn with Stun earns '+assistPoints+' points per assist. Ties follow squad order.</p>':'')+(history.length?[...history].reverse().map(h=>'<h3>Turn '+h.turn+'</h3>'+h.beats.map(explanation).join('')).join(''):'<p>Cast a spell to record the first turn.</p>'))
  open('record');$('entries').scrollTop=0
 }
 function details(id:string,u?:any){
@@ -552,12 +597,13 @@ function details(id:string,u?:any){
    '</b> · '+kit.moves[m].element+' · '+kit.moves[m].cost+' focus'+(m==='signature'?'<br>Signature · '+(kit.moves[m].ally?'Ally':'Rival')+' · '+(u?.cooldown?u.cooldown+' turns left':'2 turns to recharge'):'')+'<br>'+kit.moves[m].desc+'</p></div>').join('')+
    '<a class="booklink" target="_blank" rel="noopener" href="../bloodline/?species='+id+'">Open book page ↗︎</a></section>'
 }
+const criticalGuide='<p><b>CRIT +25%</b> · Mark with one dragon and trigger a listed combo with a different dragon. Only the main hit gains this extra bonus. The HP preview already includes it.</p>'
 function guidePage(page:string){
  for(const b of document.querySelectorAll<HTMLButtonElement>('[data-page]'))pressed(b,b.dataset.page===page)
  if(page==='preview'){
    const a=profile(current().id).moves[pick.move]
    const reply=forecast.beats[1]
-   html('guide','<h3>'+a.name+'</h3><p>'+a.desc+'</p>'+forecast.beats.map(explanation).join('')+
+   html('guide','<h3>'+a.name+'</h3><p>'+a.desc+'</p>'+forecast.beats.map(explanation).join('')+criticalGuide+
     (!reply?'<p>No enemy counter this turn.</p>':'')+
     '<p>The fourth button is your dragon’s signature. It costs one focus and rests for two turns, including turns on the bench. Drag Rain or Thorns onto an ally, including yourself. Tap the same support spell again to cancel.</p>'+
     '<p>Hold to compare possible hits. Aim to see the main target in coral, extra hits in cyan and team support in green. Stripes show the immediate amount. The curved arrow shows the counter.</p>'+
@@ -570,7 +616,7 @@ function guidePage(page:string){
        return Number(b.i===k)-Number(a.i===k)
      }).map(({u})=>'<small>'+(s?'RIVAL':'ALLY')+'</small>'+details(u.id,u)).join('')).join(''))
  }else{
-   html('guide','<p>Mark a rival to gain 2 focus. Switch dragons for free, then hit that rival with a skill, offensive signature or ultimate. Other elemental pairs get 20% more damage.</p>'+
+   html('guide','<p>Mark a rival to gain 2 focus. Switch dragons for free, then hit that rival with a skill, offensive signature or ultimate. Other elemental pairs get 20% more damage.</p>'+criticalGuide+
      combos.map(k=>'<section class="event"><div class="ability">'+k.elements.map(icon).join('')+'<h3>'+k.name+'</h3></div><p>'+k.elements.join(' + ')+' · '+k.desc+'</p></section>').join(''))
  }
  $('guide').scrollTop=0
@@ -592,7 +638,13 @@ function renderEditor(message=''){
  text('mine','My nest · '+ids.filter(id=>known.has(id)).length)
  html('arenas',arenas.map((a,i)=>'<button data-arena="'+i+'" aria-pressed="'+(i===zone)+'"><small>'+['Practice','Veteran','Expert'][i]+'</small>'+a.name+'</button>').join(''))
  const canChain=draft.includes('brook')&&draft.includes('voltclaw')
- text('arenaHint',!zone&&!canChain?'Pick a quick team or choose any three dragons.':arenas[zone].hint)
+ const linked=draft.length===3?combos.filter(c=>draft.some(id=>draft.some(other=>other!==id&&
+   ['skill','signature','ultimate'].some(m=>{
+     const a=profile(other).moves[m],mark=profile(id).moves.mark.element
+     return !a.ally&&mark!==a.element&&c.elements.includes(mark)&&c.elements.includes(a.element)
+   })))):[]
+ text('arenaHint',draft.length===3?(linked.length?'Critical combos · '+linked.map(c=>c.name).join(' · '):'No team combo. Marks still add 20% damage.'):
+   !zone&&!canChain?'Pick a quick team or choose any three dragons.':arenas[zone].hint)
  $('presets').hidden=onlyMine
  html('presets',Object.entries(presets).map(([id,p])=>
    '<button data-preset="'+id+'" aria-pressed="'+p.team.every((x,i)=>x===draft[i])+'" aria-label="'+p.name+' team. '+p.hint+'"><span>'+p.team.map(face).join('')+'</span>'+p.name+'</button>').join(''))
@@ -652,9 +704,20 @@ function settings(){
  btn('change').disabled=!!cast
 }
 $('pause').onclick=()=>{if(view){settings();open('settings')}}
-$('sound').onclick=()=>{mute=!mute;audio.enable(!mute);audio.play('tap');save();settings()}
+// A cached 6.0 shell can briefly share the updated bundle during a reload.
+// The pause menu still handles sound if the quick toggle is absent.
+function showSound(){
+ if(!$('volume'))return
+ pressed($('volume'),!mute)
+ label($('volume'),mute?'Turn sound on':'Turn sound off')
+}
+showSound()
+$('sound').onclick=()=>{
+ mute=!mute;audio.enable(!mute);audio.play('tap');save();showSound();settings()
+}
+if($('volume'))$('volume').onclick=$('sound').onclick
 $('speed').onclick=()=>{speed=speed===1?2:1;save();settings()}
-$('reduce').onclick=()=>{low=!low;save();settings()}
+$('reduce').onclick=()=>{low=!low;motion();save();settings()}
 $('graphics').onclick=async()=>{
  automatic=false
  btn('graphics').disabled=true
@@ -665,11 +728,13 @@ $('graphics').onclick=async()=>{
    if(!mode&&sprites)text('graphics','3D unavailable')
  }finally{btn('graphics').disabled=false}
 }
-prefers.addEventListener('change',()=>{if(prefers.matches){low=true;request()}})
-document.addEventListener('pointerdown',()=>{if(!mute)audio.enable(true)},{capture:true})
-document.addEventListener('visibilitychange',()=>{cancelDrag();pacing.reset();slowFrames=false;last=0;request()})
+prefers.addEventListener('change',()=>{if(prefers.matches){low=true;motion();request()}})
+document.addEventListener('pointerdown',()=>{if(!mute&&!opened())audio.enable(true)},{capture:true})
+document.addEventListener('visibilitychange',()=>{audio.enable(!document.hidden&&!mute&&!opened());cancelDrag();pacing.reset();slowFrames=false;last=0;request()})
 window.addEventListener('blur',cancelDrag)
 window.addEventListener('keydown',e=>{
+ if(e.key==='Tab')$('field').classList.remove('touching')
+ if(!mute&&!opened()&&(e.key==='Enter'||e.key===' '))audio.enable(true)
  if(e.key==='Escape'&&!opened()){
    e.preventDefault()
    if(drag)cancelDrag()
