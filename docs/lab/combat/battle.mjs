@@ -6,6 +6,11 @@ import {sound} from './effects.mjs'
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const doc=document.body.dataset,panel=$('sheet'),inside=$('inside')
 const formation='formation' in doc
+const ember=formation&&new URLSearchParams(location.search).get('ember')==='1'
+if(ember){
+ doc.ember='1'
+ document.title='Embertail · Combat Lab · Dragon Isles'
+}
 let board
 const names={attack:'Attack',guard:'Guard',technique:'Mark',skill:'Skill',ultimate:'Ultimate',tag:'Tag Strike',switch:'Switch'}
 const moves=Object.keys(names).slice(0,5)
@@ -18,7 +23,8 @@ const advantage=m=>m>1?'Strong ×'+m:m<1?'Weak ×'+m:'Even'
 const icon=(id,type)=>type==='guard'?sigil(2,1):type==='attack'?sigil(0,1):sigil(ids.indexOf(id),moves.indexOf(type)-2,true)
 function portrait(u,badge=false){
  const i=ids.indexOf(u.id)
- const crop=formation?'../formation/crew-idle.webp) '+[6.52,6.05,6.81,6.58][i]+'% '+[6.03,30.89,63.79,88.51][i]+'% / 2489%':'../cove/crew-idle.webp) 7.55% '+[7.3,34.27,64.05,89.89][i]+'% / 3200%'
+ const crop=ember&&i===0?'../ember/crew-idle.webp) 6.79% 14.75% / 2560%':
+   formation?'../formation/crew-idle.webp) '+[6.52,6.05,6.81,6.58][i]+'% '+[6.03,30.89,63.79,88.51][i]+'% / 2489%':'../cove/crew-idle.webp) 7.55% '+[7.3,34.27,64.05,89.89][i]+'% / 3200%'
  return '<span class="portrait'+(u.hp===0?' retired':'')+'" style="--color:'+d(u).color+';--crop:url('+crop+' auto" aria-hidden="true">'+(badge?sigil(i):'')+'</span>'
 }
 let b,arena=0,line=['ember','brook','kite'],pick,forecast,phase='loading',scene,dialog='',partner,clock=0
@@ -140,9 +146,10 @@ function toggle(id,name,yes){
 function pause(){
  if(phase==='result')return
  sound('mute')
- dialogBox('paused',formation?'Combat Lab 4.1':'Combat Lab 4.0',
+ dialogBox('paused',ember?'Embertail preview':formation?'Combat Lab 4.1':'Combat Lab 4.0',
    '<p><strong>'+b.stage.name+' · Turn '+(b.turn+1)+'</strong><br>'+b.stage.hint+'</p>'+
    '<div class="row"><button class="gold" id="resume">Resume</button><button id="restart">Restart</button></div>'+
+   (ember?'<a href="../ember/">Back to Embertail</a>':'')+
    '<button id="setup">Choose arena &amp; team</button><hr>'+
    (formation?'<button id="guide">Dragon silhouettes</button>':'')+
    '<div class="row">'+toggle('sound','Sound',!muted)+toggle('motion','Reduce motion',reduced)+'</div>'+
@@ -396,13 +403,25 @@ async function boot(){
  scene=await scenery(()=>{
    doc.mode='sprites'
    if(scene&&b){$('read').textContent='3D unavailable. Switched to sprites.';if(dialog==='paused')pauseOptions()}
- },formation)
+ },formation,ember)
  begin()
  new ResizeObserver(()=>{if(phase==='ready')measure()}).observe($('dock'))
  draw()
  $('loading').hidden=true;document.querySelector('main').inert=false;doc.ready='true'
  requestAnimationFrame(loop)
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('read').textContent='Offline cache unavailable.'})
+ if('serviceWorker' in navigator){
+   const sw=navigator.serviceWorker
+   if(ember){
+     const worker=new URL('./sw.js',location.href).href
+     const warm=()=>{if(sw.controller?.scriptURL===worker)sw.controller.postMessage('cache-ember')}
+     sw.addEventListener('message',event=>{
+       if(event.data==='ember-cached')doc.emberCache='ready'
+     })
+     sw.addEventListener('controllerchange',warm)
+     warm()
+   }
+   sw.register('./sw.js').catch(()=>{$('read').textContent='Offline cache unavailable.'})
+ }
 }
 boot().catch(error=>{
  console.error(error)

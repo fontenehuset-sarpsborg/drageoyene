@@ -18,6 +18,10 @@
     "formation": "node studio/bake-formation.cjs --live",
     "formation:bake": "npm run formation && node studio/bake-formation.cjs",
     "formation:test": "node --test qa/formation.test.mjs && node qa/formation-mobile.cjs",
+    "ember": "node studio/build-ember.cjs --live",
+    "ember:watch": "node studio/watch-ember.cjs",
+    "ember:build": "node studio/watch-ember.cjs --once",
+    "ember:test": "node --test qa/ember-*.test.mjs && node qa/ember-mobile.cjs && node qa/ember-battle.cjs",
     "combat:ring": "node studio/bake-ring.cjs"
   },
   "keywords": [],

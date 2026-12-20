@@ -10,8 +10,9 @@ const smooth=t=>clamp(t)**2*(3-2*clamp(t))
 const pulse=(t,a,b,c)=>smooth((t-a)/(b-a))*(1-smooth((t-b)/(c-b)))
 const lerp=(a,b,p)=>a+(b-a)*p
 const images={}
-export async function scenery(onLost,group=false){
+export async function scenery(onLost,group=false,ember=false){
  const {anchors}=await (group?import('../formation/breath.mjs'):import('../cove/breath.mjs'))
+ const heroJaw=ember&&(await import('../ember/breath.mjs')).jaw
  const floor=$('floor'),gpu=$('gpu'),fx=$('fx'),air=$('air')
  const base=floor.getContext('2d'),over=fx.getContext('2d')
  let gl=null,live=false,unavailable=false,last='',w,h,dpr,stopped=false
@@ -22,15 +23,25 @@ export async function scenery(onLost,group=false){
  gpu.addEventListener('webglcontextlost',fallback)
  async function use3D(value){
    if(value&&!unavailable&&!gl){
-     try{gl=(await (group?import('../formation/rig.mjs'):import('./rig.mjs'))).actors(gpu)}catch{fallback()}
+     try{
+       const bundle=ember?import('../ember/battle.mjs'):group?import('../formation/rig.mjs'):import('./rig.mjs')
+       gl=(await bundle).actors(gpu)
+     }catch{fallback()}
    }
    live=!!(value&&gl&&!unavailable);gpu.hidden=!live;last=''
  }
- await Promise.all(['ring',...Object.keys(DURATION)].map(async key=>{
+ async function load(key,url){
    const img=new Image()
-   img.src=key==='ring'?'../combat/ring.webp':(group?'':'../cove/')+'crew-'+key+'.webp'
+   img.src=url
    await img.decode();images[key]=img
- }))
+ }
+ const pending=[load('ring','../combat/ring.webp')]
+ for(const key of Object.keys(DURATION)){
+   const name='crew-'+key+'.webp'
+   pending.push(load(key,(group?'':'../cove/')+name))
+   if(ember)pending.push(load('hero-'+key,'../ember/'+name))
+ }
+ await Promise.all(pending)
  // Shade each landing once. The subdued foliage keeps green characters readable.
  const platform=document.createElement('canvas')
  platform.width=images.ring.width;platform.height=images.ring.height
@@ -56,9 +67,10 @@ export async function scenery(onLost,group=false){
    const frame=Math.min(7,Math.floor(p*8))
    const [width,height,center]=tile.dragon
    base.save();base.translate(x,y-lift);base.scale(dir*scale,scale);base.rotate(-tilt)
-   base.drawImage(images[pose],frame*224,id*192,224,192,-width/2,-center-height/2,width,height)
+   const hero=ember&&id===0
+   base.drawImage(images[hero?'hero-'+pose:pose],frame*224,id*192,224,192,-width/2,-center-height/2,width,height)
    base.restore()
-   const [a,b]=anchors[id][frame]
+   const [a,b]=(hero?heroJaw:anchors[id])[frame]
    return {x:x+dir*(a*cos(tilt)-b*sin(tilt))*scale,y:y-lift-(a*sin(tilt)+b*cos(tilt))*scale}
  }
  function draw({hero,foe,clock,action,reduced,area,arena,formation}){

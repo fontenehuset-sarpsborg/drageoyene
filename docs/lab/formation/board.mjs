@@ -197,9 +197,10 @@ export function field(api){
  belt.addEventListener('click',e=>{if(e.detail)e.stopImmediatePropagation()},true)
  function guide(dialog,pause){
    const clues=['Flame tail','Wave fins','Sprout shell','Forked wings']
+   const older=document.body.dataset.ember?'4.1 models':'4.0 models'
    dialog('guide','Dragon silhouettes','<div class="roster">'+api.ids.map((id,i)=>
      '<div><div class="sample" style="--row:'+i+'"></div><b>'+api.dragon(id).name+'</b><small>'+clues[i]+'</small></div>').join('')+
-     '</div><div class="row"><button id="outline" aria-pressed="false">Silhouettes</button><button id="previous" aria-pressed="false">4.0 models</button></div><button id="backMenu">Back</button>')
+     '</div><div class="row"><button id="outline" aria-pressed="false">Silhouettes</button><button id="previous" aria-pressed="false">'+older+'</button></div><button id="backMenu">Back</button>')
    for(const key of ['outline','previous'])$(key).onclick=()=>{
      const yes=document.querySelector('.roster').classList.toggle(key)
      $(key).setAttribute('aria-pressed',String(yes))

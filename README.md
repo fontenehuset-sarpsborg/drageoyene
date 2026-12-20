@@ -1,5 +1,7 @@
 # Drageøyene – Vindfarerne
 
+[Embertail in 3D](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/ember/) · [Try the new model in battle](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/?ember=1) · [Animated GLB](docs/lab/ember/Embertail.glb) · [Art direction and automatic checks](design/ART-DIRECTION.md)
+
 [Play Combat Lab 4.1 · 3 vs 3](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/) · Drag a move to a rival, switch with a teammate or compare both art styles under **Pause → Dragon silhouettes**. [Controls and automated tests](design/COMBAT.md)
 
 [Play Combat Lab 4.0](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/combat/) · Pick three dragons and take on three practice battles. Try a tag combo or time an ultimate. [Controls and tests](design/COMBAT.md)

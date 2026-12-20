@@ -1,5 +1,26 @@
 # Windfarers • 2.5D art direction
 
+## Embertail · First 3D species study
+
+[Approved concept sheet](../docs/lab/ember/concept.webp) · [Turntable](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/ember/) · [Optional battle](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/?ember=1)
+
+Use the red dragon at the top left of the sheet as the reference. The family shares an expressive gaze, a clear jaw, rounded weight-bearing limbs, broad areas of uninterrupted color and one strong silhouette per species. Put small accents around the eyes and the species feature. Check every new dragon in profile, from the front and rear, from above, and at the size of a reserve in combat. Keep each silhouette readable without its color.
+
+Embertail stands low with a proud chest and four planted paws. Follow the cream sweep from chin to tail. Keep the short muzzle, one visible tooth in profile, swept ivory horns, amber eye, orange brows, warm translucent-looking wing panels and a single flame at the raised tail tip. Keep a strip of sky between the folded wing and the flame. The flame, jaw, eyelids and wings move with the body. Attach fire to the mouth joint. Use a warm edge light, a cool contact shadow and a clear sky behind the face.
+
+Only Embertail has this sculpt in the optional battle. Keep the other three species available for size and silhouette comparisons. Keep the ordinary Formation Lab and campaign independent of the preview. The GLB contains the animated sculpt. The turntable supplies the lighting, shadows and breath effect separately. Wing highlights can look softer in glTF viewers because the file uses normalized vertex colors.
+
+### Rebuild and review
+
+Use Node 24, `npm ci` and Playwright with Chromium. The studio workflow installs Playwright separately. For local use, install it with `npm install --no-save --package-lock=false playwright@1.62.1` and `npx playwright install chromium`. Set `CHROMIUM_PATH` to reuse an existing Chromium installation.
+
+- `npm run ember:watch` watches the TypeScript sources in `src/lab/emberlab` and reruns the complete build after edits. Leave the process open during an art session. It writes local assets and tests them. It never publishes changes.
+- `npm run ember:build` runs the same sequence once. It checks both rigs, bakes four 24-angle turntables and four eight-frame battle rows, verifies the animated export, refreshes the two offline cache versions and tests the viewer and battle in a browser.
+- `npm run ember` rebuilds only the live viewer for fast look development. Run the complete build before committing. `npm run ember:test` checks the current files. Set `QA_BROWSER=webkit` to repeat the browser tests in WebKit after installing that browser.
+- Review the generated screens under `qa-results`. Compare the resting model to the reference, hold Flight and Strike, tilt up to 42°, pinch in, check the jaw, then drag a spell in the six-dragon battle. Check the offline turntable with WebGL disabled. The fallback uses a held pose for each move.
+
+Every push to main and every pull request runs the rig, export, cache and browser tests in Dragon Isles Studio QA. Review the mobile images before extending the design to another species.
+
 ## Combat Lab 4.1 · Six dragons in view
 
 Test each new species at 65 px wide with its colors hidden. The shape should tell you which dragon you are facing. Give it one dominant feature, a readable gaze, a broad area of its main color and just enough contrast to see where body, feet and wings meet. Keep the forehead and cheeks clear.

@@ -264,6 +264,8 @@ async function main(){
     await exercise(browser,false)
     console.log('Combat Lab 4.1 · drag, tap, silhouette and offline tests')
     await require('./formation-mobile.cjs').runFormation(browser)
+    await require('./ember-mobile.cjs').runEmber(browser)
+    await require('./ember-battle.cjs').runEmberBattle(browser)
   }finally{await browser.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1})
