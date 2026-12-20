@@ -1,5 +1,14 @@
 # Windfarers • 2.5D art direction
 
+## Dragon Isles 8.0 · Starfall Cay
+
+- Keep one readable island silhouette against an open lagoon. The falls and beacon mark the north, the little boat and boardwalk mark the south. Anchor the four habitats with a volcanic bowl, a shell roof, a flowering canopy and a crescent dome. Give each home its own small restoration reward.
+- Use the shared orthographic projection for the sculpted terrain, moving flock, contact shadows, tap targets and lodge. The fixed view lets us pre-render the terrain and draw the waterfall, wildlife and light above it. Keep the three lodge clearings out of the flock’s routes.
+- Use the eleven named Dragon Book rigs and their existing colours, wings, tails and rarity cues. No procedural species. Keep faces and silhouettes readable at phone size, with less than 20% overlap in normal wandering. Lift the subject clear of its contact shadow on takeoff. Use the same poses in WebGL and the offline sprite sheets.
+- Preserve a quiet overview. Names, clues and care tools appear when a resident is selected. The gold outline tracks that dragon alone. A heart marks a friend in the roster, a star marks a memory, and the small shield beside a dragon comes from its Sky League trial. These rewards are cosmetic.
+- Use brass edges, deep lagoon panels and a single warm primary action. Keep touch targets at least 44 CSS pixels. In short landscape, frame the subject to the left of its controls. The compass returns to the whole island.
+- Keep weather under player control. Reduced motion holds the flock and water still, shows static action poses, and snaps the camera. Every memory must remain reachable with reduced motion, muted audio and WebGL unavailable.
+
 ## Sky League · Arena entrance and voyage
 
 - The island's Arena tab leads to a brass-edged chart with a single gold Battle button. Keep friendly room controls below it. Once a crest is equipped, use that species portrait and its earned rim here.

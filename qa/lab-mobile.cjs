@@ -270,6 +270,7 @@ async function main(){
     await require('./spar-mobile.cjs').runSpar(browser)
     await require('./arena-mobile.cjs').runArena(browser)
     await require('./league-mobile.cjs').runLeague(browser)
+    await require('./world-mobile.cjs').runWorld(browser)
     if(!onWebKit)await require('./bloodline-glb.cjs').runBloodlineGLB(browser)
   }finally{await browser.close()}
 }

@@ -1,5 +1,21 @@
 # Drageøyene – Vindfarerne
 
+## Dragon Isles 8.0 · The Living World
+
+[**Besøk Starfall Cay**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#world) · [Stilark](design/ART-DIRECTION.md)
+
+Velg **Starfall Cay** på Tidehaven. Trykk på en av de elleve dragene eller finn den i **Dragons**. Du kan følge den, mate den, leke eller fly. Prøv **Embertail → Feed → Berries → Play** i solskinn. Værknappen lar deg velge når som helst. **Auto** følger en fem minutter lang syklus mens øya er i aktivitet.
+
+Hver drage har én favoritt og ett minne. Det første minnet gir deg en hytte. Velg **Journal → Keeper’s lodge**, bla mellom tre tomter og trykk **Place here**. Du kan senere flytte eller pakke ned hytta. Når alle beboerne i et habitat har et minne, får hjemmet ny belysning eller utsmykning. Etter elleve minner lyser fyret over fossen. Vinn dragens prøve i Sky League for å se merket ved dragen på øya.
+
+Dra for å utforske, knip for å zoome og trykk på kompasset for oversikt. Under tannhjulet kan du justere lyd, bevegelse og grafikk eller skjule knappene for et bilde. Trykk på bildet for å vise knappene igjen.
+
+Åpne Starfall Cay med nett første gang slik at øya kan lagres lokalt. Dagboka følger lagringen på Tidehaven. Du får ingen kampfordeler og beholder laget og bygningene dine. Alle godbiter, forsøk og værvalg er gratis. Du mister ingen minner ved å ta en pause.
+
+For utvikling bygger `npm run world` klienten og oppdaterer versjonen på hurtigbufferen. Bruk `npm run world:bake` når 3D-modellene endres. `npm run world:test` sjekker bygg, bevegelse, lagring og mobilvisning. Baking og nettlesertester bruker Playwright med Chromium. `QA_BROWSER=webkit node qa/world-mobile.cjs` kjører også mobiltesten i WebKit.
+
+## Sky League
+
 [**Spill Sky League på øya**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#league) · [Til hovedspillet](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/) · [Kampregler og tester](design/COMBAT.md)
 
 Velg **Arena → Sky League**. I **Voyage** finner du 12 kapitler med seks lag i hvert. Vinn en kamp for å åpne neste. Seks seire og 12 av 18 stjerner åpner neste kapittel med én gang. Hver uke fra ditt første besøk blir også et nytt kapittel tilgjengelig. Alt forblir åpent, selv om du tar en lang pause.
