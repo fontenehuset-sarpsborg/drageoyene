@@ -20,7 +20,7 @@ const html=(id:string,s:string)=>$(id).innerHTML=s
 const text=(id:string,s:string)=>$(id).textContent=s
 const pressed=(e:Element,v:boolean)=>e.setAttribute('aria-pressed',String(v))
 const label=(e:Element,s:string)=>e.setAttribute('aria-label',s)
-const face=(id:string)=>'<span class="face" style="background-position:'+100*library.indexOf(id)/(library.length-1)+'% center"></span>'
+const face=(id:string)=>'<span class="face" style="background-size:'+100*library.length+'% 100%;background-position:'+100*library.indexOf(id)/(library.length-1)+'% center"></span>'
 const audio=sound()
 const pacing=frameMonitor()
 let automatic=true,slowFrames=false,adapting=false

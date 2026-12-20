@@ -1,3 +1,4 @@
+import {fieldNote} from './movements'
 import {book,ids,rarities,affinity,getLook} from './spec'
 import {newNest,guide,predict,recipe,hatch,restore} from '../../../docs/lab/bloodline/nest.mjs'
 import {turntable} from './turntable'
@@ -137,7 +138,7 @@ function profile(id:string){
  markup('bio','<div class="biohero">'+head(id)+'<div>'+badge(id)+'<p>'+affinity(id)+' · '+d.role+'</p></div></div>'+
    '<div class="stats">'+stats.map(([v,k])=>'<div><strong>'+v+'</strong>'+k+'</div>').join('')+'</div>'+
    '<div class="fact"><span>Trait</span><b>'+d.trait+' · +'+d.traitBonus+' '+d.traitStat+'</b></div><div class="fact"><span>Skill</span><b>'+d.skill+'</b></div>'+
-   '<h3>Passive · '+d.passive+'</h3><p>'+d.effect+'</p>'+
+   '<h3>Field note</h3><p>'+fieldNote(id)+'</p><h3>Passive · '+d.passive+'</h3><p>'+d.effect+'</p>'+
    '<h3>'+(parents.length?'Breeding clue':'Starter dragon')+'</h3><p>'+d.hint+'</p>'+
    (parents.length?'<div class="ancestors">'+parents.map(link).join('+')+'</div>':'')+
    (path.length>1?'<h3>Hatch order</h3><p class="path">'+path.map(k=>book[k].name).join(' → ')+'</p>':'')+

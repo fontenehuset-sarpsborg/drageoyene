@@ -1,3 +1,7 @@
+import {drawChart} from './constellations'
+import {createAlbum} from './collection'
+import {hideSpecimen} from './specimen'
+import {lead,discovered} from '../../docs/field-guide.mjs'
 import {createFlock} from './actors'
 import {soundscape} from './audio'
 import {art,glyph,name} from './art'
@@ -45,7 +49,24 @@ function remember(){
  hud(focus,log,log.sky==='auto'?'auto':sky,false)
 }
 function unlock(){if(!prefs.muted)sound.enable(true)}
+let synced=false
+const album=createAlbum(dialog,{
+ log:()=>log,low:()=>prefs.low,graphics:()=>data.mode,
+ prepare:()=>{activePanel='album';removeNote();$('snacks').hidden=true},
+ visit:setFocus,event,update:remember,chime:()=>sound.play('friend'),
+ night:(name:string)=>{
+   setFocus('');setSky('night');manual=true;target={x:0,y:-15,z:geo.fit}
+   note(name+' · Look above the island',2900)
+ }
+})
+function resetPanel(){
+ hideSpecimen()
+ dialog.className=''
+ dialog.removeAttribute('aria-label')
+}
+dialog.addEventListener('close',()=>{if(!dialog.open){resetPanel();activePanel=''}})
 function pop(type:string){
+ resetPanel()
  removeNote()
  $('snacks').hidden=true
  activePanel=type
@@ -53,7 +74,7 @@ function pop(type:string){
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
-function close(){dialog.close();activePanel=''}
+function close(){dialog.close();resetPanel();activePanel=''}
 function setFocus(id:string){
  if(dialog.open)close()
  if(!focus&&id)old={...cam}
@@ -84,6 +105,7 @@ function autoSky(){
 function interact(which:string,value?:string){
  const id=focus,prev=log.book[id]||0
  if(!id)return
+ const before=lead(log),goal=log.seek
  const feed=which==='feed',right=notes[id][0]===value
  $('snacks').hidden=true
  const pose=feed?'strike':which==='fly'?'flight':'play'
@@ -105,6 +127,14 @@ function interact(which:string,value?:string){
    sound.play(which as 'play'|'fly',id)
    if(prev===1)reward=task(id,log)
  }
+ if(goal&&before&&(discovered(log,before.id)||log.traces[before.id]>before.step)){
+   if(before.action)sound.play('memory',id)
+   $('hint').textContent=task(id,log)
+   if(discovered(log,before.id))album.success(before.id)
+   else album.detail(goal)
+   return
+ }
+ if(before?.action&&before.host===id&&!feed)reward='Still searching · Tap the clue for a hint'
  if(reward)note(reward,3100)
  $('hint').textContent=task(id,log)
 }
@@ -122,7 +152,7 @@ function settings(k:string){
  if(k==='sound'){
    prefs.muted=!prefs.muted
    sound.enable(!prefs.muted);send('cay-action',{event:'sound',value:prefs.muted})
- }else if(k==='low'){prefs.low=!prefs.low;save();action=null;lastLight=-1}
+ }else if(k==='low'){prefs.low=!prefs.low;data.low=String(prefs.low);save();action=null;lastLight=-1}
  pop('settings')
 }
 const lodge=new Image()
@@ -187,6 +217,12 @@ function drawLodge(c:CanvasRenderingContext2D,night:number,dusk:number,rain:numb
 }
 function handle(b:HTMLButtonElement){
  const id=b.id,d=b.dataset
+ if(id==='collection'&&!synced){
+   dialog.innerHTML='<div class="panelhead"><h2>Update available</h2><button id="close">Close</button></div><p>Reopen Tidehaven online to sync the new collection with your island.</p>'
+   return
+ }
+ if(id==='entry'&&log.seek){album.detail(log.seek);return}
+ if(album.input(b))return
  if(id==='chooseLodge'){positionLodge(0);return}
  if(id==='westward'||id==='eastward'){positionLodge(id==='westward'?-1:1);return}
  if(id==='cancelLodge'||id==='place'){finishLodge(id==='place');return}
@@ -362,11 +398,21 @@ function render(dt:number){
  actors.render(w,h,data.mode==='live'?Math.min(1.5,DPR):DPR,visible)
  const fx=clear('fx',w,h,Math.min(1.5,DPR))
  atmosphere(fx,time,w,h,skyMix,rest)
+ const chart=log.charts?.active
+ if(chart!=null&&!focus&&!preview&&night>.05){
+   // Place it in the open sky, above the beacon or to its left on wide screens.
+   const wide=w>h,sz=wide?Math.min(w*.19,h*.31,204):Math.min(w*.51,h*.193,222)
+   const X=wide?w*.218:w/2,Y=wide?Math.max(h*.205,64+sz*.28):Math.max(h*.177,72+sz*.28)
+   fx.globalAlpha=night
+   drawChart(fx,chart,X,Y,sz,time)
+   fx.globalAlpha=1
+ }
  for(const a of visible){
    extras(fx,a,time,action,rest,log.fave===a.id,crests.includes(a.id))
  }
  if(chosen){
-   const value=(action?.pose==='strike'?'Enjoying a treat':chosen.status)+(crests.includes(focus)?' · League crest':'')
+   const l=lead(log)
+   const value=l?.host===focus&&l.action?'Clue '+(l.step+1)+' / '+l.steps+' · Tap for hint':(action?.pose==='strike'?'Enjoying a treat':chosen.status)+(crests.includes(focus)?' · League crest':'')
    if($('status').textContent!==value)$('status').textContent=value
  }
 }
@@ -402,13 +448,14 @@ function tick(ms:number){
  // In reduced motion the camera snaps and no island prop is moving at rest.
  // Keep the automatic weather clock running without re-drawing still frames.
  if(prefs.low&&!action&&!interacting&&lastLight>=0){
-   const stamp=[rigVersion,w,h,focus,manual,target.x,target.y,target.z,log.sky,log.sky==='auto'?autoSky():sky,log.fave,visits.join(),log.lodge,preview].join('|')
+   const stamp=[rigVersion,w,h,focus,manual,target.x,target.y,target.z,log.sky,log.sky==='auto'?autoSky():sky,log.fave,log.charts?.active,visits.join(),log.lodge,preview].join('|')
    if(snapshot===stamp){now+=dt;return}
    snapshot=stamp
  }else snapshot=''
  render(dt)
 }
 async function init(d){
+ data.low=String(prefs.low);synced=d.guide===9
  token=d.token;log=readStarfall(d.progress);visits=kinds.filter(k=>restored(log,k))
  sky=log.sky==='auto'?'day':log.sky
  for(const k of Object.keys(skyMix))skyMix[k]=k===sky?1:0
@@ -422,7 +469,9 @@ async function init(d){
    resize();render(.016)
    data.ready='true';$('boot').hidden=true
    requestAnimationFrame(tick)
-   if(!total(log)&&(h>w||h>600))note('Tap a dragon · Drag to explore',4600)
+   if(d.collection&&synced)album.grid(true)
+   else if(log.seek)note('Resume your trail in Dragons',3700)
+   else if(!total(log)&&(h>w||h>600))note('Tap a dragon · Drag to explore',4600)
  }catch(e){
    console.error(e)
    $('boot').querySelector('p')!.textContent='Reconnect and try again to load the island.'
@@ -436,7 +485,11 @@ else{
    if(e.source!==parent||e.origin!==location.origin)return
    const d=e.data
    if(!token&&d?.type==='cay-start'&&d.token)init(d)
-   if(token&&d?.token===token&&d.type==='cay-warning')note('Storage full · Changes last only this visit')
+   if(token&&d?.token===token&&d.type==='cay-warning'){
+     if(dialog.open){
+       if(!dialog.querySelector('.saveWarning'))dialog.querySelector('.panelhead')?.insertAdjacentHTML('afterend','<p role="alert" class="saveWarning">Storage full · Changes last only this visit</p>')
+     }else note('Storage full · Changes last only this visit')
+   }
  })
  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})
  parent.postMessage({type:'cay-ready'},location.origin)

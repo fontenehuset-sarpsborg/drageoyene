@@ -1,5 +1,13 @@
 # Windfarers • 2.5D art direction
 
+## Dragon Isles 9.0 · Dragon Collection
+
+- Give every page a permanent number. Use the same three-quarter portrait, outline, tail tip and crest in Starfall Cay and Dragon Book. Until discovery, show the actual silhouette against a luminous blue field. Leave the number and element legible. Use both stars and colour to distinguish the five rarities.
+- Keep a single gold action beside the next clue. Put search and filters above the gallery in portrait and beside the suggested trail on short screens. Preserve the island's brass trim, safe areas and 44 CSS pixel touch targets. Check both 320 × 568 and 568 × 320.
+- Show a discovered dragon at full detail against the lagoon. Give each species a recognisable gesture and a short field note that describes it. Let the rig settle gently back into its base motion. Keep the face, wings, feet and tail in frame when testing poses, rotations and exported GLB files. Reuse the full-colour portrait when 3D is unavailable.
+- A guest fills a journal page. Leave room for the eleven residents to wander. Each clue must work with manual weather, silent audio, reduced motion and offline play. Reveal the page before offering the next trail.
+- Draw one constellation at a time above the beacon or beside it on wide screens. Use fine cyan lines, white points and warm stars. Keep it clear of the camera controls. Pair every motion puzzle with text so it can be solved from a still portrait. All thirteen charts stay available once opened. Covers and sky patterns have no effect on combat.
+
 ## Dragon Isles 8.0 · Starfall Cay
 
 - Keep one readable island silhouette against an open lagoon. The falls and beacon mark the north, the little boat and boardwalk mark the south. Anchor the four habitats with a volcanic bowl, a shell roof, a flowering canopy and a crescent dome. Give each home its own small restoration reward.

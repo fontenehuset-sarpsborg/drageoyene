@@ -295,7 +295,7 @@ function onlineView(){return '<div class="layout dailyView"><section class="pane
 let leagueUnmount
 function closeWorld(){
  if(view!=='world')return
- if(location.hash==='#world')history.replaceState(null,'',location.pathname+location.search)
+ if(['#world','#collection'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)
  view='home';render();scrollTo(0,0)
 }
 function closeLeague(){
@@ -1141,11 +1141,11 @@ function forget(){room=null;localStorage.removeItem('duelCode');closeModal();ren
 setInterval(()=>{if(view==='duel'&&room&&room.state.winner===null&&!document.hidden&&navigator.onLine)requestRoom('read')},B.duelPoll)
 
 if(location.hash==='#league')view='league'
-if(location.hash==='#world')view='world'
+if(['#world','#collection'].includes(location.hash))view='world'
 window.addEventListener('hashchange',()=>{
- if(location.hash==='#world'&&view!=='battle'&&view!=='world'&&!room){
+ if(['#world','#collection'].includes(location.hash)&&view!=='battle'&&!room){
    closeModal();view='world';render()
- }else if(view==='world'&&location.hash!=='#world'&&location.hash!=='#league')closeWorld()
+ }else if(view==='world'&&!['#world','#collection','#league'].includes(location.hash))closeWorld()
  else if(location.hash==='#league'&&view!=='battle'&&view!=='league'&&!room){
    closeModal();view='league';render()
  }else if(view==='league'&&location.hash!=='#league')closeLeague()

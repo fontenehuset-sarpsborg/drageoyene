@@ -8,7 +8,13 @@ A species is a permanent numbered page. Each page has one name, set of elements,
 
 An element is a way to browse the book. Pearlfin and Coralbell both have Water and Light. Pearlfin is a mage born from Reedwing and Brinespark. Coralbell heals and comes from Reedwing and Pearlfin. Search for Water to compare the two. Choosing a parent by name matters even when both candidates share the same elements.
 
-The lab contains the 24 campaign species and 12 additions. Two Embertails, Reedwing, Mossback and Voltclaw introduce four species. The remaining 32 pages each have one recipe. Only listed pairs yield eggs. Parent order is free, and the two parents must be distinct individuals. Discovering every species once leaves 37 individuals in the lab. A repeated hatch adds no new page.
+The lab contains the 24 campaign species and 26 additions. Two Embertails, Reedwing, Mossback and Voltclaw introduce four species. The remaining 46 pages each have one recipe. Only listed pairs yield eggs. Parent order is free, and the two parents must be distinct individuals. Discovering every species once leaves 51 individuals in the lab. A repeated hatch adds no new page.
+
+## Starfall Cay
+
+The island and the lab read the same fifty numbered pages. They keep separate progress. On the island, [the field guide](../docs/field-guide.mjs) restores the eleven residents from existing memories. For each guest, follow the linked pages first, then complete one to three [observations](../docs/trails.mjs) in order. A chosen trail walks back to the earliest missing page. Every combination of eleven residents, two actions and four sky conditions appears once across the memories and trails.
+
+Page 10, Sunburst, is the shortest introduction to the night sky. Remember Embertail and Voltclaw, play with Voltclaw by day, then fly with Embertail by day. The [first chart](../docs/star-charts.mjs) asks the player to recognise these three dragons by their movements. The weekly calendar starts on the first visit to the charts. It controls access to cosmetic patterns only. Skills, traits and passives describe the species. The eleven Sky League fighters keep their own combat rules.
 
 ## The first family tree
 
@@ -32,17 +38,17 @@ Rarity is an authored assessment of an entire species. Consider the element comb
 
 | Tier | Pages | Base power | Built-in trait bonus | Silhouette |
 | --- | ---: | ---: | --- | --- |
-| Common | 8 | 103–111 | 4 HP or 1 Attack | Natural head and shoulders |
-| Uncommon | 8 | 129–139 | 8 HP or 2 Attack | Horn rings and tail accent |
-| Rare | 9 | 155–168 | 12 HP or 3 Attack | Raised crest |
-| Epic | 6 | 194–207 | 16 HP or 4 Attack | Fitted shoulder scales |
-| Legendary | 5 | 242–255 | 20 HP or 5 Attack | Crown, gem, second shoulder plate and light |
+| Common | 10 | 103–111 | 4 HP or 1 Attack | Natural head and shoulders |
+| Uncommon | 11 | 129–139 | 8 HP or 2 Attack | Horn rings and tail accent |
+| Rare | 13 | 155–168 | 12 HP or 3 Attack | Raised crest |
+| Epic | 9 | 194–207 | 16 HP or 4 Attack | Fitted shoulder scales |
+| Legendary | 7 | 242–255 | 20 HP or 5 Attack | Crown, gem, second shoulder plate and light |
 
 Each species has one fixed trait bonus included in displayed HP or Attack. The role splits base power between durability and damage. Four HP cost one attack point in this prototype. Ashdrift has 104 power, 114 HP including Soft Wings, and 24 Attack. Its proposed Soft Landing passive reduces the first incoming hit by 10%. Umbracrown has 248 power, 203 HP and 78 Attack including Eclipse Bearer. Its proposed Crown of Dusk rewards casting against marked rivals. All numbers are starting points for balance tests.
 
 ## Implementation boundaries
 
-- [Species data](../docs/lab/bloodline/book.mjs) reads existing campaign names, tiers, roles, skills and passives by ID. New pages live alongside them. Keep the order of issued pages stable.
+- [Species data](../docs/species.mjs) reads existing campaign names, tiers, roles, skills and passives by ID. New pages live alongside them. Keep the order of issued pages stable.
 - [Nest](../docs/lab/bloodline/nest.mjs) validates unique pairs, finds missing ancestors, predicts and hatches. On reload it reconstructs each birth from previously validated individuals. A malformed suffix cannot introduce a new species or tier. The local key is `windfarers-bloodline-v2`.
 - [Visual recipes](../src/lab/bloodline/spec.ts) choose a color palette, coat pattern, wing, tail and design family. Cosmetic family names are internal drawing controls. The book owns the gameplay elements. [Model assembly](../src/lab/bloodline/dragon.ts) attaches each part to animated Embertail joints. The full model is used for inspection and animated GLB export. The lighter model is used for sparring.
 - The scoped offline cache covers the viewer, local nursery and export after the first full online load. Without WebGL the book uses a still render of the same dragon. The optional online [sparring adapter](../studio/build-spar.cjs) renders the chosen model in the first allied slot. The resolver uses Embertail’s Fire kit and stats. An enemy Embertail retains its own appearance. The campaign and its saves are untouched.

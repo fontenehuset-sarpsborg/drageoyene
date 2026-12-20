@@ -60,7 +60,7 @@
 .skyStars{margin-top:0}
 .skyStars .skyStar{width:14px;height:14px}
 .skyStars .skyStar:nth-child(2){margin-top:-3px}
-.skyFace{flex:none;background:#92cfec url(./lab/bloodline/faces.webp) 0 center/3600% 100%;border-color:#d4edff}
+.skyFace{flex:none;background:#92cfec url(./lab/bloodline/faces.webp?pages=50) 0 center/5000% 100%;border-color:#d4edff}
 .skyChoices{gap:10px;overflow:auto hidden;justify-content:flex-start;scrollbar-width:thin;scroll-padding:4px;padding:2px 3px}
 #skyLeague .skyChoices button{gap:2px}
 .skyCard{border:2px solid var(--honey);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr)}

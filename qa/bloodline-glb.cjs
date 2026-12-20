@@ -106,7 +106,7 @@ async function runBloodlineGLB(browser){
   try{
     await page.addScriptTag({content:code.outputFiles[0].text})
     const ids=await page.evaluate(()=>Atelier.ids)
-    if(!ids.length||new Set(ids).size!==ids.length)throw Error('Empty or duplicate species list')
+    if(ids.length!==50||new Set(ids).size!==50||ids.at(-1)!=='solstice')throw Error('Expected all 50 issued species through Solstice')
     let maxBytes=0,maxError=0
     for(const id of ids){
       const {bytes,error}=await page.evaluate(roundTrip,id)

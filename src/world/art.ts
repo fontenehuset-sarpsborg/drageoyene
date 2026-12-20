@@ -1,7 +1,7 @@
 import {defs,icon} from '../../docs/lab/arena/icons.mjs'
 import {book,ids} from '../../docs/lab/bloodline/book.mjs'
 export const name=(id:string)=>book[id].name
-export const face=(id:string)=>'<i class="portrait" style="background-position:'+100*ids.indexOf(id)/(ids.length-1)+'% center"></i>'
+export const face=(id:string)=>'<i class="portrait" style="background-size:'+100*ids.length+'% 100%;background-position:'+100*ids.indexOf(id)/(ids.length-1)+'% center"></i>'
 const colors={honey:['fffdda','fff15e','ffad1f','d84d12'],leaf:['edff9c','afe831','40af3f','178662'],fruit:['fff4d2','ff7778','f82856','991a57'],ink:['fffddc','a9eeff','5993e1','3d449e'],aqua:['f4ffdf','60ffff','07c2de','0078c3'],violet:['fff4ff','edaaff','9745ff','5328af'],cloud:['ffffff','ffffff','c1e5ff','749ade']}
 const path=(d:string,c:string,w=2.6)=>'<path d="'+d+'" fill="'+(c in colors?'url(#cay'+c+')':c)+'" stroke-width="'+w+'"/>'
 const orb=(x:number,y:number,r:number,c:string)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#cay'+c+')" stroke-width="2.4"/>'

@@ -46,6 +46,7 @@ test('Each page has its own immutable art, power budget and fixed trait',()=>{
 test('Offline cover, face strip and every full portrait match the current book',()=>{
  const dir=new URL('../docs/lab/bloodline/',import.meta.url)
  const names=readdirSync(dir).filter(f=>f.endsWith('.webp'))
+ assert.equal(ids.length,50)
  assert.deepEqual(names.sort(),[...ids,'faces'].map(s=>s+'.webp').sort())
  for(const f of names){
    const b=readFileSync(new URL(f,dir))
@@ -56,7 +57,7 @@ test('Offline cover, face strip and every full portrait match the current book',
  refresh(true)
 })
 
-for(const small of [true,false])test('All 36 '+(small?'arena':'book')+' models hold their attachments and poses',t=>{
+for(const small of [true,false])test('All '+ids.length+' '+(small?'arena':'book')+' models hold their attachments and poses',t=>{
  let peak=0
  for(const id of ids){
    const {root,pose}=makeDragon(id,small),{tier}=book[id]

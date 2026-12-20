@@ -28,12 +28,20 @@ const shapes:Record<Look['wing'],[number,number,number]>={
   ice:[.39,.37,6], petal:[.642,.44,5]
 }
 
+// Rearward reach, tip lift and leading-edge bow in shoulder space.
+// Keep the widest tail tips clear of the folded wing in the book pose.
+const contours:Record<string,[number,number,number]>={
+  moth:[.52,.68,.04],lace:[.11,.29,0],hook:[.19,.58,-.38],
+  dawn:[.64,.73,.15],glass:[.54,.735,-.04],nettle:[.44,.41,0],
+  amber:[.21,.17,.34],thimble:[.21,.17,.34],solstice:[.43,.51,.16]
+}
+
 // Work in the existing shoulder mesh. Pull the membrane along each
 // finger, including the return skin on the underside. This keeps the
 // outer wall closed and preserves the original animation and mesh budget.
 export function fitWings(model:{root:T.Group},look:Look,small:boolean):void{
   if(look.id==='ember'&&look.wing==='fire')return
-  const {wing,tier}=look
+  const {wing,tier}=look,contour=contours[look.id]
   const ink=new T.Color(look.ink),glow=new T.Color(look.glow)
   const frame=new T.Color(look.shadow),base=new T.Color(look.membrane)
   const highlight=new T.Color(look.light),trim=new T.Color(look.accent)
@@ -93,6 +101,27 @@ export function fitWings(model:{root:T.Group},look:Look,small:boolean):void{
                 shade.lerp(glow,pow(t,fade)*(wing==='stone' ? .26 : .97))
                 shade.multiplyScalar(1+.36*open*t)
               }
+              // Paint both sides of the membrane. The eye spot is centred
+              // between two spars and follows the wing through its full arc.
+              if(look.id==='moth'||look.id==='lace'){
+                const radius=Math.hypot((u-.5)*1.64,(t-.62)*2.47)
+                if(look.id==='moth'){
+                  shade.lerp(ink,1-smooth(.49,.62,radius))
+                  shade.lerp(glow,1-smooth(.32,.45,radius))
+                  shade.lerp(ink,1-smooth(.21,.28,radius))
+                }else{
+                  const stitch=abs(t-.75+.104*sin(PI*u))
+                  shade.lerp(glow,open*(1-smooth(.012,.082,stitch)))
+                  shade.lerp(trim,1-smooth(.13,.31,radius))
+                }
+              }
+              if(look.id==='solstice'||look.id==='dawn'){
+                const sun=look.id==='solstice'
+                const plume=smooth(.3,.84,t+.14*sin(3*PI*u))
+                shade.lerp(sun?highlight:trim,plume*open)
+                shade.lerp(sun?trim:glow,smooth(.77,.91,t))
+                shade.lerp(glow,smooth(.92,.98,t))
+              }
               if(!front)shade.multiplyScalar(.9)
             }else shade.multiplyScalar(.76)
             rgb.setXYZ(idx,shade.r,shade.g,shade.b)
@@ -124,6 +153,13 @@ export function fitWings(model:{root:T.Group},look:Look,small:boolean):void{
       if(wing==='petal')pos.setXY(i,x+.184*end,y+.505*end+.14*sin(PI*end))
       if(wing==='stone')pos.setXY(i,x+.211*end,y+.399*end+.132*min(end*2,2-end*2))
       if(wing==='ice')pos.setXY(i,x-.065*end,y+.39*end-.105*sin(PI*end))
+      // Keep the leading spar stitched to the membrane. Bend both from
+      // the same shoulder-space coordinate after the standard wing cut.
+      if(contour){
+        const xx=pos.getX(i),yy=pos.getY(i)
+        const arch=smooth(.35,2.54,-xx)
+        pos.setXY(i,xx+contour[0]*arch,yy+contour[1]*arch+contour[2]*sin(PI*arch))
+      }
     }
     geo.computeVertexNormals()
     geo.computeBoundingSphere()

@@ -15,7 +15,7 @@ const query=new URLSearchParams({species:id})
 export const back='<a href="../bloodline/?'+query.toString()+'">Back to Dragon Book</a>'
 export const note='<p><strong>'+rarities[tier]+' '+look.name+'</strong> · Cosmetic preview<br>Uses Embertail’s Fire attacks and stats.</p>'
 export const picture='../bloodline/'+id+'.webp'
-export const portrait='../bloodline/faces.webp) '+(100*ids.indexOf(id)/(ids.length-1))+'% 50% / '+(100*ids.length)+'%'
+export const portrait='../bloodline/faces.webp?pages=50) '+(100*ids.indexOf(id)/(ids.length-1))+'% 50% / '+(100*ids.length)+'%'
 export const effect='Lineage'
 export const tones=[look.ink,look.shadow,look.accent,look.glow,'#ffffff']
 export function apply(){

@@ -37,7 +37,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #squad{border-radius:28px;padding-inline:12px;font-size:14px}#squad svg{width:19px;color:var(--gold)}
 #dock{bottom:max(11px,env(safe-area-inset-bottom));max-width:615px;min-height:74px;padding:8px 10px;gap:11px}
 #info{position:relative;background:radial-gradient(#deecf4,#4686b9);border-width:2px}
-.face{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:url(../bloodline/faces.webp) 0 center/3600% 100%}
+.face{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:url(../bloodline/faces.webp?pages=50) 0 center/5000% 100%}
 #info:after{position:absolute;right:-4px;bottom:-3px;content:"i";border-radius:50%;width:17px;height:17px;background:#164266;color:#fff;border:1px solid #c7f1ff;font:italic bold 14px Georgia,serif}
 #forecast{flex:1;min-width:0;line-height:1.28}
 #action,#reply{display:block}

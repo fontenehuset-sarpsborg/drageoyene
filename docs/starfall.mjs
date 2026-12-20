@@ -1,3 +1,5 @@
+import {readCharts,chartEvent} from './star-charts.mjs'
+import {readGuide,observe,discovered} from './field-guide.mjs'
 // Starfall Cay is a wildlife reserve. Its visitors are never added to the
 // player's campaign roster. Only the player's own island stores friendships.
 export const notes={
@@ -26,12 +28,17 @@ const allow=(book,k)=>Object.values(book).includes(2)&&Object.keys(sites).includ
 export function readStarfall(raw){
  const book={}
  for(const id of residents)if([1,2].includes(raw?.book?.[id]))book[id]=raw.book[id]
- return {book,lodge:allow(book,raw?.lodge)?raw.lodge:null,fave:residents.includes(raw?.fave)?raw.fave:null,sky:skies.includes(raw?.sky)?raw.sky:'auto'}
+ const log=readGuide({book,lodge:allow(book,raw?.lodge)?raw.lodge:null,fave:residents.includes(raw?.fave)?raw.fave:null,sky:skies.includes(raw?.sky)?raw.sky:'auto'},raw)
+ const charts=readCharts(raw?.charts,id=>discovered(log,id))
+ if(charts)log.charts=charts
+ return log
 }
 export const memories=(log,kind)=>districts[kind].members.filter(id=>log.book[id]===2).length
 export const restored=(log,kind)=>memories(log,kind)===districts[kind].members.length
-export function record(previous,d){
+export function record(previous,d,ms=Date.now()){
  const log=readStarfall(previous),id=d?.id
+ observe(log,d)
+ chartEvent(log,d,k=>discovered(log,k),ms)
  if(d?.event==='sky'&&skies.includes(d.value))log.sky=d.value
  if(d?.event==='fave'&&(id===null||residents.includes(id)))log.fave=id
  if(d?.event==='lodge'&&(d.value===null||allow(log.book,d.value)))log.lodge=d.value
@@ -39,6 +46,7 @@ export function record(previous,d){
  const [snack,action,weather]=notes[id]
  if(d.event==='feed'&&snack===d.value&&!log.book[id])log.book[id]=1
  if(log.book[id]===1&&d.event===action&&weather===d.sky&&(log.sky==='auto'||log.sky===weather))log.book[id]=2
+ if(discovered(log,log.seek))log.seek=null
  return log
 }
 export function visitCay(root,owner,save,valid,exit){
@@ -62,7 +70,7 @@ export function visitCay(root,owner,save,valid,exit){
       ready=true
       clearTimeout(timer)
       const crests=residents.filter(id=>owner.skyLeague?.records?.['t-'+id]?.bits&1)
-      post('cay-start',{progress:readStarfall(owner.starfall),muted:!!owner.muted,crests})
+      post('cay-start',{guide:9,collection:location.hash==='#collection',progress:readStarfall(owner.starfall),muted:!!owner.muted,crests})
       frame.style.visibility='visible'
       root.firstElementChild.hidden=true
       frame.focus()

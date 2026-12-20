@@ -134,6 +134,20 @@ async function runSpar(browser){
    assert.equal(await text('#forecast'),baseline)
    assert.equal((await data()).mode,mode)
    await shot('legendary')
+   // Last cell of the expanded portrait strip. A stale 36-page adapter
+   // would substitute Nightveil or show the wrong crop here.
+   await visit('spar/?species=solstice')
+   assert.equal((await data()).species,'solstice')
+   assert.equal(await text('#forecast'),baseline)
+   assert.match(await text('#hero .name'),/Solstice/)
+   await checkFrame(start())
+   await tap('#pause')
+   await tap('#setup')
+   const crop=await portrait.evaluate(el=>{
+     const style=getComputedStyle(el)
+     return [parseFloat(style.backgroundPositionX),parseFloat(style.backgroundSize)]
+   })
+   assert.deepEqual(crop,[100,5000])
    await page.setViewportSize({width:320,height:568})
    await context.addInitScript(()=>{
      const get=HTMLCanvasElement.prototype.getContext

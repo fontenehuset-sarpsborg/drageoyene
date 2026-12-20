@@ -28,6 +28,8 @@
     "world": "node studio/build-world.cjs",
     "world:bake": "node studio/bake-world.cjs && node studio/bake-world-lodge.cjs && node studio/bake-world-dragons.cjs && npm run world",
     "world:test": "node studio/build-world.cjs --check && node --test qa/world-*.test.mjs && node qa/world-mobile.cjs",
+    "collection:test": "node studio/build-world.cjs --check && node --test qa/world-*.test.mjs && node qa/world-collection-mobile.cjs && node qa/world-night-mobile.cjs",
+    "collection:offline": "node studio/standalone-world.cjs",
     "league:test": "node --test qa/league-*.test.mjs && node qa/league-mobile.cjs",
     "arena:test": "node --test qa/arena-*.test.mjs && node qa/arena-mobile.cjs",
     "book": "node studio/build-bloodline.cjs && node studio/build-spar.cjs",

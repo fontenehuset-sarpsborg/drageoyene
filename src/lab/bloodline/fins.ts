@@ -56,11 +56,93 @@ function fan(shape:Shape,look:Look,small:boolean){
    roughness:rock?.69:ice?.26:.48,side:T.DoubleSide})
  const dark=C(look.shadow),light=C(look.light),main=C(look.main)
  const glow=C(look.glow),accent=C(look.accent),ivory=C('#fffcef')
- function blade(name:string,rows:Row[],brush:Brush){
-   group.add(sweep(name,rows,small,shape,brush,mat))
+ function blade(name:string,rows:Row[],brush:Brush,section=shape){
+   group.add(sweep(name,rows,small,section,brush,mat))
  }
 
- if(rock||ice){
+ // The two new branches use the same tail socket. Rigid arrangements
+ // share its swivel, while living leaves and plumes can fan out separately.
+ const enamel:Brush=(t,x,z)=>dark.clone().lerp(accent,clamp(.1+1.24*t+.3*z*z))
+   .lerp(glow,clamp(2.4*t-1.22+.27*x))
+ const pearl:Brush=(t,x,z)=>accent.clone().lerp(glow,clamp(.21+.5*z*z+.12*x))
+   .lerp(ivory,clamp(3*t-2.2))
+ if(look.id==='dew'){
+   for(const side of [-1,1]){
+     blade('Cupped leaf '+side,[[-.1,.03,.05,.05,.05],[side*.18,.21,.09,.16,.15],
+       [side*.49,.38,.11,.154,.165],[side*.71,.75,.07,.004,.004]],
+       t=>dark.clone().lerp(C(look.horn),t),'leaf')
+   }
+   blade('Dewdrop',[[0,.19,.08,.06,.06],[.05,.4,.11,.34,.34],[.1,.8,.08,.48,.48],
+     [.127,1.18,0,.35,.35],[.18,1.51,-.03,.164,.164],[.33,1.89,-.04,.006,.006]],pearl)
+ }else if(look.id==='thimble'){
+   blade('Burr',[[-.1,.04,.06,.06,.06],[.03,.4,.05,.46,.45],[.11,.87,.02,.57,.54],
+     [.17,1.45,-.06,.36,.35],[.20,1.64,-.1,.05,.05]],t=>dark.clone().lerp(light,t),'petal')
+   for(const side of [-1,1])for(let i=0;i<3;i++){
+     const y=.4+i*.35,x=.1+side*(.36-.03*i*i)
+     blade('Burr thorn '+side+' '+i,[[x,y,.04,.16,.19],[x+.17*side,y+.19,.06,.13,.16],
+       [x+.41*side,y+.44,.035,.003,.003]],enamel)
+   }
+ }else if(look.id==='bell'){
+   blade('Ice stem',[[-.09,.02,.02,.075,.06],[-.22,.54,.1,.105,.1],[-.33,1.35,.12,.09,.095],
+     [-.1,1.78,.02,.084,.086],[.35,1.77,.02,.071,.067],[.476,1.4,0,.061,.065]],pearl)
+   blade('Bell cup',[[.47,1.54,0,.058,.05],[.47,1.38,.02,.28,.25],[.47,.98,.05,.307,.29],
+     [.47,.76,.07,.489,.43],[.47,.69,.07,.46,.41]],enamel)
+   blade('Bell clapper',[[.47,.74,.07,.1,.1],[.47,.57,.07,.137,.125],[.47,.43,.07,.015,.015]],pearl)
+ }else if(look.id==='hook'||look.id==='lace'){
+   const hook=look.id==='hook'
+   blade(hook?'Scythe':'Moon arc',[[-.08,.035,.04,.08,.09],[-.28,.4,.08,.214,.244],
+     [-.46,.972,.05,.216,.213],[-.248,1.58,-.04,.197,.161],
+     [.31,1.822,-.106,.151,.147],[.784,1.56,-.11,.088,.083],[.881,1.169,-.1,.003,.003]],enamel,'petal')
+   if(hook)blade('Hook barb',[[-.237,.423,.047,.136,.15],[.145,.503,.071,.122,.13],
+     [.484,.752,.05,.003,.003]],pearl)
+   else blade('Moonstone',[[.16,1.81,-.079,.03,.035],[.16,1.29,-.067,.029,.031],
+     [.16,1.02,-.05,.246,.23],[.16,.709,.007,.003,.003]],pearl,'ice')
+ }else if(look.id==='fox'){
+   for(const side of [0,-1,1]){
+     const h=side?.73:1
+     blade('Fox plume '+side,[[-.068,.032,.034,.054,.083],[.38*side,.52*h,.04,.17,.167],
+       [.11+.57*side,1.07*h,.13,.23,.21],[.21+.71*side,1.47*h,.03,.126,.112],
+       [.13+.72*side,1.89*h,-.07,.003,.003]],(t,x,z)=>dark.clone().lerp(main,clamp(3*t))
+       .lerp(pearl(t,x,z),clamp(8*t-3.15)))
+   }
+ }else if(look.id==='amber'){
+   // A hexagonal amber shield with a contrasting seam of trapped resin.
+   blade('Amber shield',[[-.11,.052,.046,.076,.067],[.01,.39,.024,.406,.267],
+     [.08,.941,.013,.834,.41],[.13,1.561,-.073,.74,.324],[.16,1.786,-.069,.277,.138],
+     [.176,1.883,-.081,.002,.002]],(t,x,z)=>dark.clone().lerp(C('#ff9019'),clamp(.14+t+.44*z*z))
+       .lerp(glow,clamp(t*1.6-.86)))
+   for(const side of [-1,1]){
+     blade('Resin vein '+side,[[.08,.56,side*.298,.058,.067],[.08,.951,side*.359,.272,.077],
+       [.13,1.288,side*.323,.04,.038]],enamel)
+   }
+ }else if(look.id==='rime'){
+   for(const side of [-1,1]){
+     const rise=side>0?.25:0
+     blade('Frost fang '+side,[[-.07,.04,.05,.072,.072],[side*.22,.44,.1,.274,.25],
+       [side*.42,.9,.11,.239,.21],[side*.48,1.4+rise,.01,.141,.138],
+       [side*.28,1.78+rise,-.12,.003,.003]],pearl)
+   }
+ }else if(look.id==='dawn'){
+   for(const k of [0,-1,1,-2,2]){
+     const f=abs(k),h=1-.12*f*f
+     blade('Sun plume '+k,[[-.06,.03,.03,.065,.061],[k*.2,.468*h,.08,.162,.14],
+       [.045+k*.347,1.116*h,.05+f*.081,.23,.14],[.115+k*.401,1.583*h,.02,.167,.094],
+       [.08+k*.461,2.013*h,-.08,.004,.004]],enamel,'leaf')
+   }
+ }else if(look.id==='solstice'){
+   // A winter sun seen through an eight-point crown of ice. The centre
+   // of the disc rises above the rays on both faces, including in export.
+   const sun=C('#ffad18'),snow=C('#bbffff')
+   for(let k=0;k<8;k++){
+     const a=k*PI/4,r=k%2?.79:1.01
+     const ray=(u:number,width:number):Row=>[.05+r*u*sin(a),1.04-r*u*cos(a),.028,width,width*.84]
+     blade('Ice ray '+k,k?[ray(.22,.105),ray(.56,.154),ray(1,.004)]:[ray(.22,.105),ray(.56,.154),[-.081,.036,.028,.071,.061]],
+       (t,x,z)=>light.clone().lerp(snow,clamp(.23+1.3*t+.17*z*z)))
+   }
+   blade('Sun disc',[[.05,.523,.03,.063,.043],[.05,.712,.03,.39,.244],[.05,1.04,.03,.546,.319],
+     [.05,1.37,.03,.39,.244],[.05,1.56,.03,.063,.043]],
+     (t,x,z)=>sun.clone().lerp(glow,clamp(1.53*z*z-.5)).multiplyScalar(1.32),'petal')
+ }else if(rock||ice){
    const floor=dark.clone().lerp(main,.22)
    const crown=ice?C('#54f1ff').lerp(glow,.21):light.clone().lerp(accent,.25)
    const facet:Brush=(u,x,z)=>{
@@ -152,7 +234,7 @@ export function fitFin(model:{fire:T.Object3D},look:Look,small:boolean){
  holder.add(tip)
  function pose(mode:string,_t:number,p:number){
    const a=p*2*PI,cast=mode==='strike'?sin(p*PI)**2:0
-   const rigid=shape==='stone'||shape==='ice'
+   const rigid=shape==='stone'||shape==='ice'||look.id==='bell'||look.id==='lace'
    holder.scale.set(1,1,1)
    tip.rotation.set(.031*sin(2*a),.043*sin(a),rigid?.055*sin(a)+cast*.094:.069*sin(a))
    if(!rigid)tip.children.forEach((blade,i)=>{

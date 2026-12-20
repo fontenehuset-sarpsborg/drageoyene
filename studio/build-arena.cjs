@@ -26,7 +26,7 @@ async function buildArena(check=false){
  const source=`// Built by studio/build-arena.cjs. Scoped to the arena, also used for embedded league matches.
 const prefix='windfarers-arena5-'
 const version=prefix+'${version}'
-const files=${JSON.stringify(assets)}
+const files=${JSON.stringify(assets.map(f=>f.endsWith('/faces.webp')?f+'?pages=50':f))}
 self.addEventListener('install',e=>e.waitUntil(
  caches.open(version).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(

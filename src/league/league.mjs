@@ -4,7 +4,7 @@ import {openLeague,totals,marks,gate,week,badge,equip,available,teamFor,matchByI
 import {play,warm} from './bridge.mjs'
 
 const name=id=>book[id].name
-const face=id=>'<i class="skyFace" aria-label="'+name(id)+'" style="background-position:'+100*ids.indexOf(id)/(ids.length-1)+'% center"></i>'
+const face=id=>'<i class="skyFace" aria-label="'+name(id)+'" style="background-size:'+100*ids.length+'% 100%;background-position:'+100*ids.indexOf(id)/(ids.length-1)+'% center"></i>'
 const art=id=>'<img src="./lab/bloodline/'+id+'.webp" alt="" draggable="false">'
 const star=(active=true)=>'<svg class="skyStar '+(active?'lit':'')+'" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 4.3 8.8 9.7 1.5-7 6.8 1.7 9.7-8.7-4.6-8.7 4.6L9 19.1l-7-6.8 9.7-1.5Z"/></svg>'
 const back='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m14 5-7 7 7 7" stroke="currentColor" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>'

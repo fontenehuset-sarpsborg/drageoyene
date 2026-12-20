@@ -30,6 +30,8 @@ function layoutIssues(){
 }
 
 async function runBloodline(browser){
+  const {ids:pages,book}=await import('../docs/lab/bloodline/book.mjs')
+  const {newNest,guide,hatch}=await import('../docs/lab/bloodline/nest.mjs')
   const engine=browser.browserType().name()
   await fs.mkdir(output,{recursive:true})
   let offline=false
@@ -120,15 +122,17 @@ async function runBloodline(browser){
     await page.waitForSelector('#bookDialog[open]')
     const entries=page.locator('#bookDialog button[data-entry]:visible')
     const ids=await entries.evaluateAll(items=>items.map(el=>el.dataset.entry))
-    assert.equal(ids.length,36)
-    assert.equal(new Set(ids).size,36)
+    assert.equal(ids.length,50)
+    assert.equal(new Set(ids).size,50)
+    assert.deepEqual(ids,pages)
     await check('bestiary')
     const filter=page.locator('#rarity')
     const legends=await filter.locator('option').evaluateAll(options=>
       options.find(o=>/legendary/i.test(o.textContent))?.value)
     assert.ok(legends,'Legendary filter missing')
     await filter.selectOption(legends)
-    assert.ok(await entries.count()<ids.length)
+    assert.deepEqual(await entries.evaluateAll(items=>items.map(el=>el.dataset.entry)),
+      pages.filter(id=>book[id].tier===4))
     await page.fill('#search','starflare')
     await page.waitForSelector('#bookDialog [data-entry="star"]')
     assert.equal(await entries.count(),1)
@@ -208,9 +212,49 @@ async function runBloodline(browser){
     await tap('#hatch')
     await page.waitForSelector('#result[open]')
     assert.equal((await nest()).roster.at(-1).species,'sunburst')
+    // Continue an old full collection in the offline viewer. The node test
+    // separately checks the exact historical v2 record against restore().
+    let old=newNest()
+    for(const id of pages.slice(0,36)){
+      for(let step=guide(old,id);step;step=guide(old,id))old=hatch(old,...step.parents)
+    }
+    assert.equal(old.roster.length,37)
+    await page.evaluate(value=>localStorage.setItem('windfarers-bloodline-v2',JSON.stringify(value)),old)
+    await page.goto(url+'?species=solstice')
+    await state({view:'gallery',renderer:'atlas',species:'solstice',tier:4,count:37})
+    assert.equal(await page.innerText('#pageCount'),'50 / 50')
+    const images=await page.evaluate(async()=>{
+      const strip=new Image()
+      strip.src='faces.webp'
+      await strip.decode()
+      const face=document.querySelector('[data-pick="solstice"] .face')
+      const style=getComputedStyle(face)
+      return [strip.naturalWidth,strip.naturalHeight,parseFloat(style.backgroundPositionX),parseFloat(style.backgroundSize)]
+    })
+    assert.deepEqual(images,[7200,144,100,5000])
+    await check('solstice-offline')
+    await tap('#target')
+    await state({view:'nest'})
+    assert.match(await page.innerText('#goal'),/Solstice.*14 left/)
+    for(let i=0;i<14;i++){
+      await tap('#hatch')
+      await page.waitForSelector('#result[open]')
+      const child=(await nest()).roster.at(-1)
+      assert.equal(await page.innerText('#bornName'),book[child.species].name)
+      await tap('#keep')
+    }
+    const complete=await nest()
+    assert.deepEqual(complete.roster.slice(0,37),old.roster)
+    assert.equal(complete.roster.at(-1).species,'solstice')
+    assert.equal(new Set(complete.roster.map(d=>d.species)).size,50)
+    assert.match(await page.innerText('#discovered'),/50 \/ 50/)
+    assert.ok(await page.locator('#guide').isHidden())
+    await page.reload()
+    await state({view:'gallery',renderer:'atlas',species:'solstice',count:51})
+    assert.deepEqual(await nest(),complete)
     assert.equal(await page.evaluate(k=>localStorage.getItem(k),campaign),'{"coins":7261}')
     assert.deepEqual(errors,[])
-    console.log('PASS Bloodline Lab',renderer,'gallery, 36 species, five sizes, Wraith, offline nest and isolated save')
+    console.log('PASS Bloodline Lab',renderer,'gallery, 50 species, five sizes, Wraith, old nest to Solstice offline and isolated save')
   }catch(e){
     console.error(errors,await page.evaluate(()=>({...document.body.dataset})).catch(()=>null))
     await shot('failure').catch(()=>{})

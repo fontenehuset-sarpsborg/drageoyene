@@ -32,7 +32,7 @@ function follow(nest,goal){
   return {nest,hatches}
 }
 
-test('Four starter species and 32 named discoveries make a closed family tree',()=>{
+test('Four starter species and 46 named discoveries make a closed family tree',()=>{
   const n=newNest()
   assert.equal(n.version,2)
   assert.deepEqual(n.roster.map(d=>d.species),starters)
@@ -42,13 +42,14 @@ test('Four starter species and 32 named discoveries make a closed family tree',(
     assert.deepEqual(d.parents,[])
     assert.equal(d.generation,0)
   }
-  assert.equal(ids.length,36)
-  assert.equal(new Set(ids).size,36)
+  assert.equal(ids.length,50)
+  assert.equal(new Set(ids).size,50)
   assert.deepEqual(new Set(Object.keys(book)),new Set(ids))
-  assert.deepEqual(new Set(ids.map(id=>book[id].tier)),new Set([0,1,2,3,4]))
-  for(const id of ids){
+  assert.deepEqual(rarities.map((_,i)=>ids.filter(id=>book[id].tier===i).length),[10,11,13,9,7])
+  for(const [i,id] of ids.entries()){
     const d=book[id]
     assert.equal(d.id,id)
+    assert.equal(d.no,i+1)
     assert.ok(d.name.trim())
     assert.equal(d.parents.length,starters.includes(id)?0:2)
     if(d.parents.length){
@@ -59,8 +60,8 @@ test('Four starter species and 32 named discoveries make a closed family tree',(
   }
   const {nest,hatches}=follow(n)
   assert.deepEqual(hatches.slice(0,5),firstSteps)
-  assert.equal(hatches.length,32)
-  assert.equal(nest.roster.length,37)
+  assert.equal(hatches.length,46)
+  assert.equal(nest.roster.length,51)
   assert.deepEqual(owned(nest),new Set(ids))
   assert.equal(guide(nest),null)
 })
@@ -95,7 +96,7 @@ test('The fire line leads to shadow and smoke with no rarity roll or chance gate
   assert.equal(guide(nest).goal,'sunburst')
 })
 
-test('A selected goal hatches only required ancestors and stops on discovery for all 36 species',()=>{
+test('A selected goal hatches only required ancestors and stops on discovery for all 50 species',()=>{
   function dependencies(id,ancestors=new Set()){
     assert.ok(!ancestors.has(id),'No recipe cycle at '+id)
     if(starters.includes(id))return []
@@ -113,7 +114,48 @@ test('A selected goal hatches only required ancestors and stops on discovery for
   }
 })
 
-test('All 666 unordered pairs are symmetric and only the 32 listed pairs produce eggs',()=>{
+test('A complete 36-page save keeps every birth and can reach Solstice without repeating any discovery',()=>{
+  // Frozen from the original v2 guide. Rebuilding this fixture from today's
+  // recipes would hide broken parent links or a change of species ID.
+  const births=[
+    ['ashdrift',1,3,1],['cinderwing',1,2,1],['duskfire',1,7,2],['nightveil',6,8,3],
+    ['wraith',6,9,4],['sunburst',1,5,1],['tempest',5,6,2],['nightbolt',5,9,4],
+    ['brine',3,5,1],['briar',4,9,4],['umbra',10,13,5],['kite',3,12,3],
+    ['cinder',1,6,2],['opal',3,14,2],['sunroot',1,4,1],['thicket',4,20,2],
+    ['aurora',17,19,4],['star',11,22,5],['skytide',3,17,4],['orchid',19,21,3],
+    ['jade',3,25,4],['puff',3,6,2],['sprig',3,4,1],['flint',1,18,3],
+    ['ribbon',1,17,4],['coral',3,19,3],['acorn',4,21,3],['candle',4,18,3],
+    ['squall',17,18,4],['glacier',19,22,5],['comet',18,23,6],['eclipse',17,22,5]
+  ]
+  const old={version:2,roster:[
+    ...starters.map((species,i)=>({id:i+1,species,parents:[],generation:0})),
+    ...births.map(([species,a,b,generation],i)=>({id:i+6,species,parents:[a,b],generation}))
+  ]}
+  const restored=restore(JSON.stringify(old))
+  assert.deepEqual(restored,old)
+  assert.deepEqual(owned(restored),new Set(ids.slice(0,36)))
+  assert.equal(guide(restored).species,'dew')
+  assert.equal(guide(restored,'eclipse'),null)
+  const {nest,hatches}=follow(restored,'solstice')
+  assert.equal(hatches.length,14)
+  assert.deepEqual(new Set(hatches),new Set(ids.slice(36)))
+  assert.deepEqual(nest.roster.slice(0,37),old.roster)
+  assert.equal(guide(nest),null)
+  assert.deepEqual(restore(JSON.stringify(nest)),nest)
+})
+
+test('The last page brings together the two new branches in generation nine',()=>{
+  assert.equal(ids.at(-1),'solstice')
+  assert.equal(book.solstice.rarity,'Legendary')
+  assert.equal(recipe('lace','amber'),'dawn')
+  assert.equal(recipe('bell','hook'),'rime')
+  assert.equal(recipe('dawn','rime'),'solstice')
+  const {nest,hatches}=follow(newNest(),'solstice')
+  assert.equal(hatches.length,36)
+  assert.deepEqual(last(nest),{id:41,species:'solstice',parents:[index(nest,'dawn'),index(nest,'rime')],generation:9})
+})
+
+test('All 1275 unordered pairs are symmetric and only the 46 listed pairs produce eggs',()=>{
   let {nest}=follow(newNest())
   // Make two real siblings for every discovered species. Brook, Fern and
   // Voltclaw have just one founder, so their diagonals cannot breed.
@@ -151,8 +193,8 @@ test('All 666 unordered pairs are symmetric and only the 32 listed pairs produce
     }
     combinations++
   }
-  assert.equal(combinations,666)
-  assert.equal(eligible,32)
+  assert.equal(combinations,1275)
+  assert.equal(eligible,46)
   assert.equal(JSON.stringify(nest),saved)
   assert.equal(JSON.stringify(book),catalogue)
 })

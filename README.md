@@ -1,5 +1,19 @@
 # Drageøyene – Vindfarerne
 
+## Dragon Isles 9.0 · Dragon Collection
+
+[**Åpne samlingen**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#collection) · [Stilark](design/ART-DIRECTION.md) · [Drageboka](design/DRAGON-BOOK.md)
+
+På Starfall Cay finner du **Dragon Collection** under **Dragons** og **Journal**. De elleve minnene dine fra 8.0 teller med en gang. De andre 39 dragene er gjester. Samlingen har 77 spor som du kan følge ved å leke eller fly med en bestemt drage i riktig vær. Velg vær selv. En bom koster ingenting, og du kan bytte mål underveis.
+
+Prøv **side 10**. Trykk på gullknappen for å finne Embertail og Voltclaw. Følg deretter de to sporene i dagslys. Når Sunburst viser seg, kan du studere bevegelsene, snu dragen eller bruke den på forsiden av dagboka. Trykk på månen i samlingen for å åpne **First Flight** med disse tre dragene.
+
+Det første av 13 stjernekart åpner straks du besøker kartene. Deretter åpner ett nytt kart hver uke. Alle blir liggende. Kjenn igjen dragene på bevegelsene deres og velg hvilket stjernebilde som skal lyse over øya. Du kan finne alle 50 dragene fra første dag. Ingen av belønningene gir kampfordeler.
+
+Samlingen følger øyas lagring. Sky League beholder de elleve kampdragene. **Dragon Book** i laboratoriet har samme artsliste, med et eget lokalt rede og 46 kombinasjoner. En klekking der gir ingen gratis funn på øya.
+
+For lokal utvikling kan du kjøre `python3 -m http.server 8000` fra prosjektmappen og åpne `http://localhost:8000/docs/#collection`. Bygg med `npm run world`. Kjør `npm run collection:test` med Playwright og Chromium installert. Bruk `QA_FULL_COLLECTION=1` for å spille gjennom alle sidene uten nett og `QA_BROWSER=webkit` for å teste i WebKit. `npm run collection:offline` lager en separat, lokal demo av øya og samlingen i `proof/Dragon-Isles-9.0.html`. Nettleseren avgjør om en lokal fil kan beholde fremdriften etter at du lukker den.
+
 ## Dragon Isles 8.0 · The Living World
 
 [**Besøk Starfall Cay**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#world) · [Stilark](design/ART-DIRECTION.md)
@@ -34,7 +48,7 @@ Pick three of eleven species under **Squad**. Each has a unique fourth spell. Dr
 
 [Open Dragon Book](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/) · [Breed towards Wraith](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=wraith) · [Species design and tests](design/DRAGON-BOOK.md)
 
-Discover 36 named species from four starters. Find a page by name, element or ability. Open **Details** to see the parents, trait and passive. Use **Find parents** to work through exactly the missing discoveries. The book has a separate local nest and a 3D export for every species. The book’s crossed swords still open the earlier 36-model preview with Embertail’s moves and stats.
+Discover 50 named species from four starters. Find a page by name, element or ability. Open **Details** to see the parents, trait and passive. Use **Find parents** to work through exactly the missing discoveries. The book has a separate local nest and a 3D export for every species. The book’s crossed swords still open the 50-model preview with Embertail’s moves and stats.
 
 [Embertail in 3D](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/ember/) · [Try the new model in battle](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/formation/?ember=1) · [Animated GLB](docs/lab/ember/Embertail.glb) · [Art direction and automatic checks](design/ART-DIRECTION.md)
 
