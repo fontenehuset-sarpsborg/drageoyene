@@ -137,21 +137,29 @@ async function runWorld(browser){
     // The Tidehaven launcher and Journey used to share a tap target in landscape.
     for(const [width,height] of [[740,360],[812,375],...devices]){
       await page.setViewportSize({width,height})
-      // WebKit can update the parent HUD after its child buttons on rotation.
-      await page.waitForFunction(([w,h])=>{
-        const el=document.querySelector('[data-action=world]'),r=el.getBoundingClientRect()
-        return innerWidth===w&&innerHeight===h&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
-      },[width,height],{timeout:3000})
-      const issues=await page.evaluate(()=>{
-        const el=document.querySelector('[data-action=world]'),r=el.getBoundingClientRect()
-        const list=[]
-        if(Math.min(r.width,r.height)<44)list.push('under 44px')
-        if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))list.push('covered')
-        for(const b of document.querySelectorAll('.keeperKey,.weather,.nav button,.lens button,.islandActions button,.skyBar button')){
-          const u=b.getBoundingClientRect()
-          if(Math.min(r.right,u.right)>Math.max(r.left,u.left)&&Math.min(r.bottom,u.bottom)>Math.max(r.top,u.top))list.push(b.className||b.textContent)
+      // The visual viewport and the media queries can update in different frames.
+      // Check the entire row on successive paints, including both dock edges.
+      await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h&&
+        Math.abs(visualViewport.height-h)<1&&Math.abs(visualViewport.width-w)<1,[width,height])
+      const issues=await page.evaluate(async()=>{
+        await document.fonts.ready
+        const paint=()=>new Promise(done=>requestAnimationFrame(()=>done()))
+        await paint()
+        await paint()
+        function overlaps(){
+          const el=document.querySelector('[data-action=world]'),r=el.getBoundingClientRect()
+          const list=[]
+          if(Math.min(r.width,r.height)<44)list.push('under 44px')
+          if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))list.push('covered')
+          for(const b of document.querySelectorAll('.keeperKey,.weather,.nav button,.lens button,.islandActions button,.skyBar button')){
+            const u=b.getBoundingClientRect()
+            if(Math.min(r.right,u.right)>Math.max(r.left,u.left)&&Math.min(r.bottom,u.bottom)>Math.max(r.top,u.top))list.push(b.className||b.textContent)
+          }
+          return list
         }
-        return list
+        const result=overlaps()
+        await paint()
+        return [...new Set([...result,...overlaps()])]
       })
       assert.deepEqual(issues,[],'Tidehaven launcher '+width+'×'+height)
     }
