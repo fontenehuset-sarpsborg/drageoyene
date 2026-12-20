@@ -7,10 +7,10 @@ export function layout(width,top,bottom){
  let size
  const seat=(x,y,w)=>({x,y,w})
  if(tall){
-   size=min(width*.192,h*.138,89)
+   size=min(width*.166,h*.138,86)
    size=max(44,size)
-   const stride=min(size*1.18,width*.24)
-   for(let i=0;i<4;i++)belt.push({x:x+stride*(i-1.5),y:mid+(i===0||i===3?.122:-.103)*size})
+   const stride=min(size*1.16,width*.194)
+   for(let i=0;i<5;i++)belt.push({x:x+stride*(i-2),y:mid+((i-2)**2*.068-.123)*size})
    const lead=min(width*.444,h*.252,248),side=min(width*.297,h*.185,176)
    const spread=min(width*.324,lead*.997),room=h-size
    const lift=min(20,Math.max(0,(room-360)*.066))
@@ -22,9 +22,11 @@ export function layout(width,top,bottom){
      seats[1].push(seat(x+sign*spread,top+.806*side+3+lift*.34,side))
    }
  }else{
-   size=max(44,min(h*.216,width*.095,82))
-   const spacing=min(h*.246,size*1.18)
-   for(let i=0;i<4;i++)belt.push({x:x+(i===0||i===3?-.125:.15)*size,y:mid+(i-1.5)*spacing})
+   size=max(44,min(h*.175,width*.095,82))
+   const spacing=min((h-size-6)/4,size*1.15)
+   // A shallow stagger keeps the full 44px hit circles on short displays.
+   const offset=Math.sqrt(max(0,(size+5)**2-spacing**2))*.5
+   for(let i=0;i<5;i++)belt.push({x:x+(offset?(i%2?offset:-offset):(.13-(i-2)**2*.066)*size),y:mid+(i-2)*spacing})
    const span=min(width*.5,h*1.48,725)
    const lead=min(span*.51,h*.59,264),side=min(span*.365,h*.39,185)
    const near=min(span*.48,max(size*.68+lead*.48,span*.39))

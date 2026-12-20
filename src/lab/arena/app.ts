@@ -1,6 +1,6 @@
 import {book,ids as library} from '../../../docs/lab/bloodline/book.mjs'
 import {restore} from '../../../docs/lab/bloodline/nest.mjs'
-import {start,profile,preview,statuses,legal,moves,arenas,combos,ids} from '../../../docs/lab/arena/rules.mjs'
+import {start,profile,preview,statuses,legal,allMoves as moves,arenas,combos,ids,targetSide,intent} from '../../../docs/lab/arena/rules.mjs'
 import {layout} from '../../../docs/lab/arena/layout.mjs'
 import {icon,defs} from '../../../docs/lab/arena/icons.mjs'
 import {stage} from './stage'
@@ -26,6 +26,11 @@ const owned=()=>new Set(restore(read('windfarers-bloodline-v2')).roster.map(u=>u
 const prefers=matchMedia('(prefers-reduced-motion:reduce)')
 const params=new URLSearchParams(location.search)
 const first=['ember','brook','voltclaw']
+const presets={
+ venom:{name:'Venom',team:['ashdrift','duskfire','cinderwing'],hint:'Use Venom, then Duskfire’s Burst on the poisoned rival.'},
+ frost:{name:'Shatter',team:['wraith','ember','nightbolt'],hint:'Freeze a rival, then break the ice with Embertail’s Skill.'},
+ guard:{name:'Guard',team:['fern','brook','voltclaw'],hint:'Drag Thorns to the ally facing the counter. Follow up with Rain or Stun.'}
+}
 let squad=[...first],arena=0,speed=1,mute=true,low=prefers.matches,sprites=false
 try{
  const saved=JSON.parse(read(key)??'{}')
@@ -34,6 +39,8 @@ try{
  arena=saved.arena??0
  speed=saved.speed===2?2:1;mute=saved.mute!==false;low=prefers.matches||saved.low===true;sprites=saved.sprites===true
 }catch{}
+const preset=params.get('team')
+if(preset&&Object.hasOwn(presets,preset))squad=[...presets[preset].team]
 const species=params.get('species')
 if(species&&ids.includes(species))squad=[species,...squad.filter(id=>id!==species)].slice(0,3)
 if(['0','1','2'].includes(params.get('arena')!))arena=Number(params.get('arena'))
@@ -45,6 +52,8 @@ const buttons:HTMLButtonElement[][]=[[],[]],spells:HTMLButtonElement[]=[]
 const opened=()=>!!document.querySelector('dialog[open]')
 const active=()=>data.phase==='ready'&&!opened()
 const current=()=>battle.teams[0][pick.actor]
+const sideFor=(move:string)=>targetSide(battle,pick.actor,move)
+let lastRival=0
 function save(){
  try{localStorage.setItem(key,JSON.stringify({squad,arena,speed,mute,low,sprites}))}
  catch{notify('Settings will last for this visit.')}
@@ -102,7 +111,8 @@ function position(){
      b.style.setProperty('--plate',Math.min(122,Math.max(54,a.w*.73))+'px')
      const lowSeat=!area.tall&&j===2&&area.bottom-area.top<390
      const shift=lowSeat?a.w*(s?-.63:.63):0
-     const down=Math.max(lowSeat?11:0,area.top+15-(a.y-.79*a.w))
+     const limit=area.tall&&!s&&!j?area.belt[2].y+area.size/2+18:area.top+15
+     const down=Math.max(lowSeat?11:0,limit-(a.y-.79*a.w))
      b.style.setProperty('--status','translate('+shift+'px,'+down+'px)')
    }
  }
@@ -138,15 +148,15 @@ function tick(now:number){
    }
    if(a.p>=1)finishBeat()
  }
- const to=drag?.target
- view.draw({slots,state:battle,active:pick.actor,target:to!=null&&to>=0?to:pick.target,clock,low,cast,highlights})
+ const to=drag?.side===1?drag.target:null
+ view.draw({slots,state:battle,active:pick.actor,target:to!=null&&to>=0?to:lastRival,clock,low,cast,highlights})
  if(!low||cast)request()
  else last=0
 }
 function startBattle(){
  for(const d of document.querySelectorAll<HTMLDialogElement>('dialog[open]'))d.close()
  battle=start(squad,arena);cast=null;history=[];last=0
- aimed=false
+ aimed=false;lastRival=0
  btn('commit').disabled=false
  pick={actor:0,target:0,move:'attack'}
  $('board').dataset.arena=String(arena)
@@ -156,6 +166,7 @@ function startBattle(){
 }
 const cross='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>'
 const link='<svg viewBox="0 0 24 24"><path d="M4 3v6q0 6 6 6h10m-5-5 5 5-5 5"/></svg>'
+const protect='<svg viewBox="0 0 24 24"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Z"/><path d="M8 11h8m-4-4v8"/></svg>'
 const counterArrow='<svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M4 11h11q6 0 6 6v2"/></svg>'
 const factorTag=(k:number)=>'<span class="factor">'+(k>1?'▲ ':k<1?'▼ ':'')+'×'+k+'</span>'
 let highlights:(string|null)[][]=[[],[]]
@@ -165,7 +176,7 @@ function tint(beat:any,rows:any){
    if(s===beat.side&&beat.actor===n)return '#ffd777'
    if(x.role==='primary')return '#ff7755'
    if(x.role==='secondary')return '#66ecff'
-   if(x.role==='support')return '#82ffb3'
+   if(x.role==='support')return x.loss?'#ff7755':'#82ffb3'
    return null
  }))
 }
@@ -173,49 +184,58 @@ function card(s:number,n:number,unit:any,entry:any=null){
  const b=buttons[s][n],d=book[unit.id]
  b.hidden=b.disabled=!unit.hp
  const {role='none',factor,status='',loss=0,gain=0}=entry||{}
- Object.assign(b.dataset,{impact:role,loss:String(loss),gain:String(gain),factor:factor==null?'':String(factor),
+ Object.assign(b.dataset,{impact:role,main:String(!!entry?.main&&role!=='option'),loss:String(loss),gain:String(gain),factor:factor==null?'':String(factor),
    affinity:factor>1?'up':factor&&factor<1?'down':'even'})
  if(!unit.hp)return
  const focus=unit.focus
  pressed(b,s===0?pick.actor===n:role==='primary')
- const counter=s===1&&entry&&data.aim!=='compare'&&forecast.beats[1]?.actor===n
+ const counter=s===1&&data.phase==='ready'&&(data.aim==='compare'?intent(battle)?.actor===n:forecast.beats[1]?.actor===n)
  const detail=data.aim==='target'||data.aim==='compare'
  const special=detail&&role!=='none'
- const number=special&&loss?'−'+loss:special&&gain?'+'+gain:String(unit.hp)
- const effectLabel=(factor!=null?', ×'+factor:'')+(loss?', lose '+loss+' HP':gain?', gain '+gain+' HP':'')+(status?', '+status:'')
+ const net=gain-loss
+ const number=special&&net?(net>0?'+':'−')+Math.abs(net):String(unit.hp)
+ const effectLabel=(factor!=null?', ×'+factor:'')+(loss?', lose '+loss+' HP':'')+(gain?', gain '+gain+' HP':'')+(status?', '+status:'')
  label(b,d.name+', '+unit.hp+' / '+unit.max+' HP, '+focus+' focus, '+(s?'rival':'ally')+(counter?', next attacker':'')+
    (special?', '+role+effectLabel:''))
  const after=entry?.hp??unit.hp
  const diff=after-unit.hp
  const terms=statuses(unit).map(t=>t.name)
- if(special&&role==='secondary'&&loss&&status)terms.unshift(status)
+ if(special&&loss&&status&&s&&(role==='secondary'||['Stun','Poison','Freeze','Shatter','Pierce','Kindle','Detonate','−1 focus'].includes(status)))terms.unshift(status)
  const info=terms.length?'<div class="ailments">'+terms.slice(0,1).map(v=>'<i>'+v+'</i>').join('')+(terms.length>1?'<i>+'+(terms.length-1)+'</i>':'')+'</div>':''
- const prefix=role==='primary'?cross:role==='secondary'?link:''
+ const prefix=role==='primary'?cross:role==='secondary'?link:!s&&entry?.main?protect:role==='option'&&counter&&drag?.move==='signature'?counterArrow:''
+ const incoming=counter?intent(battle)?.move:null
+ const warning=incoming==='signature'||incoming==='ultimate'?'<span class="threat">'+skillIcon(unit.id,incoming)+'</span>':''
  const tag=special?prefix+(factor!=null?factorTag(factor):status||(gain?'Heal':d.name)):
-   (counter?counterArrow:'')+d.name
+   (counter?counterArrow:'')+d.name+warning
  const content=info+'<div class="plate"><span class="tag">'+tag+'</span>'+
    '<span class="hp"><span><u class="'+(diff>0?'heal':'loss')+'" style="width:'+100*Math.max(after,unit.hp)/unit.max+'%"></u>'+
    '<i style="width:'+100*Math.min(after,unit.hp)/unit.max+'%"></i></span>'+icon(d.elements[0])+'<b>'+number+'</b></span>'+
    '<span class="focus">'+[1,2,3].map(j=>'<i class="'+(j<=focus?'on':'')+'"></i>').join('')+'</span></div>'
  if(b.dataset.html!==content){b.innerHTML=content;b.dataset.html=content}
 }
-const damage=(beat:any)=>-beat.events.filter(e=>e.side!==beat.side&&e.delta<0).reduce((n,e)=>n+e.delta,0)
+const damage=(beat:any)=>-beat.events.filter(e=>!e.upkeep&&e.side!==beat.side&&e.delta<0).reduce((n,e)=>n+e.delta,0)
 const healing=(beat:any)=>beat.events.filter(e=>e.side===beat.side&&e.delta>0).reduce((n,e)=>n+e.delta,0)
 const named=(s:number,i:number)=>book[battle.teams[s][i].id].name
 const effect=(beat:any)=>profile(battle.teams[beat.side][beat.actor].id).moves[beat.move]
 const headline=(beat:any)=>beat.combo&&beat.combo!=='Mark burst'?beat.combo:effect(beat).name
-const skillIcon=(id:string,move:string)=>icon(move==='ultimate'?id:move==='skill'?profile(id).moves.skill.element:move)
+const skillIcon=(id:string,move:string)=>icon(move==='signature'?'sig-'+id:move==='ultimate'?id:move==='skill'?profile(id).moves.skill.element:move)
+function describeTarget(beat:any,row:any){
+ const side=beat.targetSide,i=beat.target,u=battle.teams[side][i]
+ return named(side,i)+' · '+(row.hp!==u.hp?u.hp+' → '+row.hp:row.status||'No hit')
+}
+function setAim(mode:string,side:number){
+ data.aim=mode;data.side=String(side)
+}
 function compare(){
- data.aim='compare'
+ setAim('compare',drag.side)
  const a=profile(current().id).moves[drag.move]
  highlights=[[],[]];highlights[0][pick.actor]='#ffd777'
- for(let i=0;i<3;i++){
-   card(0,i,battle.teams[0][i])
-   card(1,i,battle.teams[1][i],drag.choices[i].option)
+ for(const s of [0,1])for(let i=0;i<3;i++){
+   card(s,i,battle.teams[s][i],s===drag.side?drag.choices[i].option:null)
  }
  text('action',a.name)
- text('reply',a.spread?'Aim to see extra targets':'Drag to choose a target')
- text('live',(a.physical?'Physical':a.element)+' · Compare hits')
+ text('reply',a.interrupt?'Stop '+named(1,intent(battle).actor)+'’s turn':a.hint|| (a.spread?'Aim to see extra targets':'Drag to choose a target'))
+ text('live',a.ally?'Choose an ally':(a.physical?'Physical':a.element)+' · Compare hits')
  text('commit','Aim')
  request()
 }
@@ -227,7 +247,7 @@ function predict(action:any,choice?:any){
  const gain=healing(hit)
  const after=plan.after
  const rows=choice?.rows||project(battle,hit)
- data.aim=drag||aimed?'target':'idle'
+ setAim(drag||aimed?'target':'idle',hit.targetSide)
  tint(hit,rows)
  for(const s of [0,1])for(let i=0;i<3;i++){
    const u=rows[s][i]
@@ -235,32 +255,48 @@ function predict(action:any,choice?:any){
    card(s,i,battle.teams[s][i],u)
  }
  const title=headline(hit),total=damage(hit)
- html('action',title+' <b>−'+total+(gain?' / +'+gain:'')+'</b>')
+ html('action',title+' <b>'+(stats.ally?'':'−'+total)+(gain?(stats.ally?'':' / ')+'+'+gain:'')+'</b>')
  const counter=reply&&damage(reply)
+ const reflect=reply?.events.find(e=>e.label==='Reflect')
  html('reply',reply?counterArrow+' <span class="caster">'+named(1,reply.actor)+' → </span>'+named(0,reply.target)+' <b>−'+counter+(counter>0&&reply.events.some(e=>e.side===0&&e.delta<0&&e.index!==reply.target)?' total':'')+'</b>':
-   after.winner===0?'Winning blow':after.winner===1?'Last stand':after.winner===2?'Draw':'Counter cancelled')
- if(drag){
+   after.winner===0?'Winning blow':after.winner===1?'Last stand':after.winner===2?'Draw':hit.interrupted?'Stun · counter stopped':'Counter cancelled')
+ if(stats.ally){
+   if(drag)text('live',describeTarget(hit,rows[0][action.target]))
+   if(reflect)text('reply','Block '+stats.ward+'% · Return '+(-reflect.delta))
+   else if(drag)text('reply',stats.ward?'Guard next hit · 65%':'Cleanse team · Veil 45%')
+ }
+ else if(drag){
    const main=rows[1][action.target],others=rows[1].flatMap((r,i)=>r.role==='secondary'?[{i,value:r.loss?'−'+r.loss:r.status}]:[])
    const foe=battle.teams[1][action.target]
-   text('live',named(1,action.target)+' · '+(main.loss?foe.hp+' → '+main.hp:main.status||'No hit'))
+   text('live',describeTarget(hit,main))
    if(others.length===1)html('reply',link+' '+named(1,others[0].i)+' · '+others[0].value)
    else if(others.length>1)html('reply',link+' '+others.length+' extra · '+(others.every(o=>o.value===others[0].value&&!o.value.startsWith('−'))?
        others[0].value:others.map(o=>o.value).join(' / ')))
-   else if(main.status||hit.after.teams[1][action.target].ticks>foe.ticks)
-     text('reply',main.status||'Burn · '+hit.after.teams[1][action.target].burn+' per turn')
+   else if(!hit.interrupted&&(main.status||hit.after.teams[1][action.target].ticks>foe.ticks))
+     text('reply',main.status==='Freeze'?'Next hit +40%':main.status==='Poison'?'Poison · 9 HP × 3':main.status||'Burn · '+hit.after.teams[1][action.target].burn+' per turn')
  }
  text('commit',drag?'Release':action.move==='attack'?'Strike':'Cast')
- label($('commit'),stats.name+' on '+named(1,action.target)+', '+total+' total damage')
+ label($('commit'),stats.name+' on '+named(hit.targetSide,action.target)+(stats.ally?', '+gain+' healed':', '+total+' total damage'))
  request()
 }
-let suggested=-1
+let suggested=-1,suggestedMove='skill'
 function cue(){
- suggested=-1
+ suggested=-1;suggestedMove='skill'
  if(forecast.beats[0].combo)return forecast.beats[0].combo
  if(pick.move==='mark')return profile(current().id).moves.mark.element+' mark · +2 focus'
- if(!battle.turn&&!aimed)return 'Hold a spell to compare'
- if(aimed)return named(1,pick.target)+' · '+battle.teams[1][pick.target].hp+' → '+forecast.beats[0].after.teams[1][pick.target].hp
- const marked=battle.teams[1][pick.target].mark
+ if(!battle.turn&&!aimed){
+   const a=profile(current().id).moves.signature
+   if(a.ward)return 'Thorns → '+named(0,intent(battle).target)
+   if(a.interrupt)return 'Stun → '+named(1,intent(battle).actor)
+   return 'Drag '+a.badge+(a.ally?' to an ally':' to a rival')
+ }
+ if(aimed){
+   const hit=forecast.beats[0]
+   return describeTarget(hit,project(battle,hit)[hit.targetSide][pick.target])
+ }
+ const reply=forecast.beats[1]
+ if(reply&&(reply.move==='signature'||reply.move==='ultimate'))return '↶ '+effect(reply).name
+ const foe=battle.teams[1][pick.target],marked=foe.mark
  if(marked&&pick.move==='attack'){
    // Suggest only a usable skill that would actually trigger a combo.
    for(const actor of [pick.actor,(pick.actor+1)%3,(pick.actor+2)%3]){
@@ -272,11 +308,23 @@ function cue(){
      }
    }
  }
+ if(pick.move==='attack'&&!foe.dodge){
+   const next=foe.freeze?'ember':foe.poisonTicks||foe.ticks?'duskfire':''
+   const actor=squad.indexOf(next)
+   const move=next==='ember'?'skill':'signature'
+   if(actor!==-1&&legal(battle,{actor,move,target:pick.target})){
+     suggested=actor;suggestedMove=move
+     const button=move==='skill'?'Skill':'Burst'
+     return actor===pick.actor?button+' → '+(foe.freeze?'Shatter':'Detonate'):'Tap '+named(0,actor)+' · '+button
+   }
+ }
  if(battle.turn===1&&pick.move==='attack')return 'Tap an ally to switch'
  return ''
 }
 function refresh(){
+ $('bubble').hidden=true
  position()
+ if(sideFor(pick.move)===1)lastRival=pick.target
  Object.assign(data,{turn:String(battle.turn),move:pick.move,actor:String(pick.actor),target:String(pick.target)})
  text('round','Turn '+(battle.turn+1))
  const u=current(),d=book[u.id],kit=profile(u.id)
@@ -285,13 +333,16 @@ function refresh(){
  text('live',cue())
  for(const [i,m] of moves.entries()){
    const b=spells[i],a=kit.moves[m]
-   const disabled=u.focus<a.cost||!battle.teams[1].some((_,target)=>legal(battle,{actor:pick.actor,target,move:m}))
+   const wait=a.cooldown?u.cooldown:0
+   const disabled=!!wait||u.focus<a.cost||!battle.teams[sideFor(m)].some((_,target)=>legal(battle,{actor:pick.actor,target,move:m}))
    pressed(b,pick.move===m)
    b.setAttribute('aria-disabled',String(disabled))
-   label(b,a.name+' · '+(a.cost?a.cost+' focus':a.desc)+' · '+d.name)
+   b.dataset.cooldown=String(wait)
+   b.dataset.ally=String(!!a.ally)
+   label(b,a.name+' · '+(a.ally?'Ally · ':'')+(wait?wait+' turns left':a.cost?a.cost+' focus':a.desc)+' · '+d.name)
    b.classList.toggle('charged',m==='ultimate'&&!disabled)
-   b.innerHTML=skillIcon(u.id,m)+'<b>'+(['Strike','Mark','Skill','<span class="long">Ultimate</span><span class="short">Ult</span>'][i])+'</b>'+
-     '<small class="'+(!a.cost?'gain':'')+'">'+(a.cost||('+'+(i+1)))+'</small>'
+   b.innerHTML=skillIcon(u.id,m)+'<b>'+(['Strike','Mark','Skill',a.badge,'<span class="long">Ultimate</span><span class="short">Ult</span>'][i])+'</b>'+
+     '<small class="'+(wait?'wait':!a.cost?'gain':'')+'">'+(wait?wait+'t':a.cost||('+'+(i+1)))+'</small>'
  }
  request()
 }
@@ -310,7 +361,7 @@ function beginBeat(plan:any,index:number){
  const who=named(beat.side,beat.actor),name=effect(beat).name
  audio.play('cast',id,beat.move)
  text('live',headline(beat))
- text('action',who+' → '+named(1-beat.side,beat.target))
+ text('action',who+' → '+named(beat.targetSide,beat.target))
  text('reply',(beat.side?'Rival':'Ally')+' · '+name)
  btn('commit').disabled=true;text('commit','•••')
  for(const s of [0,1])for(let n=0;n<3;n++)card(s,n,battle.teams[s][n])
@@ -323,7 +374,10 @@ function impact(beat:any){
  if(ko)audio.play('ko',id,beat.move)
  else if(beat.combo)audio.play('combo',id,beat.move)
  for(const s of [0,1])for(let n=0;n<3;n++)card(s,n,beat.after.teams[s][n])
- text('reply',(ko?'Knockout · ':'')+damage(beat)+' damage'+(healing(beat)?' · +'+healing(beat)+' healed':''))
+ const reflect=beat.events.find(e=>e.label==='Reflect')
+ text('reply',reflect?(beat.after.teams[beat.side][beat.actor].hp?'Reflected':'Reflect KO')+' · −'+(-reflect.delta):
+   (ko?'Knockout · ':'')+(beat.targetSide===beat.side?(healing(beat)?'+'+healing(beat)+' HP':'Guarded'):
+   damage(beat)+' damage'+(healing(beat)?' · +'+healing(beat)+' healed':beat.interrupted?' · Stun':'')))
 }
 function finishBeat(){
  const {plan,index,beat}=cast
@@ -335,7 +389,7 @@ function finishBeat(){
  if(battle.winner!==null){data.phase='ended';endBattle();return}
  data.phase='ready'
  if(!current().hp)pick.actor=battle.teams[0].findIndex(u=>u.hp)
- if(!battle.teams[1][pick.target].hp)pick.target=battle.teams[1].findIndex(u=>u.hp)
+ pick.target=battle.teams[1][lastRival].hp?lastRival:battle.teams[1].findIndex(u=>u.hp)
  pick.move='attack';aimed=false
  refresh()
 }
@@ -354,7 +408,7 @@ function endBattle(){
 }
 
 
-// A drag is a provisional action. Only release over a living enemy commits
+// A drag is a provisional action. Only release over an eligible dragon commits
 // the forecast. Taps and keyboard actions use the same resolver.
 function cancelDrag(){
  const d=drag
@@ -368,9 +422,13 @@ function cancelDrag(){
 function selectMove(m:string){
  if(!active()||drag)return
  const u=current(),a=profile(u.id).moves[m]
+ if(a.cooldown&&u.cooldown){notify(a.name+' ready in '+u.cooldown+(u.cooldown===1?' turn':' turns'));return}
  if(u.focus<a.cost){notify(a.name+' needs '+a.cost+' focus. Try Mark.');return}
+ if(a.ally&&pick.move===m){pick.move='attack';pick.target=lastRival;aimed=false;refresh();return}
  const permits=(target:number)=>legal(battle,{actor:pick.actor,target,move:m})
- const target=permits(pick.target)?pick.target:battle.teams[1].findIndex((_,i)=>permits(i))
+ const team=battle.teams[sideFor(m)]
+ const preferred=a.ally?(a.heal?team.reduce((best,v,j)=>v.hp&&v.max-v.hp>team[best].max-team[best].hp?j:best,intent(battle).target):intent(battle).target):a.interrupt?intent(battle).actor:lastRival
+ const target=permits(preferred)?preferred:team.findIndex((_,i)=>permits(i))
  if(target<0){notify('No eligible targets.');return}
  pick.target=target;pick.move=m;aimed=true;refresh();audio.play('tap')
 }
@@ -387,7 +445,7 @@ function point(e:PointerEvent){
  const dot=aim.querySelector('circle')!
  dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y))
  let distance=Infinity,who=-1
- for(const [i,b] of buttons[1].entries()){
+ for(const [i,b] of buttons[d.side].entries()){
    if(b.hidden)continue
    const r=b.getBoundingClientRect()
    const n=Math.hypot((x-r.x-r.width/2)/r.width,(y-r.y-r.height/2)/r.height)
@@ -397,7 +455,7 @@ function point(e:PointerEvent){
  d.target=who
  if(who===-1||!d.choices[who].plan){
    compare()
-   if(who!==-1)text('live',named(1,who)+' · Immune')
+   if(who!==-1)text('live',named(d.side,who)+' · Immune')
    return
  }
  predict({...pick,target:who,move:d.move},d.choices[who])
@@ -416,12 +474,13 @@ function controls(){
    function choose(){
      if(!active()||drag||!battle.teams[s][i].hp)return
      audio.play('tap')
-     if(s===1){
-       if(!legal(battle,{...pick,target:i})){notify('This spell cannot target '+named(1,i)+'.');return}
+     if(s===sideFor(pick.move)){
+       if(!legal(battle,{...pick,target:i})){notify('This spell cannot target '+named(s,i)+'.');return}
        pick.target=i
      }
+     else if(s===1){notify('Choose an ally or tap Strike to switch.');return}
      else if(pick.actor===i){guidePage('stats');open('details');return}
-     else{pick.actor=i;aimed=i===suggested;pick.move=aimed?'skill':'attack'}
+     else{pick.actor=i;aimed=i===suggested;pick.move=aimed?suggestedMove:'attack'}
      refresh()
    }
    let origin:any=null
@@ -432,7 +491,7 @@ function controls(){
      origin=null
    }
    b.onpointercancel=()=>origin=null
-   b.onclick=e=>{if(!e.detail||!touching)choose()}
+   b.onclick=e=>{if((e as PointerEvent).pointerType!=='touch'&&(!e.detail||!touching))choose()}
    $('field').append(b);buttons[s].push(b)
  }
  for(const m of moves){
@@ -442,7 +501,7 @@ function controls(){
      if(!active()||drag||!e.isPrimary||e.button)return
      e.preventDefault()
      if(b.getAttribute('aria-disabled')==='true'){selectMove(m);return}
-     drag={b,id:e.pointerId,x:e.clientX,y:e.clientY,move:m,started:false,target:null,choices:alternatives(battle,pick.actor,m)}
+     drag={b,id:e.pointerId,x:e.clientX,y:e.clientY,move:m,side:sideFor(m),started:false,target:null,choices:alternatives(battle,pick.actor,m)}
      b.setPointerCapture(e.pointerId)
      $('bubble').hidden=true
      btn('commit').disabled=true
@@ -460,7 +519,9 @@ function controls(){
      if(choices[target]?.plan){pick.target=target;pick.move=m;refresh();commit()}
    }
    b.onpointercancel=b.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancelDrag()}
-   b.onclick=e=>{if(!e.detail)selectMove(m)}
+   // Chromium can send a touch click with detail 0 after pointerup. The
+   // pointer handler already selected the move. Keep keyboard activation.
+   b.onclick=e=>{if(!e.detail&&!(e as PointerEvent).pointerType)selectMove(m)}
    b.oncontextmenu=e=>e.preventDefault()
    $('belt').append(b);spells.push(b)
  }
@@ -473,7 +534,7 @@ function explanation(beat:any){
    return '<span class="effect '+(e.delta>0?'plus':e.delta<0?'minus':'')+'">'+d.name+' '+
      (e.delta?(e.delta>0?'+':'')+e.delta+' HP':'')+(e.factor!=null?' · ×'+e.factor:'')+(e.blocked?' · No '+e.blocked:e.label?' · '+e.label:'')+'</span>'
  })
- return '<section class="event"><strong>'+(beat.side?'Rival':'Ally')+' · '+named(beat.side,beat.actor)+' → '+named(1-beat.side,beat.target)+'</strong>'+
+ return '<section class="event"><strong>'+(beat.side?'Rival':'Ally')+' · '+named(beat.side,beat.actor)+' → '+named(beat.targetSide,beat.target)+'</strong>'+
    '<p>'+effect(beat).name+(beat.combo?' · '+beat.combo:'')+'</p>'+[...new Set(entries)].join('')+'</section>'
 }
 function record(){
@@ -487,8 +548,8 @@ function details(id:string,u?:any){
    (u?statuses(u).map(x=>'<p><b>'+x.name+'</b> · '+x.desc+'</p>').join(''):'')+
    '<p><b>'+d.trait+'</b> · +'+d.traitBonus+' '+d.traitStat+' included</p>'+
    '<p><b>'+d.passive+'</b> · '+d.effect+'</p>'+
-   ['skill','ultimate'].map(m=>'<div class="ability">'+skillIcon(id,m)+'<p><b>'+kit.moves[m].name+
-   '</b> · '+kit.moves[m].element+' · '+kit.moves[m].cost+' focus<br>'+kit.moves[m].desc+'</p></div>').join('')+
+   ['signature','skill','ultimate'].map(m=>'<div class="ability">'+skillIcon(id,m)+'<p><b>'+kit.moves[m].name+
+   '</b> · '+kit.moves[m].element+' · '+kit.moves[m].cost+' focus'+(m==='signature'?'<br>Signature · '+(kit.moves[m].ally?'Ally':'Rival')+' · '+(u?.cooldown?u.cooldown+' turns left':'2 turns to recharge'):'')+'<br>'+kit.moves[m].desc+'</p></div>').join('')+
    '<a class="booklink" target="_blank" rel="noopener" href="../bloodline/?species='+id+'">Open book page ↗︎</a></section>'
 }
 function guidePage(page:string){
@@ -498,6 +559,7 @@ function guidePage(page:string){
    const reply=forecast.beats[1]
    html('guide','<h3>'+a.name+'</h3><p>'+a.desc+'</p>'+forecast.beats.map(explanation).join('')+
     (!reply?'<p>No enemy counter this turn.</p>':'')+
+    '<p>The fourth button is your dragon’s signature. It costs one focus and rests for two turns, including turns on the bench. Drag Rain or Thorns onto an ally, including yourself. Tap the same support spell again to cancel.</p>'+
     '<p>Hold to compare possible hits. Aim to see the main target in coral, extra hits in cyan and team support in green. Stripes show the immediate amount. The curved arrow shows the counter.</p>'+
     '<p>▲ ×'+strong+' advantage · ▼ ×'+resisted+' resistance. The same element resists. Conflicting types cancel. Passive abilities and shields still affect the final number.</p>'+
     Object.entries(beats).map(([type,list])=>'<p><b>'+type+'</b> beats '+list.join(' and ')+'</p>').join(''))
@@ -508,7 +570,7 @@ function guidePage(page:string){
        return Number(b.i===k)-Number(a.i===k)
      }).map(({u})=>'<small>'+(s?'RIVAL':'ALLY')+'</small>'+details(u.id,u)).join('')).join(''))
  }else{
-   html('guide','<p>Mark a rival to gain 2 focus. Switch dragons for free, then hit the same rival with a skill or ultimate. The combo uses the spell’s element. Other spells get a 20% boost from the mark.</p>'+
+   html('guide','<p>Mark a rival to gain 2 focus. Switch dragons for free, then hit that rival with a skill, offensive signature or ultimate. Other elemental pairs get 20% more damage.</p>'+
      combos.map(k=>'<section class="event"><div class="ability">'+k.elements.map(icon).join('')+'<h3>'+k.name+'</h3></div><p>'+k.elements.join(' + ')+' · '+k.desc+'</p></section>').join(''))
  }
  $('guide').scrollTop=0
@@ -529,30 +591,40 @@ function renderEditor(message=''){
  pressed($('all'),!onlyMine);pressed($('mine'),onlyMine)
  text('mine','My nest · '+ids.filter(id=>known.has(id)).length)
  html('arenas',arenas.map((a,i)=>'<button data-arena="'+i+'" aria-pressed="'+(i===zone)+'"><small>'+['Practice','Veteran','Expert'][i]+'</small>'+a.name+'</button>').join(''))
- text('arenaHint',arenas[zone].hint)
+ const canChain=draft.includes('brook')&&draft.includes('voltclaw')
+ text('arenaHint',!zone&&!canChain?'Pick a quick team or choose any three dragons.':arenas[zone].hint)
+ $('presets').hidden=onlyMine
+ html('presets',Object.entries(presets).map(([id,p])=>
+   '<button data-preset="'+id+'" aria-pressed="'+p.team.every((x,i)=>x===draft[i])+'" aria-label="'+p.name+' team. '+p.hint+'"><span>'+p.team.map(face).join('')+'</span>'+p.name+'</button>').join(''))
  html('roster',roster.map(id=>{
    const d=book[id],n=draft.indexOf(id)
    return '<button data-team="'+id+'" aria-pressed="'+(n>=0)+'" class="tier'+d.tier+'">'+
     '<img src="../bloodline/'+id+'.webp" alt="" draggable="false">'+
-    '<span class="order">'+(n<0?'':n+1)+'</span><b>'+d.name+'</b><small>'+d.rarity+'</small></button>'
+    '<span class="order">'+(n<0?'':n+1)+'</span><span class="crest">'+skillIcon(id,'signature')+'</span><b>'+d.name+'</b><small>'+d.rarity+'</small></button>'
  }).join(''))
  html('slots',[0,1,2].map(i=>draft[i]?'<button data-remove="'+draft[i]+'" aria-label="Remove '+book[draft[i]].name+'">'+face(draft[i])+'</button>':'<span>'+(i+1)+'</span>').join(''))
  btn('launch').disabled=draft.length!==3
- text('selection',message||(draft.length===3?'Tap a selected dragon to swap it.':'Pick '+(3-draft.length)+' more. The first dragon leads.'))
+ const ready=Object.values(presets).find(p=>p.team.every((x,i)=>x===draft[i]))
+ text('selection',message||ready?.hint||(draft.length===3?'Tap a selected dragon to swap it.':'Pick '+(3-draft.length)+' more. The first dragon leads.'))
 }
 function choose(id:string){
  if(draft.includes(id))draft=draft.filter(d=>d!==id)
  else if(draft.length===3){
-   text('selection',book[id].name+' · '+book[id].role+' · '+profile(id).moves.skill.name+'. Remove one first.')
+   text('selection',book[id].name+' · '+profile(id).moves.signature.name+'. Remove a dragon first.')
    return
  }else draft.push(id)
  const p=profile(id)
- renderEditor(book[id].name+' · '+book[id].role+' · '+p.moves.skill.name)
+ renderEditor(book[id].name+' · '+book[id].role+' · '+p.moves.signature.name)
 }
 $('editor').onclick=e=>{
  const b=(e.target as HTMLElement).closest('button')?.dataset
  if(!b)return
  if(b.team||b.remove)choose(b.team||b.remove!)
+ else if(b.preset&&Object.hasOwn(presets,b.preset)){
+   const chosen=presets[b.preset]
+   draft=[...chosen.team]
+   renderEditor(chosen.hint)
+ }
  else if(b.arena!==undefined){zone=Number(b.arena);renderEditor()}
 }
 $('mine').onclick=()=>{

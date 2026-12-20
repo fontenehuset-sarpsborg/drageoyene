@@ -1,8 +1,8 @@
 # Drageøyene – Vindfarerne
 
-[**Play Combat Lab 5.1**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Lead with Umbracrown on Eclipse Peak](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Moves, balance and tests](design/COMBAT.md)
+[**Play Combat Lab 6.0**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Lead with Umbracrown on Eclipse Peak](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Moves, balance and tests](design/COMBAT.md)
 
-Pick three of eleven book species under **Squad**. In Sunlit Grove, hold Embertail’s **Skill** to compare Fire against all three rivals. Drag to a rival to see the hit, then release to cast. Try Voltclaw’s **Skill** on Ashdrift to see the lightning jump to Cinderwing. Each species brings its own trait, passive, skill and ultimate. Practice uses a separate save for settings and squad choices.
+Pick three of eleven species under **Squad**. Each has a unique fourth spell. Drag it to a rival, or use Rain and Thorns on allies. Try [Venom](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=venom&arena=0), [Shatter](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=frost&arena=0) or [Guard](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=guard&arena=0). On the Venom team, drag Ashdrift’s **Venom** to Mossback, tap Duskfire and use **Burst** on the same rival. Practice stores squad choices and settings separately from the book and campaign.
 
 [Open Dragon Book](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/) · [Breed towards Wraith](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=wraith) · [Species design and tests](design/DRAGON-BOOK.md)
 

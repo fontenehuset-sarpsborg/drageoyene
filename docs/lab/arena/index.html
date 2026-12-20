@@ -4,7 +4,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#112e51">
- <title>Combat Lab 5.1 · Dragon Isles</title>
+ <title>Combat Lab 6.0 · Dragon Isles</title>
  <link rel="icon" href="../../icon-192.png">
  <link rel="stylesheet" href="arena.css">
  <link rel="preload" as="image" href="../combat/sky.webp">
@@ -12,7 +12,7 @@
 </head>
 <body data-phase="loading">
 <div id="symbols"></div>
-<main id="board" aria-label="Combat Lab 5.1">
+<main id="board" aria-label="Combat Lab 6.0">
  <div id="sky"></div>
  <div id="scene">
   <canvas id="floor" aria-hidden="true"></canvas>
@@ -40,6 +40,7 @@
  <div class="row"><h2 id="editorTitle">Choose your squad</h2><button class="round" data-close aria-label="Keep current battle"></button></div>
  <div class="editorbody">
   <div id="arenas"></div><p id="arenaHint"></p>
+  <div id="presets" role="group" aria-label="Quick teams"></div>
   <div class="row filter"><button id="all">All 11</button><button id="mine">My nest</button><a id="book" target="_blank" rel="noopener" href="../bloodline/">Dragon Book <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
   <div id="roster"></div>
  </div>
@@ -52,12 +53,12 @@
  <div class="scroll" id="guide"></div>
 </dialog>
 <dialog id="settings" class="panel" aria-labelledby="settingsTitle">
- <div class="row"><div><small>COMBAT LAB 5.1</small><h2 id="settingsTitle">Game paused</h2></div><button class="round" data-close aria-label="Resume"></button></div>
+ <div class="row"><div><small>COMBAT LAB 6.0</small><h2 id="settingsTitle">Game paused</h2></div><button class="round" data-close aria-label="Resume"></button></div>
  <div class="settingsgrid">
   <button id="sound">Sound</button><button id="speed">Speed</button>
   <button id="reduce">Motion</button><button id="graphics">Graphics</button>
  </div>
- <p id="help">Pick any ally. Hold to compare hits. Drag onto a rival, or tap a move, a rival and Cast. Strike builds one focus. Mark builds two. Chain a skill or ultimate into a mark for a combo.</p>
+ <p id="help">Pick an ally. Hold to compare, then drag or tap a target and Cast. The fourth spell is unique to each dragon. Rain and Thorns go on your team. Strike gains one focus, Mark gains two. An attack spell on a mark triggers a combo.</p>
  <button id="log">Battle log</button>
  <div class="row"><button id="restart">Restart</button><button id="change">Change squad</button></div>
  <button class="gold" data-close>Resume</button>

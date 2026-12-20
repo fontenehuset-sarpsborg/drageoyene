@@ -211,8 +211,96 @@ const art={
     path('M18 31Q24 10 43 18Q31 12 24 19Q19 22 18 31Z','#f3c4ff')+
     path('M15 34Q23 56 46 47Q22 62 15 34Z','#fff3b2')+
     path('M32 21L38 31L32 42L26 31Z','prism','#fdf3b4',1.8)+
-    path('M32 23L32 33L27 31Z','#fff9df')+star(18,46,8)+star(45,16,5)
+    path('M32 23L32 33L27 31Z','#fff9df')+star(18,46,8)+star(45,16,5),
 
+  // Signature spells. Match the shape to the action even at reserve size.
+  'sig-ember':
+    path('M20 38Q18 25 5 11Q17 11 24 21L22 4L38 3L36 22Q44 12 59 10Q46 24 44 38Z','flame',ink)+
+    path('M27 33Q23 24 16 18L30 26L28 7L34 6L32 27L48 18Q39 27 38 35Z','heat')+
+    path('M20 31Q32 27 44 31Q47 44 61 55Q34 64 3 55Q15 45 20 31Z','shade',ink)+
+    path('M21 35L9 54L22 46L18 55L32 42L37 56L56 54L42 34Z','#612449')+
+    path('M20 31Q33 27 44 31L49 44L38 38L32 57L26 37L15 44Z','flame','#7f1a39',2)+
+    path('M20 32Q31 28 44 32L35 35L32 47L29 35Z','#fff899')+
+    mirror(disk(8,28,3.8,'heat',ink,2)),
+
+  'sig-brook':
+    path('M15 43C-2 43 0 19 15 20C21 0 47 4 49 20C63 21 65 43 49 43Z','tide',ink)+
+    path('M8 32Q7 22 19 23Q24 5 41 14Q26 13 23 27Q11 25 8 32Z','#fff')+
+    [14,32,50].map(x=>'<g transform="translate('+x+' '+(x===32?3:0)+')">'+
+      path('M0 42Q-11 54 0 57Q11 55 0 42Z','foam',ink,2.6)+'</g>').join('')+
+    path('M25 5H39V16H50V30H39V41H25V30H14V16H25Z','fern','#073c52',3.4)+
+    path('M28 8H36V19H47V25H36V37H28V25H17V19H28Z','#eefff6'),
+
+  'sig-fern':
+    path('M32 4L45 17L61 9L55 28L61 29L49 42L54 45L32 61L10 45L15 42L3 29L9 28L3 9L19 17Z','sprout',ink)+
+    mirror(path('M7 14L21 20L22 30L12 27ZM8 31L22 30L24 42L17 40Z','#fffbbe'))+
+    path('M13 24L32 12L51 24Q48 48 32 58Q16 48 13 24Z','fern','#123341',3)+
+    path('M32 15L48 25Q46 44 32 54Z','#17574f')+
+    path('M32 12L44 40L32 35L20 40Z','gold','#15403f',2.6)+
+    path('M32 15V31L23 36Z','#fffbd3')+star(32,44,5),
+
+  'sig-voltclaw':
+    disk(32,32,22,'night',ink)+
+    mirror(path('M20 5L3 36L13 34L9 54L25 25L15 28Z','gold',ink,3)+
+      path('M17 14L7 33L14 32L19 29L11 31Z','#fffdeb'))+
+    path('M32 11L38 25L53 26L41 36L45 51L32 43L19 51L23 36L11 26L26 25Z','flash',ink,3)+
+    path('M32 15L35 29L47 28L32 34L18 28L28 28Z','#ffffd2')+
+    star(32,32,7)+disk(32,56,3.6,'flash',ink,2),
+
+  'sig-ashdrift':
+    path('M9 39C0 30 4 17 16 17C17 2 40 0 45 11C58 8 66 26 55 35Q65 47 50 49L13 49Q-2 47 9 39Z','ash',ink)+
+    path('M7 30Q8 18 20 21Q21 5 39 10Q23 10 24 25Q12 21 7 30Z','#fff')+
+    path('M20 44C2 34 14 13 32 13C53 13 60 37 44 44V53Q44 56 40 56H36V60H28V56H24Q20 56 20 53Z','sprout',ink)+
+    mirror(path('M17 29L29 33Q29 42 22 41Q15 41 17 29Z','#332151'))+
+    path('M32 37L36 45H28Z','#332151')+
+    line('M27 51V56M37 51V56',ink,2.8)+
+    path('M18 26Q22 15 40 18Q25 19 18 26Z','#ffffce'),
+
+  'sig-cinderwing':
+    path('M3 37Q6 12 42 3L24 18L30 18Z','flame',ink)+
+    path('M26 61Q52 60 61 22L45 40L46 34Z','flame',ink)+
+    path('M5 59Q9 29 34 16L31 25L59 5Q48 46 5 59Z','flame',ink,3.5)+
+    path('M8 55L26 32L25 38L54 13Q34 46 8 55Z','heat')+
+    path('M7 29Q14 15 32 9L18 21L21 21ZM34 57Q49 51 55 33L43 48L43 43Z','#fff581')+
+    star(34,32,8),
+
+  'sig-duskfire':
+    path('M32 3L40 19L56 9L50 25L62 29L49 37L56 55L39 48L32 61L24 48L7 55L14 38L2 30L15 25L8 9L24 19Z','ruby',ink,3)+
+    path('M32 10L37 26L50 16L44 29L55 31L42 35L50 48L35 41L32 56L28 41L14 49L22 35L9 31L21 28L14 16L28 25Z','heat')+
+    path('M32 17L47 32L32 49L17 32Z','night','#761637',3)+
+    path('M32 19L31 34L19 32ZM44 32L34 35L32 46Z','prism')+
+    path('M32 15L36 28L49 32L35 35L32 49L29 35L15 32L28 29Z','#fff5a2')+star(32,32,9),
+
+  'sig-nightveil':
+    path('M4 48Q19 45 22 34L6 35L20 24L11 13L34 17L47 5L46 20L51 27L61 28L58 42L51 46L40 42L25 57L27 48Z','night',ink)+
+    path('M23 30L35 21L44 12L41 24L29 33L34 34L12 47L26 34Z','soul')+
+    path('M32 46L39 27L44 21L50 30L58 30L56 40L50 43L40 38Z','#231744')+
+    path('M31 27L47 29Q46 43 31 27Z','#84fff7')+
+    path('M56 32L51 33L55 36Z','#a1fff9')+
+    path('M4 17L23 6L35 10L20 12ZM8 59L28 45L22 55Z','soul',ink,2.5)+
+    star(42,31,5),
+
+  'sig-wraith':
+    [0,60,120,180,240,300].map(a=>'<g transform="rotate('+a+' 32 32)">'+
+      path('M32 3L38 11L36 15L42 12L42 18L36 23L36 33H28V23L22 18L22 12L28 15L26 11Z','soul',ink,2.7)+
+      path('M32 5L32 27L29 21L25 16L32 19L29 11Z','#f6ffff')+'</g>').join('')+
+    path('M32 18L44 25V39L32 46L20 39V25Z','tide','#1e3d72',3)+
+    path('M32 20L36 29L43 32L36 35L32 44L28 35L21 32L28 29Z','#fff'),
+
+  'sig-nightbolt':
+    path('M4 15L39 14L29 24L58 24L23 50L29 41L6 48L15 32L3 33L13 26Z','night',ink)+
+    path('M7 18L33 17L18 23ZM8 31L22 26L18 32ZM10 44L27 34L25 39Z','#ce98ff')+
+    path('M24 6L61 30L20 58L31 39L10 41L29 24L41 27Z','flash',ink,3.5)+
+    path('M30 12L57 30L43 34L20 37L31 27L48 32Z','#fffbde')+
+    path('M46 35L27 51L36 37Z','#ff9421')+star(50,31,7),
+
+  'sig-umbra':
+    mirror(path('M29 55Q6 51 4 24L13 32Q11 15 24 4Q20 24 31 28Z','prism',ink)+
+      path('M8 31L18 39Q10 21 21 11Q16 32 28 39L28 52Z','#6037ae'))+
+    path('M32 29C14 5 1 31 32 52C63 31 50 5 32 29Z','ruby',ink,3)+
+    path('M17 30Q18 19 28 26Q20 24 17 30Z','#fff0ce')+
+    path('M17 8L27 12L32 3L37 12L47 8L42 19H22Z','gold',ink,2.7)+
+    path('M21 49L32 55L43 49L32 61Z','gold',ink,2.6)+star(32,33,8,'#fff6d6')
 }
 
 export const defs='<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none">'+

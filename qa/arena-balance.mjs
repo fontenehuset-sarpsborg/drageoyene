@@ -1,7 +1,7 @@
-// Reproducible Combat Lab 5.0 sweeps. These are deterministic matchups, not
-// estimates of human win rates. --quick keeps one seating per trio for CI.
+// Combat Lab 6.0 sweeps. These win counts describe deterministic policies.
+// --quick checks one seating per trio.
 import assert from 'node:assert/strict'
-import {ids,arenas,moves,legal,start,preview,intent} from '../docs/lab/arena/rules.mjs'
+import {ids,arenas,allMoves,legal,start,preview,intent,profile} from '../docs/lab/arena/rules.mjs'
 
 const trios=[]
 for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)for(let k=j+1;k<ids.length;k++){
@@ -35,13 +35,18 @@ function value(team){
   let score=0
   for(const u of team){
     if(!ready(u))continue
-    score+=u.hp+22+u.focus*4+u.attack*.55
+    // Discount delayed damage, since a cleanse or an early knockout can
+    // erase it. Estimate a shatter on a 30 HP hit and a partial Haze benefit.
+    const pending=.7*(u.burn*u.ticks+u.poison*u.poisonTicks)+(u.freeze?12:0)+(u.haze?5:0)
+    score+=u.hp-Math.min(u.hp,pending)+22+u.focus*4+u.attack*.55
   }
   return score
 }
 function tactical(s){
   let best,bestScore=-Infinity
-  for(let actor=0;actor<3;actor++)for(let target=0;target<3;target++)for(const move of moves){
+  // Each spell resolves its own target side. Compare both teams after healing,
+  // upkeep and any remaining counter, so interrupted and reflected hits count.
+  for(let actor=0;actor<3;actor++)for(let target=0;target<3;target++)for(const move of allMoves){
     const action={actor,target,move}
     if(!legal(s,action))continue
     const result=preview(s,action)
@@ -65,7 +70,9 @@ function checkBeats(state,{beats,after}){
     assert.equal(beat.side,n)
     const expected=state.teams.flatMap(team=>team.map(u=>u.hp))
     assert.ok(expected[3*n+beat.actor]>0)
-    assert.ok(expected[3*(1-n)+beat.target]>0)
+    const ally=profile(state.teams[n][beat.actor].id).moves[beat.move].ally
+    assert.equal(beat.targetSide,ally?n:1-n)
+    assert.ok(expected[3*beat.targetSide+beat.target]>0)
     for(const e of beat.events){
       assert.ok((e.side===0||e.side===1)&&[0,1,2].includes(e.index)&&Number.isInteger(e.delta))
       expected[3*e.side+e.index]+=e.delta
@@ -83,7 +90,8 @@ function checkBeats(state,{beats,after}){
 }
 
 function play(team,arena,choose){
-  const used=new Set(),combos=new Set(),casts=Object.fromEntries(moves.map(m=>[m,0]))
+  const used=new Set(),combos=new Set(),casts=Object.fromEntries(allMoves.map(m=>[m,0]))
+  const signatures=new Map()
   let state=start(team,arena)
   while(state.winner==null){
     assert.ok(state.turn<100,'No resolution after 100 turns')
@@ -92,13 +100,18 @@ function play(team,arena,choose){
     checkBeats(state,p)
     const b=p.beats[0]
     used.add(team[b.actor])
+    if(b.move==='signature'){
+      const id=team[b.actor]
+      assert.ok(state.turn>=(signatures.get(id)??0),id+' reused its signature before two other turns')
+      signatures.set(id,state.turn+3)
+    }
     if(b.combo)combos.add(b.combo)
     casts[b.move]++
     state=p.after
   }
   const [allies,foes]=state.teams
   assert.ok([0,1,2].includes(state.winner))
-  return {win:state.winner===0,draw:state.winner===2,rounds:state.turn,margin:hp(allies)-hp(foes),team,used,combos,casts}
+  return {win:state.winner===0,draw:state.winner===2,rounds:state.turn,margin:hp(allies)-hp(foes),team,used,combos,casts,signatures}
 }
 
 const wins=games=>games.filter(g=>g.win).length
@@ -131,23 +144,30 @@ for(const [arena,a] of arenas.entries()){
     ' · starters '+wins(initial)+'/'+initial.length+
     ' · with/without Umbracrown '+pct(wins(withLegend),withLegend.length)+'/'+pct(wins(withoutLegend),withoutLegend.length))
   if(!quick){
-    const counts=moves.map(move=>move+' '+games.reduce((sum,g)=>sum+g.casts[move],0))
+    const counts=allMoves.map(move=>move+' '+games.reduce((sum,g)=>sum+g.casts[move],0))
     const combos=[...new Set(games.flatMap(g=>[...g.combos]))]
     console.log('  Tactical casts · '+counts.join(', ')+' · combos '+combos.join(', '))
     const bySpecies=ids.map(id=>{
       const runs=games.filter(g=>g.team.includes(id))
-      return id+' '+pct(wins(runs),runs.length)+'/'+pct(runs.filter(g=>g.used.has(id)).length,runs.length)
+      const used=runs.filter(g=>g.used.has(id)).length
+      const signed=runs.filter(g=>g.signatures.has(id)).length
+      return id+' '+[wins(runs),used,signed].map(n=>pct(n,runs.length)).join('/')
     })
-    console.log('  Team wins / used when present · '+bySpecies.join(', '))
+    console.log('  Team wins / used / signature cast when present · '+bySpecies.join(', '))
   }
   all.push(results)
 }
 for(const [i,r] of all.entries()){
   assert.ok(wins(r.tactical)>wins(r.attack),'Checking forecasts should beat basic attack spam in '+arenas[i].name)
+  for(const move of allMoves)assert.ok(r.tactical.some(g=>g.casts[move]),'No tactical '+move+' in '+arenas[i].name)
   for(const id of ids)assert.ok(r.tactical.some(g=>g.win&&g.used.has(id)),id+' should contribute to a win in '+arenas[i].name)
 }
 assert.ok(all[0].tactical.some(g=>g.win&&g.team.every(id=>starters.has(id))),'A starter team should beat practice')
 assert.ok(all.at(-1).attack.some(g=>!g.win),'Last arena should resist Attack spam')
+for(const id of ids){
+  assert.ok(all.some(r=>r.tactical.some(g=>g.win&&g.signatures.has(id))),
+    id+' should contribute its signature to a winning strategy')
+}
 console.log('PASS '+trios.length+' trios × '+arenas.length+' arenas × '+seats.length+' seatings × '+Object.keys(methods).length+' policies')
 
 // This exact loop used to clear Eclipse Peak with every possible reserve

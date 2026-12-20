@@ -1,6 +1,34 @@
-# Combat 5.1
+# Combat 6.0
 
 [Play the standalone lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Try Total Eclipse](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Art direction](ART-DIRECTION.md)
+
+### Try a quick team
+
+The fourth button is each species’ signature. One focus pays for it, then the dragon rests that ability for two team turns. Switching allies costs nothing. Hold to preview, drag to a target and release. A wrong-side drop cancels. For taps or keyboard play, select the move, select the recipient and confirm. Tap an active support spell again to cancel it. A suggestion on a teammate previews the follow-up when you switch. You always choose whether to cast it.
+
+| Team | Opening in Sunlit Grove | Result |
+| --- | --- | --- |
+| [Venom](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=venom&arena=0) | Drag Venom to Mossback. Switch to Duskfire and use Burst on Mossback. | Venom deals 25, Poison ticks for 9, then Detonate deals 86 and spends the remaining poison. |
+| [Shatter](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=frost&arena=0) | Use Frost on Mossback, switch to Embertail and cast Skill on the same rival. | Frostbite deals 31. Shattering the ice increases Solar Burst to 57. |
+| [Guard](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=guard&arena=0) | Drag Thorns onto Reedwing before Mossback strikes. Switch to Reedwing and drag Rain onto yourself. | Reedwing takes 8 instead of 24. Mossback takes 22 in return. Rain restores the missing 8 and grants Veil. |
+
+### Eleven signatures
+
+| Dragon | Button | What to watch |
+| --- | --- | --- |
+| Embertail | Inferno | Add 18 base damage against a burning target, then burn for 7 twice. |
+| Reedwing | Rain | Healing Rain heals the chosen ally for up to 26, other allies for 6 and the most injured for another 14. Cleanse Burn, Poison, Haze and Freeze. The main target gains 45% Veil. |
+| Mossback | Thorns | Thorn Armor blocks 65% of the next direct hit on one ally and returns 22 to the attacker. Reflections cannot bounce. |
+| Voltclaw | Stun | Storm Cage interrupts the announced attacker. Other targets lose one focus if available. |
+| Ashdrift | Venom | Venom Cloud applies 9 Poison damage after each of the next three enemy actions. Poison and Burn can coexist. |
+| Cinderwing | Slash | Ember Slash hits all living rivals and applies the species’ burn on each hit. |
+| Duskfire | Burst | Detonate consumes remaining Burn and Poison, adding their future damage and 18 base damage. Last Light uses the target’s state before detonation. |
+| Nightveil | Step | Shadow Step strips Ward, Thorns and Veil. A successful dodge preserves them. |
+| Wraith | Frost | Frostbite freezes a rival. The next direct hit deals 40% extra damage. A dodge or timed damage leaves the ice intact. |
+| Nightbolt | Reap | A primary knockout with Storm Reap grants one focus to each survivor on your team. |
+| Umbracrown | Drain | Soul Tide hits the group and restores up to 7 HP per foe actually hit. |
+
+On Phantom Falls and Eclipse Peak, watch for the rival’s signature badge and the incoming move above the arena. The enemy locks its intent before you choose your move. Stun cancels that response. Timed damage still applies. The battle guide and log give a separate breakdown for the cast and counter.
 
 ### First match
 
@@ -11,7 +39,7 @@
 
 ### Aim and elemental rules
 
-Mark, Skill and Ultimate each use their own element. Strike is physical (×1). Fire beats Nature, Nature beats Electric, Electric beats Water and Dark, Water beats Fire, Dark beats Smoke, and Smoke beats Nature. A favorable matchup gives ×1.45. A matching or opposing element gives ×0.76. With two types, opposing bonuses cancel to ×1. A multiplier describes affinity alone. The HP prediction includes passives, marks, shields, evasion and remaining health.
+Mark, Skill, offensive signatures and Ultimate each use their own element. Strike is physical (×1). Fire beats Nature, Nature beats Electric, Electric beats Water and Dark, Water beats Fire, Dark beats Smoke, and Smoke beats Nature. A favorable matchup gives ×1.45. A matching or opposing element gives ×0.76. With two types, opposing bonuses cancel to ×1. A multiplier describes affinity alone. The HP prediction includes passives, marks, shields, evasion and remaining health.
 
 The forecast uses the same first action as the animation. A chain and its combo bonus form one hit per recipient, so a single shield or dodge protects against both. Every recipient uses its own defenses. Upkeep and counters are separate events.
 
@@ -19,7 +47,7 @@ A move may use `filter.only` or `filter.except` on the primary target. Its `spre
 
 ### Combat rules
 
-One ally acts each turn, then one rival answers if still able. Switch allies for free. Everyone starts with one focus and can bank three. Strike gains one, Mark gains two, Skill costs one and Ultimate costs three. A Mark primes a rival for the next Skill or Ultimate. Elements can be paired in either order. Other pairs give 20% more damage. A surviving team wins. A double knockout or 30 unresolved turns ends in a draw.
+One ally acts each turn, then one rival answers if still able. Switch allies for free. Everyone starts with one focus and can bank three. Strike gains one, Mark gains two, Skill costs one and Ultimate costs three. A Mark primes a rival for the next Skill, offensive signature or Ultimate. Elements can be paired in either order. Other pairs give 20% more damage. A surviving team wins. A double knockout or 30 unresolved turns ends in a draw.
 
 | Pair | Combo | Effect |
 | --- | --- | --- |
@@ -39,13 +67,13 @@ Practice scales the base stats to a shared training budget while keeping the spe
 | Phantom Falls | Duskfire, Nightveil, Wraith | Spend a free Strike to remove Dodge before casting. |
 | Eclipse Peak | Umbracrown, Wraith, Nightbolt | Protect wounded allies and interrupt announced attacks. |
 
-The deterministic simulation tries 165 trios in all six orders against all three arenas with three policies. A further 90 runs check whether Wraith can win alone by repeating the same dodge loop. In 5.1 the forecast-based policy won 990, 918 and 597 of 990 matches, respectively. All-starter trios won 10 of 24 on Eclipse Peak. Wraith won none of the 90 solo trials. These figures describe the scripts. Human difficulty still needs playtesting.
+The deterministic simulation tries 165 trios in all six orders against all three arenas with three policies. A further 90 runs check whether Wraith can win alone by repeating the same dodge loop. In 6.0 the forecast-based policy accounts for pending Poison, Burn and Freeze. It won 990, 982 and 698 of 990 matches, respectively. Every signature appeared in a tactical win. All-starter trios won 20 of 24 on Eclipse Peak. Wraith won none of the 90 solo trials. These figures describe the scripts. Human difficulty still needs playtesting.
 
 ### Build and test
 
 - `npm run arena` bundles the lab and refreshes the isolated offline cache. `node studio/build-arena.cjs --check` checks both artifacts.
 - `npm run arena:bake` rebuilds both sets of 132 fallback poses, checks margins and jaw positions and rebuilds the lab. Use Playwright with Chromium available as in Studio QA.
-- `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The forecast tests compare 396 casts across all species, moves, targets and arenas. The mobile test covers six viewport sizes, moving outlines in both renderers, touch controls, elemental comparisons, striped HP previews, type exclusions, cancellation, pause during a cast, knockouts, a complete win, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
+- `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The forecast tests compare 396 classic casts and 99 signatures, including ally targeting. Tests cover reflection, poison, freeze, stun, dispel, other side effects, cooldowns and exact damage accounting. The mobile test covers six viewport sizes, preset squads, allied casts, touch replay, moving outlines in both renderers, touch controls, elemental comparisons, striped HP previews, type exclusions, cancellation, pause during a cast, knockouts, a complete win, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
 - `?species=wraith` changes the lead for a trial. `?arena=0`, `?arena=1` and `?arena=2` pick the encounter. The settings menu offers sound, speed, reduced motion and 3D or 2.5D. The fallback uses poses baked from the same models.
 - With full motion, sustained slow 3D rendering switches to 2.5D between actions. This leaves your saved preference alone. Choose **Pause → Art** to switch back for the rest of the session. The monitor ignores warmup frames and resets after a resize, a dialog or a hidden tab.
 

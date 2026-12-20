@@ -197,7 +197,7 @@ dialog button,dialog a{border-color:#6c9bb9}
  #reply{font-size:12px}
  #editor{width:min(96vw,720px)}
  #roster{grid-template-columns:repeat(4,minmax(0,1fr))}
- #editor[open],#settings[open],#result[open]{display:block;overflow:auto}
+ #settings[open],#result[open]{display:block;overflow:auto}
  #editor .row,.settingsgrid,#settings>*,#result>*{margin-bottom:8px}
  #selection{margin-bottom:6px}
  #settings>button,#result>button{width:100%}
@@ -240,5 +240,56 @@ body:not([data-aim=idle]) .fighter:not([data-impact=none]) .hp b{font-weight:900
  body:not([data-aim=idle]) .fighter:not([data-impact=none]) .tag{padding:2px 4px 3px}
  body:not([data-aim=idle]) .tag svg{height:11px;width:11px}
  #board:has(.holding) #live{font-size:11px}
+}
+
+
+/* Combat 6.0. The signature sits between Skill and Ultimate. */
+#belt:before{width:calc(var(--diam)*5)}
+#belt [data-move=signature][aria-pressed=false][aria-disabled=false]{
+ background:radial-gradient(ellipse at 50% 20%,#34dec9,#12647d 47%,#142b51 85%);
+ box-shadow:inset 0 0 0 2px #d4fff6,inset 0 0 0 4px #0e9a99,0 2px 0 2px #123449,0 0 11px #42fff0,0 5px 10px #00264a9e
+}
+#belt [data-move=signature][data-ally=true][aria-pressed=false][aria-disabled=false]{
+ background:radial-gradient(ellipse at 50% 17%,#9aff98,#12836a 48%,#0a3943 88%)
+}
+#belt [data-move=signature] b{letter-spacing:-.05em}
+#belt .wait{background:#321e49;border-color:#ffcea4;color:#ffe5ac}
+#belt small.wait:before{background:none;transform:none;border-radius:50%;box-sizing:border-box;width:9px;height:9px;border:1px solid currentColor;background:conic-gradient(#ffe5ac 0 90deg,transparent 90deg)}
+#belt [aria-pressed=true]:not(.charged) b{text-shadow:0 1px #ffe99f}
+#belt button.holding{z-index:3}
+body[data-side="0"] [data-friend][data-impact=option] .hp{border-color:#b0ffd2;box-shadow:0 0 0 2px #13ba92,0 2px 5px #065542}
+body[data-side="0"] [data-friend][data-impact=option] .tag,
+body[data-side="0"] [data-friend] .tag svg{color:#aaffcc}
+body[data-side="0"][data-aim=target] [data-friend][data-main=true] .hp{border-color:#f2fff8;box-shadow:0 0 0 2px #21e49c,0 0 9px 2px #36ffc9}
+body[data-side="0"][data-aim=target] [data-friend][data-main=true] .tag{background:#065041}
+body[data-side="0"] #action b{color:#adffc1}
+#action{line-height:1.08}
+#action b{white-space:nowrap}
+
+
+.tag .threat{display:inline-grid;place-items:center;border-radius:50%;margin:-4px -4px -3px 2px;width:18px;height:18px;background:#381b4a;box-shadow:0 0 0 1px #ffda87;vertical-align:middle}
+.fighter .tag .threat svg{width:16px;height:16px;margin:0;stroke:none}
+#presets:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 10px}
+#presets button{padding:4px 0;gap:2px;flex-direction:column;line-height:1.1;font-size:12px;border-radius:12px}
+#presets button>span{display:flex}
+#presets .face{width:24px;background-color:#85bad4;box-shadow:0 0 0 1px #c4edfe}
+#presets .face+.face{margin-left:-3px}
+#presets button[aria-pressed=true]{color:#fff0bc;border-color:#fff2ae;box-shadow:inset 0 0 0 2px #ecb95b;background:linear-gradient(#335777,#663c35)}
+#roster .crest{position:absolute;right:4px;top:4px;background:#0d3451d6;border-radius:50%;box-shadow:0 1px 2px #092237a1}
+#roster .crest svg{display:block;width:24px;height:24px}
+@media(max-width:355px),(max-height:380px){
+ #roster .crest svg{height:20px;width:20px}
+ #presets button{font-size:11px}
+ #board:has(.holding) #live{max-width:46%}
+}
+@media(orientation:landscape) and (min-width:534px) and (max-height:550px){
+ #editor[open]{display:grid;height:94dvh;grid-template-columns:minmax(0,1fr) 162px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px 12px}
+ #editor>.row:first-child{grid-column:1/-1;margin:0}
+ #editor .editorbody{grid-row:2/4;grid-column:1;min-width:0}
+ #editor>.row:last-child{flex-direction:column;grid-column:2;grid-row:3;margin:0}
+ #editor #launch{width:100%}
+ #selection{grid-column:2;grid-row:2;align-self:center;text-align:center;text-wrap:balance;font-size:12px;margin:0}
+ #roster{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #arenaHint{font-size:12px}
 }
 

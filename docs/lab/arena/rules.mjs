@@ -1,10 +1,12 @@
-// Combat Lab 5.1. A single deterministic resolver feeds both previews and
+// Combat Lab 6.0. A single deterministic resolver feeds both previews and
 // animation beats. No random state, campaign state, or clock is consulted.
 import {book} from '../bloodline/book.mjs'
 import {accepts,affinity,recipients} from './matchups.mjs'
+import {signatures} from './signatures.mjs'
 
 export const ids=Object.freeze(['ember','brook','fern','voltclaw','ashdrift','cinderwing','duskfire','nightveil','wraith','nightbolt','umbra'])
 export const moves=Object.freeze(['attack','mark','skill','ultimate'])
+export const allMoves=Object.freeze([...moves.slice(0,3),'signature','ultimate'])
 export const arenas=[
  {name:'Sunlit Grove',foes:['fern','ashdrift','cinderwing'],hint:'Mark with Water, then cast Electric for a chain hit.'},
  {name:'Phantom Falls',foes:['duskfire','nightveil','wraith'],hint:'Break mist with a free Strike. Use spells after the dodge.'},
@@ -56,6 +58,7 @@ const profiles=Object.fromEntries(ids.map(id=>{
    attack:{name:'Strike',desc:'Gain 1 focus. Physical hit.',cost:0,element:d.elements[0],power:1,physical:true},
    mark:{name:'Mark',desc:'Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.',cost:0,element:d.elements[0],power:.65},
    skill:{name:id==='umbra'?'Dark Siphon':d.skill,element,power,desc,cost:1,spread:spread[id]?.skill},
+   signature:signatures[id],
    ultimate:{name,desc:ultDesc,cost:3,element:ultElement,power:ultPower,spread:spread[id]?.ultimate}
  }
  Object.values(unitMoves).forEach(Object.freeze)
@@ -69,7 +72,7 @@ export function profile(id){
 function unit(id){
  const {hp,attack}=profile(id)
  return {id,hp,max:hp,attack,focus:1,mark:null,burn:0,ticks:0,haze:false,ward:0,veil:0,dodge:false,
-   struck:false,hit:false,faded:false}
+   struck:false,hit:false,faded:false,cooldown:0,freeze:false,poison:0,poisonTicks:0,thorns:0}
 }
 export function start(team=['ember','brook','voltclaw'],arena=0){
  if(!Number.isInteger(arena)||!arenas[arena])throw new RangeError('Unknown arena')
@@ -82,6 +85,9 @@ export function statuses(u){
  if(!u.hp)return []
  const list=[],push=(name,desc)=>list.push({name,desc})
  if(u.mark)push(u.mark+' mark','The next spell gains 20% damage or triggers a combo.')
+ if(u.freeze)push('Freeze','The next direct hit breaks the ice for 40% more damage.')
+ if(u.poisonTicks)push('Poison','Lose '+u.poison+' HP after each action by your team. '+u.poisonTicks+' left.')
+ if(u.thorns)push('Thorns','Return '+u.thorns+' damage on the next direct hit.')
  if(u.ticks)push('Burn','Lose '+u.burn+' HP after each action by your team. '+u.ticks+' left.')
  if(u.dodge)push('Dodge','Avoid the next direct hit and its effects.')
  if(u.haze)push('Haze','Next attack deals half damage.')
@@ -91,10 +97,16 @@ export function statuses(u){
 }
 
 const copy=s=>({...s,teams:s.teams.map(team=>team.map(u=>({...u})))})
+export function targetSide(s,actor,move,side=0){
+ return profiles[s.teams[side][actor].id].moves[move].ally?side:1-side
+}
 function allowed(s,a,side){
- const user=s?.teams?.[side]?.[a?.actor],foe=s?.teams?.[1-side]?.[a?.target]
- return s?.winner===null && Number.isInteger(a?.actor)&&Number.isInteger(a.target)&&moves.includes(a.move)&&
-   user?.hp>0&&accepts(foe,profiles[user.id].moves[a.move].filter)&&user.focus>=profiles[user.id].moves[a.move].cost
+ const user=s?.teams?.[side]?.[a?.actor]
+ if(s?.winner!==null||!Number.isInteger(a?.actor)||!Number.isInteger(a.target)||!allMoves.includes(a.move)||!user?.hp)return false
+ const action=profiles[user.id].moves[a.move]
+ const dest=targetSide(s,a.actor,a.move,side)
+ return (a.targetSide===undefined||a.targetSide===dest)&&accepts(s.teams[dest][a.target],action.filter)&&
+   user.focus>=action.cost&&(!action.cooldown||!user.cooldown)
 }
 export function legal(s,a){return !!allowed(s,a,0)}
 
@@ -103,7 +115,7 @@ const injuries=u=>u.max-u.hp
 const weakest=(t,index)=>alive(t).filter(i=>i!==index).sort((a,b)=>t[a].hp-t[b].hp)[0]
 const injured=t=>alive(t).sort((a,b)=>injuries(t[b])-injuries(t[a]))[0]
 const underHalf=u=>u.hp*2<u.max
-const spell=move=>move==='skill'||move==='ultimate'
+const spell=move=>move==='skill'||move==='ultimate'||move==='signature'
 const MAX_TURNS=30
 function result(s){
  const left=s.teams.map(t=>t.some(u=>u.hp))
@@ -115,6 +127,17 @@ function result(s){
 // An intent is locked before the player's move. Killing the announced caster
 // interrupts its response. No surprise replacement or target switch.
 export function intent(s){
+ const plan=baseIntent(s)
+ if(!plan)return null
+ const u=s.teams[1][plan.actor]
+ // The advanced rivals announce their signature before the player chooses.
+ // Leave the practice formation predictable for the first combos.
+ const mist=u.id==='wraith'&&plan.move==='skill'&&!u.mark&&!u.dodge
+ if(s.arena>0&&s.turn%5===2&&!mist&&!u.cooldown&&u.focus&&plan.move!=='ultimate'&&!signatures[u.id].ally)
+   return {...plan,move:'signature'}
+ return plan
+}
+function baseIntent(s){
  if(!s||s.winner!==null)return null
  const [players,enemies]=s.teams,t=s.turn
  const foes=alive(enemies),targets=alive(players)
@@ -147,24 +170,31 @@ export function intent(s){
  return {actor:foes[t%foes.length],target,move:'mark'}
 }
 
-function cast(s,side,{actor,target,move}){
+export function resolve(s,side,choice){
+ if(!allowed(s,choice,side))return null
+ return cast(s,side,choice,side===0?intent(s):null)
+}
+function cast(s,side,{actor,target,move},response=null){
  const after=copy(s)
  const friends=after.teams[side],foes=after.teams[1-side]
  const self=friends[actor],id=self.id,action=profiles[id].moves[move]
  const magic=spell(move),ult=move==='ultimate'
- const events=[],beat={side,actor,target,move,after,events}
+ const sig=move==='signature'
+ const events=[],beat={side,actor,target,move,targetSide:action.ally?side:1-side,after,events}
  const emit=(side,index,label,delta=0)=>events.push({side,index,delta,label})
  const passive=()=>emit(side,actor,book[id].passive)
  const heal=(i,hp,label)=>{
    const u=friends[i]
-   if(!u?.hp)return
+   if(!u?.hp)return 0
    const value=Math.min(hp,injuries(u))
-   if(!value)return
+   if(!value)return 0
    u.hp+=value
    emit(side,i,label,value)
+   return value
  }
  const damage=(side,i,value,label,factor)=>{
    const u=after.teams[side][i]
+   if(!u.hp)return 0
    const hit=Math.min(u.hp,Math.max(1,Math.round(value)))
    u.hp-=hit
    emit(side,i,label,-hit)
@@ -183,7 +213,48 @@ function cast(s,side,{actor,target,move}){
      emit(side,i,label)
    }
  }
+ const advance=team=>{
+   for(const u of team)if(u.cooldown)u.cooldown--
+ }
+ const upkeep=s=>{
+   for(const i of alive(after.teams[s])){
+     const u=after.teams[s][i]
+     for(const [count,power,label] of [['ticks','burn','Burn'],['poisonTicks','poison','Poison']]){
+       if(!u.hp||!u[count])continue
+       damage(s,i,u[power],label)
+       events.at(-1).upkeep=true
+       if(!--u[count])u[power]=0
+     }
+   }
+ }
+ advance(friends)
+ self.cooldown=action.cooldown||self.cooldown
  self.focus=Math.min(3,self.focus+(move==='attack'?1:move==='mark'?2:-action.cost))
+ if(action.ally){
+   const ally=friends[target]
+   if(action.ward){
+     ally.ward=Math.max(ally.ward,action.ward)
+     ally.thorns=action.thorns
+     emit(side,target,'Thorns')
+   }
+   if(action.heal){
+     for(const i of alive(friends)){
+       const friend=friends[i]
+       if(friend.ticks||friend.poisonTicks||friend.freeze||friend.haze){
+         friend.ticks=friend.burn=friend.poison=friend.poisonTicks=0
+         friend.haze=friend.freeze=false
+         emit(side,i,'Cleanse')
+       }
+       heal(i,i===target?action.heal:action.splashHeal,action.name)
+     }
+     ally.veil=Math.max(ally.veil,action.veil)
+     emit(side,target,'Veil')
+     heal(injured(friends),14,book[id].passive)
+   }
+   upkeep(side)
+   after.winner=result(after)
+   return beat
+ }
  const impaired=self.haze
  if(impaired){
    self.haze=false
@@ -191,6 +262,7 @@ function cast(s,side,{actor,target,move}){
  }
  // Every direct impact uses the same defensive pipeline, including chain hits.
  // Secondary impacts cannot spend a second mark or trigger another combo.
+ let reflected=0,drain=0
  function strike(i,base,label,primary=false){
    const rival=foes[i]
    if(!rival?.hp)return 0
@@ -201,12 +273,24 @@ function cast(s,side,{actor,target,move}){
      return 0
    }
    const marked=primary&&magic&&rival.mark
+   const burning=rival.ticks>0
    let value=base
+   if(primary&&action.kindle&&rival.ticks){value+=action.kindle;note('Kindle')}
+   if(primary&&action.detonate&&(rival.ticks||rival.poisonTicks)){
+     value+=action.detonate+rival.burn*rival.ticks+rival.poison*rival.poisonTicks
+     rival.ticks=rival.burn=rival.poisonTicks=rival.poison=0
+     note('Detonate')
+   }
+   if(rival.freeze){
+     rival.freeze=false
+     value*=1.4
+     note('Shatter')
+   }
    if(impaired)value*=.5
    if(id==='ember'&&self.hp*2<=self.max){value*=1.22;passive()}
    if(id==='voltclaw'&&!self.struck){value*=1.12;passive()}
    if(id==='nightbolt'&&underHalf(rival)){value*=1.24;passive()}
-   if(id==='duskfire'&&magic&&rival.ticks){value*=1.18;passive()}
+   if(id==='duskfire'&&magic&&burning){value*=1.18;passive()}
    if(id==='umbra'&&marked){value*=1.25;passive()}
    self.struck=true
    if(marked){
@@ -224,6 +308,14 @@ function cast(s,side,{actor,target,move}){
      note(book.wraith.passive)
    }
    rival.hit=true
+   if(action.pierce&&(rival.ward||rival.veil||rival.thorns)){
+     rival.ward=rival.veil=rival.thorns=0
+     note('Pierce')
+   }
+   if(rival.thorns){
+     reflected+=rival.thorns
+     rival.thorns=0
+   }
    if(rival.ward){
      defense*=1-rival.ward/100
      rival.ward=0
@@ -236,8 +328,14 @@ function cast(s,side,{actor,target,move}){
    }
    const factor=affinity(action,rival)
    const hit=damage(1-side,i,value*defense*factor,label,factor)
+   if(action.leech)drain+=Math.min(hit,action.leech)
    if(id==='umbra'&&marked)heal(actor,12,book.umbra.passive)
    if(!rival.hp){
+     if(primary&&action.harvest)for(const j of alive(friends)){
+       if(friends[j].focus>=3)continue
+       friends[j].focus++
+       emit(side,j,'+1 focus')
+     }
      if(id==='nightbolt'&&move==='skill'){
        self.focus++
        emit(side,actor,'+1 focus')
@@ -249,17 +347,25 @@ function cast(s,side,{actor,target,move}){
      note(action.element+' mark')
    }
    if(magic){
-     const burn=id==='ember'?(ult?10:6):id==='cinderwing'?4:id==='duskfire'&&ult?7:0
+     const burn=action.ignite||(id==='ember'?(ult?10:6):id==='cinderwing'?4:id==='duskfire'&&ult?7:0)
      if(burn){
        rival.burn=burn
        rival.ticks=2
        note(id==='cinderwing'?book[id].passive:'Burn')
      }
-     if(id==='duskfire'&&!ult&&rival.ticks){
+     if(id==='duskfire'&&!ult&&!sig&&rival.ticks){
        rival.ticks++
        note('+1 burn')
      }
-     if(primary&&(id==='ashdrift'||id==='wraith'&&ult))haze(i)
+     if(primary&&(id==='ashdrift'&&!sig||id==='wraith'&&ult))haze(i)
+     if(primary&&action.poison){rival.poison=action.poison;rival.poisonTicks=3;note('Poison')}
+     if(primary&&action.freeze){rival.freeze=true;note('Freeze')}
+     if(primary&&action.interrupt){
+       if(response?.actor===i){
+         beat.interrupted='Stun'
+         note('Stun')
+       }else if(rival.focus){rival.focus--;note('−1 focus')}
+     }
    }
    return hit
  }
@@ -278,14 +384,14 @@ function cast(s,side,{actor,target,move}){
      if(ult)for(const i of alive(friends))heal(i,12,action.name)
    }
    if(id==='fern')shield('ward',ult?55:30,'Ward')
-   if(id==='nightveil')shield('veil',ult?80:50,'Veil')
+   if(id==='nightveil'&&!sig)shield('veil',ult?80:50,'Veil')
    // A visible mark reveals Wraith through ordinary mist. Moon Mirage
    // still hides Wraith, but the mark survives the dodge.
-   if(id==='wraith'&&!self.dodge&&(!self.mark||ult)){
+   if(id==='wraith'&&!sig&&!self.dodge&&(!self.mark||ult)){
      self.dodge=true
      emit(side,actor,'Dodge')
    }
-   if(id==='umbra')heal(actor,Math.min(first,ult?18:10),'Drain')
+   if(id==='umbra'&&!sig)heal(actor,Math.min(first,ult?18:10),'Drain')
    // Combine intrinsic and elemental splash into one impact. A single
    // dodge, ward or first-hit passive must protect against the full hit.
    const area=action.spread,group=recipients(foes,target,area)
@@ -302,16 +408,12 @@ function cast(s,side,{actor,target,move}){
    }
    if(beat.combo==='Blackout')haze(target)
    if(beat.combo==='Bloom')for(const i of alive(friends))heal(i,10,'Bloom')
+   if(drain)heal(actor,drain,'Drain')
  }
- // A burn ticks after the afflicted team's action, regardless of which
- // teammate was chosen. This also gives the healer a chance to cleanse it.
- for(const i of alive(friends)){
-   const u=friends[i]
-   if(u.ticks){
-     damage(side,i,u.burn,'Burn')
-     if(!--u.ticks)u.burn=0
-   }
- }
+ // Reflected hits resolve once, after the whole spell, without ricocheting.
+ if(reflected)damage(side,actor,reflected,'Reflect')
+ upkeep(side)
+ if(beat.interrupted){advance(foes);upkeep(1-side)}
  after.winner=result(after)
  return beat
 }
@@ -319,9 +421,9 @@ function cast(s,side,{actor,target,move}){
 export function preview(state,action){
  if(!legal(state,action))return null
  const response=intent(state)
- const player=cast(state,0,action)
+ const player=cast(state,0,action,response)
  const beats=[player]
- if(allowed(player.after,response,1))beats.push(cast(player.after,1,response))
+ if(!player.interrupted&&allowed(player.after,response,1))beats.push(cast(player.after,1,response))
  const after=beats.at(-1).after
  after.turn++
  if(after.turn>=MAX_TURNS&&after.winner===null)after.winner=2

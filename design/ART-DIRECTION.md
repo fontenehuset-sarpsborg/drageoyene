@@ -1,6 +1,6 @@
 # Windfarers • 2.5D art direction
 
-## Combat 5.1 · Six dragons at a glance
+## Combat 6.0 · Six dragons at a glance
 
 [Play the arena](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Rules and checks](COMBAT.md)
 
@@ -9,7 +9,9 @@ Use the approved Dragon Book model at combat detail for both teams, including mi
 - Follow the visible contours of the current pose, including the horns, wing tips, feet and tail. Keep the rim about two screen pixels wide with a short, soft outward glow. Draw behind the model so the eyes, markings and overlapping limbs keep their colors. Use the same edge treatment on baked poses. Leave spectators clear.
 - Use gold for the acting dragon, coral with a crosshair for the main target, cyan with a bent arrow for extra hits, and green for support. The caster keeps gold when also receiving support. Keep the return arrow for the counter. Leave HP and focus under the feet.
 - Holding a spell replaces enemy names with a comparison. Pair green ▲ and salmon ▼ with numerical multipliers. On aim, keep markers only on affected units and explicit immunities. Stripe only the immediate HP change. Draw the drag line behind the labels and bars. Anchor status labels to their own dragons, clear of the next row.
-- Show four round spell buttons in front of the lead. Use an arc across the gap in portrait and a vertical arc in landscape. Gold confirms a choice. Purple and gold signal a charged ultimate. Use the blue panels, warm brass edges, white serif titles and illustrated glyphs throughout.
+- Keep five round spell buttons together in front of the lead. Preserve Strike, Mark and Skill on the left, insert the signature in fourth place and keep Ultimate on the right. Use an arc in portrait and a shallow vertical stagger on short landscape screens. Maintain 44 CSS pixels per touch target. Gold confirms a choice. Purple and gold signal a charged ultimate. Use the blue panels, warm brass edges, white serif titles and illustrated glyphs throughout.
+- Use a teal rim for the signature and a greener face for ally support. Repeat the signature glyph on the squad card, in the guide and beside a rival who is about to use it. A clock and remaining turn count replace the focus gem while it recharges. Align labels clear of the aim path, even on 320px displays.
+- Give every signature a distinct shape at impact. Reserve rain, falling lights and a thorn shield for teammates. Nightveil moves between two portals. Wraith leaves an ice burst on the next hit. Draw Umbracrown’s trails inward. Let numbers, icons and text preserve the same information at low motion and with sound off.
 - Keep the sky, floating perches and contact shadows separate from the actors. Keep the face above the rim. Project breath from the moving jaw. Clear the spell row during a cast, move the name to the header and reserve the centre for the flight and impact. Limit the strongest camera move to ultimates.
 - Review the six starting silhouettes at 320 × 568 and 568 × 320 before judging larger screens. Check the Water mark on Ashdrift, Haze on a lower reserve and a mirror match at Eclipse Peak. Test the no-WebGL poses and low motion separately.
 

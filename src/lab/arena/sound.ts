@@ -130,6 +130,55 @@ export function sound(){
         voice('air',hit?2100:450,hit?620:1750,.21,.29)
         return
       }
+      if(move==='signature'){
+        // Keep the first note tied to the dragon. The second phrase starts
+        // on the actual frame of contact, so half-speed casts still line up.
+        if(id==='brook'){
+          voice('air',510,1480,.34,.26,.01,.09)
+          const notes=hit?[1,1.25,1.5,2]:[.75,1,1.5]
+          notes.forEach((k,i)=>bell(f*k,i*.046,.1,.39))
+          return
+        }
+        if(id==='fern'){
+          for(let i=0;i<3;i++){
+            voice('air',hit?1180:620,hit?380:2000,.115,.49,.064*i)
+            voice('triangle',f*(1.5+.25*i),f*(1+.5*i),.14,.156,.064*i)
+          }
+          if(hit)bell(f*2,.04,.13)
+          return
+        }
+        if(id==='wraith'){
+          voice('air',hit?3600:680,hit?1140:2700,.36,.42,0,hit?.009:.078)
+          ;[1,1.5,2,3].forEach((k,i)=>bell(f*k,hit?i*.031:i*.071,.11,.29))
+          return
+        }
+        if(id==='nightveil'){
+          voice('air',hit?3400:1800,hit?420:155,.29,.65,.01,hit?.008:.048)
+          voice('sine',hit?f*3:f,f*.45,.255,.2)
+          if(hit)bell(f*2,.071,.095,.29)
+          return
+        }
+        if(id==='ashdrift'){
+          voice('air',hit?1890:450,hit?480:1610,.39,.6,0,.055)
+          for(let i=0;i<4;i++)voice('sine',f*(1+i*.13),f*(1.72+i*.26),.11,.12,i*.067)
+          return
+        }
+        if(id==='umbra'){
+          voice('air',hit?390:1240,hit?2210:270,.39,.54,0,.062)
+          for(const ratio of [1,1.5,2]){
+            voice('triangle',f*ratio*(hit?.67:2),f*ratio*(hit?2:1),.371,.117,.021*ratio,.077)
+          }
+          if(hit)bell(f*4,.158,.13)
+          return
+        }
+        // For the five fire and storm variants, layer a signature accent
+        // over their familiar element cues.
+        if(id==='voltclaw')voice('triangle',f*2,f*.67,.184,.115,.045)
+        if(id==='nightbolt')voice('air',480,3580,.14,.54,.059)
+        if(id==='cinderwing')voice('sine',f*3,210,.174,.129,.084)
+        if(id==='ember')voice('triangle',f*1.5,hit?94:f*2,.36,.145,.06)
+        if(id==='duskfire')voice('sine',hit?184:88,hit?48:244,.4,.224,.03)
+      }
       if(hit){
         voice('sine',ult?235:260,ult?55:78,ult?.34:.2,ult?.34:.26)
         voice('air',1520,310,.19,.43)

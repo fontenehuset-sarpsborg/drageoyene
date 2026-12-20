@@ -1,10 +1,11 @@
-// Combat 5.0. A cast is a function of the battle clock and the current jaw
+// Combat 6.0. A cast is a function of the battle clock and the current jaw
 // projection. Pausing, changing speed or scrubbing leaves the particles in place.
 type Pen=CanvasRenderingContext2D
 type Pt={x:number,y:number}
 type Cast={
-  id:string,move:'attack'|'mark'|'skill'|'ultimate',p:number,
-  source:Pt,target:Pt,others:Pt[],size:number,reduced:boolean,dodged?:boolean
+  id:string,move:'attack'|'mark'|'skill'|'signature'|'ultimate',p:number,
+  source:Pt,target:Pt,others:Pt[],size:number,reduced:boolean,dodged?:boolean,
+  caster?:Pt,home?:Pt,kindled?:boolean,self?:boolean,reflections?:Pt[],shattered?:Pt[]
 }
 type Paint=string|CanvasGradient
 type Tones=[string,string,string,string,string]
@@ -47,6 +48,11 @@ const shapes={
   leaf:'M-1 0Q-.38 -1.1 1 0Q-.35 1.1 -1 0',
   vein:'M-1 0Q-.39 -.92 1 0Q.03 -.18 -1 0',
   slash:'M-1 -.85Q.32 -.15 .83 1Q.16 .21 -1 -.85',
+  shield:'M0 -1.1 Q.45 -.75 .91 -.78 Q.98 .51 0 1.12 Q-.98 .51 -.91 -.78 Q-.45 -.75 0 -1.1',
+  cross:'M-.32 -.89H.32V-.32H.89V.32H.32V.89H-.32V.32H-.89V-.32H-.32Z',
+  spark:'M.46 -1.19L-.88 .24H-.21L-.48 1.14L.83 -.32H.17Z',
+  crystal:'M0 -1.27L.51 -.39L.36 .54L0 .92L-.36 .54L-.51 -.39Z',
+  facet:'M0 -1.27L.51 -.39L0 -.18L-.51 -.39Z',
   shard:'M-1 0L.28 -.34 1 0 .25 .32Z',
   blaze:'M.5 -.7Q-.32 -.94 -1 -.12Q-.75 -.22 -.52 -.14Q-.85 0 -.93 .36Q-.38 .12 0 .37Q.4 .62 1 .25Q.54 .35 .39 -.01Q.62 -.03 .82 -.32Q.56 -.18 .22 -.38Q.16 -.51 .5 -.7',
   crescent:'M-.18 -1C.92 -.72 .92 .72 -.18 1C.23 .68 .23 -.68 -.18 -1',
@@ -399,6 +405,244 @@ function finish(c:Pen,id:string,t:Tones,r:number,q:number){
     }
   }
 }
+// Signatures borrow the silhouettes and palette of the actors. Their paths
+// meet on the same frame as the turn resolver, including team-wide support.
+const signatureTones:Record<string,Tones>={
+  brook:['#064e69','#048482','#1de8ba','#9affee','#f9ffff'],
+  ashdrift:['#302352','#66428b','#9b5dc4','#c1fa83','#f5ffbf'],
+  wraith:['#292664','#3255b2','#58cdff','#adffff','#ffffff']
+}
+function portal(c:Pen,t:Tones,at:Pt,r:number,p:number){
+  if(r<1)return
+  c.save()
+  c.translate(at.x,at.y);c.scale(1,.59)
+  halo(c,0,0,r*1.65,t[2])
+  circle(c,0,0,r,t[0]+'da')
+  circle(c,0,0,r,t[3],2)
+  for(let i=0;i<3;i++){
+    const a=i*tau/3+p*8
+    stamp(c,'crescent',cos(a)*r*.76,sin(a)*r*.76,r*.91,a,t[2],t[0],.064)
+    stamp(c,'star',cos(a)*r,sin(a)*r,r*.26,a,t[4])
+  }
+  c.restore()
+}
+function shield(c:Pen,t:Tones,r:number,grow:number){
+  // Broad glossy plates inside two thorned vines, clear at reserve size.
+  stamp(c,'shield',0,0,r,0,t[0]+'dc',t[0],.20)
+  stamp(c,'shield',0,0,r,0,t[1]+'ac',t[3],.11)
+  stamp(c,'shield',0,0,r*.78,0,t[0],t[2],.06)
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1)
+    for(let i=0;i<3;i++){
+      stamp(c,'thorn',r*(.92-i*.11),r*(i*.47-.43),r*grow*(.66-i*.08),-.15+i*.24,t[2],t[0],.13)
+    }
+    c.restore()
+  }
+  leaf(c,t,0,-r*.03,.66*r,-1.19)
+}
+function ice(c:Pen,t:Tones,r:number,a:number){
+  stamp(c,'crystal',0,0,r,a,t[2],t[0],.15)
+  stamp(c,'crystal',0,0,r*.92,a,t[1],t[3],.065)
+  stamp(c,'facet',0,0,r,a,t[4])
+  stamp(c,'shard',-r*.13,0,r*.7,a+1.61,t[3])
+}
+function blade(c:Pen,t:Tones,r:number,tilt:number){
+  stamp(c,'slash',0,0,r,tilt,t[2],t[0],.15)
+  stamp(c,'slash',0,0,r,tilt,t[3],t[2],.09)
+  stamp(c,'slash',0,0,r*.90,tilt,t[4])
+}
+// A short self cast has no room for a beam. Arc the seed or raindrop from
+// the actual mouth over the crown, then settle it over the chest.
+function selfCast(c:Pen,s:Cast,t:Tones,r:number){
+  const a=s.source,b=s.target,u=flight(s.p)
+  const side=a.x<b.x?-1:1
+  c.save()
+  c.globalAlpha*=1-ease((s.p-hit)/.065)
+  for(let i=6;i>=0;i--){
+    const v=u-i*.055
+    if(v<0)continue
+    const w=1-v
+    const x=w*w*a.x+2*v*w*(a.x+side*s.size*.25)+v*v*b.x
+    const y=w*w*a.y+2*v*w*(b.y-s.size*.97)+v*v*b.y
+    const scale=r*(i===0?.92:.56-.079*i)*ease(u*5)
+    if(scale<.25)continue
+    if(i===0)halo(c,x,y,r*2,t[2])
+    if(s.id==='brook')bubble(c,t,x,y,scale*.79)
+    else leaf(c,t,x,y,scale,side*PI*(v-.42))
+  }
+  c.restore()
+}
+function rain(c:Pen,t:Tones,point:Pt,r:number,p:number){
+  // The blue-green shower starts overhead. The strongest center falls on
+  // the primary recipient, with smaller showers over the other healed allies.
+  c.save()
+  c.globalAlpha*=ease((p-.16)/.22)*(1-ease((p-.55)/.29))
+  for(let i=0;i<9;i++){
+    const u=(seed(i)+p*2.6)%1
+    const x=point.x+((i-4)*.74+.4-u)*r
+    const y=point.y+(u-.88)*r*5.3
+    const a=r*(.29+.15*seed(i+4))*sin(u*PI)
+    stamp(c,'drop',x,y,a,1.78,t[2],t[0],.16)
+    stamp(c,'drop',x,y,a*.53,1.78,t[4])
+  }
+  c.restore()
+}
+function signatureFlight(c:Pen,s:Cast,t:Tones,d:number,r:number){
+  const {id,p}=s
+  if(id==='nightveil'&&p<.42)return
+  const u=id==='nightveil'?ease((p-.42)/.15):progress(p)
+  const x=d*u,l=min(x,r*10)*(1-ease((p-hit)/.08))
+  if(l<.5)return
+  r=min(l*.31,r)
+  c.save();c.translate(x,0)
+  c.globalAlpha*=1-ease((p-hit)/.08)
+  halo(c,-r,0,2*r,t[3])
+  if(id==='voltclaw'||id==='nightbolt'){
+    for(const k of [-1,1]){
+      c.save()
+      c.translate(0,k*r*.69*sin(u*PI))
+      bolt(c,t,l,r*.74,p+.73*k,id==='nightbolt');c.restore()
+    }
+    if(id==='nightbolt')blade(c,t,1.38*r,.52)
+    else stamp(c,'spark',0,0,r*1.1,.68,t[3],t[0],.24)
+  }else if(id==='cinderwing'||id==='nightveil'){
+    const z=sin(PI*u)
+    for(const k of [-1,1]){
+      const h=k*r*(1.65*z+.34),trail=new Path2D()
+      trail.moveTo(-l,0);trail.quadraticCurveTo(-l*.52,-h,h*.38,h)
+      stroke(c,trail,t[0],r*.43);stroke(c,trail,t[2],r*.29);stroke(c,trail,t[3],r*.09)
+      stamp(c,'crescent',0,h,1.23*r,-k*.29,t[2],t[0],.12)
+      stamp(c,'crescent',0,h,r,-k*.29,t[4])
+    }
+  }else if(id==='ashdrift'){
+    haze(c,t,l,r,p)
+    for(let i=0;i<5;i++)bubble(c,t,-l*seed(i),r*(i%2?-1:1)*sin(i+p*6),r*.21)
+  }else if(id==='ember'||id==='duskfire'){
+    plume(c,t,l,r*.85,p,id==='duskfire')
+    for(let i=0;i<7;i++){
+      const v=seed(i),a=v*p*6+i*2.4
+      const h=r*sin(v*PI)*1.43
+      stamp(c,'blaze',-v*l,h*cos(a),r*(.24+.22*v),.1*sin(a),t[id==='ember'?3:1],t[id==='ember'?1:0],.26)
+    }
+    if(id==='duskfire')circle(c,-.79*r,0,r*.53,t[0])
+  }else{
+    // Two curved ribbons wrap the seed, icicle or life orb.
+    for(const k of [-1,1]){
+      const f=k*r*(1.36+.82*sin(13*p)),ribbon=new Path2D()
+      ribbon.moveTo(-l,0)
+      ribbon.bezierCurveTo(-l*.73,f*2,-l*.27,-f*2,0,0)
+      stroke(c,ribbon,t[0]+'b0',.52*r)
+      stroke(c,ribbon,t[2],.36*r)
+      stroke(c,ribbon,t[3],.13*r)
+      stamp(c,'star',-l*.72,k*r*1.22,r*.32,p,t[4])
+    }
+    if(id==='brook'){
+      for(let i=0;i<8;i++)bubble(c,t,-seed(i)*l,r*(i%2?-1:1)*(.62+.82*sin(p*13+i)),r*(.15+.16*seed(i+3)))
+      bubble(c,t,-r*.52,0,r*.79)
+    }else if(id==='fern'){
+      leaf(c,t,-l*.39,r*.63,r*.92,-.87)
+      leaf(c,t,-l*.67,-r*.63,r*.92,.78)
+      shield(c,t,r*.73,1)
+    }else if(id==='wraith')ice(c,t,r,1.57)
+    else{
+      stamp(c,'shard',0,0,r*1.28,0,t[2],t[0],.28)
+      stamp(c,'shard',0,0,r*.84,0,t[4])
+    }
+  }
+  c.restore()
+}
+// Reversing ribbons allow the eye to follow both life drain and reflected damage.
+function returnPath(c:Pen,from:Pt,to:Pt,t:Tones,r:number,q:number,thorn:boolean){
+  if(q<=0||q>=1)return
+  c.save()
+  c.translate(from.x,from.y)
+  const dx=to.x-from.x,dy=to.y-from.y,v=ease(q)
+  c.rotate(atan2(dy,dx))
+  const l=hypot(dx,dy),x=l*v,h=(thorn?-1:1)*sin(v*PI)*min(l*.21,r*5)
+  c.globalAlpha*=1-ease((q-.78)/.22)
+  const path=new Path2D()
+  path.moveTo(0,0);path.quadraticCurveTo(x*.57,h*1.6,x,h)
+  stroke(c,path,t[0]+'bf',.54*r);stroke(c,path,t[2],.39*r);stroke(c,path,t[3],.12*r)
+  halo(c,x,h,r*1.78,t[2])
+  if(thorn){
+    stamp(c,'thorn',x,h,1.48*r,.58,t[3],t[0],.16)
+    leaf(c,t,x-r*.77,h,r*.73,-.4)
+  }else{
+    stamp(c,'shard',x,h,r*1.46,0,t[3],t[0],.22)
+    stamp(c,'shard',x,h,r*.79,0,t[4])
+  }
+  c.restore()
+}
+function signatureHit(c:Pen,s:Cast,t:Tones,r:number,q:number){
+  const {id,reduced}=s
+  const u=reduced?.25:q,out=ease(u*3.6)
+  r*=reduced?.72:.88+out*.45
+  halo(c,0,0,r*1.7,t[2])
+  if(id==='brook'){
+    for(let i=0;i<9;i++){
+      const v=(seed(i)+u*1.4)%1
+      const x=(i-4)*r*.37,y=r*(v*2.17-1.26)
+      stamp(c,'drop',x,y,r*.28*sin(v*PI),1.67,t[3],t[0])
+    }
+    stamp(c,'cross',0,-r*u*.36,r*.85,.04,t[2],t[0],.18)
+    stamp(c,'cross',0,-r*u*.36,r*.63,.04,t[4])
+  }else if(id==='fern'){
+    shield(c,t,r,out)
+  }else if(id==='ember'||id==='duskfire'){
+    const dark=id==='duskfire',scale=s.kindled?1.24:1
+    const n=s.kindled?7:5
+    // Fire rises. The darker detonation implodes toward a second flash.
+    for(let i=0;i<n;i++){
+      const v=i/(n-1)-.5,h=(.8+cos(v*PI)*.55)*scale
+      const x=v*r*(dark?3-2*out:1.74+out)
+      const y=r*(.82-out*h*.61+sin(i+u*6)*.14)
+      const a=-PI*.5+v*.41*(dark?-1:1)
+      stamp(c,'blaze',x,y,h*r*.75,a,t[dark?0:2],t[dark?2:0],.11)
+      stamp(c,'blaze',x,y+.1*r,h*r*.51,a,t[dark?2:3])
+      stamp(c,'blaze',x,y+.18*r,h*r*.27,a,t[dark?3:4])
+    }
+    if(dark)starburst(c,t,r*(.47+.4*out),u*3)
+  }else if(id==='voltclaw'){
+    for(let i=0;i<4;i++){
+      c.save();c.rotate(i*PI*.5+.43*u);c.translate(r*.96,r*.96)
+      bolt(c,t,r*1.92,r*.26,u*.48+i,false);c.restore()
+    }
+    stamp(c,'spark',0,0,r*.83,0,t[2],t[0],.22)
+    stamp(c,'spark',0,0,r*.65,0,t[4])
+  }else if(id==='ashdrift'){
+    for(let i=0;i<6;i++){
+      const a=i*2.4+u*.66,b=r*(.44+.16*seed(i)),x=cos(a)*r*.90,y=sin(a)*r*.53-u*r*.55
+      bubble(c,t,x,y,b)
+      stamp(c,'star',x+b*.46,y-b*.66,b*.45,a,t[3])
+    }
+    stamp(c,'drop',0,-r*.12,r*.74,PI*.5,t[3],t[0],.14)
+    stamp(c,'drop',0,-r*.1,r*.41,PI*.5,t[4])
+  }else if(id==='wraith'){
+    for(const k of [-1,1,0]){
+      c.save();c.translate(r*k*.58,r*.12*k*k);c.rotate(k*.57)
+      ice(c,t,r*(k?.81:1.08),0)
+      c.restore()
+    }
+  }else if(id==='umbra'){
+    for(let i=0;i<3;i++){
+      const a=i*tau/3+u*3
+      stamp(c,'crescent',r*.45*cos(a),r*.45*sin(a),r*.95,a+.61,t[2],t[0],.17)
+      stamp(c,'crescent',r*.46*cos(a),r*.46*sin(a),r*.79,a+.61,t[3])
+    }
+    stamp(c,'shard',0,0,r*.82,PI*.5,t[3],t[0],.11)
+  }else{
+    if(id==='nightveil'){
+      for(let i=0;i<3;i++)blade(c,t,r*1.05,i*PI*.33+u)
+    }else{
+      blade(c,t,r*1.42,-.11)
+      blade(c,t,r*1.42,1.46)
+      if(id==='nightbolt')stamp(c,'spark',0,0,r*.94,0,t[3],t[0],.15)
+      else stamp(c,'blaze',0,0,r*.63,-1.51,t[3],t[1],.13)
+    }
+  }
+}
+
+
 function impact(c:Pen,s:Cast,t:Tones,point:Pt,r:number,secondary=false){
   const {move,id,p,reduced}=s,full=move==='ultimate'&&!secondary
   const q=limit((p-hit)/(1-hit))
@@ -410,6 +654,19 @@ function impact(c:Pen,s:Cast,t:Tones,point:Pt,r:number,secondary=false){
     // Split the stream around the silhouette. A dodge does not flash as a hit.
     if(!reduced)for(const sign of [-1,1]){
       stamp(c,'crescent',sign*r*(.64+out),0,r*.9,sign<0?PI:0,t[3],t[1])
+    }
+    c.restore();return
+  }
+  if(move==='signature'){
+    signatureHit(c,s,t,r,q)
+    if(!reduced){
+      const flare=r*(1-ease(q*4.3))
+      if(flare>.5)starburst(c,t,flare*.83,.34)
+      for(let i=0;i<(secondary?4:8);i++){
+        const a=i*2.4,k=r*(1-.83*q)*(.13+.13*seed(i+4))
+        const d=r*(.37+out*(1.47+seed(i)*.74))
+        stamp(c,i%2?'shard':'star',cos(a)*d,sin(a)*d,k,a,t[3],t[1],.18)
+      }
     }
     c.restore();return
   }
@@ -457,27 +714,62 @@ export function magic(c:Pen,s:Cast):void{
   const {id,p,source,target,size,move,reduced,others}=s
   if(!(p>0&&p<1&&size>0))return
   const dx=target.x-source.x,dy=target.y-source.y
-  const t=tones[id]||tones.ember,full=move==='ultimate'
-  const r=max(11,min(size*.104,21))*(full ? 1.32 : move==='skill' ? 1 : move==='mark' ? .8 : .67)
+  const special=move==='signature',full=move==='ultimate'
+  const t=(special&&signatureTones[id])||tones[id]||tones.ember
+  const r=max(11,min(size*.104,21))*(full ? 1.32 : move==='skill'||special ? 1 : move==='mark' ? .8 : .67)
   c.save()
   c.lineJoin=c.lineCap='round'
   if(!reduced){
+    if(special&&id==='nightveil'&&s.home){
+      const k=ease((p-.12)/.14)*(1-ease((p-.33)/.17))+ease((p-.67)/.12)*(1-ease((p-.81)/.19))
+      portal(c,t,s.home,r*2.55*k,p)
+    }
     if(p<.31){
       const u=ease(p/.13)*(1-ease((p-.14)/.17))
       c.save();c.translate(source.x,source.y);c.globalAlpha*=u
       if(full)glyph(c,t,0,0,r*1.02,p*4)
       starburst(c,t,r*.68*u,.25);c.restore()
     }
-    if(p>.37&&p<hit+.12)for(const point of others)branch(c,s,t,point,r*.68)
+    if(special&&id==='brook'){
+      rain(c,t,target,r,p)
+      for(const point of others)rain(c,t,point,r*.85,p)
+    }else if(p>.37&&p<hit+.12)for(const point of others)branch(c,s,t,point,r*.68)
     if(p>.12&&p<hit+.095){
-      c.save();c.translate(source.x,source.y);c.rotate(atan2(dy,dx))
-      if(s.dodged)c.globalAlpha*=1-ease((p-.34)/.23)
-      send(c,s,t,hypot(dx,dy),r);c.restore()
+      if(special&&s.self)selfCast(c,s,t,r)
+      else{
+        c.save();c.translate(source.x,source.y);c.rotate(atan2(dy,dx))
+        if(s.dodged)c.globalAlpha*=1-ease((p-.34)/.23)
+        if(special)signatureFlight(c,s,t,hypot(dx,dy),r)
+        else send(c,s,t,hypot(dx,dy),r)
+        c.restore()
+      }
+    }
+    if(s.caster&&special&&id==='umbra'&&p>=hit){
+      for(const point of s.dodged?others:[target,...others]){
+        returnPath(c,point,s.caster,t,r*.83,(p-hit)/.40,false)
+      }
+    }
+    if(s.caster&&s.reflections?.length){
+      for(const point of s.reflections)returnPath(c,point,s.caster,tones.fern,r*.98,(p-hit)/.19,true)
     }
   }
   if(p>=hit){
     impact(c,s,t,target,r*1.47)
     for(const point of others)impact(c,s,t,point,r*.94,true)
+    if(s.shattered?.length&&!reduced){
+      const q=limit((p-hit)/.32)
+      for(const pt of s.shattered)for(let i=0;i<6;i++){
+        const a=i*tau/6+.38
+        const d=r*(.6+(1-(1-q)**3)*2)
+        stamp(c,'shard',pt.x+d*cos(a),pt.y+d*sin(a)+q*q*r,r*.81*(1-q),a+q*2,'#adffff','#3255b2',.16)
+      }
+    }
+    if(s.caster&&s.reflections?.length){
+      c.save();c.translate(s.caster.x,s.caster.y)
+      c.globalAlpha*=1-ease((p-.76)/.19)
+      for(const k of [-1,1])stamp(c,'thorn',-k*r*.35,r*.62,r*1.44,k<0?-1.58:0,tones.fern[3],tones.fern[0],.16)
+      c.restore()
+    }
   }
   c.restore()
 }

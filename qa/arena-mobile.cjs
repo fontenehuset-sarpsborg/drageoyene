@@ -94,6 +94,11 @@ async function runArena(browser){
   }
   let page=await open()
   const tap=selector=>page.locator(selector).tap()
+  // Chromium sometimes follows touch pointerup with click(detail=0), just
+  // like keyboard activation. Replaying it makes double taps reproducible.
+  const touchClick=selector=>page.locator(selector).evaluate(b=>{
+    b.dispatchEvent(new PointerEvent('click',{pointerType:'touch',detail:0,bubbles:true}))
+  })
   const state=()=>page.evaluate(()=>({...document.body.dataset}))
   const shot=name=>page.screenshot({path:path.join(output,'arena-'+engine+'-'+name+'.png'),scale:'css'})
   const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))))
@@ -251,17 +256,19 @@ async function runArena(browser){
         buttons.push([0,1,2].map(i=>{
           const el=document.querySelector('button[data-'+side+'="'+i+'"]')
           if(!el||el.disabled||!el.offsetWidth||getComputedStyle(el).visibility==='hidden')return null
-          return el.getAttribute('aria-label')
+          return {label:el.getAttribute('aria-label'),focus:el.querySelectorAll('.focus .on').length}
         }))
       }
       return buttons
     })
     for(const side of [0,1])for(const [i,u] of expected.teams[side].entries()){
-      const label=actual[side][i]
-      if(!u.hp)assert.equal(label,null,'KO remains targetable')
+      const card=actual[side][i]
+      if(!u.hp)assert.equal(card,null,'KO remains targetable')
       else{
+        const label=card?.label
         assert.ok(label?.includes(book[u.id].name),u.id+' not on field. Found '+label)
         assert.ok(label.includes(u.hp+' / '+u.max+' HP'),'Wrong HP for '+u.id+' on turn '+expected.turn+' · '+label)
+        assert.equal(card.focus,u.focus,'Wrong focus for '+u.id+' on turn '+expected.turn)
       }
     }
   }
@@ -295,19 +302,27 @@ async function runArena(browser){
   async function take(s,actor,move,target,gesture=false){
     const forecast=preview(s,{actor,move,target})
     assert.ok(forecast,'illegal scripted move')
+    const side=forecast.beats[0].targetSide
+    const recipient=unit(side,target)
     if(+(await state()).actor!==actor)await tap(unit(0,actor))
     assert.equal((await state()).actor,String(actor))
-    if(gesture)await drag(move,unit(1,target))
+    if(gesture)await drag(move,recipient)
     else{
       await tap(spell(move))
-      if(+(await state()).target!==target)await tap(unit(1,target))
+      assert.equal((await state()).move,move,'Tap should select '+move+' exactly once')
+      if(!side||+(await state()).target!==target)await tap(recipient)
       const selected=await state()
       assert.equal(selected.move,move)
+      assert.equal(selected.actor,String(actor))
+      assert.equal(selected.side,String(side))
       assert.equal(selected.target,String(target))
       assert.equal(await page.locator(spell(move)).getAttribute('aria-pressed'),'true')
-      assert.equal(await page.locator(unit(1,target)).getAttribute('aria-pressed'),'true')
+      assert.equal(await page.locator(recipient).getAttribute(side?'aria-pressed':'data-main'),'true')
       await tap('#commit')
     }
+    return outcome(forecast)
+  }
+  async function outcome(forecast){
     const next=forecast.after
     if(next.winner===null){
       await ready(next.turn)
@@ -322,6 +337,99 @@ async function runArena(browser){
       assert.equal(await page.locator('#ending').textContent(),['Victory!','Defeat','Draw'][next.winner])
     }
     return next
+  }
+  async function cooldown(value){
+    const button=page.locator(spell('signature'))
+    assert.equal(await button.getAttribute('aria-disabled'),String(!!value))
+    if(value){
+      assert.equal(await button.getAttribute('data-cooldown'),String(value))
+      assert.ok((await button.innerText()).includes(String(value)),'Missing visible recharge count')
+    }
+  }
+  async function healingRain(s){
+    // Two wounded allies: compare the healer with the reserve and move the
+    // same pointer back onto a rival. Invalid release must spend nothing.
+    const source=1
+    await tap(unit(0,source))
+    const plan=target=>preview(s,{actor:source,move:'signature',target})
+    const before=await snapshot()
+    const pointer=await press('signature')
+    await settle()
+    assert.equal((await state()).aim,'compare')
+    assert.equal(await page.locator('[data-friend][data-impact=option]').count(),3)
+    assert.equal(await page.locator('[data-rival][data-impact=option]').count(),0)
+    for(const target of [source,2]){
+      await pointer.over(unit(0,target))
+      await settle()
+      const card=page.locator(unit(0,target))
+      const hit=plan(target).beats[0]
+      assert.equal(hit.targetSide,0)
+      const amount=hit.after.teams[0][target].hp-s.teams[0][target].hp
+      assert.ok(amount>0)
+      assert.equal(await page.locator('[data-friend][data-main=true]').count(),1)
+      assert.equal(await card.getAttribute('data-main'),'true')
+      assert.equal(await card.getAttribute('data-impact'),'support')
+      assert.equal(await card.locator('.hp b').innerText(),'+'+amount)
+      const gains=await page.locator('button[data-friend]').evaluateAll(team=>team.map(b=>{
+        const bar=b.querySelector('.hp span')
+        const stripe=bar.querySelector('.heal')
+        const width=el=>el.getBoundingClientRect().width
+        return stripe?(width(stripe)-width(bar.querySelector('i')))/width(bar):0
+      }))
+      for(const [i,u] of s.teams[0].entries())
+        assert.equal(Math.round(gains[i]*u.max),hit.after.teams[0][i].hp-u.hp,'Healing Rain preview for '+u.id)
+    }
+    await check('rain-reserve')
+    await pointer.over(unit(1,2))
+    await pointer.release()
+    await settle()
+    assert.deepEqual(await snapshot(),before,'Dropped heal on a rival')
+    // Tap a reserve, then the caster. Neither tap may swap the acting unit
+    // or open the detail dialog while selecting an ally for a spell.
+    await tap(spell('signature'))
+    await touchClick(spell('signature'))
+    assert.equal((await state()).move,'signature','Compatibility click cancelled Healing Rain')
+    for(const target of [2,source]){
+      await tap(unit(0,target))
+      const d=await state()
+      assert.deepEqual([d.actor,d.side,d.target,d.move],['1','0',String(target),'signature'])
+      assert.equal(await page.locator('dialog[open]').count(),0)
+    }
+    await tap('#commit')
+    s=await outcome(plan(source))
+    await cooldown(2)
+    s=await take(s,source,'attack',0)
+    await cooldown(1)
+    const locked=await snapshot()
+    const point=await centre(spell('signature'))
+    await page.touchscreen.tap(point.x,point.y)
+    assert.deepEqual(await snapshot(),locked,'Recharging signature changed the selection')
+    s=await take(s,source,'attack',0)
+    await cooldown(0)
+    await take(s,source,'signature',2,true)
+  }
+  async function interrupt(s){
+    await tap(unit(0,2))
+    const before=await snapshot()
+    await drag('signature',unit(0,0))
+    await settle()
+    assert.deepEqual(await snapshot(),before,'Dropped hostile signature on an ally')
+    const next=await take(s,2,'signature',intent(s).actor,true)
+    assert.ok(next.teams[1][0].hp>0,'Stun case must leave the attacker alive')
+    assert.deepEqual(next.teams[0].map(u=>u.hp),s.teams[0].map(u=>u.hp),'Stun failed to interrupt')
+    await cooldown(2)
+    await check('stun')
+  }
+  async function thornArmor(){
+    await page.goto(url+'?species=fern&arena=0')
+    await ready(0)
+    const s=start(['fern','ember','voltclaw'])
+    await board(s)
+    const target=intent(s).target
+    assert.notEqual(target,0)
+    const plan=preview(s,{actor:0,move:'signature',target})
+    const next=await take(s,0,'signature',target)
+    assert.ok(next.teams[1][0].hp<plan.beats[0].after.teams[1][0].hp,'Thorns should reflect the counter')
   }
   async function win(s){
     // A reproducible starter strategy. The first knockout must release the
@@ -441,6 +549,8 @@ async function runArena(browser){
     await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/lab/arena/sw.js'))
     let battle=start(home)
     await board(battle)
+    const spells=await page.locator('button[data-move]').evaluateAll(buttons=>buttons.map(b=>b.dataset.move))
+    assert.deepEqual(spells,['attack','mark','skill','signature','ultimate'])
     await check('start')
     await painted()
     const wide=await page.addStyleTag({content:'body{font-family:"DejaVu Sans",system-ui,sans-serif}'})
@@ -475,6 +585,7 @@ async function runArena(browser){
     // Voltclaw now belongs to Reedwing. The first touch selected Voltclaw.
     await page.waitForTimeout(650)
     await page.locator(unit(0,1)).dispatchEvent('click',{detail:1})
+    await touchClick(unit(0,1))
     assert.equal((await state()).actor,'2','A delayed click switched the ally twice')
     assert.equal((await state()).move,'skill','Tapping the suggested ally should preview its combo')
     assert.equal((await state()).turn,'1','Preview must not spend a turn')
@@ -492,11 +603,12 @@ async function runArena(browser){
     await redirect.release(true)
     await settle()
     assert.deepEqual(await snapshot(),selected,'Aiming should restore a previously selected combo on cancel')
-    await take(battle,2,'skill',1)
+    battle=await take(battle,2,'skill',1)
     await page.locator(unit(0,1)).press('Enter')
     assert.equal((await state()).actor,'1','Keyboard should still work after a tap')
     await page.locator(unit(0,0)).click()
     assert.equal((await state()).actor,'0','Mouse should still work after a tap')
+    await healingRain(battle)
     await checkSaves()
 
     // A new tab has no page-level image cache to hide gaps in the worker.
@@ -520,12 +632,33 @@ async function runArena(browser){
     await painted()
     await firePreview(battle)
     await win(battle)
+    await interrupt(battle)
     await resize(320,568)
     await editor()
     await smokeScreen()
+    await thornArmor()
+    // A quick team must also work with the game server offline. Previewing a
+    // suggested signature by switching allies must not spend a second turn.
+    await resize(568,320)
+    await tap('#squad')
+    await tap('[data-preset="venom"]')
+    await check('quick-teams')
+    const launch=await page.locator('#launch').boundingBox()
+    assert.ok(launch.y>=0&&launch.y+launch.height<=320,'Landscape Battle button hidden')
+    await tap('#launch')
+    await ready(0)
+    const venom=start(['ashdrift','duskfire','cinderwing'])
+    await board(venom)
+    const poisoned=await take(venom,0,'signature',0,true)
+    await tap(unit(0,1))
+    assert.equal((await state()).move,'signature')
+    assert.equal((await state()).turn,'1')
+    await targeting(poisoned,1,'signature',0)
+    await tap('#commit')
+    await outcome(preview(poisoned,{actor:1,target:0,move:'signature'}))
     await checkSaves()
     assert.deepEqual(issues,[])
-    console.log('PASS arena '+engine,mode,'six sizes, held comparisons, HP stripes, retarget, cancel, chain, typed status, KO, victory, retry, offline squad and ultimate')
+    console.log('PASS arena '+engine,mode,'six sizes, hold aim, HP, cancel, chain, typed status, KO, victory, offline, signature, allies, cooldown, stun and thorns')
   }catch(e){
     console.error('Arena',engine,await state().catch(()=>null),issues)
     await shot('failure').catch(()=>{})
