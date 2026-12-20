@@ -224,25 +224,32 @@
 #worldFrame,.cayWait{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:20;background:#084767}
 .cayWait:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
 .cayWait b{font:900 28px Georgia,serif;color:#ffe399}
-/* Anchor the launcher to the island, outside the independently centred title.
-   Journey and Starfall share a vertical origin when stacked in landscape. */
-#havly > .cayVisit{position:absolute;z-index:3;top:max(165px,calc(env(safe-area-inset-top) + 159px));left:max(14px,env(safe-area-inset-left));width:max-content;min-height:44px;display:flex;align-items:center;gap:4px;pointer-events:auto;padding:0 10px 0 4px;margin:0;border-radius:24px;border:1px solid #fff1a7;background:var(--sun);box-shadow:var(--raised);color:#502205;font-size:13px;font-weight:900;text-shadow:0 1px #ffeda1}
-#havly.editing > .cayVisit{display:none}
+/* Let the actual button heights determine spacing, even mid-rotation.
+   Keep the gap beside the keys transparent to island taps and gestures. */
+#havly .destinations{
+ position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));
+ top:max(67px,calc(env(safe-area-inset-top) + 61px));z-index:3;
+ display:flex;flex-direction:column;align-items:flex-start;gap:9px;pointer-events:none
+}
+#havly.editing .destinations{display:none}
+#havly .destinations .islandName{position:static;display:block;transform:none}
+#havly .destinations .keeperKey{position:relative;inset:auto}
+#havly .destinations button{pointer-events:auto;min-height:44px}
+#havly .cayVisit{
+ display:flex;align-items:center;gap:4px;width:max-content;padding:0 10px 0 4px;margin:0;
+ border-radius:24px;border:1px solid #fff1a7;background:var(--sun);box-shadow:var(--raised);
+ color:#502205;font-size:13px;font-weight:900;text-shadow:0 1px #ffeda1
+}
 #havly .cayVisit .emblem{width:33px;height:33px}
-@media(orientation:landscape){
- #havly{--journey-top:max(185px,calc(env(safe-area-inset-top) + 177px))}
- #havly > .islandName{top:max(66px,calc(env(safe-area-inset-top) + 59px));transform:none}
- #havly .keeperKey{top:var(--journey-top)}
- #havly > .cayVisit{top:calc(var(--journey-top) + 60px)}
+@media(orientation:portrait){
+ #havly .destinations .keeperKey{position:absolute;top:67px;right:0}
 }
 @media(orientation:landscape) and (max-width:770px),(orientation:landscape) and (max-height:450px){
- #havly{--journey-top:134px}
- #havly > .islandName{top:65px}
- #havly .islandName strong{font-size:18px}
- #havly .islandName small{display:none}
- #havly .islandName .weather{margin-top:2px}
+ #havly .destinations .islandName strong{font-size:18px}
+ #havly .destinations .islandName small{display:none}
+ #havly .destinations .weather{margin-top:2px}
 }
 @media(orientation:landscape) and (max-height:355px){
- #havly{--journey-top:66px}
- #havly > .islandName{top:8px}
+ #havly .destinations{top:max(8px,env(safe-area-inset-top))}
+ #havly .destinations .islandName strong{display:none}
 }

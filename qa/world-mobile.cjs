@@ -144,16 +144,29 @@ async function runWorld(browser){
       const issues=await page.evaluate(async()=>{
         await document.fonts.ready
         const paint=()=>new Promise(done=>requestAnimationFrame(()=>done()))
-        await paint()
-        await paint()
+        const targets='.keeperKey,.weather,.nav button,.lens button,.islandActions button,.skyBar button'
+        // Composited frames may still show the previous viewport's media rules.
+        // Require stable geometry, without using success of the overlap check to settle.
+        let previous='',since=performance.now()
+        const deadline=since+3000
+        while(performance.now()-since<250){
+          if(performance.now()>deadline)throw Error('Tidehaven HUD did not settle')
+          await paint()
+          const boxes=Array.from(document.querySelectorAll(targets+',.cayVisit'),el=>{
+            const {x,y,width,height}=el.getBoundingClientRect()
+            return [x,y,width,height]
+          })
+          const sample=JSON.stringify(boxes)
+          if(sample!==previous){previous=sample;since=performance.now()}
+        }
         function overlaps(){
           const el=document.querySelector('[data-action=world]'),r=el.getBoundingClientRect()
           const list=[]
           if(Math.min(r.width,r.height)<44)list.push('under 44px')
           if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))list.push('covered')
-          for(const b of document.querySelectorAll('.keeperKey,.weather,.nav button,.lens button,.islandActions button,.skyBar button')){
+          for(const b of document.querySelectorAll(targets)){
             const u=b.getBoundingClientRect()
-            if(Math.min(r.right,u.right)>Math.max(r.left,u.left)&&Math.min(r.bottom,u.bottom)>Math.max(r.top,u.top))list.push(b.className||b.textContent)
+            if(Math.min(r.right,u.right)>Math.max(r.left,u.left)&&Math.min(r.bottom,u.bottom)>Math.max(r.top,u.top))list.push([b.className||b.textContent,r.toJSON(),u.toJSON()])
           }
           return list
         }
