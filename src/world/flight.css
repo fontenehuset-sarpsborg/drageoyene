@@ -1,0 +1,46 @@
+/* Starfall flight lessons. Keep the controls still while the dragon moves. */
+.flTrip{display:grid;gap:10px;align-items:center}
+.flMap{position:relative;isolation:isolate;aspect-ratio:64/35;width:100%;overflow:hidden;border-radius:16px;border:1px solid #ffe5a1;background:#1495d3;container-type:inline-size}
+.flPanorama,.flTrack,.flMap::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.flMap::after{content:"";border-radius:inherit;box-shadow:inset 0 1px 15px #001d5375}
+.flTrack{fill:none;stroke-width:1.25;stroke-linecap:round}
+.flTrack path:nth-child(odd){stroke-width:2.4;opacity:.5}
+.flGate,.flMount,.flBurst{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%)}
+.flGate{height:auto;width:13%;aspect-ratio:1;background:radial-gradient(ellipse at top,#306b97,#091536);border:2px solid #c4ebff;border-radius:50%;box-shadow:0 2px 1px #001c45d9}
+.flGate svg{width:80%;height:80%;position:absolute}
+.flGate b{display:none;color:white;font:800 clamp(14px,6cqw,28px) Georgia,serif}
+.flHidden .flGate b{display:block}
+.flHidden .flGate svg{display:none}
+.flGate.flGold{border-color:#ffed9f;background:radial-gradient(ellipse at top,#2e5a88,#260c39);box-shadow:0 0 0 2px #d8801f,0 0 0 4px #fff3a1,0 0 20px 5px #fff7a2;z-index:1}
+.flGate.flPassed{background:#fff7a8;width:4%;border-color:#fffbe4;box-shadow:0 0 9px #ffb855}
+.flGate.flPassed>*{display:none}
+.flMount{width:25%;aspect-ratio:256/208;filter:drop-shadow(0 3px 2px #071338bd);z-index:2}
+.flHigher .flMount{width:21.5%}
+.flMount .nurMini{display:block;width:100%;height:100%;background-size:800% 600%;margin:0}
+.flBoard{display:grid;gap:9px;min-width:0}
+.flKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.flKeys button{padding:7px 0;flex-direction:column;gap:3px;font-size:13px;border-radius:13px}
+.flKeys button svg{width:34px;height:34px}
+.flTip{display:grid;gap:3px;text-align:center}
+.flTip small{font-size:11.5px;color:#ffdf77}
+.flTip div{font:700 21px/1.12 Georgia,serif;color:var(--paper);text-shadow:0 2px #001433}
+.flHide{justify-self:center;font-size:13px;min-height:44px;padding:4px 15px}
+.flHide[aria-pressed=false]{border-color:transparent;box-shadow:none;background:none;color:#abdef3;text-decoration:underline;text-underline-offset:4px}
+.flBurst{pointer-events:none;z-index:3}
+.flBurst i{position:absolute;width:10px;height:14px;clip-path:polygon(50% 0,64% 37%,100% 50%,64% 63%,50% 100%,36% 63%,0 50%,36% 37%);background:#fff984;animation:flShine .55s .15s ease-out both}
+.flBurst i:nth-child(even){background:white}
+@keyframes flShine{0%{transform:rotate(var(--ray)) scale(.2);opacity:0}42%{opacity:1}100%{transform:rotate(var(--ray)) translateY(var(--reach));opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .flTrip:not(.flStill) .flMount{transition:top .34s ease-in-out,left .34s ease-in-out}
+ .flTrip:not(.flStill) .flGold{animation:flGlow 1.4s ease-in-out infinite alternate}
+ @keyframes flGlow{to{scale:1.07}}
+}
+@media(orientation:landscape) and (max-height:570px) and (min-width:505px),(min-width:850px){
+ .flTrip{grid-template-columns:minmax(0,1.55fr) minmax(172px,1fr)}
+ .flBoard{gap:6px}
+ .flKeys{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flKeys button{flex-direction:row;font-size:13px;padding:4px 0;gap:3px}
+ .flKeys button svg{width:25px;height:25px}
+ .flTip div{font-size:17px}
+ .flHide{font-size:12px}
+}

@@ -1,12 +1,21 @@
 // Starfall's calls keep the three pitches of each species' arena voice, played
 // here as soft, plucked notes. A creature answers even with the ambience offscreen.
-type Event='tap'|'friend'|'memory'|'fly'|'play'|'feed'|'select'|'beacon'
+import {ids} from '../../docs/species.mjs'
+type Event='tap'|'friend'|'memory'|'fly'|'play'|'feed'|'select'|'beacon'|
+ 'warm'|'mist'|'sing'|'shine'|'hatch'|'gate'
 const calls:Record<string,[number,number,number]>={
   ember:[294,440,587],brook:[440,494,659],fern:[196,294,247],
   voltclaw:[587,880,740],ashdrift:[330,294,440],cinderwing:[392,494,784],
   duskfire:[220,165,330],nightveil:[247,370,294],wraith:[370,659,494],
   nightbolt:[494,370,740],umbra:[147,294,220]
 }
+// Keep each new family in the island's pentatonic scale. Book order is stable.
+const scale=[220,247,294,330,370,440,494,587,659,740,880,988,1175]
+ids.forEach((id,i)=>{
+  if(calls[id])return
+  const root=i%6,variation=Math.floor(i/6)
+  calls[id]=[scale[root],scale[root+1+variation%3],scale[root+4+Math.floor(variation/3)]]
+})
 const unit=(x:number)=>Math.min(1,Math.max(0,x||0))
 const between=(a:number,b:number)=>a+(b-a)*Math.random()
 
@@ -76,7 +85,7 @@ function mix(a:AudioContext,night:number,rain:number){
     tone(hz*2.02,hz*2,t,len*.43,level*.21,'sine',out)
   }
   let bird=a.currentTime+between(1.2,3.8),chime=a.currentTime+between(11,23)
-  let lastTap=-1,lastVoice=-1,lastPrize=-1
+  let lastTap=-1,lastVoice=-1,lastPrize=-1,lastCare=-1,lastHatch=-1
   function weather(dark:number,wet:number){
     const now=a.currentTime
     if(wet!==rain){
@@ -113,6 +122,41 @@ function mix(a:AudioContext,night:number,rain:number){
       return
     }
     const [f,g,h]=calls[id]||calls.ember
+    if(event==='hatch'){
+      if(now-lastHatch<.48)return
+      lastHatch=now
+      // Two brittle shell ticks and a tiny answering chirp before the call.
+      for(const t of [0,.063]){
+        tone(3100,660,t,.066,.108,'air',bus,.002)
+        tone(760,245,t,.048,.04,'triangle',bus,.003)
+      }
+      tone(g*.75,h,.105,.14,.047)
+      const chord=[f,g,h,h*1.5]
+      chord.forEach((hz,i)=>bell(hz,.18+.096*i,.54+i*.095,.072))
+      return
+    }
+    if(event==='warm'||event==='mist'||event==='sing'||event==='shine'||event==='gate'){
+      if(now-lastCare<.046)return
+      lastCare=lastVoice=now
+      if(event==='warm'){
+        tone(245,1080,0,.34,.085,'air',bus,.053)
+        tone(f*.6,f,.018,.39,.087,'triangle',bus,.041)
+      }else if(event==='mist'){
+        tone(2600,1300,0,.3,.077,'air',bus,.036)
+        tone(g,g*2,.04,.11,.051)
+        tone(h,h*1.7,.122,.105,.044)
+      }else if(event==='sing'){
+        tone(f*.95,f,.016,.24,.075)
+        tone(f,g,.116,.28,.062)
+        tone(h,h*1.014,.206,.285,.06)
+      }else if(event==='shine'){
+        bell(g*1.5,.012,.28,.054)
+        bell(h*2,.084,.39,.048)
+      }else{
+        bell(h,.012,.185,.064)
+      }
+      return
+    }
     if(event==='friend'||event==='memory'||event==='beacon'){
       if(now-lastPrize<.35)return
       lastPrize=now

@@ -10,6 +10,29 @@ An element is a way to browse the book. Pearlfin and Coralbell both have Water a
 
 The lab contains the 24 campaign species and 26 additions. Two Embertails, Reedwing, Mossback and Voltclaw introduce four species. The remaining 46 pages each have one recipe. Only listed pairs yield eggs. Parent order is free, and the two parents must be distinct individuals. Discovering every species once leaves 51 individuals in the lab. A repeated hatch adds no new page.
 
+## Starfall Nursery
+
+[Open the nursery](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#nursery) from Dragons or Journal. The two Embertails, Reedwing, Mossback and Voltclaw are the five founders. A pair of distinct adults can discover one of 46 eggs. Each recipe is recorded once on this island. The laboratory still supports siblings. The campaign retains its existing selective and wild breeding rules.
+
+The [shared family rules](../docs/pairings.mjs) resolve the parents and generation. [Nursery state](../docs/nursery.mjs) validates the lineage, goal, active egg, care steps, birthdays, lessons and featured companion on the island profile. The host and frame apply the same events. Wrong care leaves the egg intact. A hatch consumes exactly one ready egg. Finding a species in the wild reveals its name on the corresponding page and keeps its breeding challenge intact.
+
+The first third of growth is infancy. Each baby lesson advances growth by one third of the total, and each young dragon lesson by one sixth. They credit at most once in their own stage. Aging also continues offline. No feeding schedule is required. Adults can pair immediately.
+
+| Generation | Time to adulthood | With both lessons |
+| --- | ---: | ---: |
+| 1, Ashdrift | 2 min | 1 min |
+| 1, other hatchlings | 2 h | 1 h |
+| 2 | 1 d | 12 h |
+| 3 | 3 d | 1 d 12 h |
+| 4 | 5 d | 2 d 12 h |
+| 5 | 7 d | 3 d 12 h |
+| 6 | 10 d | 5 d |
+| 7 | 14 d | 7 d |
+| 8 | 18 d | 9 d |
+| 9 | 21 d | 10 d 12 h |
+
+A chosen goal takes priority. Follow the hint for the first missing ancestor or ask the compass for both parents. The nursery offers another family while a required parent is growing. A completed island family has 51 individuals, with two original Embertails sharing a species page. Solstice is the ninth generation, descended from Dawnchorus and Rimefang. Test the path through all nine generations and reopen the finished tree offline.
+
 ## Starfall Cay
 
 The island and the lab read the same fifty numbered pages. They keep separate progress. On the island, [the field guide](../docs/field-guide.mjs) restores the eleven residents from existing memories. For each guest, follow the linked pages first, then complete one to three [observations](../docs/trails.mjs) in order. A chosen trail walks back to the earliest missing page. Every combination of eleven residents, two actions and four sky conditions appears once across the memories and trails.

@@ -11,7 +11,7 @@ import {showSpecimen,hideSpecimen} from './specimen'
 
 const no=id=>String(book[id].no).padStart(2,'0')
 const stars=d=>'<span class="stars" aria-hidden="true">'+'✦'.repeat(d.tier+1)+'</span>'
-const art=(id:string)=>'<img class="specimen" src="../lab/bloodline/'+id+'.webp" alt="" draggable="false">'
+export const art=(id:string)=>'<img class="specimen" src="../lab/bloodline/'+id+'.webp" alt="" draggable="false">'
 const title=id=>'Page '+no(id)
 const head=(caption,label,back=false)=>'<section class="panelhead">'+(back?iconBtn('allPages','back','All pages'):'')+
  '<div><small>'+caption+'</small><h2>'+label+'</h2></div>'+(back?'':iconBtn('skyMaps','night','Star charts'))+iconBtn('close','close','Close collection')+'</section>'
@@ -134,6 +134,10 @@ export function createAlbum(dialog:HTMLDialogElement,api:any){
    }
    if(!found(id)&&id===log.seek)text+='<button id="stopTrail" class="wide">Stop tracking</button>'
    if(found(id))text+='<button id="useCover" class="wide '+(!text?'gold':'')+'">'+g('journal')+(log.cover===id?'Remove journal cover':'Use as journal cover')+'</button>'
+   if(book[id].parents.length){
+     const raised=log.nursery?.roster.some(d=>d.species===id)
+     text+='<button class="wide" data-breed="'+id+'">'+(raised?'Visit in nursery':'Plan this hatch')+'</button>'
+   }
    return text
  }
  function detail(id:string,reveal=false){

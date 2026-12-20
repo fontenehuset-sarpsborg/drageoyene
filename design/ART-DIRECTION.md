@@ -1,5 +1,14 @@
 # Windfarers • 2.5D art direction
 
+## Dragon Isles 10.0 · Breeding & Discovery
+
+- Carry Starfall Cay’s lagoon, sky, brass rim and cool contact shadows into the nursery. Use the flowered ledge as a single stage for the pair, egg and hatchling. Face the two adults towards each other. Make each portrait and its name a single large selection target. Keep both names clear of the feet and heart.
+- Give every egg the shell palette of its species and an element crest. Shape its pattern around the crest. Show the primary element and a named tier with one to five stars from the moment the egg appears. Keep the name and adult artwork hidden until discovery. Each care step adds a crack and a light. Use the open shell, short glints and a soft two-part crack to introduce the newborn.
+- Keep the same coat, horn and tail landmarks across all three rig stages. Use a larger head, round eyes, a short muzzle and short legs in the baby. Extend the wings and legs as it grows. The adult uses the full Dragon Book design. Match the 3D camera in the two offline portrait atlases. Reserve the south shore for one chosen companion and keep it clear of the boat and the three lodge sites.
+- Give the paired flight lessons different light. Use a bright crossing for the first three gates and a sunset crossing for the next five. Mark the current gate in gold. Always offer a visible route, number the gates, give the weather signs live text labels and allow unlimited retries. Hidden clues are optional.
+- Gold leads to one main action. The Nest, Discover and Family tabs use blue surfaces with a brass active rim. The parent selector, care tools, flight controls and genealogy links retain 44 CSS pixel targets. Test the narrow and short layouts at 320 × 568 and 568 × 320. Ensure the same choices work with reduced motion, silence and no WebGL.
+- Render the shared shell from `src/world/world.css` with `nursery.css` and `flight.css` via `npm run world`. Regenerate the baby and juvenile sheets with `npm run nursery:bake`. Only the island worker caches these sheets.
+
 ## Dragon Isles 9.0 · Dragon Collection
 
 - Give every page a permanent number. Use the same three-quarter portrait, outline, tail tip and crest in Starfall Cay and Dragon Book. Until discovery, show the actual silhouette against a luminous blue field. Leave the number and element legible. Use both stars and colour to distinguish the five rarities.

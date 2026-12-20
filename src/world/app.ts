@@ -1,3 +1,4 @@
+import {createNursery} from './nursery'
 import {drawChart} from './constellations'
 import {createAlbum} from './collection'
 import {hideSpecimen} from './specimen'
@@ -32,8 +33,8 @@ let current:any[]=[],skyMix={day:1,night:0,dusk:0,rain:0},visits:string[]=[]
 let lastLight=-1,previousSky='',slow=0,manual=false,done=false
 const send=(type:string,fields={})=>{parent.postMessage({type,token,...fields},location.origin)}
 function event(event:string,value?:any,id=focus){
- const d={event,value,id,sky}
- log=record(log,d)
+ const d={event,value,id,sky,at:Date.now()}
+ log=record(log,d,d.at)
  visits=kinds.filter(k=>restored(log,k))
  send('cay-action',d)
 }
@@ -49,7 +50,7 @@ function remember(){
  hud(focus,log,log.sky==='auto'?'auto':sky,false)
 }
 function unlock(){if(!prefs.muted)sound.enable(true)}
-let synced=false
+let synced=false,breeding=false
 const album=createAlbum(dialog,{
  log:()=>log,low:()=>prefs.low,graphics:()=>data.mode,
  prepare:()=>{activePanel='album';removeNote();$('snacks').hidden=true},
@@ -59,12 +60,23 @@ const album=createAlbum(dialog,{
    note(name+' · Look above the island',2900)
  }
 })
+const nursery=createNursery(dialog,{
+ log:()=>log,event,low:()=>prefs.low,graphics:()=>data.mode,play:sound.play,
+ prepare:()=>{hideSpecimen();activePanel='nursery';removeNote();$('snacks').hidden=true},
+ trail:(id:string)=>{nursery.stop();album.detail(id)},returnToIsland:()=>{
+   setFocus('');manual=true
+   target=bound({x:106,y:343,z:Math.min(1.35,Math.max(.87,Math.min(w,h)/360))},w,h)
+   note(name(log.nursery.featured)+' · Tap to visit',2700)
+ },
+ update:()=>{lastLight=-1;remember();nursery.companion($('companion'))}
+})
 function resetPanel(){
+ nursery.stop()
  hideSpecimen()
  dialog.className=''
  dialog.removeAttribute('aria-label')
 }
-dialog.addEventListener('close',()=>{if(!dialog.open){resetPanel();activePanel=''}})
+dialog.addEventListener('close',()=>{if(!dialog.open){resetPanel();nursery.refreshBuddy();activePanel=''}})
 function pop(type:string){
  resetPanel()
  removeNote()
@@ -221,6 +233,11 @@ function handle(b:HTMLButtonElement){
    dialog.innerHTML='<div class="panelhead"><h2>Update available</h2><button id="close">Close</button></div><p>Reopen Tidehaven online to sync the new collection with your island.</p>'
    return
  }
+ if((id==='nursery'||d.breed)&&!breeding){
+   dialog.innerHTML='<div class="panelhead"><h2>New nursery</h2><button id="close">Close</button></div><p>Reopen Tidehaven while online to finish installing the nursery.</p>'
+   return
+ }
+ if(nursery.input(b))return
  if(id==='entry'&&log.seek){album.detail(log.seek);return}
  if(album.input(b))return
  if(id==='chooseLodge'){positionLodge(0);return}
@@ -299,6 +316,7 @@ connectCamera(scene,{
  tap:(b,px,py)=>{
    if(preview||leavePhoto())return
    if(!$('snacks').hidden){$('snacks').hidden=true;return}
+   if(b?.id==='companion'){nursery.featured();return}
    if(b?.dataset.id){if(focus===b.dataset.id)interact('play');else setFocus(b.dataset.id)}
    else if(b?.dataset.home)pop(b.dataset.home)
    else if(focus)setFocus('')
@@ -312,6 +330,7 @@ function resize(){
  cam=target=adjust(cam);old=adjust(old)
  geo=next;lastLight=-1
  if(preview){returnTo=adjust(returnTo);aimLodge()}
+ if(dialog.open&&actors&&!rendering)render(0)
  if(focus)manual=false
 }
 window.addEventListener('resize',resize)
@@ -384,6 +403,14 @@ function render(dt:number){
    spot.hidden=!!focus
    if(!focus)put(spot,x+a*z,y+(b-95)*z,181*z,182*z)
  }
+ const buddy=$('companion')
+ if(buddy&&log.nursery?.featured){
+   buddy.hidden=!!focus||!!preview
+   if(!buddy.hidden){
+     const size=clamp(130*z,45,205)
+     put(buddy,x+119*z,y+403*z-size*.25,size,size*.82)
+   }
+ }
  const visible:any[]=[]
  for(const a of current.sort((a,b)=>a.y+a.lift*5-b.y-b.lift*5)){
    const span=a.w*z,X=x+a.x*z,Y=y+(a.y-a.lift)*z
@@ -455,7 +482,7 @@ function tick(ms:number){
  render(dt)
 }
 async function init(d){
- data.low=String(prefs.low);synced=d.guide===9
+ data.low=String(prefs.low);synced=d.guide===9;breeding=d.brood===10
  token=d.token;log=readStarfall(d.progress);visits=kinds.filter(k=>restored(log,k))
  sky=log.sky==='auto'?'day':log.sky
  for(const k of Object.keys(skyMix))skyMix[k]=k===sky?1:0
@@ -463,13 +490,16 @@ async function init(d){
  document.body.insertAdjacentHTML('afterbegin',art)
  $('targets').innerHTML=kinds.map(k=>'<button id="h-'+k+'" data-home="'+k+'" aria-label="'+districts[k].name+'"></button>').join('')+
   homes.map(a=>'<button id="d-'+a.id+'" data-id="'+a.id+'" aria-label="'+name(a.id)+'"></button>').join('')
+ $('targets').insertAdjacentHTML('beforeend','<button id="companion" hidden></button>')
+ nursery.companion($('companion'))
  remember()
  try{
    await Promise.all([plate.decode(),lodge.decode(),startFlock(prefs.graphics==='sprites')])
    resize();render(.016)
    data.ready='true';$('boot').hidden=true
    requestAnimationFrame(tick)
-   if(d.collection&&synced)album.grid(true)
+   if(d.nursery&&breeding)nursery.open()
+   else if(d.collection&&synced)album.grid(true)
    else if(log.seek)note('Resume your trail in Dragons',3700)
    else if(!total(log)&&(h>w||h>600))note('Tap a dragon · Drag to explore',4600)
  }catch(e){
@@ -477,8 +507,8 @@ async function init(d){
    $('boot').querySelector('p')!.textContent='Reconnect and try again to load the island.'
  }
 }
-window.addEventListener('visibilitychange',()=>{last=0;sound.enable(!document.hidden&&!prefs.muted)})
-window.addEventListener('pagehide',e=>{if(!e.persisted){done=true;sound.dispose();actors?.dispose()}})
+window.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden&&data.ready==='true')nursery.refreshBuddy();sound.enable(!document.hidden&&!prefs.muted)})
+window.addEventListener('pagehide',e=>{if(!e.persisted){done=true;nursery.stop();sound.dispose();actors?.dispose()}})
 if(top===self)location.replace('../#world')
 else{
  window.addEventListener('message',e=>{

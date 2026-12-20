@@ -13,8 +13,10 @@ async function buildWorld(check=false){
    }else fs.writeFileSync(name,content)
  }
  emit('app.mjs',bundle.outputFiles[0].contents)
+ const css=['world','nursery','flight'].map(file=>fs.readFileSync(path.join(root,'src/world/'+file+'.css'),'utf8')).join('\n')
+ emit('world.css',css)
  const {ids}=await import('../docs/lab/bloodline/book.mjs')
- const files=['./','index.html','app.mjs','world.css','cay.webp','lodge.webp','../icon-192.png','../lab/bloodline/faces.webp','../lab/lagoon.webp',
+ const files=['./','index.html','app.mjs','world.css','babies.webp','young.webp','cay.webp','lodge.webp','../icon-192.png','../lab/bloodline/faces.webp','../lab/lagoon.webp',
    ...ids.map(id=>'../lab/bloodline/'+id+'.webp'),
    ...['idle','walk','sleep','flight','strike','play'].map(k=>'flock-'+k+'.webp')]
  const hash=createHash('sha256')

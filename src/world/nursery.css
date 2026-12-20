@@ -1,0 +1,151 @@
+/* Starfall Nursery · one stage, one primary action, gold and lagoon */
+dialog.nursery{width:min(432px,calc(100% - var(--left) - var(--right)));padding:0;background:radial-gradient(ellipse at top,#29668d,#123656 55%,#081f3d);scroll-padding-top:76px}
+.nursery .panelhead{z-index:4;gap:7px;margin:0;padding:7px 10px 8px 15px}
+.nursery .panelhead>div{flex:auto}
+.nursery .panelhead>button{flex:none}
+.nursery h2{font-size:clamp(20px,6vw,26px)}
+.nursery h3{font:900 21px/1.15 Georgia,serif;margin:0;color:var(--rim);text-shadow:0 2px #021634}
+.nursery p{margin:6px 0 4px;line-height:1.36;text-wrap:pretty}
+.nursery b{color:var(--paper)}
+.nestTabs{display:flex;align-items:stretch;gap:7px;padding:10px 12px 0}
+.nestTabs button{flex:1;min-width:0;padding:0 2px;font-size:14px;border-radius:13px;background:#041c39b8;color:#c2e2f2;border:1px solid #6293b2;box-shadow:inset 0 2px 4px #122a42}
+.nestTabs button[aria-current=page]{background:linear-gradient(#2e8eae,#114579);border-color:var(--rim);color:var(--paper);box-shadow:inset 0 2px #65d0de,inset 0 -3px #071e3d77}
+.nestInner{padding:12px 12px 13px}
+.nestRow{display:grid;gap:14px;align-items:center}
+.nestRight,.nestLeft{min-width:0;text-align:center}
+.nestRight button.wide{font-size:15px}
+.nestRight .wide svg{width:31px;height:31px}
+.nestView{position:relative;isolation:isolate;width:100%;aspect-ratio:1.68;overflow:hidden;border-radius:18px;border:1.5px solid var(--rim);
+ background:#078dc4 url(../lab/lagoon.webp) center top/cover;box-shadow:0 4px #061732,inset 0 0 18px #08374988}
+.nestView>.roost{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.nestView button{position:absolute;padding:0;background:none;box-shadow:none;border:none;overflow:visible;justify-content:center}
+.nestView button:focus-visible{outline-offset:-3px}
+.nestView img,.nestView .nurMini{object-fit:contain;height:100%;width:100%;filter:drop-shadow(0 6px 3px #0f364878)}
+.pairView button{top:1%;bottom:0;width:49%}
+#pairA{left:1%}#pairB{right:1%}
+.pairView button img{position:absolute;bottom:10%;height:87%;width:100%}
+#pairB img{transform:scaleX(-1)}
+.pairView button span{display:flex;align-items:center;justify-content:center;gap:5px;position:absolute;bottom:4%;max-width:99%;min-height:26px;background:#092845ef;
+ border:1px solid var(--rim);border-radius:18px;padding:3px clamp(6px,2vw,13px);font-size:clamp(12px,3.4vw,15px);letter-spacing:-.025em}
+.pairView button span i{width:0;height:0;border:5px solid transparent;border-top-color:var(--rim);border-bottom:0}
+.crossMark{position:absolute;top:34%;left:50%;transform:translateX(-50%);pointer-events:none;display:grid;place-items:center;width:10%;aspect-ratio:1;
+ border-radius:50%;background:var(--lagoon);box-shadow:0 2px 4px #0d456c66;border:1px solid #fff4b0}
+.crossMark svg{width:83%;height:83%}
+.nestPal,.kinCard,.kinStats{display:flex;align-items:center;justify-content:flex-start;text-align:left}
+.nestPal,.kinStats{width:100%;margin:14px 0 0;padding:3px 10px 3px 2px;border:1px solid #4893ac;background:#041f3ac9;border-radius:16px;gap:5px}
+.nestPal>svg{width:22px;margin-left:auto}
+.nestPal .nurMini,.nestPal img{flex:none;width:74px;height:60px;object-fit:contain}
+.nestPal b{font:900 19px Georgia,serif}
+.nestHelp{font-size:13px;color:#b4e5f6;text-align:center;margin-top:7px}
+.nestHelp summary{cursor:pointer;list-style:none;min-height:44px;align-content:center;text-decoration:underline;text-underline-offset:3px}
+.nestHelp summary::-webkit-details-marker{display:none}
+.nestHelp p{text-align:left;font-size:13px;margin:6px 5px}
+.nestHelp:not([open]) button{display:none}
+.nestHelp:not([open]){margin-bottom:-8px}
+.pathNotice{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px;font-size:13px}
+.pathNotice button,#careTip{font-size:13px;color:#bce4ef;box-shadow:none;text-decoration:underline;text-underline-offset:3px;padding:0 6px;background:transparent;border:none}
+.nestCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.nestCards button{min-width:0;padding:6px 2px 8px;gap:2px;flex-direction:column;background:radial-gradient(ellipse at center,var(--deep,#214f6c),#051d39 85%);border:1px solid var(--rank,#7ca0ba)}
+.nestCards button.viable{border-color:#86ffe6;background:radial-gradient(ellipse,#298893,#063053)}
+.nestCards .viable small{color:#9affd8}
+.nestCards img,.nestCards .nurMini{height:auto;aspect-ratio:1.231;width:100%;object-fit:contain}
+.nestCards b{font:800 clamp(12px,3.6vw,16px)/1.1 Georgia,serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.nestCards small,.kinList small{font-size:11px;letter-spacing:0;text-transform:none}
+.nestCards small.nnumber{width:89%;display:flex;justify-content:space-between;color:var(--rank);font-size:10px}
+.nstars{color:var(--rank,var(--rim));letter-spacing:-.06em}
+.nursery .eggType,.parentsOf,.eggProgress{display:flex;align-items:center;justify-content:center;gap:10px}
+.eggType{margin-top:11px;font-size:13px;color:var(--paper);flex-wrap:wrap}
+.nrank{background:#031c38;border:1px solid var(--rank);color:var(--rank);padding:3px 10px;border-radius:20px;font-size:12px;white-space:nowrap}
+.nurseryEgg{position:absolute;inset:2% 0 auto 0;margin:auto;height:94%;width:94%;overflow:visible;filter:drop-shadow(0 5px 4px #09264252)}
+.eggProgress{gap:30px;position:relative;isolation:isolate}
+.eggProgress:before{content:'';position:absolute;width:120px;height:2px;background:#84aac2;z-index:-1}
+.eggProgress i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#102e54;border:1px solid #72b6cd;color:#c6f2ff}
+.eggProgress .now{background:var(--gold);border-color:#fffbc6;color:#592b14}
+.eggProgress .done{border-color:#8df3e0;background:#106080}
+.eggProgress svg{width:26px}
+#careHint{min-height:2.6em;text-align:center;align-content:center;color:var(--paper);font:800 18px/1.2 Georgia,serif;margin:10px 0}
+#tendEgg{display:grid;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tendEgg button{flex-direction:column;gap:2px;padding:6px 0 8px;font-size:14px}
+#tendEgg svg{width:40px;height:40px}
+#tendEgg button.wrong{border-color:#eea783;opacity:.75}
+.parentsOf{margin:10px 0 0}
+.parentsOf button{background:#0c263f99;flex:1;gap:6px;min-width:0;padding:4px 3px;font-size:13px;border:1px solid #578aad}
+.parentsOf .portrait{width:33px;height:33px;flex:none}
+.parentsOf i{font-style:normal;color:var(--rim)}
+.kinStats{padding:10px;margin:0 0 10px;gap:11px}
+.kinStats svg{flex:none;width:40px}
+.kinStats p{font-size:13px;margin:2px 0}
+.kinList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.kinCard{gap:3px;padding:5px 4px 5px 1px;min-width:0}
+.kinCard img,.kinCard .nurMini{flex:none;width:38%;aspect-ratio:1.23;object-fit:contain}
+.kinCard b{font:800 clamp(13px,3.7vw,17px)/1.1 Georgia,serif;letter-spacing:-.035em;overflow-wrap:anywhere}
+.pedigree h3{margin:17px 0 7px;font-size:18px}
+.offspring{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.offspring button{font-size:13px}
+#littleOne{height:94%;aspect-ratio:1.23;bottom:4%;left:50%;transform:translateX(-50%);border-radius:50%}
+#littleOne.babyReady>:not(canvas){visibility:hidden}
+.nurMini{display:block;background-image:url('babies.webp');background-size:800% 600%;background-repeat:no-repeat}
+.nurMini.age1{background-image:url('young.webp')}
+#companion img,#companion .nurMini{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 3px 2px #07192e99)}
+#companion:before{content:'';position:absolute;left:17%;right:17%;bottom:7%;height:20%;background:#0a202e77;filter:blur(3px);border-radius:50%}
+.growthMeter{height:9px;border-radius:12px;overflow:hidden;box-shadow:0 1px 0 #27618b;background:#06172d;margin:10px 0 7px}
+.growthMeter i{display:block;height:100%;background:linear-gradient(#a5ffe7,#29c4bd);border-radius:12px}
+.nestRight p.lessonWin{color:#93ffe1;font-weight:800;margin:0 0 9px}
+.hatchGlints{position:absolute;inset:50%;pointer-events:none}
+.hatchGlints i{position:absolute;color:#fff9bd;opacity:0;text-shadow:0 0 8px #ffea60}
+@media(prefers-reduced-motion:no-preference){
+ body[data-low=false] .hatched #littleOne{animation:welcome .5s ease-out both}
+ body[data-low=false] .hatchGlints i{animation:glint 1.1s cubic-bezier(.16,.58,.73,1) both}
+ body[data-low=false] .eggView:not(.eggPhase0) .nurseryEgg{animation:tremble .46s ease-out}
+ @keyframes welcome{0%{opacity:0;scale:.6}76%{scale:1.06}100%{opacity:1;scale:1}}
+ @keyframes glint{0%{transform:rotate(var(--angle)) translateX(14px);opacity:0}25%{opacity:1}100%{transform:rotate(var(--angle)) translateX(160px) scale(.7);opacity:0}}
+ @keyframes tremble{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}60%{transform:rotate(4deg)}}
+}
+@media(max-width:360px){
+ .nursery .panelhead{padding:5px 8px}
+ .nursery h3{font-size:18px}.nestInner{padding:9px}
+ .nestCards{gap:6px}.nestRow{gap:10px}
+ .kinCard .nurMini,.kinCard img{width:32%}
+ .parentsOf button{font-size:12px;gap:3px}
+ .nestRight button.wide{min-height:44px}
+ .nursery p{font-size:13px}
+ #careHint{font-size:16px;margin:5px 0}
+}
+@media(min-width:700px),(min-width:505px) and (max-height:540px){
+ dialog.nursery{width:min(780px,calc(100% - var(--left) - var(--right)))}
+ .nestRow{grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
+ .nestCards{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+ .kinList{grid-template-columns:repeat(auto-fit,minmax(162px,1fr))}
+ .nestPal{max-width:385px;margin-inline:auto}
+ .kinCard img,.kinCard .nurMini{max-width:76px}
+ .nestView{aspect-ratio:1.56}
+ .nestTabs{max-width:450px;margin-inline:auto}
+}
+@media(orientation:landscape) and (max-height:400px){
+ .nursery .panelhead{padding:4px 8px}
+ .nestTabs{padding-top:5px}
+ .nestInner{padding:8px 10px}
+ .nestRow{gap:10px}
+ .nursery h3{font-size:18px}
+ .nestView{max-height:min(54dvh,225px);aspect-ratio:auto;height:32vw}
+ .nursery p{font-size:13px;margin:4px 0}
+ .nestRight button.wide{margin-top:5px;min-height:44px;padding:3px 7px;font-size:14px}
+ #tendEgg button{padding:3px 0 5px;font-size:12px;border-radius:12px}
+ #tendEgg svg{width:30px;height:30px}
+ #careHint{font-size:16px;min-height:2em;margin:4px 0}
+}
+.recipeHint{background:#051c3abf;border-radius:13px;border:1px solid #5da8c1;color:#fff0b7;padding:9px 11px;margin-bottom:7px!important;text-wrap:pretty}
+.pathNotice span{font-size:12px}
+.nestRight .pathNotice{margin-top:0}
+.hatched .nurseryEgg{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body[data-low=false] .hatched .nurseryEgg{animation:shellFade 1.45s ease-in both}
+ body[data-low=false] .hatched #littleOne{animation:rise 1.34s ease-out both}
+ @keyframes shellFade{0%,42%{opacity:1}100%{opacity:0}}
+ @keyframes rise{0%{opacity:0;transform:translate(-50%,20%) scale(.17)}27%{opacity:1;transform:translate(-50%,-5%) scale(.82)}48%{transform:translate(-50%,0) scale(.71)}100%{transform:translate(-50%,0) scale(1)}}
+}
+@media(max-width:340px){
+ .pathNotice{gap:3px}.pathNotice span,.pathNotice button{font-size:12px}
+ .nursery .panelhead small{font-size:9px;letter-spacing:.06em}
+ .nestCards button b{font-size:12px}
+}

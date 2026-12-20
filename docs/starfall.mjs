@@ -1,3 +1,4 @@
+import {readNursery,nurseryEvent} from './nursery.mjs'
 import {readCharts,chartEvent} from './star-charts.mjs'
 import {readGuide,observe,discovered} from './field-guide.mjs'
 // Starfall Cay is a wildlife reserve. Its visitors are never added to the
@@ -29,6 +30,7 @@ export function readStarfall(raw){
  const book={}
  for(const id of residents)if([1,2].includes(raw?.book?.[id]))book[id]=raw.book[id]
  const log=readGuide({book,lodge:allow(book,raw?.lodge)?raw.lodge:null,fave:residents.includes(raw?.fave)?raw.fave:null,sky:skies.includes(raw?.sky)?raw.sky:'auto'},raw)
+ if(raw?.nursery)log.nursery=readNursery(raw.nursery)
  const charts=readCharts(raw?.charts,id=>discovered(log,id))
  if(charts)log.charts=charts
  return log
@@ -37,6 +39,12 @@ export const memories=(log,kind)=>districts[kind].members.filter(id=>log.book[id
 export const restored=(log,kind)=>memories(log,kind)===districts[kind].members.length
 export function record(previous,d,ms=Date.now()){
  const log=readStarfall(previous),id=d?.id
+ if(d?.event==='brood'){
+   const prev=log.nursery||readNursery()
+   const next=nurseryEvent(prev,d,ms)
+   if(next!==prev)log.nursery=next
+   return log
+ }
  observe(log,d)
  chartEvent(log,d,k=>discovered(log,k),ms)
  if(d?.event==='sky'&&skies.includes(d.value))log.sky=d.value
@@ -70,7 +78,7 @@ export function visitCay(root,owner,save,valid,exit){
       ready=true
       clearTimeout(timer)
       const crests=residents.filter(id=>owner.skyLeague?.records?.['t-'+id]?.bits&1)
-      post('cay-start',{guide:9,collection:location.hash==='#collection',progress:readStarfall(owner.starfall),muted:!!owner.muted,crests})
+      post('cay-start',{guide:9,brood:10,nursery:location.hash==='#nursery',collection:location.hash==='#collection',progress:readStarfall(owner.starfall),muted:!!owner.muted,crests})
       frame.style.visibility='visible'
       root.firstElementChild.hidden=true
       frame.focus()
@@ -80,7 +88,12 @@ export function visitCay(root,owner,save,valid,exit){
    if(d.type==='cay-leave'){exit();return}
    if(d.type!=='cay-action')return
    if(d.event==='sound'&&typeof d.value==='boolean')owner.muted=d.value
-   else owner.starfall=record(owner.starfall,d)
+   else{
+     // Both sides evaluate the same instant for birthdays that fall during an action.
+     const now=Date.now()
+     const at=d.event==='brood'&&Number.isSafeInteger(d.at)&&Math.abs(now-d.at)<10000?d.at:now
+     owner.starfall=record(owner.starfall,d,at)
+   }
    if(!save())post('cay-warning',{})
  }
  const timer=setTimeout(()=>{info.textContent='Connect once to load this island. Your island save is safe.'},15000)

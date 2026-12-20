@@ -1,5 +1,28 @@
 # Drageøyene – Vindfarerne
 
+## Dragon Isles 10.0 · Breeding & Discovery
+
+[**Åpne Starfall Nursery**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#nursery) · [Stilark](design/ART-DIRECTION.md) · [Avlsregler](design/DRAGON-BOOK.md)
+
+Åpne **Starfall Cay → Dragons → Starfall Nursery** eller gå via **Journal**. Du starter med fem voksne drager, inkludert to forskjellige Embertails. I dette redet har hver av de 46 oppskriftene ett fast resultat og én plass i slektstreet.
+
+1. La Embertail I og Reedwing stå sammen. Trykk **Create egg**. Fargen, mønsteret, stjernene og elementet gir hint om hva som skjuler seg i egget.
+2. Les tegnene fra skallet. For det første egget bruker du **Warm → Shine → Sing → Hatch egg**. Ved feil kan du prøve igjen. Foreldrene er alltid trygge.
+3. Fly med Ashdrift i **First flight** og **Sunset flight**. Den blir voksen på to minutter, eller ett minutt med begge leksjonene. Du kan også klekke andre egg i mellomtiden.
+4. Under **Discover** kan du velge en silhuett, tolke ledetråden og trykke på foreldrene for å bytte dem. **Show guided pair** finner foreldrene til det neste egget på veien. Prøv side 50 for å følge en linje gjennom ni generasjoner.
+5. Under **Family** kan du bla mellom foreldre og avkom, fly med unge drager og velge hvem som skal stå ved brygga. Trykk på dragen ved brygga for å se den på nært hold.
+
+Alle vokser mens du er borte. Du kan jobbe med flere familier samtidig. Ingen egg går ut på dato. Ingen reklame, kjøp eller daglig oppmøte kreves. En simulering av parallelle familier uten pauser mellom mulige klekkinger nådde siste egg etter omtrent 58 dager uten leksjoner, og etter omtrent 29 dager med begge leksjonene for hver unge. Din tid avhenger av hvilke familier du følger og når du spiller.
+
+Oppdrett og ville funn har egen fremdrift. Dragekortet i samlingen åpner riktig side i redet. Fra slektstreet kan du også spore arten i naturen. Begge delene lagres på den samme øya. Kampanjens egne egg, laboratoriets søsken, kampnivåer og Sky League forblir uendret.
+
+### Bygg og kontroller
+
+- `npm run world` bygger øya med stilene fra `src/world`. Ved modellendringer bruker du `npm run nursery:bake` for å oppdatere de to bildearkene. Start en lokal server i prosjektmappen med `python3 -m http.server 8000` og åpne `http://localhost:8000/docs/#nursery`.
+- `npm run nursery:test` tester regler, lagring og mobilvisning med Playwright. Kjør også med `QA_BROWSER=webkit`, `QA_LIVE=1` for 3D eller `QA_FULL_BROOD=1` for å klekke alle 46 uten nett med simulert tid.
+- For å sjekke oppgradering kan du hente ut `docs` fra versjon `8d725206` til en egen mappe og kjøre `QA_V9_DOCS=../v9/docs node qa/world-nursery-upgrade.cjs`. Testen bruker to kopier av spillet på én lokal adresse.
+- `npm run nursery:offline` pakker øya, samlingen og redet i `proof/Dragon-Isles-10.0.html`. Dette er en egen demo med lokal fremdrift som avhenger av nettleserens støtte for lagring i filer.
+
 ## Dragon Isles 9.0 · Dragon Collection
 
 [**Åpne samlingen**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#collection) · [Stilark](design/ART-DIRECTION.md) · [Drageboka](design/DRAGON-BOOK.md)
@@ -12,7 +35,7 @@ Det første av 13 stjernekart åpner straks du besøker kartene. Deretter åpner
 
 Samlingen følger øyas lagring. Sky League beholder de elleve kampdragene. **Dragon Book** i laboratoriet har samme artsliste, med et eget lokalt rede og 46 kombinasjoner. En klekking der gir ingen gratis funn på øya.
 
-For lokal utvikling kan du kjøre `python3 -m http.server 8000` fra prosjektmappen og åpne `http://localhost:8000/docs/#collection`. Bygg med `npm run world`. Kjør `npm run collection:test` med Playwright og Chromium installert. Bruk `QA_FULL_COLLECTION=1` for å spille gjennom alle sidene uten nett og `QA_BROWSER=webkit` for å teste i WebKit. `npm run collection:offline` lager en separat, lokal demo av øya og samlingen i `proof/Dragon-Isles-9.0.html`. Nettleseren avgjør om en lokal fil kan beholde fremdriften etter at du lukker den.
+For lokal utvikling kan du kjøre `python3 -m http.server 8000` fra prosjektmappen og åpne `http://localhost:8000/docs/#collection`. Bygg med `npm run world`. Kjør `npm run collection:test` med Playwright og Chromium installert. Bruk `QA_FULL_COLLECTION=1` for å spille gjennom alle sidene uten nett og `QA_BROWSER=webkit` for å teste i WebKit. `npm run collection:offline` bygger nå den samme demoen som `npm run nursery:offline`. Nettleseren avgjør om en lokal fil kan beholde fremdriften etter at du lukker den.
 
 ## Dragon Isles 8.0 · The Living World
 
