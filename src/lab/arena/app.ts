@@ -5,6 +5,7 @@ import {layout} from '../../../docs/lab/arena/layout.mjs'
 import {icon,defs} from '../../../docs/lab/arena/icons.mjs'
 import {stage} from './stage'
 import {sound} from './sound'
+import {frameMonitor} from './pacing.mjs'
 
 const $=(id:string)=>document.getElementById(id)!
 const modal=(id:string)=>$(id) as HTMLDialogElement
@@ -15,6 +16,8 @@ const pressed=(e:Element,v:boolean)=>e.setAttribute('aria-pressed',String(v))
 const label=(e:Element,s:string)=>e.setAttribute('aria-label',s)
 const face=(id:string)=>'<span class="face" style="background-position:'+100*library.indexOf(id)/(library.length-1)+'% center"></span>'
 const audio=sound()
+const pacing=frameMonitor()
+let automatic=true,slowFrames=false,adapting=false
 const key='windfarers-arena-v1'
 const read=(key:string)=>{try{return localStorage.getItem(key)}catch{return null}}
 const owned=()=>new Set(restore(read('windfarers-bloodline-v2')).roster.map(u=>u.species))
@@ -46,6 +49,7 @@ function save(){
 }
 function open(id:string){
  const dialog=modal(id)
+ pacing.reset();slowFrames=false
  cancelDrag();$('bubble').hidden=true
  dialog.showModal();dialog.scrollTop=0;last=0
 }
@@ -68,6 +72,7 @@ function place(el:HTMLElement,x:number,y:number){
  el.style.left=x+'px';el.style.top=y+'px'
 }
 function relayout(){
+ pacing.reset();slowFrames=false
  const field=$('board'),bottom=$('dock').getBoundingClientRect().top
  area=layout(field.clientWidth,$('top').getBoundingClientRect().bottom+4,bottom-6)
  field.dataset.axis=area.tall?'tall':'wide'
@@ -100,11 +105,26 @@ function position(){
    }
  }
 }
+// This automatic choice only lasts for the current page. Explicit choices
+// still save, and a player who switches back to 3D gets the final say.
+async function adapt(){
+ automatic=false;adapting=true;btn('graphics').disabled=true
+ try{
+   await view.renderer(true)
+   if(opened())settings()
+   else if(!drag&&!cast)notify('Using 2.5D for smoother play. Change in Pause.')
+ }catch{ /* Keep the existing WebGL canvas if the sheets cannot load. */ }
+ finally{adapting=false;btn('graphics').disabled=false;last=0;request()}
+}
 function tick(now:number){
  frame=0
- if(!view||document.hidden||opened()){last=0;return}
+ if(!view||document.hidden||opened()||adapting){last=0;return}
  const dt=last?Math.min(.12,(now-last)*.001):0
  if(!cast&&last&&dt<.039){request();return}
+ if(automatic&&data.mode==='live'&&last&&!low){
+   slowFrames=slowFrames||pacing.add(now-last)
+   if(slowFrames&&active()&&!drag){void adapt();return}
+ }
  last=now
  clock+=dt
  if(cast){
@@ -488,6 +508,7 @@ $('sound').onclick=()=>{mute=!mute;audio.enable(!mute);audio.play('tap');save();
 $('speed').onclick=()=>{speed=speed===1?2:1;save();settings()}
 $('reduce').onclick=()=>{low=!low;save();settings()}
 $('graphics').onclick=async()=>{
+ automatic=false
  btn('graphics').disabled=true
  const mode=data.mode==='live'
  try{
@@ -498,7 +519,7 @@ $('graphics').onclick=async()=>{
 }
 prefers.addEventListener('change',()=>{if(prefers.matches){low=true;request()}})
 document.addEventListener('pointerdown',()=>{if(!mute)audio.enable(true)},{capture:true})
-document.addEventListener('visibilitychange',()=>{cancelDrag();last=0;request()})
+document.addEventListener('visibilitychange',()=>{cancelDrag();pacing.reset();slowFrames=false;last=0;request()})
 window.addEventListener('blur',cancelDrag)
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!opened()){

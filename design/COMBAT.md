@@ -39,6 +39,7 @@ The deterministic simulation tries 165 trios in all six orders against all three
 - `npm run arena:bake` rebuilds both sets of 132 fallback poses, checks margins and jaw positions and rebuilds the lab. Use Playwright with Chromium available as in Studio QA.
 - `npm run arena:test` runs the rules, atlas, layout, simulation and mobile tests. Use `QA_BROWSER=webkit` for WebKit. The mobile test covers six viewport sizes, live rendering, touch controls, cancellation, pause during a cast, knockouts, a complete win, squad editing, an ultimate, offline play with WebGL disabled and unchanged campaign and book saves.
 - `?species=wraith` changes the lead for a trial. `?arena=0`, `?arena=1` and `?arena=2` pick the encounter. The settings menu offers sound, speed, reduced motion and 3D or 2.5D. The fallback uses poses baked from the same models.
+- With full motion, sustained slow 3D rendering switches to 2.5D between actions. This leaves your saved preference alone. Choose **Pause → Art** to switch back for the rest of the session. The monitor ignores warmup frames and resets after a resize, a dialog or a hidden tab.
 
 # Combat 4.1
 

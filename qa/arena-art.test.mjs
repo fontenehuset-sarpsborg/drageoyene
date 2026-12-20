@@ -6,6 +6,23 @@ import {layout} from '../docs/lab/arena/layout.mjs'
 import {atlas} from '../docs/lab/arena/poses.mjs'
 import {ids} from '../docs/lab/arena/rules.mjs'
 import {buildArena} from '../studio/build-arena.cjs'
+import {frameMonitor} from '../src/lab/arena/pacing.mjs'
+
+test('Combat 5.0 · only sustained low frame rates request the 2.5D renderer',()=>{
+  const m=frameMonitor()
+  const feed=(n,dt)=>Array.from({length:n},()=>m.add(dt)).some(Boolean)
+  assert.equal(feed(2,1800),false)
+  assert.equal(feed(60,45),false)
+  assert.equal(m.add(3600),false)
+  assert.equal(feed(16,115),false)
+  assert.equal(feed(10,220),false)
+  m.reset()
+  assert.equal(feed(17,220),false)
+  assert.equal(m.add(220),true)
+  m.reset()
+  assert.equal(feed(7,520),false)
+  assert.equal(m.add(520),true)
+})
 
 test('Combat 5.0 · shared actor, gesture and spell layout',()=>{
   for(const [w,h] of [[320,568],[375,667],[390,844],[430,932],[568,320],[844,390],[768,1024],[1366,768]]){
