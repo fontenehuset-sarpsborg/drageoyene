@@ -33,14 +33,18 @@ const app=document.querySelector('#app'), KEY='vindfarerne-save-1';
 const readLocal=k=>{try{let v=JSON.parse(localStorage.getItem(k));return v?.version===1?migrateGrowth(v):newSave()}catch{return newSave()}};
 let s=readLocal(KEY),account=null,revision=null,cloudReady=false,cloudStatus='Play as a guest or sign in',syncTimer,syncing=false,dirty=false,conflict=false;
 const localKey=()=>account?KEY+':'+account.id:KEY;
-let leaguePending=false
+// Do not start a guest's league clock while restoring a signed-in session.
+let sessionPending=true,leaguePending=false
 function cacheOnly(){try{localStorage.setItem(localKey(),JSON.stringify(s));if(account)localStorage.setItem(localKey()+':sync',JSON.stringify({revision,dirty:dirty||syncing,conflict}));return true}catch{return false}}
 async function syncCloud(){if(!account||!cloudReady||!navigator.onLine||syncing||conflict||!dirty)return;
  let user=account.id,snapshot=JSON.parse(JSON.stringify(s));syncing=true;dirty=false;
  try{let next=await writeProgress(user,snapshot,revision);if(account?.id!==user)return;if(next===null){conflict=true;dirty=true;cloudStatus='Another device has a newer save. Load it from Account.'}else{revision=next;cloudStatus='Saved to cloud'}}
  catch(e){if(account?.id===user){dirty=true;cloudStatus='Saved on this device. Cloud unavailable.'}}
  finally{syncing=false;cacheOnly();if(dirty&&!conflict&&account?.id===user)syncTimer=setTimeout(syncCloud,15000);if(view==='online'&&!document.activeElement?.matches('input'))render()}}
-async function connectAccount(user){if(account?.id===user?.id)return;
+async function connectAccount(user){
+ const first=sessionPending
+ sessionPending=false
+ if(account?.id===user?.id){if(first&&view==='league')render();return}
  clearTimeout(syncTimer);cacheOnly();account=user||null;leaguePending=!!account;revision=null;cloudReady=false;dirty=false;conflict=false;
  if(!account){s=readLocal(KEY);cloudStatus='Play as a guest or sign in';render();return}
  let uid=account.id,hasCache=localStorage.getItem(localKey())!==null;
@@ -298,7 +302,7 @@ function render(){
  leagueUnmount?.();leagueUnmount=null
  if(view==='league'){
    unmount?.();unmount=null
-   if(leaguePending){
+   if(sessionPending||leaguePending){
      app.innerHTML='<section class="panel pad"><h2>Sky League</h2><p>Loading your island…</p>'+btn('Back to Arena','exitLeague')+'</section>'
      return
    }
@@ -1118,5 +1122,5 @@ window.addEventListener('hashchange',()=>{
  }else if(view==='league'&&location.hash!=='#league')closeLeague()
 })
 render();cacheOnly();
-sb.auth.getSession().then(({data})=>connectAccount(data.session?.user||null)).catch(()=>{});
+sb.auth.getSession().then(({data})=>{if(sessionPending)return connectAccount(data.session?.user||null)}).catch(()=>{if(sessionPending)connectAccount(null)});
 sb.auth.onAuthStateChange((event,session)=>{if(['SIGNED_IN','SIGNED_OUT','INITIAL_SESSION','USER_UPDATED'].includes(event))setTimeout(()=>connectAccount(session?.user||null),0)});

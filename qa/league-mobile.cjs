@@ -39,7 +39,49 @@ async function host(){
     offline(){online=false},close(){server.close();server.closeAllConnections()}}
 }
 
+// An authenticated deep link must never initialize the guest's season.
+// Deliberately hold session resolution until the league route is visible.
+async function checkFirstVisit(browser){
+  const server=await host()
+  const context=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}})
+  try{
+    const {newSave}=await import('../docs/game.mjs')
+    const {openLeague}=await import('../src/league/progress.mjs')
+    const owner=newSave()
+    openLeague(owner).records.c1m1={actors:1,bits:1,best:15}
+    const mock=`
+      export const sb={auth:{
+        getSession:()=>new Promise(done=>window.finishAuth=()=>done({data:{session:{user:{id:'player'}}}})),
+        onAuthStateChange:fn=>window.logout=()=>fn('SIGNED_OUT',null)
+      }}
+      export const api=async()=>null,leaderboard=async()=>[],writeProgress=async()=>8
+      export const loadProgress=async()=>({revision:7,save:${JSON.stringify(owner)}})
+    `
+    await context.route(/^https?:/,r=>{
+      if(r.request().url()===server.url+'cloud.mjs')return r.fulfill({contentType:types.mjs,body:mock})
+      return r.request().url().startsWith(server.url)?r.continue():r.abort()
+    })
+    const page=await context.newPage()
+    const guest=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k))?.skyLeague,key)
+    await page.goto(server.url+'#league')
+    await page.waitForFunction(()=>typeof window.finishAuth==='function')
+    assert.equal(await guest(),undefined)
+    assert.equal(await page.locator('[data-fight]').count(),0)
+    await page.evaluate(()=>window.finishAuth())
+    await page.waitForSelector('[data-fight=c1m2]')
+    assert.equal(await guest(),undefined)
+    await page.evaluate(()=>window.logout())
+    await page.waitForSelector('[data-fight=c1m1]')
+    assert.deepEqual((await guest()).records,{})
+    assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).skyLeague.records.c1m1.bits,key+':player'),1)
+  }finally{
+    await context.close()
+    server.close()
+  }
+}
+
 async function runLeague(browser){
+  await checkFirstVisit(browser)
   const {newSave}=await import('../docs/game.mjs')
   const {newNest}=await import('../docs/lab/bloodline/nest.mjs')
   const {start,preview}=await import('../docs/lab/arena/rules.mjs')
