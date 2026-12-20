@@ -152,6 +152,7 @@ const damage=(beat:any)=>-beat.events.filter(e=>e.side!==beat.side&&e.delta<0).r
 const healing=(beat:any)=>beat.events.filter(e=>e.side===beat.side&&e.delta>0).reduce((n,e)=>n+e.delta,0)
 const named=(s:number,i:number)=>book[battle.teams[s][i].id].name
 const effect=(beat:any)=>profile(battle.teams[beat.side][beat.actor].id).moves[beat.move]
+const headline=(beat:any)=>beat.combo&&beat.combo!=='Mark burst'?beat.combo:effect(beat).name
 const skillIcon=(id:string,move:string)=>icon(move==='ultimate'?id:move==='skill'?profile(id).moves.skill.element:move)
 function predict(action:any){
  const plan=preview(battle,action)
@@ -161,7 +162,7 @@ function predict(action:any){
  const gain=healing(hit)
  const after=plan.after
  for(const s of [0,1])for(let i=0;i<3;i++)card(s,i,battle.teams[s][i],after.teams[s][i])
- const title=hit.combo||stats.name
+ const title=headline(hit)
  const total=damage(hit)
  html('action',title+' <b>−'+total+(gain?' / +'+gain:'')+'</b>')
  const counter=reply&&damage(reply)
@@ -225,7 +226,7 @@ function beginBeat(plan:any,index:number){
  cast={plan,index,beat,p:0,hit:false}
  const who=named(beat.side,beat.actor),name=effect(beat).name
  audio.play('cast',id,beat.move)
- text('live',beat.combo||name)
+ text('live',headline(beat))
  text('action',who+' → '+named(1-beat.side,beat.target))
  text('reply',(beat.side?'Rival':'Ally')+' · '+name)
  btn('commit').disabled=true;text('commit','•••')
@@ -263,7 +264,7 @@ function endBattle(){
  html('score','<small>'+arenas[arena].name.toUpperCase()+' · '+battle.turn+' TURNS</small>'+
   '<h2 id="ending">'+(win?'Victory!':battle.winner===2?'Draw':'Defeat')+'</h2>'+
   '<div class="endteam">'+squad.map(id=>'<img src="../bloodline/'+id+'.webp" alt="'+book[id].name+'">').join('')+'</div>'+
-  '<h3>'+named(0,peak.actor)+' · '+(peak.combo||effect(peak).name)+'</h3><p>Best hit '+damage(peak)+' · '+score.filter(b=>b.combo).length+' combos</p>'+
+  '<h3>'+named(0,peak.actor)+' · '+headline(peak)+'</h3><p>Best hit '+damage(peak)+' · '+score.filter(b=>b.combo&&b.combo!=='Mark burst').length+' combos</p>'+
   (!win?'<p>'+arenas[arena].hint+'</p>':''))
  $('advance').hidden=!win||arena===arenas.length-1
  text('live','');open('result')
@@ -316,8 +317,13 @@ function point(e:PointerEvent){
  text('live',(hit.combo||effect(hit).name)+' → '+named(1,who))
 }
 function controls(){
- // On touch the newly centred fighter can move under the follow-up click.
- let lastTouch=-Infinity
+ // Touch ends on the old formation. A later compatibility click can land
+ // on a different dragon, even after a slow repaint. Only the next real
+ // mouse or pen press should re-enable pointer clicks on this formation.
+ let touching=false
+ document.addEventListener('pointerdown',e=>{
+   if(e.isPrimary)touching=e.pointerType==='touch'
+ },{capture:true})
  for(const s of [0,1])for(let i=0;i<3;i++){
    const b=document.createElement('button')
    b.className='fighter';b.dataset[s?'rival':'friend']=String(i)
@@ -333,12 +339,11 @@ function controls(){
    b.onpointerdown=e=>{if(e.isPrimary&&e.pointerType==='touch')origin=e}
    b.onpointerup=e=>{
      if(origin?.pointerId!==e.pointerId)return
-     lastTouch=performance.now()
      if(Math.hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)<11)choose()
      origin=null
    }
    b.onpointercancel=()=>origin=null
-   b.onclick=e=>{if(!e.detail||performance.now()-lastTouch>580)choose()}
+   b.onclick=e=>{if(!e.detail||!touching)choose()}
    $('field').append(b);buttons[s].push(b)
  }
  for(const m of moves){

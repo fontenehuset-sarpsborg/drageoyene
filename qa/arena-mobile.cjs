@@ -281,6 +281,8 @@ async function runArena(browser){
     s=await take(s,i,'mark',0)
     assert.equal(s.teams[0][i].focus,3)
     assert.ok(preview(s,{actor:i,move:'ultimate',target:0}))
+    await tap(spell('ultimate'))
+    assert.match(await page.locator('#action').textContent(),/Total Eclipse/)
     await take(s,i,'ultimate',0,true)
     // Open pause in the same task as the next cast, even on a fast CPU.
     await page.evaluate(()=>{
@@ -333,10 +335,19 @@ async function runArena(browser){
     await check('marked')
     assert.match(await page.locator('#live').textContent(),/Voltclaw.*Shock/)
     await tap(unit(0,2))
+    // A slow paint can delay the compatibility click. The old position of
+    // Voltclaw now belongs to Reedwing. The first touch selected Voltclaw.
+    await page.waitForTimeout(650)
+    await page.locator(unit(0,1)).dispatchEvent('click',{detail:1})
+    assert.equal((await state()).actor,'2','A delayed click switched the ally twice')
     assert.equal((await state()).move,'skill','Tapping the suggested ally should preview its combo')
     assert.equal((await state()).turn,'1','Preview must not spend a turn')
     assert.equal(preview(battle,{actor:2,move:'skill',target:1}).beats[0].combo,'Shock')
     await take(battle,2,'skill',1)
+    await page.locator(unit(0,1)).press('Enter')
+    assert.equal((await state()).actor,'1','Keyboard should still work after a tap')
+    await page.locator(unit(0,0)).click()
+    assert.equal((await state()).actor,'0','Mouse should still work after a tap')
     await checkSaves()
 
     // A new tab has no page-level image cache to hide gaps in the worker.
