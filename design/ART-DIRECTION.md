@@ -1,5 +1,12 @@
 # Windfarers • 2.5D art direction
 
+## Frostspire · The Seven Bells
+
+- Keep the gold bell tower and aurora visible above the lake on portrait screens. Put the title in the open blue sky. On short screens give the ice its own column beside the controls. Keep the brass rim, dark enamel, large warm serif title and bright action highlights from Adventure World.
+- Show Northsail in the original Dragon Book colours. Each ice tile represents one position. Keep the rock, bell and crystal distinct by shape. A trail of dots shows the available lanes. A clue illuminates one arrow and its stopping tile. Sound and snow are optional. Honour reduced motion and maintain 44 pixel touch targets.
+- Give players time to think. A swipe lasts until the dragon meets an edge or rock. Collect crystals in passing and ring the bell only at rest. After the seventh bell, make the daily lake available without a streak requirement. Keep daily results separate from campaign and lake records.
+- Test the seven bells, the local date change and the return to Emberfall before releasing new lake layouts. Source art, controls and rules live in `studio/frostspire/`. Regenerate both versions using `npm run frostspire`.
+
 ## Dragon Isles 11.1 · Emberfall
 
 - Carry the enamel, brass and warm serif type from Emerald Wilds onto the world map. Crop each painted landscape around its landmark. Keep navigation, progress and locks on the shaded side of the illustration. Use a compass for the current port, a ship for passage and a lock with the required chapter for a closed route.

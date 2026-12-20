@@ -38,6 +38,8 @@
     "book": "node studio/build-bloodline.cjs && node studio/build-spar.cjs",
     "book:live": "node studio/build-bloodline.cjs --live && node studio/build-spar.cjs",
     "book:test": "node --test qa/bloodline-*.test.mjs && node qa/bloodline-mobile.cjs && node qa/spar-mobile.cjs && node qa/bloodline-glb.cjs",
+    "frostspire": "node studio/frostspire/build.cjs",
+    "frostspire:test": "npm run frostspire && node --test qa/frostspire.test.mjs && node studio/frostspire/qa-frost.cjs && node studio/frostspire/qa-daily.cjs && node qa/frostspire-offline.cjs",
     "adventure": "node studio/build-adventure.cjs",
     "emberfall:test": "node studio/build-adventure.cjs --check && node --test qa/adventure-*.test.mjs qa/emberfall-*.test.mjs && node qa/emberfall-mobile.cjs",
     "emberfall:balance": "node qa/emberfall-balance.mjs",

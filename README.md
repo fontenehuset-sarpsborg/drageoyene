@@ -1,5 +1,13 @@
 # Drageøyene – Vindfarerne
 
+### [Prøv Frostspire · The Seven Bells](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/frostspire/)
+
+Dette er en egen prøve på neste del av reisen. Her kan du følge Northsail ut på isen uten å endre lagringen på øya. Sveip eller bruk pilene for å gli. Steinene og kanten bremser deg. Samle alle krystallene og stopp på den gylne bjellen. **Clue** viser ett trekk, og **Undo** tar deg tilbake. På tastatur bruker du piltastene, H og Z.
+
+- De sju bjellene kan ringes på til sammen 43 trekk. Trykk **The Seven Bells** for å se dine beste resultater eller spille om igjen. Du kan løse alle brett uten lyd og uten tidsfrist.
+- Etter siste bjelle finner du **Daily glide** i samme meny. Dagens brett byttes ved lokal midnatt. Det er 365 brett i rotasjon. Rekorden for hver dato blir liggende i denne nettleseren. Du mister ingenting hvis du hopper over noen dager.
+- `npm run frostspire` bygger både nettversjonen og `proof/Dragon-Isles-Frostspire.html`. Den frittstående filen bruker sin egen nettleserlagring. Kjør `npm run frostspire:test` med Playwright for å sjekke alle brettene, lagring, midnatt, berøring og frakoblet spill. Bruk `QA_BROWSER=webkit node qa/frostspire-offline.cjs` for å kontrollere returreisen med WebKit.
+
 ## Dragon Isles 11.1 · Emberfall
 
 [**Åpne verdenskartet**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#emberfall) · [Fortsett reisen](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#adventure) · [Stilark](design/ART-DIRECTION.md)

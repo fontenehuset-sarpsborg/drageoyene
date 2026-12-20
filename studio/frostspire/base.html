@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071d47"><title>Frostspire · The Seven Bells | Dragon Isles</title>
+<style>body{--lake:url('{!lake!}')} {!style!}</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="amber"><stop stop-color="#9b4018"/><stop offset=".16" stop-color="#ffad28"/><stop offset=".4" stop-color="#fffd9e"/><stop offset=".6" stop-color="#ffb72c"/><stop offset=".89" stop-color="#cd4a0a"/><stop offset="1" stop-color="#ffd557"/></linearGradient>
+  <linearGradient id="slate" x2=".45" y2="1"><stop stop-color="#5fa3dc"/><stop offset="1" stop-color="#102054"/></linearGradient>
+  <linearGradient id="crystal" x1=".2" y1="0" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".33" stop-color="#5afffc"/><stop offset=".75" stop-color="#1689ff"/><stop offset="1" stop-color="#4034e9"/></linearGradient>
+  <symbol id="gong" viewBox="0 0 80 80">
+   <g stroke="#803010" stroke-linejoin="round" stroke-width="2.3" fill="url(#amber)">
+    <circle cx="40" cy="13" r="8"/><ellipse cx="40" cy="13" rx="3" ry="4" fill="#924012"/>
+    <path d="M12 58Q20 51 21 36Q22 17 40 16Q58 17 59 36Q60 51 68 58Z"/>
+    <path d="M20 45Q39 39 60 45L62 50Q40 46 18 50Z" stroke-width="1.2"/>
+    <ellipse cx="40" cy="60" rx="31" ry="9"/>
+    <ellipse cx="40" cy="62" rx="26" ry="6" fill="#842d0b"/><circle cx="40" cy="65" r="8"/>
+    <path d="M40 23L46 32L40 41L34 32Z" fill="#09ebea" stroke-width="1.5"/>
+   </g><path d="M26 38Q27 24 36 22M16 57Q30 52 47 54" stroke="#fffccb" stroke-linecap="round" stroke-width="3" fill="none"/>
+   <path d="M60 10L63 20L71 22L63 25L60 35L57 25L49 22L57 20Z" fill="white"/>
+  </symbol>
+  <symbol id="rock" viewBox="0 0 80 80">
+    <ellipse cx="42" cy="65" rx="38" ry="10" fill="#16336e" opacity=".45"/>
+    <path d="M5 58L15 28L29 18L39 9L55 15L62 33L71 40L76 60L58 70L19 67Z" fill="url(#slate)" stroke="#16366a" stroke-width="3"/>
+    <path d="M20 64L32 27L38 49L51 25L47 58L60 67Z" fill="#294782"/>
+    <path d="M10 53L17 32L27 29L20 56ZM39 38L49 23L39 15L32 29ZM42 60L57 47L64 49L48 65Z" fill="#82bbeb"/>
+    <path d="M12 36L15 26L27 17L36 7L48 7L57 14L64 32L54 26L50 36L39 25L34 30L24 26L23 36L18 31Z" fill="#cff7ff" stroke="#9aefff" stroke-width="1.5"/>
+    <path d="M15 30L34 10L41 7L51 10L56 19L38 16L30 23L23 21Z" fill="#fff"/>
+    <path d="M49 58L57 43L67 38L73 45L78 62L63 69Z" fill="#36529b"/><path d="M53 54L57 43L66 37L73 44L73 50L66 47L62 52L59 48Z" fill="#efffff"/>
+  </symbol>
+  <symbol id="shard" viewBox="0 0 80 80">
+    <g transform="rotate(13 40 40)" stroke-linejoin="round"><path d="M40 5L59 26L54 56L40 75L23 55L20 26Z" fill="url(#crystal)" stroke="#034994" stroke-width="4"/>
+    <path d="M40 5L59 26L54 56L40 75L23 55L20 26Z" stroke-width="2" stroke="white" fill="none"/>
+    <path d="M40 5L34 28L20 26ZM34 28L33 55L23 55Z" fill="white"/>
+    <path d="M40 5L47 30L43 57L40 75L55 54L59 26Z" fill="#035bec" opacity=".62"/>
+    <path d="M34 28L47 30L59 26L40 5Z" fill="#a5ffff"/><path d="M34 28L33 55L40 75L47 30Z" fill="#00eaff" opacity=".45"/></g>
+    <path d="M19 7L21 17L31 20L21 23L19 34L16 23L6 20L16 17Z" fill="white"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none" stroke-linejoin="round"/></symbol>
+ </defs>
+</svg>
+<div id="snow" aria-hidden="true"></div>
+<main>
+<header><small>Dragon Isles</small><h1>Frostspire</h1>
+<button id="sound" aria-label="Enable sound"></button>
+<button id="book" aria-label="Choose a bell">The Seven Bells <span>▾</span></button></header>
+<section id="lake">
+ <div id="stats"><b id="stage"></b><div id="gems"></div><span id="par"></span></div>
+ <div id="frame"><div id="board" role="group" aria-label="Frozen lake"></div></div>
+</section>
+<section id="actions">
+ <div id="status" aria-live="polite"></div>
+ <div id="arrows"></div>
+ <div id="tools">
+  <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 4L3 10L9 16M3 10H14Q21 10 21 16V20"/></svg>Undo</button>
+  <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17C9 13 5 13 5 9A7 7 0 0 1 19 9C19 13 15 13 15 17ZM10 21H14"/></svg>Clue</button>
+  <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4V10H9M3 10A9 9 0 1 1 4 17"/></svg>Reset</button>
+ </div>
+</section>
+</main>
+<dialog id="overlay" aria-labelledby="title"></dialog>
+<template id="portrait"><img id="dragon" alt="Northsail" draggable="false" src="{!dragon!}"></template>
+<script>{!ice!}</script>
+<script>const lakes={!daily!}</script>
+<script>{!game!}</script>
+</body>
+</html>
