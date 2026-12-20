@@ -9,6 +9,12 @@ async function buildArena(check=false){
  const {atlas}=await import('../docs/lab/arena/poses.mjs')
  if(atlas.ids.join()!==ids.join())throw Error('Rebake arena sprites')
  const bundle=await build({absWorkingDir:root,entryPoints:['src/lab/arena/app.ts'],format:'esm',bundle:true,target:'es2020',minify:true,write:false})
+ // Bundle the parent replay rules without adding lab artwork to the island cache.
+ const host=await build({absWorkingDir:root,entryPoints:['src/league/league.mjs'],format:'esm',bundle:true,target:'es2020',minify:true,write:false})
+ const hostFile=path.join(root,'docs/league.mjs')
+ if(check){
+   if(!fs.readFileSync(hostFile).equals(host.outputFiles[0].contents))throw Error('Stale Sky League bundle')
+ }else fs.writeFileSync(hostFile,host.outputFiles[0].contents)
  const file=path.join(out,'arena.mjs')
  if(!check)fs.writeFileSync(file,bundle.outputFiles[0].contents)
  const assets=['./','index.html','arena.css','arena.mjs','crew-idle.webp','crew-strike.webp',
@@ -17,7 +23,7 @@ async function buildArena(check=false){
  const hash=createHash('sha256')
  for(const f of assets.slice(1))hash.update(f).update(fs.readFileSync(path.join(out,f)))
  const version=hash.digest('hex').slice(0,16)
- const source=`// Built by studio/build-arena.cjs. Only the standalone combat lab uses this worker.
+ const source=`// Built by studio/build-arena.cjs. Scoped to the arena, also used for embedded league matches.
 const prefix='windfarers-arena5-'
 const version=prefix+'${version}'
 const files=${JSON.stringify(assets)}

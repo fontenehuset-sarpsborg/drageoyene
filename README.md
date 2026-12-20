@@ -1,5 +1,15 @@
 # Drageøyene – Vindfarerne
 
+[**Spill Sky League på øya**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#league) · [Til hovedspillet](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/) · [Kampregler og tester](design/COMBAT.md)
+
+Velg **Arena → Sky League**. I **Voyage** finner du 12 kapitler med seks lag i hvert. Vinn en kamp for å åpne neste. Seks seire og 12 av 18 stjerner åpner neste kapittel med én gang. Hver uke fra ditt første besøk blir også et nytt kapittel tilgjengelig. Alt forblir åpent, selv om du tar en lang pause.
+
+I **Dragon trials** har hver av de elleve dragene sin egen prøve fra første dag. La prøvedragen ta en tur og vinn med den på laget. Velg merket ditt under **Crests**. Sølv, gull og krone krever at dragen har deltatt aktivt i henholdsvis 6, 18 og 36 forskjellige seire. Du kan ta ekstramålene i separate seire.
+
+Alle elleve drager er gratis med samme treningsnivå. Ingen forsøk koster ressurser, og merker endrer bare utseendet. Fremgangen lagres på øya. Kartkampanjen, Daily og vennedueller beholder sine egne regler. Åpne ligaen og den første kampen med nett for å lagre kamparenaen lokalt.
+
+## Combat Lab
+
 [**Play Combat Lab 7.0 · Battle Feel**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Lead with Umbracrown on Eclipse Peak](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Moves, balance and tests](design/COMBAT.md)
 
 [Try a critical Shock](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?team=storm&arena=0). Drag **Mark** to Ashdrift with Reedwing. Tap Voltclaw, check the predicted damage and tap **Cast**. Turn on the speaker to hear each dragon’s call. The winning team celebrates on the podium, with the MVP in the centre.
@@ -79,7 +89,7 @@ All balanse styres fra docs/game.mjs, og den identiske motoren i supabase/functi
 ## Øyoppdatering
 Velg Shop for å bygge. Velg et eksisterende bygg for å flytte det eller forbedre det. De fire elementbyggene gir ekstra helse til sine egne drager. Smia og vakttårnet styrker hele laget i kampanjen. Redet er klart fra start. Glørhale + Moserygg gir Solrot. Skyflo og Jadestrøm krever henholdsvis seks og ti ulike seire. Parring tar 30 minutter. Klekking starter automatisk og tar 30 minutter til. Tid beregnes fra lagret starttid på enheten. Gamle ferdige egg kan hentes straks.
 
-Velg PvP og lag rom. Del den åttesifrede heksadesimale koden med en venn. Den andre spilleren åpner PvP på en annen enhet eller i en separat nettleserprofil og skriver koden. Vennedueller bruker en lokal, tilfeldig spiller-ID som tilgangsnøkkel, ingen e-post. Behold samme nettleser og ikke slett nettstedsdata under kampen. Matchen varer maksimalt ett døgn. Serveren avgjør trekk, tur og resultat. PvP er uformelt, uten premie eller rangering. For ny installasjon kjøres duel.sql og funksjonen duel publiseres med egen romautentisering. Spillbalanse ligger i docs/game.mjs, kopieres til begge Edge Functions ved endringer.
+Velg Arena og lag rom under Friendly Duel. Del den åttesifrede heksadesimale koden med en venn. Den andre spilleren åpner Arena på en annen enhet eller i en separat nettleserprofil og skriver koden. Vennedueller bruker en lokal, tilfeldig spiller-ID som tilgangsnøkkel, ingen e-post. Behold samme nettleser og ikke slett nettstedsdata under kampen. Matchen varer maksimalt ett døgn. Serveren avgjør trekk, tur og resultat. PvP er uformelt, uten premie eller rangering. For ny installasjon kjøres duel.sql og funksjonen duel publiseres med egen romautentisering. Spillbalanse ligger i docs/game.mjs, kopieres til begge Edge Functions ved endringer.
 
 ## Tidehaven
 

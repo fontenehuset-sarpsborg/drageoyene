@@ -1,0 +1,221 @@
+/* Sky League shares the island brasswork, poses and spell typography. */
+.app .leaguePortal{width:100%;display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:10px 14px;text-align:left;min-height:72px;border-radius:19px;background:linear-gradient(105deg,#1b4169fa,#135174da 60%,#0c21378e),url(./chart.webp) center 36%/cover;border:2px solid var(--gold);box-shadow:var(--raised)}
+.leaguePortal .emblem{width:47px;height:47px}
+.leaguePortal span{flex:1;display:block}
+.leaguePortal b{font:900 24px/1.05 Georgia,serif;color:#fff3c9;text-shadow:0 2px #0d213d}
+.leaguePortal small{display:block;font-size:12px;color:white;margin-top:4px}
+.leaguePortal strong{background:var(--sun);color:#512907;text-shadow:0 1px #fff3bb;border-radius:14px;padding:11px 16px;box-shadow:0 3px 0 #9b431b,inset 0 2px #fffbdb}
+@media(max-width:370px),(max-height:410px){
+ .app .leaguePortal{padding:6px 9px;gap:6px;margin:0 0 9px;min-height:56px}
+ .leaguePortal .emblem{width:31px;height:31px}
+ .leaguePortal b{font-size:19px}
+ .leaguePortal small{font-size:11px;margin-top:2px}
+ .leaguePortal strong{padding:9px;font-size:14px}
+}
+#skyLeague{
+ position:fixed;inset:0;isolation:isolate;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ background:linear-gradient(170deg,#102b51a6,#092941ac 49%,#081c3af2),url(./sanctuary.webp) center/cover;
+ --soft:#d1eafa;--honey:#ffdf89;--well:linear-gradient(160deg,#235d83,#103650 65%,#0c2343);
+ --frame:inset 0 2px 1px #c0efff5c,0 3px #071d37,0 6px 18px #06173352;
+ --edge:#ffa445;--gap:12px;--stone:clamp(95px,15.8vh,159px);
+ color:white;font:700 15px/1.26 system-ui,sans-serif;
+}
+#skyLeague :is(button,h1,h2,h3,p){margin:0;letter-spacing:normal}
+#skyLeague h1,#skyLeague h2,#skyLeague h3{font-family:Georgia,serif;line-height:1.05;color:#fff3c6;letter-spacing:-.025em;text-shadow:0 2px #142749,0 0 4px #1427498f}
+#skyLeague h1{font-size:clamp(24px,6.9vmin,35px)}
+#skyLeague h2{font-size:clamp(25px,6.8vmin,33px)}
+#skyLeague p{color:var(--soft);font-size:14px;line-height:1.35;font-weight:550;text-wrap:pretty}
+#skyLeague small{font-size:11px;font-weight:800;letter-spacing:.095em;text-transform:uppercase;color:var(--honey)}
+#skyLeague button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:4px 8px;border:1.5px solid #6da3c3;color:white;font-size:14px;font-weight:800;background:var(--well);box-shadow:var(--frame);text-shadow:0 1px #051733}
+#skyLeague button:disabled{opacity:.7;filter:saturate(.62)}
+#skyLeague button:hover:not(:disabled){filter:brightness(1.08)}
+#skyLeague button[aria-pressed=true]{border-color:#ffdf87;box-shadow:var(--frame),inset 0 0 0 2px #fca842}
+#skyLeague .skyGold,#skyLeague .skyTabs button[aria-pressed=true]{font-weight:900;color:#50280b;background:linear-gradient(#fff6ba,#ffdc6b 35%,#ffb12c 88%,#fda031);border:1.5px solid #ffed99;box-shadow:inset 0 2px 0 #ffffdf,0 3px #96411b,0 5px 6px #0419386b;text-shadow:0 1px #ffffb7}
+.skyHub{max-width:596px;min-height:100%;margin:auto;display:flex;flex-direction:column;justify-content:safe center;gap:var(--gap);padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(11px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.skyTop,.skyTabs,.skyBattle,.skyTeam,.skyStars,.skyDialogHead{display:flex;align-items:center;justify-content:space-between}
+.skyTop{gap:12px}
+.skyTop h1{flex:1}
+#skyLeague .skyTop button,.skyDialogHead button{padding:0;border:1.5px solid var(--honey);border-radius:50%;color:var(--honey)}
+#skyLeague button.skyTotal{border-radius:25px;font-size:13px;padding:4px 7px 4px 10px;white-space:nowrap;gap:4px}
+.skyTotal i{font:900 16px Georgia,serif;border-radius:50%;width:22px;height:22px;background:#45719b;color:white;box-shadow:inset 0 1px #ffffff7d;margin-left:2px;line-height:22px}
+.skyStar{display:inline-block;flex:none;width:20px;height:20px;fill:#0e2545;stroke:#6692ad;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #031c36aa)}
+.skyStar.lit{fill:#ffc74d;stroke:#fff2a8}
+.skyTabs{padding:4px;gap:5px;background:#062340a1;border:1px solid #396989;border-radius:18px}
+#skyLeague .skyTabs button{flex:1;padding:0 3px;color:#d2ebff;font-size:14px;background:transparent;border-color:transparent;box-shadow:none}
+#skyLeague .skyTabs button:nth-child(2){flex:1.23}
+.skyPage,.skyRoute,.skyCollection{display:grid;gap:var(--gap);min-width:0;grid-template-columns:minmax(0,1fr)}
+.skyChapter,.skyCard,.skyDialog,.skyWait{position:relative;border:1.5px solid #75abca;border-radius:19px;overflow:hidden;box-shadow:var(--frame);background:var(--well)}
+.skyChapter{padding:8px 14px 12px;background:linear-gradient(100deg,#092645fa 4%,#113660bd),url(./chart.webp) center/cover}
+#skyLeague .skyChapter button{width:100%;padding:0;justify-content:space-between;text-align:left;background:transparent;box-shadow:none;border:0}
+.skyChapter b{display:block;font:bold 22px/1.18 Georgia,serif;letter-spacing:-.015em}
+.skyChapter b span{color:var(--honey);font:800 15px system-ui}
+.skyChapter strong,.skyList strong{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--honey);white-space:nowrap}
+#skyLeague .skyChapter p{font-size:13px;margin-top:4px}
+.skyTrail,.skyChoices{display:flex;align-items:center;position:relative;gap:3px;justify-content:space-between;isolation:isolate}
+.skyTrail:before{content:"";height:3px;background:linear-gradient(90deg,#c48b40,#fff1af,#cf8c39);position:absolute;left:5%;right:5%;top:42%;z-index:-1;box-shadow:0 1px 2px #091c3c}
+#skyLeague .skyTrail button,#skyLeague .skyChoices button{flex:none;flex-direction:column;min-height:57px;border:0;padding:0 0 1px;background:none;box-shadow:none;gap:0}
+.skyTrail b,.skyFace{display:grid;place-items:center;width:40px;height:40px;background:var(--well);box-shadow:var(--frame);border:2px solid #80a9c3;border-radius:50%;font-size:18px}
+.skyTrail [aria-pressed=true] b,.skyChoices [aria-pressed=true] .skyFace{border-color:#fff7ac;background-color:#ffd980;box-shadow:0 0 0 2px #f6b446,0 0 11px #ffc875}
+.skyTrail [aria-pressed=true] b{color:#472814;text-shadow:0 1px #ffedb0;background:var(--sun)}
+.skyStars{margin-top:0}
+.skyStars .skyStar{width:14px;height:14px}
+.skyStars .skyStar:nth-child(2){margin-top:-3px}
+.skyFace{flex:none;background:#92cfec url(./lab/bloodline/faces.webp) 0 center/3600% 100%;border-color:#d4edff}
+.skyChoices{gap:10px;overflow:auto hidden;justify-content:flex-start;scrollbar-width:thin;scroll-padding:4px;padding:2px 3px}
+#skyLeague .skyChoices button{gap:2px}
+.skyCard{border:2px solid var(--honey);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr)}
+.skyScene{position:relative;height:calc(var(--stone) + 92px);isolation:isolate;background:#599acd}
+.skyScene:before,.skyScene:after{content:"";position:absolute;inset:0;z-index:-1}
+.skyScene:before{background:url(./lab/combat/sky.webp) 20% center/cover}
+.skyScene:after{background:linear-gradient(#0b296ad6,transparent 42%,#d6fbff3d 69%,#0f34577a 95%,#113455)}
+[data-sky-area="1"] .skyScene:before{background-position:90% center;filter:hue-rotate(21deg)}
+[data-sky-area="2"] .skyScene:after{background:linear-gradient(#1d174bd6,#8842887c,#4e346570 80%,#123450)}
+.skyTitle{text-align:center;padding-top:10px;position:relative;z-index:2;text-shadow:0 2px 3px #0d2549}
+.skyLineup{position:absolute;inset:auto 0 8px;display:flex;align-items:flex-end;justify-content:center}
+.skyFoe{position:relative;width:29%;height:calc(var(--stone)*.84 + 21px);display:flex;justify-content:flex-end;align-items:center;flex-direction:column;isolation:isolate}
+.skyFoe.foe0{height:calc(var(--stone) + 21px);width:38%}
+.skyFoe:before{content:"";position:absolute;inset:auto 0 2px;height:59%;background:url(./lab/combat/ring.webp) center/contain no-repeat;transform:scaleX(1.23);z-index:-1}
+.skyFoe img{object-fit:contain;width:100%;min-height:0;height:100%;filter:drop-shadow(0 4px 2px #1b36633d)}
+.skyFoe.foe2 img{transform:scaleX(-1)}
+.skyFoe span{font-size:clamp(11px,3.3vw,14px);padding:3px 6px;background:#0a254beb;border-radius:10px;color:white;box-shadow:0 1px 2px #05234166}
+.skyBrief{display:grid;gap:10px;padding:9px 15px 15px;align-content:center}
+.skyObjectives{display:grid;gap:4px}
+.skyObjectives>div{display:flex;align-items:center;gap:9px;font-size:14px}
+.skyDone{color:#fff1ac}
+#skyLeague .skyHint{font-size:13px;padding:8px 0 0;border-top:1px solid #87ccf744}
+.skyBattle{gap:15px}
+.skyTeam{margin-left:4px}
+.skyTeam .skyFace{width:40px;height:40px;margin-left:-4px}
+#skyLeague button.skyGold{font-size:18px;min-height:48px;flex:1;border-radius:16px}
+.skyGold span{font-size:26px;line-height:1}
+#skyLeague .skyFoot button{display:flex;background:none;border:0;box-shadow:none;font-size:12px;color:#ffe9ac;margin:auto;padding:0 5px;text-wrap:balance}
+.skyDialog,.skyWait{padding:16px;width:min(94vw,462px);max-height:90dvh;border:2px solid var(--honey);color:white;overscroll-behavior:contain;overflow:auto}
+.skyDialog::backdrop{background:#051731ba;backdrop-filter:blur(6px)}
+.skyDialog .skyDialogHead button{font-size:23px}
+#skyLeague .skyDialog p,#skyLeague .skyWait p{margin:9px 0 16px}
+.skyList,.skyBadges{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#skyLeague .skyList button{justify-content:flex-start;gap:9px;padding:6px 11px;text-align:left}
+.skyList strong{margin-left:auto;font-size:12px}
+.skyList .skyStar{width:16px;height:16px}
+.skyBadges{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#skyLeague .skyBadge{padding:12px 2px 9px;flex-direction:column;gap:5px;font-size:13px}
+#skyLeague .skyBadge small{letter-spacing:0;font-size:11px;color:#cbeeff;text-transform:none}
+.skyBadge .skyFace{width:58px;height:58px;border:3px solid #d7976b}
+.skyBadge[data-rank="-1"] .skyFace{border-color:#5d809e}
+.skyBadge[data-rank="1"] .skyFace{border-color:#dcf1ff}
+.skyBadge[data-rank="2"] .skyFace{border-color:#ffe08b}
+.skyBadge[data-rank="3"] .skyFace{border-color:#fbcaff;box-shadow:0 0 12px #edace2}
+.skyBadge strong{color:var(--honey);font-size:12px}
+.skyStage{position:fixed;inset:0;background:#0f2e51;z-index:100;display:grid;place-items:center}
+.skyStage iframe{position:absolute;inset:0;width:100%;height:100%;background:#103251;border:0}
+#skyLeague [hidden]{display:none!important}
+
+@media(max-width:366px),(max-height:739px){
+ #skyLeague{--gap:7px;--stone:clamp(83px,15.3vh,110px)}
+ .skyHub{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ #skyLeague h1{font-size:23px}
+ #skyLeague h2{font-size:23px}
+ .skyTop{gap:7px}
+ #skyLeague .skyTotal{font-size:11px}
+ #skyLeague .skyTabs{padding:2px}
+ #skyLeague .skyTabs button{font-size:12px}
+ .skyChapter{padding:4px 10px 7px}
+ .skyChapter b{font-size:19px}
+ #skyLeague .skyChapter p,#skyLeague .skyHint{font-size:12px}
+ .skyScene{height:calc(var(--stone) + 75px)}
+ .skyTitle{padding-top:6px}
+ .skyLineup{bottom:4px}
+ .skyFoe span{font-size:10.5px}
+ .skyBrief{padding:7px 11px 10px;gap:6px}
+ .skyObjectives{gap:1px}
+ .skyObjectives>div{font-size:13px}
+ #skyLeague .skyHint{padding-top:4px}
+ .skyTeam .skyFace{width:36px;height:36px}
+ #skyLeague button.skyGold{min-height:44px;font-size:16px}
+ #skyLeague .skyBadge{font-size:12px}
+ .skyBadges{gap:7px}
+ #skyLeague .skyList button{font-size:12px}
+}
+@media(orientation:portrait) and (max-height:650px){
+ #skyLeague .skyPage .skyChapter p{display:none}
+ .skyHub{justify-content:flex-start}
+ #skyLeague .skyFoot button{font-size:11px}
+}
+.leaguePortal .skyBadge .skyFace{width:clamp(32px,11vw,47px);height:auto;aspect-ratio:1}
+@media(orientation:portrait) and (max-height:600px){
+ #skyLeague{--gap:5px}
+ #skyLeague .skyScene{height:141px}
+ .skyBrief{padding-block:5px 9px}
+}
+@media(orientation:landscape) and (min-width:530px){
+ #skyLeague{--gap:10px;--stone:clamp(106px,23vh,190px)}
+ .skyHub{max-width:980px;display:grid;grid-template-columns:minmax(210px,.9fr) minmax(255px,1.2fr);grid-template-rows:auto auto auto;grid-template-areas:"top tabs" "route battle" "foot battle";align-content:safe center;align-items:center;column-gap:16px}
+ .skyTop{grid-area:top}
+ .skyTabs{grid-area:tabs}
+ .skyPage{display:contents}
+ .skyRoute{grid-area:route}
+ .skyCard{grid-area:battle}
+ .skyFoot{grid-area:foot}
+ .skyCollection{grid-column:1/-1}
+ .skyBadges{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .skyTrail,.skyChoices{flex-wrap:wrap;justify-content:space-evenly}
+ .skyChoices{gap:9px}
+}
+@media(orientation:landscape) and (max-height:620px) and (min-width:530px){
+ #skyLeague{--gap:6px;--stone:clamp(74px,24.2vh,131px)}
+ .skyHub{align-content:start;align-items:start;grid-template-areas:"top tabs" "route battle" "foot foot";grid-template-columns:minmax(194px,.89fr) minmax(250px,1.1fr);column-gap:12px}
+ .skyRoute{align-self:center}
+ .skyTop{align-self:center}
+ #skyLeague h1{font-size:21px}
+ #skyLeague h2{font-size:19px}
+ #skyLeague .skyTop button.skyTotal{font-size:11px;padding:2px 5px}
+ #skyLeague .skyTotal i{display:none}
+ #skyLeague .skyTabs button{font-size:12px}
+ #skyLeague .skyTrail{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ .skyTrail:before{display:none}
+ #skyLeague .skyChoices{flex-wrap:nowrap;justify-content:flex-start}
+ #skyLeague .skyChapter{padding:5px 8px 9px}
+ #skyLeague .skyChapter p,#skyLeague .skyHint{font-size:11.5px}
+ #skyLeague .skyChapter b{font-size:17px}
+ .skyScene{height:calc(var(--stone) + 54px)}
+ .skyTitle{padding-top:2px}
+ .skyTitle small{font-size:10px}
+ .skyFoe span{font-size:10px}
+ .skyLineup{bottom:2px}
+ .skyBrief{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:5px 9px 9px}
+ .skyObjectives{gap:1px}
+ .skyObjectives>div{font-size:12px}
+ .skyObjectives .skyStar{width:16px;height:16px}
+ .skyBattle{gap:8px}
+ .skyTeam .skyFace{width:32px;height:32px}
+ #skyLeague .skyCard{display:flex;flex-direction:column}
+ #skyLeague .skyShot{height:96px}
+ .skyCollection{grid-row:2/-1}
+}
+@media(orientation:landscape) and (max-height:400px) and (min-width:530px){
+ .skyHub{padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
+ #skyLeague .skyScene{height:clamp(104px,calc(100dvh - 220px),164px)}
+ .skyLineup{height:76%}
+ .skyLineup .skyFoe{height:83%}
+ .skyLineup .foe0{height:99%}
+ .skyTitle small{display:none}
+ .skyTitle{padding-top:4px}
+ .skyObjectives{grid-template-columns:1fr}
+ #skyLeague .skyHint{display:none}
+ .skyBrief{gap:5px;padding:4px 8px 7px}
+ .skyFoot{grid-area:route;align-self:end}
+ .skyRoute{align-self:start;padding-bottom:44px}
+ #skyLeague .skyFoot button{font-size:11px}
+ #skyLeague .skyChapter p{margin-top:1px}
+}
+@media(orientation:landscape) and (max-height:359px){
+ #skyLeague .skyPage .skyChapter p{display:none}
+}
+@media(orientation:landscape) and (min-height:621px) and (max-width:715px){
+ #skyLeague .skyTrail{display:grid;grid-template-columns:repeat(3,1fr)}
+ .skyTrail:before{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .skyFoe img{animation:skyIn .27s ease-out}
+ @keyframes skyIn{from{opacity:.6;translate:0 -8px}}
+}

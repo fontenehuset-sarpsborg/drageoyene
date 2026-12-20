@@ -1,5 +1,24 @@
 # Combat 7.0 · Battle Feel
 
+## Sky League on the island
+
+[Open the league](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#league) or choose **Arena → Sky League**. Combat 7.0 runs the entire league inside the game. Story, Master, Daily, friend rooms and standalone practice keep their existing formats. The league offers all eleven species with equal training from the first turn. Account levels, equipment, currencies and crests never enter damage or target calculations.
+
+**Voyage** has 12 permanent chapters. Beat each opposing squad to advance through the six battles in a chapter. Win all six and earn 12 of its 18 stars for immediate access to the next chapter. Time provides a second route. Chapter N is available after N−1 weeks from the first league visit, including time away. Each chapter opens at its first battle and stays open. No streak, weekly claim, ticket or paid skip is involved.
+
+**Dragon trials** offers a separate fight for each species from day one. The featured dragon must act in the winning attempt. Across both modes, victory gives one star, with two more for tactical goals. Earn those across any number of wins. A partial replay preserves old stars. A defeat or interrupted attempt earns nothing and costs nothing.
+
+**Crests** are cosmetic. Win the named trial to claim Bronze. Each species that took a turn in a victory gets credit for that encounter once, even before its trial. Silver takes 6 distinct victories, Gold 18 and Crown 36. Returning with a different team can credit new participants. The equipped crest appears at the island's Arena entrance to the league and in the combat HUD.
+
+### Implementation and verification
+
+- Keep chapter IDs, trial IDs and the species order stable. The island save stores the first visit, open chapter count, squad, crest and one compact record per encounter. Each record holds three goal bits, the best winning turn count and an eleven-bit actor mask. No combat history or separate currency is saved.
+- The parent owns the encounter. The same-origin arena sends decisions with a session token. The parent verifies the frame and token, then replays each cast with the shared resolver before granting progress. These are local solo results, with no server leaderboard or competitive rewards.
+- Rebuild both clients with `npm run arena`. The arena worker caches battle assets on demand. The island worker owns the host bundle and stylesheet. The standalone practice preferences and the Dragon Book nest stay separate.
+- Run `npm run league:test` with Playwright installed. Set `QA_BROWSER=webkit` for WebKit. The route suite includes a complete three-star solution for each of the 83 encounters. Browser tests use the island entrance, cast through the touch UI, check HP against the forecast and verify an offline return.
+
+## Standalone practice
+
 [Play the standalone lab](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Try Total Eclipse](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/?species=umbra&arena=2) · [Art direction](ART-DIRECTION.md)
 
 ### First critical hit

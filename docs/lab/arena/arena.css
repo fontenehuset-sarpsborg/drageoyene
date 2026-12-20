@@ -383,3 +383,57 @@ body[data-phase=casting] #reply{white-space:normal;overflow-wrap:anywhere}
  #podium{max-height:18vh}
  #result[open]{gap:7px}
 }
+
+/* Integrated league. Match goals, the equipped crest and rewards belong to
+   the host. They leave the gesture surface and combat values untouched. */
+[data-league] #location{width:calc(100% - 205px)}
+[data-league] #place{overflow:hidden;text-overflow:ellipsis;font-size:clamp(17px,4.9vmin,30px)}
+@media(max-width:353px){[data-league] #location{width:calc(100% - 165px)}}
+#leagueCrest{
+ position:absolute;left:-8px;top:-8px;display:grid;place-items:center;
+ width:23px;height:23px;border-radius:50%;border:1.5px solid #ffeb96;
+ box-shadow:inset 0 0 0 1px #996428,0 1px 4px #061834;
+ background:radial-gradient(#426491,#172649)
+}
+#leagueCrest .glyph{width:20px;height:20px}
+#leagueCrest:after{content:"✦";position:absolute;bottom:-1px;right:-3px;color:#fff49f;font-size:12px;line-height:1;text-shadow:0 0 1px #533007,0 0 6px #ffe18f}
+.leagueGoals{
+ padding:10px 12px;display:grid;gap:4px;text-align:left;
+ border:1px solid #5983ab;border-radius:13px;background:#082747aa;
+ box-shadow:inset 0 1px 5px #06162b4a
+}
+.leagueGoals strong{color:#fff1ba;font:bold 19px/1.04 Georgia,serif;letter-spacing:-.025em}
+.leagueGoals b{color:#adffd7;font-size:13px}
+.leagueGoals p{font-size:13px;font-weight:650;line-height:1.28}
+.leagueGoals p:not(.leagueHint){position:relative;padding-left:18px}
+.leagueGoals p:not(.leagueHint):before{content:"★";position:absolute;left:0;color:var(--gold)}
+.leagueGoals .leagueHint{margin-top:1px;padding-top:5px;border-top:1px solid #8ac9e845;color:#bbdbef;font-weight:500}
+#leagueExit{color:var(--gold);border-color:#efc371}
+#leagueReceipt{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff4c2;margin-bottom:4px}
+#leagueStars{font:900 19px/1.1 system-ui,sans-serif;white-space:nowrap;letter-spacing:1px;color:#ffdc72;text-shadow:0 1px #8d4a0a,0 0 12px #ffca6a88}
+#leagueMessage{text-align:left}
+@media(max-height:690px),(max-width:375px){
+ [data-league] .leagueGoals{padding:8px 9px;gap:3px}
+ [data-league] .leagueGoals p,.leagueGoals b,[data-league] #arenaHint{font-size:12px}
+ [data-league] #leagueStars{font-size:16px}
+ [data-league] #leagueReceipt{gap:5px}
+}
+@media(max-height:590px) and (orientation:portrait){
+ [data-league] #settings[open]{gap:7px}
+ [data-league] #podium{max-height:14.5vh}
+ [data-league] #result[open]{gap:6px}
+ [data-league] .best{margin:3px 0}
+ [data-league] [data-performance]{padding-block:2px}
+}
+@media(orientation:landscape) and (min-width:534px) and (max-height:550px){
+ [data-league] #result[open]{grid-template-columns:repeat(4,minmax(0,1fr))}
+ [data-league] #settings[open]{
+   display:grid;align-items:stretch;width:min(96vw,760px);padding:9px;
+   grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px
+ }
+ [data-league] #settings>*{margin:0}
+ [data-league] #settings .row:first-child{grid-column:1/-1}
+ [data-league] #settings .settingsgrid{grid-row:2;grid-column:2}
+ [data-league] #settings .leagueGoals{grid-column:1;grid-row:2/4;align-content:center}
+ [data-league] #settings .leagueNav{grid-row:3;grid-column:2}
+}

@@ -75,11 +75,13 @@ function unit(id){
  return {id,hp,max:hp,attack,focus:1,mark:null,markBy:null,burn:0,ticks:0,haze:false,ward:0,veil:0,dodge:false,
    struck:false,hit:false,faded:false,cooldown:0,freeze:false,poison:0,poisonTicks:0,thorns:0}
 }
-export function start(team=['ember','brook','voltclaw'],arena=0){
+export function start(team=['ember','brook','voltclaw'],arena=0,foes=arenas[arena]?.foes){
  if(!Number.isInteger(arena)||!arenas[arena])throw new RangeError('Unknown arena')
  if(!Array.isArray(team)||team.length!==3||new Set(team).size!==3||![...team].every(id=>ids.includes(id)))
    throw new RangeError('Pick three different arena species')
- return {teams:[team.map(unit),arenas[arena].foes.map(unit)],arena,turn:0,winner:null}
+ if(!Array.isArray(foes)||foes.length!==3||new Set(foes).size!==3||![...foes].every(id=>ids.includes(id)))
+   throw new RangeError('Pick three different rivals')
+ return {teams:[team.map(unit),foes.map(unit)],arena,turn:0,winner:null}
 }
 
 export function statuses(u){

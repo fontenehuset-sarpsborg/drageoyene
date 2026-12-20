@@ -4,6 +4,7 @@ import {start,profile,preview,statuses,legal,allMoves as moves,arenas,combos,ids
 import {layout} from '../../../docs/lab/arena/layout.mjs'
 import {icon,defs} from '../../../docs/lab/arena/icons.mjs'
 import {stage} from './stage'
+import {embedded,connectLeague,type League} from './sky'
 import {advanceCast} from './feel.mjs'
 import {honors,assistPoints} from '../../../docs/lab/arena/honors.mjs'
 import {podium,preparePodium} from './podium'
@@ -23,7 +24,8 @@ const face=(id:string)=>'<span class="face" style="background-position:'+100*lib
 const audio=sound()
 const pacing=frameMonitor()
 let automatic=true,slowFrames=false,adapting=false
-const key='windfarers-arena-v1'
+let league:League|undefined
+const key=embedded?'windfarers-sky-prefs-v1':'windfarers-arena-v1'
 const read=(key:string)=>{try{return localStorage.getItem(key)}catch{return null}}
 const owned=()=>new Set(restore(read('windfarers-bloodline-v2')).roster.map(u=>u.species))
 const prefers=matchMedia('(prefers-reduced-motion:reduce)')
@@ -44,10 +46,10 @@ try{
  speed=saved.speed===2?2:1;mute=saved.mute!==false;low=prefers.matches||saved.low===true;sprites=saved.sprites===true
 }catch{}
 const preset=params.get('team')
-if(preset&&Object.hasOwn(presets,preset))squad=[...presets[preset].team]
+if(!embedded&&preset&&Object.hasOwn(presets,preset))squad=[...presets[preset].team]
 const species=params.get('species')
-if(species&&ids.includes(species))squad=[species,...squad.filter(id=>id!==species)].slice(0,3)
-if(['0','1','2'].includes(params.get('arena')!))arena=Number(params.get('arena'))
+if(!embedded&&species&&ids.includes(species))squad=[species,...squad.filter(id=>id!==species)].slice(0,3)
+if(!embedded&&['0','1','2'].includes(params.get('arena')!))arena=Number(params.get('arena'))
 const data=document.body.dataset
 const motion=()=>data.motion=low?'low':'full'
 motion()
@@ -61,7 +63,7 @@ const current=()=>battle.teams[0][pick.actor]
 const sideFor=(move:string)=>targetSide(battle,pick.actor,move)
 let lastRival=0
 function save(){
- try{localStorage.setItem(key,JSON.stringify({squad,arena,speed,mute,low,sprites}))}
+ try{localStorage.setItem(key,JSON.stringify(embedded?{speed,low,sprites}:{squad,arena,speed,mute,low,sprites}))}
  catch{notify('Settings will last for this visit.')}
 }
 function open(id:string){
@@ -158,19 +160,22 @@ function tick(now:number){
 }
 let clearPodium=()=>{}
 let prepared:ReturnType<typeof preparePodium>|undefined
+function stormOpener(){
+ return arena===0&&!league?.hero&&battle.teams[1][1].id==='ashdrift'&&presets.storm.team.every((id,i)=>squad[i]===id)
+}
 function startBattle(){
  clearPodium();clearPodium=()=>{}
  prepared?.then(v=>v?.sprites.dispose());prepared=undefined
  for(const d of document.querySelectorAll<HTMLDialogElement>('dialog[open]'))d.close()
- battle=start(squad,arena);cast=null;history=[];last=0
+ battle=start(squad,arena,league?.match.foes);cast=null;history=[];last=0
  aimed=false
- lastRival=!arena&&presets.storm.team.every((id,i)=>squad[i]===id)?1:0
+ lastRival=stormOpener()?1:0
  btn('commit').disabled=false
  pick={actor:0,target:lastRival,move:'attack'}
  $('board').dataset.arena=String(arena)
- text('place',arenas[arena].name)
+ text('place',league?.match.name??arenas[arena].name)
  data.phase='ready';data.ready='true'
- refresh();relayout()
+ refresh();relayout();league?.begin()
 }
 const cross='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>'
 const link='<svg viewBox="0 0 24 24"><path d="M4 3v6q0 6 6 6h10m-5-5 5 5-5 5"/></svg>'
@@ -294,7 +299,8 @@ function cue(){
  if(forecast.beats[0].combo)return (forecast.beats[0].critical?'Critical · ':'')+forecast.beats[0].combo
  if(pick.move==='mark')return profile(current().id).moves.mark.element+' mark · +2 focus'
  if(!battle.turn&&!aimed){
-   if(!arena&&!pick.actor&&presets.storm.team.every((id,i)=>squad[i]===id))return 'Drag Mark to Ashdrift'
+   if(league?.hero&&current().id!==league.hero)return 'Act with '+book[league.hero].name
+   if(!pick.actor&&stormOpener())return 'Drag Mark to Ashdrift'
    const a=profile(current().id).moves.signature
    if(a.ward)return 'Thorns → '+named(0,intent(battle).target)
    if(a.interrupt)return 'Stun → '+named(1,intent(battle).actor)
@@ -343,7 +349,7 @@ function refresh(){
  Object.assign(data,{turn:String(battle.turn),move:pick.move,actor:String(pick.actor),target:String(pick.target)})
  text('round','Turn '+(battle.turn+1))
  const u=current(),d=book[u.id],kit=profile(u.id)
- html('info',face(u.id))
+ html('info',face(u.id)+(league?.crestMark||''))
  predict(pick)
  text('live',cue())
  for(const [i,m] of moves.entries()){
@@ -446,7 +452,11 @@ function endBattle(){
      return '<div data-performance="'+r.id+'">'+face(r.id)+'<div><b>'+book[r.id].name+'</b><p>'+desc+'</p></div>'+
        '<strong>'+r.points+'<small> PTS</small></strong></div>'
    }).join('')+'</div>')
- $('advance').hidden=!win||arena===arenas.length-1
+ $('advance').hidden=!!league||!win||arena===arenas.length-1
+ if(league){
+   if(!win)document.querySelector('#score .best')!.textContent=league.match.hint
+   league.finish(squad,scores.map(({actor,target,move})=>({actor,target,move})))
+ }
  text('live','');open('result')
  audio.play(win?'victory':'defeat',star.id)
  clearPodium=podium($('podium') as HTMLCanvasElement,rows.map(r=>r.id),win,()=>low,prepared!)
@@ -595,7 +605,7 @@ function details(id:string,u?:any){
    '<p><b>'+d.passive+'</b> · '+d.effect+'</p>'+
    ['signature','skill','ultimate'].map(m=>'<div class="ability">'+skillIcon(id,m)+'<p><b>'+kit.moves[m].name+
    '</b> · '+kit.moves[m].element+' · '+kit.moves[m].cost+' focus'+(m==='signature'?'<br>Signature · '+(kit.moves[m].ally?'Ally':'Rival')+' · '+(u?.cooldown?u.cooldown+' turns left':'2 turns to recharge'):'')+'<br>'+kit.moves[m].desc+'</p></div>').join('')+
-   '<a class="booklink" target="_blank" rel="noopener" href="../bloodline/?species='+id+'">Open book page ↗︎</a></section>'
+   (league?'':'<a class="booklink" target="_blank" rel="noopener" href="../bloodline/?species='+id+'">Open book page ↗︎</a>')+'</section>'
 }
 const criticalGuide='<p><b>CRIT +25%</b> · Mark with one dragon and trigger a listed combo with a different dragon. Only the main hit gains this extra bonus. The HP preview already includes it.</p>'
 function guidePage(page:string){
@@ -627,16 +637,22 @@ $('info').onclick=()=>{if(active()){guidePage('preview');open('details')}}
 // Loan dragons are confined to this roster. The Dragon Book save is read-only.
 let draft:string[]=[],zone=0,onlyMine=false
 function editor(){
- if(cast)return
+ if(cast||!view)return
  draft=[...squad];zone=arena;onlyMine=false
  renderEditor();open('editor');document.querySelector('.editorbody')!.scrollTop=0
 }
+function quickTeams(){
+ const hero=league?.hero
+ if(!hero)return presets
+ return Object.fromEntries(Object.entries(presets).map(([id,p])=>[id,p.team.includes(hero)?p:
+   {...p,team:[p.team[0],p.team[1],hero],hint:p.name+' · '+book[hero].name+' joins in slot 3.'}]))
+}
 function renderEditor(message=''){
- const known=owned()
- const roster=ids.filter(id=>!onlyMine||known.has(id))
+ const known=league?new Set():owned()
+ const roster=ids.filter(id=>league||!onlyMine||known.has(id))
  pressed($('all'),!onlyMine);pressed($('mine'),onlyMine)
  text('mine','My nest · '+ids.filter(id=>known.has(id)).length)
- html('arenas',arenas.map((a,i)=>'<button data-arena="'+i+'" aria-pressed="'+(i===zone)+'"><small>'+['Practice','Veteran','Expert'][i]+'</small>'+a.name+'</button>').join(''))
+ if(!league)html('arenas',arenas.map((a,i)=>'<button data-arena="'+i+'" aria-pressed="'+(i===zone)+'"><small>'+['Practice','Veteran','Expert'][i]+'</small>'+a.name+'</button>').join(''))
  const canChain=draft.includes('brook')&&draft.includes('voltclaw')
  const linked=draft.length===3?combos.filter(c=>draft.some(id=>draft.some(other=>other!==id&&
    ['skill','signature','ultimate'].some(m=>{
@@ -644,9 +660,10 @@ function renderEditor(message=''){
      return !a.ally&&mark!==a.element&&c.elements.includes(mark)&&c.elements.includes(a.element)
    })))):[]
  text('arenaHint',draft.length===3?(linked.length?'Critical combos · '+linked.map(c=>c.name).join(' · '):'No team combo. Marks still add 20% damage.'):
-   !zone&&!canChain?'Pick a quick team or choose any three dragons.':arenas[zone].hint)
+   league?league.needed||'Choose any three. All 11 dragons are free.':!zone&&!canChain?'Pick a quick team or choose any three dragons.':arenas[zone].hint)
  $('presets').hidden=onlyMine
- html('presets',Object.entries(presets).map(([id,p])=>
+ const teams=quickTeams()
+ html('presets',Object.entries(teams).map(([id,p])=>
    '<button data-preset="'+id+'" aria-pressed="'+p.team.every((x,i)=>x===draft[i])+'" aria-label="'+p.name+' team. '+p.hint+'"><span>'+p.team.map(face).join('')+'</span>'+p.name+'</button>').join(''))
  html('roster',roster.map(id=>{
    const d=book[id],n=draft.indexOf(id)
@@ -655,8 +672,10 @@ function renderEditor(message=''){
     '<span class="order">'+(n<0?'':n+1)+'</span><span class="crest">'+skillIcon(id,'signature')+'</span><b>'+d.name+'</b><small>'+d.rarity+'</small></button>'
  }).join(''))
  html('slots',[0,1,2].map(i=>draft[i]?'<button data-remove="'+draft[i]+'" aria-label="Remove '+book[draft[i]].name+'">'+face(draft[i])+'</button>':'<span>'+(i+1)+'</span>').join(''))
- btn('launch').disabled=draft.length!==3
- const ready=Object.values(presets).find(p=>p.team.every((x,i)=>x===draft[i]))
+ const missing=!!league?.hero&&!draft.includes(league.hero)
+ btn('launch').disabled=missing||draft.length!==3
+ if(missing)message=league!.needed
+ const ready=Object.values(teams).find(p=>p.team.every((x,i)=>x===draft[i]))
  text('selection',message||ready?.hint||(draft.length===3?'Tap a selected dragon to swap it.':'Pick '+(3-draft.length)+' more. The first dragon leads.'))
 }
 function choose(id:string){
@@ -673,13 +692,14 @@ $('editor').onclick=e=>{
  if(!b)return
  if(b.team||b.remove)choose(b.team||b.remove!)
  else if(b.preset&&Object.hasOwn(presets,b.preset)){
-   const chosen=presets[b.preset]
+   const chosen=quickTeams()[b.preset]
    draft=[...chosen.team]
    renderEditor(chosen.hint)
  }
- else if(b.arena!==undefined){zone=Number(b.arena);renderEditor()}
+ else if(!league&&b.arena!==undefined){zone=Number(b.arena);renderEditor()}
 }
 $('mine').onclick=()=>{
+ if(league)return
  onlyMine=true
  const mine=owned()
  draft=draft.filter(id=>mine.has(id))
@@ -687,13 +707,14 @@ $('mine').onclick=()=>{
 }
 $('all').onclick=()=>{onlyMine=false;renderEditor('Try all 11, including loan dragons.')}
 $('launch').onclick=()=>{
- if(draft.length!==3)return
- squad=[...draft];arena=zone;save()
- try{window.history.replaceState(null,'',location.pathname)}catch{}
+ if(draft.length!==3||league?.hero&&!draft.includes(league.hero))return
+ squad=[...draft];arena=league?.match.arena??zone;save()
+ if(league)league.settings(squad,mute)
+ else try{window.history.replaceState(null,'',location.pathname)}catch{}
  startBattle()
 }
 $('squad').onclick=editor
-$('advance').onclick=()=>{arena++;save();startBattle()}
+$('advance').onclick=()=>{if(!league){arena++;save();startBattle()}}
 $('retry').onclick=$('restart').onclick=startBattle
 $('recruit').onclick=$('change').onclick=editor
 $('report').onclick=$('log').onclick=record
@@ -713,7 +734,7 @@ function showSound(){
 }
 showSound()
 $('sound').onclick=()=>{
- mute=!mute;audio.enable(!mute);audio.play('tap');save();showSound();settings()
+ mute=!mute;audio.enable(!mute);audio.play('tap');save();showSound();settings();league?.settings(squad,mute)
 }
 if($('volume'))$('volume').onclick=$('sound').onclick
 $('speed').onclick=()=>{speed=speed===1?2:1;save();settings()}
@@ -749,5 +770,18 @@ async function boot(){
  startBattle()
  new ResizeObserver(()=>{cancelDrag();relayout()}).observe($('board'))
 }
-boot().catch(err=>{console.error(err);text('load','Could not open the arena. Tap to retry.');$('load').onclick=()=>location.reload()})
+function launch(){
+ boot().catch(err=>{
+   console.error(err)
+   text('load',league?'Could not open the arena. Tap for Sky League.':'Could not open the arena. Tap to retry.')
+   $('load').onclick=()=>league?league.exit():location.reload()
+ })
+}
+if(embedded){
+ connectLeague(session=>{
+   league=session
+   squad=[...league.team];arena=league.match.arena;mute=league.mute;showSound()
+   launch()
+ })
+}else launch()
 

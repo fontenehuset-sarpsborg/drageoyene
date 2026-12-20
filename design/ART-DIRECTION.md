@@ -1,5 +1,13 @@
 # Windfarers • 2.5D art direction
 
+## Sky League · Arena entrance and voyage
+
+- The island's Arena tab leads to a brass-edged chart with a single gold Battle button. Keep friendly room controls below it. Once a crest is equipped, use that species portrait and its earned rim here.
+- Show the actual three opponents before entering a fight. Give the lead dragon the centre ring and leave air around each silhouette. Reuse the Dragon Book poses, combat sky and training rings. Keep the battle HUD, forecast, outlines, calls and podium consistent with the lab.
+- Use three stars per fight in the same order on the route and receipt. A filled star on the route means earned across winning attempts. A locked node gets a padlock. Keep the chapter name, next battle and gold action visible on phone screens.
+- Reserve bronze, silver, gold and pearl-violet rims for earned crest ranks. Use text alongside colour. Trials use the same art as the roster. A crest is a mark of experience visible at the entrance and in the HUD, with no effect on stats.
+- Keep touch targets at least 44 CSS pixels. Short landscape screens put the route beside the encounter. The Squad panel and pause menu retain the hint and goals when vertical space is limited.
+
 ## Combat 7.0 · Battle Feel
 
 [Play the arena](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/arena/) · [Rules and checks](COMBAT.md)

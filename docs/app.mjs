@@ -1,3 +1,4 @@
+import {mountLeague,portal} from './league.mjs'
 import {ages,growthTrack,growthBonus,masterObjective} from './progression.mjs'
 import {migrateGrowth,masterOpen,masterGoal,claimMaster,victoryFood} from './game.mjs'
 import {passiveText} from './identity.mjs'
@@ -32,14 +33,15 @@ const app=document.querySelector('#app'), KEY='vindfarerne-save-1';
 const readLocal=k=>{try{let v=JSON.parse(localStorage.getItem(k));return v?.version===1?migrateGrowth(v):newSave()}catch{return newSave()}};
 let s=readLocal(KEY),account=null,revision=null,cloudReady=false,cloudStatus='Play as a guest or sign in',syncTimer,syncing=false,dirty=false,conflict=false;
 const localKey=()=>account?KEY+':'+account.id:KEY;
-function cacheOnly(){try{localStorage.setItem(localKey(),JSON.stringify(s));if(account)localStorage.setItem(localKey()+':sync',JSON.stringify({revision,dirty:dirty||syncing,conflict}))}catch{}}
+let leaguePending=false
+function cacheOnly(){try{localStorage.setItem(localKey(),JSON.stringify(s));if(account)localStorage.setItem(localKey()+':sync',JSON.stringify({revision,dirty:dirty||syncing,conflict}));return true}catch{return false}}
 async function syncCloud(){if(!account||!cloudReady||!navigator.onLine||syncing||conflict||!dirty)return;
  let user=account.id,snapshot=JSON.parse(JSON.stringify(s));syncing=true;dirty=false;
  try{let next=await writeProgress(user,snapshot,revision);if(account?.id!==user)return;if(next===null){conflict=true;dirty=true;cloudStatus='Another device has a newer save. Load it from Account.'}else{revision=next;cloudStatus='Saved to cloud'}}
  catch(e){if(account?.id===user){dirty=true;cloudStatus='Saved on this device. Cloud unavailable.'}}
  finally{syncing=false;cacheOnly();if(dirty&&!conflict&&account?.id===user)syncTimer=setTimeout(syncCloud,15000);if(view==='online'&&!document.activeElement?.matches('input'))render()}}
 async function connectAccount(user){if(account?.id===user?.id)return;
- clearTimeout(syncTimer);cacheOnly();account=user||null;revision=null;cloudReady=false;dirty=false;conflict=false;
+ clearTimeout(syncTimer);cacheOnly();account=user||null;leaguePending=!!account;revision=null;cloudReady=false;dirty=false;conflict=false;
  if(!account){s=readLocal(KEY);cloudStatus='Play as a guest or sign in';render();return}
  let uid=account.id,hasCache=localStorage.getItem(localKey())!==null;
  s=hasCache?readLocal(localKey()):readLocal(KEY);
@@ -48,6 +50,8 @@ async function connectAccount(user){if(account?.id===user?.id)return;
  try{let row=await loadProgress(uid);if(account?.id!==uid)return;
  if(row){if(dirty){if(revision!==row.revision){conflict=true;cloudStatus='Local save kept. Cloud progress differs.'}else cloudStatus='Syncing local changes'}else{revision=row.revision;s=migrateGrowth(row.save);cloudStatus='Saved to cloud'}}else{revision=null;cloudStatus='Copying progress to your account';dirty=true}cacheOnly();
  cloudReady=true;await syncCloud()}catch(e){if(account?.id===uid)cloudStatus='Cloud unavailable. Your local save is safe.'}
+ if(account?.id!==uid)return
+ leaguePending=false
  if(view!=='battle')render();
 }
 async function loadCloud(){if(!account)return;try{let row=await loadProgress(account.id);if(row){s=migrateGrowth(row.save);revision=row.revision}else revision=null;conflict=false;dirty=!row;cloudReady=true;cacheOnly();cloudStatus='Cloud save loaded';await syncCloud();closeModal();render();toast('Cloud save loaded')}catch(e){toast(e.message)}}
@@ -64,7 +68,7 @@ let foodEarned=0,masterMap=false
 let view='home',battle=null,stageIndex=0,mode='campaign',paused=false,done=false,earned=0,unlockedNow=[],audio,installPrompt,toastTimer,board=[],online=!!navigator.onLine,boardStatus='',submission='',battleDate='';
 const sigil=type=>'<i aria-hidden="true" class="sigil '+type+'"></i>'
 function safe(t){return String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
-function save(){if(account){dirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(syncCloud,1200)}cacheOnly()}
+function save(){if(account){dirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(syncCloud,1200)}return cacheOnly()}
 function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
 function sound(kind='click'){if(s.muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const now=audio.currentTime;let freqs=kind==='warning'?[294,220,147]:kind==='break'?[660,880,1320]:kind==='win'?[330,440,550,660]:kind==='hit'?[180,90]:kind==='skill'?[380,220,580]:[460];freqs.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type=kind==='hit'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.08);g.gain.exponentialRampToValueAtTime(.075,now+i*.08+.012);g.gain.exponentialRampToValueAtTime(.0001,now+i*.08+.17);o.connect(g).connect(audio.destination);o.start(now+i*.08);o.stop(now+i*.08+.18)})}catch{}}
 const medal=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -195,7 +199,7 @@ function header(){
  '<button class="speaker '+(s.muted?'silent':'')+'" data-action="sound" aria-label="'+(s.muted?'Turn on sound':'Mute sound')+'">'+emblem(13)+'</button></div></header>'
 }
 function nav(){
- return '<nav class="nav voyage" aria-label="Main">'+[['home','Island'],['map','Map'],['dragons','Dragons'],['duel','PvP'],['online','Daily']].map(([id,name],n)=>
+ return '<nav class="nav voyage" aria-label="Main">'+[['home','Island'],['map','Map'],['dragons','Dragons'],['duel','Arena'],['online','Daily']].map(([id,name],n)=>
  '<button data-action="view:'+id+'" '+(view===id?'aria-current="page" class="active"':'')+'>'+emblem(n)+'<span>'+name+'</span></button>').join('')+'</nav>'
 }
 function evolve(id,stage,replay=false){
@@ -283,11 +287,29 @@ function collection(){
  return '<section class="panel pad library"><div class="bookHead"><div class="bookName">'+emblem(12)+'<div><h2>Dragon Book</h2><small>'+book.found+' / '+B.dragons.length+' species · '+u.length+' dragons</small></div></div><div class="bookVisits">'+btn(emblem(12)+'<span>Collection</span>'+(prizes?'<i class="readyCount">'+prizes+'</i>':''),'codex','primary visitBtn')+btn(emblem(2)+'<span>Sanctuary</span>','sanctuary','small visitBtn')+'</div></div><div class="bookFilters">'+['All',...(ready.size?['Unspent']:[]),'Wild','Tides','Owned','Breedable',...Object.keys(B.identity.roles),...B.elements].map(x=>btn(B.identity.roles[x]?roleLabel(x):x==='Unspent'?'Skill points · '+ready.size:x,'filter:'+x,'small '+(bookFilter===x?'primary':''))).join('')+'</div>'+controls+'<div class="collection">'+cards+'</div>'+controls+'</section>'
 }
 function onlineView(){return '<div class="layout dailyView"><section class="panel pad stack"><div class="bookName">'+emblem(4)+'<h2>Daily expedition</h2></div><p>Same team and rivals for everyone. Submit your best score before midnight UTC.</p><div class="team">'+DAILY_TEAM.map(id=>'<div class="dragon-mini">'+dragonArt(id)+'<strong>'+dragon(id).name+'</strong>'+elem(dragon(id))+'</div>').join('')+'</div>'+btn('Play challenge','daily','primary')+'<div class="notice">Today’s best score <b>'+(s.daily[dayKey()]?.score||0)+'</b></div><label for="name">Leaderboard name</label><input id="name" maxlength="24" placeholder="Your nickname" value="'+safe(s.name)+'">'+btn('Submit best score','publish','',!s.daily[dayKey()]||!online||!account)+'<p class="muted">'+(account?safe(cloudStatus):'Sign in to submit scores.')+'</p><p class="muted">'+safe(submission)+'</p></section><section class="panel pad stack"><div class="row spread"><h2>Leaderboard</h2>'+btn('↻','refresh','small')+'</div><p class="muted">'+safe(boardStatus||'Loading …')+'</p><div>'+board.map((r,i)=>'<div class="board-row"><b class="gold">'+(i+1)+'</b><span>'+safe(r.name)+'</span><b>'+r.score+'</b></div>').join('')+'</div><hr style="border:0;border-top:1px solid #ffffff20;width:100%"><h3>Notifications and installation</h3><p class="muted">Get an optional notification when a new challenge is ready.</p>'+btn('Enable notifications','notify','ghost')+btn('Disable notifications','unnotify','ghost small')+btn('Add to home screen','install','ghost')+'<p class="muted">'+(online?'Online':'Offline · Campaign available')+'</p></section></div>'}
+let leagueUnmount
+function closeLeague(){
+ if(view!=='league')return
+ if(location.hash==='#league')history.replaceState(null,'',location.pathname+location.search)
+ view='duel';render();scrollTo(0,0)
+}
 function render(){
  clearCast()
+ leagueUnmount?.();leagueUnmount=null
+ if(view==='league'){
+   unmount?.();unmount=null
+   if(leaguePending){
+     app.innerHTML='<section class="panel pad"><h2>Sky League</h2><p>Loading your island…</p>'+btn('Back to Arena','exitLeague')+'</section>'
+     return
+   }
+   const owner=s
+   const valid=()=>owner===s&&view==='league'
+   leagueUnmount=mountLeague(app,owner,()=>valid()&&save(),valid,closeLeague)
+   return
+ }
  const prev=app.querySelector('main')
  const scroll=prev?.dataset.screen===view?prev.scrollTop:0
- initialize(s);unmount?.();unmount=null;app.innerHTML='<main class="app" data-screen="'+view+'">'+(view==='battle'||(view==='duel'&&room?.state?.teams?.length===2)?'':header())+(view==='battle'?battleView():view==='home'?home():view==='duel'?duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>'
+ initialize(s);unmount?.();unmount=null;app.innerHTML='<main class="app" data-screen="'+view+'">'+(view==='battle'||(view==='duel'&&room?.state?.teams?.length===2)?'':header())+(view==='battle'?battleView():view==='home'?home():view==='duel'?(!room?portal(s,emblem):'')+duel():view==='map'?map():view==='dragons'?collection():onlineView())+(view==='battle'?'':nav())+'</main>'
  if(scroll)app.firstElementChild.scrollTop=scroll
  if(view==='dragons')revealBookFilter()
  document.querySelectorAll('[data-dragon]').forEach(c=>drawDragon(c,c.dataset.dragon));document.querySelectorAll('[data-landscape]').forEach(c=>drawLandscape(c,count(),c.dataset.landscape==='arena'));let root=document.querySelector('#havly');if(root)showIsland(root);if(view==='map'){
@@ -665,6 +687,14 @@ async function unnotify(){try{let reg=await navigator.serviceWorker.getRegistrat
 async function install(){if(installPrompt){await installPrompt.prompt();installPrompt=null}else modal('<h2>Install game</h2><p>On iPhone, open Safari, tap Share and choose Add to Home Screen. On Android, choose Install app in Chrome. Launch from the new icon.</p>'+btn('Close','close','primary'))}
 document.addEventListener('input',e=>{if(e.target.id==='name'){s.name=e.target.value;save()}});
 document.addEventListener('click',async e=>{let target=e.target.closest('[data-action]');if(!target||target.disabled)return;let [a,v,w]=target.dataset.action.split(':');sound();switch(a){
+case 'league':
+ if(view==='duel'&&!room){
+   closeModal();view='league'
+   history.replaceState(null,'',location.pathname+location.search+'#league')
+   render();scrollTo(0,0)
+ }
+ break
+case 'exitLeague':closeLeague();break
 case 'bookPage':bookPage=+v;render();document.querySelector('.bookFilters')?.scrollIntoView();break
 case 'parentPage':parentPage=+v;nest();break
 case 'childrenPage':{
@@ -1081,6 +1111,12 @@ async function requestRoom(op,type,index){
 function forget(){room=null;localStorage.removeItem('duelCode');closeModal();render()}
 setInterval(()=>{if(view==='duel'&&room&&room.state.winner===null&&!document.hidden&&navigator.onLine)requestRoom('read')},B.duelPoll)
 
+if(location.hash==='#league')view='league'
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#league'&&view!=='battle'&&view!=='league'&&!room){
+   closeModal();view='league';render()
+ }else if(view==='league'&&location.hash!=='#league')closeLeague()
+})
 render();cacheOnly();
 sb.auth.getSession().then(({data})=>connectAccount(data.session?.user||null)).catch(()=>{});
 sb.auth.onAuthStateChange((event,session)=>{if(['SIGNED_IN','SIGNED_OUT','INITIAL_SESSION','USER_UPDATED'].includes(event))setTimeout(()=>connectAccount(session?.user||null),0)});
