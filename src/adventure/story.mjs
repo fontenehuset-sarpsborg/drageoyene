@@ -134,8 +134,147 @@ const route=[
   'Meet the Vault Sentinel']
 ]
 
-export const quests=Object.fromEntries(route.map(([id,title,intro,outro,objective,puzzle])=>
+// The two maps keep separate IDs. The first five chapters of Emberfall
+// follow the voyage from Aster's river into Glass Harbour.
+const mirrors=(start,end,gems,angles,flips)=>({type:'mirrors',width:4,start,end,gems,angles,flips})
+const emberRoute=[
+ ['e1','Glass Tears',
+  'With Aster flying again, Mira sails you from the Emerald Wilds to Emberfall. Every window in Glass Harbour is weeping beads of red glass.',
+  'Cool water fills the glass flower under the quay. One last bead drops into Mira’s palm, ticking like a tiny clock.',
+  'Cool the glassmakers’ quay',water(3,[2,1,0,3,4,5,8,7,6],[2,0,0,1,1,1,1,0,1])],
+ ['e2','Up the Mast',
+  'Sootpaw has chased a glassmaker up the mast of a fishing boat. Each tick sends the Ash Whiskers pouncing at her apron.',
+  'Safe on deck, Iona recognises the beat of the forge pump. “But I shut it down last winter!”',
+  'Bring the glassmaker down'],
+ ['e3','The Caldera Lamps',
+  'The pump sends heat from the caldera to every workshop in town. Only one of the nine lamps on its pressure gauge still burns.',
+  'In the lamplight you see the needle bend against its stop. High on the crater rim a whistle shrieks, and the pump beats faster.',
+  'Light the pressure gauge',lights([0,2,7])],
+ ['e4','Glasswing’s Watch',
+  'A single whistle calls the forge to life at the start of a shift. The sound is coming from a vent behind Glasswing’s outstretched wings.',
+  'The Glasswatch Captain folds her wings, revealing a ship’s whistle jammed in the vent. Each puff of steam calls for more fire.',
+  'Get a look inside the vent'],
+ ['e5','The Runaway Forge',
+  'Cometmane answers every call with a fresh blast of flame. Draw the Ember Warden away long enough for Mira to reach the whistle.',
+  'Mira pulls the whistle free, the vent exhales and the windows of Glass Harbour stop weeping. Far beyond the reef, a ship whistles back.',
+  'Draw Cometmane off the forge'],
+
+ ['e6','Sun Through Stone',
+  'Iona finds a tiny sun engraved on the whistle. Across the reef, the same mark glints on the mouth of a sea cave.',
+  'The light slips through the rock. Beneath your boat a whole fleet of glass ships glows blue.',
+  'Send sunlight into the cave',mirrors(8,3,[5,2],{9:1,1:1},[9,1])],
+ ['e7','The Diving Bell',
+  'Iona lends you a brass diving bell to reach the ships. Pearlfin and the Cave Divers have tied its chain to a reef.',
+  'Down you go. Through the porthole, a girl on a sunken ship waves. She has a cup of tea in her hand.',
+  'Free the diving bell'],
+ ['e8','The Empty Berth',
+  '“We dive below the storms,” says the girl, opening an airlock. “Only Skylark sails above them.” She offers you the keys to the ship register.',
+  'Skylark is carrying six frost eggs to the Sky Kilns. Beside the entry, two whistles are stamped in red. One is missing.',
+  'Open the ship register',
+  order([4,2,3,0,1],['Rain follows Star directly.','Moon is third.','Leaf is last, just after Sun.'])],
+ ['e9','Sails in the Mist',
+  'A whistle sounds above the waves. Wraith sends a fleet of ghostly sails across your path. Only one leaves a wake.',
+  'The last ghost fades. The wake leads to a broken spar with a fresh message scratched into it. “Light the way up.”',
+  'Break through the false fleet'],
+ ['e10','The Beacon Keeper',
+  'Above the cavern, Skytide guards a lighthouse with its shutters clamped shut. Mira raises the spar so the keeper can see the message.',
+  'The shutters open. A shaft of light spears the clouds and reveals a staircase of floating basalt islands.',
+  'Win the keeper’s trust'],
+
+ ['e11','Up the Chimney',
+  'Mira rides the warm air above the lighthouse. Galespark dives past with a frosted rope tangled around one wing.',
+  'Galespark shakes off the rope and leads you to three windmills. Their blades are crusted with ice.',
+  'Loosen the frozen rope'],
+ ['e12','The Windmills',
+  'Three frozen sails block the warm draft to the Sky Kilns. Iona holds up a mirror. “We can borrow a little daylight.”',
+  'The sails turn. Steam clears from an airship caught by its anchor in the uppermost wheel. Skylark is still up here!',
+  'Thaw the windmill sails',mirrors(4,11,[1,6,10],{4:1,0:1,3:3,7:1,5:1,9:3},[4,3,5,9])],
+ ['e13','Under the Hull',
+  'Flintjaw braces a broken cradle under the listing ship. A little cloud of snow escapes through a split in the hull.',
+  'The cradle holds. You hear six tiny sneezes inside the cargo bay. The eggs have already hatched.',
+  'Get close enough to mend the cradle'],
+ ['e14','Whistle in the Wind',
+  'Tempest is caught in a storm of sparks around the ship’s boiler. A second brass whistle rattles on the safety valve.',
+  'A flash of ice reveals the anchor chain. It runs through a vent all the way down to Glass Harbour.',
+  'Quiet the storm at the valve'],
+ ['e15','Skylark’s Last Line',
+  'Northsail shields six shivering hatchlings. “Our first whistle fell down the vent. We’ve been calling for help ever since.”',
+  'You catch the brood as Mira cuts the chain. Skylark sails free. One hatchling breathes a map of Frostspire onto the glass.',
+  'Bring the hatchlings to safety'],
+
+ ['d1','The Lensmaker’s Box',
+  'Five rune stones rattle in a lensmaker’s box. A note tied to the handle explains how to set them in the lid.',
+  'The box opens to reveal a blue lens. Through it, Mira spots a staircase cut into solid black rock.',
+  'Set the stones in the lid',
+  order([1,4,3,2,0],['Moon sits in the middle.','Star follows Leaf directly.','Sun goes last.'])],
+ ['d2','A Tune in Glass',
+  'Little glass bells hang across a sealed arch of black rock. Every breeze plays the same five notes.',
+  'The arch shivers and a hidden latch clicks open. A sliver of blue light slips through the crack.',
+  'Play the tune of the wind',echo([3,0,1,1,2])],
+ ['d3','The Bottle Post',
+  'Iona’s letters float in glass bottles. One is spinning in circles in a warm current beneath the quay.',
+  'The bottle drifts ashore. Inside, a child has drawn a ship sailing upside down in a sky full of fish.',
+  'Steer the bottle to shore',water(3,[0,1,2,5,4,3,6,7,8],[1,1,1,0,1,1,0,1,1])],
+
+ ['d4','The Coral Cradle',
+  'Jadestream circles a tiny reef. The tide is carrying a shard of hot glass straight towards the coral.',
+  'Jadestream sweeps cool water over the shard. Inside the glass, a perfect spiral shell catches the light.',
+  'Divert the hot shard'],
+ ['d5','A Window of Salt',
+  'Sea salt clouds the cave windows. A lantern crab taps three dark panes with one claw, then shields its eyes.',
+  'A shaft of light reveals a spiral carving. The crab hops into your bucket and points down.',
+  'Shine through the salt panes',mirrors(4,3,[6,10,2],{7:3,11:1,9:3,1:1},[7,9,1])],
+ ['d6','The Glass Choir',
+  'Coralbell sings notes so pure that the glass masts begin to crack. Mira covers her ears and points to a gap in the choir.',
+  'One clear note hangs in the air. A bubble rises from a mast with a little silver key inside.',
+  'Break the dangerous harmony'],
+ ['d7','A Door of Pearls',
+  'Five pearls seal a stair beneath the lighthouse. A sailor’s rhyme gives their order.',
+  'The door rolls back. A thin line of bubbles climbs the steps and disappears through a silver keyhole.',
+  'Read the pearl lock',
+  order([3,1,0,4,2],['Leaf is second.','Sun follows Leaf directly.','Rain is last.','Star comes after Sun.'])],
+
+ ['d8','A Hundred Sparks',
+  'A gust scatters sparks across a basalt island. Iona needs every little furnace burning before the glass goes cold.',
+  'A glassblower draws a long blue thread from the fire. It streams sideways in a wind you cannot feel.',
+  'Wake the island furnaces',lights([0,1,3,5,7,8])],
+ ['d9','The Kite Thief',
+  'Galehook has snatched the miller’s kite. The little dragon clings to it with both feet, trying to stop it flying away.',
+  'The kite comes down with a twist of blue thread around its tail. It tugs towards a gap between the islands.',
+  'Help the miller land the kite'],
+ ['d10','The Night Shift',
+  'The last shift at the Sky Kilns plays a lullaby before putting out the fires. Six voices try to join in from the ship.',
+  'A small handprint of frost blooms on the window. It fits a little silver bell that Mira found beside the boiler.',
+  'Play the glassblowers’ lullaby',echo([2,1,0,3,3,1,2])],
+
+ ['v1','The Drowned Fleet',
+  'Past the arch, a staircase leads to a dark beacon. Starflare guards a round socket just the size of Mira’s lens.',
+  'The beam picks out a fleet of glass ships beneath the waves. Only the berth marked “Skylark” lies empty.',
+  'Fit the lens to the beacon'],
+ ['v2','The Spiral Pool',
+  'The spiral shell fits the carving. The lantern crab jumps into a hollow filled with tiny bubbles of trapped air.',
+  'The bubbles rise into a dome. Below it lies a garden where sea stars grow on the branches of coral trees.',
+  'Fill the garden pool',water(4,[3,2,1,0,4,5,6,7,11,10,9,8],[1,0,1,1,1,1,0,1,2,1,1,1])],
+ ['v3','The Captain’s Room',
+  'The key turns in the silver lock. Inside, a music box plays a message in the old harbour code.',
+  'Mira translates it. “For anyone who misses the sun.” The ceiling turns into a blazing summer sky.',
+  'Answer the music box',echo([1,3,1,2,0,2,3])],
+ ['v4','Between the Isles',
+  'The kite thread leads you out over open sky. Four sparks glitter where a bridge should be.',
+  'The bridge appears one step at a time. Halfway across, you find a bell carved from ice that never melts.',
+  'Reveal the invisible bridge',mirrors(8,11,[9,5,2,7],{10:1,6:3,4:3,0:1,3:3,11:3},[10,6,0,3,11])],
+ ['v5','The Seventh Bell',
+  'The silver bell rings six times. An ice bell answers with a seventh. Glacierune stands over a snowdrift on the hottest island in the sky.',
+  'The snow falls away from a little brass compass. Its needle points to Frostspire and quivers at the sound of the brood.',
+  'Earn the Frozen Sentinel’s gift']
+]
+
+const indexQuests=rows=>Object.fromEntries(rows.map(([id,title,intro,outro,objective,puzzle])=>
  [id,{id,title,intro,outro,objective,kind:puzzle?'puzzle':'battle',...(puzzle?{puzzle}:{})}]))
+
+export const quests=indexQuests(route)
+export const emberQuests=indexQuests(emberRoute)
+export const allQuests={...quests,...emberQuests}
 
 // North, east, south, west. A wet tile must accept flow from its
 // neighbour. A matching outlet alone would permit bypassing whole rows.
@@ -183,11 +322,37 @@ function lanterns({switches},answers){
  return {lit,done:lit.every(Boolean),next:missing.values().next().value}
 }
 
+// Sunlight travels east from the left edge. A sloping mirror reverses
+// one component of the ray and swaps axes. Track both cell and direction
+// so beams can cross, without ever allowing a closed loop to hang a replay.
+function sunlight({width,start,end,gems,angles,flips},answers){
+ const faces={...angles}
+ for(const i of [...flips,...answers]){
+   if(!Object.hasOwn(faces,i))return null
+   faces[i]^=2
+ }
+ const size=3*width,seen=new Set(),rays=Array(size).fill(0)
+ let i=start,d=1,next,exit=false
+ while(i>=0&&i<size&&!seen.has(i*4+d)){
+   seen.add(i*4+d)
+   if(next===undefined&&faces[i]!==angles[i])next=i
+   rays[i]|=1<<(d^2)
+   if(faces[i])d^=faces[i]
+   rays[i]|=1<<d
+   if(d===1&&i%width===width-1){exit=i===end;break}
+   if(d===3&&i%width===0)break
+   i+=[-width,1,width,-1][d]
+ }
+ const count=gems.filter(i=>rays[i]).length
+ return {rays,faces,count,exit,next,done:exit&&count===gems.length}
+}
+
 export function puzzleState(id,answers=[]){
- const p=typeof id==='string'&&quests[id]?.puzzle
+ const p=typeof id==='string'&&allQuests[id]?.puzzle
  if(!p||!Array.isArray(answers))return null
- const size=p.path?.length??(p.type==='lights'?9:p.type==='order'?p.notes.length:4)
+ const size=p.type==='mirrors'?12:p.path?.length??(p.type==='lights'?9:p.type==='order'?p.notes.length:4)
  for(const n of answers)if(!Number.isInteger(n)||n<0||n>=size)return null
+ if(p.type==='mirrors')return sunlight(p,answers)
  if(p.type==='water')return channels(p,answers)
  if(p.type==='lights')return lanterns(p,answers)
  const match=answers.every((n,i)=>p.notes[i]===n)
@@ -195,9 +360,9 @@ export function puzzleState(id,answers=[]){
 }
 export const solved=(id,answers)=>puzzleState(id,answers)?.done===true
 export function solution(id){
- const p=typeof id==='string'&&quests[id]?.puzzle
+ const p=typeof id==='string'&&allQuests[id]?.puzzle
  if(!p)return []
  if(p.type==='water')return p.path.flatMap(i=>Array(p.turns[i]).fill(i))
- return [...(p.notes||p.switches)]
+ return [...(p.notes||p.switches||p.flips)]
 }
 

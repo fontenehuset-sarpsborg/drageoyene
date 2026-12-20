@@ -1,4 +1,4 @@
-// The first portrait is the captain. Every opponent appears at just one site,
+// The first portrait is the captain. Each region uses a distinct cast at every site,
 // so even a detour shows three new faces. Only the captain gets a boss bonus.
 // The AI focuses wounded targets at 1.10. A captain’s charged replies and
 // bonus HP can make a lower scale tougher than a regular fight.
@@ -17,7 +17,43 @@ const fights={
   s5:[.99,0,'Petal Thieves',['orchid','moth','wraith'],'Save your strongest spell until Wraith has used its dodge.'],
   s7:[1.10,0,'Mist Divers',['ashdrift','opal','aurora'],'If haze weakens one dragon, attack with a different one.'],
   s9:[1.10,0,'Ruin Keepers',['glacier','rime','hook'],'Freeze makes the next hit stronger. Healing Rain clears the ice.'],
-  h5:[1.09,0,'Vault Sentinel',['solstice','star','umbra'],'Deal with the mages first. Solstice survives one final blow at 1 HP.']
+  h5:[1.09,0,'Vault Sentinel',['solstice','star','umbra'],'Deal with the mages first. Solstice survives one final blow at 1 HP.'],
+
+  // Emberfall · Glass Harbour. This shore opens after the Crown Warden.
+  e2:[1.08,0,'Ash Whiskers',['soot','candle','puff'],
+    'Sootpaw hits harder against a burning target. Healing Rain clears the flames.'],
+  e4:[1.09,1,'Glasswatch Captain',['glass','cinder','fox'],
+    'Glasswing strikes hardest at full HP targets. Stun the captain with Storm Cage on turn three.'],
+  e5:[1.18,1,'Ember Warden',['comet','cinderwing','sunroot'],
+    'Sunroot heals the flight. Stop the healer, then douse Cometmane with Water.'],
+  v1:[1.18,0,'Hidden Beacon',['star','lace','eclipse'],
+    'Moonlace can heal Starflare. Strike slips through Veil.'],
+
+  // The Drowned Fleet
+  e7:[1.09,0,'Cave Divers',['opal','sprig','ashdrift'],
+    'Sprigstep grants focus on a knockout. Bring down the sprinter before it can finish a wounded ally.'],
+  e9:[1.18,0,'Phantom Crew',['wraith','duskfire','brine'],
+    'Stop Brinespark from healing. Healing Rain clears Wraith’s Freeze before the next hit.'],
+  e10:[1.19,1,'Beacon Keeper',['skytide','nightbolt','bell'],
+    'Nightbolt hunts weak allies. Focus on it early and save an interrupt for Skytide’s charge.'],
+  d4:[1.14,0,'Reef Ward',['jade','nettle','orchid'],
+    'Take Jadestream below half HP to weaken its attacks. Stop Orchidveil from healing it.'],
+  d6:[1.16,0,'Glass Choir',['coral','briar','moth'],
+    'Coralbell heals a wounded ally on a hit. Stop it early and beware of Briarthorn’s reflected damage.'],
+
+  // Sky Kilns
+  e11:[1.13,0,'Wind Riders',['kite','squall','dew'],
+    'Galespark can strip your shields. Use Strike against Squallfin’s resistance to spells.'],
+  e13:[1.16,0,'Kiln Watch',['flint','thicket','sunburst'],
+    'Use Water against Flintjaw and Sunburst. Healing Rain can clear the burns from Spark Stone.'],
+  e14:[1.18,0,'Boiler Storm',['tempest','amber','nightveil'],
+    'When Tempest marks one ally, attack with another. Nightveil’s Shadow Step strips shields.'],
+  e15:[1.12,2,'Skylark Captain',['aurora','umbra','dawn'],
+    'Bring Northsail below half HP to weaken its spells. Dawnchorus can rescue one wounded ally.'],
+  d9:[1.19,0,'Wayward Wings',['hook','acorn','ribbon'],
+    'Galehook hits hardest after switching in. Save the sturdy Acornshield for last.'],
+  v5:[1.21,0,'Frozen Sentinel',['glacier','rime','solstice'],
+    'Rimefang can break shields. Solstice survives one lethal hit per fight, so leave a quick follow-up.']
 }
 
 export function encounter(id,failures=0,mode='classic'){

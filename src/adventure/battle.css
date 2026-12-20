@@ -4,7 +4,7 @@
   --ab-depth:inset 0 2px 1px #d7fcff55,0 2px 0 1px #081937,0 5px 10px #05143677;
   position:absolute;inset:0;isolation:isolate;overflow:hidden;container-type:size;
   color:white;font:700 15px/1.25 system-ui,sans-serif;user-select:none;-webkit-user-select:none;
-  background:#375955 url(arena.webp) center center / cover no-repeat;
+  background:#375955 var(--awArena,url(arena.webp)) center center / cover no-repeat;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 .abBattle:before{content:"";position:absolute;inset:0;background:linear-gradient(#032248b0,transparent 20% 70%,#092246a6),radial-gradient(closest-side,#c5ffef20,transparent);box-shadow:inset 0 0 6vmin #07173e66}

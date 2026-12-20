@@ -70,7 +70,7 @@ test('A returning keeper gets four founders plus verified nursery births, never 
 })
 
 test('Defaults, capped XP and gated records survive reload. Invalid fields cannot order a new team or award stars',()=>{
- assert.deepEqual(fresh(),{party:['ember','brook','fern'],mode:'classic',records:{},xp:{ember:0,brook:0,fern:0,voltclaw:0}})
+ assert.deepEqual(fresh(),{party:['ember','brook','fern'],mode:'classic',chapter:0,glass:null,wings:{},records:{},xp:{ember:0,brook:0,fern:0,voltclaw:0}})
  for(const raw of [null,'',[],true,{party:['ember','brook','brook'],mode:'easy',records:{m2:{wins:5},h5:{wins:99}}}]){
    assert.deepEqual(readAdventure(raw,roster),fresh())
  }
@@ -106,7 +106,7 @@ test('The map enforces the whole story, every detour and all five secret gates',
  main.forEach((id,i)=>requirements[id]=i?['m'+i]:[])
  side.forEach((id,i)=>requirements[id]=['m'+[1,3,5,6,8,9,10,11,13,14][i]])
  Object.assign(requirements,{h1:['s1','s2'],h2:['s3','s4','s5'],h3:['s6','s7','s8'],h4:['s9','s10'],h5:['m15','h1','h2','h3','h4']})
- assert.deepEqual(needs,requirements)
+ assert.deepEqual(Object.fromEntries(all.map(id=>[id,needs[id]])),requirements)
  for(const id of all){
    const s=fresh()
    for(const req of requirements[id])s.records[req]={wins:1}

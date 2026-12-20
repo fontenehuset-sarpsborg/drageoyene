@@ -1,5 +1,14 @@
 # Windfarers • 2.5D art direction
 
+## Dragon Isles 11.1 · Emberfall
+
+- Carry the enamel, brass and warm serif type from Emerald Wilds onto the world map. Crop each painted landscape around its landmark. Keep navigation, progress and locks on the shaded side of the illustration. Use a compass for the current port, a ship for passage and a lock with the required chapter for a closed route.
+- Follow the turquoise aqueducts towards molten glass at Glass Harbour, the shipwrecks into the blue depths of Drowned Fleet and the airships up to the sunlit Sky Kilns. Anchor each trail to its own painting. Keep the brass chapter rings, violet detours and turquoise glints at the same scale across all four maps.
+- Keep the glassworks, submerged cavern and floating kilns visible behind the combatants. Preserve a clear ground plane for the six dragons and strong contrast around their feet, shadows and selection rings. Respect the Dragon Book silhouettes in both 3D and still mode.
+- Pair amber Sun glass with the lead dragon's focus and blue Tide glass with the team's shield. Spell out both effects and show which bead is pressed. The gold Glass Wing belongs beside the portrait of an eligible species. Keep this cosmetic mark distinct from the Master crown on a battle.
+- Trace the beam from the named light source to its receiver. Keep the mirror angle readable by shape alone and allow two passes through the same cell. Clues, undo and reset must work with sound off and motion reduced.
+- Keep travel cards, glass choices and wing marks in `src/adventure/regions.css`. Rebuild with `npm run adventure` and test the live map, the cached map and the standalone edition. Check the extreme pins, short landscape screens and the return trip to Emerald Wilds.
+
 ## Dragon Isles 11.0 · Adventure World
 
 - Follow the Emerald Wilds river upstream from the yellow sail to the sunlit crown. Keep the harbour, flooded woods, falls and crown easy to recognise from the painted map. Use one camera transform for the terrain, dashed trail, glints and touch regions. Leave the boat, keeper’s arch and tree hollow readable. Let the mist clear after each guardian.
@@ -8,7 +17,7 @@
 - Show the Dragon Book silhouette and palette for every species. A nursery dragon always fights in its adult pose. Keep the six articulated rigs, impact colours, focus gems, move order and targets from Combat 7.0. Match the same composition with the offline portraits. Use the lagoon palette in the glade, with the centre grass free of scenery.
 - Make every puzzle readable with sound off. Pair each bell with a named symbol, mark a connected channel and show the state of every lantern. Keep the clue, reset and return controls available. Still mode removes drifting lights, birds and camera motion and uses static battle poses. Avoid timed inputs for story puzzles.
 - Show all three expedition members gaining experience together. Give each star its fixed position across the journal and results. Reserve the Master mark for a confirmed Master win. Training belongs to this journey alone.
-- Keep map and panel CSS in `src/adventure/map.css`. The `npm run adventure` build combines it with `puzzles.css` and `battle.css`. Only the Wilds worker downloads both painted backgrounds. Check every map edge on phones after changing the layout.
+- Keep map and panel CSS in `src/adventure/map.css`. The `npm run adventure` build combines it with `regions.css`, `puzzles.css` and `battle.css`. The Adventure worker caches the painted backgrounds. Check every map edge on phones after changing the layout.
 
 ## Dragon Isles 10.0 · Breeding & Discovery
 

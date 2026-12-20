@@ -296,7 +296,7 @@ function onlineView(){return '<div class="layout dailyView"><section class="pane
 let leagueUnmount
 function closeWorld(){
  if(view!=='world')return
- if(['#adventure','#world','#collection','#nursery'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)
+ if(['#emberfall','#adventure','#world','#collection','#nursery'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)
  view='home';render();scrollTo(0,0)
 }
 function closeLeague(){
@@ -315,7 +315,7 @@ function render(){
    }
    const owner=s
    const valid=()=>owner===s&&view==='world'
-   leagueUnmount=(location.hash==='#adventure'?visitWilds:visitCay)(app,owner,()=>valid()&&save(),valid,closeWorld)
+   leagueUnmount=(['#emberfall','#adventure'].includes(location.hash)?visitWilds:visitCay)(app,owner,()=>valid()&&save(),valid,closeWorld)
    return
  }
  if(view==='league'){
@@ -1143,11 +1143,11 @@ function forget(){room=null;localStorage.removeItem('duelCode');closeModal();ren
 setInterval(()=>{if(view==='duel'&&room&&room.state.winner===null&&!document.hidden&&navigator.onLine)requestRoom('read')},B.duelPoll)
 
 if(location.hash==='#league')view='league'
-if(['#adventure','#world','#collection','#nursery'].includes(location.hash))view='world'
+if(['#emberfall','#adventure','#world','#collection','#nursery'].includes(location.hash))view='world'
 window.addEventListener('hashchange',()=>{
- if(['#adventure','#world','#collection','#nursery'].includes(location.hash)&&view!=='battle'&&!room){
+ if(['#emberfall','#adventure','#world','#collection','#nursery'].includes(location.hash)&&view!=='battle'&&!room){
    closeModal();view='world';render()
- }else if(view==='world'&&!['#adventure','#world','#collection','#nursery','#league'].includes(location.hash))closeWorld()
+ }else if(view==='world'&&!['#emberfall','#adventure','#world','#collection','#nursery','#league'].includes(location.hash))closeWorld()
  else if(location.hash==='#league'&&view!=='battle'&&view!=='league'&&!room){
    closeModal();view='league';render()
  }else if(view==='league'&&location.hash!=='#league')closeLeague()

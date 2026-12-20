@@ -1,5 +1,23 @@
 # Drageøyene – Vindfarerne
 
+## Dragon Isles 11.1 · Emberfall
+
+[**Åpne verdenskartet**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#emberfall) · [Fortsett reisen](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#adventure) · [Stilark](design/ART-DIRECTION.md)
+
+Vinduene i Glass Harbour gråter røde glassperler. Seil med Mira, send sollys inn i en undersjøisk grotte og finn ut hvem som kaller på hjelp høyt over fyret.
+
+- Fullfør kapittel 15 i Emerald Wilds. Trykk **World map** øverst på kartet og velg **Glass Harbour**. Kapittel 5 og 10 i Emberfall åpner **Drowned Fleet** og **Sky Kilns**. Du kan reise tilbake når som helst med samme lag, nivåer og erfaring.
+- Emberfall har 15 kapitler, ti sideoppdrag og fem hemmeligheter. I speilgåtene snur du speilene til lyset treffer målet. Bruk **Clue** hvis du står fast. Den siste hemmeligheten krever kapittel 15, sideoppdrag 10 og de fire andre hemmelighetene.
+- Før hver kamp i Emberfall kan du velge **Sun glass** for ett ekstra fokuspoeng til den første dragen eller **Tide glass** for 20 % beskyttelse mot første treff på hver drage. Trykk på samme perle for å ta den av.
+- Vinn fem forskjellige kamper i Emberfall med en art som allerede er på nivå 10 for å få **Glass Wing**. Merket er kosmetisk. Under **Team** ser du hvor langt hver art har kommet. Alle 30 oppdrag gir tittelen **Skylark captain**. Med alle 15 Master-kronene i tillegg blir du **Keeper of the flame**.
+
+### Bygg og test Emberfall
+
+- Kjør `npm ci` og `npm run adventure`. Test reglene og den første reisen med `npm run emberfall:test` og balansen med `npm run emberfall:balance`. Mobiltestene krever Playwright med nettlesere installert.
+- Kjør `QA_FULL_EMBERFALL=1 node qa/emberfall-mobile.cjs` for alle 30 oppdrag. Legg til `QA_BROWSER=webkit` for WebKit eller `QA_LIVE=1` for animerte kamper.
+- Kjør `npm run adventure:offline` for å lage `proof/Dragon-Isles-11.1.html`. Denne frittstående utgaven starter ved Glass Harbour med sju arter og en egen lokal lagring. De 15 hovedkapitlene i Emerald Wilds er forhåndsspilt og kan spilles igjen.
+- Etter bygging kan du sjekke oppgradering og frakoblet spill med `QA_V11_DOCS=../v11/docs node qa/emberfall-upgrade.cjs`. Bruk en separat kopi av `docs` fra `a00815a0` som utgangspunkt.
+
 ## Dragon Isles 11.0 · Adventure World
 
 [**Spill Emerald Wilds**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#adventure) · [Stilark](design/ART-DIRECTION.md)
@@ -22,7 +40,7 @@ Laget, erfaringen og oppdragene lagres på øya under `adventure`. De endrer ing
 - `node studio/build-adventure.cjs --check` avdekker gamle filer. `node --test qa/adventure-*.test.mjs` sjekker blant annet lovlige trekk, elementer, gåter, lagring og oppdragsrekkefølge. `node qa/adventure-balance.mjs` simulerer ulike taktikker og lag.
 - Med Playwright og nettleserne installert tester `npm run adventure:test` mobilspill uten nett. `QA_FULL_ADVENTURE=1 node qa/adventure-mobile.cjs` spiller gjennom alle 30 oppdragene. Bruk `QA_BROWSER=webkit` for WebKit, `QA_LIVE=1` for 3D og `node qa/adventure-chart.cjs` for kart, inngang og snarveien til redet.
 - `QA_V10_DOCS=../v10/docs node qa/adventure-upgrade.cjs` bruker en separat kopi av `docs` fra versjon `cca4229c` for å sjekke overgangen fra 10.0 på samme lokale adresse.
-- `npm run adventure:offline` lager `proof/Dragon-Isles-11.0.html`. Denne frittstående utgaven har de fire startartene, hele området og en egen lokal lagring så lenge nettleseren tillater det.
+- I versjon `a00815a0` lager `npm run adventure:offline` den opprinnelige `proof/Dragon-Isles-11.0.html` med de fire startartene.
 
 ## Dragon Isles 10.0 · Breeding & Discovery
 

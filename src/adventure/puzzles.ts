@@ -1,10 +1,11 @@
-import {quests,puzzleState} from './story.mjs'
+import {allQuests as quests,puzzleState} from './story.mjs'
 
 type Options={id:string,low:boolean,muted:boolean,finish:(answers:any)=>void,leave:()=>void}
 const voices=['Sun','Leaf','Rain','Moon','Star']
 const colors=['#ffab29','#72d951','#2adbfd','#c5a1ff','#ff6685']
 const scores=[392,494,587,740,880]
 const copy={
+ mirrors:['Sun mirrors','Tap mirrors to turn the beam. Light every gem and reach the star.','The star shines!'],
  echo:['Echo bells','Repeat the tune from left to right. A bell can ring twice.','The melody rings true!'],
  order:['Rune stones','Tap the stones in the order these clues describe.','The last rune glows!'],
  water:['River channels','Tap to turn the channels. Lead water through every tile to the flower.','The stream reaches the flower!'],
@@ -80,6 +81,38 @@ function port(inlet:boolean,col:number,count:number){
  </div>`
 }
 
+// A ray uses the same compass bits as the channel tiles. Each segment
+// touches its neighbours at the exact midpoint of the shared edge.
+function sunTile(mask:number,face:number,gem:boolean,k:string){
+ const edges=['36 -2','74 36','36 74','-2 36']
+ const ray=edges.map((point,d)=>mask&(1<<d)?'M36 36L'+point:'').join('')
+ const beam=mask?`<g stroke-linecap="round" fill="none">
+    <path d="${ray}" stroke="#f8ad34" stroke-width="16" opacity=".45"/>
+    <path d="${ray}" stroke="#ffb32c" stroke-width="9"/>
+    <path d="${ray}" stroke="#fff9a7" stroke-width="5"/>
+    <path d="${ray}" stroke="white" stroke-width="2"/>
+  </g>`:''
+ const metal='url(#'+k+'gold)',silver='url(#'+k+'silver)'
+ const glass=face?`<g transform="rotate(${face===1?-45:45} 36 36)">
+   <rect x="7" y="27" width="58" height="18" rx="6" fill="${metal}" stroke="#09213b" stroke-width="2"/>
+   <rect x="10" y="30" width="52" height="12" rx="4" fill="url(#${k}gem)" stroke="#023461" stroke-width="2"/>
+   <path stroke="white" stroke-width="2" d="M14 33H58"/>
+   <path fill="#ebffff" opacity=".78" d="M21 31h7l-7 10h-7zm32 0h5l-7 10h-5z"/>
+   <circle cx="36" cy="36" r="4" fill="#fff4b0" stroke="#985217"/>
+  </g>`:gem?`<path d="M36 11 57 36 36 61 15 36Z" fill="${mask?metal:silver}" stroke="#09213b" stroke-width="3"/>
+   <path fill="${mask?'#ffed75':'#78cce2'}" d="M36 17 51 36 36 55 21 36Z"/>
+   <path fill="${mask?'#f59024':'#19689e'}" d="M21 36H51L36 55Z"/>
+   <path fill="${mask?'#fff':'#d5fbff'}" d="M36 17 43 36 36 55 29 36Z"/>
+   ${mask?'<path d="M51 6 54 15 63 18 54 21 51 30 48 21 39 18 48 15Z" fill="#fffbd7"/>':''}`:
+   mask?'':'<circle cx="36" cy="36" r="3" fill="#507690"/>'
+ return `<svg viewBox="0 0 72 72" preserveAspectRatio="none" aria-hidden="true">${beam}${glass}</svg>`
+}
+function sunPort(inlet:boolean,row:number){
+ return `<div class="pqSunPort ${inlet?'pqSun':'pqStar'}" style="--row:${row}">
+   <svg viewBox="0 0 48 48" aria-label="${inlet?'Sunlight from left':'Star on right'}, row ${row+1}" role="img">${rune(inlet?0:4)}</svg>
+ </div>`
+}
+
 // Only start audio after a gesture. The written names, symbols and repeatable
 // visual sequence remain available when muted or when Web Audio is absent.
 function melody(muted:boolean){
@@ -107,12 +140,12 @@ function melody(muted:boolean){
 export function mountPuzzle(root:HTMLElement,opts:Options):()=>void{
  const {id,low,muted}=opts,q=quests[id]
  if(!q?.puzzle)throw new Error('Unknown puzzle')
- const p=q.puzzle,type=p.type,echo=type==='echo',order=type==='order',water=type==='water'
+ const p=q.puzzle,type=p.type,echo=type==='echo',order=type==='order',water=type==='water',mirrors=type==='mirrors'
  const [label,directions,success]=copy[type]
  const k='puzzle'+(++sequence)+'-',audio=melody(muted)
- const total=p.path?.length??p.notes?.length??9
- const count=echo?4:order?total:water?p.width:3
- const pieces=(echo||order)?count:total
+ const total=mirrors?p.gems.length+1:p.path?.length??p.notes?.length??9
+ const count=echo?4:order?total:p.width||3
+ const pieces=mirrors?12:(echo||order)?count:total
  const initial=puzzleState(id)
  const scene=document.createElement('section')
  scene.className='advPuzzle pq-'+type
@@ -120,7 +153,11 @@ export function mountPuzzle(root:HTMLElement,opts:Options):()=>void{
  scene.dataset.low=String(low)
  scene.style.setProperty('--cols',String(count))
  const slots=echo||order?`<div class="pqSequence" role="group" aria-label="Your sequence">${p.notes.map(()=>'<span role="img"></span>').join('')}</div>`:''
- const ports=water?port(true,initial.start%count,count)+port(false,initial.end%count,count):''
+ const ports=mirrors?sunPort(true,p.start/count)+sunPort(false,Math.floor(p.end/count)):water?port(true,initial.start%count,count)+port(false,initial.end%count,count):''
+ const board=Array.from({length:pieces},(_,i)=>{
+   if(mirrors&&!p.angles[i])return '<span class="pqCrystal" data-cell="'+i+'"></span>'
+   return `<button data-piece="${i}">${echo||order?stone(i,echo,k):''}</button>`
+ }).join('')
  scene.innerHTML=`${palette(k)}
   <div class="pqHeader">
    <button data-puzzle="back" aria-label="Back to quest">${closeIcon}</button>
@@ -135,7 +172,7 @@ export function mountPuzzle(root:HTMLElement,opts:Options):()=>void{
     <div class="pqGuide"><span class="pqStatus" role="status" aria-live="polite"></span><b class="pqTotal"></b></div>
    </div>
    <div class="pqStage">
-    <div class="pqBoard" role="group" aria-label="${label}">${ports}${Array.from({length:pieces},(_,i)=>`<button data-piece="${i}">${echo||order?stone(i,echo,k):''}</button>`).join('')}</div>
+    <div class="pqBoard" role="group" aria-label="${label}">${ports}${board}</div>
    </div>
   </div>
   <div class="pqFoot">
@@ -146,6 +183,7 @@ export function mountPuzzle(root:HTMLElement,opts:Options):()=>void{
  root.replaceChildren(scene)
  const button=(action:string)=>scene.querySelector<HTMLButtonElement>('[data-puzzle="'+action+'"]')!
  const tiles=Array.from(scene.querySelectorAll<HTMLButtonElement>('[data-piece]'))
+ const crystals=Array.from(scene.querySelectorAll<HTMLElement>('[data-cell]'))
  const notes=Array.from(scene.querySelectorAll<HTMLElement>('.pqSequence span'))
  const desc=scene.querySelector<HTMLElement>('.pqStatus')!
  const meter=scene.querySelector<HTMLElement>('.pqTotal')!
@@ -164,18 +202,34 @@ export function mountPuzzle(root:HTMLElement,opts:Options):()=>void{
    button('clue').disabled=done
    button('clue').setAttribute('aria-pressed',String(clue&&!done))
    if(echo)button('replay').hidden=done
-   const number=water?status.wet.size:status.lit?status.lit.filter(Boolean).length:answers.length
+   const number=mirrors?status.count+Number(status.exit):water?status.wet.size:status.lit?status.lit.filter(Boolean).length:answers.length
    meter.textContent=number+' / '+total
-   const prompt=echo?'Your turn · Tap a bell':order?'Tap the next stone':water?'Turn a tile clockwise':
+   const prompt=mirrors?(status.count===p.gems.length?'Aim for the star':status.exit?'Light the missing gems':'Follow the sunbeam'):echo?'Your turn · Tap a bell':order?'Tap the next stone':water?'Turn a tile clockwise':
      answers.length?'Light every lamp':'Tap a lantern to begin'
    const location='Row '+(1+Math.floor(next/count))+', column '+(1+next%count)
    const help=echo||order?'Next · '+voices[next]:location
    desc.textContent=done?success:feedback||(clue?help:prompt)
-   for(const [i,b] of tiles.entries()){
+   if(mirrors){
+     scene.dataset.star=String(status.exit)
+     for(const b of crystals){
+       const i=Number(b.dataset.cell),gem=p.gems.includes(i)
+       b.innerHTML=sunTile(status.rays[i],0,gem,k)
+       if(gem){
+         b.setAttribute('role','img')
+         b.setAttribute('aria-label','Gem at row '+(1+Math.floor(i/count))+', column '+(1+i%count)+(status.rays[i]?', lit':', unlit'))
+       }
+     }
+   }
+   for(const b of tiles){
+     const i=Number(b.dataset.piece)
      const marked=!done&&(watch>=0?i===p.notes[watch]:clue&&i===next)
      b.classList.toggle('pqMark',marked)
      b.disabled=done||(order&&answers.includes(i))
-     if(water){
+     if(mirrors){
+       b.innerHTML=sunTile(status.rays[i],status.faces[i],false,k)
+       b.setAttribute('aria-label','Mirror at row '+(1+Math.floor(i/count))+', column '+(1+i%count)+
+        (status.faces[i]===1?', rising right':', falling right')+(status.rays[i]?', lit':', dark')+'. Flip mirror')
+     }else if(water){
        const mask=status.tiles[i],wet=status.wet.has(i)
        b.innerHTML=pipe(mask,wet)
        b.setAttribute('aria-label','Row '+(Math.floor(i/count)+1)+', column '+(i%count+1)+
@@ -223,12 +277,12 @@ export function mountPuzzle(root:HTMLElement,opts:Options):()=>void{
    }
    // Turns commute. Fold whole turns and paired switches away so even a
    // long session submits a small replay that the host can check itself.
-   if(water||status.lit){
+   if(water||mirrors||status.lit){
      const period=water&&![5,10].includes(status.tiles[i])?4:2
      answers=candidate.filter(n=>n===i).length===period?answers.filter(n=>n!==i):candidate
    }else answers=candidate
    status=updated
-   audio.note((water||status.lit)?i%5:i)
+   audio.note((water||mirrors||status.lit)?i%5:i)
    show()
    if(status.done)button('finish').focus({preventScroll:true})
  }

@@ -188,14 +188,112 @@ h1,h2,h3,p,figure{margin:0}
 @media(prefers-reduced-motion:reduce){.awFlock,.awRipple{display:none}}
 @media(max-width:365px){.awTeam footer button{font-size:13px}}
 
+.awTeam .awRoster button{min-width:44px}
+.aw .efGlass{background:#091b38a8;border:1px solid #766986;border-radius:16px;padding:10px 9px}
+.aw .efGlass>div{display:flex;gap:9px;margin:9px 0}
+.aw .efGlass button{padding:6px 4px;flex:1;font-size:13px;background:linear-gradient(#30506b,#152f55)}
+.aw .efGlass button[aria-pressed=true]{border-color:#ffd276;outline:1px solid #ffd276;background:linear-gradient(#2c829e,#14365a)}
+.efGlass i{width:20px;height:23px;border-radius:42% 42% 50% 50%;border:2px solid #ffd485;background:radial-gradient(circle at 35% 24%,#fff9be 8%,#ffb637 25%,#e9531e 61%,#78363e 82%)}
+.efGlass [data-glass=tide] i{background:radial-gradient(circle at 35% 24%,#effff9 8%,#32f1eb 25%,#168cda 62%,#384aa1 82%)}
+@media(max-width:355px){.aw .efGlass i{width:14px;height:17px}.aw .efGlass small{font-size:10px}.aw .efGlass button{gap:4px}}
+@media(orientation:landscape) and (max-height:480px){
+ .efClash .awScroll{
+  display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"lore beads" "goal beads" "foes modes" "foes hint" "foes stars" "team team" "best best";
+  row-gap:8px;column-gap:13px;align-items:center
+ }
+ .efClash .awTale{grid-area:lore;gap:6px}
+ .efClash .awTale i{width:40px;height:44px}
+ .efClash .awTale p{font-size:12px}
+ .efClash .awScroll>h2{grid-area:goal;font-size:15px}
+ .efClash .efGlass{grid-area:beads;padding:7px 5px}
+ .efClash .efGlass button{padding:4px;gap:3px;font-size:12px}
+ .efClash .efGlass i{width:14px;height:17px}
+ .efClash .efGlass small{font-size:9px}
+ .efClash .awFoes{grid-area:foes}
+ .efClash .awModes{grid-area:modes}
+ .efClash .awModes button{font-size:13px}
+ .efClash .awScroll>.awHelp{grid-area:hint}
+ .efClash .awGoals{grid-area:stars}
+ .efClash .awSelect{grid-area:team}
+ .efClash .awBest{grid-area:best}
+}
+
+/* The chart, quest panels and battle share one geographic theme. */
+#game[data-chapter="1"]{--awChart:url(harbour.webp);--awArena:url(forge.webp)}
+#game[data-chapter="2"]{--awChart:url(fleet.webp);--awArena:url(cavern.webp)}
+#game[data-chapter="3"]{--awChart:url(kilns.webp);--awArena:url(sky.webp)}
+#game .awLand{background-image:var(--awChart,url(wilds.webp))}
+#game .awShade{background-image:linear-gradient(#03203d73,#03172eaf),var(--awChart,url(wilds.webp))}
+#game[data-chapter="1"] .aw,#game[data-chapter="3"] .aw{
+ --navy:linear-gradient(#244570,#20294f 55%,#201c3e);--sea:linear-gradient(#258fa6,#16526e 55%,#163257);--rim:#ffce75
+}
+#game[data-chapter="2"] .aw{--navy:linear-gradient(#17516b,#0c365a 55%,#221c45);--rim:#ffe392}
+#game:not([data-chapter="0"]) .awPanel{background:linear-gradient(150deg,#214364,#18284a 70%,#281f43)}
+#game:not([data-chapter="0"]) .awMist{background:linear-gradient(#45235c41,#83396a40 58%,#ffbf5533 78%,transparent)}
+#game[data-chapter="1"] .awFirefly{box-shadow:0 0 3px 2px #ffcd49,0 0 12px 4px #ff782b}
+#game[data-chapter="2"] .awFirefly{box-shadow:0 0 3px 2px #6affeb,0 0 12px 4px #3baffd}
+#game[data-chapter="2"] .awFlock{display:none}
+.aw #regions{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:0 4px 1px;background:none;border:0;box-shadow:none}
+.aw #regions small{display:flex;align-items:center;gap:5px;letter-spacing:1.3px}
+.aw #regions .awInk{width:16px;height:15px}
+.aw #regions span{font:bold clamp(17px,5vw,21px)/1.1 Georgia,serif;text-shadow:0 2px #031634}
+.aw #regions span:after{content:'▾';color:var(--rim);font:14px system-ui;padding-left:5px}
+.aw .awRegions{width:min(100%,480px)}
+.awRegions header h1{font-size:clamp(21px,6vw,30px)}
+.awRegions .awScroll{gap:12px;padding:14px}
+.awPorts{display:grid;gap:12px}
+.aw .awVoyage{position:relative;display:flex;align-items:center;text-align:left;width:100%;min-height:clamp(74px,11.8vh,115px);padding:10px 12px;overflow:hidden;isolation:isolate;background:#102846;border-color:#a1d6e4}
+.awPostcard{position:absolute;inset:0;background-size:cover;z-index:-2}
+.awVoyage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#031933f7 0%,#062641de 32%,#0f2c4863 59%,#0f315000 82%)}
+.awVoyage[data-region="0"] .awPostcard{background-image:url(wilds.webp);background-position:50% 17%}
+.awVoyage[data-region="1"] .awPostcard{background-image:url(harbour.webp);background-position:58% 8%}
+.awVoyage[data-region="2"] .awPostcard{background-image:url(fleet.webp);background-position:50% 32%}
+.awVoyage[data-region="3"] .awPostcard{background-image:url(kilns.webp);background-position:50% 19%}
+.awVoyage:disabled .awPostcard{filter:saturate(.54) brightness(.72)}
+.aw .awVoyage[aria-current=location]{border:2px solid #ffda76;box-shadow:var(--shadow),inset 0 0 14px #ffd65c44}
+.awPort{flex:1;display:grid;gap:4px;text-shadow:0 1px 4px #02101f}
+.awPort small{color:#ffdc89;letter-spacing:1.25px;text-transform:uppercase;font-size:10px}
+.awPort b{font:900 clamp(19px,5.5vw,25px)/1.05 Georgia,serif;color:#fff7d5}
+.awPort>span{font-size:12px;font-weight:800;color:#daeff5}
+.awPort i{display:block;width:min(136px,60%);height:5px;overflow:hidden;border-radius:4px;background:#00162c;box-shadow:0 1px #78d9ff66}
+.awPort i i{background:linear-gradient(#fbe796,#f39a35)}
+.awBoard{color:#ffde77;background:var(--navy);box-shadow:var(--shadow);border:1px solid #ffdf88;padding:8px;border-radius:50%;display:flex}
+.awBoard svg{width:20px;height:20px}
+.awVoyage:disabled .awBoard{color:white;border-color:#b9d4e8}
+.aw .awWingNote{color:#ffdd90;font-size:12px}
+.awWingNote .awInk{width:18px;height:18px}
+.awRoster button,.awSlots button{position:relative}
+.glassWing{position:absolute;z-index:1;top:3px;right:3px;border-radius:50%;border:1px solid #fed177;background:#071e3d;box-shadow:0 1px 4px #00132b}
+.glassWing svg{width:22px;height:22px}
+@media(max-width:365px),(max-height:655px){
+ .aw #regions span{font-size:16px}
+ .aw #regions span:after{display:none}
+ .aw #regions small{font-size:9px;letter-spacing:1px}
+ .awRegions .awScroll{padding:9px;gap:8px}
+ .awPorts{gap:8px}
+ .aw .awVoyage{padding:7px 10px}
+ .awPort{gap:2px}
+ .awRegions footer #sail{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .aw .awRegions{width:min(760px,100%)}
+ .awPorts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .aw .awVoyage{min-height:72px;padding:7px 9px}
+ .awPort b{font-size:18px}
+ .awPort small{font-size:9px}
+ .awPort>span{font-size:11px}
+ .awRegions .awScroll{gap:6px;padding:8px}
+ .awRegions .awHelp{font-size:11px}
+}
+
 .advPuzzle{
  --edge:#ffe599;--night:#0a2848;--paper:#fff4ce;
  position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;
  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
- background:linear-gradient(180deg,#00223788,transparent 29%,#03447322 56%,#031735c9),url(arena.webp) center/cover;
+ background:linear-gradient(180deg,#00223788,transparent 29%,#03447322 56%,#031735c9),var(--awArena,url(arena.webp)) center/cover;
  box-shadow:inset 0 0 55px #00234469;color:#ecfaff;
 }
-.advPuzzle.pq-lights{background:linear-gradient(#171344c9,#071a4c66,#121839dc),url(arena.webp) center/cover}
+.advPuzzle.pq-lights{background:linear-gradient(#171344c9,#071a4c66,#121839dc),var(--awArena,url(arena.webp)) center/cover}
 .advPuzzle .pqDefs{position:absolute;width:0;height:0;pointer-events:none}
 .advPuzzle button{
  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;
@@ -277,6 +375,7 @@ h1,h2,h3,p,figure{margin:0}
  border-radius:25px;padding:12px;background:linear-gradient(180deg,#276e8aeb,#133254f2 54%,#081e3df5)
 }
 .advPuzzle:is(.pq-order,.pq-echo) .pqBoard button{background:linear-gradient(#213e60,#0d2842);border:1.5px solid #5eb6cb;border-radius:18px;padding:6px 0 9px;box-shadow:inset 0 2px 7px #03163199,0 3px #05162e}
+.advPuzzle:is(.pq-order,.pq-echo) .pqBoard button svg{max-height:max(34px,calc(100cqh - 68px))}
 .advPuzzle.pq-echo .pqBoard button::before{content:'';height:10px;width:3px;background:#d6b569;margin:-6px auto -3px}
 .advPuzzle:is(.pq-order,.pq-echo) .pqBoard button span{font-size:clamp(12px,3.75cqw,16px);line-height:1.15}
 .advPuzzle.pq-order .pqBoard button:disabled{opacity:.5}
@@ -328,7 +427,7 @@ h1,h2,h3,p,figure{margin:0}
  .advPuzzle .pqBoard{max-width:100%}
  .advPuzzle .pqCard h3{font-size:18px}
 }
-@media(max-height:356px){
+@media(max-height:356px),(max-height:455px) and (max-aspect-ratio:6/5){
  .advPuzzle{gap:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
  .advPuzzle .pqPort{width:26px;height:26px}
  .advPuzzle .pqSpring{top:-24px}.advPuzzle .pqFlower{bottom:-24px}
@@ -340,8 +439,45 @@ h1,h2,h3,p,figure{margin:0}
  .advPuzzle .pqCard p,.advPuzzle .pqCard ol,.advPuzzle .pqGuide span{font-size:12px}
  .advPuzzle .pqGuide{padding:4px 7px}
 }
+@media(max-height:455px) and (max-aspect-ratio:6/5){
+ .advPuzzle{overflow:auto;grid-template-rows:auto minmax(270px,1fr) auto}
+ .advPuzzle .pqCard h3{display:none}
+ .advPuzzle .pqMain{gap:7px}
+ .advPuzzle .pqGuide{padding:1px 7px}
+ .advPuzzle .pqCard{padding:5px 7px;gap:3px}
+}
 @media(prefers-reduced-motion:reduce){.advPuzzle .pqBoard svg{animation:none!important}}
 
+
+.advPuzzle.pq-mirrors .pqBoard{
+ --pq-unit:clamp(44px,min((100cqw - 78px)/4,(100cqh - 36px)/3),105px);
+ width:calc(var(--pq-unit)*4 + 18px);border-radius:17px;background:linear-gradient(#0f4663,#081e40)
+}
+.advPuzzle.pq-mirrors .pqBoard :is(button,.pqCrystal){
+ display:grid;place-items:center;width:100%;height:var(--pq-unit);
+ background:linear-gradient(145deg,#1a546b,#132e55);box-shadow:inset 0 0 0 1px #0b2445
+}
+.advPuzzle.pq-mirrors .pqBoard button{
+ background:linear-gradient(145deg,#3e8b96,#184165);border-radius:9px;
+ box-shadow:inset 0 0 0 1.5px #89d4d7,inset 0 4px 3px #7bb2cf8a,inset 0 -3px #082746c4
+}
+.advPuzzle.pq-mirrors .pqBoard :is(button,.pqCrystal) svg{width:100%;height:100%;display:block;pointer-events:none}
+.advPuzzle .pqSunPort{
+ position:absolute;display:grid;place-items:center;top:calc(6px + var(--pq-unit)*(var(--row) + .5));
+ transform:translateY(-50%);width:32px;height:32px;border:2px solid #ffd680;border-radius:50%;
+ background:#0b3051;box-shadow:0 2px 5px #041929;z-index:1
+}
+.advPuzzle .pqSunPort svg{width:25px;height:25px}
+.advPuzzle .pqSun{left:-27px;box-shadow:0 0 10px #ffb831}
+.advPuzzle .pqStar{right:-27px}
+.advPuzzle[data-star=true] .pqStar{box-shadow:0 0 14px 3px #ffd76a;background:#fff3ae}
+.advPuzzle.pq-mirrors[data-low=false][data-star=true] .pqStar svg{animation:pqTwinkle .65s ease-out}
+@keyframes pqTwinkle{50%{transform:scale(1.28) rotate(20deg)}}
+@media(max-height:395px) and (max-width:540px){
+ .advPuzzle .pqSunPort{width:26px;height:26px}
+ .advPuzzle .pqSun{left:-21px}.advPuzzle .pqStar{right:-21px}
+ .advPuzzle .pqSunPort svg{width:21px;height:21px}
+}
 
 .abBattle{
   --ab-teal:linear-gradient(165deg,#2b7894,#16486c 53%,#092955);
@@ -349,7 +485,7 @@ h1,h2,h3,p,figure{margin:0}
   --ab-depth:inset 0 2px 1px #d7fcff55,0 2px 0 1px #081937,0 5px 10px #05143677;
   position:absolute;inset:0;isolation:isolate;overflow:hidden;container-type:size;
   color:white;font:700 15px/1.25 system-ui,sans-serif;user-select:none;-webkit-user-select:none;
-  background:#375955 url(arena.webp) center center / cover no-repeat;
+  background:#375955 var(--awArena,url(arena.webp)) center center / cover no-repeat;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 .abBattle:before{content:"";position:absolute;inset:0;background:linear-gradient(#032248b0,transparent 20% 70%,#092246a6),radial-gradient(closest-side,#c5ffef20,transparent);box-shadow:inset 0 0 6vmin #07173e66}

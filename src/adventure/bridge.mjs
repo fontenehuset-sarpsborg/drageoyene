@@ -1,10 +1,10 @@
 import {rosterOf,readAdventure,apply} from './progress.mjs'
 export function visitWilds(root,owner,save,valid,exit){
  const origin=location.origin,token=crypto.randomUUID?.()||Date.now().toString(36)
- root.innerHTML='<div class="cayWait"><b>Emerald Wilds</b><span>Charting the river…</span><button data-action="leaveWorld">Back to Tidehaven</button></div>'
+ root.innerHTML='<div class="cayWait"><b>Adventure World</b><span>Charting the islands…</span><button data-action="leaveWorld">Back to Tidehaven</button></div>'
  const info=root.querySelector('span'),frame=document.createElement('iframe')
  frame.id='adventureFrame'
- frame.title='Adventure World · Emerald Wilds'
+ frame.title='Adventure World · Dragon Isles'
  frame.setAttribute('allow','autoplay; fullscreen')
  frame.style.visibility='hidden'
  let ready=false,closed=false,seq=0
@@ -17,7 +17,7 @@ export function visitWilds(root,owner,save,valid,exit){
    if(d.type==='wilds-ready'&&!ready){
      ready=true
      clearTimeout(timer)
-     post('wilds-start',{progress,roster,muted:!!owner.muted})
+     post('wilds-start',{progress,roster,worldMap:location.hash==='#emberfall',muted:!!owner.muted})
      frame.style.visibility='visible'
      root.firstElementChild.hidden=true
      frame.focus()
@@ -36,7 +36,7 @@ export function visitWilds(root,owner,save,valid,exit){
    }
    if(!save())post('wilds-warning',{})
  }
- const timer=setTimeout(()=>{info.textContent='Connect once to load the river map. Your island save is safe.'},15000)
+ const timer=setTimeout(()=>{info.textContent='Connect once to load the world map. Your island save is safe.'},15000)
  window.addEventListener('message',receive)
  frame.src='./adventure/#play'
  root.append(frame)
