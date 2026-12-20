@@ -144,10 +144,13 @@ async function runBloodline(browser){
     await state({species:'voltclaw',tier:0})
     const gold=await pigment(await check('voltclaw'))
     assert.ok(black.dark>150&&gold.yellow>black.yellow+120,JSON.stringify({black,gold}))
+    // Some mobile font stacks have a wider bold face. Use the actual 320 px viewport.
+    const wide=await page.addStyleTag({content:'body{font-family:"DejaVu Sans",system-ui,sans-serif}'})
     for(const [width,height] of [[320,568],[568,320],[844,390],[1024,768]]){
       await resize(width,height)
       await check(width+'x'+height)
     }
+    await wide.evaluate(el=>el.remove())
     await resize(390,844)
     await tap('#nest')
     await state({view:'nest'})
