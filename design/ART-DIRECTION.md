@@ -1,5 +1,15 @@
 # Windfarers • 2.5D art direction
 
+## Dragon Isles 11.0 · Adventure World
+
+- Follow the Emerald Wilds river upstream from the yellow sail to the sunlit crown. Keep the harbour, flooded woods, falls and crown easy to recognise from the painted map. Use one camera transform for the terrain, dashed trail, glints and touch regions. Leave the boat, keeper’s arch and tree hollow readable. Let the mist clear after each guardian.
+- Use a bright brass ring for the next chapter, a teal check for a completed visit and a padlock for a chapter ahead. Detours have violet square frames. Reveal a pale turquoise glint after the local detours. Aim the compass above the dock, including at the lowest glint, and leave room for the header at the highest one.
+- Continue the island's deep blue enamel panels, brass edges, warm serif titles and Mira’s portrait. Keep one gold action per panel. Preserve 44 CSS pixel controls at 320 × 568 and 568 × 320. On the battle briefing show actual opponent portraits, elements, the captain, active team, experience and star conditions before entering.
+- Show the Dragon Book silhouette and palette for every species. A nursery dragon always fights in its adult pose. Keep the six articulated rigs, impact colours, focus gems, move order and targets from Combat 7.0. Match the same composition with the offline portraits. Use the lagoon palette in the glade, with the centre grass free of scenery.
+- Make every puzzle readable with sound off. Pair each bell with a named symbol, mark a connected channel and show the state of every lantern. Keep the clue, reset and return controls available. Still mode removes drifting lights, birds and camera motion and uses static battle poses. Avoid timed inputs for story puzzles.
+- Show all three expedition members gaining experience together. Give each star its fixed position across the journal and results. Reserve the Master mark for a confirmed Master win. Training belongs to this journey alone.
+- Keep map and panel CSS in `src/adventure/map.css`. The `npm run adventure` build combines it with `puzzles.css` and `battle.css`. Only the Wilds worker downloads both painted backgrounds. Check every map edge on phones after changing the layout.
+
 ## Dragon Isles 10.0 · Breeding & Discovery
 
 - Carry Starfall Cay’s lagoon, sky, brass rim and cool contact shadows into the nursery. Use the flowered ledge as a single stage for the pair, egg and hatchling. Face the two adults towards each other. Make each portrait and its name a single large selection target. Keep both names clear of the feet and heart.

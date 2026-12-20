@@ -37,7 +37,10 @@
     "arena:test": "node --test qa/arena-*.test.mjs && node qa/arena-mobile.cjs",
     "book": "node studio/build-bloodline.cjs && node studio/build-spar.cjs",
     "book:live": "node studio/build-bloodline.cjs --live && node studio/build-spar.cjs",
-    "book:test": "node --test qa/bloodline-*.test.mjs && node qa/bloodline-mobile.cjs && node qa/spar-mobile.cjs && node qa/bloodline-glb.cjs"
+    "book:test": "node --test qa/bloodline-*.test.mjs && node qa/bloodline-mobile.cjs && node qa/spar-mobile.cjs && node qa/bloodline-glb.cjs",
+    "adventure": "node studio/build-adventure.cjs",
+    "adventure:test": "node studio/build-adventure.cjs --check && node --test qa/adventure-*.test.mjs && node qa/adventure-mobile.cjs",
+    "adventure:offline": "node studio/standalone-adventure.cjs"
   },
   "keywords": [],
   "author": "",

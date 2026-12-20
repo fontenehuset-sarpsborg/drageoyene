@@ -1,3 +1,4 @@
+import {visitWilds} from './adventure.mjs'
 import {visitCay} from './starfall.mjs'
 import {mountLeague,portal} from './league.mjs'
 import {ages,growthTrack,growthBonus,masterObjective} from './progression.mjs'
@@ -295,7 +296,7 @@ function onlineView(){return '<div class="layout dailyView"><section class="pane
 let leagueUnmount
 function closeWorld(){
  if(view!=='world')return
- if(['#world','#collection','#nursery'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)
+ if(['#adventure','#world','#collection','#nursery'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)
  view='home';render();scrollTo(0,0)
 }
 function closeLeague(){
@@ -309,12 +310,12 @@ function render(){
  if(view==='world'){
    unmount?.();unmount=null
    if(sessionPending||leaguePending){
-     app.innerHTML='<div class="cayWait"><b>Starfall Cay</b><span>Loading your island…</span>'+btn('Back to Tidehaven','leaveWorld')+'</div>'
+     app.innerHTML='<div class="cayWait"><b>Dragon Isles</b><span>Loading your island…</span>'+btn('Back to Tidehaven','leaveWorld')+'</div>'
      return
    }
    const owner=s
    const valid=()=>owner===s&&view==='world'
-   leagueUnmount=visitCay(app,owner,()=>valid()&&save(),valid,closeWorld)
+   leagueUnmount=(location.hash==='#adventure'?visitWilds:visitCay)(app,owner,()=>valid()&&save(),valid,closeWorld)
    return
  }
  if(view==='league'){
@@ -708,10 +709,11 @@ async function unnotify(){try{let reg=await navigator.serviceWorker.getRegistrat
 async function install(){if(installPrompt){await installPrompt.prompt();installPrompt=null}else modal('<h2>Install game</h2><p>On iPhone, open Safari, tap Share and choose Add to Home Screen. On Android, choose Install app in Chrome. Launch from the new icon.</p>'+btn('Close','close','primary'))}
 document.addEventListener('input',e=>{if(e.target.id==='name'){s.name=e.target.value;save()}});
 document.addEventListener('click',async e=>{let target=e.target.closest('[data-action]');if(!target||target.disabled)return;let [a,v,w]=target.dataset.action.split(':');sound();switch(a){
+case 'adventure':
 case 'world':
  if(view==='home'){
    closeModal();view='world'
-   history.replaceState(null,'',location.pathname+location.search+'#world')
+   history.replaceState(null,'',location.pathname+location.search+(a==='adventure'?'#adventure':'#world'))
    render();scrollTo(0,0)
  }
  break
@@ -909,7 +911,7 @@ let unmount
 function home(){
  const n=next()<0?11:next()
  return '<section id="havly"><div class="townLayer"><div class="cells"></div><div class="placed"></div><div class="gates"></div><div class="preview"></div></div>'+
- '<div class="destinations"><div class="islandName"><strong>Tidehaven</strong><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small><button class="weather" data-town="weather">Weather</button></div>'+journeyButton(s,emblem)+'<button class="cayVisit" data-action="world">'+emblem(0)+'<span>Starfall Cay</span> ›</button></div><div class="lens"><button aria-label="Zoom in" data-camera="1.3">+</button><button aria-label="Center island" data-camera="0">'+emblem(14)+'</button><button aria-label="Zoom out" data-camera=".77">−</button></div>'+
+ '<div class="destinations"><div class="islandName"><strong>Tidehaven</strong><small>'+unlocked(s).length+' dragons · Best '+s.high+'</small><button class="weather" data-town="weather">Weather</button></div>'+journeyButton(s,emblem)+'<button class="cayVisit" data-action="world">'+emblem(0)+'<span>Starfall Cay</span> ›</button><button class="cayVisit wildVisit" data-action="adventure">'+emblem(14)+'<span>Adventure</span> ›</button></div><div class="lens"><button aria-label="Zoom in" data-camera="1.3">+</button><button aria-label="Center island" data-camera="0">'+emblem(14)+'</button><button aria-label="Zoom out" data-camera=".77">−</button></div>'+
  '<div class="islandActions"><button data-town="shop:0" class="stall">'+emblem(5)+'<span>Shop</span></button><button data-town="edit">'+emblem(6)+'<span>Edit</span></button>'+btn(emblem(7)+'<span>'+nestLabel()+'</span>','breed')+(masterOpen(s,0)?btn(emblem(8)+'<span>Master</span>','masterMap','primary'):btn(emblem(8)+'<span>Play · '+(n+1)+'</span>','start:'+n,'primary'))+'</div><div class="buildBar"></div></section>'
 }
 function showIsland(root){
@@ -1141,11 +1143,11 @@ function forget(){room=null;localStorage.removeItem('duelCode');closeModal();ren
 setInterval(()=>{if(view==='duel'&&room&&room.state.winner===null&&!document.hidden&&navigator.onLine)requestRoom('read')},B.duelPoll)
 
 if(location.hash==='#league')view='league'
-if(['#world','#collection','#nursery'].includes(location.hash))view='world'
+if(['#adventure','#world','#collection','#nursery'].includes(location.hash))view='world'
 window.addEventListener('hashchange',()=>{
- if(['#world','#collection','#nursery'].includes(location.hash)&&view!=='battle'&&!room){
+ if(['#adventure','#world','#collection','#nursery'].includes(location.hash)&&view!=='battle'&&!room){
    closeModal();view='world';render()
- }else if(view==='world'&&!['#world','#collection','#nursery','#league'].includes(location.hash))closeWorld()
+ }else if(view==='world'&&!['#adventure','#world','#collection','#nursery','#league'].includes(location.hash))closeWorld()
  else if(location.hash==='#league'&&view!=='battle'&&view!=='league'&&!room){
    closeModal();view='league';render()
  }else if(view==='league'&&location.hash!=='#league')closeLeague()

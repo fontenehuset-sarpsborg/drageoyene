@@ -1,5 +1,29 @@
 # Drageøyene – Vindfarerne
 
+## Dragon Isles 11.0 · Adventure World
+
+[**Spill Emerald Wilds**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#adventure) · [Stilark](design/ART-DIRECTION.md)
+
+Velg **Adventure** i Tidehaven. Ingen har svart på Miras havneklokke. Let etter elvevokteren Aster fra fergekaia til kronen på det store treet.
+
+1. Trykk på det gylne tallet eller **Begin**. I første gåte gjentar du symbolene fra venstre mot høyre. Bruk **Clue** hvis du står fast. Alle gåter fungerer uten lyd.
+2. Dra kartet langs elva. Kompasset finner neste oppdrag, og boka viser 15 kapitler, ti sideoppdrag og fem hemmelige steder. Fullfør sideoppdrag i et område for å få en ledetråd. Finn glimtet på kartet.
+3. Under **Team** velger du først en plass og deretter en art. Du kan velge blant de fire startartene og alle artene du har klekket på Starfall Cay. Unge drager vises i voksen kampform. Bytter du til en art som allerede er med, bytter de to plass.
+4. Se motstanderens varslede trekk før du velger drage, evne og mål. **Mark** bygger fokus og kan starte en elementkombinasjon. Overvåk lederen i de fire vokterkampene. Hvert tredje trekk kan den svare med ekstra kraft.
+5. I **Story** og **Classic** blir kampene lettere etter nederlag. Begge gir samme erfaring. Med **Master** kan du vinne én krone per kamp, også i omkamper. Du beholder stjerner du har vunnet tidligere. I en kamp får du én for seier, én for å beholde hele laget og én for å vinne innen turgrensen. Løste gåter gir alle tre.
+
+Alle tre får erfaring ved seier. Første gang gir et kapittel 3 XP, en vokter eller hemmelighet 4 XP og et sideoppdrag 2 XP. Gjentakelser gir 1 XP. Hvert sjuende poeng gir et nivå frem til nivå 10. Fullfør alle 30 for tittelen **Keeper of the Wilds**. Samle alle 15 Master-kronene i tillegg for **Emerald sovereign**.
+
+Laget, erfaringen og oppdragene lagres på øya under `adventure`. De endrer ingen kampanjeverdier, avlsaldre eller konkurranseregler i Sky League. Spillet lagrer kartet og de 50 portrettene til frakoblet bruk etter første fullførte innlasting på nett.
+
+### Bygg og test Emerald Wilds
+
+- Kjør `npm ci` og `npm run adventure`. Start en server i prosjektmappen og åpne `http://localhost:8000/docs/#adventure` med `python3 -m http.server 8000`. Bygg på nytt hvis du endrer spilleregler, CSS, kart eller portretter. Bygget lager to pakker med de samme reglene for å kontrollere oppdrag både i kartet og på øya.
+- `node studio/build-adventure.cjs --check` avdekker gamle filer. `node --test qa/adventure-*.test.mjs` sjekker blant annet lovlige trekk, elementer, gåter, lagring og oppdragsrekkefølge. `node qa/adventure-balance.mjs` simulerer ulike taktikker og lag.
+- Med Playwright og nettleserne installert tester `npm run adventure:test` mobilspill uten nett. `QA_FULL_ADVENTURE=1 node qa/adventure-mobile.cjs` spiller gjennom alle 30 oppdragene. Bruk `QA_BROWSER=webkit` for WebKit, `QA_LIVE=1` for 3D og `node qa/adventure-chart.cjs` for kart, inngang og snarveien til redet.
+- `QA_V10_DOCS=../v10/docs node qa/adventure-upgrade.cjs` bruker en separat kopi av `docs` fra versjon `cca4229c` for å sjekke overgangen fra 10.0 på samme lokale adresse.
+- `npm run adventure:offline` lager `proof/Dragon-Isles-11.0.html`. Denne frittstående utgaven har de fire startartene, hele området og en egen lokal lagring så lenge nettleseren tillater det.
+
 ## Dragon Isles 10.0 · Breeding & Discovery
 
 [**Åpne Starfall Nursery**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#nursery) · [Stilark](design/ART-DIRECTION.md) · [Avlsregler](design/DRAGON-BOOK.md)

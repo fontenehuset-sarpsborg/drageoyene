@@ -221,7 +221,7 @@
 }
 
 /* The expedition is optional and loads its 3D assets on the first visit. */
-#worldFrame,.cayWait{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:20;background:#084767}
+#worldFrame,#adventureFrame,.cayWait{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:20;background:#084767}
 .cayWait:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
 .cayWait b{font:900 28px Georgia,serif;color:#ffe399}
 /* Let the actual button heights determine spacing, even mid-rotation.
@@ -252,4 +252,10 @@
 @media(orientation:landscape) and (max-height:355px){
  #havly .destinations{top:max(8px,env(safe-area-inset-top))}
  #havly .destinations .islandName strong{display:none}
+}
+
+#havly .wildVisit{background:linear-gradient(#15867e,#06546c);color:#fff6ce;text-shadow:0 2px #073750}
+@media(orientation:landscape) and (max-height:520px){
+ #havly .destinations{gap:5px}
+ #havly .destinations .keeperKey{position:absolute;top:0;left:144px;right:auto}
 }
