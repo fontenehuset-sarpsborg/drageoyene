@@ -141,7 +141,7 @@ function queue(){
   ]
 }
 
-const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue}
+const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,eier:ownerPage}
 const tabs=['oversikt','functions','ressurser','inspirasjon']
 const parents={lab:'functions',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter'].map(p=>[p,'ressurser']))}
 function show(moved){

@@ -131,7 +131,7 @@ export async function openWorkspace(driver){
     if(row)take(row)
     return row
   }
-  const unsaved=e=>Object.assign(Error(/quota/i.test(e?.name+' '+e?.message)?'Enheten har ikke plass til mer. Endringen ble ikke lagret.':'Endringen ble ikke lagret. Prøv igjen.'),{save:true,cause:e})
+  const unsaved=e=>Object.assign(Error(/quota/i.test(e?.name+' '+e?.message)?'Enheten har ikke plass til mer. Endringen ble ikke lagret.':'Endringen ble ikke lagret. Prøv igjen.'),{save:true,full:/quota/i.test(e?.name+' '+e?.message),cause:e})
   const ws={
     driver:driver.name,refresh,
     all:(type,test=()=>true)=>[...live.values()].map(r=>r.record).filter(r=>r.type===type&&!r.deleted&&!foreign(r)&&test(r)).sort((a,b)=>b.added.localeCompare(a.added)),

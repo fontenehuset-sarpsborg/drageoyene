@@ -38,11 +38,16 @@ export function connection(){
 }
 export function lockedConnection(){try{const c=JSON.parse(localStorage.getItem(safe));return !session&&c?.repo&&c.box?.id?c:null}catch{return null}}
 export async function openConnection(){const c=lockedConnection();if(c)session={repo:c.repo,key:await unlock(c.box,owner(),c.repo)};return session}
-export function forget(){session=null;try{localStorage.removeItem(safe)}catch{}}
+export function forget(){session=half=null;try{localStorage.removeItem(safe)}catch{}}
 // This passkey opens the folder and nothing else. It is not the owner's key.
+// Phones allow one such question per tap. If the second is refused, "half" keeps
+// the new passkey so that one more tap finishes the job.
+let half=null
+export const halfway=()=>!!half&&!!session
 export async function rememberConnection(){
-  const key=await createKey({...owner(),keys:[]},'','Delt mappe')
-  localStorage.setItem(safe,JSON.stringify({repo:session.repo,box:await lock(session.key,owner(),[key.id],session.repo)}))
+  half??=(await createKey({...owner(),keys:[]},'','Delt mappe')).id
+  const box=await lock(session.key,owner(),[half],session.repo)
+  localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}));half=null
 }
 export const isShared=(ws,id)=>{const r=ws.row(id);const c=connection();return !!r?.sha&&!r.dirty&&(!c||r.repo===c.repo)}
 export async function fetchFile(ws,ref){
@@ -107,7 +112,7 @@ export function sharing(ws){
       draw()
     }},'Synkroniser nå')
     const file=el('input',{type:'file',id:'kopi',accept:'.dragonbackup,.json,application/json,application/octet-stream',onchange:async()=>{
-      try{const n=await restore(ws,file.files[0],t=>{say.textContent=t});say.textContent=n.used+(n.used===1?' oppføring':' oppføringer')+' er hentet inn.'+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
+      try{const n=await restore(ws,file.files[0],t=>{say.textContent=t});say.textContent=n.used+(n.used===1?' ting er hentet inn: bilder, notater og valg.':' ting er hentet inn: bilder, notater og valg.')+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
       file.value='';draw()
     }})
     fill(box,
@@ -117,7 +122,7 @@ export function sharing(ws){
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
       clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       say,
-      el('div',{class:'actions'},c&&run,
+      el('div',{class:'actions'},c&&run,c&&halfway()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
         el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
         c&&el('button',{type:'button',onclick:()=>{forget();say.textContent='Koblingen er fjernet fra denne enheten.';draw()}},'Koble fra')),
@@ -136,7 +141,7 @@ export function sharing(ws){
           if(!next.key)throw Error('Lim inn nøkkelen først.')
           const found=await github(next.repo,next.key).inspect();next={...next,repo:found.full_name};session=next;key.value=''
           let text='Koblet til. Koblingen gjelder til du lukker siden.'
-          if(keep.checked)try{await rememberConnection();text='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(x){text='Koblet til. '+x.message}
+          if(keep.checked)try{await rememberConnection();text='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(x){text=halfway()?'Koblet til. Trykk på Husk koblingen for å fullføre.':'Koblet til. '+x.message}
           say.textContent=text;draw()
         }catch(x){err.textContent=x.message;go.disabled=false}
       }},el('label',{for:'repo'},'Navn på mappen'),repo,el('label',{for:'nokkel'},'Nøkkel'),key,el('label',{class:'tick'},keep,'Husk på denne enheten, låst med ansikt, fingeravtrykk eller skjermlås'),err,go,el('p',{class:'fine'},'Nøkkelen sendes bare til GitHub. Uten haken glemmes den når siden lukkes. Velg en nøkkel som utløper.')))

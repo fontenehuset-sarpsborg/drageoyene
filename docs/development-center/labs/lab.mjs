@@ -19,7 +19,7 @@ export function labList(){
   const draw=ws=>fill(box,labs.map(l=>{
     const versions=ws?versionsOf(ws,l):[],refs=ws?ws.all('ref',r=>r.labs.includes(l.id)).length:0
     return el('a',{class:'labcard',href:'#lab/'+l.id+'/play'},el('span',{class:'crest'},glyph(l.id)),el('strong',{},l.name),el('span',{},l.about),
-      el('small',{},l.module?'Klar til testing':'Ikke klar til testing',versions.length?' · '+versions.length+(versions.length===1?' versjon':' versjoner'):'',refs?' · '+refs+(refs===1?' referanse':' referanser'):''))
+      el('small',{},l.module?'Kan prøves nå':'Ingen prototype ennå',versions.length?' · '+versions.length+(versions.length===1?' versjon':' versjoner'):'',refs?' · '+refs+(refs===1?' referanse':' referanser'):''))
   }))
   draw();studio().then(draw)
   return [head('Functions','Prøv og form én funksjon om gangen. Ingenting her endrer hovedspillet.'),

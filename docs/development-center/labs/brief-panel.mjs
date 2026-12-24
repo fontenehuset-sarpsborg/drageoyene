@@ -1,4 +1,4 @@
-import {state,el,fill,field} from '../ui.mjs'
+import {state,el,fill,field,date} from '../ui.mjs'
 import {briefData,briefText} from '../brief.mjs'
 import {newId} from '../workspace.mjs'
 import {evidence} from '../owner-data.mjs'
@@ -22,6 +22,7 @@ export function briefPanel(ws,lab){
     return b
   }))
   async function make(){
+    if(!task.value.trim()){say.textContent='Skriv hva som skal lages først.';task.focus();return}
     const chosen=refs.map(id=>ws.get(id)).filter(Boolean),v=versions.find(x=>x.id===base.value)
     const data=briefData({id:newId('brief'),lab,task:task.value,base:v?.id,refs:chosen,versions,journey:id=>journeyOf(ws,id),evidence:evidence(ws).filter(e=>versions.some(x=>x.id===e.version)),
       feedback:ws.all('feedback',f=>f.lab===lab.id&&f.state!=='Løst'),decisions:ws.all('decision',d=>d.lab===lab.id),repo:state.data.references.repo,shared:r=>isShared(ws,r.id)})
@@ -35,11 +36,12 @@ export function briefPanel(ws,lab){
     const local=alone=chosen.filter(r=>!isShared(ws,r.id)).length
     say.textContent=local?local+(local===1?' fil ligger':' filer ligger')+' bare på denne enheten. Send dem med oppdraget, eller synkroniser først.':'Oppdraget er klart og lagret.'
   }
+  const earlier=ws.all('brief',b=>b.lab===lab.id&&b.text)
   let files=[],alone=0,json=''
   const send=el('button',{type:'button',hidden:true,onclick:async()=>{try{await navigator.share({text:out.value,files})}catch(e){if(e.name!=='AbortError')say.textContent='Delingen ble ikke fullført. Kopier teksten i stedet.'}}},'Del med bildene')
   fill(result,out,el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await navigator.clipboard.writeText(out.value);say.textContent='Kopiert. Lim det inn hos Claude eller ChatGPT.'+(alone?' Legg også ved '+(alone===1?'filen':'de '+alone+' filene')+' som bare ligger på denne enheten.':'')}catch{out.focus();out.select();say.textContent='Teksten er markert. Kopier den med menyen på telefonen.'}}},'Kopier oppdraget'),send,el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(json);say.textContent='Kopiert som JSON, for en AI som vil ha rene data.'}catch{say.textContent='Nettleseren lot oss ikke kopiere.'}}},'Kopier som JSON')))
   return el('div',{class:'stackform'},el('p',{},'Samler oppgaven, referansene, tilbakemeldingene og reglene i én tekst til Claude eller ChatGPT.'),
     field('Hva skal lages eller forbedres?',task),field('Ta utgangspunkt i',base),
     pool.length?el('details',{},el('summary',{},count),grid):el('p',{},'Ingen referanser ennå. ',el('a',{href:'#lab/'+lab.id+'/inspiration'},'Legg til inspirasjon')),
-    el('button',{type:'button',class:'gold',onclick:make},'Lag oppdrag'),say,result)
+    el('button',{type:'button',class:'gold',onclick:make},'Lag oppdrag'),say,result,earlier.length>0&&el('details',{},el('summary',{},'Tidligere oppdrag ('+earlier.length+')'),el('div',{class:'tasks'},earlier.slice(0,20).map(b=>el('button',{type:'button',class:'plain',onclick:()=>{out.value=b.text;json=JSON.stringify(b.data||{text:b.text},null,1);files=[];alone=0;send.hidden=true;result.hidden=false;result.scrollIntoView({block:'nearest'})}},date(b.added)+' · '+b.title)))))
 }

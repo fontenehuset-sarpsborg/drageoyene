@@ -3,7 +3,7 @@
 import {el,fill,tag,block,date,field,sheet} from '../ui.mjs'
 import {versionsOf,judge,journeyOf} from './versions.mjs'
 import {stageName} from '../brief.mjs'
-import {statement,statementId,contentHash,check,actions} from '../approval.mjs'
+import {statement,statementId,contentHash,check,actions,steps} from '../approval.mjs'
 import {canSign,sign} from '../passkey.mjs'
 import {owner,signingKeys} from '../owner-data.mjs'
 
@@ -64,6 +64,7 @@ export function approvalPanel(ws,lab,own={}){
         if(j.status==='rejected')put('Ta opp igjen',async()=>{await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to:'iteration',verdict:'reopened',clears:j.stops,comment:''});await again()})
         else{
           if(j.status==='none'&&j.steps[4].state!=='done')put(v.mechanic||v.stage!=='idea'?'Klar for manuell testing':'Har en prototype',()=>step(v,v.mechanic||v.stage!=='idea'?'testing':'prototype'))
+          if(j.status==='none'&&j.steps[4].state==='done')put('Ikke klar likevel',()=>step(v,'iteration'))
           if(j.status==='none')put('Godkjenn',()=>yes(v,'approve','Godkjenn '+title(v),'Du godkjenner akkurat denne versjonen. Endres den, må du godkjenne på nytt. Den blir ikke lagt inn i hovedspillet av seg selv.'))
           if(j.status==='approved'&&!j.problem)put('Gi lov til å bygge inn',()=>yes(v,'ready','Gi lov til å bygge inn','Du gir lov til at denne versjonen kan bygges inn i hovedspillet. Når endringen er ferdig bygget, signerer du for akkurat den før den når spillerne.'),'gold')
           if(j.status==='ready'){put('Bekreft at den er i spillet',()=>yes(v,'integrated','Bekreft at den er i spillet','Bekreft bare når du har sett versjonen i hovedspillet.'));buttons.push(el('a',{class:'button',href:'#eier'},'Slipp endringen inn'))}
@@ -73,7 +74,7 @@ export function approvalPanel(ws,lab,own={}){
       }
       const p=j.problem&&problems[j.problem]
       return el('article',{},el('h3',{},title(v)),j.status==='rejected'&&el('p',{},tag('blocked','Avvist')),
-        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(['approved','ready','integrated'].includes(s.id)?'Signert av deg':''):'Ikke gjort',s.at?' · '+date(s.at):'')))),
+        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Neste: '+s.about):null))),
         p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),el('div',{class:'actions'},buttons))
     }))
     const all=ws.all('approval',a=>a.lab===lab.id)
@@ -82,5 +83,5 @@ export function approvalPanel(ws,lab,own={}){
   draw()
   // Another tab or a sync may have changed the picture.
   const off=ws.watch(()=>{if(box.isConnected&&!box.contains(document.activeElement))again()});addEventListener('hashchange',off,{once:true})
-  return [el('p',{},'Automatiske tester og tekniske vurderinger hjelper deg å velge. Bare du kan godkjenne, med ansikt, fingeravtrykk eller skjermlås.'),say,box,block('Historikk',log)]
+  return [el('details',{},el('summary',{},'Hva betyr stegene?'),el('dl',{},steps.map(([,name,about])=>el('div',{},el('dt',{},name),el('dd',{},about))))),el('p',{},'Automatiske tester og tekniske vurderinger hjelper deg å velge. Bare du kan godkjenne, med ansikt, fingeravtrykk eller skjermlås.'),say,box,block('Historikk',log)]
 }

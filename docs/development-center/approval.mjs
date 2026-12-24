@@ -95,7 +95,9 @@ export async function verdict(version,records,owner,current=null){
 
 // One picture of how far a version has come and who says so. Automatic tests
 // and a technical review are evidence. They never move the owner's steps.
-export const steps=Object.freeze([['idea','Idé'],['prototype','Prototype'],['auto','Automatisk testet'],['technical','Teknisk validert'],['manual','Klar for manuell testing'],['approved','Godkjent av eieren'],['ready','Klar for integrasjon'],['integrated','Integrert i hovedspillet']])
+export const steps=Object.freeze([
+  ['idea','Idé','En tanke eller en skisse.'],['prototype','Prototype','Noe du kan prøve.'],['auto','Automatisk testet','En maskin har prøvd den og sett at den ikke stopper.'],['technical','Teknisk validert','Claude eller ChatGPT har gått gjennom hvordan den er laget.'],
+  ['manual','Klar for manuell testing','Nå er det din tur til å prøve den.'],['approved','Godkjent av eieren','Du har sagt ja, med signatur.'],['ready','Klar for integrasjon','Du har gitt lov til å bygge den inn, med signatur.'],['integrated','Integrert i hovedspillet','Spillerne har den.']])
 export async function journey(version,{records=[],evidence=[],owner,engine=null}){
   const v=await verdict(version,records,owner,engine),now=await contentHash(version),stage=version.stage,playable=!!(version.mechanic||version.design)||!['idea'].includes(stage)
   const last=kind=>evidence.filter(e=>e.version===version.id&&e.kind===kind&&e.content===now&&(!engine||!e.engine||e.engine===engine)).sort((a,b)=>a.at<b.at?1:-1)[0]
@@ -103,8 +105,8 @@ export async function journey(version,{records=[],evidence=[],owner,engine=null}
   const proof=(id)=>{const e=last(id);return e?{state:e.result==='pass'?'done':'fail',who:e.by,at:e.at,text:e.text}:{state:'todo'}}
   const states={idea:{state:'done'},prototype:{state:playable?'done':'todo'},auto:proof('auto'),technical:proof('technical'),manual:{state:['testing','manual','feedback','approved','ready','integrated'].includes(stage)&&playable?'done':'todo'},
     approved:{state:rank>=1?'done':'todo'},ready:{state:rank>=2?'done':'todo'},integrated:{state:rank>=3?'done':'todo'}}
-  if(v.shipped)for(const id of ['prototype','manual','approved','ready','integrated'])states[id]={state:'done',who:'Spillet'}
-  return {...v,steps:steps.map(([id,name])=>({id,name,...states[id]}))}
+  if(v.shipped)for(const id of ['prototype','manual','approved','ready','integrated'])states[id]={state:'done'}
+  return {...v,steps:steps.map(([id,name,about])=>({id,name,about,...states[id]}))}
 }
 
 // ---- The frozen game ------------------------------------------------------
