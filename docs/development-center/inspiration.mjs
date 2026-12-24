@@ -167,7 +167,8 @@ export function board(ws,lab){
   }
   // Tiles come a screenful at a time, so a library of thousands opens at once.
   const more=el('button',{type:'button',class:'more',onclick:()=>grow()}),near=typeof IntersectionObserver==='function'?new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))grow()},{rootMargin:'600px'}):null
-  let list=[]
+  let list=[],drawn=''
+  const mark=()=>[...visible(),...(lab?ws.all('set',s=>s.lab===lab.id):[])].map(r=>r.id+r.updated).join()+base().length
   const tile=r=>{
     const kind=kindOf(r.file.ext),b=el('button',{type:'button',class:'tile','aria-pressed':selecting?chosen.has(r.id):null,onclick:()=>{
       if(selecting){const on=!chosen.has(r.id);on?chosen.add(r.id):chosen.delete(r.id);b.setAttribute('aria-pressed',String(on));drawBar();return}
@@ -180,7 +181,7 @@ export function board(ws,lab){
   function tail(){more.hidden=view.shown>=list.length;more.textContent='Vis flere ('+(list.length-view.shown)+' igjen)'}
   function grow(){if(view.shown>=list.length||!grid.isConnected)return;grid.append(...list.slice(view.shown,view.shown+60).map(tile));view.shown+=60;tail()}
   function draw(){
-    const all=base();list=visible()
+    const all=base();list=visible();drawn=mark()
     drawSets();drawBar();view.shown=Math.max(60,Math.min(view.shown,Math.ceil(list.length/60)*60));tail()
     fill(grid,list.length?list.slice(0,view.shown).map(tile):el('p',{class:'empty'},all.length?view.only==='loose'?view.q.trim()?'Alle treff på «'+view.q.trim()+'» har fått kategori. Søk etter noe annet, eller fjern søket.':'Alle har fått kategori.':view.set&&!ws.get(view.set)?.refs.length?'Samlingen er tom. Trykk Velg flere under Alle, merk bildene og velg I samling.':'Ingen referanser passer filteret.':'Tavla er tom. Legg til skjermbilder, skisser, videoer eller 3D-filer du liker.'))
     tools.hidden=!all.length;drawWords()
@@ -201,8 +202,9 @@ export function board(ws,lab){
   const filtered=el('p',{class:'filtered'})
   drawFilters()
   const tools=el('div',{class:'stackform'},sets,el('div',{class:'actions'},el('button',{type:'button',onclick:()=>{selecting=!selecting;if(!selecting)stop();draw()}},'Velg flere'),el('details',{class:'inline'},el('summary',{},'Filtrer og sorter'),filters)),search,filtered,!lab&&el('p',{class:'fine'},'Samlinger lages inne i et laboratorium.'))
-  // A sync, a restored backup or another tab may add pictures at any time.
-  let soon;const off=ws.watch(()=>{clearTimeout(soon);soon=setTimeout(()=>{if(grid.isConnected&&!busy&&!selecting&&!document.querySelector('dialog[open]'))draw()},200)})
+  // A sync, a restored backup or another tab may add pictures at any time. Draw
+  // only when something differs, so a tap is never lost to a needless redraw.
+  let soon;const off=ws.watch(()=>{clearTimeout(soon);soon=setTimeout(()=>{if(grid.isConnected&&!busy&&!selecting&&!document.querySelector('dialog[open]')&&mark()!==drawn)draw()},200)})
   draw();near?.observe(more);addEventListener('hashchange',()=>{near?.disconnect();off();clearTimeout(soon)},{once:true})
   // Back from a picture: the same place on the board.
   if(view.scroll&&trail.back)requestAnimationFrame(()=>scrollTo(0,view.scroll));trail.back=false
