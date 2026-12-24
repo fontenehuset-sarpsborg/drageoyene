@@ -1,9 +1,1221 @@
 {
  "generated": {
-  "at": "2026-12-24T12:48:21.175Z",
-  "parentCommit": "bb7716e"
+  "at": "2026-12-24T14:21:04.089Z",
+  "parentCommit": "ce10a45"
  },
- "schema": 1,
+ "schema": 2,
+ "notes": [
+  "PROJECT-STATUS.md",
+  "ROADMAP.md",
+  "KNOWN-ISSUES.md",
+  "DECISIONS.md",
+  "GAME-DESIGN.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "design/ART-DIRECTION.md",
+  "design/PRODUCTION-ARCHITECTURE-2.md",
+  "design/DEVELOPMENT-CENTER.md",
+  "studio/README.md"
+ ],
+ "parts": [
+  {
+   "kind": "tail",
+   "ids": [
+    "ember",
+    "duskfire",
+    "star",
+    "ribbon",
+    "candle",
+    "comet"
+   ],
+   "triangles": 5736,
+   "name": "Flamme"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "voltclaw",
+    "sunburst",
+    "nightbolt",
+    "brine",
+    "kite",
+    "squall"
+   ],
+   "triangles": 384,
+   "name": "Lynbolt"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "brook",
+    "jade",
+    "puff",
+    "sprig",
+    "coral"
+   ],
+   "triangles": 2360,
+   "name": "Bølge"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "ashdrift",
+    "cinderwing",
+    "tempest",
+    "skytide",
+    "soot"
+   ],
+   "triangles": 2736,
+   "name": "Røykspiral"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "nightveil",
+    "wraith",
+    "umbra",
+    "eclipse"
+   ],
+   "triangles": 3792,
+   "name": "Åndelys"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "briar",
+    "cinder",
+    "thicket",
+    "flint"
+   ],
+   "triangles": 168,
+   "name": "Steinklubbe"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "opal",
+    "aurora",
+    "glacier",
+    "glass"
+   ],
+   "triangles": 204,
+   "name": "Iskrystall"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "fern",
+    "acorn",
+    "nettle"
+   ],
+   "triangles": 2360,
+   "name": "Blader"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "sunroot",
+    "orchid",
+    "moth"
+   ],
+   "triangles": 3560,
+   "name": "Blomst"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "dew"
+   ],
+   "triangles": 1880,
+   "name": "Duggdråpe"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "thimble"
+   ],
+   "triangles": 896,
+   "name": "Tornekule"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "bell"
+   ],
+   "triangles": 1880,
+   "name": "Isklokke"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "hook"
+   ],
+   "triangles": 1036,
+   "name": "Sigd med krok"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "fox"
+   ],
+   "triangles": 2040,
+   "name": "Revehale"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "amber"
+   ],
+   "triangles": 144,
+   "name": "Ravskjold"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "lace"
+   ],
+   "triangles": 1048,
+   "name": "Månebue"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "rime"
+   ],
+   "triangles": 120,
+   "name": "Frosttenner"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "dawn"
+   ],
+   "triangles": 3400,
+   "name": "Solfjær"
+  },
+  {
+   "kind": "tail",
+   "ids": [
+    "solstice"
+   ],
+   "triangles": 968,
+   "name": "Vintersol"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "fern",
+    "briar",
+    "thicket",
+    "sunroot",
+    "jade",
+    "sprig",
+    "dew"
+   ],
+   "triangles": 5612,
+   "name": "Bladvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "brook",
+    "brine",
+    "opal",
+    "aurora",
+    "skytide",
+    "bell"
+   ],
+   "triangles": 5612,
+   "name": "Bølgevinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "ashdrift",
+    "cinderwing",
+    "wraith",
+    "puff",
+    "fox"
+   ],
+   "triangles": 5612,
+   "name": "Røykvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "cinder",
+    "flint",
+    "acorn",
+    "squall",
+    "comet"
+   ],
+   "triangles": 5612,
+   "name": "Steinvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "ember",
+    "sunburst",
+    "star",
+    "soot"
+   ],
+   "triangles": 5612,
+   "name": "Flammevinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "voltclaw",
+    "tempest",
+    "kite",
+    "eclipse"
+   ],
+   "triangles": 5612,
+   "name": "Lynvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "duskfire",
+    "nightveil",
+    "nightbolt",
+    "umbra"
+   ],
+   "triangles": 5612,
+   "name": "Skyggevinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "coral",
+    "candle",
+    "orchid"
+   ],
+   "triangles": 5612,
+   "name": "Blomstervinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "glacier",
+    "rime"
+   ],
+   "triangles": 5612,
+   "name": "Isvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "thimble"
+   ],
+   "triangles": 5612,
+   "name": "Buet bladvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "glass"
+   ],
+   "triangles": 5612,
+   "name": "Glassvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "nettle"
+   ],
+   "triangles": 5612,
+   "name": "Lang lynvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "moth"
+   ],
+   "triangles": 5612,
+   "name": "Møllvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "hook"
+   ],
+   "triangles": 9560,
+   "name": "Wyvern-vinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "amber"
+   ],
+   "triangles": 5612,
+   "name": "Ravvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "lace"
+   ],
+   "triangles": 5612,
+   "name": "Månevinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "dawn"
+   ],
+   "triangles": 5612,
+   "name": "Daggryvinge"
+  },
+  {
+   "kind": "wing",
+   "ids": [
+    "solstice"
+   ],
+   "triangles": 5612,
+   "name": "Vintervinge"
+  },
+  {
+   "kind": "crest",
+   "ids": [
+    "duskfire",
+    "wraith",
+    "sunburst",
+    "tempest",
+    "nightbolt",
+    "briar",
+    "opal",
+    "thicket",
+    "aurora",
+    "skytide",
+    "coral",
+    "acorn",
+    "squall",
+    "glacier",
+    "orchid",
+    "moth",
+    "bell",
+    "hook",
+    "fox",
+    "amber",
+    "lace",
+    "rime"
+   ],
+   "triangles": 908,
+   "name": "Kam og hornringer"
+  },
+  {
+   "kind": "crest",
+   "ids": [
+    "cinderwing",
+    "brine",
+    "kite",
+    "cinder",
+    "sunroot",
+    "flint",
+    "ribbon",
+    "candle",
+    "thimble",
+    "glass",
+    "nettle"
+   ],
+   "triangles": 448,
+   "name": "Hornringer"
+  },
+  {
+   "kind": "crest",
+   "ids": [
+    "umbra",
+    "eclipse",
+    "solstice"
+   ],
+   "triangles": 2170,
+   "name": "Skyggekrone"
+  },
+  {
+   "kind": "crest",
+   "ids": [
+    "star",
+    "comet",
+    "dawn"
+   ],
+   "triangles": 2170,
+   "name": "Flammekrone"
+  },
+  {
+   "kind": "crest",
+   "ids": [
+    "jade"
+   ],
+   "triangles": 2170,
+   "name": "Røykkrone"
+  },
+  {
+   "kind": "shoulder",
+   "ids": [
+    "wraith",
+    "nightbolt",
+    "aurora",
+    "skytide",
+    "glacier",
+    "orchid",
+    "amber",
+    "lace",
+    "rime"
+   ],
+   "triangles": 754,
+   "name": "Skulderskjell"
+  },
+  {
+   "kind": "shoulder",
+   "ids": [
+    "umbra",
+    "star",
+    "jade",
+    "comet",
+    "eclipse",
+    "dawn",
+    "solstice"
+   ],
+   "triangles": 1202,
+   "name": "Kongelig skulderrustning"
+  },
+  {
+   "kind": "mark",
+   "ids": [
+    "brook",
+    "fern",
+    "ashdrift",
+    "cinderwing",
+    "thicket",
+    "aurora",
+    "jade",
+    "puff",
+    "acorn",
+    "candle",
+    "orchid",
+    "dew",
+    "soot",
+    "dawn"
+   ],
+   "triangles": 2457,
+   "name": "Bølgemerke"
+  },
+  {
+   "kind": "mark",
+   "ids": [
+    "voltclaw",
+    "sunburst",
+    "tempest",
+    "nightbolt",
+    "brine",
+    "umbra",
+    "kite",
+    "skytide",
+    "squall",
+    "comet",
+    "nettle",
+    "amber",
+    "rime",
+    "solstice"
+   ],
+   "triangles": 2521,
+   "name": "Lynmerke"
+  },
+  {
+   "kind": "mark",
+   "ids": [
+    "duskfire",
+    "nightveil",
+    "wraith",
+    "briar",
+    "opal",
+    "sprig",
+    "flint",
+    "glacier",
+    "eclipse",
+    "thimble",
+    "glass",
+    "bell",
+    "fox",
+    "lace"
+   ],
+   "triangles": 2449,
+   "name": "Månemerke"
+  },
+  {
+   "kind": "mark",
+   "ids": [
+    "cinder",
+    "star",
+    "sunroot",
+    "coral",
+    "moth",
+    "hook"
+   ],
+   "triangles": 2469,
+   "name": "Flammemerke"
+  },
+  {
+   "kind": "body",
+   "variant": "sail",
+   "ids": [
+    "ribbon"
+   ],
+   "triangles": 2976,
+   "name": "Nakkeseil"
+  },
+  {
+   "kind": "body",
+   "variant": "coil",
+   "ids": [
+    "ribbon"
+   ],
+   "triangles": 10620,
+   "name": "Kveil"
+  }
+ ],
+ "clips": [
+  {
+   "id": "idle",
+   "seconds": 3
+  },
+  {
+   "id": "walk",
+   "seconds": 1.1
+  },
+  {
+   "id": "flight",
+   "seconds": 1.35
+  },
+  {
+   "id": "strike",
+   "seconds": 1.42
+  }
+ ],
+ "buildings": [
+  {
+   "id": "fire",
+   "name": "Ember Den",
+   "place": "Starfall Cay",
+   "levels": 1,
+   "parts": 2,
+   "triangles": 6112
+  },
+  {
+   "id": "tide",
+   "name": "Tide Hall",
+   "place": "Starfall Cay",
+   "levels": 1,
+   "parts": 2,
+   "triangles": 27348
+  },
+  {
+   "id": "grove",
+   "name": "Blossom Lodge",
+   "place": "Starfall Cay",
+   "levels": 1,
+   "parts": 2,
+   "triangles": 41012
+  },
+  {
+   "id": "star",
+   "name": "Moon Spire",
+   "place": "Starfall Cay",
+   "levels": 1,
+   "parts": 2,
+   "triangles": 7716
+  },
+  {
+   "id": "lodge",
+   "name": "Keeper’s Lodge",
+   "place": "Starfall Cay",
+   "levels": 1,
+   "parts": 185,
+   "triangles": 28360
+  },
+  {
+   "id": "harbour",
+   "name": "Harbour",
+   "place": "Starfall Cay",
+   "levels": 1,
+   "parts": 136,
+   "triangles": 3988
+  },
+  {
+   "id": "land",
+   "name": "Starfall Cay",
+   "place": "Landskap",
+   "levels": 1,
+   "parts": 12,
+   "triangles": 329998
+  },
+  {
+   "id": "mill",
+   "name": "Sungrain Mill",
+   "place": "Graphics Lab",
+   "levels": 3,
+   "parts": 2,
+   "triangles": 7890
+  },
+  {
+   "id": "tower",
+   "name": "Pearl Observatory",
+   "place": "Graphics Lab",
+   "levels": 3,
+   "parts": 2,
+   "triangles": 10650
+  },
+  {
+   "id": "den",
+   "name": "Ember Den, lab",
+   "place": "Graphics Lab",
+   "levels": 3,
+   "parts": 5,
+   "triangles": 12400
+  },
+  {
+   "id": "isle",
+   "name": "Sunrise Cay",
+   "place": "Landskap",
+   "levels": 1,
+   "parts": 3,
+   "triangles": 15479
+  },
+  {
+   "id": "perch",
+   "name": "Suncrest Landing",
+   "place": "Kampområde",
+   "levels": 1,
+   "parts": 1,
+   "triangles": 4976
+  },
+  {
+   "id": "ring",
+   "name": "Training Ring",
+   "place": "Kampområde",
+   "levels": 1,
+   "parts": 7,
+   "triangles": 23804
+  },
+  {
+   "id": "chest",
+   "name": "Treasure Chest",
+   "place": "Rekvisitt",
+   "levels": 1,
+   "parts": 1,
+   "triangles": 1016
+  },
+  {
+   "id": "egg",
+   "name": "Egg Pedestal",
+   "place": "Rekvisitt",
+   "levels": 1,
+   "parts": 1,
+   "triangles": 804
+  }
+ ],
+ "effects": [
+  {
+   "id": "ember",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Fire",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Fire",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Solar Burst",
+     "element": "Fire",
+     "desc": "Burn for 6 HP twice.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Inferno",
+     "element": "Fire",
+     "desc": "Add 18 base damage if already burning. Burn for 7 HP twice.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Phoenix Flare",
+     "element": "Fire",
+     "desc": "Burn for 10 HP twice.",
+     "ally": false,
+     "spread": false
+    }
+   ]
+  },
+  {
+   "id": "brook",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Water",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Water",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Tidal Wave",
+     "element": "Water",
+     "desc": "Wash burns off all allies.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Healing Rain",
+     "element": "Water",
+     "desc": "Heal one ally for 26 and the others for 6. Give the target 45% Veil. Cleanse all burns, poison, Haze and Freeze. Your healing passive also triggers.",
+     "ally": true,
+     "spread": true
+    },
+    {
+     "move": "ultimate",
+     "name": "Spring Surge",
+     "element": "Water",
+     "desc": "Heal each ally by 12. Clear all burns.",
+     "ally": false,
+     "spread": false
+    }
+   ]
+  },
+  {
+   "id": "fern",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Nature",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Nature",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Primal Force",
+     "element": "Nature",
+     "desc": "Cut the next hit on each ally by 30%.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Thorn Armor",
+     "element": "Nature",
+     "desc": "Guard one ally against 65% of the next direct hit. Return 22 HP of damage to the attacker when hit.",
+     "ally": true,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Wild Rampart",
+     "element": "Nature",
+     "desc": "Cut the next hit on each ally by 55%.",
+     "ally": false,
+     "spread": false
+    }
+   ]
+  },
+  {
+   "id": "voltclaw",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Electric",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Electric",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Forked Spark",
+     "element": "Electric",
+     "desc": "Chain 50% attack to one other foe.",
+     "ally": false,
+     "spread": true
+    },
+    {
+     "move": "signature",
+     "name": "Storm Cage",
+     "element": "Electric",
+     "desc": "Stun the announced attacker to cancel its move. Against another rival, drain one focus instead.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Sky Breaker",
+     "element": "Electric",
+     "desc": "Chain 60% attack to both other foes.",
+     "ally": false,
+     "spread": true
+    }
+   ]
+  },
+  {
+   "id": "ashdrift",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Smoke",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Smoke",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Drifting Haze",
+     "element": "Smoke",
+     "desc": "Haze halves the target’s next hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Venom Cloud",
+     "element": "Smoke",
+     "desc": "Poison a rival for 9 HP after each of its team’s next three actions. Poison stacks with Burn.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Smoke Screen",
+     "element": "Smoke",
+     "desc": "Haze the target and all other rivals without Smoke.",
+     "ally": false,
+     "spread": true
+    }
+   ]
+  },
+  {
+   "id": "cinderwing",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Fire",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Fire",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Coal Fan",
+     "element": "Smoke",
+     "desc": "Hit one other foe for 40% attack.",
+     "ally": false,
+     "spread": true
+    },
+    {
+     "move": "signature",
+     "name": "Ember Slash",
+     "element": "Fire",
+     "desc": "Cleave the whole enemy team. Each side hit uses 31% of attack. Each hit leaves a burn.",
+     "ally": false,
+     "spread": true
+    },
+    {
+     "move": "ultimate",
+     "name": "Cinderstorm",
+     "element": "Fire",
+     "desc": "Hit both others for 50% attack.",
+     "ally": false,
+     "spread": true
+    }
+   ]
+  },
+  {
+   "id": "duskfire",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Fire",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Fire",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Black Flame",
+     "element": "Fire",
+     "desc": "Extend an existing burn by one tick.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Detonate",
+     "element": "Fire",
+     "desc": "Consume all remaining Burn and Poison on one target. Add 18 plus their remaining damage to the base hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Obsidian Pyre",
+     "element": "Dark",
+     "desc": "Black fire burns for 7 HP twice.",
+     "ally": false,
+     "spread": false
+    }
+   ]
+  },
+  {
+   "id": "nightveil",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Dark",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Dark",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Ghostlight",
+     "element": "Dark",
+     "desc": "Cut the next spell on each ally by 50%.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Shadow Step",
+     "element": "Dark",
+     "desc": "Slip past Ward, Veil and Thorns. Strip all three before striking. Dodge can still evade it.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Phantom Tide",
+     "element": "Dark",
+     "desc": "Cut the next spell on each ally by 80%.",
+     "ally": false,
+     "spread": false
+    }
+   ]
+  },
+  {
+   "id": "wraith",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Smoke",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Smoke",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Veil of Mists",
+     "element": "Smoke",
+     "desc": "Dodge the next hit if Wraith is unmarked.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Frostbite",
+     "element": "Smoke",
+     "desc": "Freeze a rival. The next direct hit breaks the ice and deals 40% more damage, even from another dragon.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Moon Mirage",
+     "element": "Dark",
+     "desc": "Dodge even while marked. Haze the target.",
+     "ally": false,
+     "spread": false
+    }
+   ]
+  },
+  {
+   "id": "nightbolt",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Dark",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Dark",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Silent Bolt",
+     "element": "Dark",
+     "desc": "Knock out a foe to refund 1 focus.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Storm Reap",
+     "element": "Electric",
+     "desc": "A knockout gives each survivor on your team one focus. Your finisher passive applies below half HP.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "ultimate",
+     "name": "Thunder Hunt",
+     "element": "Electric",
+     "desc": "Deal 16 extra to a foe below half HP.",
+     "ally": false,
+     "spread": false
+    }
+   ]
+  },
+  {
+   "id": "umbra",
+   "moves": [
+    {
+     "move": "attack",
+     "name": "Strike",
+     "element": "Dark",
+     "desc": "Gain 1 focus. Physical hit.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "mark",
+     "name": "Mark",
+     "element": "Dark",
+     "desc": "Gain 2 focus. Mark for the next spell to hit 20% harder or trigger a combo.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "skill",
+     "name": "Dark Siphon",
+     "element": "Dark",
+     "desc": "Drain up to 10 HP from the target.",
+     "ally": false,
+     "spread": false
+    },
+    {
+     "move": "signature",
+     "name": "Soul Tide",
+     "element": "Dark",
+     "desc": "Strike all rivals and drain up to 7 HP per foe hit. Each side hit uses 25% of attack.",
+     "ally": false,
+     "spread": true
+    },
+    {
+     "move": "ultimate",
+     "name": "Total Eclipse",
+     "element": "Dark",
+     "desc": "Drain up to 18 HP. Both others take 45% attack.",
+     "ally": false,
+     "spread": true
+    }
+   ]
+  }
+ ],
+ "references": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references"
+ },
  "evidence": "2026-12-20",
  "recordsUpdated": "2026-12-24",
  "goal": 300,
@@ -26,6 +1238,25 @@
    "role": "Bruiser",
    "parents": [],
    "body": "classic",
+   "model": {
+    "parts": 26,
+    "triangles": 70648,
+    "battle": 26354,
+    "gesture": "Lifts its chin for two little puffs of heat.",
+    "colors": [
+     "#dc4030",
+     "#fb6d39",
+     "#ffd291",
+     "#ff9224",
+     "#fff17b"
+    ]
+   },
+   "skill": "Solar Burst",
+   "trait": "Banked heat",
+   "passive": "Last Ember",
+   "effect": "Deal 22% more damage at half health or less.",
+   "hp": 121,
+   "attack": 24,
    "ages": [
     "adult"
    ],
@@ -46,6 +1277,25 @@
    "role": "Healer",
    "parents": [],
    "body": "classic",
+   "model": {
+    "parts": 26,
+    "triangles": 70848,
+    "battle": 26663,
+    "gesture": "Tests the current with one wing, then the other.",
+    "colors": [
+     "#27bccc",
+     "#62faf0",
+     "#fdebc4",
+     "#25f3e3",
+     "#9bfffc"
+    ]
+   },
+   "skill": "Tidal Wave",
+   "trait": "River sense",
+   "passive": "Spring Tide",
+   "effect": "Spells restore 14 HP to the most injured teammate.",
+   "hp": 115,
+   "attack": 24,
    "ages": [
     "adult"
    ],
@@ -63,6 +1313,25 @@
    "role": "Tank",
    "parents": [],
    "body": "classic",
+   "model": {
+    "parts": 26,
+    "triangles": 70848,
+    "battle": 26663,
+    "gesture": "Bows its heavy head and closes its eyes.",
+    "colors": [
+     "#88ac30",
+     "#bde748",
+     "#ffde91",
+     "#eadc4b",
+     "#f7ff9c"
+    ]
+   },
+   "skill": "Primal Force",
+   "trait": "Thick hide",
+   "passive": "Stone Shell",
+   "effect": "Take 18% less damage from direct hits.",
+   "hp": 156,
+   "attack": 17,
    "ages": [
     "adult"
    ],
@@ -80,6 +1349,25 @@
    "role": "Assassin",
    "parents": [],
    "body": "classic",
+   "model": {
+    "parts": 24,
+    "triangles": 70304,
+    "battle": 26847,
+    "gesture": "Spots a spark and snaps its gaze after it.",
+    "colors": [
+     "#ffbf19",
+     "#ffee50",
+     "#fff0a2",
+     "#ffef3d",
+     "#fffdbb"
+    ]
+   },
+   "skill": "Forked Spark",
+   "trait": "Quick paws",
+   "passive": "Live Current",
+   "effect": "The first hit deals 12% more damage.",
+   "hp": 76,
+   "attack": 36,
    "ages": [
     "adult"
    ],
@@ -100,6 +1388,25 @@
     "brook"
    ],
    "body": "classic",
+   "model": {
+    "parts": 24,
+    "triangles": 71224,
+    "battle": 26615,
+    "gesture": "Fans a lazy curl of smoke with both wings.",
+    "colors": [
+     "#897f94",
+     "#bcb0c5",
+     "#ebdccd",
+     "#f2c3ab",
+     "#fff4df"
+    ]
+   },
+   "skill": "Drifting Haze",
+   "trait": "Soft wings",
+   "passive": "Soft Landing",
+   "effect": "Reduce the first hit taken by 10%.",
+   "hp": 114,
+   "attack": 24,
    "ages": [
     "baby",
     "young",
@@ -123,6 +1430,25 @@
     "ember"
    ],
    "body": "classic",
+   "model": {
+    "parts": 25,
+    "triangles": 71976,
+    "battle": 27093,
+    "gesture": "Stokes the coals with two strong wingbeats.",
+    "colors": [
+     "#c85130",
+     "#ff8d3e",
+     "#ffc085",
+     "#ff9732",
+     "#ffda87"
+    ]
+   },
+   "skill": "Coal Fan",
+   "trait": "Hot ash",
+   "passive": "Afterburn",
+   "effect": "A successful spell leaves a 4 HP burn for two turns.",
+   "hp": 152,
+   "attack": 31,
    "ages": [
     "baby",
     "young",
@@ -146,6 +1472,25 @@
     "cinderwing"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 76258,
+    "battle": 28899,
+    "gesture": "Raises one wing and opens its jaws for a breath of fire.",
+    "colors": [
+     "#722039",
+     "#c9393b",
+     "#e58e68",
+     "#ff6232",
+     "#ffd074"
+    ]
+   },
+   "skill": "Black Flame",
+   "trait": "Night sight",
+   "passive": "Last Light",
+   "effect": "Spells deal 18% more damage against a burning target.",
+   "hp": 130,
+   "attack": 50,
    "ages": [
     "baby",
     "young",
@@ -168,6 +1513,25 @@
     "duskfire"
    ],
    "body": "classic",
+   "model": {
+    "parts": 26,
+    "triangles": 73068,
+    "battle": 27307,
+    "gesture": "Turns slowly toward a sound and narrows its eyes.",
+    "colors": [
+     "#383c50",
+     "#535a6c",
+     "#799abe",
+     "#4fc5fa",
+     "#94faff"
+    ]
+   },
+   "skill": "Ghostlight",
+   "trait": "Silent flight",
+   "passive": "Cold Shadow",
+   "effect": "Reduce incoming spell damage by 10%.",
+   "hp": 118,
+   "attack": 27,
    "ages": [
     "baby",
     "young",
@@ -191,6 +1555,25 @@
     "nightveil"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 75008,
+    "battle": 28363,
+    "gesture": "Sways from horn to tail like a wisp of mist.",
+    "colors": [
+     "#574780",
+     "#8e79ae",
+     "#c4c5ea",
+     "#b58df8",
+     "#78fcf1"
+    ]
+   },
+   "skill": "Veil of Mists",
+   "trait": "Mist walker",
+   "passive": "Fade Away",
+   "effect": "The first strike below half health deals 40% less damage.",
+   "hp": 226,
+   "attack": 47,
    "ages": [
     "baby",
     "young",
@@ -214,6 +1597,25 @@
     "voltclaw"
    ],
    "body": "classic",
+   "model": {
+    "parts": 25,
+    "triangles": 71544,
+    "battle": 27477,
+    "gesture": "Opens its wings wide and drinks in the sun.",
+    "colors": [
+     "#ef6824",
+     "#ff9e20",
+     "#ffe9a3",
+     "#ffc821",
+     "#fff894"
+    ]
+   },
+   "skill": "Arc Flash",
+   "trait": "Superheated",
+   "passive": "Solar Flare",
+   "effect": "A full focus bar boosts spell damage by 18%.",
+   "hp": 134,
+   "attack": 51,
    "ages": [
     "baby",
     "young",
@@ -237,6 +1639,25 @@
     "voltclaw"
    ],
    "body": "classic",
+   "model": {
+    "parts": 25,
+    "triangles": 73896,
+    "battle": 27981,
+    "gesture": "Raises one wing to feel a change in the wind.",
+    "colors": [
+     "#4b638e",
+     "#8ea7bc",
+     "#efdfbc",
+     "#ffd144",
+     "#fff8ac"
+    ]
+   },
+   "skill": "Charged Cloud",
+   "trait": "Cloud runner",
+   "passive": "Static Fog",
+   "effect": "A marked rival deals 18% less damage.",
+   "hp": 164,
+   "attack": 39,
    "ages": [
     "baby",
     "young",
@@ -260,6 +1681,25 @@
     "voltclaw"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 73052,
+    "battle": 28337,
+    "gesture": "Lowers its head, then flicks its tail twice.",
+    "colors": [
+     "#33234f",
+     "#6747a0",
+     "#9381cc",
+     "#bb77ff",
+     "#ffec8c"
+    ]
+   },
+   "skill": "Silent Bolt",
+   "trait": "Silent strike",
+   "passive": "Night Hunt",
+   "effect": "Deal 24% more damage to a rival below half health.",
+   "hp": 141,
+   "attack": 70,
    "ages": [
     "baby",
     "young",
@@ -283,6 +1723,25 @@
     "voltclaw"
    ],
    "body": "classic",
+   "model": {
+    "parts": 25,
+    "triangles": 69844,
+    "battle": 26665,
+    "gesture": "Dips its snout as if tasting the spray.",
+    "colors": [
+     "#3988ad",
+     "#72e5ef",
+     "#f1dca0",
+     "#fbd16b",
+     "#fff0ab"
+    ]
+   },
+   "skill": "Salt Surge",
+   "trait": "Salt scales",
+   "passive": "Conductivity",
+   "effect": "When a spell lands, restore 8 HP to the weakest ally.",
+   "hp": 147,
+   "attack": 30,
    "ages": [
     "baby",
     "young",
@@ -306,6 +1765,25 @@
     "nightveil"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 70690,
+    "battle": 27111,
+    "gesture": "Guards its flank with a single outstretched wing.",
+    "colors": [
+     "#326853",
+     "#4b9979",
+     "#acbfa0",
+     "#e18083",
+     "#ffade8"
+    ]
+   },
+   "skill": "Thorn Ward",
+   "trait": "Barbed hide",
+   "passive": "Backlash",
+   "effect": "Reflect 8 HP on the first direct hit each turn.",
+   "hp": 241,
+   "attack": 26,
    "ages": [
     "baby",
     "young",
@@ -330,6 +1808,25 @@
     "nightbolt"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 78618,
+    "battle": 30139,
+    "gesture": "Folds both wings into a slow royal bow.",
+    "colors": [
+     "#251447",
+     "#572d76",
+     "#8c638f",
+     "#fc56ba",
+     "#ffe5ab"
+    ]
+   },
+   "skill": "Total Eclipse",
+   "trait": "Eclipse bearer",
+   "passive": "Crown of Dusk",
+   "effect": "Spells against marked foes deal 25% more damage and restore 12 HP.",
+   "hp": 203,
+   "attack": 78,
    "ages": [
     "baby",
     "young",
@@ -352,6 +1849,25 @@
     "tempest"
    ],
    "body": "classic",
+   "model": {
+    "parts": 25,
+    "triangles": 69844,
+    "battle": 26665,
+    "gesture": "Leans into a gust, then banks the other way.",
+    "colors": [
+     "#7543c1",
+     "#ad6dee",
+     "#f9da9d",
+     "#eaff7f",
+     "#fff8bf"
+    ]
+   },
+   "skill": "Thunder Trail",
+   "trait": "Tailwind",
+   "passive": "Live Wire",
+   "effect": "Deal 12% more damage to a full-health foe.",
+   "hp": 92,
+   "attack": 45,
    "ages": [
     "baby",
     "young",
@@ -375,6 +1891,25 @@
     "ashdrift"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 69508,
+    "battle": 26581,
+    "gesture": "Shows its copper plates with a deliberate turn.",
+    "colors": [
+     "#b95f39",
+     "#df8851",
+     "#f2b166",
+     "#edb051",
+     "#ffef99"
+    ]
+   },
+   "skill": "Flame Crown",
+   "trait": "Copper scales",
+   "passive": "Copper Guard",
+   "effect": "Take 40% less damage while at full health.",
+   "hp": 200,
+   "attack": 22,
    "ages": [
     "baby",
     "young",
@@ -398,6 +1933,25 @@
     "brine"
    ],
    "body": "classic",
+   "model": {
+    "parts": 28,
+    "triangles": 69912,
+    "battle": 26723,
+    "gesture": "Traces a crescent with the tip of its nose.",
+    "colors": [
+     "#637ed2",
+     "#78bcfb",
+     "#c3f1f8",
+     "#c89ae7",
+     "#fffbf9"
+    ]
+   },
+   "skill": "Moon Current",
+   "trait": "Pearl scales",
+   "passive": "Moon Lens",
+   "effect": "Spells deal 20% more damage.",
+   "hp": 144,
+   "attack": 47,
    "ages": [
     "baby",
     "young",
@@ -421,6 +1975,25 @@
     "sunroot"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 69868,
+    "battle": 26699,
+    "gesture": "Dips its horns and tosses them high.",
+    "colors": [
+     "#4d8444",
+     "#79bb51",
+     "#e4e7a8",
+     "#edbd58",
+     "#f7eb94"
+    ]
+   },
+   "skill": "Giant Root",
+   "trait": "Rooted",
+   "passive": "Antler Rush",
+   "effect": "Deal 18% more damage to a foe with higher current HP.",
+   "hp": 200,
+   "attack": 35,
    "ages": [
     "baby",
     "young",
@@ -444,6 +2017,25 @@
     "opal"
    ],
    "body": "classic",
+   "model": {
+    "parts": 30,
+    "triangles": 71412,
+    "battle": 27595,
+    "gesture": "Unfurls its wings in a wave of northern light.",
+    "colors": [
+     "#654ac9",
+     "#9e8dfe",
+     "#dfcaff",
+     "#62ffad",
+     "#e7ff8c"
+    ]
+   },
+   "skill": "Sky Rift",
+   "trait": "Polar wind",
+   "passive": "Polar Lights",
+   "effect": "Spells deal 26% more damage above half health.",
+   "hp": 170,
+   "attack": 65,
    "ages": [
     "baby",
     "young",
@@ -467,6 +2059,25 @@
     "aurora"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 79202,
+    "battle": 30373,
+    "gesture": "Tilts its face skyward and follows a falling star.",
+    "colors": [
+     "#e66331",
+     "#fda330",
+     "#ffeaae",
+     "#e8bd43",
+     "#fffebb"
+    ]
+   },
+   "skill": "Starfall",
+   "trait": "Starlight",
+   "passive": "Solar Crown",
+   "effect": "Deal 18% more damage on strong elemental hits.",
+   "hp": 202,
+   "attack": 78,
    "ages": [
     "baby",
     "young",
@@ -490,6 +2101,25 @@
     "fern"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 72900,
+    "battle": 27541,
+    "gesture": "Spreads its leaf wings to catch the morning light.",
+    "colors": [
+     "#78a22e",
+     "#b3d33f",
+     "#f8df99",
+     "#ff8334",
+     "#fff86a"
+    ]
+   },
+   "skill": "Sun Bloom",
+   "trait": "Sun fed",
+   "passive": "Bloom Chorus",
+   "effect": "Spells restore 8 HP to each living teammate.",
+   "hp": 153,
+   "attack": 31,
    "ages": [
     "baby",
     "young",
@@ -513,6 +2143,25 @@
     "kite"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 75404,
+    "battle": 28841,
+    "gesture": "Dips and lifts its wings like an incoming tide.",
+    "colors": [
+     "#5482c8",
+     "#86bbff",
+     "#ddeaff",
+     "#ffc148",
+     "#ffed91"
+    ]
+   },
+   "skill": "Cloudburst",
+   "trait": "Rain caller",
+   "passive": "Cloud Veil",
+   "effect": "Cut strong elemental hits against you by 35%.",
+   "hp": 222,
+   "attack": 46,
    "ages": [
     "baby",
     "young",
@@ -536,6 +2185,25 @@
     "orchid"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 75726,
+    "battle": 29145,
+    "gesture": "Lets its gaze flow one way and its tail the other.",
+    "colors": [
+     "#119675",
+     "#3ae4a9",
+     "#e0ffbf",
+     "#85ffb5",
+     "#f6ffcb"
+    ]
+   },
+   "skill": "Jade Flood",
+   "trait": "Jade scales",
+   "passive": "River Rush",
+   "effect": "Deal 16% more damage while above half health.",
+   "hp": 296,
+   "attack": 52,
    "ages": [
     "baby",
     "young",
@@ -559,6 +2227,25 @@
     "ashdrift"
    ],
    "body": "classic",
+   "model": {
+    "parts": 26,
+    "triangles": 70848,
+    "battle": 26663,
+    "gesture": "Puffs three times, lifting its nose higher each time.",
+    "colors": [
+     "#60c7ca",
+     "#8fe8ec",
+     "#fcf6d4",
+     "#f5afd7",
+     "#fdeeff"
+    ]
+   },
+   "skill": "Bubble Barrage",
+   "trait": "Bubble breath",
+   "passive": "Bubble Screen",
+   "effect": "Cut incoming hits by 28% while above half health.",
+   "hp": 111,
+   "attack": 26,
    "ages": [
     "baby",
     "young",
@@ -582,6 +2269,25 @@
     "fern"
    ],
    "body": "classic",
+   "model": {
+    "parts": 26,
+    "triangles": 70856,
+    "battle": 26651,
+    "gesture": "Checks both sides of the path and readies a leap.",
+    "colors": [
+     "#5fbb8d",
+     "#8ae655",
+     "#e8f0ae",
+     "#48d7cd",
+     "#d3fef9"
+    ]
+   },
+   "skill": "Briar Leap",
+   "trait": "Spring step",
+   "passive": "Briar Ambush",
+   "effect": "Deal 25% more damage to injured foes above half health.",
+   "hp": 76,
+   "attack": 36,
    "ages": [
     "baby",
     "young",
@@ -605,6 +2311,25 @@
     "cinder"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 69416,
+    "battle": 26553,
+    "gesture": "Tips back its head and gives one sharp snap.",
+    "colors": [
+     "#634647",
+     "#87605a",
+     "#e49d60",
+     "#ff6426",
+     "#ffd657"
+    ]
+   },
+   "skill": "Basalt Break",
+   "trait": "Basalt hide",
+   "passive": "Fault Line",
+   "effect": "Deal 18% more damage to foes with higher max HP.",
+   "hp": 164,
+   "attack": 29,
    "ages": [
     "baby",
     "young",
@@ -628,6 +2353,25 @@
     "kite"
    ],
    "body": "serpent",
+   "model": {
+    "parts": 20,
+    "triangles": 59524,
+    "battle": 24926,
+    "gesture": "Twists its head and tail through a figure of eight.",
+    "colors": [
+     "#d04d93",
+     "#f784be",
+     "#fde6a1",
+     "#fedd37",
+     "#fffba5"
+    ]
+   },
+   "skill": "Static Spiral",
+   "trait": "Wind dancer",
+   "passive": "Slipstream",
+   "effect": "Deal 15% more damage while at full health.",
+   "hp": 92,
+   "attack": 45,
    "ages": [
     "baby",
     "young",
@@ -651,6 +2395,25 @@
     "opal"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 72160,
+    "battle": 27291,
+    "gesture": "Cocks its head to listen, then answers with two notes.",
+    "colors": [
+     "#317cc3",
+     "#5bbee9",
+     "#f8d6c0",
+     "#ff836d",
+     "#ffe4bc"
+    ]
+   },
+   "skill": "Reef Chime",
+   "trait": "Reef call",
+   "passive": "Rescue Chime",
+   "effect": "On hit, restore 20 HP to the most injured teammate at half health or less.",
+   "hp": 183,
+   "attack": 36,
    "ages": [
     "baby",
     "young",
@@ -674,6 +2437,25 @@
     "thicket"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 72060,
+    "battle": 27275,
+    "gesture": "Tucks its chin under the shelter of its horns.",
+    "colors": [
+     "#985a31",
+     "#c28941",
+     "#f3d684",
+     "#99c54c",
+     "#eeff83"
+    ]
+   },
+   "skill": "Oakwall Roll",
+   "trait": "Oak plates",
+   "passive": "Curl Up",
+   "effect": "Take 32% less damage at half health or less.",
+   "hp": 238,
+   "attack": 25,
    "ages": [
     "baby",
     "young",
@@ -697,6 +2479,25 @@
     "fern"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 74976,
+    "battle": 28353,
+    "gesture": "Watches its flame flicker with a pair of quick head tilts.",
+    "colors": [
+     "#ef9233",
+     "#f9c755",
+     "#fff6be",
+     "#ffda44",
+     "#fff88c"
+    ]
+   },
+   "skill": "Wick Flare",
+   "trait": "Wax coat",
+   "passive": "Long Wick",
+   "effect": "Spells deal 30% more damage in neutral matchups.",
+   "hp": 115,
+   "attack": 38,
    "ages": [
     "baby",
     "young",
@@ -720,6 +2521,25 @@
     "cinder"
    ],
    "body": "classic",
+   "model": {
+    "parts": 25,
+    "triangles": 70304,
+    "battle": 26799,
+    "gesture": "Flares one wing against a sudden crosswind.",
+    "colors": [
+     "#4e5aa2",
+     "#839be1",
+     "#e8c788",
+     "#ffdf44",
+     "#fdf4a8"
+    ]
+   },
+   "skill": "Gale Sweep",
+   "trait": "Gust rider",
+   "passive": "Wind Shear",
+   "effect": "Cut incoming spells by 35%.",
+   "hp": 178,
+   "attack": 42,
    "ages": [
     "baby",
     "young",
@@ -743,6 +2563,25 @@
     "aurora"
    ],
    "body": "classic",
+   "model": {
+    "parts": 30,
+    "triangles": 71420,
+    "battle": 27583,
+    "gesture": "Turns to face the cold and gives a single slow blink.",
+    "colors": [
+     "#6babd0",
+     "#b6f5ff",
+     "#deffff",
+     "#40d7ef",
+     "#fcffff"
+    ]
+   },
+   "skill": "Crystal Surge",
+   "trait": "Glacial shell",
+   "passive": "Ice Bastion",
+   "effect": "Take 27% less damage from foes with lower max HP.",
+   "hp": 291,
+   "attack": 31,
    "ages": [
     "baby",
     "young",
@@ -766,6 +2605,25 @@
     "opal"
    ],
    "body": "classic",
+   "model": {
+    "parts": 31,
+    "triangles": 74768,
+    "battle": 28519,
+    "gesture": "Bows to a blossom and fans it with one wing.",
+    "colors": [
+     "#33a78f",
+     "#69edb1",
+     "#f8fbc1",
+     "#f383cb",
+     "#ffdfd6"
+    ]
+   },
+   "skill": "Petal Veil",
+   "trait": "Night bloom",
+   "passive": "Dew Mist",
+   "effect": "Every hit restores 7 HP to the most injured teammate.",
+   "hp": 233,
+   "attack": 46,
    "ages": [
     "baby",
     "young",
@@ -790,6 +2648,25 @@
     "cinder"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 80562,
+    "battle": 31111,
+    "gesture": "Draws back, then dives after an imaginary meteor.",
+    "colors": [
+     "#c6344c",
+     "#fd6d41",
+     "#fcc584",
+     "#f58423",
+     "#fff17b"
+    ]
+   },
+   "skill": "Meteor Pounce",
+   "trait": "Meteor core",
+   "passive": "Meteor Chase",
+   "effect": "Deal 30% more damage to foes at half health or less.",
+   "hp": 176,
+   "attack": 87,
    "ages": [
     "baby",
     "young",
@@ -814,6 +2691,25 @@
     "kite"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 77980,
+    "battle": 29797,
+    "gesture": "Veils its eyes while the wings slowly meet the light.",
+    "colors": [
+     "#40408b",
+     "#6d59bd",
+     "#c0acf4",
+     "#fbd160",
+     "#fcfabc"
+    ]
+   },
+   "skill": "Midnight Arc",
+   "trait": "Night sky",
+   "passive": "Moonshadow",
+   "effect": "Cut incoming hits by 45% on power turns.",
+   "hp": 290,
+   "attack": 60,
    "ages": [
     "baby",
     "young",
@@ -837,6 +2733,25 @@
     "puff"
    ],
    "body": "classic",
+   "model": {
+    "parts": 26,
+    "triangles": 70368,
+    "battle": 26519,
+    "gesture": "Bobs twice like a dewdrop on a leaf.",
+    "colors": [
+     "#66d7b5",
+     "#a7f6c7",
+     "#fff0c5",
+     "#26e6ff",
+     "#dcffff"
+    ]
+   },
+   "skill": "Dew Kiss",
+   "trait": "Morning mist",
+   "passive": "First Sip",
+   "effect": "The first heal on a wounded ally restores 5 extra HP.",
+   "hp": 115,
+   "attack": 24,
    "ages": [
     "baby",
     "young",
@@ -860,6 +2775,25 @@
     "ashdrift"
    ],
    "body": "classic",
+   "model": {
+    "parts": 24,
+    "triangles": 71224,
+    "battle": 26615,
+    "gesture": "Shakes the soot from its muzzle after a sneeze.",
+    "colors": [
+     "#614656",
+     "#99654e",
+     "#f0b382",
+     "#ff7130",
+     "#ffdb62"
+    ]
+   },
+   "skill": "Cinder Swipe",
+   "trait": "Coal paws",
+   "passive": "Warm Pads",
+   "effect": "Striking a burning rival restores 4 HP.",
+   "hp": 125,
+   "attack": 25,
    "ages": [
     "baby",
     "young",
@@ -883,6 +2817,25 @@
     "sprig"
    ],
    "body": "classic",
+   "model": {
+    "parts": 31,
+    "triangles": 70144,
+    "battle": 26817,
+    "gesture": "Flashes its thorns with a quick turn and a long stare.",
+    "colors": [
+     "#b37345",
+     "#ebaa55",
+     "#ffe49a",
+     "#aed858",
+     "#ffe586"
+    ]
+   },
+   "skill": "Burr Wall",
+   "trait": "Burr shell",
+   "passive": "Snag",
+   "effect": "The first rival to strike this dragon loses 6 HP.",
+   "hp": 194,
+   "attack": 21,
    "ages": [
     "baby",
     "young",
@@ -906,6 +2859,25 @@
     "glacier"
    ],
    "body": "classic",
+   "model": {
+    "parts": 28,
+    "triangles": 70266,
+    "battle": 27013,
+    "gesture": "Opens one wing at a time to catch a glint of light.",
+    "colors": [
+     "#234c68",
+     "#478aa4",
+     "#ddf1fb",
+     "#5cdaff",
+     "#f8ffff"
+    ]
+   },
+   "skill": "Prism Cut",
+   "trait": "Obsidian edge",
+   "passive": "Fine Edge",
+   "effect": "Strikes deal 15% more damage to rivals at full HP.",
+   "hp": 97,
+   "attack": 47,
    "ages": [
     "baby",
     "young",
@@ -929,6 +2901,25 @@
     "voltclaw"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 71820,
+    "battle": 27217,
+    "gesture": "Twitches both wings three times in rapid succession.",
+    "colors": [
+     "#6db426",
+     "#c3e338",
+     "#f6f7a4",
+     "#f3ff4f",
+     "#fffec5"
+    ]
+   },
+   "skill": "Stinging Lash",
+   "trait": "Prickly vines",
+   "passive": "Static Barbs",
+   "effect": "After taking a spell hit, the next strike deals 9 extra damage.",
+   "hp": 149,
+   "attack": 30,
    "ages": [
     "baby",
     "young",
@@ -952,6 +2943,25 @@
     "candle"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 73360,
+    "battle": 27675,
+    "gesture": "Flutters its wings, then settles with its face to the sun.",
+    "colors": [
+     "#ef812a",
+     "#ffcf53",
+     "#fff2cf",
+     "#fff064",
+     "#fffff0"
+    ]
+   },
+   "skill": "Lantern Dust",
+   "trait": "Sun dust",
+   "passive": "Sunspots",
+   "effect": "Spells against marked rivals restore 10 focus.",
+   "hp": 129,
+   "attack": 49,
    "ages": [
     "baby",
     "young",
@@ -975,6 +2985,25 @@
     "glass"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 71588,
+    "battle": 27119,
+    "gesture": "Nods with each of three soft chimes.",
+    "colors": [
+     "#829df2",
+     "#b2edff",
+     "#effcff",
+     "#df9adc",
+     "#fff7f0"
+    ]
+   },
+   "skill": "Chime of Ice",
+   "trait": "Frozen chime",
+   "passive": "Clear Note",
+   "effect": "Healing a marked ally also removes the mark.",
+   "hp": 185,
+   "attack": 37,
    "ages": [
     "baby",
     "young",
@@ -998,6 +3027,25 @@
     "squall"
    ],
    "body": "wyvern",
+   "model": {
+    "parts": 22,
+    "triangles": 70748,
+    "battle": 26379,
+    "gesture": "Follows a tight turn with one wing still raised.",
+    "colors": [
+     "#ac2248",
+     "#f35533",
+     "#fbd7a7",
+     "#f69432",
+     "#fff756"
+    ]
+   },
+   "skill": "Scythe Dive",
+   "trait": "Hooked tail",
+   "passive": "Crosswind",
+   "effect": "The first strike after switching in deals 20% more damage.",
+   "hp": 116,
+   "attack": 57,
    "ages": [
     "baby",
     "young",
@@ -1021,6 +3069,25 @@
     "nightveil"
    ],
    "body": "classic",
+   "model": {
+    "parts": 27,
+    "triangles": 72562,
+    "battle": 27591,
+    "gesture": "Flicks its smoky tail, then peeks sideways.",
+    "colors": [
+     "#ca482f",
+     "#ff8340",
+     "#ffdcaf",
+     "#54e6ea",
+     "#bdffff"
+    ]
+   },
+   "skill": "Phantom Trail",
+   "trait": "False trail",
+   "passive": "Decoy",
+   "effect": "The first time a rival marks this dragon, that rival is also marked.",
+   "hp": 184,
+   "attack": 38,
    "ages": [
     "baby",
     "young",
@@ -1045,6 +3112,25 @@
     "nettle"
    ],
    "body": "classic",
+   "model": {
+    "parts": 29,
+    "triangles": 72812,
+    "battle": 28289,
+    "gesture": "Slowly draws its wings in around its shoulders.",
+    "colors": [
+     "#db850e",
+     "#ffc448",
+     "#fff3b2",
+     "#6cf29d",
+     "#fff876"
+    ]
+   },
+   "skill": "Resin Guard",
+   "trait": "Amber plates",
+   "passive": "Hardening",
+   "effect": "Each hit taken reduces the next hit by 5%, up to 20%. Switching out resets the reduction.",
+   "hp": 298,
+   "attack": 32,
    "ages": [
     "baby",
     "young",
@@ -1068,6 +3154,25 @@
     "fox"
    ],
    "body": "classic",
+   "model": {
+    "parts": 28,
+    "triangles": 73078,
+    "battle": 28163,
+    "gesture": "Raises its wings in turn, as if weaving moonbeams.",
+    "colors": [
+     "#614f9c",
+     "#a481de",
+     "#ebdfff",
+     "#ff9cce",
+     "#fffbff"
+    ]
+   },
+   "skill": "Silver Thread",
+   "trait": "Silk mantle",
+   "passive": "Moon Pool",
+   "effect": "Healing another dragon also restores 12 HP to Moonlace.",
+   "hp": 228,
+   "attack": 45,
    "ages": [
     "baby",
     "young",
@@ -1091,6 +3196,25 @@
     "hook"
    ],
    "body": "classic",
+   "model": {
+    "parts": 28,
+    "triangles": 72788,
+    "battle": 28265,
+    "gesture": "Bares its fangs and tosses frost from its horns.",
+    "colors": [
+     "#3d65b2",
+     "#69affc",
+     "#d0effa",
+     "#45f1df",
+     "#edfffc"
+    ]
+   },
+   "skill": "Hail Bite",
+   "trait": "Frost bite",
+   "passive": "Cold Snap",
+   "effect": "The first strike below half HP deals 24 extra damage.",
+   "hp": 235,
+   "attack": 48,
    "ages": [
     "baby",
     "young",
@@ -1114,6 +3238,25 @@
     "amber"
    ],
    "body": "classic",
+   "model": {
+    "parts": 31,
+    "triangles": 76766,
+    "battle": 29481,
+    "gesture": "Sings three rising notes with wings held wide.",
+    "colors": [
+     "#ea6480",
+     "#ffa591",
+     "#fff1b7",
+     "#ffbc27",
+     "#fffbb8"
+    ]
+   },
+   "skill": "Morning Song",
+   "trait": "Song feathers",
+   "passive": "First Light",
+   "effect": "Once per battle, when an ally falls below half HP and survives, restore 25 HP to that ally.",
+   "hp": 284,
+   "attack": 56,
    "ages": [
     "baby",
     "young",
@@ -1138,6 +3281,25 @@
     "rime"
    ],
    "body": "classic",
+   "model": {
+    "parts": 35,
+    "triangles": 75794,
+    "battle": 29659,
+    "gesture": "Sweeps its sun disc from side to side in a solemn salute.",
+    "colors": [
+     "#103d67",
+     "#18679b",
+     "#f4edd8",
+     "#ffb326",
+     "#fffca9"
+    ]
+   },
+   "skill": "Sunwheel",
+   "trait": "Sun disc",
+   "passive": "Longest Day",
+   "effect": "Once per battle, a hit that would knock out Solstice leaves it at 1 HP.",
+   "hp": 371,
+   "attack": 39,
    "ages": [
     "baby",
     "young",
@@ -1275,7 +3437,8 @@
     "K01",
     "K02",
     "K03",
-    "K04"
+    "K04",
+    "K08"
    ],
    "evidence": null
   },
@@ -1314,10 +3477,17 @@
  "tasks": [
   {
    "title": "Development Center, første versjon",
+   "status": "actual",
+   "label": "Ferdig",
+   "owner": "Claude",
+   "source": "CLAUDE.md"
+  },
+  {
+   "title": "Development Center med direkte 3D-visning",
    "status": "review",
    "label": "Til gjennomgang",
    "owner": "Claude",
-   "source": "CLAUDE.md"
+   "source": null
   },
   {
    "title": "Kartlegge kilder, modeller, avhengigheter og verktøy",
@@ -1393,6 +3563,12 @@
    "check": null
   },
   {
+   "id": "K08",
+   "name": "Høyre øye på unge drager",
+   "risk": "Babyer og ungdrager har et innsunket høyre øye og en lys stripe på kinnet når de ses fra høyre side. Funnet 24. desember 2026 i Development Center, som bruker samme [modellbygger](src/lab/bloodline/growth.ts) som spillet. Kontroller begge sider av alle tre kroppstyper etter en rettelse, og bygg portrettene på nytt.",
+   "check": null
+  },
+  {
    "id": "K07",
    "name": "Frostspire",
    "risk": "Prøven lagrer lokale rekorder uavhengig av Adventure. Før de kobles sammen, test en spiller med eksisterende isrekorder og en annen med uferdig Emberfall. Begge skal beholde sine tidligere prestasjoner.",
@@ -1402,30 +3578,31 @@
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Development Center, første versjon",
-   "source": "CLAUDE.md",
+   "assignment": "Direkte 3D-visning av alle ressurser, og plass til egne referanser",
+   "source": null,
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/development-center",
-   "base": "bb7716e",
+   "branch": "claude/asset-viewer",
+   "base": "ce10a45",
    "paths": [
     "docs/development-center/",
+    "src/devcenter/",
     "studio/development-center/",
     "qa/development-center*",
     "design/DEVELOPMENT-CENTER.md",
-    "README.md",
     "AGENTS.md",
     "package.json"
    ],
    "tests": [
     "Lokalt 24. desember 2026 med Node 22 og Chromium",
-    "npm run studio: 48 og 388 tester besto",
+    "npm run studio: 48 og 391 tester besto",
     "npm run foundation:check: 58 tester besto",
-    "npm run devcenter:mobile: fire skjermstørrelser besto",
+    "npm run devcenter:mobile: 20 sider i fire skjermstørrelser, med kontroll av at 3D-modellene tegnes",
     "node qa/mobile.cjs: spillets mobiltest besto",
-    "Ikke prøvd: WebKit, fysisk telefon og Node 24 lokalt"
+    "To agenter prøvde siden som nye brukere på en simulert telefon. Funnene om siden er rettet eller ført opp.",
+    "Ikke prøvd: Safari, fysisk telefon og opplasting til en ekte delt mappe"
    ],
-   "handoff": "Se gjennom pull requesten. Siden blir offentlig når den flettes inn i main.",
+   "handoff": "Eieren ser gjennom og godkjenner. Deretter blir den nye siden synlig på nett.",
    "blockers": []
   },
   {
@@ -1540,7 +3717,7 @@
   },
   {
    "path": "KNOWN-ISSUES.md",
-   "sha256": "1e8d7540bdbc"
+   "sha256": "f3432bc9abd1"
   },
   {
    "path": "DECISIONS.md",
@@ -1564,7 +3741,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "ab447a466173"
+   "sha256": "6b2c70d399f6"
   },
   {
    "path": ".github/workflows/studio-qa.yml",
@@ -1572,7 +3749,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "6f5a17719ab0"
+   "sha256": "d41900fb4a31"
   }
  ]
 }

@@ -1,126 +1,76 @@
 import * as Queue from './queue.mjs'
+import {state,el,tag,kinds,head,block,facts,date,face,source,rich,markdown,dragon} from './ui.mjs'
+import {dragons,architecture,parts,buildings,animations,effectPanel,eggs,assetTiles,leave} from './assets.mjs'
+import {references} from './references.mjs'
 
-const repo='https://github.com/fontenehuset-sarpsborg/drageoyene/'
 const main=document.querySelector('#main')
-const ages={baby:'Baby',young:'Young',adult:'Adult'}
+const ages={baby:'Baby',young:'Ung',adult:'Voksen'}
 const demoKey='dragon-isles-devcenter-demo'
 let data
-
-// Text always goes through text nodes. Project notes cannot inject markup.
-function el(tag,props={},...children){
-  const node=document.createElement(tag)
-  for(const [k,v] of Object.entries(props)){
-    if(v==null||v===false)continue
-    if(k.startsWith('on'))node.addEventListener(k.slice(2),v)
-    else node.setAttribute(k,v===true?'':v)
-  }
-  node.append(...children.flat().filter(c=>c!=null&&c!==false))
-  return node
-}
-const source=(path,label=path)=>el('a',{href:repo+'blob/main/'+path},label)
-function rich(text){
-  return text.split(/(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*)/).map(part=>{
-    const link=part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
-    if(link)return link[2].startsWith('https://')?el('a',{href:link[2]},link[1]):source(link[2],link[1])
-    if(part[0]==='`')return el('code',{},part.slice(1,-1))
-    return part.startsWith('**')?el('strong',{},part.slice(2,-2)):part
-  })
-}
-const date=iso=>new Date(iso.length===10?iso+'T12:00:00':iso).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})
-const kinds={'verified-local':'actual',documented:'actual',actual:'actual',review:'review',planned:'planned',blocked:'blocked',unknown:'unverified',unverified:'unverified',simulated:'simulated'}
-const tag=(kind,text)=>el('span',{class:'tag '+kinds[kind]},text)
-const head=(title,...intro)=>el('div',{class:'head'},el('h1',{},title),intro.length?el('p',{},...intro):null)
-const block=(title,...body)=>el('section',{},el('h2',{},title),...body)
-const face=(d,big)=>el('span',{class:'face'+(big?' big':''),role:'img','aria-label':'Portrett av '+d.name,style:'--i:'+d.index+';--n:'+(data.species.length-1)})
-const bookURL=(d,age)=>'../lab/bloodline/?species='+d.id+(age&&age!=='adult'?'&age='+age:'')
-const facts=pairs=>el('dl',{},pairs.map(([k,v])=>el('div',{},el('dt',{},k),el('dd',{},v))))
 
 function formMap(){
   const label='Kart over '+data.forms.total+' former. '+Object.keys(ages).map(a=>ages[a]+': '+data.forms[a]).join('. ')+'. Fire startarter finnes bare som voksne.'
   return el('div',{class:'formmap',role:'img','aria-label':label},Object.keys(ages).map(age=>el('div',{class:'maprow'},el('span',{},ages[age]),el('div',{class:'cells'},data.species.map(d=>el('i',{class:d.ages.includes(age)?d.body:'none'}))),el('b',{},String(data.forms[age])))))
 }
+const issues=list=>el('div',{class:'stack'},list.map(i=>el('details',{},el('summary',{},el('span',{class:'id'},i.id),i.name),el('p',{},...rich(i.risk)),i.check&&el('p',{},el('strong',{},'Kan lukkes når: '),...rich(i.check)))))
 
-function overview(){
-  const f=data.forms
+function home(){
+  const next=data.milestones.find(m=>m.status==='planned'),grow=data.milestones.find(m=>m.issues.length&&m.status==='planned'),reviews=data.tasks.filter(t=>t.status==='review')
   return [
     el('div',{class:'hero'},
-      el('div',{class:'total'},el('h1',{},el('strong',{},String(f.total)),' drageformer kan spilles'),el('p',{},'Neste store milepæl er omtrent '+data.goal+'. Samlingen kan vokse videre etter det.')),
+      el('div',{class:'total'},el('h1',{},el('strong',{},String(data.forms.total)),' drageformer'),el('p',{},'Delmålet er omtrent '+data.goal+'.')),
       formMap(),
-      el('p',{class:'key'},data.families.map(x=>el('span',{},el('i',{class:x.id}),x.name+' ('+x.species+')')),el('span',{},el('i',{class:'none'}),'Finnes ikke'))),
+      el('p',{class:'key'},data.families.map(x=>el('a',{href:'#drager/'+x.id},el('i',{class:x.id}),x.name+' ('+x.species+')')),el('span',{},el('i',{class:'none'}),'Finnes ikke'))),
+    block('Se ressursene',assetTiles()),
+    block('Fremdrift',el('div',{class:'tasks'},
+      el('a',{href:'#veikart'},el('strong',{},'Neste milepæl: '+next.name),el('span',{},tag(next.status,next.label))),
+      el('a',{href:'#prosjekt'},el('strong',{},'Må løses før flere arter'),el('span',{},grow.issues.map(id=>data.issues.find(i=>i.id===id).name).join(', '))),
+      reviews.map(t=>el('a',{href:'#agenter'},el('strong',{},t.title),el('span',{},tag(t.status,t.label)))),
+      el('a',{href:'#prosjekt'},el('strong',{},data.issues.length+' åpne saker'),el('span',{},'Sist gjennomgått '+date(data.evidence)))))
+  ]
+}
+const provenance=()=>block('Hvor tallene kommer fra',
+  el('p',{},'Øyeblikksbildet ble laget '+date(data.generated.at)+(data.generated.parentCommit?' med utgangspunkt i '+data.generated.parentCommit:'')+'. Det oppdateres når noen kjører ',el('code',{},'npm run devcenter'),'.'),
+  el('details',{},el('summary',{},data.sources.length+' kildefiler'),el('ul',{class:'files'},data.sources.map(s=>el('li',{},source(s.path),' ',el('code',{},s.sha256))))))
+function project(){
+  return [
+    head('Status og åpne saker'),
     el('p',{class:'legend'},tag('actual','Faktisk'),' finnes i kode eller testlogg. ',tag('planned','Planlagt'),' er ikke laget. ',tag('unverified','Ikke bekreftet'),' mangler dokumentasjon. ',tag('simulated','Simulert'),' er bare en øvelse.'),
-    block('Tre kroppstyper',el('div',{class:'trio'},data.families.map(x=>{
-      const d=data.species.find(s=>s.id===x.reference)
-      return el('a',{href:'#drager?kropp='+x.id,class:x.id},face(d,true),el('strong',{},x.name),el('span',{},x.species===1?'1 art: '+d.name:x.species+' arter, blant dem '+d.name))
-    }))),
-    data.next&&block('Neste mål',el('p',{class:'lead'},...rich(data.next[0].toUpperCase()+data.next.slice(1)))),
-    block('Åpne saker',el('p',{},data.issues.length+' saker må avklares før større utvidelser. ',source('KNOWN-ISSUES.md','Les kilden')),issues(data.issues)),
+    data.next&&block('Neste mål',el('p',{},...rich(data.next[0].toUpperCase()+data.next.slice(1)))),
+    block('Åpne saker',el('p',{},source('KNOWN-ISSUES.md','Les hele listen')),issues(data.issues)),
     block('Siste dokumenterte tester',el('p',{},'Resultatene gjelder '+date(data.evidence)+'. Mobiltestene kjørte i nettleser. ',tag('unverified','Fysisk telefon er ikke prøvd')),
       facts(data.tests.map(t=>[t.area,rich(t.result)]))),
     provenance()
   ]
 }
-const issues=list=>el('div',{class:'stack'},list.map(i=>el('details',{},el('summary',{},el('span',{class:'id'},i.id),i.name),el('p',{},...rich(i.risk)),i.check&&el('p',{},el('strong',{},'Kan lukkes når: '),...rich(i.check)))))
-const provenance=()=>block('Hvor tallene kommer fra',
-  el('p',{},'Øyeblikksbildet ble laget '+date(data.generated.at)+(data.generated.parentCommit?' med utgangspunkt i '+data.generated.parentCommit:'')+'. Det oppdateres når noen kjører ',el('code',{},'npm run devcenter'),'.'),
-  el('details',{},el('summary',{},data.sources.length+' kildefiler'),el('ul',{class:'files'},data.sources.map(s=>el('li',{},source(s.path),' ',el('code',{},s.sha256))))))
-
-function library(params){
-  const filters={
-    kropp:['Kroppstype',data.families.map(f=>[f.id,f.name])],
-    alder:['Livsstadium',Object.entries(ages)],
-    sjeldenhet:['Sjeldenhet',[...new Set(data.species.map(s=>s.rarity))].map(x=>[x,x])],
-    element:['Element',[...new Set(data.species.flatMap(s=>s.elements))].sort().map(x=>[x,x])],
-    fil:['3D-fil',[['repo','Ligger i repoet'],['book','Lages i Dragon Book']]]
-  }
-  const list=el('div',{class:'dragons'}),count=el('p',{class:'count',role:'status'})
-  const search=el('input',{id:'sok',type:'search',value:params.get('sok')||'',autocomplete:'off',oninput:draw})
-  const selects=Object.entries(filters).map(([key,[label,options]])=>{
-    const select=el('select',{id:key,onchange:draw},el('option',{value:''},'Alle'),options.map(([v,t])=>el('option',{value:v},t)))
-    if(options.some(([v])=>v===params.get(key)))select.value=params.get(key)
-    return el('div',{},el('label',{for:key},label),select)
-  })
-  const form=el('form',{class:'filters',onsubmit:e=>e.preventDefault(),onreset:()=>setTimeout(()=>{search.value='';for(const s of form.querySelectorAll('select'))s.value='';draw()})},
-    el('div',{class:'wide'},el('label',{for:'sok'},'Søk etter navn'),search),selects,el('button',{type:'reset'},'Nullstill'))
-  function draw(){
-    const v=Object.fromEntries(Object.keys(filters).map(k=>[k,form.querySelector('#'+k).value])),q=search.value.trim().toLowerCase()
-    const shown=data.species.filter(d=>(!q||d.name.toLowerCase().includes(q))&&(!v.kropp||d.body===v.kropp)&&(!v.alder||d.ages.includes(v.alder))&&(!v.sjeldenhet||d.rarity===v.sjeldenhet)&&(!v.element||d.elements.includes(v.element))&&(!v.fil||(v.fil==='repo')===d.files.length>0))
-    const forms=shown.reduce((n,d)=>n+(v.alder?1:d.ages.length),0)
-    count.textContent=shown.length?shown.length+(shown.length===1?' art, ':' arter, ')+forms+(forms===1?' form':' former'):'Ingen drager passer. Fjern et filter for å se flere.'
-    list.replaceChildren(...shown.map(d=>card(d,v.alder)))
-    const query=new URLSearchParams(Object.entries({sok:search.value.trim(),...v}).filter(([,x])=>x))
-    history.replaceState(null,'','#drager'+(query.size?'?'+query:''))
-  }
-  queueMicrotask(draw)
-  return [
-    head('Dragebibliotek','Alle artene i spillet, med lenker til 3D-visningen i Dragon Book.'),
-    form,count,list,
-    block('Hva modellstatusen bygger på',el('p',{},'Modellene bygges av kode. Testen '+date(data.evidence)+' eksporterte alle 50 voksne som GLB, med fire animasjoner hver. Bare Embertail ligger som ferdig fil i repoet. For de andre lager du filen med ',el('strong',{},'3D file'),' i Dragon Book. Unger er ikke med i eksporten.')),
-    ...style()
-  ]
-}
-function card(d,age){
-  const family=data.families.find(f=>f.id===d.body)
-  return el('article',{class:'dragon '+d.body},face(d),
-    el('div',{},el('h3',{},el('span',{class:'id'},String(d.no).padStart(2,'0')),d.name),
-      el('p',{},[d.rarity,d.elements.join(' og '),d.role].join(', ')),
-      el('p',{class:'model'},tag('actual','Modell og fire animasjoner'),' ',d.id===family.reference&&d.body!=='classic'?'Egen '+family.name+'-rigg':d.body==='classic'?'Felles Classic-rigg':family.name+'-rigg'),
-      el('p',{class:'links'},d.ages.map(a=>el('a',{href:bookURL(d,a),class:a===age?'on':null,'aria-label':d.name+', '+ages[a]+', i Dragon Book'},ages[a])),
-        d.files.map((path,i)=>el('a',{href:'../'+path.replace(/^docs\//,''),download:'','aria-label':'Last ned GLB for '+d.name+', '+path},'GLB '+(i+1))))))
-}
 function style(){
-  return [el('section',{id:'stil'},el('h2',{},'Style DNA'),
-    el('p',{},'Embertail er referansen for ansikt, blikk, materialer og lys. Reglene under er hentet på originalspråket fra ',source('design/ART-DIRECTION.md','stilarket'),'.'),
+  return [head('Style DNA','Embertail er referansen for ansikt, blikk, materialer og lys. Reglene under er på originalspråket fra ',source('design/ART-DIRECTION.md','stilarket'),'.'),
     el('figure',{},el('img',{src:'../lab/ember/concept.webp',width:1254,height:1254,loading:'lazy',alt:'Konseptark med fire drager: rød med flammehale, blå med finnehale, grønn med bladrygg og lilla med store vinger'}),el('figcaption',{},'Konseptarket. Den røde dragen øverst til venstre er Embertail.')),
-    el('div',{class:'stack'},data.families.map(f=>el('details',{},el('summary',{},f.name,' ',tag(f.approval,f.label)),el('p',{lang:'en'},f.rule),el('p',{},f.evidence))),
-      data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text)))))),
+    el('div',{class:'stack'},data.families.map(f=>el('details',{},el('summary',{},f.name,' ',tag(f.approval,f.label)),el('p',{lang:'en'},f.rule),el('p',{},f.evidence),el('p',{},el('a',{href:'#drager/'+f.id},'Se '+f.name+' i 3D')))),
+      data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-
+const more=[['Ressurser',[['deler','Deler'],['egg','Egg'],['referanser','Referanser'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
+const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
+const noteNames={'PROJECT-STATUS.md':'Prosjektstatus','ROADMAP.md':'Veikart','KNOWN-ISSUES.md':'Åpne saker','DECISIONS.md':'Beslutninger','GAME-DESIGN.md':'Spilldesign','AGENTS.md':'Arbeidsflyt','CLAUDE.md':'Første oppdrag til Claude','design/ART-DIRECTION.md':'Stilark','design/PRODUCTION-ARCHITECTURE-2.md':'Produksjonsplan','design/DEVELOPMENT-CENTER.md':'Om denne siden','studio/README.md':'Roller i studioet'}
+const notes=()=>[head('Prosjektnotater'),list(data.notes.map(p=>['dok/'+p,noteNames[p]||p]))]
+let texts
+function reader(_,path){
+  const body=el('article',{class:'note'},el('p',{},'Henter notatet …'))
+  ;(async()=>{
+    try{
+      if(!texts){const r=await fetch('docs.json',{cache:'no-cache'});if(!r.ok)throw 0;texts=await r.json()}
+      body.replaceChildren(...(Object.hasOwn(texts,path)?markdown(texts[path]):[el('h1',{},'Fant ikke notatet'),el('p',{},el('a',{href:'#notater'},'Se alle notatene'))]))
+    }catch{body.replaceChildren(el('p',{class:'notice'},'Notatet kunne ikke hentes. Sjekk nettet og prøv igjen.'))}
+  })()
+  return [el('a',{class:'back',href:'#notater'},'‹ Prosjektnotater'),body]
+}
 function roadmap(){
   return [
     head('Veikart','Fem milepæler mot v1.0. Rundt '+data.goal+' former er et delmål, ikke et tak.'),
     el('ol',{class:'route'},data.milestones.map(m=>el('li',{class:kinds[m.status]},el('h2',{},m.name),el('p',{},tag(m.status,m.label)),el('p',{},m.goal),
-      facts([['Ansvarlig',m.owner||'Ikke tildelt'],['Bygger på',m.depends.length?m.depends.map(n=>data.milestones.find(x=>x.no===n).name).join(', '):'Ingen tidligere milepæl'],['Åpne saker',m.issues.length?m.issues.join(', '):'Ingen knyttet hit'],['Dokumentasjon',m.evidence||'Finnes ikke ennå']])))),
+      facts([['Ansvarlig',m.owner||'Ikke tildelt'],['Bygger på',m.depends.length?m.depends.map(n=>data.milestones.find(x=>x.no===n).name).join(', '):'Ingen tidligere milepæl'],['Må løses',m.issues.length?m.issues.map(id=>el('div',{},el('a',{href:'#prosjekt'},id+' '+data.issues.find(i=>i.id===id).name))):'Ingen kjente saker stopper denne'],['Dokumentasjon',m.evidence||'Finnes ikke ennå']])))),
     el('p',{class:'fine'},'Rekkefølgen kommer fra ',source('ROADMAP.md','veikartet'),'. Claude har foreslått koblingene til åpne saker.'),
     block('Oppgaver i produksjonsplanen',el('ul',{class:'tasks'},data.tasks.map(t=>el('li',{},el('strong',{},t.title),el('span',{},tag(t.status,t.label)),el('span',{},t.owner||'Ikke tildelt'))))),
     block('Saker som kan stoppe oss',issues(data.issues))
@@ -131,12 +81,13 @@ function agents(){
     head('Agenter','Hvem som har hvilket oppdrag, og hva som er klart til overlevering. Listen føres for hånd og viser ikke aktivitet direkte.'),
     data.agents.map(a=>el('article',{class:'agent'},el('h2',{},a.name),el('p',{},tag(a.status,a.label)),
       a.assignment?facts([
-        ['Oppdrag',[a.assignment,' (',source(a.source),')']],
-        ['Gren',[el('a',{href:repo+'pulls?q='+encodeURIComponent('is:pr head:'+a.branch)},a.branch),' fra '+a.base]],
+        ['Oppdrag',a.source?[a.assignment,' (',source(a.source),')']:a.assignment],
+        ['Neste steg',a.handoff],['Hindringer',a.blockers.length?a.blockers.join('. '):'Ingen']
+      ]):el('p',{},'Ingen oppdrag er ført opp ennå.'),
+      a.assignment&&el('details',{},el('summary',{},'Tekniske detaljer'),facts([
+        ['Gren',[el('code',{},a.branch),' fra '+a.base]],
         ['Endrede filer',el('ul',{class:'paths'},a.paths.map(p=>el('li',{},el('code',{},p))))],
-        ['Tester',a.tests.length?el('ul',{},a.tests.map(t=>el('li',{},t))):'Ingen registrert'],
-        ['Overlevering',a.handoff],['Hindringer',a.blockers.length?a.blockers.join('. '):'Ingen']
-      ]):el('p',{},'Ingen oppdrag er ført opp. Legg til gren, filer og tester i ',source('studio/development-center/records.json','records.json'),' når arbeidet starter.'))),
+        ['Tester',a.tests.length?el('ul',{},a.tests.map(t=>el('li',{},t))):'Ingen registrert']])))),
     block('Roller i studioet',el('p',{},'Rollene i ',source('studio/README.md'),' beskriver ansvar. De er ikke agenter som arbeider av seg selv.'))
   ]
 }
@@ -182,27 +133,34 @@ function queue(){
   ]
 }
 
-const pages={oversikt:overview,drager:library,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue}
+const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,referanser:references,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue}
+const tabs=['oversikt','drager','bygg','animasjoner','effekter']
+const parents={deler:'drager',egg:'drager'}
 function show(moved){
-  const [name,query='']=location.hash.slice(1).split('?')
-  if(name==='main')return
-  const page=Object.hasOwn(pages,name)?name:'oversikt'
-  main.replaceChildren(...pages[page](new URLSearchParams(query)).flat().filter(Boolean))
-  main.dataset.page=page
+  const [path,query='']=location.hash.slice(1).split('?')
+  if(path==='main')return
+  let [name,...rest]=path.split('/').map(p=>{try{return decodeURIComponent(p)}catch{return p}})
+  if(!Object.hasOwn(pages,name))name='oversikt'
+  leave()
+  main.replaceChildren(...pages[name](new URLSearchParams(query),rest.join('/')).flat(3).filter(Boolean))
+  main.dataset.page=name
+  const tab=tabs.includes(name)?name:parents[name]||'mer'
   for(const a of document.querySelectorAll('nav a')){
-    const on=a.hash==='#'+page
-    if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
-    if(on)document.title=a.textContent+' · Dragon Isles Development Center'
+    if(a.hash==='#'+name)a.setAttribute('aria-current','page')
+    else if(a.hash==='#'+tab)a.setAttribute('aria-current','true')
+    else a.removeAttribute('aria-current')
   }
+  document.title=(main.querySelector('h1')?.textContent||'Notat')+' · Dragon Isles Development Center'
   if(moved){scrollTo(0,0);main.focus({preventScroll:true})}
 }
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()})
 try{
   const response=await fetch('data.json',{cache:'no-cache'})
   if(!response.ok)throw Error(response.status)
-  data=await response.json()
+  data=state.data=await response.json()
   addEventListener('hashchange',()=>show(true))
   show(false)
-}catch{
+}catch(e){
+  console.warn(e)
   main.replaceChildren(el('p',{class:'notice'},'Prosjektdataene kunne ikke hentes. Sjekk nettet og last siden på nytt.'))
 }

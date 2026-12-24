@@ -18,6 +18,10 @@ Start med [prosjektstatus](PROJECT-STATUS.md). Finn målet for denne runden i [v
 | Balanse | Sammenlign samme lag og handlinger før og etter. Mål hvor mange økter og valg et mål krever. |
 | Uavhengig test | Prøv en gammel lagring, en tom profil, oppdatering uten nett og den mest utsatte mobilvisningen. |
 
+## Eierens referanser
+
+Se etter stilbilder og 3D-filer fra eieren før du lager en ny modell eller effekt. De ligger i et eget privat repo som [Development Center](design/DEVELOPMENT-CENTER.md#referanser-fra-eieren) beskriver. Mangler du tilgang, si fra til eieren.
+
 ## Bygg og kontroller
 
 Bruk Node 24 og `npm ci` i en ny arbeidskopi. Nettlesertestene trenger Playwright og Chromium. Se [oppsettet i stilarket](design/ART-DIRECTION.md#rebuild-and-review). Start lokalt med `python3 -m http.server 8000` fra roten og åpne [spillet](http://localhost:8000/docs/).
@@ -28,7 +32,7 @@ Bruk Node 24 og `npm ci` i en ny arbeidskopi. Nettlesertestene trenger Playwrigh
 | Rede eller spor | `npm run nursery:test`, `npm run collection:test`. Bruk `QA_FULL_BROOD=1 node qa/world-breeding-mobile.cjs` for hele slektstreet. |
 | Eventyr eller kamp | `npm run adventure:test`, `npm run emberfall:test`, `npm run emberfall:balance`. Prøv levende 3D med `QA_LIVE=1 node qa/adventure-mobile.cjs`. |
 | Delte regler eller lagring | `npm run studio` og relevant oppgraderingstest fra [README](README.md). |
-| Prosjektnotater, arter eller agentoppdrag | `npm run devcenter`, så `npm run devcenter:check`. Se [Development Center](design/DEVELOPMENT-CENTER.md). |
+| Prosjektnotater, arter, deler, bygg eller agentoppdrag | `npm run devcenter`, så `npm run devcenter:check`. Se [Development Center](design/DEVELOPMENT-CENTER.md). |
 | Frostspire | `npm run frostspire:test`. Kontroller retur til Emberfall med uendret øylagring. |
 
 Ved visuelle endringer, prøv 320 × 568 og 568 × 320 først. Sammenlign WebGL, portrett uten WebGL og redusert bevegelse. Kontroller at brukeren kan fullføre handlingen uten lyd. Oppgi om testene kjørte i nettleser, simulator eller på fysisk enhet.

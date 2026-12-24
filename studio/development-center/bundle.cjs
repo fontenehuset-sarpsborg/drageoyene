@@ -1,0 +1,45 @@
+// Bundle the portal's 3D views. --thumbs also renders the part and building
+// pictures and needs Playwright. --check fails when a bundle is stale.
+const fs=require('node:fs'),path=require('node:path')
+const {build}=require('esbuild')
+process.chdir(path.resolve(__dirname,'../..'))
+const out='docs/development-center/build'
+async function main(){
+  const check=process.argv.includes('--check')
+  const made=await build({entryPoints:{viewer:'src/devcenter/viewer.ts'},outdir:out,bundle:true,minify:true,splitting:true,format:'esm',target:'es2020',write:false,
+    outExtension:{'.js':'.mjs'},chunkNames:'[name]-[hash]',legalComments:'none'})
+  const names=made.outputFiles.map(f=>path.basename(f.path)).sort()
+  if(check){
+    const have=fs.readdirSync(out).filter(f=>f.endsWith('.mjs')).sort()
+    if(names.join()!==have.join()||made.outputFiles.some(f=>!fs.readFileSync(f.path).equals(f.contents)))throw Error('Stale viewer. Run npm run devcenter.')
+    return
+  }
+  fs.mkdirSync(out,{recursive:true})
+  for(const f of fs.readdirSync(out))if(f.endsWith('.mjs'))fs.unlinkSync(path.join(out,f))
+  for(const f of made.outputFiles)fs.writeFileSync(f.path,f.contents)
+  if(process.argv.includes('--thumbs'))await thumbs()
+}
+async function thumbs(){
+  const data=JSON.parse(fs.readFileSync('docs/development-center/data.json'))
+  const items=[...data.parts.map(p=>({type:'part',id:p.ids[0],kind:p.kind,variant:p.variant,alone:true})),...data.buildings.map(b=>({type:'building',id:b.id,level:b.levels}))]
+  const code=await build({entryPoints:['src/devcenter/bench.ts'],bundle:true,format:'iife',globalName:'Bench',write:false})
+  const browser=await require('playwright').chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']})
+  try{
+    const page=await browser.newPage()
+    await page.addScriptTag({content:code.outputFiles[0].text})
+    const sheet=await page.evaluate(items=>{
+      const size=160,columns=10,canvas=document.createElement('canvas'),bench=Bench.createBench(canvas,true)
+      const sheet=document.createElement('canvas');sheet.width=size*columns;sheet.height=size*Math.ceil(items.length/columns)
+      const pen=sheet.getContext('2d')
+      bench.resize(size*2,size*2,1)
+      items.forEach((item,i)=>{
+        bench.show(item);bench.draw(item.kind==='wing'?-25:item.kind==='mark'?0:30,item.type==='building'?20:7,1,0)
+        pen.drawImage(canvas,i%columns*size,Math.floor(i/columns)*size,size,size)
+      })
+      return sheet.toDataURL('image/webp',.88).split(',')[1]
+    },items)
+    fs.writeFileSync('docs/development-center/thumbs.webp',Buffer.from(sheet,'base64'))
+    console.log(items.length+' pictures')
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

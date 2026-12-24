@@ -8,6 +8,7 @@ import {readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {book,ids} from '../../docs/species.mjs'
+import * as Arena from '../../docs/lab/arena/rules.mjs'
 
 const root=new URL('../../',import.meta.url)
 const read=path=>readFileSync(new URL(path,root),'utf8')
@@ -29,8 +30,8 @@ export const section=(text,title)=>{
 }
 export const rows=text=>text.split('\n').filter(l=>/^\| (?!---)/.test(l)).slice(1).map(l=>l.replace(/^\|\s*|\s*\|\s*$/g,'').split(/\s+\|\s+/))
 
-async function anatomy(){
-  const out=await build({absWorkingDir:fileURLToPath(root),entryPoints:['src/lab/bloodline/anatomy.ts'],platform:'node',bundle:true,write:false,format:'cjs'})
+async function load(entry){
+  const out=await build({absWorkingDir:fileURLToPath(root),entryPoints:[entry],platform:'node',bundle:true,write:false,format:'cjs'})
   const mod={exports:{}}
   new Function('module',out.outputFiles[0].text)(mod)
   return mod.exports
@@ -42,14 +43,20 @@ function glbs(dir='docs'){
   }).sort((a,b)=>a.path<b.path?-1:1)
 }
 
+// Project notes are read inside the portal, from the same commit as the data.
+export const notes=['PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','GAME-DESIGN.md','AGENTS.md','CLAUDE.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','design/DEVELOPMENT-CENTER.md','studio/README.md']
+export const documents=()=>Object.fromEntries(notes.map(path=>[path,read(path)]))
+
 export async function snapshot(){
   const records=JSON.parse(read('studio/development-center/records.json'))
-  const {bodyPlanFor,bodyPlans}=await anatomy()
+  const {bodyPlanFor,bodyPlans}=await load('src/lab/bloodline/anatomy.ts')
+  const {models:rigs,parts,clips,buildings}=(await load('src/devcenter/catalogue.ts')).catalogue()
   const models=glbs()
   const species=ids.map((id,index)=>{
     const d=book[id]
     return {id,no:d.no,index,name:d.name,rarity:d.rarity,elements:[...d.elements],role:d.role,parents:[...d.parents],
-      body:bodyPlanFor(id),ages:d.parents.length?['baby','young','adult']:['adult'],
+      body:bodyPlanFor(id),model:rigs[id],skill:d.skill,trait:d.trait,passive:d.passive,effect:d.effect,hp:d.hp,attack:d.attack,
+      ages:d.parents.length?['baby','young','adult']:['adult'],
       files:models.filter(m=>m.path.endsWith('/'+d.name+'.glb')).map(m=>m.path)}
   })
   const count=age=>species.filter(s=>s.ages.includes(age)).length
@@ -86,8 +93,13 @@ export async function snapshot(){
     {name:'node',version:workflow.match(/node-version: (\S+)/)[1],source:'.github/workflows/studio-qa.yml'},
     {name:'playwright',version:workflow.match(/playwright@([\d.]+)/)[1],source:'.github/workflows/studio-qa.yml'}
   ]
+  for(const p of parts){
+    const key=[p.kind,p.ids[0],p.variant].filter(Boolean).join('/')
+    p.name=records.partNames[key]??'Ny variant fra '+book[p.ids[0]].name
+  }
+  const effects=Arena.ids.map(id=>({id,moves:Arena.allMoves.map(move=>{const m=Arena.profile(id).moves[move];return {move,name:m.name,element:m.element,desc:m.desc,ally:!!m.ally,spread:!!(m.spread||m.splashHeal)}})}))
   return {
-    schema:1,evidence,recordsUpdated:records.updated,goal:300,forms,species,families,candidates:records.candidates,
+    schema:2,notes,parts,clips,buildings,effects,references:records.references,evidence,recordsUpdated:records.updated,goal:300,forms,species,families,candidates:records.candidates,
     rules:rules.filter(r=>!families.some(f=>f.rule===r.text)),models,
     tests:rows(verification).map(([area,result])=>({area,result})),
     next:verification.match(/^Neste mål er (.+)$/m)?.[1]??null,
@@ -101,11 +113,13 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   const data=await snapshot()
   if(process.argv.includes('--check')){
     const {generated,...current}=JSON.parse(read(target))
+    assert.deepEqual(JSON.parse(read('docs/development-center/docs.json')),documents(),'Stale notes. Run npm run devcenter.')
     assert.deepEqual(current,JSON.parse(JSON.stringify(data)),'Stale snapshot. Run npm run devcenter.')
   }else{
     let commit=null
     try{commit=execFileSync('git',['rev-parse','--short=7','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim()}catch{}
     writeFileSync(new URL(target,root),JSON.stringify({generated:{at:new Date().toISOString(),parentCommit:commit},...data},null,1)+'\n')
+    writeFileSync(new URL('docs/development-center/docs.json',root),JSON.stringify(documents())+'\n')
   }
   console.log(data.species.length+' species, '+data.forms.total+' forms, '+data.milestones.length+' milestones, '+data.issues.length+' issues, evidence '+data.evidence)
 }
