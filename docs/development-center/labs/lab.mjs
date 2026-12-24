@@ -3,13 +3,14 @@
 import {el,fill,tag,head,block,date,choices,field,sheet} from '../ui.mjs'
 import {glyph} from '../icons.mjs'
 import {labs,lab as find,tabs} from './registry.mjs'
-import {versionsOf,nextLetter} from './versions.mjs'
-import {stages,stageName} from '../brief.mjs'
+import {versionsOf,nextLetter,judge} from './versions.mjs'
+import {approvalPanel} from './approval-panel.mjs'
+import {stageName} from '../brief.mjs'
 import {studio,isShared} from '../studio.mjs'
 import {board} from '../inspiration.mjs'
 import {briefPanel} from './brief-panel.mjs'
 
-const stageKind={idea:'planned',prototype:'simulated',testing:'review',feedback:'review',iteration:'review',approved:'actual',ready:'actual',integrated:'actual',rejected:'blocked'}
+export const stageKind={idea:'planned',prototype:'simulated',testing:'review',feedback:'review',iteration:'review',approved:'actual',ready:'actual',integrated:'actual',rejected:'blocked'}
 export const stageTag=id=>tag(stageKind[id]||'planned',stageName(id))
 export const title=v=>(v.letter?v.letter+' · ':'')+v.name
 
@@ -34,10 +35,11 @@ export function laboratory(_,path){
   const body=el('div',{class:'labbody'},el('p',{},'Åpner laboratoriet …'))
   ;(async()=>{
     const ws=await studio()
+    await judge(ws,lab)
     let own={}
     if(lab.module)own=await import(lab.module)
     if(!body.isConnected)return
-    const context={ws,lab,extra}
+    const context={ws,lab,extra,own}
     const make=own[current]||panels[current]
     fill(body,make(context))
   })().catch(e=>{console.error(e);fill(body,el('p',{class:'notice'},'Laboratoriet kunne ikke åpnes. Last siden på nytt.'))})
@@ -64,11 +66,11 @@ const panels={
   versions:({ws,lab})=>versionPanel(ws,lab),
   feedback:({ws,lab})=>feedbackPanel(ws,lab),
   documentation:({ws,lab,extra})=>documentation(ws,lab,extra),
-  approval:({ws,lab})=>approval(ws,lab)
+  approval:({ws,lab,own})=>approvalPanel(ws,lab,own)
 }
 const shareNote=(ws,id)=>ws.row(id)&&!isShared(ws,id)?tag('unverified','Bare på denne enheten'):null
 export function versionCard(ws,lab,v,extra=[]){
-  return el('article',{class:v.stage==='rejected'?'gone':null},el('h3',{},title(v)),el('p',{},stageTag(v.stage),' ',shareNote(ws,v.id)),v.note&&el('p',{},v.note),
+  return el('article',{class:v.stage==='rejected'?'gone':null},el('h3',{},title(v)),el('p',{},stageTag(v.stage),' ',shareNote(ws,v.id)),v.note&&el('p',{},v.note),v.mechanic&&lab.rules?.engineId&&v.engine!==lab.rules.engineId&&el('p',{class:'fine'},v.engine?'Spillets kampregler er endret siden versjonen ble lagret, så kampen kan bli annerledes.':'Lagret før vi noterte hvilken utgave av kampreglene den bruker.'),
     el('p',{class:'fine'},{design:'Bare utseende',mechanic:'Bare mekanikk'}[v.scope]||'Mekanikk og utseende',v.by?' · '+v.by:'',' · '+date(v.added)),el('div',{class:'actions'},extra))
 }
 export function saveVersion(ws,lab,data,done){
@@ -79,7 +81,7 @@ export function saveVersion(ws,lab,data,done){
     return el('form',{class:'stackform',onsubmit:async e=>{
       e.preventDefault()
       if(!name.value.trim()){say.textContent='Gi versjonen et navn.';name.focus();return}
-      const v=await ws.save('version',{...data,id:undefined,added:undefined,lab:lab.id,letter:nextLetter(versionsOf(ws,lab)),name:name.value.trim(),note:note.value.trim(),scope,stage:data.stage||'idea',by:'Eieren'})
+      const v=await ws.save('version',{...data,id:undefined,added:undefined,lab:lab.id,letter:nextLetter(versionsOf(ws,lab)),name:name.value.trim(),note:note.value.trim(),scope,stage:data.stage||'idea',engine:data.mechanic&&lab.rules?.engineId||undefined,by:'Eieren'})
       close();done(v)
     }},field('Navn',name),field('Hva er annerledes?',note),!data.mechanic&&choices('Gjelder',[['both','Begge'],['mechanic','Mekanikk'],['design','Design']],scope,x=>{scope=x}),say,el('button',{class:'gold',type:'submit'},'Lagre versjonen'))
   })
@@ -123,38 +125,4 @@ function documentation(ws,lab,extra){
     lab.docs&&block('Teknisk beskrivelse',el('div',{class:'stack'},lab.docs.map(([t,x])=>el('details',{},el('summary',{},t),el('p',{},x))))),
     brief,
     block('Beslutninger',list,el('details',{},el('summary',{},'Skriv ned en beslutning'),el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(!name.value.trim()){say.textContent='Gi beslutningen en tittel.';return}await ws.save('decision',{lab:lab.id,title:name.value.trim(),text:body.value.trim()});name.value=body.value='';say.textContent='Lagret.';draw()}},field('Beslutning',name),field('Begrunnelse',body),say,el('button',{type:'submit'},'Lagre beslutningen'))))]
-}
-export async function move(ws,lab,v,to,comment,verdict){
-  v=ws.get(v.id)||v
-  await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:verdict||'moved',comment})
-  await ws.save('version',{...v,stage:to})
-}
-function approval(ws,lab){
-  const box=el('div',{class:'cards'}),log=el('div')
-  const order=stages.map(s=>s[0])
-  function ask(v,to,titleText,explain,verdict,must){
-    sheet(titleText,close=>{
-      const note=el('textarea',{rows:3,maxlength:1000}),say=el('p',{class:'count said',role:'status'})
-      return el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(must&&!note.value.trim()){say.textContent=must;return}await move(ws,lab,v,to,note.value.trim(),verdict);close();draw()}},el('p',{},explain),field(must?'Kommentar (må fylles ut)':'Kommentar (valgfri)',note),say,el('button',{type:'submit',class:'gold'},titleText))
-    })
-  }
-  function draw(){
-    fill(box,versionsOf(ws,lab).map(v=>{
-      const at=order.indexOf(v.stage),actions=[],been=new Set(ws.all('approval',a=>a.version===v.id).flatMap(a=>[a.from,a.to]))
-      if(v.stage==='rejected')actions.push(el('button',{type:'button',onclick:()=>ask(v,'iteration','Ta opp igjen','Versjonen går tilbake til Iteration.')},'Ta opp igjen'))
-      else if(v.stage!=='integrated'){
-        if(at<order.indexOf('iteration'))actions.push(el('button',{type:'button',onclick:async()=>{await move(ws,lab,v,order[at+1],'');draw()}},'Flytt til '+stageName(order[at+1])))
-        if(at<order.indexOf('approved'))actions.push(el('button',{type:'button',onclick:()=>ask(v,'approved','Godkjenn '+title(v),'Du godkjenner akkurat denne versjonen. Den blir ikke lagt inn i hovedspillet av seg selv.','approved')},'Godkjenn'))
-        if(v.stage==='approved')actions.push(el('button',{type:'button',class:'gold',onclick:()=>ask(v,'ready','Gi lov til å bygge inn','Du gir lov til at denne versjonen kan bygges inn i hovedspillet. Arbeidet skjer separat, og du ser gjennom det før det når spillerne.','approved')},'Gi lov til å bygge inn'))
-        if(v.stage==='ready')actions.push(el('button',{type:'button',onclick:()=>ask(v,'integrated','Marker som integrert','Skriv nummeret på endringen i GitHub som la versjonen inn i spillet.','','Skriv nummeret på endringen.')},'Marker som integrert'))
-        if(at>=order.indexOf('approved'))actions.push(el('button',{type:'button',onclick:()=>ask(v,'iteration','Trekk tilbake','Godkjenningen gjelder ikke lenger.','withdrawn')},'Trekk tilbake'))
-        actions.push(el('button',{type:'button',onclick:()=>ask(v,'rejected','Avvis '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','rejected','Skriv kort hvorfor, så vi lærer av det.')},'Avvis'))
-      }
-      return el('article',{},el('h3',{},title(v)),el('ol',{class:'pipe','aria-label':'Steg'},stages.map(([id,n],i)=>el('li',{class:v.stage==='rejected'?null:i<at&&been.has(id)?'done':i===at?'now':null,'aria-current':i===at?'step':null},n))),v.stage==='rejected'&&el('p',{},stageTag('rejected')),el('div',{class:'actions'},actions))
-    }))
-    const all=ws.all('approval',a=>a.lab===lab.id)
-    fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stageName(a.from)+' → '+stageName(a.to)),el('span',{},date(a.added)),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
-  }
-  draw()
-  return [el('p',{},'Bare du kan godkjenne. Beståtte tester er ikke en godkjenning, og en godkjent versjon blir ikke lagt inn i hovedspillet av seg selv.'),box,block('Historikk',log)]
 }

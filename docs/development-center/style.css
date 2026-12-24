@@ -380,3 +380,11 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 
 .filtered{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--gold)}.filtered[hidden]{display:none}.filtered button{width:auto}
 @media (max-height:640px) and (max-width:899px){.selectbar .actions{flex-wrap:nowrap;overflow-x:auto}.selectbar button{flex:none}}
+
+/* How far a version has come. A filled mark is done, a ring is not. */
+.journey{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.journey li{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:6px 0 6px 28px;color:#a9c0d4}
+.journey li:before{content:'';position:absolute;left:3px;top:11px;width:12px;height:12px;border:2px solid #6484a1;border-radius:50%;background:#0c2a4a;z-index:1}
+.journey li:not(:last-child):after{content:'';position:absolute;left:10px;top:24px;bottom:-10px;width:2px;background:#36536f}
+.journey .done{color:#fff}.journey .done:before{background:var(--gold);border-color:var(--gold)}
+.journey .fail:before{background:#c8443a;border-color:#ffb4a6}.journey [aria-current]{color:var(--gold);font-weight:700}

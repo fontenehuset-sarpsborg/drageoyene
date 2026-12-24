@@ -85,7 +85,7 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
     for(const r of dirty){const content=JSON.stringify(r.record,null,1)+'\n';own.push([r.record,await gitSha(content)]);tree.push({path:recordPath(r.record),mode:'100644',type:'blob',content})}
     // A README somebody else wrote is left alone.
     const readme=head.files.get('README.md'),ours=!readme||(await (await hub.blob(readme)).text()).startsWith('# Dragon Isles workspace')
-    for(const [path,content] of Object.entries(library(ws,{labs,repo:name})))if(path!=='README.md'||ours)tree.push({path,mode:'100644',type:'blob',content})
+    for(const [path,content] of Object.entries(library(ws,{labs:typeof labs==='function'?await labs():labs,repo:name})))if(path!=='README.md'||ours)tree.push({path,mode:'100644',type:'blob',content})
     let next
     try{next=await hub.call('/git/trees','POST',{base_tree:head.tree,tree})}catch(e){uploaded.clear();throw e}
     const commit=await hub.call('/git/commits','POST',{message:'Update the studio workspace ('+dirty.length+' records, '+files.size+' files)',tree:next.sha,parents:[head.commit]})

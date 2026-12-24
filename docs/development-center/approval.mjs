@@ -14,7 +14,7 @@ export const b64=b=>{let s='';for(const n of new Uint8Array(b))s+=String.fromCha
 export const unb64=s=>Uint8Array.from(atob(String(s).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 
 // Exactly what the owner looked at. Stage and dates may change afterwards.
-export const content=v=>({id:v.id,lab:v.lab,letter:v.letter||'',name:v.name||'',note:v.note||'',scope:v.scope||'both',mechanic:v.mechanic??null,design:v.design??null})
+export const content=v=>({id:v.id,lab:v.lab,letter:v.letter||'',name:v.name||'',note:v.note||'',scope:v.scope||'both',engine:v.engine??null,mechanic:v.mechanic??null,design:v.design??null})
 export const contentHash=async v=>hex(await sha256(canonical(content(v))))
 export const fingerprint=async spki=>hex(await sha256(unb64(spki))).slice(0,12).replace(/(.{4})(?=.)/g,'$1 ')
 

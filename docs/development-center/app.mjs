@@ -4,6 +4,7 @@ import {dragons,architecture,parts,buildings,animations,effectPanel,eggs,assetTi
 import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
+import {ownerPage} from './owner.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 
@@ -56,7 +57,7 @@ function style(){
       data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-const more=[['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[['Eieren',[['eier','Eiernøkkel']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]

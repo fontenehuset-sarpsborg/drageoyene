@@ -10,7 +10,7 @@ let opening
 export function studio(){
   return opening??=(async()=>{
     let ws
-    try{ws=await openWorkspace(await browserDriver())}catch(e){console.warn(e);ws=await openWorkspace(memoryDriver())}
+    try{ws=await openWorkspace(await browserDriver())}catch(e){if(e.reload)throw e;console.warn(e);ws=await openWorkspace(memoryDriver())}
     if(ws.driver==='browser'){navigator.storage?.persist?.().catch(()=>{});await adopt(ws).catch(e=>console.warn(e));ws.sweep().catch(()=>{})}
     return ws
   })()
@@ -49,20 +49,37 @@ let running=null
 export function syncNow(ws,progress){
   const c=connection()
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
-  const work=()=>sync(ws,github(c.repo,c.key),{labs:forSync(ws),progress})
+  const work=()=>sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),progress})
   // One tab at a time.
   return running??=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
 }
-async function backup(ws){
-  const files=[]
-  for(const r of ws.all('ref')){const b=await ws.file(r.file.hash);if(b&&!files.some(f=>f.hash===r.file.hash))files.push({hash:r.file.hash,type:b.type,data:await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(b)})})}
-  return new Blob([JSON.stringify({kind:'dragon-isles-workspace',version:1,records:ws.rows().map(r=>r.record).filter(r=>!r.deleted),files})],{type:'application/json'})
+// A backup is one line of text about the content, then the files as they are.
+// Nothing is unpacked in memory, so a large library fits on a phone.
+const seal='dragon-isles-backup 2\n'
+export async function backup(ws){
+  const hashes=new Set(),parts=[],files=[]
+  for(const row of ws.rows())for(const x of [row.record,...[row.lost||[]].flat()]){
+    const f=x?.file;if(!f?.hash||hashes.has(f.hash))continue
+    const b=await ws.file(f.hash);if(b){hashes.add(f.hash);files.push({hash:f.hash,type:b.type,size:b.size});parts.push(b)}
+  }
+  const head=new TextEncoder().encode(JSON.stringify({kind:'dragon-isles-workspace',version:2,made:new Date().toISOString(),records:ws.rows().map(r=>r.record).filter(r=>!r.deleted),files}))
+  return new Blob([seal,String(head.length).padStart(12,'0')+'\n',head,...parts],{type:'application/octet-stream'})
 }
-export async function restore(ws,file){
-  const d=JSON.parse(await file.text())
-  if(d?.kind!=='dragon-isles-workspace')throw Error('Dette er ikke en sikkerhetskopi fra Development Center.')
-  const count={used:0,older:0,invalid:0}
-  for(const f of [d.files||[]].flat()){let b;try{b=new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))],{type:f.type})}catch{count.invalid++;continue}await ws.addFile(b)}
+async function open(file){
+  if(await file.slice(0,seal.length).text()!==seal){
+    // The first format was one JSON text with the files inside.
+    let d;try{d=JSON.parse(await file.text())}catch{}
+    if(d?.kind!=='dragon-isles-workspace')throw Error('Dette er ikke en sikkerhetskopi fra Development Center.')
+    return {records:d.records,files:[d.files||[]].flat().map(f=>()=>new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))],{type:f.type}))}
+  }
+  const at=seal.length+13,size=Number(await file.slice(seal.length,at-1).text()),d=JSON.parse(await file.slice(at,at+size).text())
+  if(d.version!==2)throw Error('Kopien er laget med en nyere utgave av portalen. Last siden på nytt og prøv igjen.')
+  let from=at+size
+  return {records:d.records,files:d.files.map(f=>{const a=from;from+=f.size;return ()=>{if(a+f.size>file.size)throw Error('kort');return file.slice(a,a+f.size,f.type)}})}
+}
+export async function restore(ws,file,progress=()=>{}){
+  const d=await open(file),count={used:0,older:0,invalid:0};let n=0
+  for(const f of d.files){progress('Henter fil '+(++n)+' av '+d.files.length+' …');let b;try{b=f()}catch{count.invalid++;continue}await ws.addFile(b)}
   for(const r of [d.records||[]].flat())count[await ws.restore(r)]++
   ws.changed()
   return count
@@ -79,17 +96,18 @@ export function sharing(ws){
       catch(e){say.textContent=e.message}
       draw()
     }},'Synkroniser nå')
-    const file=el('input',{type:'file',id:'kopi',accept:'.json,application/json',onchange:async()=>{
-      try{const n=await restore(ws,file.files[0]);say.textContent=n.used+(n.used===1?' oppføring':' oppføringer')+' er hentet inn.'+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
+    const file=el('input',{type:'file',id:'kopi',accept:'.dragonbackup,.json,application/json,application/octet-stream',onchange:async()=>{
+      try{const n=await restore(ws,file.files[0],t=>{say.textContent=t});say.textContent=n.used+(n.used===1?' oppføring':' oppføringer')+' er hentet inn.'+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
       file.value='';draw()
     }})
     fill(box,
       ws.driver==='memory'&&el('p',{class:'notice'},'Nettleseren lar oss ikke lagre på enheten. Alt forsvinner når du lukker siden, med mindre du synkroniserer eller laster ned en sikkerhetskopi.'),
       c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',waiting?waiting+(waiting===1?' endring venter':' endringer venter')+' på å bli delt.':'Alt på denne enheten er delt.'):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
-      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);await ws.save(r.lost.type,{...ws.get(r.id),...r.lost});draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
+      ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
+      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       say,
       el('div',{class:'actions'},c&&run,
-        el('button',{type:'button',onclick:async()=>{const url=URL.createObjectURL(await backup(ws));el('a',{href:url,download:'dragon-isles-workspace.json'}).click();setTimeout(()=>URL.revokeObjectURL(url),60000)}},'Last ned sikkerhetskopi'),
+        el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
         c&&el('button',{type:'button',onclick:()=>{remember(null);say.textContent='Koblingen er fjernet fra denne enheten.';draw()}},'Koble fra')),
       !c&&setup())

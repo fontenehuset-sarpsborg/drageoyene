@@ -1,3 +1,4 @@
+import {engineId} from './engine-id.mjs'
 // A combat version is two independent snapshots: the mechanic (what happens)
 // and the presentation (how it looks). Both are plain JSON. Anything missing or
 // out of range falls back to the shipped game, so old presets keep loading.
@@ -102,16 +103,17 @@ export function readDesign(raw){
   return {v:1,...Object.fromEntries(Object.entries(designFields).map(([k,[,options]])=>[k,pick(String(d[k]),options.map(o=>o[0]),base[k])]))}
 }
 
+export {engineId}
 // The three concepts the lab starts with. A and C share one mechanic.
 export function seeds(){
   const b=shippedConfig()
   b.rules={...b.rules,critical:1.5,mark:1.3,strong:1.3,resisted:.86};b.mind='smart';b.foeHp=b.foeAttack=110
   return [
-    {id:'combat-a',letter:'A',name:'Existing Combat',mechanic:shippedConfig(),design:shippedDesign(),stage:'integrated',
+    {id:'combat-a',letter:'A',name:'Existing Combat',engine:engineId,mechanic:shippedConfig(),design:shippedDesign(),stage:'integrated',
       note:'Kampen slik den er i spillet i dag. Bruk den som målestokk.'},
-    {id:'combat-b',letter:'B',name:'Experimental Combat',mechanic:b,design:shippedDesign(),stage:'prototype',
+    {id:'combat-b',letter:'B',name:'Experimental Combat',engine:engineId,mechanic:b,design:shippedDesign(),stage:'prototype',
       note:'Et forslag fra Claude: en smartere og litt sterkere motstander. Samspill mellom dragene lønner seg mer, og elementene betyr litt mindre.'},
-    {id:'combat-c',letter:'C',name:'Alternative UI',mechanic:shippedConfig(),design:{...shippedDesign(),layout:'tray',spells:'card',plates:'bold'},stage:'prototype',
+    {id:'combat-c',letter:'C',name:'Alternative UI',engine:engineId,mechanic:shippedConfig(),design:{...shippedDesign(),layout:'tray',spells:'card',plates:'bold'},stage:'prototype',
       note:'Et forslag fra Claude: samme kamp som A, men med angrepene nederst der tommelen når dem.'}
   ]
 }

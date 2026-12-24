@@ -62,6 +62,14 @@ export function design(){
 }
 export const tokenCSS=()=>'/* Built from studio/development-center/tokens.json. */\n:root{\n'+tokens().groups.flatMap(g=>g.tokens).map(t=>'  --ds-'+t.id+':'+t.value+';').join('\n')+'\n}\n'
 
+// Which edition of the game's combat rules the lab plays. A saved or approved
+// version names it, so a later change in the game cannot pass unseen.
+export async function engineId(){
+  const out=await build({absWorkingDir:fileURLToPath(root),entryPoints:['docs/lab/arena/rules.mjs'],bundle:true,write:false,metafile:true,format:'esm'}),h=createHash('sha256')
+  for(const p of Object.keys(out.metafile.inputs).sort())h.update(p+'\0'+read(p)+'\0')
+  return "// Built by npm run devcenter from the game's combat rules.\nexport const engineId='"+h.digest('hex').slice(0,16)+"'\n"
+}
+const engineFile='docs/development-center/combat/engine-id.mjs'
 export async function snapshot(){
   const records=JSON.parse(read('studio/development-center/records.json'))
   const {bodyPlanFor,bodyPlans}=await load('src/lab/bloodline/anatomy.ts')
@@ -118,13 +126,16 @@ export async function snapshot(){
     rules:rules.filter(r=>!families.some(f=>f.rule===r.text)),models,
     tests:rows(verification).map(([area,result])=>({area,result})),
     next:verification.match(/^Neste mål er (.+)$/m)?.[1]??null,
-    milestones,tasks:records.tasks,issues,agents:records.agents,
+    milestones,tasks:records.tasks,issues,owner:JSON.parse(read('studio/development-center/owner-keys.json')),versionEvidence:JSON.parse(read('studio/development-center/evidence.json')).evidence,agents:records.agents,
     tools:{dependencies,...records.tools},ledgers:records.ledgers,
     sources:sources.map(path=>({path,sha256:createHash('sha256').update(read(path)).digest('hex').slice(0,12)}))
   }
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
+  const edition=await engineId()
+  if(process.argv.includes('--check'))assert.equal(read(engineFile),edition,'Stale rules edition. Run npm run devcenter.')
+  else writeFileSync(new URL(engineFile,root),edition)
   const data=await snapshot()
   if(process.argv.includes('--check')){
     const {generated,...current}=JSON.parse(read(target))

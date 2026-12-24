@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as Game from '../docs/lab/arena/rules.mjs'
-import {createEngine,measure,dice,autoFight} from '../docs/development-center/combat/engine.mjs'
+import {autoTurn,createEngine,measure,dice,autoFight} from '../docs/development-center/combat/engine.mjs'
 import * as C from '../docs/development-center/combat/config.mjs'
 import {openWorkspace,memoryDriver,clean,merge,digest,filePath,recordPath} from '../docs/development-center/workspace.mjs'
 import {github,sync} from '../docs/development-center/sync.mjs'
@@ -35,6 +35,9 @@ test('Every combat setting changes the fight it describes',()=>{
   assert.equal(n[1][0].max,Math.round(b[1][0].max*1.5));assert.equal(n[0][0].focus,3)
   const hit=(rules,config={})=>-createEngine({...C.shippedConfig(),...config,rules:{...C.shippedConfig().rules,startFocus:3,...rules}}).preview(createEngine({...C.shippedConfig(),...config,rules:{startFocus:3}}).begin(),{actor:0,target:0,move:'skill'}).beats[0].events.find(e=>e.delta<0&&!e.upkeep).delta
   assert.ok(hit({strong:2.5})>hit({}))
+  // Every rule must change how some whole fight goes, or it is a dead slider.
+  const story=(rules,n)=>{const ids=C.dragons.slice(n).concat(C.dragons.slice(0,n)),E=createEngine({...C.shippedConfig(),team:ids.slice(0,3).map(id=>({id})),foes:ids.slice(3,6).map(id=>({id})),mind:'smart',rules:{...C.shippedConfig().rules,...rules}}),r=dice(n);let s=E.begin(),out='';for(let i=0;i<70&&s.winner===null;i++){s=E.preview(s,autoTurn(E,s,r,.6).beats[0]).after;out+=JSON.stringify(s)}return out}
+  for(const [id,,lo,hi,,now] of C.ruleFields)assert.ok([0,1,2,3,4,5,6,7,8,9,10].some(n=>[lo,hi].some(x=>x!==now&&story({[id]:x},n)!==story({},n))),id+' does nothing')
   assert.ok(hit({},{species:{ember:{moves:{skill:{power:3}}}}})>hit({})*2)
   const water=createEngine({...C.shippedConfig(),species:{ember:{elements:['Water']}}});assert.deepEqual([...water.book.ember.elements],['Water'])
   assert.equal(createEngine({...C.shippedConfig(),species:{ember:{moves:{ultimate:{cost:1}}}}}).legal(createEngine().begin(),{actor:0,target:0,move:'ultimate'}),true)

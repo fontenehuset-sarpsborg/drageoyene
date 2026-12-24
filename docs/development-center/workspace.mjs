@@ -2,31 +2,37 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme'])
+export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
 export const filePath=f=>'files/'+f.hash+'.'+f.ext
 const text=(x,max=4000)=>typeof x==='string'?x.slice(0,max):''
 const words=(x,max=40)=>Array.isArray(x)?[...new Set(x.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim().slice(0,60)))].slice(0,max):[]
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 export const thumbOk=t=>typeof t==='string'&&/^data:image\/(webp|png|jpeg);base64,[\w+/=]{0,90000}$/.test(t)
 
 const strings=['title','name','text','lab','note','take','likes','dislikes','source','kind','state','letter','versionName','comment','context','by','stage','from','to','verdict','scope']
 const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''}}
 const day0=d=>new Date(Number.isNaN(Date.parse(d))?0:d).toISOString()
+// A newer portal may have written things this one does not understand. Such a
+// record is kept exactly as it is: carried along, never shown and never edited.
+export const schema=1
+export const foreign=r=>!!r&&typeof r==='object'&&validId(r.id)&&typeof r.type==='string'&&/^[a-z]{2,30}$/.test(r.type)&&(r.schema>schema||!types.includes(r.type))
 // Anything read from storage or GitHub passes here before the page sees it.
 export function clean(raw){
+  if(foreign(raw))return {...raw,updated:day0(raw.updated),added:day0(raw.added||raw.updated)}
   if(!raw||typeof raw!=='object'||!types.includes(raw.type)||!validId(raw.id))return null
-  const r={...raw,updated:day0(raw.updated)}
+  const r={...raw,schema,updated:day0(raw.updated)}
   r.added=raw.added?day0(raw.added):r.updated
-  if(r.deleted)return {id:r.id,type:r.type,added:r.added,updated:r.updated,deleted:true}
+  if(r.deleted)return {id:r.id,type:r.type,schema,added:r.added,updated:r.updated,deleted:true}
   for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
   for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
   for(const [k,v] of Object.entries(r))if(typeof v==='string'&&k!=='thumb')r[k]=text(v,k==='text'?60000:4000)
   if(r.type==='ref'){
     const f=r.file
     if(!f||!validHash(f.hash)||!/^[a-z0-9]{1,5}$/.test(f.ext||''))return null
-    r.file={hash:f.hash,ext:f.ext,name:text(f.name,120),bytes:Number(f.bytes)||0}
+    r.file={...f,hash:f.hash,ext:f.ext,name:text(f.name,120),bytes:Number(f.bytes)||0}
     for(const k of ['categories','tags','labs'])r[k]=words(r[k])
     r.priority=[1,2,3].includes(r.priority)?r.priority:2
     r.status=['New','Reviewed','Used','Archived'].includes(r.status)?r.status:'New'
@@ -42,6 +48,19 @@ export function merge(mine,theirs){
   if(!theirs)return {record:mine}
   if(JSON.stringify(mine)===JSON.stringify(theirs))return {record:theirs}
   return mine.updated>theirs.updated?{record:mine,lost:theirs}:{record:theirs,lost:mine}
+}
+// With the last shared copy at hand, edits to different fields can both stay.
+export function mergeFields(base,mine,theirs,stamp){
+  const out={...theirs};let kept=false,clash=false
+  for(const k of new Set([...Object.keys(base),...Object.keys(mine),...Object.keys(theirs)])){
+    if(['updated','schema','thumb'].includes(k)||same(mine[k],base[k])||same(mine[k],theirs[k]))continue
+    if(!same(theirs[k],base[k])){clash=true;if(mine.updated<=theirs.updated)continue}
+    kept=true;if(mine[k]===undefined)delete out[k];else out[k]=mine[k]
+  }
+  if(mine.thumb&&!out.thumb)out.thumb=mine.thumb
+  if(!kept)return {record:theirs,lost:clash?mine:undefined}
+  out.updated=stamp
+  return {record:out,lost:clash?(mine.updated>theirs.updated?theirs:mine):undefined}
 }
 export async function digest(blob){
   const h=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())
@@ -61,7 +80,7 @@ export async function browserDriver(name='dragon-isles-workspace'){
   const db=await new Promise((ok,no)=>{
     const r=indexedDB.open(name,1)
     r.onupgradeneeded=()=>{r.result.createObjectStore('records',{keyPath:'id'});r.result.createObjectStore('files',{keyPath:'hash'})}
-    r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('blocked'))
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error?.name==='VersionError'?Object.assign(Error('Portalen er oppdatert. Last siden på nytt.'),{reload:true}):r.error);r.onblocked=()=>no(Error('blocked'))
   })
   db.onversionchange=()=>db.close()
   const talk=typeof BroadcastChannel==='function'?new BroadcastChannel(name):null
@@ -85,7 +104,7 @@ export async function browserDriver(name='dragon-isles-workspace'){
     listen(hear){if(talk)talk.onmessage=e=>hear(e.data)}}
 }
 
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),day=864e5
+const day=864e5,light=({thumb,...r})=>r
 // Older rows held one losing copy, newer ones hold a list.
 const losers=row=>row?.lost?[row.lost].flat():[]
 const withLost=(row,lost)=>{const {lost:_,...rest}=row,list=lost.filter(l=>l&&!l.deleted).slice(-10);return list.length?{...rest,lost:list}:rest}
@@ -110,12 +129,15 @@ export async function openWorkspace(driver){
   const unsaved=e=>Object.assign(Error(/quota/i.test(e?.name+' '+e?.message)?'Enheten har ikke plass til mer. Endringen ble ikke lagret.':'Endringen ble ikke lagret. Prøv igjen.'),{save:true,cause:e})
   const ws={
     driver:driver.name,refresh,
-    all:(type,test=()=>true)=>[...live.values()].map(r=>r.record).filter(r=>r.type===type&&!r.deleted&&test(r)).sort((a,b)=>b.added.localeCompare(a.added)),
-    get(id){const r=live.get(id)?.record;return r&&!r.deleted?r:null},
+    all:(type,test=()=>true)=>[...live.values()].map(r=>r.record).filter(r=>r.type===type&&!r.deleted&&!foreign(r)&&test(r)).sort((a,b)=>b.added.localeCompare(a.added)),
+    get(id){const r=live.get(id)?.record;return r&&!r.deleted&&!foreign(r)?r:null},
+    // Rows only a newer portal understands.
+    newer:()=>[...live.values()].filter(r=>foreign(r.record)&&!r.record.deleted).length,
     row:id=>live.get(id),rows:()=>[...live.values()],
     async save(type,record){
       const id=record.id||newId(type),base=live.get(id)?.record
       const row=await change(id,disk=>{
+        if(disk&&foreign(disk.record))throw Object.assign(Error('Oppføringen er laget med en nyere utgave. Last siden på nytt.'),{plain:true})
         const there=disk&&clean(disk.record),lost=losers(disk);let next=record
         if(there&&!there.deleted&&there.updated!==base?.updated){
           // Somebody else saved in the meantime. Change only what was edited here.
@@ -127,7 +149,7 @@ export async function openWorkspace(driver){
         }
         const at=after(there?.updated),made=clean({...next,type,id,added:next.added||at,updated:at})
         if(!made)throw Object.assign(Error('Ugyldig oppføring'),{plain:true})
-        return withLost({id,record:made,sha:disk?.sha,repo:disk?.repo,dirty:true},lost)
+        return withLost({id,record:made,base:disk?.base,sha:disk?.sha,repo:disk?.repo,dirty:true},lost)
       })
       tell();return row.record
     },
@@ -139,16 +161,17 @@ export async function openWorkspace(driver){
     },
     // Something arrived from the shared repository.
     receive:(theirs,sha,repo)=>change(theirs.id,disk=>{
-      const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,sha,repo,dirty},[...lost,...extra])
+      const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,base:light(theirs),sha,repo,dirty},[...lost,...extra])
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,false)
-      const m=merge(mine,theirs)
+      if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)
+      const m=disk.base&&disk.repo===repo&&!mine.deleted&&!theirs.deleted?mergeFields(disk.base,mine,theirs,after(mine.updated>theirs.updated?mine.updated:theirs.updated)):merge(mine,theirs)
       return clear(m.record,m.record!==theirs,disk.restored&&m.record===theirs?[]:[m.lost])
     }),
     // The repository has this record now. A later edit stays dirty.
     sent:(record,sha,repo)=>change(record.id,disk=>{
       if(!disk)return
       const {restored,...row}=disk
-      return {...row,sha,repo,dirty:disk.record.updated!==record.updated}
+      return {...row,sha,repo,base:light(record),dirty:disk.record.updated!==record.updated}
     }),
     // From a backup: the original date decides, so old copies never win.
     async restore(raw){
@@ -168,7 +191,7 @@ export async function openWorkspace(driver){
     keepFile:(hash,blob)=>driver.update('files',hash,()=>({hash,blob,at:Date.now()})),
     // Remove files nothing points at. The answer comes from the disk, and new
     // files are spared: another tab may be about to save their reference.
-    sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>[r.record,...losers(r)].some(x=>x?.file?.hash===f.hash))),
+    sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>foreign(r.record)||[r.record,...losers(r)].some(x=>x?.file?.hash===f.hash))),
     pending:repo=>[...live.values()].filter(r=>r.record.deleted?r.dirty&&r.sha:r.dirty||(repo&&r.repo!==repo)).length,
     conflicts:()=>[...live.values()].flatMap(r=>losers(r).map((lost,index)=>({id:r.id,record:r.record,lost,index}))),
     watch(fn){watchers.add(fn);return()=>watchers.delete(fn)},changed:tell

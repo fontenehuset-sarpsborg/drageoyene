@@ -14,8 +14,8 @@ export const categories=Object.freeze([
 const scope=name=>categories.find(c=>c[0]===name)?.[1]
 export const priorities=Object.freeze([[1,'Høy'],[2,'Middels'],[3,'Lav']])
 const priority=n=>priorities.find(p=>p[0]===n)?.[1]??'Middels'
-export const stages=Object.freeze([['idea','Idea'],['prototype','Prototype'],['testing','Testing'],['feedback','User Feedback'],['iteration','Iteration'],['approved','Approved'],['ready','Ready for Integration'],['integrated','Integrated']])
-export const stageName=id=>id==='rejected'?'Rejected':stages.find(s=>s[0]===id)?.[1]??'Idea'
+export const stages=Object.freeze([['idea','Idé'],['prototype','Prototype'],['testing','Klar for manuell testing'],['feedback','Har fått tilbakemelding'],['iteration','Tilbake til arbeid'],['approved','Godkjent av eieren'],['ready','Klar for integrasjon'],['integrated','Integrert i hovedspillet']])
+export const stageName=id=>id==='rejected'?'Avvist':stages.find(s=>s[0]===id)?.[1]??'Idé'
 const line=s=>String(s||'').replace(/\s+/g,' ').trim()
 
 function reference(r,i,where){
