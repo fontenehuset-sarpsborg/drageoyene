@@ -132,6 +132,11 @@ export async function openWorkspace(driver){
     return row
   }
   const unsaved=e=>Object.assign(Error(/quota/i.test(e?.name+' '+e?.message)?'Enheten har ikke plass til mer. Endringen ble ikke lagret.':'Endringen ble ikke lagret. Prøv igjen.'),{save:true,full:/quota/i.test(e?.name+' '+e?.message),cause:e})
+  // Safari's private windows refuse file objects but take the bytes in them.
+  async function putFile(hash,blob){
+    try{await driver.update('files',hash,()=>({hash,blob,at:Date.now()}))}
+    catch(e){if(/quota/i.test(e?.name+' '+e?.message))throw e;const bytes=await blob.arrayBuffer();await driver.update('files',hash,()=>({hash,bytes,type:blob.type,at:Date.now()}))}
+  }
   const ws={
     driver:driver.name,refresh,
     all:(type,test=()=>true)=>[...live.values()].map(r=>r.record).filter(r=>r.type===type&&!r.deleted&&!foreign(r)&&test(r)).sort((a,b)=>b.added.localeCompare(a.added)),
@@ -194,13 +199,13 @@ export async function openWorkspace(driver){
     async settle(id,index){await change(id,disk=>disk&&withLost(disk,index==null?[]:losers(disk).filter((_,i)=>i!==index)));tell()},
     async addFile(blob){
       const hash=await digest(blob)
-      try{await driver.update('files',hash,()=>({hash,blob,at:Date.now()}))}catch(e){throw unsaved(e)}
+      try{await putFile(hash,blob)}catch(e){throw unsaved(e)}
       return hash
     },
     async hasFile(hash){return !!(await driver.get('files',hash))},
-    async file(hash){return (await driver.get('files',hash))?.blob??null},
+    async file(hash){const f=await driver.get('files',hash);return f?.blob||(f?.bytes?new Blob([f.bytes],{type:f.type}):null)},
     // A download counts only when it is the file it claims to be.
-    async keepFile(hash,blob){if(await digest(blob)!==hash)throw Error('Filen er skadet i den delte mappen.');await driver.update('files',hash,()=>({hash,blob,at:Date.now()}))},
+    async keepFile(hash,blob){if(await digest(blob)!==hash)throw Error('Filen er skadet i den delte mappen.');await putFile(hash,blob)},
     // Remove files nothing points at. The answer comes from the disk, and new
     // files are spared: another tab may be about to save their reference.
     sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>foreign(r.record)||[r.record,...losers(r)].some(x=>filesOf(x).some(y=>y.hash===f.hash)))),

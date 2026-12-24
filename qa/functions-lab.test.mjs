@@ -256,3 +256,7 @@ test('Keys that are not registered never travel, and every kind of file is kept'
 test('The built files match their sources',()=>{
   const r=spawnSync(process.execPath,['studio/development-center/build.mjs','--check'],{cwd:new URL('..',import.meta.url),encoding:'utf8'});assert.equal(r.status,0,r.stderr)
 })
+test('Files are kept even where the browser refuses file objects',async()=>{
+  const d=memoryDriver(),put=d.update;d.update=(s,k,change)=>put(s,k,old=>{const x=change(old);if(x?.blob)throw Object.assign(Error('refused'),{name:'UnknownError'});return x})
+  const ws=await openWorkspace(d),h=await ws.addFile(new Blob(['bilde'],{type:'image/png'})),b=await ws.file(h);assert.equal(await b.text(),'bilde');assert.equal(b.type,'image/png')
+})

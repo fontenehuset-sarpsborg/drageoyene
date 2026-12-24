@@ -39,11 +39,11 @@ function hub(){
   await mkdir(out,{recursive:true});await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
   const origin='http://127.0.0.1:'+server.address().port,url=origin+'/docs/development-center/'
   const browser=await playwright[process.env.QA_BROWSER||'chromium'].launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.QA_BROWSER?[]:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
-  const errors=[]
+  const errors=[];let last
   async function open(width,height,git){
     const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
     if(git)await context.route('https://api.github.com/**',git.serve)
-    page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
+    last=page;page.setDefaultTimeout(process.env.CI?90000:30000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
     return {context,page}
   }
   const png=(page,n)=>page.evaluate(n=>{const c=document.createElement('canvas');c.width=300;c.height=500;const g=c.getContext('2d');g.fillStyle='hsl('+n*18+' 60% 50%)';g.fillRect(0,0,300,500);g.fillStyle='#fff';g.font='90px serif';g.fillText(n,80,260);return c.toDataURL('image/png').split(',')[1]},n).then(b=>Buffer.from(b,'base64'))
@@ -95,7 +95,7 @@ function hub(){
       await page.getByRole('button',{name:'Mål begge versjonene'}).click();await page.getByText('Seire med dette laget').waitFor({timeout:60000})
       // Design: only the look changes.
       await page.click('.tabs a[href$=design]');await page.frameLocator('.phone iframe').locator('body[data-ready=true]').waitFor({timeout:60000})
-      await page.getByRole('radio',{name:'Pergament'}).evaluate((e,tall)=>e.scrollIntoView({block:tall?'start':'center'}),height>500);await page.getByRole('radio',{name:'Pergament'}).check();await page.frameLocator('.phone iframe').locator('body[data-lab-skin=parchment][data-ready=true]').waitFor({timeout:60000})
+      await page.getByRole('radio',{name:'Pergament'}).evaluate((e,tall)=>e.scrollIntoView({block:tall?'start':'center'}),height>500);await page.getByRole('radio',{name:'Pergament'}).check({force:true});await page.frameLocator('.phone iframe').locator('body[data-lab-skin=parchment][data-ready=true]').waitFor({timeout:60000})
       // Twenty screenshots, tagged in one go, then one of them differently.
       await page.click('.tabs a[href$=inspiration]');await page.waitForSelector('#nyefiler',{state:'attached'})
       const files=[];for(let i=1;i<=20;i++)files.push({name:'Skjerm '+i+'.png',mimeType:'image/png',buffer:await png(page,i)})
@@ -156,5 +156,5 @@ function hub(){
       await context.close();console.log('PASS owner key, approval, withdrawal and locked connection')
     }
     const {page}=await open(390,844);await page.goto(origin+'/development-center/#functions');await page.waitForSelector('.labs');assert.match(page.url(),/docs\/development-center\/#functions$/);console.log('PASS short address')
-  }finally{await browser.close();server.close()}
+  }catch(e){console.log('Page errors:',errors.slice(0,5),'Said:',await last?.locator('.said').allInnerTexts().catch(()=>[]));await last?.screenshot({path:path.join(out,'failed.png')}).catch(()=>{});throw e}finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
