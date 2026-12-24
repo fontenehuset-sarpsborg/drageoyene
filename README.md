@@ -10,6 +10,8 @@ Vil du finne dem selv? Start i [Starfall Nursery](https://fontenehuset-sarpsborg
 
 ### Start en utviklingsrunde
 
+**Development Center** samler status, dragebibliotek, veikart, agentoppdrag og en simulert produksjonskø på én side. Den ligger i `docs/development-center/` og er skilt fra spillet. [Slik brukes og oppdateres den](design/DEVELOPMENT-CENTER.md).
+
 [Status og testresultater](PROJECT-STATUS.md) · [Veikart mot v1.0](ROADMAP.md) · [Spilldesign](GAME-DESIGN.md) · [Stilark](design/ART-DIRECTION.md) · [Beslutninger](DECISIONS.md) · [Åpne saker](KNOWN-ISSUES.md) · [Arbeidsflyt](AGENTS.md)
 
 - `npm run foundation:build` lager aldersportretter, dragebok, treningskamp, øy, eventyr og kamparena i riktig rekkefølge. Byggingen av portretter bruker Playwright og Chromium med WebGL.

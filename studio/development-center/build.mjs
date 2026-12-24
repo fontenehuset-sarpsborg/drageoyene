@@ -1,0 +1,111 @@
+// Read-only snapshot for docs/development-center. Facts come from the game's
+// own modules and project notes; opinions and assignments from records.json.
+// node studio/development-center/build.mjs [--check]
+import {build} from 'esbuild'
+import {createHash} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
+import {readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import assert from 'node:assert/strict'
+import {book,ids} from '../../docs/species.mjs'
+
+const root=new URL('../../',import.meta.url)
+const read=path=>readFileSync(new URL(path,root),'utf8')
+export const target='docs/development-center/data.json'
+const sources=['PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','docs/species.mjs','src/lab/bloodline/anatomy.ts','package.json','.github/workflows/studio-qa.yml','studio/development-center/records.json']
+
+const months=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember']
+export function norwegianDate(text){
+  const m=text.match(/(\d{1,2})\. ([a-z]+) (\d{4})/i)
+  const month=m?months.indexOf(m[2].toLowerCase())+1:0
+  assert.ok(month,'No date found in project notes')
+  return [m[3],String(month).padStart(2,'0'),m[1].padStart(2,'0')].join('-')
+}
+export const section=(text,title)=>{
+  const start=text.indexOf('## '+title)
+  assert.ok(start>=0,'Missing section: '+title)
+  const end=text.indexOf('\n## ',start+3)
+  return text.slice(start,end<0?undefined:end)
+}
+export const rows=text=>text.split('\n').filter(l=>/^\| (?!---)/.test(l)).slice(1).map(l=>l.replace(/^\|\s*|\s*\|\s*$/g,'').split(/\s+\|\s+/))
+
+async function anatomy(){
+  const out=await build({absWorkingDir:fileURLToPath(root),entryPoints:['src/lab/bloodline/anatomy.ts'],platform:'node',bundle:true,write:false,format:'cjs'})
+  const mod={exports:{}}
+  new Function('module',out.outputFiles[0].text)(mod)
+  return mod.exports
+}
+function glbs(dir='docs'){
+  return readdirSync(new URL(dir+'/',root),{withFileTypes:true}).flatMap(f=>{
+    const path=dir+'/'+f.name
+    return f.isDirectory()?glbs(path):f.name.endsWith('.glb')?[{path,bytes:statSync(new URL(path,root)).size}]:[]
+  }).sort((a,b)=>a.path<b.path?-1:1)
+}
+
+export async function snapshot(){
+  const records=JSON.parse(read('studio/development-center/records.json'))
+  const {bodyPlanFor,bodyPlans}=await anatomy()
+  const models=glbs()
+  const species=ids.map((id,index)=>{
+    const d=book[id]
+    return {id,no:d.no,index,name:d.name,rarity:d.rarity,elements:[...d.elements],role:d.role,parents:[...d.parents],
+      body:bodyPlanFor(id),ages:d.parents.length?['baby','young','adult']:['adult'],
+      files:models.filter(m=>m.path.endsWith('/'+d.name+'.glb')).map(m=>m.path)}
+  })
+  const count=age=>species.filter(s=>s.ages.includes(age)).length
+  const forms={baby:count('baby'),young:count('young'),adult:count('adult')}
+  forms.total=forms.baby+forms.young+forms.adult
+
+  const status=read('PROJECT-STATUS.md')
+  const documented=Number(status.match(/^\| Former i Starfall Nursery \| \*\*(\d+)/m)?.[1])
+  assert.equal(documented,forms.total,'PROJECT-STATUS.md disagrees with the species book')
+  const evidence=norwegianDate(status)
+  const verification=section(status,'Verifisering og neste mål')
+
+  const milestones=rows(read('ROADMAP.md')).map(([title,goal])=>{
+    const [,no,name]=title.match(/^\*\*(\d+)\. (.+)\*\*$/)||assert.fail('Unexpected milestone row: '+title)
+    assert.ok(records.milestones[no],'Missing record for milestone '+no)
+    return {no,name,goal,...records.milestones[no]}
+  })
+  const known=read('KNOWN-ISSUES.md')
+  const issues=[
+    ...rows(known).map(([title,risk,check])=>{const [id,name]=title.split(' · ');return {id,name,risk,check}}),
+    ...[...known.matchAll(/^- \*\*(K\d+) · (.+?)\.\*\* (.+)$/gm)].map(([,id,name,risk])=>({id,name,risk,check:null}))
+  ]
+  assert.equal(issues.length,new Set(known.match(/\bK\d{2}\b/g)).size,'An issue could not be read')
+  for(const m of milestones)for(const id of m.issues)assert.ok(issues.some(i=>i.id===id),'Unknown issue '+id)
+
+  const art=section(read('design/ART-DIRECTION.md'),'Production Foundation')
+  const rules=[...art.matchAll(/^- \*\*(.+?)\.\*\* (.+)$/gm)].map(([,name,text])=>({name,text}))
+  const families=Object.entries(bodyPlans).map(([id,{name}])=>({id,name,species:species.filter(s=>s.body===id).length,rule:rules.find(r=>r.name.startsWith(name+' '))?.text??null,...(records.families[id]??assert.fail('Missing family record: '+id))}))
+
+  const pkg=JSON.parse(read('package.json')),workflow=read('.github/workflows/studio-qa.yml')
+  const dependencies=[
+    ...Object.entries(pkg.dependencies).map(([name,version])=>({name,version,source:'package.json'})),
+    ...Object.entries(pkg.devDependencies).map(([name,version])=>({name,version,source:'package.json'})),
+    {name:'node',version:workflow.match(/node-version: (\S+)/)[1],source:'.github/workflows/studio-qa.yml'},
+    {name:'playwright',version:workflow.match(/playwright@([\d.]+)/)[1],source:'.github/workflows/studio-qa.yml'}
+  ]
+  return {
+    schema:1,evidence,recordsUpdated:records.updated,goal:300,forms,species,families,candidates:records.candidates,
+    rules:rules.filter(r=>!families.some(f=>f.rule===r.text)),models,
+    tests:rows(verification).map(([area,result])=>({area,result})),
+    next:verification.match(/^Neste mål er (.+)$/m)?.[1]??null,
+    milestones,tasks:records.tasks,issues,agents:records.agents,
+    tools:{dependencies,...records.tools},ledgers:records.ledgers,
+    sources:sources.map(path=>({path,sha256:createHash('sha256').update(read(path)).digest('hex').slice(0,12)}))
+  }
+}
+
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+  const data=await snapshot()
+  if(process.argv.includes('--check')){
+    const {generated,...current}=JSON.parse(read(target))
+    assert.deepEqual(current,JSON.parse(JSON.stringify(data)),'Stale snapshot. Run npm run devcenter.')
+  }else{
+    let commit=null
+    try{commit=execFileSync('git',['rev-parse','--short=7','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim()}catch{}
+    writeFileSync(new URL(target,root),JSON.stringify({generated:{at:new Date().toISOString(),parentCommit:commit},...data},null,1)+'\n')
+  }
+  console.log(data.species.length+' species, '+data.forms.total+' forms, '+data.milestones.length+' milestones, '+data.issues.length+' issues, evidence '+data.evidence)
+}

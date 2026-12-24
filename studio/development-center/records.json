@@ -1,0 +1,45 @@
+{
+  "note": "Håndskrevne opplysninger som ikke kan regnes ut fra spillet. Repoet er offentlig: ingen nøkler, kontodetaljer, maskinnavn eller private tall.",
+  "updated": "2026-12-24",
+  "milestones": {
+    "1": {"status": "verified-local", "label": "Lokalt testet", "owner": null, "depends": [], "issues": ["K06"], "evidence": "PROJECT-STATUS.md viser beståtte kontroller i nettleser 20. desember 2026. Prøve på fysisk telefon mangler."},
+    "2": {"status": "planned", "label": "Neste mål", "owner": null, "depends": ["1"], "issues": [], "evidence": "PROJECT-STATUS.md oppgir dette som neste mål. Ingen art er lagt til ennå."},
+    "3": {"status": "planned", "label": "Planlagt", "owner": null, "depends": ["2"], "issues": ["K01", "K02", "K03", "K04"], "evidence": null},
+    "4": {"status": "planned", "label": "Planlagt", "owner": null, "depends": ["3"], "issues": ["K07"], "evidence": null},
+    "5": {"status": "planned", "label": "Planlagt", "owner": null, "depends": ["4"], "issues": ["K05", "K06"], "evidence": null}
+  },
+  "tasks": [
+    {"title": "Development Center, første versjon", "status": "review", "label": "Til gjennomgang", "owner": "Claude", "source": "CLAUDE.md"},
+    {"title": "Kartlegge kilder, modeller, avhengigheter og verktøy", "status": "planned", "label": "Delvis dekket her", "owner": null, "source": "design/PRODUCTION-ARCHITECTURE-2.md"},
+    {"title": "Prøve lokal produksjon i Blender og Python", "status": "blocked", "label": "Trenger godkjenning", "owner": null, "source": "design/PRODUCTION-ARCHITECTURE-2.md"},
+    {"title": "Sammenligne egne modeller med referanser fra Tripo", "status": "blocked", "label": "Trenger budsjett og lisenssjekk", "owner": null, "source": "design/PRODUCTION-ARCHITECTURE-2.md"},
+    {"title": "Gi Wyvern og Serpent én ny art hver", "status": "planned", "label": "Planlagt", "owner": null, "source": "design/PRODUCTION-ARCHITECTURE-2.md"},
+    {"title": "Utvide kroppstyper og miljøer i små grupper", "status": "planned", "label": "Planlagt", "owner": null, "source": "design/PRODUCTION-ARCHITECTURE-2.md"}
+  ],
+  "families": {
+    "classic": {"reference": "ember", "approval": "documented", "label": "Godkjent referanse", "evidence": "design/ART-DIRECTION.md omtaler Embertails ansikt og konseptark som godkjent."},
+    "wyvern": {"reference": "hook", "approval": "unverified", "label": "Godkjenning ikke dokumentert", "evidence": "Testet i spillet. Ingen egen visuell godkjenning er funnet i dokumentene."},
+    "serpent": {"reference": "ribbon", "approval": "unverified", "label": "Godkjenning ikke dokumentert", "evidence": "Testet i spillet. Ingen egen visuell godkjenning er funnet i dokumentene."}
+  },
+  "candidates": ["Titan", "Fairy", "Aquatic", "Feathered", "Drake", "Eastern", "Hydra"],
+  "agents": [
+    {"name": "Claude", "assignment": "Development Center, første versjon", "source": "CLAUDE.md", "status": "review", "label": "Til gjennomgang", "branch": "claude/development-center", "base": "bb7716e", "paths": ["docs/development-center/", "studio/development-center/", "qa/development-center*", "design/DEVELOPMENT-CENTER.md", "README.md", "AGENTS.md", "package.json"], "tests": ["Lokalt 24. desember 2026 med Node 22 og Chromium", "npm run studio: 48 og 388 tester besto", "npm run foundation:check: 58 tester besto", "npm run devcenter:mobile: fire skjermstørrelser besto", "node qa/mobile.cjs: spillets mobiltest besto", "Ikke prøvd: WebKit, fysisk telefon og Node 24 lokalt"], "handoff": "Se gjennom pull requesten. Siden blir offentlig når den flettes inn i main.", "blockers": []},
+    {"name": "ChatGPT", "assignment": null, "source": null, "status": "unknown", "label": "Ikke registrert", "branch": null, "base": null, "paths": [], "tests": [], "handoff": null, "blockers": []}
+  ],
+  "tools": {
+    "available": [],
+    "proposed": [
+      {"name": "Blender med Python", "use": "Lokale modeller og faste testbilder", "gate": "Krever tillatelse til maskin og installasjon"},
+      {"name": "Tripo", "use": "Referanser for vanskelige organiske former", "gate": "Krever budsjett, kredittkostnad og eksportrettigheter"},
+      {"name": "Meshy", "use": "Mulig alternativ for 3D-modeller", "gate": "Brukes bare etter uttrykkelig godkjenning"},
+      {"name": "Ekstern arbeider", "use": "Kjøre godkjente jobber fra en kø", "gate": "Egen milepæl. Ikke godkjent"},
+      {"name": "Felles MCP", "use": "Delt verktøytilgang for ChatGPT og Claude", "gate": "Egen milepæl. Ikke godkjent"}
+    ]
+  },
+  "ledgers": [
+    {"name": "ChatGPT", "unit": "Kvote", "used": null, "remaining": null, "updated": null},
+    {"name": "Claude", "unit": "Kvote", "used": null, "remaining": null, "updated": null},
+    {"name": "Meshy", "unit": "Kreditter", "used": null, "remaining": null, "updated": null},
+    {"name": "Tripo", "unit": "Kreditter", "used": null, "remaining": null, "updated": null}
+  ]
+}

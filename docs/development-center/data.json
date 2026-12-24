@@ -1,0 +1,1578 @@
+{
+ "generated": {
+  "at": "2026-12-24T12:48:21.175Z",
+  "parentCommit": "bb7716e"
+ },
+ "schema": 1,
+ "evidence": "2026-12-20",
+ "recordsUpdated": "2026-12-24",
+ "goal": 300,
+ "forms": {
+  "baby": 46,
+  "young": 46,
+  "adult": 50,
+  "total": 142
+ },
+ "species": [
+  {
+   "id": "ember",
+   "no": 1,
+   "index": 0,
+   "name": "Embertail",
+   "rarity": "Common",
+   "elements": [
+    "Fire"
+   ],
+   "role": "Bruiser",
+   "parents": [],
+   "body": "classic",
+   "ages": [
+    "adult"
+   ],
+   "files": [
+    "docs/lab/Embertail.glb",
+    "docs/lab/ember/Embertail.glb"
+   ]
+  },
+  {
+   "id": "brook",
+   "no": 2,
+   "index": 1,
+   "name": "Reedwing",
+   "rarity": "Common",
+   "elements": [
+    "Water"
+   ],
+   "role": "Healer",
+   "parents": [],
+   "body": "classic",
+   "ages": [
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "fern",
+   "no": 3,
+   "index": 2,
+   "name": "Mossback",
+   "rarity": "Common",
+   "elements": [
+    "Nature"
+   ],
+   "role": "Tank",
+   "parents": [],
+   "body": "classic",
+   "ages": [
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "voltclaw",
+   "no": 4,
+   "index": 3,
+   "name": "Voltclaw",
+   "rarity": "Common",
+   "elements": [
+    "Electric"
+   ],
+   "role": "Assassin",
+   "parents": [],
+   "body": "classic",
+   "ages": [
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "ashdrift",
+   "no": 5,
+   "index": 4,
+   "name": "Ashdrift",
+   "rarity": "Common",
+   "elements": [
+    "Smoke"
+   ],
+   "role": "Controller",
+   "parents": [
+    "ember",
+    "brook"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "cinderwing",
+   "no": 6,
+   "index": 5,
+   "name": "Cinderwing",
+   "rarity": "Uncommon",
+   "elements": [
+    "Fire",
+    "Smoke"
+   ],
+   "role": "Bruiser",
+   "parents": [
+    "ember",
+    "ember"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "duskfire",
+   "no": 7,
+   "index": 6,
+   "name": "Duskfire",
+   "rarity": "Rare",
+   "elements": [
+    "Fire",
+    "Dark"
+   ],
+   "role": "Mage",
+   "parents": [
+    "ember",
+    "cinderwing"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "nightveil",
+   "no": 8,
+   "index": 7,
+   "name": "Nightveil",
+   "rarity": "Common",
+   "elements": [
+    "Dark"
+   ],
+   "role": "Controller",
+   "parents": [
+    "ashdrift",
+    "duskfire"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "wraith",
+   "no": 9,
+   "index": 8,
+   "name": "Wraith",
+   "rarity": "Epic",
+   "elements": [
+    "Smoke",
+    "Dark"
+   ],
+   "role": "Controller",
+   "parents": [
+    "ashdrift",
+    "nightveil"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "sunburst",
+   "no": 10,
+   "index": 9,
+   "name": "Sunburst",
+   "rarity": "Rare",
+   "elements": [
+    "Fire",
+    "Electric"
+   ],
+   "role": "Mage",
+   "parents": [
+    "ember",
+    "voltclaw"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "tempest",
+   "no": 11,
+   "index": 10,
+   "name": "Tempest",
+   "rarity": "Rare",
+   "elements": [
+    "Smoke",
+    "Electric"
+   ],
+   "role": "Controller",
+   "parents": [
+    "ashdrift",
+    "voltclaw"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "nightbolt",
+   "no": 12,
+   "index": 11,
+   "name": "Nightbolt",
+   "rarity": "Epic",
+   "elements": [
+    "Dark",
+    "Electric"
+   ],
+   "role": "Assassin",
+   "parents": [
+    "nightveil",
+    "voltclaw"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "brine",
+   "no": 13,
+   "index": 12,
+   "name": "Brinespark",
+   "rarity": "Uncommon",
+   "elements": [
+    "Water",
+    "Electric"
+   ],
+   "role": "Healer",
+   "parents": [
+    "brook",
+    "voltclaw"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "briar",
+   "no": 14,
+   "index": 13,
+   "name": "Briarthorn",
+   "rarity": "Rare",
+   "elements": [
+    "Nature",
+    "Dark"
+   ],
+   "role": "Tank",
+   "parents": [
+    "fern",
+    "nightveil"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "umbra",
+   "no": 15,
+   "index": 14,
+   "name": "Umbracrown",
+   "rarity": "Legendary",
+   "elements": [
+    "Dark",
+    "Smoke",
+    "Electric"
+   ],
+   "role": "Mage",
+   "parents": [
+    "wraith",
+    "nightbolt"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "kite",
+   "no": 16,
+   "index": 15,
+   "name": "Galespark",
+   "rarity": "Uncommon",
+   "elements": [
+    "Storm"
+   ],
+   "role": "Assassin",
+   "parents": [
+    "brook",
+    "tempest"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "cinder",
+   "no": 17,
+   "index": 16,
+   "name": "Copperhide",
+   "rarity": "Uncommon",
+   "elements": [
+    "Fire",
+    "Earth"
+   ],
+   "role": "Tank",
+   "parents": [
+    "ember",
+    "ashdrift"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "opal",
+   "no": 18,
+   "index": 17,
+   "name": "Pearlfin",
+   "rarity": "Rare",
+   "elements": [
+    "Water",
+    "Light"
+   ],
+   "role": "Mage",
+   "parents": [
+    "brook",
+    "brine"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "thicket",
+   "no": 19,
+   "index": 18,
+   "name": "Barkhorn",
+   "rarity": "Rare",
+   "elements": [
+    "Nature",
+    "Earth"
+   ],
+   "role": "Bruiser",
+   "parents": [
+    "fern",
+    "sunroot"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "aurora",
+   "no": 20,
+   "index": 19,
+   "name": "Northsail",
+   "rarity": "Epic",
+   "elements": [
+    "Storm",
+    "Light"
+   ],
+   "role": "Mage",
+   "parents": [
+    "kite",
+    "opal"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "star",
+   "no": 21,
+   "index": 20,
+   "name": "Starflare",
+   "rarity": "Legendary",
+   "elements": [
+    "Fire",
+    "Light"
+   ],
+   "role": "Mage",
+   "parents": [
+    "sunburst",
+    "aurora"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "sunroot",
+   "no": 22,
+   "index": 21,
+   "name": "Sunroot",
+   "rarity": "Uncommon",
+   "elements": [
+    "Nature",
+    "Fire"
+   ],
+   "role": "Healer",
+   "parents": [
+    "ember",
+    "fern"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "skytide",
+   "no": 23,
+   "index": 22,
+   "name": "Skytide",
+   "rarity": "Epic",
+   "elements": [
+    "Water",
+    "Storm"
+   ],
+   "role": "Controller",
+   "parents": [
+    "brook",
+    "kite"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "jade",
+   "no": 24,
+   "index": 23,
+   "name": "Jadestream",
+   "rarity": "Legendary",
+   "elements": [
+    "Water",
+    "Nature"
+   ],
+   "role": "Bruiser",
+   "parents": [
+    "brook",
+    "orchid"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "puff",
+   "no": 25,
+   "index": 24,
+   "name": "Mistpuff",
+   "rarity": "Common",
+   "elements": [
+    "Water",
+    "Smoke"
+   ],
+   "role": "Controller",
+   "parents": [
+    "brook",
+    "ashdrift"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "sprig",
+   "no": 26,
+   "index": 25,
+   "name": "Sprigstep",
+   "rarity": "Common",
+   "elements": [
+    "Nature",
+    "Water"
+   ],
+   "role": "Assassin",
+   "parents": [
+    "brook",
+    "fern"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "flint",
+   "no": 27,
+   "index": 26,
+   "name": "Flintjaw",
+   "rarity": "Uncommon",
+   "elements": [
+    "Earth",
+    "Fire"
+   ],
+   "role": "Bruiser",
+   "parents": [
+    "ember",
+    "cinder"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "ribbon",
+   "no": 28,
+   "index": 27,
+   "name": "Ribbonbolt",
+   "rarity": "Uncommon",
+   "elements": [
+    "Storm",
+    "Fire"
+   ],
+   "role": "Assassin",
+   "parents": [
+    "ember",
+    "kite"
+   ],
+   "body": "serpent",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "coral",
+   "no": 29,
+   "index": 28,
+   "name": "Coralbell",
+   "rarity": "Rare",
+   "elements": [
+    "Water",
+    "Light"
+   ],
+   "role": "Healer",
+   "parents": [
+    "brook",
+    "opal"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "acorn",
+   "no": 30,
+   "index": 29,
+   "name": "Acornshield",
+   "rarity": "Rare",
+   "elements": [
+    "Nature",
+    "Earth"
+   ],
+   "role": "Tank",
+   "parents": [
+    "fern",
+    "thicket"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "candle",
+   "no": 31,
+   "index": 30,
+   "name": "Candlewick",
+   "rarity": "Uncommon",
+   "elements": [
+    "Fire",
+    "Nature"
+   ],
+   "role": "Mage",
+   "parents": [
+    "cinder",
+    "fern"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "squall",
+   "no": 32,
+   "index": 31,
+   "name": "Squallfin",
+   "rarity": "Rare",
+   "elements": [
+    "Storm",
+    "Earth"
+   ],
+   "role": "Controller",
+   "parents": [
+    "kite",
+    "cinder"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "glacier",
+   "no": 33,
+   "index": 32,
+   "name": "Glacierune",
+   "rarity": "Epic",
+   "elements": [
+    "Ice",
+    "Light"
+   ],
+   "role": "Tank",
+   "parents": [
+    "opal",
+    "aurora"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "orchid",
+   "no": 34,
+   "index": 33,
+   "name": "Orchidveil",
+   "rarity": "Epic",
+   "elements": [
+    "Nature",
+    "Light"
+   ],
+   "role": "Healer",
+   "parents": [
+    "thicket",
+    "opal"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "comet",
+   "no": 35,
+   "index": 34,
+   "name": "Cometmane",
+   "rarity": "Legendary",
+   "elements": [
+    "Fire",
+    "Earth",
+    "Light"
+   ],
+   "role": "Assassin",
+   "parents": [
+    "star",
+    "cinder"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "eclipse",
+   "no": 36,
+   "index": 35,
+   "name": "Eclipsewing",
+   "rarity": "Legendary",
+   "elements": [
+    "Storm",
+    "Dark",
+    "Light"
+   ],
+   "role": "Controller",
+   "parents": [
+    "aurora",
+    "kite"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "dew",
+   "no": 37,
+   "index": 36,
+   "name": "Dewdrop",
+   "rarity": "Common",
+   "elements": [
+    "Water",
+    "Nature"
+   ],
+   "role": "Healer",
+   "parents": [
+    "sprig",
+    "puff"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "soot",
+   "no": 38,
+   "index": 37,
+   "name": "Sootpaw",
+   "rarity": "Common",
+   "elements": [
+    "Fire",
+    "Smoke"
+   ],
+   "role": "Bruiser",
+   "parents": [
+    "candle",
+    "ashdrift"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "thimble",
+   "no": 39,
+   "index": 38,
+   "name": "Thimblethorn",
+   "rarity": "Uncommon",
+   "elements": [
+    "Nature",
+    "Earth"
+   ],
+   "role": "Tank",
+   "parents": [
+    "acorn",
+    "sprig"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "glass",
+   "no": 40,
+   "index": 39,
+   "name": "Glasswing",
+   "rarity": "Uncommon",
+   "elements": [
+    "Ice",
+    "Earth"
+   ],
+   "role": "Assassin",
+   "parents": [
+    "flint",
+    "glacier"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "nettle",
+   "no": 41,
+   "index": 40,
+   "name": "Nettlespark",
+   "rarity": "Uncommon",
+   "elements": [
+    "Nature",
+    "Electric"
+   ],
+   "role": "Bruiser",
+   "parents": [
+    "briar",
+    "voltclaw"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "moth",
+   "no": 42,
+   "index": 41,
+   "name": "Sunmoth",
+   "rarity": "Rare",
+   "elements": [
+    "Light",
+    "Nature"
+   ],
+   "role": "Mage",
+   "parents": [
+    "dew",
+    "candle"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "bell",
+   "no": 43,
+   "index": 42,
+   "name": "Bellfrost",
+   "rarity": "Rare",
+   "elements": [
+    "Water",
+    "Ice"
+   ],
+   "role": "Healer",
+   "parents": [
+    "coral",
+    "glass"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "hook",
+   "no": 44,
+   "index": 43,
+   "name": "Galehook",
+   "rarity": "Rare",
+   "elements": [
+    "Storm",
+    "Fire"
+   ],
+   "role": "Assassin",
+   "parents": [
+    "ribbon",
+    "squall"
+   ],
+   "body": "wyvern",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "fox",
+   "no": 45,
+   "index": 44,
+   "name": "Foxfire",
+   "rarity": "Rare",
+   "elements": [
+    "Smoke",
+    "Dark"
+   ],
+   "role": "Controller",
+   "parents": [
+    "soot",
+    "nightveil"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "amber",
+   "no": 46,
+   "index": 45,
+   "name": "Amberkeep",
+   "rarity": "Epic",
+   "elements": [
+    "Earth",
+    "Nature",
+    "Electric"
+   ],
+   "role": "Tank",
+   "parents": [
+    "thimble",
+    "nettle"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "lace",
+   "no": 47,
+   "index": 46,
+   "name": "Moonlace",
+   "rarity": "Epic",
+   "elements": [
+    "Light",
+    "Dark"
+   ],
+   "role": "Healer",
+   "parents": [
+    "moth",
+    "fox"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "rime",
+   "no": 48,
+   "index": 47,
+   "name": "Rimefang",
+   "rarity": "Epic",
+   "elements": [
+    "Ice",
+    "Storm"
+   ],
+   "role": "Bruiser",
+   "parents": [
+    "bell",
+    "hook"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "dawn",
+   "no": 49,
+   "index": 48,
+   "name": "Dawnchorus",
+   "rarity": "Legendary",
+   "elements": [
+    "Nature",
+    "Light"
+   ],
+   "role": "Healer",
+   "parents": [
+    "lace",
+    "amber"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  },
+  {
+   "id": "solstice",
+   "no": 50,
+   "index": 49,
+   "name": "Solstice",
+   "rarity": "Legendary",
+   "elements": [
+    "Ice",
+    "Light",
+    "Storm"
+   ],
+   "role": "Tank",
+   "parents": [
+    "dawn",
+    "rime"
+   ],
+   "body": "classic",
+   "ages": [
+    "baby",
+    "young",
+    "adult"
+   ],
+   "files": []
+  }
+ ],
+ "families": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "species": 48,
+   "rule": "Four paws support the chest and haunches. Leave clear sky between the folded wing and the tail flame. Keep the existing gait and camera framing.",
+   "reference": "ember",
+   "approval": "documented",
+   "label": "Godkjent referanse",
+   "evidence": "design/ART-DIRECTION.md omtaler Embertails ansikt og konseptark som godkjent."
+  },
+  {
+   "id": "wyvern",
+   "name": "Wyvern",
+   "species": 1,
+   "rule": "Two hind feet carry the weight. The arms fold at the elbow and extend into scalloped wings. Keep the gold hook clear of the wing tip. Check the full reach from the front and back in Flight. Both claws stay on the perch during a grounded strike.",
+   "reference": "hook",
+   "approval": "unverified",
+   "label": "Godkjenning ikke dokumentert",
+   "evidence": "Testet i spillet. Ingen egen visuell godkjenning er funnet i dokumentene."
+  },
+  {
+   "id": "serpent",
+   "name": "Serpent",
+   "species": 1,
+   "rule": "Read the broad coil first, then follow the S of the neck to the face. Keep the lower cream sweep, gold lozenges, neck sails and single raised flame. The coil supports the body. Draw contact at the coil, with no paw shadows.",
+   "reference": "ribbon",
+   "approval": "unverified",
+   "label": "Godkjenning ikke dokumentert",
+   "evidence": "Testet i spillet. Ingen egen visuell godkjenning er funnet i dokumentene."
+  }
+ ],
+ "candidates": [
+  "Titan",
+  "Fairy",
+  "Aquatic",
+  "Feathered",
+  "Drake",
+  "Eastern",
+  "Hydra"
+ ],
+ "rules": [
+  {
+   "name": "Growth",
+   "text": "A baby has a short muzzle, a rounder skull and generous eyes. A young dragon keeps those features but stretches toward the adult silhouette. A smaller wing arm and a shorter coil each have their own proportions. Use the same age rig in the book and the nursery. Founders enter the nursery as adults. Adventure, sparring and GLB export show the adult."
+  },
+  {
+   "name": "Presentation",
+   "text": "Keep the three age buttons between the page arrows on phones. Maintain 44 px touch targets. Reuse the navy, pale sky and gold selection of the book. Greet is a deliberate action. Respect reduced motion and show the matching age portrait without WebGL. Test the tiny landscape layout with long rarity and family names."
+  },
+  {
+   "name": "Implementation",
+   "text": "Assign each species in [anatomy.ts](../src/lab/bloodline/anatomy.ts). Apply shared colour and age proportions before articulation. Attach breath and glow to the live sockets. Hidden geometry must stay out of the packed actor, contact shadows and exported skin. Check the reference camera, animations, stage changes, fallback sheets and original saves using [the foundation checks](../AGENTS.md)."
+  }
+ ],
+ "models": [
+  {
+   "path": "docs/lab/Embertail.glb",
+   "bytes": 1196848
+  },
+  {
+   "path": "docs/lab/ember/Embertail.glb",
+   "bytes": 1900228
+  }
+ ],
+ "tests": [
+  {
+   "area": "Spillregler, lagring og modeller",
+   "result": "48 grunnleggende og 383 utvidede tester besto i `npm run studio`. De 58 kontrollene i `foundation:check` er et utvalg som også sjekker at byggene er oppdaterte."
+  },
+  {
+   "area": "Oppvekst",
+   "result": "Hele redet ble spilt gjennom uten nett med 46 klekkinger i Chromium og simulert tid. Alder og foreldre ble bevart ved ny innlasting."
+  },
+  {
+   "area": "Dragebok",
+   "result": "Begge artene i alle tre livsstadier i Chromium og WebKit, inkludert portretter uten nett. Mobilstørrelser ned til 320 × 568 og 568 × 320."
+  },
+  {
+   "area": "Kamp",
+   "result": "[Adventure-testen](qa/foundation-adventure.cjs) valgte begge artene gjennom lagmenyen, målte at begge ble tegnet og bekreftet skade ved angrep. Lag og slektstre var intakte etter omstart uten nett."
+  },
+  {
+   "area": "Modeller",
+   "result": "[Modelltesten](qa/foundation.test.mjs) sjekket alle 50 kampmodeller. Den største bruker 35 av 36 deler. Alle 50 animerte GLB-filer ble eksportert og lest tilbake med fire animasjoner hver."
+  }
+ ],
+ "next": "å prøve én art til per ny kroppstype og se om spillere kjenner igjen både arten og familien i liten størrelse. Før samlingen utvides, må vi også gi plass til [flere spor på øya](KNOWN-ISSUES.md).",
+ "milestones": [
+  {
+   "no": "1",
+   "name": "Production Foundation",
+   "goal": "Classic, Wyvern og Serpent kan sammenlignes i drageboka. Ribbonbolt og Galehook kan vokse i redet, oppdages i samlingen og slåss i Adventure med riktig silhuett. Gamle lagringer virker fortsatt.",
+   "status": "verified-local",
+   "label": "Lokalt testet",
+   "owner": null,
+   "depends": [],
+   "issues": [
+    "K06"
+   ],
+   "evidence": "PROJECT-STATUS.md viser beståtte kontroller i nettleser 20. desember 2026. Prøve på fysisk telefon mangler."
+  },
+  {
+   "no": "2",
+   "name": "Gjenbruk i praksis",
+   "goal": "Gi én art til hver av de to nye kroppstypene. Vis at ansikt, farger, mønster og særtrekk kan tilpasses uten en ny kopi av hele modellen. Sammenlign på telefon og i enkel grafikk.",
+   "status": "planned",
+   "label": "Neste mål",
+   "owner": null,
+   "depends": [
+    "1"
+   ],
+   "issues": [],
+   "evidence": "PROJECT-STATUS.md oppgir dette som neste mål. Ingen art er lagt til ennå."
+  },
+  {
+   "no": "3",
+   "name": "Flere arter og former",
+   "goal": "Prøv første nye art fra ny oppskrift til oppdrag, inkludert spor, leksjoner, lagring og kamp. Utvid i små grupper og tell stadier som faktisk kan oppleves.",
+   "status": "planned",
+   "label": "Planlagt",
+   "owner": null,
+   "depends": [
+    "2"
+   ],
+   "issues": [
+    "K01",
+    "K02",
+    "K03",
+    "K04"
+   ],
+   "evidence": null
+  },
+  {
+   "no": "4",
+   "name": "En sammenhengende reise",
+   "goal": "La spilleren reise fra Emberfall til Frostspire og tilbake med samme lag. Ta vare på tidligere løste isbaner. La nye spillere finne veien fra øya til sitt første eventyr uten hjelp.",
+   "status": "planned",
+   "label": "Planlagt",
+   "owner": null,
+   "depends": [
+    "3"
+   ],
+   "issues": [
+    "K07"
+   ],
+   "evidence": null
+  },
+  {
+   "no": "5",
+   "name": "Langtidstest og utgivelse",
+   "goal": "Følg nye og etablerte spillere over flere uker. Test pauser, ulike lag, gamle lagringer, oppdatering uten nett og ytelse på fysiske telefoner. Dokumenter og rett feil som stanser reisen eller kan koste spilleren fremdrift.",
+   "status": "planned",
+   "label": "Planlagt",
+   "owner": null,
+   "depends": [
+    "4"
+   ],
+   "issues": [
+    "K05",
+    "K06"
+   ],
+   "evidence": null
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Development Center, første versjon",
+   "status": "review",
+   "label": "Til gjennomgang",
+   "owner": "Claude",
+   "source": "CLAUDE.md"
+  },
+  {
+   "title": "Kartlegge kilder, modeller, avhengigheter og verktøy",
+   "status": "planned",
+   "label": "Delvis dekket her",
+   "owner": null,
+   "source": "design/PRODUCTION-ARCHITECTURE-2.md"
+  },
+  {
+   "title": "Prøve lokal produksjon i Blender og Python",
+   "status": "blocked",
+   "label": "Trenger godkjenning",
+   "owner": null,
+   "source": "design/PRODUCTION-ARCHITECTURE-2.md"
+  },
+  {
+   "title": "Sammenligne egne modeller med referanser fra Tripo",
+   "status": "blocked",
+   "label": "Trenger budsjett og lisenssjekk",
+   "owner": null,
+   "source": "design/PRODUCTION-ARCHITECTURE-2.md"
+  },
+  {
+   "title": "Gi Wyvern og Serpent én ny art hver",
+   "status": "planned",
+   "label": "Planlagt",
+   "owner": null,
+   "source": "design/PRODUCTION-ARCHITECTURE-2.md"
+  },
+  {
+   "title": "Utvide kroppstyper og miljøer i små grupper",
+   "status": "planned",
+   "label": "Planlagt",
+   "owner": null,
+   "source": "design/PRODUCTION-ARCHITECTURE-2.md"
+  }
+ ],
+ "issues": [
+  {
+   "id": "K01",
+   "name": "Alle øyspor er brukt",
+   "risk": "11 beboere × 2 handlinger × 4 værvalg gir 88 kombinasjoner. 11 minner og 77 spor bruker alle 88. En ny gjest trenger nye valgmuligheter eller en annen spormekanikk.",
+   "check": "Utvid [sporene](docs/trails.mjs). Vis at gamle funn bevares og at hver ny gjest har en entydig rute med [testen av feltguiden](qa/world-guide.test.mjs)."
+  },
+  {
+   "id": "K02",
+   "name": "Vekst etter generasjon ni",
+   "risk": "[Veksttabellen](docs/nursery.mjs) har tider til og med generasjon ni. En lengre slektslinje vil mangle varighet.",
+   "check": "Bestem en tid eller øvre grense før en oppskrift går dypere. Test fremdrift og gjeninnlasting ved begge aldersskiftene, med og uten leksjoner."
+  },
+  {
+   "id": "K03",
+   "name": "Større portrettark",
+   "risk": "[Byggingen av portrettene](studio/build-bloodline.cjs) legger alle ikonene på én rad med 144 piksler per art. Ved 100 arter blir arket 14 400 piksler bredt. Flere tester forventer nøyaktig 50 arter.",
+   "check": "Prøv et større ark på mobil. Del det i mindre ark ved behov. Kontroller første og siste art samt alle radskifter uten nett. Bevar kontrollen av alle tidligere sidenumre."
+  },
+  {
+   "id": "K04",
+   "name": "Felles avlsregler ved flere søsken",
+   "risk": "I Starfall Nursery kan en art bare klekkes én gang. To Embertails finnes fra start. En ny oppskrift som trenger to individer av en annen art, kan fungere i laboratoriet og være umulig på øya.",
+   "check": "Spill gjennom alle nye [foreldrepar](docs/pairings.mjs) fra et nytt øyrede. Bruk [reglene for Starfall Nursery](qa/world-nursery.test.mjs) i tillegg til laboratorietesten."
+  },
+  {
+   "id": "K05",
+   "name": "Flere kampmotorer",
+   "risk": "[Kampanjen](docs/game.mjs), [Daily](supabase/functions/game-api/game.mjs) og [vennedueller](supabase/functions/duel/game.mjs) har ulik kode. Sammenlign resultatet av de samme trekkene ved endringer i delte regler. Kjør [Daily-testene](qa/combat.test.mjs) og [duelltesten](qa/duel.test.mjs). Dokumenter hvilke regler som faktisk deles før eventuell sammenslåing.",
+   "check": null
+  },
+  {
+   "id": "K06",
+   "name": "Fysisk mobil og skysynkronisering",
+   "risk": "Kontroller på faktiske enheter at spilleren kan starte med gammel lagring, oppdatere, gå uten nett og gjenoppta en kamp. Prøv samme testkonto på to enheter dersom skyfunksjonene skal inngå i lanseringen. Logg enhet, nettleserversjon, varighet og eventuelle tap av fremdrift.",
+   "check": null
+  },
+  {
+   "id": "K07",
+   "name": "Frostspire",
+   "risk": "Prøven lagrer lokale rekorder uavhengig av Adventure. Før de kobles sammen, test en spiller med eksisterende isrekorder og en annen med uferdig Emberfall. Begge skal beholde sine tidligere prestasjoner.",
+   "check": null
+  }
+ ],
+ "agents": [
+  {
+   "name": "Claude",
+   "assignment": "Development Center, første versjon",
+   "source": "CLAUDE.md",
+   "status": "review",
+   "label": "Til gjennomgang",
+   "branch": "claude/development-center",
+   "base": "bb7716e",
+   "paths": [
+    "docs/development-center/",
+    "studio/development-center/",
+    "qa/development-center*",
+    "design/DEVELOPMENT-CENTER.md",
+    "README.md",
+    "AGENTS.md",
+    "package.json"
+   ],
+   "tests": [
+    "Lokalt 24. desember 2026 med Node 22 og Chromium",
+    "npm run studio: 48 og 388 tester besto",
+    "npm run foundation:check: 58 tester besto",
+    "npm run devcenter:mobile: fire skjermstørrelser besto",
+    "node qa/mobile.cjs: spillets mobiltest besto",
+    "Ikke prøvd: WebKit, fysisk telefon og Node 24 lokalt"
+   ],
+   "handoff": "Se gjennom pull requesten. Siden blir offentlig når den flettes inn i main.",
+   "blockers": []
+  },
+  {
+   "name": "ChatGPT",
+   "assignment": null,
+   "source": null,
+   "status": "unknown",
+   "label": "Ikke registrert",
+   "branch": null,
+   "base": null,
+   "paths": [],
+   "tests": [],
+   "handoff": null,
+   "blockers": []
+  }
+ ],
+ "tools": {
+  "dependencies": [
+   {
+    "name": "@supabase/supabase-js",
+    "version": "2.120.1",
+    "source": "package.json"
+   },
+   {
+    "name": "three",
+    "version": "0.180.0",
+    "source": "package.json"
+   },
+   {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "source": "package.json"
+   },
+   {
+    "name": "node",
+    "version": "24",
+    "source": ".github/workflows/studio-qa.yml"
+   },
+   {
+    "name": "playwright",
+    "version": "1.62.1",
+    "source": ".github/workflows/studio-qa.yml"
+   }
+  ],
+  "available": [],
+  "proposed": [
+   {
+    "name": "Blender med Python",
+    "use": "Lokale modeller og faste testbilder",
+    "gate": "Krever tillatelse til maskin og installasjon"
+   },
+   {
+    "name": "Tripo",
+    "use": "Referanser for vanskelige organiske former",
+    "gate": "Krever budsjett, kredittkostnad og eksportrettigheter"
+   },
+   {
+    "name": "Meshy",
+    "use": "Mulig alternativ for 3D-modeller",
+    "gate": "Brukes bare etter uttrykkelig godkjenning"
+   },
+   {
+    "name": "Ekstern arbeider",
+    "use": "Kjøre godkjente jobber fra en kø",
+    "gate": "Egen milepæl. Ikke godkjent"
+   },
+   {
+    "name": "Felles MCP",
+    "use": "Delt verktøytilgang for ChatGPT og Claude",
+    "gate": "Egen milepæl. Ikke godkjent"
+   }
+  ]
+ },
+ "ledgers": [
+  {
+   "name": "ChatGPT",
+   "unit": "Kvote",
+   "used": null,
+   "remaining": null,
+   "updated": null
+  },
+  {
+   "name": "Claude",
+   "unit": "Kvote",
+   "used": null,
+   "remaining": null,
+   "updated": null
+  },
+  {
+   "name": "Meshy",
+   "unit": "Kreditter",
+   "used": null,
+   "remaining": null,
+   "updated": null
+  },
+  {
+   "name": "Tripo",
+   "unit": "Kreditter",
+   "used": null,
+   "remaining": null,
+   "updated": null
+  }
+ ],
+ "sources": [
+  {
+   "path": "PROJECT-STATUS.md",
+   "sha256": "3e6b4d730771"
+  },
+  {
+   "path": "ROADMAP.md",
+   "sha256": "18432c1437c3"
+  },
+  {
+   "path": "KNOWN-ISSUES.md",
+   "sha256": "1e8d7540bdbc"
+  },
+  {
+   "path": "DECISIONS.md",
+   "sha256": "e8f7640eea0f"
+  },
+  {
+   "path": "design/ART-DIRECTION.md",
+   "sha256": "ae4177b86c09"
+  },
+  {
+   "path": "design/PRODUCTION-ARCHITECTURE-2.md",
+   "sha256": "2a8999adfac0"
+  },
+  {
+   "path": "docs/species.mjs",
+   "sha256": "d45994281c32"
+  },
+  {
+   "path": "src/lab/bloodline/anatomy.ts",
+   "sha256": "9d60fce0d235"
+  },
+  {
+   "path": "package.json",
+   "sha256": "ab447a466173"
+  },
+  {
+   "path": ".github/workflows/studio-qa.yml",
+   "sha256": "b6c13ee67ec9"
+  },
+  {
+   "path": "studio/development-center/records.json",
+   "sha256": "6f5a17719ab0"
+  }
+ ]
+}
