@@ -89,10 +89,24 @@
   },
   {
    "title": "Functions Lab med Combat Lab, inspirasjon og designsystem",
+   "status": "actual",
+   "label": "Ferdig",
+   "owner": "Claude",
+   "source": "design/FUNCTIONS-LAB.md"
+  },
+  {
+   "title": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
    "status": "review",
    "label": "Til gjennomgang",
    "owner": "Claude",
-   "source": "design/FUNCTIONS-LAB.md"
+   "source": "design/STORAGE.md"
+  },
+  {
+   "title": "Beskytte main, lage eiernøkkel og opprette privat repo",
+   "status": "planned",
+   "label": "Venter på eieren",
+   "owner": "Eieren",
+   "source": "design/STORAGE.md"
   },
   {
    "title": "Prøve kampversjonene og velge retning",
@@ -169,42 +183,38 @@
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Functions Lab og Combat Lab",
-   "source": "design/FUNCTIONS-LAB.md",
+   "assignment": "Studio 4.0: sikkert fundament",
+   "source": "design/STORAGE.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/functions-lab",
-   "base": "2f3f8ea",
+   "branch": "claude/studio-foundation",
+   "base": "0350041",
    "paths": [
     "docs/development-center/",
-    "src/devcenter/",
     "studio/development-center/",
-    "development-center/",
+    ".github/workflows/",
     "qa/",
     "design/",
-    "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, README.md"
+    "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, KNOWN-ISSUES.md, package.json"
    ],
-   "tests": [
-    "npm run devcenter:check: 32 av 32",
-    "npm run devcenter:mobile: 320x568, 568x320, 390x844 og 1280x800",
-    "npm run studio: 415 av 415 og 48 av 48",
-    "npm run foundation:check: 58 av 58",
-    "qa/mobile.cjs: fire løp gjennom spillet"
-   ],
-   "handoff": "Eieren prøver Combat Lab og gir tilbakemelding. ChatGPT kan se gjennom pull requesten.",
-   "blockers": []
+   "tests": [],
+   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen.",
+   "blockers": [
+    "Privat repo er ikke opprettet",
+    "main er ikke beskyttet på GitHub"
+   ]
   },
   {
    "name": "ChatGPT",
-   "assignment": null,
-   "source": null,
-   "status": "unknown",
-   "label": "Ikke registrert",
+   "assignment": "Uavhengig gjennomgang av Studio 4.0",
+   "source": "design/HANDOVER-CHATGPT.md",
+   "status": "planned",
+   "label": "Klar til å starte",
    "branch": null,
    "base": null,
    "paths": [],
    "tests": [],
-   "handoff": null,
+   "handoff": "Skriv funnene i pull requesten.",
    "blockers": []
   }
  ],

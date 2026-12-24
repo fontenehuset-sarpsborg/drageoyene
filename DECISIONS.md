@@ -47,3 +47,19 @@ Referanser og vurderinger må kunne deles mellom enheter, Claude og ChatGPT uten
 ## 24. desember 2026 · Designsystemet leser fra spillet, ikke omvendt
 
 Portalen bruker emalje, messing, gull og typografi fra spillets egne stilark. Verdiene ligger i en egen fil som spillet ikke leser. Dermed kan designsystemet utvikles uten at spillet endrer seg.
+
+## 24. desember 2026 · Eierens godkjenning er en signatur
+
+Regler i en tekstfil hindrer ikke en AI med skrivetilgang i å skrive «godkjent». Derfor teller bare en signatur laget med eierens passkey. Den hemmelige delen finnes bare på eierens telefon. Et passord eller en kode ble valgt bort, fordi en AI som får se den, kan bruke den. Erstatter den usignerte godkjenningen fra tidligere samme dag. Se [Godkjenninger](design/APPROVALS.md).
+
+## 24. desember 2026 · Hovedspillet låses for hver enkelt endring
+
+En godkjent versjon sier at eieren liker den. Det sier ikke at koden som bygger den inn er riktig. Derfor signerer eieren også for den ferdige endringen, og signaturen gjelder bare nøyaktig det innholdet. GitHub kontrollerer den med koden fra `main`.
+
+## 24. desember 2026 · Privat GitHub-repo beholdes framfor Supabase
+
+Alternativene ble vurdert på nytt. Repoet gir historikk, er atskilt fra spillerne og kan leses av både Claude og ChatGPT. Lageret trenger ikke avgjøre hvem som er eier, fordi signaturen gjør det. GitHub-nøkkelen lagres ikke lenger lesbart i nettleseren. Se [vurderingen](design/STORAGE.md).
+
+## 24. desember 2026 · Ett maskinlesbart grunnlag for begge AI-ene
+
+Claude og ChatGPT leste 60 til 70 KB før de kunne begynne. Nå bygges små filer i `docs/development-center/ai/` av prosjektets egne kilder. Tekst fra eieren ligger alltid merket for seg, så et notat ikke kan bli tatt for en regel.

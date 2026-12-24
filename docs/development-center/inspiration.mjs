@@ -180,7 +180,7 @@ export function board(ws,lab){
   function draw(){
     const all=base();list=visible()
     drawSets();drawBar();view.shown=Math.max(60,Math.min(view.shown,Math.ceil(list.length/60)*60));tail()
-    fill(grid,list.length?list.slice(0,view.shown).map(tile):el('p',{class:'empty'},all.length?view.only==='loose'?'Alle har fått kategori.':view.set&&!ws.get(view.set)?.refs.length?'Samlingen er tom. Trykk Velg flere under Alle, merk bildene og velg I samling.':'Ingen referanser passer filteret.':'Tavla er tom. Legg til skjermbilder, skisser, videoer eller 3D-filer du liker.'))
+    fill(grid,list.length?list.slice(0,view.shown).map(tile):el('p',{class:'empty'},all.length?view.only==='loose'?view.q.trim()?'Alle treff på «'+view.q.trim()+'» har fått kategori. Søk etter noe annet, eller fjern søket.':'Alle har fått kategori.':view.set&&!ws.get(view.set)?.refs.length?'Samlingen er tom. Trykk Velg flere under Alle, merk bildene og velg I samling.':'Ingen referanser passer filteret.':'Tavla er tom. Legg til skjermbilder, skisser, videoer eller 3D-filer du liker.'))
     tools.hidden=!all.length;drawWords()
     const on=view.cats.length||view.q.trim()||view.only!=='active'||view.set
     fill(filtered,...(on?['Filter på: '+list.length+' av '+all.length+' vises. ',el('button',{type:'button',onclick:()=>{Object.assign(view,{cats:[],q:'',only:'active',set:''});delete words.dataset.key;drawFilters();draw()}},'Fjern filteret')]:[]));filtered.hidden=!on

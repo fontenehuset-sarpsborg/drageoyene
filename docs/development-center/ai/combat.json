@@ -109,7 +109,32 @@
    "content": "88ca76e6a2a6142ddbd30b5428069bb6c4fb6264aca33251498212e772075c02"
   }
  ],
- "evidence": [],
+ "evidence": [
+  {
+   "version": "combat-a",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 100 % med eget lag, 100 % med tilfeldige lag."
+  },
+  {
+   "version": "combat-b",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 82 % med eget lag, 60 % med tilfeldige lag."
+  },
+  {
+   "version": "combat-c",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 100 % med eget lag, 100 % med tilfeldige lag."
+  }
+ ],
  "issues": [
   {
    "id": "K09",
@@ -187,7 +212,7 @@
   "docs/development-center/combat/config.mjs": "5827389e05d7",
   "docs/development-center/combat/engine.mjs": "eec20b401637",
   "studio/development-center/combat-engine.cjs": "55372c053a48",
-  "docs/development-center/combat/lab.mjs": "bb0c289aa7e8",
+  "docs/development-center/combat/lab.mjs": "fbbbf32e1c33",
   "docs/lab/arena/rules.mjs": "59939799daa4",
   "docs/lab/arena/matchups.mjs": "3c98db8aa8c4",
   "src/lab/arena/app.ts": "e2481748c5a1",

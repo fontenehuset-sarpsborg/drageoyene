@@ -82,22 +82,27 @@
  "assignments": [
   {
    "who": "Claude",
-   "what": "Functions Lab og Combat Lab",
+   "what": "Studio 4.0: sikkert fundament",
    "status": "Til gjennomgang",
-   "branch": "claude/functions-lab",
-   "handoff": "Eieren prøver Combat Lab og gir tilbakemelding. ChatGPT kan se gjennom pull requesten."
+   "branch": "claude/studio-foundation",
+   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen."
   },
   {
    "who": "ChatGPT",
-   "what": null,
-   "status": "Ikke registrert",
+   "what": "Uavhengig gjennomgang av Studio 4.0",
+   "status": "Klar til å starte",
    "branch": null,
-   "handoff": null
+   "handoff": "Skriv funnene i pull requesten."
   },
   {
    "who": "Claude",
-   "what": "Functions Lab med Combat Lab, inspirasjon og designsystem",
+   "what": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
    "status": "Til gjennomgang"
+  },
+  {
+   "who": "Eieren",
+   "what": "Beskytte main, lage eiernøkkel og opprette privat repo",
+   "status": "Venter på eieren"
   },
   {
    "who": "Eieren",
@@ -177,28 +182,7 @@
   }
  ],
  "tests": {
-  "latest": [
-   {
-    "by": "Claude",
-    "text": "npm run devcenter:check: 32 av 32"
-   },
-   {
-    "by": "Claude",
-    "text": "npm run devcenter:mobile: 320x568, 568x320, 390x844 og 1280x800"
-   },
-   {
-    "by": "Claude",
-    "text": "npm run studio: 415 av 415 og 48 av 48"
-   },
-   {
-    "by": "Claude",
-    "text": "npm run foundation:check: 58 av 58"
-   },
-   {
-    "by": "Claude",
-    "text": "qa/mobile.cjs: fire løp gjennom spillet"
-   }
-  ],
+  "latest": [],
   "game": [
    {
     "area": "Spillregler, lagring og modeller",
@@ -266,6 +250,22 @@
   {
    "id": "D-20261224-5",
    "title": "Designsystemet leser fra spillet, ikke omvendt"
+  },
+  {
+   "id": "D-20261224-6",
+   "title": "Eierens godkjenning er en signatur"
+  },
+  {
+   "id": "D-20261224-7",
+   "title": "Hovedspillet låses for hver enkelt endring"
+  },
+  {
+   "id": "D-20261224-8",
+   "title": "Privat GitHub-repo beholdes framfor Supabase"
+  },
+  {
+   "id": "D-20261224-9",
+   "title": "Ett maskinlesbart grunnlag for begge AI-ene"
   }
  ],
  "read": {
@@ -326,10 +326,10 @@
   "read": "INDEX.json"
  },
  "sources": {
-  "PROJECT-STATUS.md": "4533d36c0e99",
-  "ROADMAP.md": "c8db6dc9fd6a",
-  "DECISIONS.md": "75004095f9e9",
+  "PROJECT-STATUS.md": "ba5a405e30e7",
+  "ROADMAP.md": "dbd0a07bdd9a",
+  "DECISIONS.md": "18ff282fa458",
   "KNOWN-ISSUES.md": "09bd3fd7c689",
-  "studio/development-center/records.json": "8be93ae58dae"
+  "studio/development-center/records.json": "0727f698ddf4"
  }
 }

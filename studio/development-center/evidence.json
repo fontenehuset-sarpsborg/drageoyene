@@ -1,4 +1,38 @@
 {
  "about": "Automatic tests and technical reviews of built-in versions. Written by whoever ran them. Never the owner's approval.",
- "evidence": []
+ "evidence": [
+  {
+   "version": "combat-a",
+   "lab": "combat",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24T22:17:06.782Z",
+   "engine": "fdc8ae5b2ab58462",
+   "content": "b40fe365db8f0dc99b70305138679c1f1053ad6fb49ac408abf7c432ceba7106",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 100 % med eget lag, 100 % med tilfeldige lag."
+  },
+  {
+   "version": "combat-b",
+   "lab": "combat",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24T22:17:10.386Z",
+   "engine": "fdc8ae5b2ab58462",
+   "content": "7b00c48766459c5253626706c94b242d1957dcf8d1cad3de96e35d9ad554fe00",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 82 % med eget lag, 60 % med tilfeldige lag."
+  },
+  {
+   "version": "combat-c",
+   "lab": "combat",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24T22:17:10.748Z",
+   "engine": "fdc8ae5b2ab58462",
+   "content": "88ca76e6a2a6142ddbd30b5428069bb6c4fb6264aca33251498212e772075c02",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 100 % med eget lag, 100 % med tilfeldige lag."
+  }
+ ]
 }

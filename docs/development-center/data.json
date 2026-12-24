@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-24T22:06:56.752Z",
-  "parentCommit": "7c70fc5"
+  "at": "2026-12-24T22:19:21.571Z",
+  "parentCommit": "55784c4"
  },
  "schema": 3,
  "design": {
@@ -1466,7 +1466,7 @@
  "references": {
   "repo": "fontenehuset-sarpsborg/dragon-isles-references"
  },
- "evidence": "2026-12-20",
+ "evidence": "2026-12-24",
  "recordsUpdated": "2026-12-24",
  "goal": 300,
  "forms": {
@@ -3752,10 +3752,24 @@
   },
   {
    "title": "Functions Lab med Combat Lab, inspirasjon og designsystem",
+   "status": "actual",
+   "label": "Ferdig",
+   "owner": "Claude",
+   "source": "design/FUNCTIONS-LAB.md"
+  },
+  {
+   "title": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
    "status": "review",
    "label": "Til gjennomgang",
    "owner": "Claude",
-   "source": "design/FUNCTIONS-LAB.md"
+   "source": "design/STORAGE.md"
+  },
+  {
+   "title": "Beskytte main, lage eiernøkkel og opprette privat repo",
+   "status": "planned",
+   "label": "Venter på eieren",
+   "owner": "Eieren",
+   "source": "design/STORAGE.md"
   },
   {
    "title": "Prøve kampversjonene og velge retning",
@@ -3876,46 +3890,76 @@
   ],
   "keys": []
  },
- "versionEvidence": [],
+ "versionEvidence": [
+  {
+   "version": "combat-a",
+   "lab": "combat",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24T22:17:06.782Z",
+   "engine": "fdc8ae5b2ab58462",
+   "content": "b40fe365db8f0dc99b70305138679c1f1053ad6fb49ac408abf7c432ceba7106",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 100 % med eget lag, 100 % med tilfeldige lag."
+  },
+  {
+   "version": "combat-b",
+   "lab": "combat",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24T22:17:10.386Z",
+   "engine": "fdc8ae5b2ab58462",
+   "content": "7b00c48766459c5253626706c94b242d1957dcf8d1cad3de96e35d9ad554fe00",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 82 % med eget lag, 60 % med tilfeldige lag."
+  },
+  {
+   "version": "combat-c",
+   "lab": "combat",
+   "kind": "auto",
+   "result": "pass",
+   "by": "Claude",
+   "at": "2026-12-24T22:17:10.748Z",
+   "engine": "fdc8ae5b2ab58462",
+   "content": "88ca76e6a2a6142ddbd30b5428069bb6c4fb6264aca33251498212e772075c02",
+   "text": "120 automatiske kamper. Alle ble ferdige. Vant 100 % med eget lag, 100 % med tilfeldige lag."
+  }
+ ],
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Functions Lab og Combat Lab",
-   "source": "design/FUNCTIONS-LAB.md",
+   "assignment": "Studio 4.0: sikkert fundament",
+   "source": "design/STORAGE.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/functions-lab",
-   "base": "2f3f8ea",
+   "branch": "claude/studio-foundation",
+   "base": "0350041",
    "paths": [
     "docs/development-center/",
-    "src/devcenter/",
     "studio/development-center/",
-    "development-center/",
+    ".github/workflows/",
     "qa/",
     "design/",
-    "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, README.md"
+    "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, KNOWN-ISSUES.md, package.json"
    ],
-   "tests": [
-    "npm run devcenter:check: 32 av 32",
-    "npm run devcenter:mobile: 320x568, 568x320, 390x844 og 1280x800",
-    "npm run studio: 415 av 415 og 48 av 48",
-    "npm run foundation:check: 58 av 58",
-    "qa/mobile.cjs: fire løp gjennom spillet"
-   ],
-   "handoff": "Eieren prøver Combat Lab og gir tilbakemelding. ChatGPT kan se gjennom pull requesten.",
-   "blockers": []
+   "tests": [],
+   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen.",
+   "blockers": [
+    "Privat repo er ikke opprettet",
+    "main er ikke beskyttet på GitHub"
+   ]
   },
   {
    "name": "ChatGPT",
-   "assignment": null,
-   "source": null,
-   "status": "unknown",
-   "label": "Ikke registrert",
+   "assignment": "Uavhengig gjennomgang av Studio 4.0",
+   "source": "design/HANDOVER-CHATGPT.md",
+   "status": "planned",
+   "label": "Klar til å starte",
    "branch": null,
    "base": null,
    "paths": [],
    "tests": [],
-   "handoff": null,
+   "handoff": "Skriv funnene i pull requesten.",
    "blockers": []
   }
  ],
@@ -4009,11 +4053,11 @@
  "sources": [
   {
    "path": "PROJECT-STATUS.md",
-   "sha256": "4533d36c0e99"
+   "sha256": "ba5a405e30e7"
   },
   {
    "path": "ROADMAP.md",
-   "sha256": "c8db6dc9fd6a"
+   "sha256": "dbd0a07bdd9a"
   },
   {
    "path": "KNOWN-ISSUES.md",
@@ -4021,7 +4065,7 @@
   },
   {
    "path": "DECISIONS.md",
-   "sha256": "75004095f9e9"
+   "sha256": "18ff282fa458"
   },
   {
    "path": "design/ART-DIRECTION.md",
@@ -4041,7 +4085,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "12a655450c28"
+   "sha256": "bb942e998318"
   },
   {
    "path": ".github/workflows/studio-qa.yml",
@@ -4049,7 +4093,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "8be93ae58dae"
+   "sha256": "0727f698ddf4"
   },
   {
    "path": "studio/development-center/tokens.json",

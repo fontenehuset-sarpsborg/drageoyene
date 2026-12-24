@@ -74,7 +74,7 @@ export function approvalPanel(ws,lab,own={}){
       }
       const p=j.problem&&problems[j.problem]
       return el('article',{},el('h3',{},title(v)),j.status==='rejected'&&el('p',{},tag('blocked','Avvist')),
-        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Neste: '+s.about):null))),
+        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
         p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),el('div',{class:'actions'},buttons))
     }))
     const all=ws.all('approval',a=>a.lab===lab.id)
