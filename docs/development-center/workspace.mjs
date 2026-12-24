@@ -14,7 +14,12 @@ export const thumbOk=t=>typeof t==='string'&&/^data:image\/(webp|png|jpeg);base6
 
 const strings=['title','name','text','lab','note','take','likes','dislikes','source','kind','state','letter','versionName','comment','context','by','stage','from','to','verdict','scope']
 const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''}}
-const day0=d=>new Date(Number.isNaN(Date.parse(d))?0:d).toISOString()
+const last=Date.parse('2100-01-01'),day0=d=>new Date(Math.min(last,Date.parse(d)||0)).toISOString()
+// Public halves of keys the owner has not registered yet. A copy that travelled
+// through the shared folder could be swapped, so these never leave the device.
+export const local=type=>type==='ownerkey'
+// Every file a record points at, whatever kind of record it is.
+export const filesOf=r=>[r?.file,...(Array.isArray(r?.files)?r.files:[])].filter(f=>f&&validHash(f.hash)&&/^[a-z0-9]{1,5}$/.test(f.ext||''))
 // A newer portal may have written things this one does not understand. Such a
 // record is kept exactly as it is: carried along, never shown and never edited.
 export const schema=1
@@ -157,11 +162,16 @@ export async function openWorkspace(driver){
     edit(id,patch){const r=ws.get(id);return r?ws.save(r.type,{...r,...patch}):Promise.resolve(null)},
     // A deletion is remembered, so a copy on its way up or down cannot revive it.
     async remove(id){
+      if(live.get(id)?.record.type==='approval')throw Error('En vurdering kan ikke slettes. Trekk den tilbake i stedet.')
       await change(id,disk=>disk&&{id,record:{id,type:disk.record.type,added:disk.record.added,updated:after(disk.record.updated),deleted:true},sha:disk.sha,repo:disk.repo,dirty:true});tell()
     },
     // Something arrived from the shared repository.
     receive:(theirs,sha,repo)=>change(theirs.id,disk=>{
       const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,base:light(theirs),sha,repo,dirty},[...lost,...extra])
+      if(local(theirs.type))return
+      // A verdict is written once. Changing or removing one is never accepted;
+      // our copy goes back up. Neither may anything change what it is.
+      if(mine&&!foreign(mine)&&(mine.type!==theirs.type||mine.type==='approval'&&!mine.deleted&&!same({...mine,updated:0},{...theirs,updated:0})))return {...disk,sha,repo,dirty:true}
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,false)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)
       const m=disk.base&&disk.repo===repo&&!mine.deleted&&!theirs.deleted?mergeFields(disk.base,mine,theirs,after(mine.updated>theirs.updated?mine.updated:theirs.updated)):merge(mine,theirs)
@@ -184,7 +194,7 @@ export async function openWorkspace(driver){
     async settle(id,index){await change(id,disk=>disk&&withLost(disk,index==null?[]:losers(disk).filter((_,i)=>i!==index)));tell()},
     async addFile(blob){
       const hash=await digest(blob)
-      try{await driver.update('files',hash,old=>({hash,blob:old?.blob||blob,at:Date.now()}))}catch(e){throw unsaved(e)}
+      try{await driver.update('files',hash,()=>({hash,blob,at:Date.now()}))}catch(e){throw unsaved(e)}
       return hash
     },
     async hasFile(hash){return !!(await driver.get('files',hash))},
@@ -193,8 +203,8 @@ export async function openWorkspace(driver){
     async keepFile(hash,blob){if(await digest(blob)!==hash)throw Error('Filen er skadet i den delte mappen.');await driver.update('files',hash,()=>({hash,blob,at:Date.now()}))},
     // Remove files nothing points at. The answer comes from the disk, and new
     // files are spared: another tab may be about to save their reference.
-    sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>foreign(r.record)||[r.record,...losers(r)].some(x=>x?.file?.hash===f.hash))),
-    pending:repo=>[...live.values()].filter(r=>r.record.deleted?r.dirty&&r.sha:r.dirty||(repo&&r.repo!==repo)).length,
+    sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>foreign(r.record)||[r.record,...losers(r)].some(x=>filesOf(x).some(y=>y.hash===f.hash)))),
+    pending:repo=>[...live.values()].filter(r=>!local(r.record.type)&&(r.record.deleted?r.dirty&&r.sha:r.dirty||(repo&&r.repo!==repo))).length,
     conflicts:()=>[...live.values()].flatMap(r=>losers(r).map((lost,index)=>({id:r.id,record:r.record,lost,index}))),
     watch(fn){watchers.add(fn);return()=>watchers.delete(fn)},changed:tell
   }

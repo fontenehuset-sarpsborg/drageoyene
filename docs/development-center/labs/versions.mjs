@@ -6,10 +6,10 @@ const old='2026-12-24T12:00:00.000Z'
 // Built-in versions come from code. A stored record with the same id may only
 // say how far the work has come, never change what the version is.
 export function builtIn(lab){
-  const own=lab.rules?lab.rules.seeds():lab.seed?[{id:lab.id+'-a',letter:'A',name:lab.seed[0],note:lab.seed[1],stage:'integrated'}]:[]
-  return own.map(s=>({...s,type:'version',lab:lab.id,scope:s.letter==='C'?'design':'both',added:old,updated:old,by:s.letter==='A'?'Spillet':'Claude',builtIn:true}))
+  const own=lab.rules?lab.rules.seeds():lab.seed?[{id:lab.id+'-a',letter:'A',name:lab.seed[0],note:lab.seed[1],stage:'integrated',by:'Spillet'}]:[]
+  return own.map(s=>({...s,type:'version',lab:lab.id,scope:s.scope||'both',added:old,updated:old,by:s.by||'Claude',builtIn:true}))
 }
-const known=new WeakMap(),decided=['approved','ready','integrated','rejected']
+const known=new WeakMap(),turns=new Map(),decided=['approved','ready','integrated','rejected']
 // The stage field is only a note. The owner's steps come from signatures, so
 // judge() must run before a page shows them. Until then they count as unproven.
 export function versionsOf(ws,lab){
@@ -20,12 +20,14 @@ export function versionsOf(ws,lab){
   }).sort((a,b)=>String(a.letter||'Z').length-String(b.letter||'Z').length||String(a.letter||'Z').localeCompare(String(b.letter||'Z'))||a.added.localeCompare(b.added))
 }
 export async function judge(ws,lab){
-  const map=known.get(ws)||new Map();known.set(ws,map)
+  // Built aside and put in place in one go, and only by the newest run.
+  const turn=(turns.get(lab.id)||0)+1,fresh=new Map();turns.set(lab.id,turn)
   const records=ws.all('approval',a=>a.lab===lab.id),proof=evidence(ws)
   // Judge the raw versions, not the already judged ones.
   const raw=[...builtIn(lab).map(v=>({...v,stage:ws.get(v.id)?.stage||v.stage})),...ws.all('version',v=>v.lab===lab.id&&!builtIn(lab).some(b=>b.id===v.id)).map(({builtIn:_,...v})=>v)]
-  for(const v of raw)map.set(v.id,await journey(v,{records,evidence:proof,owner:owner()}))
-  return map
+  for(const v of raw)fresh.set(v.id,await journey(v,{records,evidence:proof,owner:owner(),engine:v.mechanic?lab.rules?.engineId:null}))
+  if(turns.get(lab.id)!==turn)return
+  const map=known.get(ws)||new Map();known.set(ws,map);for(const [id,j] of fresh)map.set(id,j)
 }
 export const journeyOf=(ws,id)=>known.get(ws)?.get(id)
 export function nextLetter(list){

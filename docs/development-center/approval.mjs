@@ -2,7 +2,7 @@
 // with the owner's passkey counts. The public half of the key lives in the
 // public repository, so Claude, ChatGPT and GitHub can check a signature, but
 // none of them can make one. Runs in browsers and Node, and never touches the DOM.
-export const actions=Object.freeze({approve:'approved',ready:'ready',integrated:'integrated',withdraw:'iteration',reject:'rejected',gamefix:'gamefix'})
+export const actions=Object.freeze({approve:'approved',ready:'ready',integrated:'integrated',release:'release'})
 const app='dragon-isles-studio'
 
 // The same data always gives the same text, whatever order the fields came in.
@@ -13,12 +13,15 @@ export const hex=b=>[...new Uint8Array(b)].map(n=>n.toString(16).padStart(2,'0')
 export const b64=b=>{let s='';for(const n of new Uint8Array(b))s+=String.fromCharCode(n);return btoa(s).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
 export const unb64=s=>Uint8Array.from(atob(String(s).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 
-// Exactly what the owner looked at. Stage and dates may change afterwards.
-export const content=v=>({id:v.id,lab:v.lab,letter:v.letter||'',name:v.name||'',note:v.note||'',scope:v.scope||'both',engine:v.engine??null,mechanic:v.mechanic??null,design:v.design??null})
+// Exactly what the owner looked at: everything in the version except notes about
+// how far it has come. New fields, such as model files, are covered by default.
+const loose=['type','schema','added','updated','stage','builtIn','deleted']
+export const content=v=>Object.fromEntries(Object.entries({letter:'',name:'',note:'',scope:'both',mechanic:null,design:null,engine:null,...v}).filter(([k,x])=>!loose.includes(k)&&x!==undefined))
 export const contentHash=async v=>hex(await sha256(canonical(content(v))))
 export const fingerprint=async spki=>hex(await sha256(unb64(spki))).slice(0,12).replace(/(.{4})(?=.)/g,'$1 ')
 
-export const statement=({action,lab,version,content,comment='',previous=null,at=new Date().toISOString()})=>({v:1,app,action,lab,version,content,comment,previous,at,nonce:hex(crypto.getRandomValues(new Uint8Array(12)))})
+// "clears" names every no the owner has seen and now sets aside.
+export const statement=({action,lab,version,content,comment='',previous=null,clears=[],at=new Date().toISOString()})=>({v:2,app,action,lab,version,content,comment,previous,clears,at,nonce:hex(crypto.getRandomValues(new Uint8Array(12)))})
 export const challenge=s=>sha256(canonical(s))
 export const statementId=async s=>hex(await challenge(s))
 
@@ -46,7 +49,7 @@ export async function check(record,owner){
   const s=record?.statement,p=record?.proof
   if(!s||!p)return 'unsigned'
   try{
-    if(s.v!==1||s.app!==app||!Object.hasOwn(actions,s.action)||s.version!==record.version||s.lab!==record.lab||(record.comment||'')!==(s.comment||''))return 'invalid'
+    if(s.v!==2||s.app!==app||!Object.hasOwn(actions,s.action)||s.version!==record.version||s.lab!==record.lab||(record.comment||'')!==(s.comment||''))return 'invalid'
     const known=owner.keys.find(k=>k.id===p.key),key=known||{publicKey:p.publicKey,alg:p.alg}
     const client=JSON.parse(new TextDecoder().decode(unb64(p.client))),data=unb64(p.data)
     if(client.type!=='webauthn.get'||client.crossOrigin===true||!owner.origins.includes(client.origin))return 'invalid'
@@ -57,42 +60,45 @@ export async function check(record,owner){
     const all=new Uint8Array(data.length+32);all.set(data);all.set(await sha256(unb64(p.client)),data.length)
     if(!await signed(key,all,unb64(p.signature)))return 'invalid'
     if(!known)return 'waiting'
-    return known.revoked&&s.at>=known.revoked?'revoked':'owner'
+    // The date is the signer's own claim, so a blocked key is blocked entirely.
+    return known.revoked?'revoked':'owner'
   }catch{return 'invalid'}
 }
 
 // The standing verdict on one version. Approval needs a signature and the exact
-// content. A withdrawal or a rejection always counts, signed or not, because
-// stopping something must never be harder than letting it through.
-export async function verdict(version,records,owner){
-  const mine=[],now=await contentHash(version)
-  for(const r of records)if(r.version===version.id&&!r.deleted){
-    const proof=await check(r,owner),s=r.statement
-    const act=s&&proof!=='unsigned'?s.action:r.verdict==='withdrawn'?'withdraw':r.verdict==='rejected'?'reject':['approved','ready','integrated'].includes(r.to)?'claim':null
-    if(act)mine.push({record:r,proof,act,at:(proof==='owner'||proof==='waiting'?s.at:r.updated)||''})
+// content. A no counts without a signature, because stopping something must never
+// be harder than letting it through, and it stands until a new signature names it.
+// Clocks decide nothing here: they differ between devices and can be forged.
+export async function verdict(version,records,owner,current=null){
+  const now=await contentHash(version),mine=records.filter(r=>r.version===version.id&&!r.deleted),signed=[],claims=[],stops=[]
+  for(const r of mine){
+    if(r.statement||r.proof){
+      const proof=await check(r,owner),m={record:r,proof,act:r.statement?.action}
+      if(proof==='owner')signed.push({...m,id:await statementId(r.statement)});else claims.push({...m,problem:proof})
+    }else if(['withdrawn','rejected'].includes(r.verdict))stops.push(r)
+    else if(['approved','ready','integrated'].includes(r.to))claims.push({record:r,proof:'unsigned',act:'claim',problem:'unsigned'})
   }
-  mine.sort((a,b)=>a.at.localeCompare(b.at))
-  let state={status:'none',problem:null}
-  for(const m of mine){
-    const good=m.proof==='owner'
-    if(m.act==='withdraw'||m.act==='reject')state={status:m.act==='reject'?'rejected':'none',problem:null,by:m}
-    else if(!good)state={...state,problem:state.status==='none'||state.status==='rejected'?{waiting:'waiting',unsigned:'unsigned'}[m.proof]||(m.act==='claim'?'unsigned':m.proof):state.problem,claim:m}
-    else if(m.record.statement.content!==now)state={status:'none',problem:'changed',claim:m}
-    else if(m.act==='approve')state={status:'approved',problem:null,by:m}
-    else if(m.act==='ready'&&['approved','ready'].includes(state.status))state={status:'ready',problem:null,by:m}
-    else if(m.act==='integrated'&&state.status==='ready')state={status:'integrated',problem:null,by:m}
+  const valid=m=>m.record.statement.content===now&&stops.every(x=>m.record.statement.clears?.includes(x.id)),yes=act=>signed.filter(m=>m.act===act&&valid(m)).sort((a,b)=>a.id.localeCompare(b.id))
+  const approved=yes('approve'),after=(act,list)=>yes(act).filter(m=>list.some(a=>a.id===m.record.statement.previous)),ready=after('ready',approved),done=after('integrated',ready)
+  const by=done[0]||ready[0]||approved[0]
+  if(by){
+    const status=done[0]?'integrated':ready[0]?'ready':'approved',moved=current&&version.engine&&version.engine!==current&&status!=='integrated'
+    return {status,problem:moved?'engine':null,by,stops:[]}
   }
+  const reopened=new Set(mine.filter(r=>r.verdict==='reopened').flatMap(r=>r.clears||[])),no=stops.find(x=>x.verdict==='rejected'&&!reopened.has(x.id))
+  const problem=signed.some(m=>m.act==='approve'&&m.record.statement.content!==now)?'changed':stops.length&&signed.length?null:['invalid','revoked','waiting','unsigned'].find(p=>claims.some(c=>c.problem===p))||null
+  const state={status:no?'rejected':'none',problem,by:no?{record:no}:undefined,stops:stops.map(x=>x.id)}
   // The game's own version is what players have. It needs no approval.
-  if(version.by==='Spillet'&&version.builtIn&&state.status==='none')return {status:'integrated',problem:null,shipped:true}
+  if(version.by==='Spillet'&&version.builtIn&&!no)return {status:'integrated',problem:null,shipped:true}
   return state
 }
 
 // One picture of how far a version has come and who says so. Automatic tests
 // and a technical review are evidence. They never move the owner's steps.
 export const steps=Object.freeze([['idea','Idé'],['prototype','Prototype'],['auto','Automatisk testet'],['technical','Teknisk validert'],['manual','Klar for manuell testing'],['approved','Godkjent av eieren'],['ready','Klar for integrasjon'],['integrated','Integrert i hovedspillet']])
-export async function journey(version,{records=[],evidence=[],owner}){
-  const v=await verdict(version,records,owner),now=await contentHash(version),stage=version.stage,playable=!!(version.mechanic||version.design)||!['idea'].includes(stage)
-  const last=kind=>evidence.filter(e=>e.version===version.id&&e.kind===kind&&e.content===now).sort((a,b)=>a.at<b.at?1:-1)[0]
+export async function journey(version,{records=[],evidence=[],owner,engine=null}){
+  const v=await verdict(version,records,owner,engine),now=await contentHash(version),stage=version.stage,playable=!!(version.mechanic||version.design)||!['idea'].includes(stage)
+  const last=kind=>evidence.filter(e=>e.version===version.id&&e.kind===kind&&e.content===now&&(!engine||!e.engine||e.engine===engine)).sort((a,b)=>a.at<b.at?1:-1)[0]
   const rank={approved:1,ready:2,integrated:3}[v.status]||0
   const proof=(id)=>{const e=last(id);return e?{state:e.result==='pass'?'done':'fail',who:e.by,at:e.at,text:e.text}:{state:'todo'}}
   const states={idea:{state:'done'},prototype:{state:playable?'done':'todo'},auto:proof('auto'),technical:proof('technical'),manual:{state:['testing','manual','feedback','approved','ready','integrated'].includes(stage)&&playable?'done':'todo'},
@@ -100,3 +106,16 @@ export async function journey(version,{records=[],evidence=[],owner}){
   if(v.shipped)for(const id of ['prototype','manual','approved','ready','integrated'])states[id]={state:'done',who:'Spillet'}
   return {...v,steps:steps.map(([id,name])=>({id,name,...states[id]}))}
 }
+
+// ---- The frozen game ------------------------------------------------------
+// Everything in the repository belongs to the game unless it is named here.
+const studio=['docs/development-center/','src/devcenter/','studio/development-center/','development-center/','design/','qa/','approvals/']
+// These decide what a signature means, so they are guarded like the game.
+const control=['.github/','studio/development-center/owner-keys.json','studio/development-center/gate.mjs',...['approval','passkey','owner','owner-data','labs/approval-panel','labs/versions'].map(f=>'docs/development-center/'+f+'.mjs')]
+export const isControl=p=>control.some(c=>p===c||c.endsWith('/')&&p.startsWith(c))
+export const isGame=p=>!isControl(p)&&!studio.some(s=>p.startsWith(s))&&!/^[A-Z][A-Z-]*\.md$/.test(p)
+// A change is a list of {path,from,to}. "from" and "to" are "mode sha", or empty
+// when the file is not there. The code names the exact result, not the author.
+export const guarded=files=>files.filter(f=>isGame(f.path)||isControl(f.path)||(f.path.startsWith('approvals/')&&f.from))
+export const changeHash=async files=>hex(await sha256(JSON.stringify(guarded(files).map(f=>[f.path,f.from||'',f.to||'']).sort((a,b)=>a[0]<b[0]?-1:1))))
+export const shortCode=h=>h.slice(0,12).replace(/(.{4})(?=.)/g,'$1 ')

@@ -3,7 +3,7 @@ name: Frozen game
 # pull request as data. No secrets, no write access.
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
 jobs:
@@ -11,9 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # A green check from another branch must never follow the change to main.
+      - name: Only main has a control
+        if: github.event.pull_request.base.ref != 'main'
+        run: echo "::error::This control only accepts pull requests to main." && exit 1
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -25,6 +29,5 @@ jobs:
         run: git fetch --no-tags origin "refs/pull/$NUMBER/head"
       - name: The game only changes with the owner's signature
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: node studio/development-center/gate.mjs "$BASE" "$HEAD"
+        run: node studio/development-center/gate.mjs "$(git rev-parse HEAD)" "$HEAD"

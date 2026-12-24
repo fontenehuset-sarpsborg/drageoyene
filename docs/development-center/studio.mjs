@@ -1,11 +1,11 @@
 // One workspace and one connection for the whole portal.
-import {openWorkspace,browserDriver,memoryDriver} from './workspace.mjs'
+import {openWorkspace,browserDriver,memoryDriver,filesOf} from './workspace.mjs'
 import {github,sync} from './sync.mjs'
 import {forSync} from './labs/versions.mjs'
 import {state,el,fill} from './ui.mjs'
 import {drafts} from './store.mjs'
-import {canSign,lock,unlock} from './passkey.mjs'
-import {owner,signingKeys,newOwnerKey} from './owner-data.mjs'
+import {canSign,createKey,lock,unlock} from './passkey.mjs'
+import {owner} from './owner-data.mjs'
 
 const place='dragon-isles-reference-shelf'
 let opening
@@ -37,13 +37,12 @@ export function connection(){
   return session
 }
 export function lockedConnection(){try{const c=JSON.parse(localStorage.getItem(safe));return !session&&c?.repo&&c.box?.id?c:null}catch{return null}}
-export async function openConnection(){const c=lockedConnection();if(c)session={repo:c.repo,key:await unlock(c.box,owner())};return session}
+export async function openConnection(){const c=lockedConnection();if(c)session={repo:c.repo,key:await unlock(c.box,owner(),c.repo)};return session}
 export function forget(){session=null;try{localStorage.removeItem(safe)}catch{}}
-export async function rememberConnection(ws){
-  let keys=signingKeys(ws)
-  if(!keys.length)keys=[await newOwnerKey(ws)]
-  const box=await lock(session.key,owner(),keys.map(k=>k.id))
-  localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}))
+// This passkey opens the folder and nothing else. It is not the owner's key.
+export async function rememberConnection(){
+  const key=await createKey({...owner(),keys:[]},'','Delt mappe')
+  localStorage.setItem(safe,JSON.stringify({repo:session.repo,box:await lock(session.key,owner(),[key.id],session.repo)}))
 }
 export const isShared=(ws,id)=>{const r=ws.row(id);const c=connection();return !!r?.sha&&!r.dirty&&(!c||r.repo===c.repo)}
 export async function fetchFile(ws,ref){
@@ -67,13 +66,14 @@ export function syncNow(ws,progress){
 // Nothing is unpacked in memory, so a large library fits on a phone.
 const seal='dragon-isles-backup 2\n'
 export async function backup(ws){
-  const hashes=new Set(),parts=[],files=[]
-  for(const row of ws.rows())for(const x of [row.record,...[row.lost||[]].flat()]){
-    const f=x?.file;if(!f?.hash||hashes.has(f.hash))continue
-    const b=await ws.file(f.hash);if(b){hashes.add(f.hash);files.push({hash:f.hash,type:b.type,size:b.size});parts.push(b)}
+  const hashes=new Set(),parts=[],files=[];let missing=0
+  for(const row of ws.rows())for(const x of [row.record,...[row.lost||[]].flat()])for(const f of filesOf(x)){
+    if(hashes.has(f.hash))continue
+    hashes.add(f.hash)
+    const b=await ws.file(f.hash);if(b){files.push({hash:f.hash,type:b.type,size:b.size});parts.push(b)}else missing++
   }
   const head=new TextEncoder().encode(JSON.stringify({kind:'dragon-isles-workspace',version:2,made:new Date().toISOString(),records:ws.rows().map(r=>r.record).filter(r=>!r.deleted),files}))
-  return new Blob([seal,String(head.length).padStart(12,'0')+'\n',head,...parts],{type:'application/octet-stream'})
+  return Object.assign(new Blob([seal,String(head.length).padStart(12,'0')+'\n',head,...parts],{type:'application/octet-stream'}),{missing})
 }
 async function open(file){
   if(await file.slice(0,seal.length).text()!==seal){
@@ -115,10 +115,10 @@ export function sharing(ws){
       c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',waiting?waiting+(waiting===1?' endring venter':' endringer venter')+' på å bli delt.':'Alt på denne enheten er delt.'):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
       shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:()=>{forget();draw()}},'Glem koblingen')),
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
-      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
+      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       say,
       el('div',{class:'actions'},c&&run,
-        el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
+        el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
         c&&el('button',{type:'button',onclick:()=>{forget();say.textContent='Koblingen er fjernet fra denne enheten.';draw()}},'Koble fra')),
       !c&&!shut&&setup())
@@ -136,7 +136,7 @@ export function sharing(ws){
           if(!next.key)throw Error('Lim inn nøkkelen først.')
           const found=await github(next.repo,next.key).inspect();next={...next,repo:found.full_name};session=next;key.value=''
           let text='Koblet til. Koblingen gjelder til du lukker siden.'
-          if(keep.checked)try{await rememberConnection(ws);text='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(x){text='Koblet til. '+x.message}
+          if(keep.checked)try{await rememberConnection();text='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(x){text='Koblet til. '+x.message}
           say.textContent=text;draw()
         }catch(x){err.textContent=x.message;go.disabled=false}
       }},el('label',{for:'repo'},'Navn på mappen'),repo,el('label',{for:'nokkel'},'Nøkkel'),key,el('label',{class:'tick'},keep,'Husk på denne enheten, låst med ansikt, fingeravtrykk eller skjermlås'),err,go,el('p',{class:'fine'},'Nøkkelen sendes bare til GitHub. Uten haken glemmes den når siden lukkes. Velg en nøkkel som utløper.')))

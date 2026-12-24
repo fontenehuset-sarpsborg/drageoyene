@@ -3,10 +3,10 @@
 import {b64,unb64,challenge} from './approval.mjs'
 const words=e=>e?.name==='NotAllowedError'?'Signeringen ble avbrutt. Prøv igjen når du er klar.':e?.name==='SecurityError'?'Signering virker bare på den publiserte adressen.':e?.name==='InvalidStateError'?'Denne enheten har allerede en eiernøkkel.':'Enheten kunne ikke signere. Prøv i Safari eller Chrome.'
 export const canSign=()=>typeof PublicKeyCredential==='function'&&!!navigator.credentials?.create
-export async function createKey(owner,label){
+export async function createKey(owner,label,purpose='Eieren'){
   let c
   try{
-    c=await navigator.credentials.create({publicKey:{rp:{id:owner.rpId,name:'Dragon Isles Studio'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Eieren',displayName:'Eieren av Dragon Isles'},challenge:crypto.getRandomValues(new Uint8Array(32)),
+    c=await navigator.credentials.create({publicKey:{rp:{id:owner.rpId,name:'Dragon Isles Studio'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:purpose,displayName:purpose+' · Dragon Isles'},challenge:crypto.getRandomValues(new Uint8Array(32)),
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',userVerification:'required'},extensions:{prf:{}},excludeCredentials:owner.keys.map(k=>({type:'public-key',id:unb64(k.id)})),timeout:120000}})
   }catch(e){throw Error(words(e))}
   const spki=c?.response.getPublicKey?.(),alg=c?.response.getPublicKeyAlgorithm?.()
@@ -25,13 +25,13 @@ async function lockKey(owner,ids){
   const base=await crypto.subtle.importKey('raw',secret,'HKDF',false,['deriveKey'])
   return {id:b64(c.rawId),key:await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:new Uint8Array()},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 }
-export async function lock(text,owner,ids){
+export async function lock(text,owner,ids,label){
   const {id,key}=await lockKey(owner,ids),iv=crypto.getRandomValues(new Uint8Array(12))
-  return {v:1,id,iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text)))}
+  return {v:1,id,iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(label)},key,new TextEncoder().encode(text)))}
 }
-export async function unlock(box,owner){
+export async function unlock(box,owner,label){
   const {key}=await lockKey(owner,[box.id])
-  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},key,unb64(box.data)))}catch{throw Error('Koblingen kunne ikke låses opp. Koble til på nytt.')}
+  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv),additionalData:new TextEncoder().encode(label)},key,unb64(box.data)))}catch{throw Error('Koblingen kunne ikke låses opp. Koble til på nytt.')}
 }
 export async function sign(statement,owner,keys){
   let c

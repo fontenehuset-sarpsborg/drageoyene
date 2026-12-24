@@ -239,3 +239,20 @@ test('An old portal carries records from a newer one without changing them',asyn
   g.files().set(recordPath(later),'new');g.blobs.set('new',JSON.stringify(later));await sync(a,hub());assert.equal(a.newer(),1);assert.equal(a.get('model-1'),null)
   await add(a,1);await sync(a,hub());assert.deepEqual(JSON.parse(g.read(recordPath(later))),later);assert.deepEqual(a.row('model-1').record,later)
 })
+test('A verdict in the shared folder is written once and cannot be erased',async()=>{
+  const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),x=await a.save('approval',{lab:'combat',version:'combat-b',versionName:'B',from:'approved',to:'iteration',verdict:'withdrawn'});await sync(a,hub());const good=g.read(recordPath(x))
+  for(const [i,bad] of [{...x,verdict:'moved',updated:'2027-01-01T00:00:00.000Z'},{id:x.id,type:'approval',deleted:true,updated:'2027-01-01T00:00:00.000Z'},{...x,schema:99,updated:'2027-01-01T00:00:00.000Z'}].entries()){
+    g.files().set(recordPath(x),'evil'+i);g.blobs.set('evil'+i,JSON.stringify(bad));await sync(a,hub());assert.equal(a.get(x.id)?.verdict,'withdrawn','case '+i);assert.equal(JSON.parse(g.read(recordPath(x))).verdict,'withdrawn')
+  }
+  g.files().set('workspace/decision/'+x.id+'.json','other');g.blobs.set('other',JSON.stringify({...x,type:'decision',title:'x'}));await sync(a,hub());assert.equal(a.get(x.id).type,'approval')
+  await assert.rejects(a.remove(x.id),/Trekk den tilbake/);assert.ok(good)
+})
+test('Keys that are not registered never travel, and every kind of file is kept',async()=>{
+  const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),b=await openWorkspace(memoryDriver());await a.save('ownerkey',{id:'key-1234',name:'iPhone',key:{id:'x',publicKey:'y'}})
+  const hash=await a.addFile(new Blob(['mesh'])),v=await a.save('version',{lab:'experimental',letter:'A',name:'Modell',files:[{hash,ext:'glb',role:'lod0'}]});assert.equal(await a.sweep(-1),0)
+  await sync(a,hub());assert.ok(![...g.files().keys()].some(p=>p.includes('ownerkey')));assert.ok(g.files().has('files/'+hash+'.glb'));assert.equal(a.pending('o/r'),0)
+  g.files().set('workspace/ownerkey/key-1234.json','k');g.blobs.set('k',JSON.stringify({type:'ownerkey',id:'key-1234',key:{id:'evil'},updated:'2027-01-01'}));await sync(a,hub());await sync(b,hub());assert.equal(a.get('key-1234').key.id,'x');assert.equal(b.get('key-1234'),null);assert.equal(b.get(v.id).files[0].role,'lod0')
+})
+test('The built files match their sources',()=>{
+  const r=spawnSync(process.execPath,['studio/development-center/build.mjs','--check'],{cwd:new URL('..',import.meta.url),encoding:'utf8'});assert.equal(r.status,0,r.stderr)
+})

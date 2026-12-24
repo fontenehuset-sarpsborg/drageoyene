@@ -161,6 +161,8 @@ function show(moved){
   document.title=(main.querySelector('h1')?.textContent||'Notat')+' · Dragon Isles Development Center'
   if(moved){scrollTo(0,0);main.focus({preventScroll:true})}
 }
+// Another page on the same address must not dress up as the portal.
+if(top!==self){main.replaceChildren(el('p',{class:'notice'},'Åpne Development Center direkte.'));await new Promise(()=>{})}
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()})
 try{
   const response=await fetch('data.json',{cache:'no-cache'})

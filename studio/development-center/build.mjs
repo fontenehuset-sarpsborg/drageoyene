@@ -1,6 +1,7 @@
 // Read-only snapshot for docs/development-center. Facts come from the game's
 // own modules and project notes; opinions and assignments from records.json.
 // node studio/development-center/build.mjs [--check]
+import {createRequire} from 'node:module'
 import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
@@ -62,12 +63,12 @@ export function design(){
 }
 export const tokenCSS=()=>'/* Built from studio/development-center/tokens.json. */\n:root{\n'+tokens().groups.flatMap(g=>g.tokens).map(t=>'  --ds-'+t.id+':'+t.value+';').join('\n')+'\n}\n'
 
-// Which edition of the game's combat rules the lab plays. A saved or approved
-// version names it, so a later change in the game cannot pass unseen.
+// Which edition of the combat rules the lab plays: the built rules and the lab's
+// engine around them. A version names it, so a later change cannot pass unseen.
+// Comments and unrelated files do not change it.
 export async function engineId(){
-  const out=await build({absWorkingDir:fileURLToPath(root),entryPoints:['docs/lab/arena/rules.mjs'],bundle:true,write:false,metafile:true,format:'esm'}),h=createHash('sha256')
-  for(const p of Object.keys(out.metafile.inputs).sort())h.update(p+'\0'+read(p)+'\0')
-  return "// Built by npm run devcenter from the game's combat rules.\nexport const engineId='"+h.digest('hex').slice(0,16)+"'\n"
+  const {engine}=createRequire(import.meta.url)('./combat-engine.cjs'),h=createHash('sha256').update(await engine(fileURLToPath(root).replace(/\/$/,''))).update(read('docs/development-center/combat/engine.mjs'))
+  return "// Built by npm run devcenter from the combat rules the lab plays.\nexport const engineId='"+h.digest('hex').slice(0,16)+"'\n"
 }
 const engineFile='docs/development-center/combat/engine-id.mjs'
 export async function snapshot(){

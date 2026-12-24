@@ -1,7 +1,7 @@
 // Share the workspace through one private GitHub repository. Every sync is a
 // single commit: files first, then records, then an overview for the AIs. If
 // another device was faster, GitHub refuses the commit and we read again.
-import {clean,recordPath,filePath} from './workspace.mjs'
+import {clean,recordPath,filePath,filesOf,local} from './workspace.mjs'
 import {library} from './brief.mjs'
 
 const words={401:'Nøkkelen virker ikke lenger. Lag en ny og koble til på nytt.',403:'Nøkkelen har ikke lov til dette. Den må kunne lese og skrive innhold.',404:'Fant ikke mappen. Sjekk navnet og at nøkkelen gjelder akkurat denne mappen.'}
@@ -83,12 +83,12 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
       await ws.receive(theirs,sha,name);received++
     })
     // Whatever this repository lacks goes up, also after a change of repository.
-    const waiting=ws.rows().filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
+    const waiting=ws.rows().filter(r=>!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
     const dirty=waiting.filter(r=>!r.record.deleted||head.files.has(recordPath(r.record)))
     for(const r of waiting)if(!dirty.includes(r))await ws.sent(r.record,undefined,name)
     const unreadable=[...broken].filter(p=>!dirty.some(r=>recordPath(r.record)===p)).length
     const files=new Map();let missing=0
-    for(const r of ws.all('ref')){const p=filePath(r.file);if(!head.files.has(p)&&!files.has(p)){if(await ws.hasFile(r.file.hash))files.set(p,r.file.hash);else missing++}}
+    for(const row of ws.rows())if(!row.record.deleted)for(const f of filesOf(row.record)){const p=filePath(f);if(!head.files.has(p)&&!files.has(p)){if(await ws.hasFile(f.hash))files.set(p,f.hash);else missing++}}
     if(files.size&&!total)total=files.size
     const save=async(tree,message)=>{
       let next

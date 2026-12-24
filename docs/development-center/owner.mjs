@@ -4,9 +4,34 @@ import {el,fill,tag,head,block,date,field} from './ui.mjs'
 import {studio} from './studio.mjs'
 import {canSign} from './passkey.mjs'
 import {owner,newOwnerKey,device} from './owner-data.mjs'
-import {fingerprint,sha256,hex} from './approval.mjs'
+import {fingerprint,shortCode} from './approval.mjs'
+import {readChange} from './release.mjs'
 import {signedRecord} from './labs/approval-panel.mjs'
 const copy=async(text,say,done)=>{try{await navigator.clipboard.writeText(text);say.textContent=done}catch{say.textContent='Nettleseren lot oss ikke kopiere.'}}
+// The frozen game opens for one exact change at a time.
+function release(ws){
+  const number=el('input',{inputmode:'numeric',maxlength:6,placeholder:'For eksempel 12'}),say=el('p',{class:'count said',role:'status'}),out=el('div',{class:'stackform'}),look=el('button',{type:'submit'},'Se hva den endrer')
+  return el('form',{class:'stackform',onsubmit:async e=>{
+    e.preventDefault();const n=Number(number.value.trim().replace('#',''));if(!Number.isInteger(n)||n<1){say.textContent='Skriv nummeret på endringen i GitHub.';return}
+    look.disabled=true;fill(out);say.textContent='Henter endringen …'
+    try{
+      const c=await readChange(n);say.textContent=''
+      if(!c.list.length)fill(out,el('p',{class:'notice'},'«'+c.title+'» endrer ikke hovedspillet. Den trenger ingen signatur.'))
+      else{
+        const why=el('textarea',{rows:2,maxlength:500}),go=el('button',{type:'button',class:'gold',onclick:async()=>{
+          go.disabled=true
+          try{const r=await signedRecord(ws,{action:'release',lab:'game',version:'pr-'+n,versionName:'Endring '+n,content:c.code,comment:why.value.trim(),from:'ready'})
+            await copy('Legg dette i approvals/pr-'+n+'.json i endring '+n+':\n'+JSON.stringify(r,null,1),say,'Signert og kopiert. Gi teksten til AI-en som lagde endringen.')}
+          catch(x){if(x.save)throw x;say.textContent=x.message}
+          go.disabled=false}},'Signer for denne endringen')
+        fill(out,el('p',{},el('strong',{},'«'+c.title+'»'),' av '+(c.by||'ukjent')+' endrer '+c.game+(c.game===1?' fil':' filer')+' i hovedspillet'+(c.list.length>c.game?' og '+(c.list.length-c.game)+' i godkjenningssystemet':'')+'.'),el('p',{class:'fine'},'Kode: '+shortCode(c.code)+'. GitHub viser den samme koden.'),
+          el('details',{},el('summary',{},'Filene'),el('ul',{class:'files'},c.list.slice(0,200).map(f=>el('li',{},el('code',{},f.path),!f.from?' ny':!f.to?' fjernet':'')))),
+          el('p',{},'Signaturen gjelder bare akkurat dette innholdet. Endres én fil etterpå, må du signere på nytt.'),field('Hvorfor slipper du den inn? (valgfri)',why),go)
+      }
+    }catch(x){say.textContent=x.message}
+    look.disabled=false
+  }},el('p',{},'Hovedspillet er fryst. En ferdig endring slipper bare inn når du har signert for den.'),field('Nummeret på endringen i GitHub',number),look,say,out)
+}
 export function ownerPage(){
   const box=el('div',{class:'stackform'},el('p',{},'Åpner …')),say=el('p',{class:'count said',role:'status'})
   studio().then(async ws=>{
@@ -17,15 +42,10 @@ export function ownerPage(){
         el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:()=>copy('Registrer den offentlige eiernøkkelen min i studio/development-center/owner-keys.json:\n'+JSON.stringify(r.key),say,'Kopiert. Lim det inn i samtalen med Claude. Teksten er ikke hemmelig.')},'Kopier til Claude'),el('button',{type:'button',onclick:async()=>{await ws.remove(r.id);draw()}},'Fjern'))))
       const label=el('input',{maxlength:40,value:device()}),make=el('button',{type:'button',class:rows.length?null:'gold',onclick:async()=>{
         make.disabled=true;try{await newOwnerKey(ws,label.value.trim()||device());say.textContent='Nøkkelen er laget. Kopier den til Claude, så blir den registrert.';await draw()}catch(e){if(e.save)throw e;say.textContent=e.message;make.disabled=false}}},rows.length?'Lag en nøkkel til':'Lag eiernøkkel')
-      const why=el('textarea',{rows:3,maxlength:1000}),go=el('button',{type:'submit'},'Signer tillatelsen')
       fill(box,rows.length?el('ul',{class:'tasks'},rows):el('p',{class:'notice'},'Du har ingen eiernøkkel ennå. Uten den kan ingen versjon bli godkjent.'),
         canSign()?[field('Navn på enheten',label),make]:el('p',{class:'notice'},'Nettleseren støtter ikke signering. Åpne siden i Safari eller Chrome.'),say,
-        el('details',{},el('summary',{},'Slik virker det'),el('ol',{},el('li',{},'Telefonen lager en nøkkel. Den hemmelige delen forlater aldri telefonen eller passordtjenesten din.'),el('li',{},'Claude legger den offentlige delen inn i prosjektet. Før du fletter inn, sjekker du at koden der er den samme som du ser her.'),el('li',{},'Hver godkjenning åpnes med ansikt, fingeravtrykk eller skjermlås. Alle kan kontrollere den, men ingen andre kan lage den.'))),
-        el('details',{},el('summary',{},'Tillat en kritisk rettelse i hovedspillet'),el('p',{},'Hovedspillet er fryst. Skal en alvorlig feil rettes, signerer du for akkurat den rettelsen.'),el('form',{class:'stackform',onsubmit:async e=>{
-          e.preventDefault();if(!why.value.trim()){say.textContent='Beskriv hva som skal rettes.';return}go.disabled=true
-          try{const text=why.value.trim(),r=await signedRecord(ws,{action:'gamefix',lab:'game',version:'fix-'+Date.now().toString(36),versionName:'Kritisk rettelse',content:hex(await sha256(text)),comment:text,from:'idea'});await copy(JSON.stringify(r,null,1),say,'Signert og kopiert. Gi teksten til AI-en som skal rette feilen.');why.value=''}catch(x){if(x.save)throw x;say.textContent=x.message}
-          go.disabled=false
-        }},field('Hva skal rettes?',why),go)))
+        el('details',{},el('summary',{},'Slik virker det'),el('ol',{},el('li',{},'Telefonen lager en nøkkel. Den hemmelige delen forlater aldri telefonen eller passordtjenesten din.'),el('li',{},'Claude legger den offentlige delen inn i prosjektet. Før du fletter inn, sjekker du at de tolv tegnene i endringen er de samme som du ser her.'),el('li',{},'Hver godkjenning åpnes med ansikt, fingeravtrykk eller skjermlås. Alle kan kontrollere den, men ingen andre kan lage den.'))),
+        block('Slipp en endring inn i hovedspillet',release(ws)))
     }
     await draw()
   })
