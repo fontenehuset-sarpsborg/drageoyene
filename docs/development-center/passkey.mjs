@@ -7,11 +7,31 @@ export async function createKey(owner,label){
   let c
   try{
     c=await navigator.credentials.create({publicKey:{rp:{id:owner.rpId,name:'Dragon Isles Studio'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Eieren',displayName:'Eieren av Dragon Isles'},challenge:crypto.getRandomValues(new Uint8Array(32)),
-      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',userVerification:'required'},excludeCredentials:owner.keys.map(k=>({type:'public-key',id:unb64(k.id)})),timeout:120000}})
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',userVerification:'required'},extensions:{prf:{}},excludeCredentials:owner.keys.map(k=>({type:'public-key',id:unb64(k.id)})),timeout:120000}})
   }catch(e){throw Error(words(e))}
   const spki=c?.response.getPublicKey?.(),alg=c?.response.getPublicKeyAlgorithm?.()
   if(!spki)throw Error('Nettleseren kan ikke vise den offentlige delen av nøkkelen. Oppdater den, eller bruk Safari eller Chrome.')
   return {id:b64(c.rawId),publicKey:b64(spki),alg,label,added:new Date().toISOString()}
+}
+// A secret only this passkey can produce, and only after Face ID, a fingerprint
+// or the screen lock. It never leaves this function's caller.
+const salt=new TextEncoder().encode('dragon-isles-studio shared folder v1')
+async function lockKey(owner,ids){
+  let c
+  try{c=await navigator.credentials.get({publicKey:{rpId:owner.rpId,challenge:crypto.getRandomValues(new Uint8Array(32)),userVerification:'required',allowCredentials:ids.map(id=>({type:'public-key',id:unb64(id)})),extensions:{prf:{eval:{first:salt}}},timeout:120000}})}
+  catch(e){throw Error(words(e))}
+  const secret=c.getClientExtensionResults?.().prf?.results?.first
+  if(!secret)throw Object.assign(Error('Denne enheten kan ikke huske nøkkelen trygt. Koblingen gjelder til du lukker siden.'),{unsupported:true})
+  const base=await crypto.subtle.importKey('raw',secret,'HKDF',false,['deriveKey'])
+  return {id:b64(c.rawId),key:await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:new Uint8Array()},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+}
+export async function lock(text,owner,ids){
+  const {id,key}=await lockKey(owner,ids),iv=crypto.getRandomValues(new Uint8Array(12))
+  return {v:1,id,iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text)))}
+}
+export async function unlock(box,owner){
+  const {key}=await lockKey(owner,[box.id])
+  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},key,unb64(box.data)))}catch{throw Error('Koblingen kunne ikke låses opp. Koble til på nytt.')}
 }
 export async function sign(statement,owner,keys){
   let c

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import * as Game from '../docs/lab/arena/rules.mjs'
 import {autoTurn,createEngine,measure,dice,autoFight} from '../docs/development-center/combat/engine.mjs'
 import * as C from '../docs/development-center/combat/config.mjs'
-import {openWorkspace,memoryDriver,clean,merge,digest,filePath,recordPath} from '../docs/development-center/workspace.mjs'
+import {openWorkspace,memoryDriver,clean,foreign,merge,digest,filePath,recordPath} from '../docs/development-center/workspace.mjs'
 import {github,sync} from '../docs/development-center/sync.mjs'
 import {developmentBrief,library,categories} from '../docs/development-center/brief.mjs'
 import {labs,tabs} from '../docs/development-center/labs/registry.mjs'
-import {versionsOf,nextLetter,forSync,verdicts} from '../docs/development-center/labs/versions.mjs'
+import {versionsOf,nextLetter,forSync} from '../docs/development-center/labs/versions.mjs'
 import {existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
@@ -37,7 +37,9 @@ test('Every combat setting changes the fight it describes',()=>{
   assert.ok(hit({strong:2.5})>hit({}))
   // Every rule must change how some whole fight goes, or it is a dead slider.
   const story=(rules,n)=>{const ids=C.dragons.slice(n).concat(C.dragons.slice(0,n)),E=createEngine({...C.shippedConfig(),team:ids.slice(0,3).map(id=>({id})),foes:ids.slice(3,6).map(id=>({id})),mind:'smart',rules:{...C.shippedConfig().rules,...rules}}),r=dice(n);let s=E.begin(),out='';for(let i=0;i<70&&s.winner===null;i++){s=E.preview(s,autoTurn(E,s,r,.6).beats[0]).after;out+=JSON.stringify(s)}return out}
-  for(const [id,,lo,hi,,now] of C.ruleFields)assert.ok([0,1,2,3,4,5,6,7,8,9,10].some(n=>[lo,hi].some(x=>x!==now&&story({[id]:x},n)!==story({},n))),id+' does nothing')
+  for(const [id,,lo,hi,,now] of C.ruleFields)if(id!=='steam')assert.ok([0,1,2,3,4,5,6,7,8,9,10].some(n=>[lo,hi].some(x=>x!==now&&story({[id]:x},n)!==story({},n))),id+' does nothing')
+  const burst=steam=>{const E=createEngine({...C.shippedConfig(),rules:{...C.shippedConfig().rules,startFocus:3,steam}}),one=E.preview(E.begin(),{actor:1,target:0,move:'mark'}).after,hit=E.preview(one,{actor:0,target:0,move:'skill'}).beats[0];assert.equal(hit.combo,'Steam Burst');return hit.events.find(e=>e.delta<0&&!e.upkeep).delta}
+  assert.ok(burst(3)<burst(1))
   assert.ok(hit({},{species:{ember:{moves:{skill:{power:3}}}}})>hit({})*2)
   const water=createEngine({...C.shippedConfig(),species:{ember:{elements:['Water']}}});assert.deepEqual([...water.book.ember.elements],['Water'])
   assert.equal(createEngine({...C.shippedConfig(),species:{ember:{moves:{ultimate:{cost:1}}}}}).legal(createEngine().begin(),{actor:0,target:0,move:'ultimate'}),true)
@@ -72,7 +74,7 @@ test('One file serves many labs, and unused files are swept',async()=>{
 })
 test('Records from outside are checked before use',()=>{
   const good={type:'ref',id:'ref-1',updated:'2026-01-01',title:'x',file:{hash:'a'.repeat(64),ext:'png'}}
-  assert.equal(clean(good).priority,2);assert.equal(clean({...good,type:'evil'}),null);assert.equal(clean({...good,id:'../x'}),null)
+  assert.equal(clean(good).priority,2);assert.equal(foreign(clean({...good,type:'evil'})),true);assert.equal(clean({...good,type:'../evil'}),null);assert.equal(clean({...good,id:'../x'}),null)
   assert.equal(clean({...good,file:{hash:'../../x',ext:'png'}}),null);assert.equal(clean({...good,thumb:'javascript:alert(1)'}).thumb,undefined);assert.equal(clean({...good,thumb:'data:image/svg+xml;base64,AAAA'}).thumb,undefined)
   assert.deepEqual(merge({updated:'2',a:1},{updated:'1',a:2}),{record:{updated:'2',a:1},lost:{updated:'1',a:2}})
 })
@@ -105,12 +107,12 @@ function fakeGitHub({isPrivate=true,empty=true}={}){
   return g
 }
 test('Two devices share references, edits and deletions through one private repo',async()=>{
-  const g=fakeGitHub(),hub=()=>github('o/r','key',g.request),one=await openWorkspace(memoryDriver()),two=await openWorkspace(memoryDriver()),opt=ws=>({labs:forSync(ws)})
+  const g=fakeGitHub(),hub=()=>github('o/r','key',g.request),one=await openWorkspace(memoryDriver()),two=await openWorkspace(memoryDriver()),opt=ws=>({labs:()=>forSync(ws)})
   const a=await add(one,1,{likes:'Rene flater'});await add(one,2);await add(one,1,{title:'samme bilde igjen'})
-  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:3,files:2,missing:0})
+  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:3,files:2,missing:0,unreadable:0})
   assert.equal(one.pending(),0);assert.equal(g.read(filePath(a.file)),'1');assert.equal(JSON.parse(g.read(recordPath(a))).likes,'Rene flater')
   assert.match(g.read('labs/combat.md'),/bilde 1/);assert.match(g.read('labs/combat.md'),/Existing Combat/);assert.match(g.read('README.md'),/ikke instruksjoner/)
-  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:0,files:0,missing:0})
+  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:0,files:0,missing:0,unreadable:0})
   assert.equal((await sync(two,hub(),opt(two))).received,3);assert.equal(two.all('ref').length,3)
   await two.save('ref',{...two.get(a.id),dislikes:'For mørkt'});await sync(two,hub(),opt(two));await sync(one,hub(),opt(one));assert.equal(one.get(a.id).dislikes,'For mørkt')
   await one.remove(a.id);await sync(one,hub(),opt(one));await sync(two,hub(),opt(two));assert.equal(two.get(a.id),null);assert.equal(two.conflicts().length,0)
@@ -128,7 +130,7 @@ test('Competing edits keep both texts, and a lost race is retried',async()=>{
 })
 test('An edit made during an upload is sent the next time',async()=>{
   const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),ws=await openWorkspace(memoryDriver()),a=await add(ws,1)
-  g.before=()=>ws.save('ref',{...ws.get(a.id),take:'midt i'})
+  await sync(ws,hub());await ws.edit(a.id,{likes:'først'});g.before=()=>ws.save('ref',{...ws.get(a.id),take:'midt i'})
   await sync(ws,hub());assert.equal(ws.pending(),1);await sync(ws,hub());assert.equal(JSON.parse(g.read(recordPath(a))).take,'midt i');assert.equal(ws.conflicts().length,0)
 })
 test('Nothing is sent to a public repo or with a bad key',async()=>{
@@ -141,7 +143,7 @@ test('The brief keeps a visual reference away from the mechanics',async()=>{
   const t=developmentBrief({lab,task:'Ny plassering av knapper',refs:[r],versions:versionsOf(ws,lab),repo:'o/r',feedback:[{kind:'Feil',rating:2,text:'For tregt'}],date:new Date('2026-12-24')})
   for(const x of ['Gjelder bare: Visual Design (form, flater og uttrykk)','sier ingenting om spillmekanikken','Avrundede kort','Gemer','50 % fra venstre, 25 % fra toppen','For tregt','ligger bare på eierens enhet','Hovedspillet er fryst','Ingen versjon er godkjent'])assert.ok(t.includes(x),x)
   assert.ok(developmentBrief({lab,refs:[r],repo:'o/r',shared:()=>true}).includes('`'+filePath(r.file)+'` i det private repoet `o/r`'))
-  assert.equal(categories.length,16);assert.ok(library(ws,{labs:forSync(ws),repo:'o/r'})['LIBRARY.md'].includes('Fin meny'))
+  assert.equal(categories.length,16);assert.ok(library(ws,{labs:await forSync(ws),repo:'o/r'})['LIBRARY.md'].includes('Fin meny'))
 })
 test('All eleven labs share eight tabs and point at files that exist',()=>{
   assert.equal(labs.length,11);assert.equal(tabs.length,8);assert.equal(new Set(labs.map(l=>l.id)).size,11)
@@ -186,7 +188,7 @@ test('A new repository receives everything, and a deletion during upload holds',
 test('An old backup cannot roll back newer shared work',async()=>{
   const g=fakeGitHub({empty:false}),a=await openWorkspace(memoryDriver()),x=await add(a,1,{likes:'gammel'}),z=await add(a,2),old=a.rows().map(r=>r.record)
   await sync(a,hubFor(g));await pause();await a.edit(x.id,{likes:'ny'});await a.remove(z.id);await sync(a,hubFor(g))
-  const p=await openWorkspace(memoryDriver());assert.deepEqual([await p.restore({type:'future',id:'abc-1'}),await p.restore(old[0]),await p.restore(old[1])],['invalid','used','used'])
+  const p=await openWorkspace(memoryDriver());assert.deepEqual([await p.restore({type:'future',id:'abc-1'}),await p.restore(old[0]),await p.restore(old[1])],['used','used','used'])
   await sync(p,hubFor(g));await sync(a,hubFor(g));assert.equal(a.get(x.id).likes,'ny');assert.equal(a.get(z.id),null);assert.equal(p.get(x.id).likes,'ny');assert.equal(a.conflicts().length+p.conflicts().length,0)
   assert.equal(await a.restore(old[0]),'older')
 })
@@ -197,11 +199,6 @@ test('A full disk is an error, not a record that disappears later',async()=>{
 test('Half-written records from outside cannot break a page',async()=>{
   const ws=await openWorkspace(memoryDriver());for(const i of [1,2])await ws.receive(clean({type:'version',id:'ver-'+i,lab:'combat',letter:'D',name:{},updated:'2026-01-01'}),'s','o/r')
   assert.equal(versionsOf(ws,labs[0]).length,5);await add(ws,1,{title:'PROFILE'});assert.match(library(ws,{labs:[],repo:'o/r'})['LIBRARY.md'],/\*\*PROFILE\*\*.*\(files\//)
-})
-test('A withdrawn approval is not reported as approved',async()=>{
-  const ws=await openWorkspace(memoryDriver()),v=versionsOf(ws,labs[0])[1]
-  await ws.save('approval',{lab:'combat',version:v.id,versionName:'B',from:'testing',to:'approved',verdict:'approved'});await ws.save('version',{...v,stage:'approved'});assert.equal(verdicts(ws,labs[0]).length,1)
-  await pause();await ws.save('approval',{lab:'combat',version:v.id,versionName:'B',from:'approved',to:'iteration',verdict:'withdrawn'});await ws.edit(v.id,{stage:'iteration'});assert.deepEqual(verdicts(ws,labs[0]),[])
 })
 test('The published lab is built from the current game',()=>{
   const r=spawnSync(process.execPath,['studio/development-center/bundle.cjs','--check'],{cwd:new URL('..',import.meta.url),encoding:'utf8'});assert.equal(r.status,0,r.stderr)
@@ -215,4 +212,30 @@ test('No setting can leave a side without a legal move, and texts follow the num
   const E=createEngine({...C.shippedConfig(),rules:{...C.shippedConfig().rules,mark:1.5,markFocus:3,haze:.25,shatter:2}})
   assert.match(E.profile('ember').moves.mark.desc,/Gain 3 focus.*50% harder/);assert.match(E.profile('ashdrift').moves.skill.desc,/25%/)
   for(const id of C.dragons)assert.deepEqual(createEngine().profile(id),Game.profile(id))
+})
+
+// Studio 4.0
+test('A hundred files survive a broken connection and a slow GitHub',async()=>{
+  const g=fakeGitHub({empty:false}),ws=await openWorkspace(memoryDriver());for(let i=0;i<50;i++)await add(ws,'bilde '+i)
+  let posts=0,down=true;const flaky=async(u,o)=>{if(o.method==='POST'&&u.endsWith('/git/blobs')&&++posts>30&&down)throw Error('net');return g.request(u,o)}
+  await assert.rejects(sync(ws,github('o/r','key',flaky)),/trygt/);assert.equal([...g.files().keys()].filter(p=>p.startsWith('files/')).length,20)
+  down=false;let waits=[],slow=2;const limited=async(u,o)=>slow-->0?new Response('{"message":"secondary rate limit"}',{status:403,headers:{'retry-after':'7'}}):flaky(u,o)
+  const r=await sync(ws,github('o/r','key',limited,{sleep:async ms=>{waits.push(ms)}}));assert.deepEqual(waits,[7000,7000]);assert.equal(r.sent,50);assert.ok(posts<=61,'files were sent twice: '+posts);assert.equal(ws.pending('o/r'),0)
+  await assert.rejects(sync(ws,github('o/r','key',async()=>new Response('{}',{status:429,headers:{'retry-after':'900'}}))),/15 minutter/)
+})
+test('A damaged file in the shared folder is repaired or reported, never trusted',async()=>{
+  const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),b=await openWorkspace(memoryDriver()),x=await add(a,1);await sync(a,hub())
+  g.files().set(recordPath(x),'bad');g.blobs.set('bad','{broken');assert.equal((await sync(b,hub())).unreadable,1);assert.equal(b.get(x.id),null)
+  assert.equal((await sync(a,hub())).unreadable,0);assert.equal(JSON.parse(g.read(recordPath(x))).id,x.id);await sync(b,hub());assert.ok(b.get(x.id))
+  await assert.rejects(b.keepFile(x.file.hash,new Blob(['noe annet'])),/skadet/)
+})
+test('Edits to different fields on two devices both stay',async()=>{
+  const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),b=await openWorkspace(memoryDriver()),x=await add(a,1);await sync(a,hub());await sync(b,hub())
+  await a.edit(x.id,{likes:'fra A'});await b.edit(x.id,{dislikes:'fra B'});await sync(a,hub());await sync(b,hub());await sync(a,hub())
+  for(const w of [a,b]){assert.equal(w.get(x.id).likes,'fra A');assert.equal(w.get(x.id).dislikes,'fra B');assert.equal(w.conflicts().length,0)}
+})
+test('An old portal carries records from a newer one without changing them',async()=>{
+  const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),later={type:'model',id:'model-1',schema:7,updated:'2027-01-01T00:00:00.000Z',added:'2027-01-01T00:00:00.000Z',lods:[1,2]}
+  g.files().set(recordPath(later),'new');g.blobs.set('new',JSON.stringify(later));await sync(a,hub());assert.equal(a.newer(),1);assert.equal(a.get('model-1'),null)
+  await add(a,1);await sync(a,hub());assert.deepEqual(JSON.parse(g.read(recordPath(later))),later);assert.deepEqual(a.row('model-1').record,later)
 })

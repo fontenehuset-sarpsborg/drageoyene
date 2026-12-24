@@ -187,8 +187,10 @@ export async function openWorkspace(driver){
       try{await driver.update('files',hash,old=>({hash,blob:old?.blob||blob,at:Date.now()}))}catch(e){throw unsaved(e)}
       return hash
     },
+    async hasFile(hash){return !!(await driver.get('files',hash))},
     async file(hash){return (await driver.get('files',hash))?.blob??null},
-    keepFile:(hash,blob)=>driver.update('files',hash,()=>({hash,blob,at:Date.now()})),
+    // A download counts only when it is the file it claims to be.
+    async keepFile(hash,blob){if(await digest(blob)!==hash)throw Error('Filen er skadet i den delte mappen.');await driver.update('files',hash,()=>({hash,blob,at:Date.now()}))},
     // Remove files nothing points at. The answer comes from the disk, and new
     // files are spared: another tab may be about to save their reference.
     sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>foreign(r.record)||[r.record,...losers(r)].some(x=>x?.file?.hash===f.hash))),

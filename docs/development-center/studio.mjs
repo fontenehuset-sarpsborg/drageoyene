@@ -4,6 +4,8 @@ import {github,sync} from './sync.mjs'
 import {forSync} from './labs/versions.mjs'
 import {state,el,fill} from './ui.mjs'
 import {drafts} from './store.mjs'
+import {canSign,lock,unlock} from './passkey.mjs'
+import {owner,signingKeys,newOwnerKey} from './owner-data.mjs'
 
 const place='dragon-isles-reference-shelf'
 let opening
@@ -25,24 +27,32 @@ async function adopt(ws){
   }
   // The old shelf stays as it was, so nothing is lost if the copy fails.
 }
+// The GitHub key stays in this page's memory. If the owner wants the device to
+// remember it, it is stored encrypted, and only the passkey can open it.
 let session=null
+const safe='dragon-isles-shared-folder'
 export function connection(){
-  if(session)return session
-  try{const c=JSON.parse(sessionStorage.getItem(place)||localStorage.getItem(place));if(c?.repo&&c?.key)session=c}catch{}
+  // Earlier versions kept the key readable. Take it over once and clean up.
+  try{for(const s of [sessionStorage,localStorage]){const c=JSON.parse(s.getItem(place));s.removeItem(place);if(!session&&c?.repo&&c?.key)session=c}}catch{}
   return session
 }
-function remember(c,keep){
-  session=c
-  try{sessionStorage.removeItem(place);localStorage.removeItem(place);if(c)(keep?localStorage:sessionStorage).setItem(place,JSON.stringify(c))}catch{}
+export function lockedConnection(){try{const c=JSON.parse(localStorage.getItem(safe));return !session&&c?.repo&&c.box?.id?c:null}catch{return null}}
+export async function openConnection(){const c=lockedConnection();if(c)session={repo:c.repo,key:await unlock(c.box,owner())};return session}
+export function forget(){session=null;try{localStorage.removeItem(safe)}catch{}}
+export async function rememberConnection(ws){
+  let keys=signingKeys(ws)
+  if(!keys.length)keys=[await newOwnerKey(ws)]
+  const box=await lock(session.key,owner(),keys.map(k=>k.id))
+  localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}))
 }
 export const isShared=(ws,id)=>{const r=ws.row(id);const c=connection();return !!r?.sha&&!r.dirty&&(!c||r.repo===c.repo)}
 export async function fetchFile(ws,ref){
   const here=await ws.file(ref.file.hash)
   if(here)return here
   const c=connection()
-  if(!c)throw Error('Filen ligger på en annen enhet. Koble til den delte mappen for å hente den.')
+  if(!c)throw Error(lockedConnection()?'Filen ligger i den delte mappen. Lås den opp under Lagring og deling.':'Filen ligger på en annen enhet. Koble til den delte mappen for å hente den.')
   const blob=await github(c.repo,c.key).call('/contents/files/'+ref.file.hash+'.'+ref.file.ext,'GET',null,true)
-  await ws.keepFile(ref.file.hash,blob).catch(()=>{})
+  try{await ws.keepFile(ref.file.hash,blob)}catch(e){if(/skadet/.test(e.message))throw e}
   return blob
 }
 let running=null
@@ -89,10 +99,10 @@ export function sharing(ws){
   const say=el('p',{class:'count said',role:'status'}),box=el('div',{class:'sharing'})
   let off=()=>{}
   function draw(){
-    const c=connection(),waiting=ws.pending(c?.repo),clash=ws.conflicts()
+    const c=connection(),shut=lockedConnection(),waiting=ws.pending(c?.repo),clash=ws.conflicts()
     const run=el('button',{type:'button',class:'gold',onclick:async()=>{
       run.disabled=true
-      try{const r=await syncNow(ws,t=>{say.textContent=t});say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')}
+      try{const r=await syncNow(ws,t=>{say.textContent=t});say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')}
       catch(e){say.textContent=e.message}
       draw()
     }},'Synkroniser nå')
@@ -103,17 +113,18 @@ export function sharing(ws){
     fill(box,
       ws.driver==='memory'&&el('p',{class:'notice'},'Nettleseren lar oss ikke lagre på enheten. Alt forsvinner når du lukker siden, med mindre du synkroniserer eller laster ned en sikkerhetskopi.'),
       c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',waiting?waiting+(waiting===1?' endring venter':' endringer venter')+' på å bli delt.':'Alt på denne enheten er delt.'):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
+      shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:()=>{forget();draw()}},'Glem koblingen')),
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
       clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       say,
       el('div',{class:'actions'},c&&run,
         el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
-        c&&el('button',{type:'button',onclick:()=>{remember(null);say.textContent='Koblingen er fjernet fra denne enheten.';draw()}},'Koble fra')),
-      !c&&setup())
+        c&&el('button',{type:'button',onclick:()=>{forget();say.textContent='Koblingen er fjernet fra denne enheten.';draw()}},'Koble fra')),
+      !c&&!shut&&setup())
   }
   function setup(){
-    const repo=el('input',{id:'repo',value:state.data.references.repo,autocapitalize:'none',autocomplete:'off',spellcheck:'false'}),key=el('input',{id:'nokkel',type:'password',autocomplete:'off'}),keep=el('input',{type:'checkbox',id:'husk'})
+    const repo=el('input',{id:'repo',value:state.data.references.repo,autocapitalize:'none',autocomplete:'off',spellcheck:'false'}),key=el('input',{id:'nokkel',type:'password',autocomplete:'off'}),keep=el('input',{type:'checkbox',id:'husk',disabled:!canSign()})
     const err=el('p',{class:'count said',role:'status'}),go=el('button',{type:'submit',class:'gold'},'Koble til')
     return el('details',{class:'setup'},el('summary',{},'Del med Claude, ChatGPT og andre enheter'),
       el('p',{},'Delingen går gjennom et privat område på GitHub. Be gjerne Claude om å gå gjennom oppsettet med deg.'),
@@ -123,9 +134,12 @@ export function sharing(ws){
         try{
           let next={repo:repo.value.trim(),key:key.value.trim()}
           if(!next.key)throw Error('Lim inn nøkkelen først.')
-          const found=await github(next.repo,next.key).inspect();next={...next,repo:found.full_name};remember(next,keep.checked);say.textContent='Koblet til.';draw()
+          const found=await github(next.repo,next.key).inspect();next={...next,repo:found.full_name};session=next;key.value=''
+          let text='Koblet til. Koblingen gjelder til du lukker siden.'
+          if(keep.checked)try{await rememberConnection(ws);text='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(x){text='Koblet til. '+x.message}
+          say.textContent=text;draw()
         }catch(x){err.textContent=x.message;go.disabled=false}
-      }},el('label',{for:'repo'},'Navn på mappen'),repo,el('label',{for:'nokkel'},'Nøkkel'),key,el('label',{class:'tick'},keep,'Husk på denne enheten'),err,go,el('p',{class:'fine'},'Nøkkelen lagres bare i nettleseren og sendes bare til GitHub. Velg en nøkkel som utløper.')))
+      }},el('label',{for:'repo'},'Navn på mappen'),repo,el('label',{for:'nokkel'},'Nøkkel'),key,el('label',{class:'tick'},keep,'Husk på denne enheten, låst med ansikt, fingeravtrykk eller skjermlås'),err,go,el('p',{class:'fine'},'Nøkkelen sendes bare til GitHub. Uten haken glemmes den når siden lukkes. Velg en nøkkel som utløper.')))
   }
   draw();off=ws.watch(()=>{if(!box.isConnected)return;const s=box.contains(document.activeElement)&&document.activeElement.matches('input');if(!s)draw()})
   // Panels end with the page they sit on.

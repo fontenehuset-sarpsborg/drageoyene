@@ -1,5 +1,7 @@
 // Who the owner is, and what has been tested, read from the published project.
 import {state} from './ui.mjs'
+import {createKey} from './passkey.mjs'
+import {hex,sha256} from './approval.mjs'
 const nobody={rpId:'',origins:[],keys:[]}
 export function owner(){
   const o=state.data?.owner||nobody
@@ -11,3 +13,10 @@ export function owner(){
 // by anyone with access, so they are shown with the name they claim.
 export const evidence=ws=>[...(state.data?.versionEvidence||[]),...ws.all('evidence').filter(e=>['auto','technical'].includes(e.kind)).map(e=>({...e,at:e.updated}))]
 export const signingKeys=ws=>{const o=owner(),known=o.keys.filter(k=>!k.revoked);return [...known,...ws.all('ownerkey').map(r=>r.key).filter(k=>k&&k.id&&k.publicKey&&!o.keys.some(x=>x.id===k.id))]}
+const device=()=>/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Datamaskin'
+export async function newOwnerKey(ws,label=device()){
+  const o=owner(),key=await createKey({...o,keys:[...o.keys,...ws.all('ownerkey').map(r=>r.key).filter(Boolean)]},label)
+  await ws.save('ownerkey',{id:'key-'+hex(await sha256(key.id)).slice(0,16),name:key.label,key})
+  return key
+}
+export {device}

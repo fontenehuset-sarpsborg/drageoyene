@@ -2,8 +2,8 @@
 // the frozen game may need.
 import {el,fill,tag,head,block,date,field} from './ui.mjs'
 import {studio} from './studio.mjs'
-import {canSign,createKey} from './passkey.mjs'
-import {owner} from './owner-data.mjs'
+import {canSign} from './passkey.mjs'
+import {owner,newOwnerKey,device} from './owner-data.mjs'
 import {fingerprint,sha256,hex} from './approval.mjs'
 import {signedRecord} from './labs/approval-panel.mjs'
 const copy=async(text,say,done)=>{try{await navigator.clipboard.writeText(text);say.textContent=done}catch{say.textContent='Nettleseren lot oss ikke kopiere.'}}
@@ -15,8 +15,8 @@ export function ownerPage(){
       for(const k of o.keys)rows.push(el('li',{},el('strong',{},k.label||'Nøkkel'),el('span',{},k.revoked?tag('blocked','Sperret'):tag('actual','Registrert')),el('span',{},await fingerprint(k.publicKey))))
       for(const r of mine)if(!o.keys.some(k=>k.id===r.key.id))rows.push(el('li',{},el('strong',{},r.key.label||'Nøkkel'),el('span',{},tag('review','Venter på registrering')),el('span',{},await fingerprint(r.key.publicKey)),
         el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:()=>copy('Registrer den offentlige eiernøkkelen min i studio/development-center/owner-keys.json:\n'+JSON.stringify(r.key),say,'Kopiert. Lim det inn i samtalen med Claude. Teksten er ikke hemmelig.')},'Kopier til Claude'),el('button',{type:'button',onclick:async()=>{await ws.remove(r.id);draw()}},'Fjern'))))
-      const label=el('input',{maxlength:40,value:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Datamaskin'}),make=el('button',{type:'button',class:rows.length?null:'gold',onclick:async()=>{
-        make.disabled=true;try{const key=await createKey({...o,keys:[...o.keys,...mine.map(r=>r.key)]},label.value.trim());await ws.save('ownerkey',{id:'key-'+hex(await sha256(key.id)).slice(0,16),name:key.label,key});say.textContent='Nøkkelen er laget. Kopier den til Claude, så blir den registrert.';await draw()}catch(e){if(e.save)throw e;say.textContent=e.message;make.disabled=false}}},rows.length?'Lag en nøkkel til':'Lag eiernøkkel')
+      const label=el('input',{maxlength:40,value:device()}),make=el('button',{type:'button',class:rows.length?null:'gold',onclick:async()=>{
+        make.disabled=true;try{await newOwnerKey(ws,label.value.trim()||device());say.textContent='Nøkkelen er laget. Kopier den til Claude, så blir den registrert.';await draw()}catch(e){if(e.save)throw e;say.textContent=e.message;make.disabled=false}}},rows.length?'Lag en nøkkel til':'Lag eiernøkkel')
       const why=el('textarea',{rows:3,maxlength:1000}),go=el('button',{type:'submit'},'Signer tillatelsen')
       fill(box,rows.length?el('ul',{class:'tasks'},rows):el('p',{class:'notice'},'Du har ingen eiernøkkel ennå. Uten den kan ingen versjon bli godkjent.'),
         canSign()?[field('Navn på enheten',label),make]:el('p',{class:'notice'},'Nettleseren støtter ikke signering. Åpne siden i Safari eller Chrome.'),say,
