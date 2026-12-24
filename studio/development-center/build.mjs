@@ -1,10 +1,11 @@
 // Read-only snapshot for docs/development-center. Facts come from the game's
 // own modules and project notes; opinions and assignments from records.json.
 // node studio/development-center/build.mjs [--check]
+import {createRequire} from 'node:module'
 import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
-import {readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs'
+import {mkdirSync,readFileSync,readdirSync,statSync,unlinkSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {book,ids} from '../../docs/species.mjs'
@@ -62,6 +63,22 @@ export function design(){
 }
 export const tokenCSS=()=>'/* Built from studio/development-center/tokens.json. */\n:root{\n'+tokens().groups.flatMap(g=>g.tokens).map(t=>'  --ds-'+t.id+':'+t.value+';').join('\n')+'\n}\n'
 
+// Which edition of the combat rules the lab plays: the built rules and the lab's
+// engine around them. A version names it, so a later change cannot pass unseen.
+// Comments and unrelated files do not change it.
+export async function engineId(){
+  const {engine}=createRequire(import.meta.url)('./combat-engine.cjs'),h=createHash('sha256').update(await engine(fileURLToPath(root).replace(/\/$/,''))).update(read('docs/development-center/combat/engine.mjs'))
+  return "// Built by npm run devcenter from the combat rules the lab plays.\nexport const engineId='"+h.digest('hex').slice(0,16)+"'\n"
+}
+// The page asks for every module at once instead of finding them one by one.
+export function preloads(html){
+  const dir='docs/development-center/',seen=new Set(),visit=f=>{if(seen.has(f))return;seen.add(f);for(const m of read(f).matchAll(/^(?:import|export)[^;'"]*?from\s*'(\.[^']+)'/gm))visit(new URL(m[1],'http://x/'+f).pathname.slice(1))}
+  visit(dir+'app.mjs')
+  const near=f=>f.startsWith(dir)?f.slice(dir.length):'../'+f.slice(5)
+  return html.replace(/<!-- modules -->[^]*?<!-- \/modules -->/,()=>'<!-- modules -->\n'+[...seen].slice(1).map(f=>'<link rel="modulepreload" href="'+near(f)+'">').join('\n')+'\n<!-- /modules -->')
+}
+const page='docs/development-center/index.html'
+const engineFile='docs/development-center/combat/engine-id.mjs'
 export async function snapshot(){
   const records=JSON.parse(read('studio/development-center/records.json'))
   const {bodyPlanFor,bodyPlans}=await load('src/lab/bloodline/anatomy.ts')
@@ -118,24 +135,36 @@ export async function snapshot(){
     rules:rules.filter(r=>!families.some(f=>f.rule===r.text)),models,
     tests:rows(verification).map(([area,result])=>({area,result})),
     next:verification.match(/^Neste mål er (.+)$/m)?.[1]??null,
-    milestones,tasks:records.tasks,issues,agents:records.agents,
+    milestones,tasks:records.tasks,issues,versionEvidence:JSON.parse(read('studio/development-center/evidence.json')).evidence,agents:records.agents,
     tools:{dependencies,...records.tools},ledgers:records.ledgers,
     sources:sources.map(path=>({path,sha256:createHash('sha256').update(read(path)).digest('hex').slice(0,12)}))
   }
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const data=await snapshot()
+  const edition=await engineId()
+  if(process.argv.includes('--check'))assert.equal(read(engineFile),edition,'Stale rules edition. Run npm run devcenter.')
+  else writeFileSync(new URL(engineFile,root),edition)
+  const data=await snapshot(),folder='docs/development-center/ai/'
+  // Loaded late: it reads the rules edition written above.
+  const ai=await (await import('./ai.mjs')).aiFiles(JSON.parse(JSON.stringify(data)),read)
   if(process.argv.includes('--check')){
     const {generated,...current}=JSON.parse(read(target))
     assert.deepEqual(JSON.parse(read('docs/development-center/docs.json')),documents(),'Stale notes. Run npm run devcenter.')
+    assert.equal(read(page),preloads(read(page)),'Stale module list. Run npm run devcenter.')
     assert.equal(read('docs/development-center/system/tokens.css'),tokenCSS(),'Stale tokens. Run npm run devcenter.')
+    assert.deepEqual(readdirSync(new URL(folder,root)).sort(),Object.keys(ai).sort(),'Stale AI files. Run npm run devcenter.')
+    for(const [f,text] of Object.entries(ai))assert.equal(read(folder+f),text,'Stale '+f+'. Run npm run devcenter.')
     assert.deepEqual(current,JSON.parse(JSON.stringify(data)),'Stale snapshot. Run npm run devcenter.')
   }else{
     let commit=null
     try{commit=execFileSync('git',['rev-parse','--short=7','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim()}catch{}
     writeFileSync(new URL(target,root),JSON.stringify({generated:{at:new Date().toISOString(),parentCommit:commit},...data},null,1)+'\n')
+    writeFileSync(new URL(page,root),preloads(read(page)))
     writeFileSync(new URL('docs/development-center/system/tokens.css',root),tokenCSS())
+    mkdirSync(new URL(folder,root),{recursive:true})
+    for(const f of readdirSync(new URL(folder,root)))if(!(f in ai))unlinkSync(new URL(folder+f,root))
+    for(const [f,text] of Object.entries(ai))writeFileSync(new URL(folder+f,root),text)
     writeFileSync(new URL('docs/development-center/docs.json',root),JSON.stringify(documents())+'\n')
   }
   console.log(data.species.length+' species, '+data.forms.total+' forms, '+data.milestones.length+' milestones, '+data.issues.length+' issues, evidence '+data.evidence)

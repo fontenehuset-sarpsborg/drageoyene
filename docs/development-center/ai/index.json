@@ -1,0 +1,364 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-studio",
+ "about": "Start here. Then open one lab file. Sources win over this file if their hash differs.",
+ "language": {
+  "owner": "Norwegian",
+  "game": "English"
+ },
+ "status": {
+  "now": "Eieren kan prøve, sammenligne og godkjenne versjoner av kamp og dyrking i Development Center uten at hovedspillet endres.",
+  "next": "å la eieren prøve kampversjonene i Functions Lab og velge retning for dyrking. Hovedspillet er fryst imens.",
+  "gameFrozen": true
+ },
+ "labs": [
+  {
+   "id": "combat",
+   "name": "Combat",
+   "playable": true,
+   "read": "docs/development-center/ai/combat.json"
+  },
+  {
+   "id": "farming",
+   "name": "Farming",
+   "playable": false,
+   "read": "docs/development-center/ai/farming.json"
+  },
+  {
+   "id": "breeding",
+   "name": "Breeding & Hatching",
+   "playable": false,
+   "read": "docs/development-center/ai/breeding.json"
+  },
+  {
+   "id": "minigames",
+   "name": "Mini Games",
+   "playable": false,
+   "read": "docs/development-center/ai/minigames.json"
+  },
+  {
+   "id": "events",
+   "name": "Events",
+   "playable": false,
+   "read": "docs/development-center/ai/events.json"
+  },
+  {
+   "id": "island",
+   "name": "Island & Building",
+   "playable": false,
+   "read": "docs/development-center/ai/island.json"
+  },
+  {
+   "id": "progression",
+   "name": "Progression",
+   "playable": false,
+   "read": "docs/development-center/ai/progression.json"
+  },
+  {
+   "id": "adventure",
+   "name": "Adventure",
+   "playable": false,
+   "read": "docs/development-center/ai/adventure.json"
+  },
+  {
+   "id": "abilities",
+   "name": "Dragon Abilities",
+   "playable": false,
+   "read": "docs/development-center/ai/abilities.json"
+  },
+  {
+   "id": "ui",
+   "name": "UI & Interactions",
+   "playable": false,
+   "read": "docs/development-center/ai/ui.json"
+  },
+  {
+   "id": "experimental",
+   "name": "Experimental Features",
+   "playable": false,
+   "read": "docs/development-center/ai/experimental.json"
+  }
+ ],
+ "assignments": [
+  {
+   "who": "Claude",
+   "what": "Studio 4.0: sikkert fundament",
+   "status": "Til gjennomgang",
+   "branch": "claude/studio-foundation",
+   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen."
+  },
+  {
+   "who": "ChatGPT",
+   "what": "Uavhengig gjennomgang av Studio 4.0",
+   "status": "Klar til å starte",
+   "branch": null,
+   "handoff": "Skriv funnene i pull requesten."
+  },
+  {
+   "who": "Claude",
+   "what": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
+   "status": "Til gjennomgang"
+  },
+  {
+   "who": "Eieren",
+   "what": "Beskytte main, lage eiernøkkel og opprette privat repo",
+   "status": "Venter på eieren"
+  },
+  {
+   "who": "Eieren",
+   "what": "Prøve kampversjonene og velge retning",
+   "status": "Venter på eieren"
+  },
+  {
+   "who": null,
+   "what": "Kartlegge kilder, modeller, avhengigheter og verktøy",
+   "status": "Delvis dekket her"
+  },
+  {
+   "who": null,
+   "what": "Prøve lokal produksjon i Blender og Python",
+   "status": "Trenger godkjenning"
+  },
+  {
+   "who": null,
+   "what": "Sammenligne egne modeller med referanser fra Tripo",
+   "status": "Trenger budsjett og lisenssjekk"
+  },
+  {
+   "who": null,
+   "what": "Gi Wyvern og Serpent én ny art hver",
+   "status": "Planlagt"
+  },
+  {
+   "who": null,
+   "what": "Utvide kroppstyper og miljøer i små grupper",
+   "status": "Planlagt"
+  }
+ ],
+ "issues": [
+  {
+   "id": "K01",
+   "name": "Alle øyspor er brukt"
+  },
+  {
+   "id": "K02",
+   "name": "Vekst etter generasjon ni"
+  },
+  {
+   "id": "K03",
+   "name": "Større portrettark"
+  },
+  {
+   "id": "K04",
+   "name": "Felles avlsregler ved flere søsken"
+  },
+  {
+   "id": "K05",
+   "name": "Flere kampmotorer"
+  },
+  {
+   "id": "K06",
+   "name": "Fysisk mobil og skysynkronisering"
+  },
+  {
+   "id": "K08",
+   "name": "Høyre øye på unge drager"
+  },
+  {
+   "id": "K07",
+   "name": "Frostspire"
+  },
+  {
+   "id": "K09",
+   "name": "Nivåer i Combat Lab"
+  },
+  {
+   "id": "K10",
+   "name": "Den smarte motstanderen"
+  },
+  {
+   "id": "K11",
+   "name": "Kampmotoren og nye spillregler"
+  }
+ ],
+ "tests": {
+  "latest": [
+   {
+    "by": "Claude",
+    "text": "npm run devcenter:check: 52 av 52"
+   },
+   {
+    "by": "Claude",
+    "text": "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking"
+   },
+   {
+    "by": "Claude",
+    "text": "functions-lab-mobile i WebKit på GitHub: fire skjermstørrelser"
+   },
+   {
+    "by": "Claude",
+    "text": "100 bilder i Chromium og WebKit på GitHub"
+   },
+   {
+    "by": "Claude",
+    "text": "npm run studio: 48 av 48 og 434 av 434"
+   },
+   {
+    "by": "Claude",
+    "text": "npm run foundation:check: 58 av 58"
+   },
+   {
+    "by": "Claude",
+    "text": "qa/mobile.cjs: fire løp gjennom spillet"
+   }
+  ],
+  "game": [
+   {
+    "area": "Spillregler, lagring og modeller",
+    "read": "PROJECT-STATUS.md"
+   },
+   {
+    "area": "Oppvekst",
+    "read": "PROJECT-STATUS.md"
+   },
+   {
+    "area": "Dragebok",
+    "read": "PROJECT-STATUS.md"
+   },
+   {
+    "area": "Kamp",
+    "read": "PROJECT-STATUS.md"
+   },
+   {
+    "area": "Modeller",
+    "read": "PROJECT-STATUS.md"
+   }
+  ]
+ },
+ "decisions": [
+  {
+   "id": "D-20261220-1",
+   "title": "Hva målet på 300 betyr"
+  },
+  {
+   "id": "D-20261220-2",
+   "title": "To beslektede arter som første prøve"
+  },
+  {
+   "id": "D-20261220-3",
+   "title": "Stabil identitet ved bytte av kropp"
+  },
+  {
+   "id": "D-20261220-4",
+   "title": "Livsstadium avhenger av visning"
+  },
+  {
+   "id": "D-20261220-5",
+   "title": "Bevar grensene mellom spillmodusene"
+  },
+  {
+   "id": "D-20261220-6",
+   "title": "Én modell per art på tvers av visninger"
+  },
+  {
+   "id": "D-20261224-1",
+   "title": "Hovedspillet fryses, og funksjoner prøves i laboratorier"
+  },
+  {
+   "id": "D-20261224-2",
+   "title": "Combat Lab bruker spillets motor uten å endre den"
+  },
+  {
+   "id": "D-20261224-3",
+   "title": "Mekanikk og utseende versjoneres hver for seg"
+  },
+  {
+   "id": "D-20261224-4",
+   "title": "Privat arbeidsområde i GitHub"
+  },
+  {
+   "id": "D-20261224-5",
+   "title": "Designsystemet leser fra spillet, ikke omvendt"
+  },
+  {
+   "id": "D-20261224-6",
+   "title": "Eierens godkjenning er en signatur"
+  },
+  {
+   "id": "D-20261224-7",
+   "title": "Hovedspillet låses for hver enkelt endring"
+  },
+  {
+   "id": "D-20261224-8",
+   "title": "Privat GitHub-repo beholdes framfor Supabase"
+  },
+  {
+   "id": "D-20261224-9",
+   "title": "Ett maskinlesbart grunnlag for begge AI-ene"
+  }
+ ],
+ "read": {
+  "rules": "AGENTS.md",
+  "style": "design/ART-DIRECTION.md#shared-design-system",
+  "tokens": "studio/development-center/tokens.json",
+  "approvals": "design/APPROVALS.md",
+  "labs": "design/FUNCTIONS-LAB.md",
+  "decisions": "DECISIONS.md",
+  "issues": "KNOWN-ISSUES.md"
+ },
+ "statuses": {
+  "stage": [
+   "idea",
+   "prototype",
+   "testing",
+   "feedback",
+   "iteration"
+  ],
+  "approval": {
+   "none": "No valid signature",
+   "approved": "The owner's signature is checked",
+   "ready": "Signed: may be built into the game",
+   "integrated": "Signed: seen in the game by the owner",
+   "rejected": "The owner said no"
+  },
+  "evidence": [
+   "auto",
+   "technical"
+  ],
+  "result": [
+   "pass",
+   "fail"
+  ],
+  "note": "Evidence never changes the approval. Only a signature from the owner does."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "INDEX.json"
+ },
+ "sources": {
+  "PROJECT-STATUS.md": "773def5c5db7",
+  "ROADMAP.md": "dbd0a07bdd9a",
+  "DECISIONS.md": "18ff282fa458",
+  "KNOWN-ISSUES.md": "09bd3fd7c689",
+  "studio/development-center/records.json": "84b99924401f"
+ }
+}

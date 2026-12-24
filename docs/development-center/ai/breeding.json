@@ -1,0 +1,64 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "breeding",
+ "name": "Breeding & Hatching",
+ "playable": false,
+ "today": "Starfall Nursery har spor, dragepar, klekking i fem steg og stell gjennom tre livsstadier. Tidehaven har egne tidsregler.",
+ "versions": [
+  {
+   "id": "breeding-a",
+   "letter": "A",
+   "name": "Existing Hatching",
+   "note": "Klekkingen slik den er i Starfall Nursery.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "f35add88c000ffc7734abbb66a5ccbea067c2dd1e1ba6a813632e8b7abbc94e7"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/pairings.mjs",
+  "docs/nursery.mjs",
+  "src/world/egg.ts",
+  "src/world/nursery.ts"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/breeding.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "docs/pairings.mjs": "71139235d125",
+  "docs/nursery.mjs": "20af7b95a71b",
+  "src/world/egg.ts": "50b012e078cb",
+  "src/world/nursery.ts": "758a8efe7a0e"
+ }
+}

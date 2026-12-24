@@ -17,3 +17,9 @@ Gjennomgang 20. desember 2026. Sakene beskriver begrensninger og risiko ved vide
 - **K06 · Fysisk mobil og skysynkronisering.** Kontroller på faktiske enheter at spilleren kan starte med gammel lagring, oppdatere, gå uten nett og gjenoppta en kamp. Prøv samme testkonto på to enheter dersom skyfunksjonene skal inngå i lanseringen. Logg enhet, nettleserversjon, varighet og eventuelle tap av fremdrift.
 - **K08 · Høyre øye på unge drager.** Babyer og ungdrager har et innsunket høyre øye og en lys stripe på kinnet når de ses fra høyre side. Funnet 24. desember 2026 i Development Center, som bruker samme [modellbygger](src/lab/bloodline/growth.ts) som spillet. Kontroller begge sider av alle tre kroppstyper etter en rettelse, og bygg portrettene på nytt.
 - **K07 · Frostspire.** Prøven lagrer lokale rekorder uavhengig av Adventure. Før de kobles sammen, test en spiller med eksisterende isrekorder og en annen med uferdig Emberfall. Begge skal beholde sine tidligere prestasjoner.
+
+## Development Center
+
+- **K09 · Nivåer i Combat Lab.** Arena har ikke nivåer i spillet. Laboratoriet øker liv og angrep med et fast tillegg per nivå. En versjon som bygger på nivåer, trenger egne regler før den kan inn i spillet.
+- **K10 · Den smarte motstanderen.** Den velger det beste trekket akkurat nå og vurderer ikke svaret fra spilleren. Målinger mot den sier lite om dyktige spillere.
+- **K11 · Kampmotoren og nye spillregler.** Combat Lab bytter ut bestemte uttrykk i spillets kode når det bygges. Endres de, stopper byggingen til sømmen er oppdatert. Versjoner som er lagret før endringen, viser et varsel.

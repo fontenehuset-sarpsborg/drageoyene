@@ -1,0 +1,42 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "experimental",
+ "name": "Experimental Features",
+ "playable": false,
+ "today": "Her finnes ingen ferdige funksjoner ennå.",
+ "versions": [],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/experimental.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {}
+}

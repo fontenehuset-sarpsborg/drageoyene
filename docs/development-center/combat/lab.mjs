@@ -153,3 +153,4 @@ export function versions({ws,lab}){
   redraw()
   return [el('p',{},'En lagret versjon endres aldri. Lag en ny når du vil prøve noe annet.'),cards,block('Sammenlign to versjoner',result)]
 }
+export {selfTest} from './selftest.mjs'

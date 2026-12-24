@@ -304,8 +304,8 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 .sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--ds-panel)}
 .sheetbody{overflow:auto;overscroll-behavior:contain;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 /* Moodboard */
-.mood{columns:2;column-gap:10px}
-.tile{position:relative;display:grid;gap:3px;width:100%;margin:0 0 10px;padding:0 0 10px;break-inside:avoid;overflow:hidden;text-align:left;justify-items:start;justify-content:stretch;line-height:1.25;border-width:1.5px}
+.mood{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:grid;gap:3px;width:100%;margin:0;padding:0 0 10px;align-content:start;overflow:hidden;text-align:left;justify-items:start;justify-content:stretch;line-height:1.25;border-width:1.5px}
 .tile img,.tile .blank{width:100%;aspect-ratio:1;object-fit:cover;border-radius:0}
 .tile strong,.tile small{padding:0 10px;overflow-wrap:anywhere}.tile strong{padding-top:6px}.tile small{color:var(--soft);font-weight:500}
 .marks{position:absolute;left:6px;top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
@@ -331,7 +331,7 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 .pinrow{display:flex;align-items:center;gap:8px}.pinrow input{flex:1;min-width:0}.pinrow button{flex:none;width:44px;padding:0}
 .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .compare figure{align-content:start;font-size:.9rem}.compare img,.compare video{width:100%;max-width:none;border-radius:8px}.compare figcaption{display:grid;gap:2px}
-.zoom{overflow:auto;touch-action:pan-x pan-y pinch-zoom}.zoom img{display:block;min-width:100%;max-width:none;width:max(100%,900px)}
+.zoom{overflow:auto;touch-action:pan-x pan-y pinch-zoom}.zoom{display:grid;place-items:center}.zoom img{display:block;max-width:100%;max-height:calc(100svh - 90px);object-fit:contain;cursor:zoom-in}.zoom.near{place-items:start}.zoom.near img{max-width:none;max-height:none;width:max(100%,900px);cursor:zoom-out}
 .brief{font:.9rem/1.5 ui-monospace,Menlo,Consolas,monospace}
 .sharing{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .sharing input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0}
@@ -351,11 +351,11 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 .defs{position:absolute;width:0;height:0;overflow:hidden}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;border:1px solid #fff8}
 .colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.colors label{display:flex;align-items:center;gap:10px}.colors input{width:56px;padding:3px;flex:none}
-@media (min-width:600px){.mood{columns:3}.compare.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.compare.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-width:600px){.mood{grid-template-columns:repeat(3,minmax(0,1fr))}.compare.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.compare.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .sheetbox{margin:auto;width:min(94vw,600px);border-radius:24px}.sheetbox.wide{width:min(96vw,1200px)}}
 .sheetbox.full{width:100%;max-width:100%;height:100svh;max-height:100svh;border-radius:0;margin:0}
 @media (min-width:900px){
-  .mood{columns:4}.dock,.selectbar{bottom:14px}.labs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .mood{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.dock,.selectbar{bottom:14px}.labs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
   .labbody>.studio{margin:0}.labstudio .phonescreen{height:calc(100svh - 170px);top:60px}
   .tabs{margin:0 -8px;padding:0 8px}.tabs a{padding:0 14px}
   .fightscreen{inset:0;margin:auto;max-width:1200px}
@@ -380,3 +380,22 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 
 .filtered{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--gold)}.filtered[hidden]{display:none}.filtered button{width:auto}
 @media (max-height:640px) and (max-width:899px){.selectbar .actions{flex-wrap:nowrap;overflow-x:auto}.selectbar button{flex:none}}
+
+/* How far a version has come. A filled mark is done, a ring is not. */
+.journey{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.journey li{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:6px 0 6px 28px;color:#a9c0d4}
+.journey li:before{content:'';position:absolute;left:3px;top:11px;width:12px;height:12px;border:2px solid #6484a1;border-radius:50%;background:#0c2a4a;z-index:1}
+.journey li:not(:last-child):after{content:'';position:absolute;left:10px;top:24px;bottom:-10px;width:2px;background:#36536f}
+.journey .done{color:#fff}.journey .done:before{background:var(--gold);border-color:var(--gold)}
+.journey .fail:before{background:#c8443a;border-color:#ffb4a6}.journey [aria-current]{color:var(--gold);font-weight:700}
+
+.mood .empty{grid-column:1/-1}.more[hidden]{display:none}
+.tile strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.loading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}.loading progress{grid-column:1;width:100%}.loading button{grid-column:2;grid-row:1/3;width:auto}
+.refnav{display:flex;align-items:center;justify-content:space-between;gap:12px}.turns{display:flex;align-items:center;gap:8px;color:var(--soft)}.turns .button{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.4rem;text-decoration:none}.turns [aria-disabled]{opacity:.4}
+
+.journey em{flex-basis:100%;font-style:normal;font-weight:500;color:var(--soft);font-size:.9rem}
+.toast{position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));padding:10px 18px;border:2px solid var(--ds-brass);border-radius:var(--ds-round-panel);background:var(--ds-panel);box-shadow:var(--ds-lift);color:#fff;font-weight:700;width:max-content;max-width:calc(100% - 24px)}
+
+/* A hidden file field must never catch a tap meant for a button. */
+.sharing,.add{position:relative}input[type=file]{pointer-events:none}

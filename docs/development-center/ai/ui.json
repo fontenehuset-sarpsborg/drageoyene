@@ -1,0 +1,62 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "ui",
+ "name": "UI & Interactions",
+ "playable": false,
+ "today": "Spillet bruker marineblå emalje, messingkanter, gylne hovedknapper og en varm seriff.",
+ "versions": [
+  {
+   "id": "ui-a",
+   "letter": "A",
+   "name": "Existing UI",
+   "note": "Grensesnittet slik det er i spillet.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "131b0c74dab11b45c333caf324504aa41aba6b9ebc3e062ce343024ccc3ab84b"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/lab/arena/arena.css",
+  "docs/world/world.css",
+  "design/ART-DIRECTION.md"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/ui.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "docs/lab/arena/arena.css": "6620aa700a8a",
+  "docs/world/world.css": "4b5b12348765",
+  "design/ART-DIRECTION.md": "8044e7ec0670"
+ }
+}

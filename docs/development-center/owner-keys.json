@@ -1,0 +1,6 @@
+{
+ "about": "Public halves of the owner's passkeys. Only the owner merges a change here. See design/APPROVALS.md.",
+ "rpId": "fontenehuset-sarpsborg.github.io",
+ "origins": ["https://fontenehuset-sarpsborg.github.io"],
+ "keys": []
+}

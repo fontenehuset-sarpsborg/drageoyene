@@ -4,12 +4,12 @@ Speak Norwegian to the owner. The game UI stays in English. Portal UI is Norwegi
 
 ## Strategy since 24 December 2026
 
-The main game is frozen. Development Center is where features are tried, designed and approved first. Read [design/FUNCTIONS-LAB.md](design/FUNCTIONS-LAB.md) before any work on a feature, then [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), [DECISIONS.md](DECISIONS.md) and [design/ART-DIRECTION.md](design/ART-DIRECTION.md).
+The main game is frozen. Development Center is where features are tried, designed and approved first. Start in [docs/development-center/ai/index.json](docs/development-center/ai/index.json), then open the file for the lab you work in. It points to the code, rules and known issues you need. Read [design/FUNCTIONS-LAB.md](design/FUNCTIONS-LAB.md), [design/APPROVALS.md](design/APPROVALS.md) and [design/STORAGE.md](design/STORAGE.md) before changing the portal itself.
 
 - Do not change game rules, saves, database, art or existing builds. A critical fix to the live game needs the owner's yes first.
 - Build experiments as new versions in a lab. Never overwrite or delete an earlier version.
-- Only the owner approves. Passing tests, measurements and an AI review are not approval. Never write an approval record on the owner's behalf.
-- Integrate into the game only when a version is marked Ready for Integration and the owner has confirmed it in chat, in a separate pull request.
+- Only the owner approves. Passing tests, measurements and an AI review are not approval. An approval is a signature from the owner's own device. Never write, copy or edit an approval or an owner key on the owner's behalf, and never call something approved without a valid signature.
+- Integrate into the game only when the owner has signed Ready for Integration, in a separate pull request. The owner also signs for that exact change before it can be merged.
 - Reuse the game's own code through the lab's adapters instead of copying it.
 
 ## Claude's part

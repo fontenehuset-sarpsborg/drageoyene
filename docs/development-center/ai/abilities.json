@@ -1,0 +1,62 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "abilities",
+ "name": "Dragon Abilities",
+ "playable": false,
+ "today": "Elleve drager har fem kampangrep hver. Femti arter har ferdighet, særtrekk og passiv evne i drageboka.",
+ "versions": [
+  {
+   "id": "abilities-a",
+   "letter": "A",
+   "name": "Existing Abilities",
+   "note": "Evnene slik de er i Arena og drageboka.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "d5228ebc8148f6a14efc735f96dab386cf7841ffa0553dc44dfa9c897f673131"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/lab/arena/signatures.mjs",
+  "src/lab/arena/magic.ts",
+  "docs/lab/bloodline/book.mjs"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/abilities.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "docs/lab/arena/signatures.mjs": "7c95db655ecd",
+  "src/lab/arena/magic.ts": "4fd780dc2ef8",
+  "docs/lab/bloodline/book.mjs": "a068584b88ad"
+ }
+}

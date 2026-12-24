@@ -1,0 +1,62 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "progression",
+ "name": "Progression",
+ "playable": false,
+ "today": "Spilleren får nivåer og mål gjennom reisen, og dragene kan trenes videre.",
+ "versions": [
+  {
+   "id": "progression-a",
+   "letter": "A",
+   "name": "Existing Progression",
+   "note": "Dagens nivåer, mål og trening.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "1a4f9d7949f2b2eb2912cd551811a4a1444f6f5c1b7616e73d5c80e294639c10"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/progression.mjs",
+  "docs/journey.mjs",
+  "docs/mastery.mjs"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/progression.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "docs/progression.mjs": "41565fd3f95d",
+  "docs/journey.mjs": "fa760e7fbb6b",
+  "docs/mastery.mjs": "28ae7a8ef432"
+ }
+}

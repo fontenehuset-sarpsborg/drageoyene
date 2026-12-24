@@ -1,5 +1,7 @@
 # Dragon Isles · prosjektstatus
 
+**Nå: [Functions Lab](design/FUNCTIONS-LAB.md) og Studio 4.0.** Hovedspillet er fryst siden julaften. Tallene under beskriver spillet slik det ble kontrollert 20. desember.
+
 **20. desember 2026 · Production Foundation**
 
 Utgangspunktet er [11.1 Emberfall med Frostspire-prøven](https://github.com/fontenehuset-sarpsborg/drageoyene/commit/f57f6dab3a0e4cf63d251bdee7685155893c0533). Oppdraget er å gi to etablerte arter ny anatomi gjennom hele oppveksten. Artsregisteret og spillernes slektstrær beholder de samme ID-ene.

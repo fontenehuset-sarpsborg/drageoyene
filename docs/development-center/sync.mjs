@@ -1,11 +1,12 @@
 // Share the workspace through one private GitHub repository. Every sync is a
 // single commit: files first, then records, then an overview for the AIs. If
 // another device was faster, GitHub refuses the commit and we read again.
-import {clean,recordPath,filePath} from './workspace.mjs'
+import {clean,recordPath,filePath,filesOf,local} from './workspace.mjs'
 import {library} from './brief.mjs'
 
 const words={401:'Nøkkelen virker ikke lenger. Lag en ny og koble til på nytt.',403:'Nøkkelen har ikke lov til dette. Den må kunne lese og skrive innhold.',404:'Fant ikke mappen. Sjekk navnet og at nøkkelen gjelder akkurat denne mappen.'}
-const base64=async blob=>{const b=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)}
+// The browser's own reader does this off the page's thread; Node has none.
+const base64=async blob=>{if(typeof FileReader==='function')return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>no(f.error);f.readAsDataURL(blob)});const b=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)}
 // The name Git gives a text file. Knowing it ourselves means a commit from
 // another device can never be mistaken for our own.
 export async function gitSha(text){
@@ -13,16 +14,30 @@ export async function gitSha(text){
   all.set(top);all.set(body,top.length)
   return [...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(b=>b.toString(16).padStart(2,'0')).join('')
 }
-const uploaded=new Map()
-export function github(repo,key,request=(...a)=>fetch(...a)){
+const uploaded=new Map(),batch=20
+const pause=(ms,signal)=>new Promise(ok=>setTimeout(ok,ms))
+// GitHub slows down eager clients with 403 or 429. That is a wait, not a refusal.
+async function delay(r){
+  const wait=Number(r.headers.get('retry-after')),left=r.headers.get('x-ratelimit-remaining'),reset=Number(r.headers.get('x-ratelimit-reset'))
+  if(r.status!==403&&r.status!==429)return null
+  if(wait)return wait
+  if(left==='0'&&reset)return Math.max(1,Math.ceil(reset-Date.now()/1000))
+  return r.status===429||/rate limit/i.test(await r.clone().text().catch(()=>''))?60:null
+}
+export function github(repo,key,request=(...a)=>fetch(...a),{sleep=pause,patience=90}={}){
   if(!/^\w[\w.-]*\/\w[\w.-]*$/.test(repo))throw Error('Skriv navnet som eier/mappe.')
   const root='https://api.github.com/repos/'+repo
   async function call(path,method='GET',body,raw){
-    let r
-    try{r=await request(root+path,{method,cache:'no-store',headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',Authorization:'Bearer '+key,'X-GitHub-Api-Version':'2022-11-28'},...(body?{body:JSON.stringify(body)}:{})})}
-    catch{throw Error('Fikk ikke kontakt med GitHub. Sjekk nettet.')}
-    if(!r.ok)throw Object.assign(Error(words[r.status]||'GitHub svarte med feil '+r.status+'.'),{status:r.status})
-    return raw?r.blob():r.json()
+    for(let turn=0;;turn++){
+      let r
+      try{r=await request(root+path,{method,cache:'no-store',headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',Authorization:'Bearer '+key,'X-GitHub-Api-Version':'2022-11-28'},...(body?{body:JSON.stringify(body)}:{})})}
+      catch{throw Error('Fikk ikke kontakt med GitHub. Sjekk nettet. Det som er sendt, er trygt.')}
+      if(r.ok)return raw?r.blob():r.json()
+      const wait=await delay(r)
+      if(wait!=null&&wait<=patience&&turn<3){await sleep(wait*1000);continue}
+      if(wait!=null)throw Object.assign(Error('GitHub ber oss vente. Prøv igjen om '+Math.ceil(wait/60)+(wait>60?' minutter.':' minutt.')+' Det som er sendt, er trygt.'),{status:r.status,wait})
+      throw Object.assign(Error(words[r.status]||'GitHub svarte med feil '+r.status+'. Prøv igjen om litt.'),{status:r.status})
+    }
   }
   // References may be unreleased or somebody else's work. Never go public.
   async function inspect(){
@@ -43,11 +58,13 @@ export function github(repo,key,request=(...a)=>fetch(...a)){
   return {inspect,blob,head,call}
 }
 
+const each=async(list,width,work)=>{const queue=[...list];await Promise.all(Array.from({length:width},async()=>{while(queue.length)await work(queue.shift())}))}
 export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
   const repo=await hub.inspect(),branch=repo.default_branch||'main',name=repo.full_name
   await ws.refresh()
-  for(let attempt=0;;attempt++){
-    progress('Leser det som er delt …')
+  let received=0,sent=0,shared=0,total=0
+  for(let attempt=0;;){
+    progress(total?'Laster opp fil '+shared+' av '+total+' …':'Leser det som er delt …')
     let head=await hub.head(branch)
     if(!head){
       // Git's data API needs one commit to build on.
@@ -55,44 +72,67 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
       head=await hub.head(branch)
       if(!head)throw Error('Mappen kunne ikke startes. Prøv igjen.')
     }
-    let received=0
     const wanted=[...head.files].filter(([p])=>/^workspace\/[a-z]+\/[a-z0-9-]+\.json$/.test(p)).filter(([p,sha])=>{
       const row=ws.row(p.split('/')[2].slice(0,-5));return !row||row.sha!==sha||row.repo!==name
     })
-    for(let i=0;i<wanted.length;i+=8)await Promise.all(wanted.slice(i,i+8).map(async([path,sha])=>{
+    // A file that cannot be read is replaced by our copy, or reported.
+    const broken=new Set()
+    await each(wanted,8,async([path,sha])=>{
       let theirs=null
-      try{theirs=clean(JSON.parse(await (await hub.blob(sha)).text()))}catch(e){if(e.status)throw e}
-      if(!theirs||recordPath(theirs)!==path)return
-      await ws.receive(theirs,sha,name);received++
-    }))
+      try{theirs=clean(JSON.parse(await (await hub.blob(sha)).text()))}catch(e){if(e.status||e.wait||/kontakt/.test(e.message))throw e}
+      if(!theirs||recordPath(theirs)!==path){broken.add(path);return}
+      const row=await ws.receive(theirs,sha,name)
+      if(row&&row.record.type!==theirs.type){broken.add(path);return}
+      received++
+    })
     // Whatever this repository lacks goes up, also after a change of repository.
-    const waiting=ws.rows().filter(r=>r.dirty||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
+    const waiting=ws.rows().filter(r=>!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
     const dirty=waiting.filter(r=>!r.record.deleted||head.files.has(recordPath(r.record)))
     for(const r of waiting)if(!dirty.includes(r))await ws.sent(r.record,undefined,name)
+    const unreadable=[...broken].filter(p=>!dirty.some(r=>recordPath(r.record)===p)).length
     const files=new Map();let missing=0
-    for(const r of ws.all('ref')){const p=filePath(r.file);if(!head.files.has(p)&&!files.has(p)){const blob=await ws.file(r.file.hash);if(blob)files.set(p,blob);else missing++}}
-    if(!dirty.length&&!files.size){ws.changed();return {received,sent:0,files:0,missing}}
-    const tree=[];let n=0
-    for(const [path,blob] of files){
-      progress('Laster opp fil '+(++n)+' av '+files.size+' …')
-      // After an interruption the finished uploads need not be sent again.
-      const known=name+'/'+path
-      if(!uploaded.has(known))uploaded.set(known,(await hub.call('/git/blobs','POST',{encoding:'base64',content:await base64(blob)})).sha)
-      tree.push({path,mode:'100644',type:'blob',sha:uploaded.get(known)})
+    for(const row of ws.rows())if(!row.record.deleted)for(const f of filesOf(row.record)){const p=filePath(f);if(!head.files.has(p)&&!files.has(p)){if(await ws.hasFile(f.hash))files.set(p,f.hash);else missing++}}
+    if(files.size&&!total)total=files.size
+    const save=async(tree,message)=>{
+      let next
+      try{next=await hub.call('/git/trees','POST',{base_tree:head.tree,tree})}catch(e){if(e.status===422)uploaded.clear();throw e}
+      const commit=await hub.call('/git/commits','POST',{message,tree:next.sha,parents:[head.commit]})
+      try{await hub.call('/git/refs/heads/'+encodeURIComponent(branch),'PATCH',{sha:commit.sha,force:false});return true}
+      catch(e){if((e.status===422||e.status===409)&&attempt++<3)return false;throw e}
     }
-    progress('Lagrer '+dirty.length+(dirty.length===1?' endring …':' endringer …'))
-    const own=[]
-    for(const r of dirty){const content=JSON.stringify(r.record,null,1)+'\n';own.push([r.record,await gitSha(content)]);tree.push({path:recordPath(r.record),mode:'100644',type:'blob',content})}
+    if(files.size){
+      // Files go first, a few at a time, each batch as its own commit. If the
+      // phone sleeps halfway, the next sync continues where this one stopped.
+      const now=[...files].slice(0,batch),tree=[]
+      await each(now,3,async([path,hash])=>{
+        const known=name+'/'+path
+        if(!uploaded.has(known))uploaded.set(known,(await hub.call('/git/blobs','POST',{encoding:'base64',content:await base64(await ws.file(hash))})).sha)
+        tree.push({path,mode:'100644',type:'blob',sha:uploaded.get(known)});progress('Laster opp fil '+Math.min(total,shared+tree.length)+' av '+total+' …')
+      })
+      if(await save(tree,'Add '+now.length+(now.length===1?' file':' files')))shared+=now.length
+      continue
+    }
+    const tree=[],own=[],about=typeof labs==='function'?await labs():labs
+    // Previews make records heavy, so a large first upload goes in portions too.
+    let weight=0
+    for(const r of dirty){if(weight>4e6)break;const content=JSON.stringify(r.record,null,1)+'\n';weight+=content.length;own.push([r.record,await gitSha(content)]);tree.push({path:recordPath(r.record),mode:'100644',type:'blob',content})}
+    if(own.length<dirty.length){
+      progress('Lagrer '+own.length+' av '+dirty.length+' endringer …')
+      if(await save(tree,'Update the studio workspace ('+own.length+' records)')){for(const [record,sha] of own)await ws.sent(record,sha,name);sent+=own.length}
+      continue
+    }
     // A README somebody else wrote is left alone.
-    const readme=head.files.get('README.md'),ours=!readme||(await (await hub.blob(readme)).text()).startsWith('# Dragon Isles workspace')
-    for(const [path,content] of Object.entries(library(ws,{labs,repo:name})))if(path!=='README.md'||ours)tree.push({path,mode:'100644',type:'blob',content})
-    let next
-    try{next=await hub.call('/git/trees','POST',{base_tree:head.tree,tree})}catch(e){uploaded.clear();throw e}
-    const commit=await hub.call('/git/commits','POST',{message:'Update the studio workspace ('+dirty.length+' records, '+files.size+' files)',tree:next.sha,parents:[head.commit]})
-    try{await hub.call('/git/refs/heads/'+encodeURIComponent(branch),'PATCH',{sha:commit.sha,force:false})}
-    catch(e){if((e.status===422||e.status===409)&&attempt<3)continue;throw e}
+    const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name})
+    if(readme&&readme!==await gitSha(pages['README.md'])&&!(await (await hub.blob(readme)).text()).startsWith('# Dragon Isles workspace'))delete pages['README.md']
+    // Overviews are written when their text changed, whatever the reason.
+    for(const [path,content] of Object.entries(pages))if(head.files.get(path)!==await gitSha(content))tree.push({path,mode:'100644',type:'blob',content})
+    for(const path of head.files.keys())if(/^labs\/[a-z]+\.(md|json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
+    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable}
+    if(!tree.length){ws.changed();return result}
+    progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
+    if(!await save(tree,'Update the studio workspace ('+dirty.length+' records)'))continue
     for(const [record,sha] of own)await ws.sent(record,sha,name)
     ws.changed()
-    return {received,sent:dirty.length,files:files.size,missing}
+    return result
   }
 }

@@ -1,0 +1,65 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "farming",
+ "name": "Farming",
+ "playable": false,
+ "today": "Spillet har i dag tre vekster som vokser på tid og høstes når de er ferdige: Rubyberries, Sungrain og Moonplums. Eieren ønsker en ny retning, så dagens tidsbaserte løsning er bare et sammenligningsgrunnlag.",
+ "questions": [
+  "Hva gjør spilleren med hendene mens noe vokser?",
+  "Hvilken rolle har dragene på åkeren?",
+  "Hva får spilleren til å komme tilbake uten at en klokke bestemmer?"
+ ],
+ "versions": [
+  {
+   "id": "farming-a",
+   "letter": "A",
+   "name": "Existing Farming",
+   "note": "Dagens tidsbaserte dyrking. Skal ikke styre den nye retningen.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "635dbe88d440e82442262b8897d78f3c3927dd041d86c718e141e1e247dfe0e9"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/game.mjs",
+  "docs/grove.mjs"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/farming.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "docs/game.mjs": "35c2ac9c9e42",
+  "docs/grove.mjs": "acfc9af21159"
+ }
+}

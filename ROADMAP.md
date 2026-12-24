@@ -11,6 +11,15 @@ Eieren endret strategien 24. desember 2026. Hovedspillet er fryst mens kjernemek
 - Combat Lab er det første komplette laboratoriet. Eieren prøver versjonene og gir tilbakemelding.
 - Farming skal utvikles i en ny retning. Dagens tidsbaserte løsning er bare et sammenligningsgrunnlag.
 - De andre laboratoriene får en prototype når eieren har valgt retning og samlet inspirasjon.
+- Studio 4.0 la fundamentet: signerte godkjenninger, trygg deling, et felles grunnlag for Claude og ChatGPT, og plass til store mengder inspirasjon.
+
+Neste oppdrag er planlagt, men ikke startet:
+
+- **Studio 4.1 · 3D Asset Pipeline.** Bruk `files` på en versjon til modellfiler, og `evidence` til kontroll av deler, størrelse og animasjoner. Begge finnes og er dekket av signaturen.
+- **Studio 4.2 · Blender Production Toolkit.** Krever eierens ja til lokale programmer.
+- **Studio 4.3 · Dragon Production Matrix.** Lag matrisen som én generert fil. Bruk oppføringer bare til unntak og vurderinger.
+- **Studio 4.4 · Experiment Framework.** Kampmotoren kjører uten nettleser og kan brukes direkte.
+- **Studio 4.5 · Automated Playtesting.** Bygg videre på `npm run devcenter:evidence`.
 
 ## Foreslått rekkefølge
 

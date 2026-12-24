@@ -34,7 +34,7 @@ Referanser, versjoner og godkjenninger er beskrevet i [Functions Lab](FUNCTIONS-
 3. `npm run devcenter:check` sjekker at data og 3D-pakker er oppdaterte, og kjører regeltestene.
 4. `npm run devcenter:mobile` åpner alle panelene i fire skjermstørrelser og kontrollerer at 3D-modellene faktisk tegnes. Den trenger Playwright.
 
-Studio QA kjører regeltestene i `qa/development-center.test.mjs`. Utdaterte data eller pakker stopper ikke Studio QA.
+Studio QA kjører regeltestene i `qa/` og stopper hvis data, AI-filer eller pakker er utdaterte. En egen jobb prøver portalen i Chromium og WebKit.
 
 Oppdater din oppføring under `agents` i `records.json` når et oppdrag starter eller avsluttes. Før bare tester som er kjørt, og la ukjente tall stå som `null`. Repoet og siden er offentlige, så nøkler og private opplysninger skal aldri inn der.
 
