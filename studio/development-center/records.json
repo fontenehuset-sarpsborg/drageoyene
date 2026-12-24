@@ -197,7 +197,15 @@
     "design/",
     "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, KNOWN-ISSUES.md, package.json"
    ],
-   "tests": [],
+   "tests": [
+    "npm run devcenter:check: 52 av 52",
+    "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking",
+    "functions-lab-mobile i WebKit på GitHub: fire skjermstørrelser",
+    "100 bilder i Chromium og WebKit på GitHub",
+    "npm run studio: 48 av 48 og 434 av 434",
+    "npm run foundation:check: 58 av 58",
+    "qa/mobile.cjs: fire løp gjennom spillet"
+   ],
    "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen.",
    "blockers": [
     "Privat repo er ikke opprettet",

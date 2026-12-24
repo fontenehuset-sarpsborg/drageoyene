@@ -182,7 +182,36 @@
   }
  ],
  "tests": {
-  "latest": [],
+  "latest": [
+   {
+    "by": "Claude",
+    "text": "npm run devcenter:check: 52 av 52"
+   },
+   {
+    "by": "Claude",
+    "text": "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking"
+   },
+   {
+    "by": "Claude",
+    "text": "functions-lab-mobile i WebKit på GitHub: fire skjermstørrelser"
+   },
+   {
+    "by": "Claude",
+    "text": "100 bilder i Chromium og WebKit på GitHub"
+   },
+   {
+    "by": "Claude",
+    "text": "npm run studio: 48 av 48 og 434 av 434"
+   },
+   {
+    "by": "Claude",
+    "text": "npm run foundation:check: 58 av 58"
+   },
+   {
+    "by": "Claude",
+    "text": "qa/mobile.cjs: fire løp gjennom spillet"
+   }
+  ],
   "game": [
    {
     "area": "Spillregler, lagring og modeller",
@@ -330,6 +359,6 @@
   "ROADMAP.md": "dbd0a07bdd9a",
   "DECISIONS.md": "18ff282fa458",
   "KNOWN-ISSUES.md": "09bd3fd7c689",
-  "studio/development-center/records.json": "0727f698ddf4"
+  "studio/development-center/records.json": "84b99924401f"
  }
 }
