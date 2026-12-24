@@ -10,7 +10,7 @@ const server=createServer(async(q,r)=>{
   const file=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'))
   try{if(!file.startsWith(root+path.sep))throw 0;const body=await readFile(file);r.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});r.end(body)}catch{r.writeHead(404);r.end()}
 })
-const routes=['oversikt','drager','drager/classic','drager/wyvern','drager/serpent?art=ribbon&alder=baby','deler','bygg','animasjoner','effekter','egg','referanser','stil','mer','prosjekt','veikart','agenter','verktoy','ko','notater','dok/design/ART-DIRECTION.md']
+const routes=['oversikt','drager','drager/classic','drager/wyvern','drager/serpent?art=ribbon&alder=baby','deler','bygg','animasjoner','effekter','egg','functions',...['play','configuration','design','inspiration','versions','feedback','documentation','approval'].map(t=>'lab/combat/'+t),'lab/farming/play','lab/ui/design','lab/events/documentation','inspirasjon','ressurser','system','stil','mer','prosjekt','veikart','agenter','verktoy','ko','notater','dok/design/ART-DIRECTION.md']
 const live=/^(drager\/|deler|bygg|animasjoner|effekter)/
 const corners=[[0,0,0],[9,0,0],[0,9,0],[0,0,9]]
 const solid='solid t\n'+[[0,2,1],[0,1,3],[0,3,2],[1,2,3]].map(f=>'facet normal 0 0 0\nouter loop\n'+f.map(i=>'vertex '+corners[i].join(' ')).join('\n')+'\nendloop\nendfacet\n').join('')+'endsolid t'
@@ -52,9 +52,9 @@ const pixels=page=>page.evaluate(()=>new Promise(done=>{
           if(wide.scrollWidth>wide.clientWidth)found.push('page overflows '+wide.scrollWidth)
           if(!location.hash.startsWith('#dok')&&/\b(false|undefined|null|NaN)/.test(document.querySelector('main').innerText))found.push('raw value on screen')
           if(document.querySelectorAll('main h1').length!==1)found.push('headings '+document.querySelectorAll('main h1').length)
-          for(const e of document.querySelectorAll('main button,select,input:not([type=radio]):not([type=file]):not([type=checkbox]),summary,nav a,.choices label,.add label,.tiles a,.plans a')){
+          for(const e of document.querySelectorAll('main button,main .button,main .tabs a,select,input:not([type=radio]):not([type=file]):not([type=checkbox]):not([type=color]),summary,nav a,.choices label,.add label,.tiles a,.plans a')){
             const b=e.getBoundingClientRect()
-            if(b.width&&(b.height<43.5||b.width<43.5||!e.closest('.strip')&&(b.right>innerWidth+1||b.left<-1)))found.push(e.textContent.slice(0,30)+' '+Math.round(b.width)+'x'+Math.round(b.height))
+            if(b.width&&(b.height<(e.matches('.wideonly')?35.5:43.5)||b.width<43.5||!e.closest('.strip,.tabs,.setrow')&&(b.right>innerWidth+1||b.left<-1)))found.push(e.textContent.slice(0,30)+' '+Math.round(b.width)+'x'+Math.round(b.height))
           }
           for(const a of document.querySelectorAll('a[href]'))if(!a.getAttribute('href').startsWith('#')&&!a.hasAttribute('download'))found.push('leaves the portal: '+a.href)
           return found
@@ -85,14 +85,6 @@ const pixels=page=>page.evaluate(()=>new Promise(done=>{
       await page.goto(url+'#animasjoner');await page.waitForSelector('.player')
       await page.locator('.player input').evaluate(e=>{e.value=500;e.dispatchEvent(new Event('input'))})
       await page.waitForFunction(()=>document.querySelector('.player button').textContent==='Spill av'&&document.querySelector('.clock').textContent==='1,50 s')
-      // Own files stay on the device, survive a reload and can be removed.
-      await page.goto(url+'#referanser');await page.waitForSelector('#filer',{state:'attached'})
-      await page.setInputFiles('#filer',[{name:'Test.stl',mimeType:'model/stl',buffer:Buffer.from(solid)},{name:'nei.txt',mimeType:'text/plain',buffer:Buffer.from('x')}])
-      await page.waitForSelector('.screen canvas:visible');assert.ok((await pixels(page)).n>60)
-      assert.match(await page.locator('.count').first().innerText(),/støttes ikke/)
-      await page.reload();await page.waitForSelector('.shelf button');assert.equal(await page.locator('.shelf button').count(),1)
-      await page.click('.shelf button');await page.getByRole('button',{name:'Fjern',exact:true}).click();await page.getByRole('button',{name:/Trykk igjen/}).click()
-      await page.waitForFunction(()=>!document.querySelector('.shelf button'))
       // The mock queue still changes only this rehearsal.
       await page.goto(url+'#ko');const job=page.locator('[data-job="1"]')
       await page.click('button.gold');await job.locator('[data-action=pause]').click();await page.reload();assert.equal(await job.getAttribute('data-state'),'paused')

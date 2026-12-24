@@ -4,10 +4,19 @@ Målet er et mobilspill med omtrent 300 drageformer, gjenkjennelige kroppstyper 
 
 [Status akkurat nå](PROJECT-STATUS.md) · [Åpne saker](KNOWN-ISSUES.md) · [Spilldesign](GAME-DESIGN.md)
 
+## Nå: Functions Lab
+
+Eieren endret strategien 24. desember 2026. Hovedspillet er fryst mens kjernemekanikkene prøves og perfeksjoneres i [Functions Lab](design/FUNCTIONS-LAB.md). Milepæl 1 til 5 venter til eieren åpner for dem igjen.
+
+- Combat Lab er det første komplette laboratoriet. Eieren prøver versjonene og gir tilbakemelding.
+- Farming skal utvikles i en ny retning. Dagens tidsbaserte løsning er bare et sammenligningsgrunnlag.
+- De andre laboratoriene får en prototype når eieren har valgt retning og samlet inspirasjon.
+
 ## Foreslått rekkefølge
 
 | Milepæl | Hva vi skal kunne vise |
 | --- | --- |
+| **0. Functions Lab** | Eieren kan prøve, sammenligne og godkjenne versjoner av kamp og dyrking i Development Center uten at hovedspillet endres. |
 | **1. Production Foundation** | Classic, Wyvern og Serpent kan sammenlignes i drageboka. Ribbonbolt og Galehook kan vokse i redet, oppdages i samlingen og slåss i Adventure med riktig silhuett. Gamle lagringer virker fortsatt. |
 | **2. Gjenbruk i praksis** | Gi én art til hver av de to nye kroppstypene. Vis at ansikt, farger, mønster og særtrekk kan tilpasses uten en ny kopi av hele modellen. Sammenlign på telefon og i enkel grafikk. |
 | **3. Flere arter og former** | Prøv første nye art fra ny oppskrift til oppdrag, inkludert spor, leksjoner, lagring og kamp. Utvid i små grupper og tell stadier som faktisk kan oppleves. |

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="robots" content="noindex">
+ <base href="../../lab/arena/">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#112e51">
+ <title>Combat Lab · Development Center</title>
+ <link rel="icon" href="../../icon-192.png">
+ <link rel="stylesheet" href="arena.css">
+ <link rel="stylesheet" href="../../development-center/combat/skins.css">
+ <link rel="preload" as="image" href="../combat/sky.webp">
+ <link rel="preload" as="image" href="../combat/ring.webp">
+</head>
+<body data-phase="loading">
+<div id="symbols"></div>
+<main id="board" aria-label="Combat Lab 7.0">
+ <div id="sky"></div>
+ <div id="scene">
+  <canvas id="floor" aria-hidden="true"></canvas>
+  <canvas id="actors" aria-hidden="true"></canvas>
+  <canvas id="magic" aria-hidden="true"></canvas>
+ </div>
+ <header id="top">
+  <button id="squad" aria-label="Choose squad and arena"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5L12 2Z"/><path d="m8 12 4-5 4 5-4 4Z"/></svg>Squad</button>
+  <div id="location"><h1 id="place">Dragon Isles</h1><div id="round"></div></div>
+  <div id="live" role="status" aria-live="polite"></div>
+  <div class="tools">
+   <button id="volume" class="round" aria-label="Turn sound on"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+   <button id="pause" class="round" aria-label="Pause and options"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button>
+  </div>
+ </header>
+ <div id="field"></div>
+ <div id="belt" role="group" aria-label="Spells"></div>
+ <svg id="aim" hidden aria-hidden="true"><path/><path/><circle r="8"/></svg>
+ <div id="bubble" hidden></div>
+ <div id="load" class="panel">Preparing the arena…</div>
+ <footer id="dock" class="panel">
+  <button id="info" aria-label="Inspect dragons, spells and forecast" class="round"></button>
+  <div id="forecast"><strong id="action"></strong><div id="reply"></div></div>
+  <button id="commit" class="gold">Strike</button>
+ </footer>
+</main>
+<dialog id="editor" class="panel" aria-labelledby="editorTitle">
+ <div class="row"><h2 id="editorTitle">Choose your squad</h2><button class="round" data-close aria-label="Keep current battle"></button></div>
+ <div class="editorbody">
+  <div id="arenas"></div><p id="arenaHint"></p>
+  <div id="presets" role="group" aria-label="Quick teams"></div>
+  <div class="row filter"><button id="all">All 11</button><button id="mine">My nest</button><a id="book" target="_blank" rel="noopener" href="../bloodline/">Dragon Book <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <div id="roster"></div>
+ </div>
+ <div id="selection" role="status"></div>
+ <div class="row"><div id="slots"></div><button id="launch" class="gold">Battle</button></div>
+</dialog>
+<dialog id="details" class="panel" aria-labelledby="detailTitle">
+ <div class="row"><h2 id="detailTitle">Battle guide</h2><button class="round" data-close aria-label="Close details"></button></div>
+ <div class="tabs"><button data-page="preview">Forecast</button><button data-page="stats">Dragons</button><button data-page="combos">Combos</button></div>
+ <div class="scroll" id="guide"></div>
+</dialog>
+<dialog id="settings" class="panel" aria-labelledby="settingsTitle">
+ <div class="row"><div><small>COMBAT LAB 7.0</small><h2 id="settingsTitle">Game paused</h2></div><button class="round" data-close aria-label="Resume"></button></div>
+ <div class="settingsgrid">
+  <button id="sound">Sound</button><button id="speed">Speed</button>
+  <button id="reduce">Motion</button><button id="graphics">Graphics</button>
+ </div>
+ <p id="help">Pick an ally. Hold to compare, then drag or tap a target and Cast. The fourth spell is unique to each dragon. Rain and Thorns go on your team. Strike gains one focus, Mark gains two. Switch dragons to trigger an elemental combo for a critical hit.</p>
+ <button id="log">Battle log</button>
+ <div class="row"><button id="restart">Restart</button><button id="change">Change squad</button></div>
+ <button class="gold" data-close>Resume</button>
+</dialog>
+<dialog id="result" class="panel" aria-labelledby="ending">
+ <div id="score"></div>
+ <button id="advance" class="gold">Next arena</button>
+ <div class="row"><button id="retry">Play again</button><button id="recruit">Choose squad</button></div>
+ <button id="report">Battle log</button>
+</dialog>
+<dialog id="record" class="panel" aria-labelledby="recordTitle">
+ <div class="row"><h2 id="recordTitle">Battle log</h2><button class="round" data-close aria-label="Return"></button></div>
+ <div id="entries" class="scroll"></div>
+</dialog>
+<script type="module" src="../../development-center/combat/fight.mjs"></script>
+</body></html>

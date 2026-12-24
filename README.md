@@ -10,7 +10,7 @@ Vil du finne dem selv? Start i [Starfall Nursery](https://fontenehuset-sarpsborg
 
 ### Start en utviklingsrunde
 
-**Development Center** samler status, dragebibliotek, veikart, agentoppdrag og en simulert produksjonskø på én side. Den ligger i `docs/development-center/` og er skilt fra spillet. [Slik brukes og oppdateres den](design/DEVELOPMENT-CENTER.md).
+[**Development Center**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/development-center/) er stedet der nye funksjoner prøves, formes og godkjennes før de når spillet. [Functions Lab](design/FUNCTIONS-LAB.md) har elleve laboratorier, og Combat Lab kan spilles nå. Portalen viser også alle ressurser i 3D, inspirasjon, status og veikart. [Slik brukes og oppdateres den](design/DEVELOPMENT-CENTER.md).
 
 [Status og testresultater](PROJECT-STATUS.md) · [Veikart mot v1.0](ROADMAP.md) · [Spilldesign](GAME-DESIGN.md) · [Stilark](design/ART-DIRECTION.md) · [Beslutninger](DECISIONS.md) · [Åpne saker](KNOWN-ISSUES.md) · [Arbeidsflyt](AGENTS.md)
 

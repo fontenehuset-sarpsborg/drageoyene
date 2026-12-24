@@ -1,7 +1,11 @@
 import * as Queue from './queue.mjs'
 import {state,el,tag,kinds,head,block,facts,date,face,source,rich,markdown,dragon} from './ui.mjs'
 import {dragons,architecture,parts,buildings,animations,effectPanel,eggs,assetTiles,leave} from './assets.mjs'
-import {references} from './references.mjs'
+import {labList,laboratory} from './labs/lab.mjs'
+import {library,reference} from './inspiration.mjs'
+import {system} from './system.mjs'
+import {closeFight} from './combat/fight.view.mjs'
+import {glyph} from './icons.mjs'
 
 const main=document.querySelector('#main')
 const ages={baby:'Baby',young:'Ung',adult:'Voksen'}
@@ -15,15 +19,17 @@ function formMap(){
 const issues=list=>el('div',{class:'stack'},list.map(i=>el('details',{},el('summary',{},el('span',{class:'id'},i.id),i.name),el('p',{},...rich(i.risk)),i.check&&el('p',{},el('strong',{},'Kan lukkes når: '),...rich(i.check)))))
 
 function home(){
-  const next=data.milestones.find(m=>m.status==='planned'),grow=data.milestones.find(m=>m.issues.length&&m.status==='planned'),reviews=data.tasks.filter(t=>t.status==='review')
+  const next=data.milestones.find(m=>m.status!=='verified-local'&&m.status!=='actual'),grow=data.milestones.find(m=>m.issues.length&&m.status==='planned'),reviews=data.tasks.filter(t=>t.status==='review')
   return [
+    el('a',{class:'quick',href:'#lab/combat/play/quick'},glyph('combat'),el('span',{},el('strong',{},'Quick Fight'),el('small',{},'Prøv kampen med ett trykk'))),
+    el('div',{class:'jump'},el('a',{href:'#functions'},glyph('functions'),el('strong',{},'Functions'),el('span',{},'Test og form én funksjon om gangen')),el('a',{href:'#inspirasjon'},glyph('inspiration'),el('strong',{},'Inspirasjon'),el('span',{},'Legg til bilder, video og 3D'))),
     el('div',{class:'hero'},
       el('div',{class:'total'},el('h1',{},el('strong',{},String(data.forms.total)),' drageformer'),el('p',{},'Delmålet er omtrent '+data.goal+'.')),
       formMap(),
       el('p',{class:'key'},data.families.map(x=>el('a',{href:'#drager/'+x.id},el('i',{class:x.id}),x.name+' ('+x.species+')')),el('span',{},el('i',{class:'none'}),'Finnes ikke'))),
     block('Se ressursene',assetTiles()),
     block('Fremdrift',el('div',{class:'tasks'},
-      el('a',{href:'#veikart'},el('strong',{},'Neste milepæl: '+next.name),el('span',{},tag(next.status,next.label))),
+      el('a',{href:'#veikart'},el('strong',{},'Nå: '+next.name),el('span',{},tag(next.status,next.label))),
       el('a',{href:'#prosjekt'},el('strong',{},'Må løses før flere arter'),el('span',{},grow.issues.map(id=>data.issues.find(i=>i.id===id).name).join(', '))),
       reviews.map(t=>el('a',{href:'#agenter'},el('strong',{},t.title),el('span',{},tag(t.status,t.label)))),
       el('a',{href:'#prosjekt'},el('strong',{},data.issues.length+' åpne saker'),el('span',{},'Sist gjennomgått '+date(data.evidence)))))
@@ -50,10 +56,11 @@ function style(){
       data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-const more=[['Ressurser',[['deler','Deler'],['egg','Egg'],['referanser','Referanser'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
+const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
-const noteNames={'PROJECT-STATUS.md':'Prosjektstatus','ROADMAP.md':'Veikart','KNOWN-ISSUES.md':'Åpne saker','DECISIONS.md':'Beslutninger','GAME-DESIGN.md':'Spilldesign','AGENTS.md':'Arbeidsflyt','CLAUDE.md':'Første oppdrag til Claude','design/ART-DIRECTION.md':'Stilark','design/PRODUCTION-ARCHITECTURE-2.md':'Produksjonsplan','design/DEVELOPMENT-CENTER.md':'Om denne siden','studio/README.md':'Roller i studioet'}
+const noteNames={'PROJECT-STATUS.md':'Prosjektstatus','ROADMAP.md':'Veikart','KNOWN-ISSUES.md':'Åpne saker','DECISIONS.md':'Beslutninger','GAME-DESIGN.md':'Spilldesign','AGENTS.md':'Arbeidsflyt','CLAUDE.md':'Instruks til Claude','design/ART-DIRECTION.md':'Stilark','design/PRODUCTION-ARCHITECTURE-2.md':'Produksjonsplan','design/DEVELOPMENT-CENTER.md':'Om denne siden','studio/README.md':'Roller i studioet','design/FUNCTIONS-LAB.md':'Functions Lab og deling'}
 const notes=()=>[head('Prosjektnotater'),list(data.notes.map(p=>['dok/'+p,noteNames[p]||p]))]
 let texts
 function reader(_,path){
@@ -68,8 +75,8 @@ function reader(_,path){
 }
 function roadmap(){
   return [
-    head('Veikart','Fem milepæler mot v1.0. Rundt '+data.goal+' former er et delmål, ikke et tak.'),
-    el('ol',{class:'route'},data.milestones.map(m=>el('li',{class:kinds[m.status]},el('h2',{},m.name),el('p',{},tag(m.status,m.label)),el('p',{},m.goal),
+    head('Veikart','Hovedspillet er fryst mens funksjonene prøves i laboratorier. Rundt '+data.goal+' former er et delmål, ikke et tak.'),
+    el('ol',{class:'route'},data.milestones.map(m=>el('li',{class:kinds[m.status],'data-no':m.no},el('h2',{},m.name),el('p',{},tag(m.status,m.label)),el('p',{},m.goal),
       facts([['Ansvarlig',m.owner||'Ikke tildelt'],['Bygger på',m.depends.length?m.depends.map(n=>data.milestones.find(x=>x.no===n).name).join(', '):'Ingen tidligere milepæl'],['Må løses',m.issues.length?m.issues.map(id=>el('div',{},el('a',{href:'#prosjekt'},id+' '+data.issues.find(i=>i.id===id).name))):'Ingen kjente saker stopper denne'],['Dokumentasjon',m.evidence||'Finnes ikke ennå']])))),
     el('p',{class:'fine'},'Rekkefølgen kommer fra ',source('ROADMAP.md','veikartet'),'. Claude har foreslått koblingene til åpne saker.'),
     block('Oppgaver i produksjonsplanen',el('ul',{class:'tasks'},data.tasks.map(t=>el('li',{},el('strong',{},t.title),el('span',{},tag(t.status,t.label)),el('span',{},t.owner||'Ikke tildelt'))))),
@@ -133,15 +140,15 @@ function queue(){
   ]
 }
 
-const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,referanser:references,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue}
-const tabs=['oversikt','drager','bygg','animasjoner','effekter']
-const parents={deler:'drager',egg:'drager'}
+const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue}
+const tabs=['oversikt','functions','ressurser','inspirasjon']
+const parents={lab:'functions',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter'].map(p=>[p,'ressurser']))}
 function show(moved){
   const [path,query='']=location.hash.slice(1).split('?')
   if(path==='main')return
   let [name,...rest]=path.split('/').map(p=>{try{return decodeURIComponent(p)}catch{return p}})
   if(!Object.hasOwn(pages,name))name='oversikt'
-  leave()
+  leave();closeFight(true)
   main.replaceChildren(...pages[name](new URLSearchParams(query),rest.join('/')).flat(3).filter(Boolean))
   main.dataset.page=name
   const tab=tabs.includes(name)?name:parents[name]||'mer'
@@ -159,6 +166,8 @@ try{
   if(!response.ok)throw Error(response.status)
   data=state.data=await response.json()
   addEventListener('hashchange',()=>show(true))
+  // A save that failed must never look like it worked.
+  addEventListener('unhandledrejection',e=>{if(!e.reason?.save)return;e.preventDefault();document.querySelector('.alarm')?.remove();const box=el('div',{class:'alarm',role:'alert'},el('p',{},e.reason.message),el('button',{type:'button',onclick:()=>box.remove()},'Lukk'));(document.querySelector('dialog[open]')||document.body).append(box)})
   show(false)
 }catch(e){
   console.warn(e)

@@ -49,4 +49,6 @@ Kjør `npm run foundation:status` for å oppdatere de fem første radene i tabel
 
 Mobiltestene kjørte i nettlesere. Vi mangler fortsatt en [prøve på fysisk telefon](KNOWN-ISSUES.md).
 
-Neste mål er å prøve én art til per ny kroppstype og se om spillere kjenner igjen både arten og familien i liten størrelse. Før samlingen utvides, må vi også gi plass til [flere spor på øya](KNOWN-ISSUES.md).
+Neste mål er å la eieren prøve kampversjonene i [Functions Lab](design/FUNCTIONS-LAB.md) og velge retning for dyrking. Hovedspillet er fryst imens.
+
+Når arbeidet med samlingen åpnes igjen, prøver vi én art til per ny kroppstype og ser om spillere kjenner igjen både arten og familien i liten størrelse. Før samlingen utvides, må vi også gi plass til [flere spor på øya](KNOWN-ISSUES.md).

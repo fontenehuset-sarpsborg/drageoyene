@@ -1,0 +1,53 @@
+/* Visual variants for the Combat Lab. The arena's own stylesheet loads first
+   and stays untouched, so "arena" skin and "belt" layout equal the game. */
+#book,.booklink,#mine,#all,#arenas,#arenaHint,#advance,.filter{display:none!important}
+[hidden]{display:none!important}
+
+/* Tray: the connecting rail only makes sense across the middle. */
+[data-lab-layout=tray] [data-axis=tall] #belt:before{display:none}
+
+/* Card spells */
+[data-lab-spells=card] [data-axis=tall] #belt button{border-radius:16px;height:calc(var(--diam)*1.12)}
+[data-lab-spells=card][data-lab-layout=tray] [data-axis=tall] #belt button{width:calc(var(--diam)*1.1);height:calc(var(--diam)*1.16)}
+[data-lab-spells=card] [data-axis=tall] #belt b{bottom:8%;font-size:clamp(10px,calc(var(--diam)*.18),14px)}
+[data-lab-spells=card] [data-axis=tall] #belt .glyph{margin-bottom:26%}
+[data-lab-spells=card] [data-axis=tall] #belt small{top:-7px;right:-3px;font-size:11px}
+
+/* Health plates */
+[data-lab-plates=bold] .plate{width:calc(var(--plate)*1.14)}
+[data-lab-plates=bold] .hp{height:23px;line-height:19px}
+[data-lab-plates=bold] .hp b{font-size:14px;line-height:19px}
+[data-lab-plates=bold] .hp .glyph{width:28px;height:28px;left:-13px}
+[data-lab-plates=bold] .focus{gap:6px;top:calc(100% - 1px)}[data-lab-plates=bold] .focus i{width:9px;height:9px}
+[data-lab-plates=quiet] .tag:not(:has(.factor)):not(:has(.threat)){visibility:hidden}
+[data-lab-plates=quiet] .hp{height:9px;line-height:6px;border-width:1px}
+[data-lab-plates=quiet] .hp span{inset:1px}
+[data-lab-plates=quiet] .hp b,[data-lab-plates=quiet] .hp .glyph{opacity:0}
+[data-lab-plates=quiet] .fighter[data-main=true] .hp b{opacity:1}
+
+/* Parchment: the paper of the journal and puzzle cards, inked in brown. */
+[data-lab-skin=parchment]{--glass:linear-gradient(170deg,#fff6da,#f3dfae 62%,#e2c488);--light:#5b3a1c;--gold:#8a4a12;--rim:#b8813c;--edge:#c89f62;--shadow:inset 0 2px 1px #fffdf0,0 2px 0 1px #7a4d20,0 6px 13px #3a240f61}
+[data-lab-skin=parchment] :is(button,a,.panel){color:#4b2a0e;text-shadow:none}
+[data-lab-skin=parchment] :is(#action,#action b,#reply b){color:#6d2f0a}
+[data-lab-skin=parchment] :is(.event,.bio){background:#fffaebc4}
+[data-lab-skin=parchment] :is(.plus){color:#e4ffd9}
+[data-lab-skin=parchment] #belt button{background:radial-gradient(circle at 45% 22%,#fff8e0,#f0d69b 62%,#cfa15c);color:#4b2a0e;box-shadow:inset 0 0 0 2px #fff6d6,inset 0 0 0 4px #a06a2c,0 2px 0 2px #5d3a17,0 5px 9px #3a240f7a}
+[data-lab-skin=parchment] #belt button[aria-pressed=true]{background:radial-gradient(circle at 48% 20%,#ffe9a0,#ffb43d 55%,#d0621a 82%)}
+[data-lab-skin=parchment] #belt button[aria-disabled=true]{background:radial-gradient(#d9cbab,#a8956c);color:#5a4a30}
+[data-lab-skin=parchment] #belt b{text-shadow:0 0 3px #fff6da,0 0 3px #fff6da}
+[data-lab-skin=parchment] .gold{color:#4b2409}
+
+/* Clear: flat glass, so the dragons carry the colour. */
+[data-lab-skin=clear]{--glass:linear-gradient(#10263cc9,#0a1a2cd9);--rim:#ffffff66;--shadow:0 4px 14px #06162a4d}
+[data-lab-skin=clear] :is(#belt button){background:#0d2238cc;border-color:#ffffff80;box-shadow:0 3px 10px #06162a59}
+[data-lab-skin=clear] #belt button[aria-pressed=true]{background:#fff;color:#10263c;text-shadow:none;box-shadow:0 0 0 3px #ffffff80}
+[data-lab-skin=clear] #belt button[aria-disabled=true]{background:#0d223899;box-shadow:none}
+[data-lab-skin=clear] #belt:before{display:none}
+[data-lab-skin=clear] .gold{background:#fff;color:#10263c;border-color:#fff;box-shadow:0 3px 10px #06162a59;text-shadow:none}
+[data-lab-skin=clear] .tag{background:none;text-shadow:0 1px 3px #000,0 0 6px #000}
+[data-lab-skin=clear] .hp{border-color:#ffffffb3;box-shadow:none}
+[data-lab-skin=parchment] #belt [data-move=signature][aria-pressed=false][aria-disabled=false] b{color:#fff;text-shadow:0 1px 2px #041a2b,0 0 3px #041a2b}
+[data-lab-skin=parchment] #volume{color:#4b2a0e}
+[data-lab-plates=quiet] .fighter[data-main=true] .hp{height:17px;line-height:13px}
+/* Teams are chosen in the lab. The arena's own picker would keep the old levels. */
+#change,#recruit{display:none!important}#squad{visibility:hidden}
