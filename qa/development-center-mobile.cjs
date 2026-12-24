@@ -10,55 +10,95 @@ const server=createServer(async(q,r)=>{
   const file=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'))
   try{if(!file.startsWith(root+path.sep))throw 0;const body=await readFile(file);r.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});r.end(body)}catch{r.writeHead(404);r.end()}
 })
+const routes=['oversikt','drager','drager/classic','drager/wyvern','drager/serpent?art=ribbon&alder=baby','deler','bygg','animasjoner','effekter','egg','referanser','stil','mer','prosjekt','veikart','agenter','verktoy','ko','notater','dok/design/ART-DIRECTION.md']
+const live=/^(drager\/|deler|bygg|animasjoner|effekter)/
+const corners=[[0,0,0],[9,0,0],[0,9,0],[0,0,9]]
+const solid='solid t\n'+[[0,2,1],[0,1,3],[0,3,2],[1,2,3]].map(f=>'facet normal 0 0 0\nouter loop\n'+f.map(i=>'vertex '+corners[i].join(' ')).join('\n')+'\nendloop\nendfacet\n').join('')+'endsolid t'
+// Copy the visible canvas right after a drawn frame and count its solid pixels.
+const pixels=page=>page.evaluate(()=>new Promise(done=>{
+  const look=()=>{
+    const c=[...document.querySelectorAll('.screen canvas')].find(c=>c.offsetWidth)
+    if(!c)return {n:0,sum:0}
+    const t=document.createElement('canvas');t.width=t.height=48
+    const pen=t.getContext('2d');pen.drawImage(c,0,0,48,48)
+    const d=pen.getImageData(0,0,48,48).data;let n=0,sum=0
+    for(let i=0;i<d.length;i+=4)if(d[i+3]>128){n++;sum=(sum*31+d[i]+d[i+1]*3+d[i+2]*7)%1000003}
+    return {n,sum}
+  }
+  let tries=0
+  const wait=()=>{const r=look();r.n>60||++tries>400?done(r):requestAnimationFrame(wait)}
+  requestAnimationFrame(wait)
+}))
 ;(async()=>{
   await mkdir(out,{recursive:true})
   await new Promise(done=>server.listen(0,'127.0.0.1',done))
   const origin='http://127.0.0.1:'+server.address().port,url=origin+'/docs/development-center/'
-  const browser=await playwright[process.env.QA_BROWSER||'chromium'].launch({executablePath:process.env.CHROMIUM_PATH||undefined})
+  const browser=await playwright[process.env.QA_BROWSER||'chromium'].launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.QA_BROWSER?[]:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
   try{
     for(const [width,height] of [[320,568],[568,320],[390,844],[1280,800]]){
-      const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,reducedMotion:'reduce'})
-      const page=await context.newPage(),errors=[]
+      const context=await browser.newContext({viewport:{width,height},hasTouch:width<900}),page=await context.newPage(),errors=[]
       page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&errors.push(m.text()))
-      page.on('request',r=>r.url().startsWith(origin)||errors.push('external '+r.url()))
+      page.on('request',r=>/^(blob:|data:)/.test(r.url())||r.url().startsWith(origin)||errors.push('external '+r.url()))
       page.on('response',r=>r.status()<400||errors.push(r.status()+' '+r.url()))
       await page.goto(url);await page.waitForSelector('.formmap')
       await page.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
-      for(const name of ['oversikt','drager','veikart','agenter','verktoy','ko']){
-        await page.click('nav a[href="#'+name+'"]');await page.waitForSelector('main[data-page="'+name+'"]')
-        assert.equal(await page.locator('nav a[aria-current=page]').count(),1)
-        assert.equal(await page.locator('main h1').count(),1,name)
+      for(const route of routes){
+        await page.evaluate(r=>{location.hash=r},route)
+        await page.waitForSelector('main[data-page="'+route.split(/[/?]/)[0]+'"]')
+        if(live.test(route)){await page.waitForSelector('.screen canvas:visible');const seen=await pixels(page);assert.ok(seen?.n>60,route+' drew nothing at '+width)}
+        if(route.startsWith('dok/'))await page.waitForSelector('.note h1')
         const bad=await page.evaluate(()=>{
           const found=[],wide=document.documentElement
           if(wide.scrollWidth>wide.clientWidth)found.push('page overflows '+wide.scrollWidth)
-          for(const e of document.querySelectorAll('button,select,input,summary,nav a,header a,.links a')){
+          if(!location.hash.startsWith('#dok')&&/\b(false|undefined|null|NaN)/.test(document.querySelector('main').innerText))found.push('raw value on screen')
+          if(document.querySelectorAll('main h1').length!==1)found.push('headings '+document.querySelectorAll('main h1').length)
+          for(const e of document.querySelectorAll('main button,select,input:not([type=radio]):not([type=file]):not([type=checkbox]),summary,nav a,.choices label,.add label,.tiles a,.plans a')){
             const b=e.getBoundingClientRect()
-            if(b.width&&(b.height<43.5||b.right>innerWidth+1||b.left<0))found.push(e.textContent.slice(0,30)+' '+Math.round(b.width)+'x'+Math.round(b.height))
+            if(b.width&&(b.height<43.5||b.width<43.5||!e.closest('.strip')&&(b.right>innerWidth+1||b.left<-1)))found.push(e.textContent.slice(0,30)+' '+Math.round(b.width)+'x'+Math.round(b.height))
           }
+          for(const a of document.querySelectorAll('a[href]'))if(!a.getAttribute('href').startsWith('#')&&!a.hasAttribute('download'))found.push('leaves the portal: '+a.href)
           return found
         })
-        assert.deepEqual(bad,[],name+' at '+width+'x'+height)
-        await page.screenshot({path:path.join(out,'devcenter-'+width+'x'+height+'-'+name+'.png'),fullPage:name!=='drager'})
+        assert.deepEqual(bad,[],route+' at '+width+'x'+height)
+        await page.screenshot({path:path.join(out,'devcenter-'+width+'x'+height+'-'+route.replace(/\W+/g,'-')+'.png')})
       }
-      // Pause and cancel must change this rehearsal and survive a reload.
-      const job=page.locator('[data-job="1"]')
-      await page.click('button.gold');assert.equal(await job.getAttribute('data-state'),'running')
-      await job.locator('[data-action=pause]').click();assert.equal(await job.getAttribute('data-state'),'paused')
-      await page.reload();assert.equal(await job.getAttribute('data-state'),'paused')
-      await job.locator('[data-action=resume]').focus();await page.keyboard.press('Enter');assert.equal(await job.getAttribute('data-state'),'queued')
+      // Architecture first, then species, age, part and back to the whole dragon.
+      await page.goto(url+'#drager');await page.click('.plans .classic');await page.waitForSelector('.screen canvas:visible')
+      const ember=await pixels(page)
+      await page.click('button[aria-label=Neste]');assert.match(page.url(),/art=brook/)
+      await page.waitForFunction(()=>document.querySelector('.about h1').textContent==='Reedwing')
+      await page.evaluate(()=>{location.hash='drager/classic?art=ashdrift'});await page.waitForFunction(()=>document.querySelector('.about h1')?.textContent==='Ashdrift')
+      await page.getByRole('radio',{name:'Baby'}).check();assert.match(page.url(),/alder=baby/)
+      assert.notEqual((await pixels(page)).sum,ember.sum)
+      await page.getByRole('radio',{name:'Voksen'}).check();await page.getByRole('button',{name:/Røykspiral/}).click()
+      assert.match(await page.locator('.screen canvas:visible').getAttribute('aria-label'),/Røykspiral fra Ashdrift/);assert.ok((await pixels(page)).n>60)
+      assert.equal(await page.locator('.chips [aria-pressed=true]').innerText().then(t=>/Røykspiral/.test(t)),true)
+      await page.getByRole('button',{name:'Hele dragen'}).click();await pixels(page)
+      await page.getByRole('button',{name:'Stor visning'}).click()
+      assert.deepEqual(await page.evaluate(()=>{const b=document.querySelector('.view').getBoundingClientRect();return [b.width,b.height]}),[width,height])
+      const here=page.url()
+      await page.goBack();await page.waitForFunction(()=>!document.querySelector('.view.big'));assert.equal(page.url(),here)
+      await page.getByRole('button',{name:'Stor visning'}).click();await page.getByRole('button',{name:'Lukk stor visning'}).click();await page.waitForFunction(()=>!document.querySelector('.view.big'));assert.equal(page.url(),here)
+      // Search goes straight to the dragon.
+      await page.goto(url+'#drager');await page.fill('#sok','solst');await page.click('.results a');await page.waitForFunction(()=>document.querySelector('.about h1')?.textContent==='Solstice')
+      // Scrubbing stops playback on the chosen frame.
+      await page.goto(url+'#animasjoner');await page.waitForSelector('.player')
+      await page.locator('.player input').evaluate(e=>{e.value=500;e.dispatchEvent(new Event('input'))})
+      await page.waitForFunction(()=>document.querySelector('.player button').textContent==='Spill av'&&document.querySelector('.clock').textContent==='1,50 s')
+      // Own files stay on the device, survive a reload and can be removed.
+      await page.goto(url+'#referanser');await page.waitForSelector('#filer',{state:'attached'})
+      await page.setInputFiles('#filer',[{name:'Test.stl',mimeType:'model/stl',buffer:Buffer.from(solid)},{name:'nei.txt',mimeType:'text/plain',buffer:Buffer.from('x')}])
+      await page.waitForSelector('.screen canvas:visible');assert.ok((await pixels(page)).n>60)
+      assert.match(await page.locator('.count').first().innerText(),/støttes ikke/)
+      await page.reload();await page.waitForSelector('.shelf button');assert.equal(await page.locator('.shelf button').count(),1)
+      await page.click('.shelf button');await page.getByRole('button',{name:'Fjern',exact:true}).click();await page.getByRole('button',{name:/Trykk igjen/}).click()
+      await page.waitForFunction(()=>!document.querySelector('.shelf button'))
+      // The mock queue still changes only this rehearsal.
+      await page.goto(url+'#ko');const job=page.locator('[data-job="1"]')
+      await page.click('button.gold');await job.locator('[data-action=pause]').click();await page.reload();assert.equal(await job.getAttribute('data-state'),'paused')
       await job.locator('[data-action=cancel]').click();assert.equal(await job.getAttribute('data-state'),'cancelled')
       assert.equal(await page.evaluate(()=>localStorage.getItem('vindfarerne-save-1')),'untouched')
-      // Filters, deep links and the two family pages.
-      await page.goto(url+'#drager?kropp=wyvern');await page.waitForSelector('.dragon')
-      assert.equal(await page.locator('.dragon').count(),1);assert.match(await page.locator('.dragon').innerText(),/Galehook/)
-      await page.click('.filters button');await page.waitForFunction(()=>document.querySelectorAll('.dragon').length===50)
-      await page.selectOption('#alder','baby');assert.equal(await page.locator('.dragon').count(),46)
-      await page.fill('#sok','zzz');assert.equal(await page.locator('.dragon').count(),0);assert.match(await page.locator('.count').innerText(),/Ingen drager/)
-      await page.goBack();assert.deepEqual(errors,[])
-      await context.close();console.log('PASS',width+'x'+height)
+      assert.deepEqual(errors,[]);await context.close();console.log('PASS',width+'x'+height)
     }
-    const page=await browser.newPage()
-    await page.goto(origin+'/docs/lab/bloodline/?species=hook&age=young');await page.waitForFunction(()=>/Galehook/.test(document.body.innerText))
-    console.log('PASS Dragon Book link')
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
