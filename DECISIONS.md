@@ -27,3 +27,23 @@ Starfall Nursery bruker stell og vekst over tid. Tidehaven har egne tidsregler f
 [Kroppstypen](src/lab/bloodline/anatomy.ts) velges fra arts-ID-en. [Modellbyggeren](src/lab/bloodline/dragon.ts) skiller mellom alder og detaljnivå. En forenklet kampmodell er fortsatt voksen. GLB-eksporten av voksenformen tar med kroppstypen som metadata.
 
 I 11.1 byttet byggeskriptet for Adventure ut en tekststreng for å øke grensen for bevegelige deler fra 32 til 36. Nå bruker Adventure og Sky League samme [grense på 36 deler](src/lab/arena/actors.ts). [Modelltesten](qa/foundation.test.mjs) kontrollerer at alle artene passer.
+
+## 24. desember 2026 · Hovedspillet fryses, og funksjoner prøves i laboratorier
+
+Eieren vil perfeksjonere kjernemekanikkene før de bygges inn. Development Center blir hovedstedet for utvikling, eksperimenter og testing. Hovedspillet får bare kritiske rettelser, og bare etter et ja fra eieren. Rekkefølgen i veikartet settes på vent. Se [Functions Lab](design/FUNCTIONS-LAB.md).
+
+## 24. desember 2026 · Combat Lab bruker spillets motor uten å endre den
+
+Vi vurderte en kopi av kampreglene og en omskriving av `rules.mjs` med parametere. En kopi ville glidd fra spillet, og en omskriving ville endret hovedspillet mens det er fryst. I stedet bytter byggingen ut bestemte uttrykk. Den stopper hvis et uttrykk er flyttet, og en test krever samme resultat som spillet tur for tur. Når eieren åpner hovedspillet igjen, bør sømmene bli vanlige parametere i motoren.
+
+## 24. desember 2026 · Mekanikk og utseende versjoneres hver for seg
+
+En versjon har ett øyeblikksbilde av reglene og ett av utseendet. De kan kombineres fritt. En lagret versjon endres aldri, så en godkjenning gjelder akkurat det eieren prøvde.
+
+## 24. desember 2026 · Privat arbeidsområde i GitHub
+
+Referanser og vurderinger må kunne deles mellom enheter, Claude og ChatGPT uten å bli offentlige. Et privat GitHub-repo krever ingen ny tjeneste, gir historikk og kan leses av begge. Spillets database ble valgt bort fordi den er en del av hovedspillet. Filene lagres under sitt eget fingeravtrykk, så samme bilde aldri lagres to ganger. Ulempen er at eieren må lage en nøkkel per enhet, og at hver fil må være under 40 MB.
+
+## 24. desember 2026 · Designsystemet leser fra spillet, ikke omvendt
+
+Portalen bruker emalje, messing, gull og typografi fra spillets egne stilark. Verdiene ligger i en egen fil som spillet ikke leser. Dermed kan designsystemet utvikles uten at spillet endrer seg.

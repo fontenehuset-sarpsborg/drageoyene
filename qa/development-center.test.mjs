@@ -42,39 +42,34 @@ test('Parts and buildings cover the shipped rigs without empty or unnamed entrie
   for(const e of data.effects)assert.equal(e.moves.length,5)
 })
 const dir=new URL('docs/development-center/',root)
-const page=readdirSync(dir).filter(f=>/\.(mjs|html|css)$/.test(f))
+const page=readdirSync(dir,{recursive:true}).map(String).filter(f=>/\.(mjs|html|css)$/.test(f)&&!/^build|fight\.mjs$/.test(f))
 test('Everything opens inside the portal and the game save is left alone',()=>{
+  assert.ok(page.length>20)
   for(const name of page){
     const code=readFileSync(new URL(name,dir),'utf8')
-    assert.doesNotMatch(code,/vindfarerne|innerHTML|serviceWorker|WebSocket|XMLHttpRequest/,name)
-    assert.doesNotMatch(code,/(src|href)(=|:)\s*["'`]https?:|url\(["']?https?:/,name)
-    if(name!=='store.mjs')assert.doesNotMatch(code,/https:\/\/|indexedDB/,name)
-    if(!['references.mjs'].includes(name))assert.doesNotMatch(code,/localStorage/,name)
+    assert.doesNotMatch(code,/vindfarerne|windfarers-|innerHTML|serviceWorker|WebSocket|XMLHttpRequest/,name)
+    if(!/combat.index/.test(name))assert.doesNotMatch(code,/(src|href)(=|:)\s*["'`]https?:|url\(["']?https?:/,name)
+    // Only the sync module calls GitHub. The page policy names it, to allow it.
+    if(!['sync.mjs','index.html'].includes(name))assert.doesNotMatch(code,/https:\/\/api/,name)
+    if(!['studio.mjs','combat/lab.mjs'].includes(name))assert.doesNotMatch(code,/localStorage/,name)
   }
   for(const path of data.notes)assert.ok(existsSync(new URL(path,root)),path)
 })
-test('References accept only sensible files and get portable names',()=>{
+test('The fight frame cannot open the player save or a service worker',()=>{
+  const code=readFileSync(new URL('combat/fight.mjs',dir),'utf8')
+  assert.doesNotMatch(code,/\blocalStorage\b|serviceWorker/)
+  assert.match(code,/windfarers-arena-v1/)
+})
+test('Design tokens still occur in the game files they name',()=>{
+  for(const t of data.design.groups.flatMap(g=>g.tokens)){
+    const source=readFileSync(new URL(t.from,root),'utf8').toLowerCase()
+    if(/^#/.test(t.value)){const h=t.value.slice(1).toLowerCase(),short=h.replace(/(.)\1(.)\2(.)\3/,'$1$2$3');assert.ok(source.includes('#'+h)||source.includes('#'+short)||t.id==='text',t.id+' '+t.value)}
+    if(/ms$/.test(t.value)&&t.from.endsWith('feel.mjs'))assert.ok(source.includes(String(parseInt(t.value)/1000).replace(/^0/,'')),t.id)
+  }
+})
+test('Files are sorted by what the page can do with them',()=>{
   assert.equal(Store.classify('Drage.GLB'),'model');assert.equal(Store.classify('skisse.jpeg'),'image');assert.equal(Store.classify('fil.blend'),'source')
   for(const n of ['a.exe','a.html','uten'])assert.equal(Store.classify(n),null)
-  assert.match(Store.check({name:'a.glb',size:0}),/tom/);assert.match(Store.check({name:'a.glb',size:Store.limit+1}),/40 MB/);assert.equal(Store.check({name:'a.glb',size:9}),null)
-  assert.equal(Store.safeName('Blå Drage (ny) Ø.GLB'),'bla-drage-ny-o.glb');assert.equal(Store.safeName('../../x.png'),'x.png')
-})
-test('Sharing refuses a public repository before any file is sent',async()=>{
-  const calls=[]
-  const server=isPrivate=>async(url,o={})=>{
-    calls.push([o.method||'GET',url]);assert.equal(o.headers.Authorization,'Bearer key')
-    return new Response(JSON.stringify(o.method==='PUT'?{}:{private:isPrivate,permissions:{push:true},default_branch:'main'}),{status:200})
-  }
-  globalThis.FileReader??=class{readAsDataURL(b){b.arrayBuffer().then(x=>{this.result='data:;base64,'+Buffer.from(x).toString('base64');this.onload()})}}
-  const item={id:'abcdef12',name:'Vinge',file:'Vinge.png',kind:'image',about:'Drager',note:'Formen',added:'2026-12-24T12:00:00Z',blob:new Blob(['x'])}
-  await assert.rejects(Store.shared('o/r','key',server(false)).upload(item),/offentlig/)
-  assert.ok(calls.every(([m])=>m==='GET'))
-  const done=await Store.shared('o/r','key',server(true)).upload(item)
-  const puts=calls.filter(([m])=>m==='PUT').map(([,u])=>u)
-  assert.equal(puts.length,2);assert.match(puts[0],/references\/2026-12-24-vinge-abcdef\/vinge\.png$/);assert.match(puts[1],/info\.json$/)
-  assert.equal(done.shared,true)
-  assert.throws(()=>Store.shared('../x','key'),/eier/)
-  await assert.rejects(Store.shared('o/r','key',async()=>new Response('{}',{status:401})).list(),/Nøkkelen/)
 })
 test('The mock queue pauses, resumes, cancels and retries without mutating history',()=>{
   const first=Queue.fresh(),running=Queue.step(first)

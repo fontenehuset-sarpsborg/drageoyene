@@ -2,21 +2,27 @@
 // pictures and needs Playwright. --check fails when a bundle is stale.
 const fs=require('node:fs'),path=require('node:path')
 const {build}=require('esbuild')
+const {engine,fight}=require('./combat-engine.cjs')
 process.chdir(path.resolve(__dirname,'../..'))
 const out='docs/development-center/build'
 async function main(){
   const check=process.argv.includes('--check')
   const made=await build({entryPoints:{viewer:'src/devcenter/viewer.ts'},outdir:out,bundle:true,minify:true,splitting:true,format:'esm',target:'es2020',write:false,
     outExtension:{'.js':'.mjs'},chunkNames:'[name]-[hash]',legalComments:'none'})
-  const names=made.outputFiles.map(f=>path.basename(f.path)).sort()
+  // The combat lab: the game's rules as a factory, and the arena around them.
+  const root=process.cwd(),screen=await fight(root)
+  const combat=[['build/rules.mjs',await engine(root)],['combat/fight.mjs',screen.code],['combat/index.html',screen.html]].map(([f,text])=>['docs/development-center/'+f,text])
+  const names=[...made.outputFiles.map(f=>path.basename(f.path)),'rules.mjs'].sort()
   if(check){
     const have=fs.readdirSync(out).filter(f=>f.endsWith('.mjs')).sort()
     if(names.join()!==have.join()||made.outputFiles.some(f=>!fs.readFileSync(f.path).equals(f.contents)))throw Error('Stale viewer. Run npm run devcenter.')
+    for(const [f,text] of combat)if(fs.readFileSync(f,'utf8')!==text)throw Error('Stale combat lab. Run npm run devcenter.')
     return
   }
   fs.mkdirSync(out,{recursive:true})
   for(const f of fs.readdirSync(out))if(f.endsWith('.mjs'))fs.unlinkSync(path.join(out,f))
   for(const f of made.outputFiles)fs.writeFileSync(f.path,f.contents)
+  for(const [f,text] of combat)fs.writeFileSync(f,text)
   if(process.argv.includes('--thumbs'))await thumbs()
 }
 async function thumbs(){

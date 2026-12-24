@@ -2,6 +2,14 @@
  "note": "Håndskrevne opplysninger som ikke kan regnes ut fra spillet. Repoet er offentlig: ingen nøkler, kontodetaljer, maskinnavn eller private tall.",
  "updated": "2026-12-24",
  "milestones": {
+  "0": {
+   "status": "review",
+   "label": "Pågår",
+   "owner": "Claude",
+   "depends": [],
+   "issues": [],
+   "evidence": "Combat Lab er bygget og testet i nettleser 24. desember 2026. Eieren har ikke godkjent en ny versjon ennå."
+  },
   "1": {
    "status": "verified-local",
    "label": "Lokalt testet",
@@ -14,7 +22,7 @@
   },
   "2": {
    "status": "planned",
-   "label": "Neste mål",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "1"
@@ -24,7 +32,7 @@
   },
   "3": {
    "status": "planned",
-   "label": "Planlagt",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "2"
@@ -40,7 +48,7 @@
   },
   "4": {
    "status": "planned",
-   "label": "Planlagt",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "3"
@@ -52,7 +60,7 @@
   },
   "5": {
    "status": "planned",
-   "label": "Planlagt",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "4"
@@ -74,10 +82,24 @@
   },
   {
    "title": "Development Center med direkte 3D-visning",
+   "status": "actual",
+   "label": "Ferdig",
+   "owner": "Claude",
+   "source": null
+  },
+  {
+   "title": "Functions Lab med Combat Lab, inspirasjon og designsystem",
    "status": "review",
    "label": "Til gjennomgang",
    "owner": "Claude",
-   "source": null
+   "source": "design/FUNCTIONS-LAB.md"
+  },
+  {
+   "title": "Prøve kampversjonene og velge retning",
+   "status": "planned",
+   "label": "Venter på eieren",
+   "owner": "Eieren",
+   "source": "design/FUNCTIONS-LAB.md"
   },
   {
    "title": "Kartlegge kilder, modeller, avhengigheter og verktøy",
@@ -147,31 +169,29 @@
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Direkte 3D-visning av alle ressurser, og plass til egne referanser",
-   "source": null,
+   "assignment": "Functions Lab og Combat Lab",
+   "source": "design/FUNCTIONS-LAB.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/asset-viewer",
-   "base": "ce10a45",
+   "branch": "claude/functions-lab",
+   "base": "2f3f8ea",
    "paths": [
     "docs/development-center/",
     "src/devcenter/",
     "studio/development-center/",
-    "qa/development-center*",
-    "design/DEVELOPMENT-CENTER.md",
-    "AGENTS.md",
-    "package.json"
+    "development-center/",
+    "qa/",
+    "design/",
+    "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, README.md"
    ],
    "tests": [
-    "Lokalt 24. desember 2026 med Node 22 og Chromium",
-    "npm run studio: 48 og 391 tester besto",
-    "npm run foundation:check: 58 tester besto",
-    "npm run devcenter:mobile: 20 sider i fire skjermstørrelser, med kontroll av at 3D-modellene tegnes",
-    "node qa/mobile.cjs: spillets mobiltest besto",
-    "To agenter prøvde siden som nye brukere på en simulert telefon. Funnene om siden er rettet eller ført opp.",
-    "Ikke prøvd: Safari, fysisk telefon og opplasting til en ekte delt mappe"
+    "npm run devcenter:check: 32 av 32",
+    "npm run devcenter:mobile: 320x568, 568x320, 390x844 og 1280x800",
+    "npm run studio: 415 av 415 og 48 av 48",
+    "npm run foundation:check: 58 av 58",
+    "qa/mobile.cjs: fire løp gjennom spillet"
    ],
-   "handoff": "Eieren ser gjennom og godkjenner. Deretter blir den nye siden synlig på nett.",
+   "handoff": "Eieren prøver Combat Lab og gir tilbakemelding. ChatGPT kan se gjennom pull requesten.",
    "blockers": []
   },
   {

@@ -1,0 +1,177 @@
+// The studio's shared memory: references, versions, feedback and approvals.
+// Records are small JSON documents. Files are stored once under their SHA-256,
+// so any number of labs and collections can point at the same picture.
+// This module knows nothing about the DOM or the network.
+export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme'])
+export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
+export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
+export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
+export const filePath=f=>'files/'+f.hash+'.'+f.ext
+const text=(x,max=4000)=>typeof x==='string'?x.slice(0,max):''
+const words=(x,max=40)=>Array.isArray(x)?[...new Set(x.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim().slice(0,60)))].slice(0,max):[]
+export const thumbOk=t=>typeof t==='string'&&/^data:image\/(webp|png|jpeg);base64,[\w+/=]{0,90000}$/.test(t)
+
+const strings=['title','name','text','lab','note','take','likes','dislikes','source','kind','state','letter','versionName','comment','context','by','stage','from','to','verdict','scope']
+const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''}}
+const day0=d=>new Date(Number.isNaN(Date.parse(d))?0:d).toISOString()
+// Anything read from storage or GitHub passes here before the page sees it.
+export function clean(raw){
+  if(!raw||typeof raw!=='object'||!types.includes(raw.type)||!validId(raw.id))return null
+  const r={...raw,updated:day0(raw.updated)}
+  r.added=raw.added?day0(raw.added):r.updated
+  if(r.deleted)return {id:r.id,type:r.type,added:r.added,updated:r.updated,deleted:true}
+  for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
+  for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
+  for(const [k,v] of Object.entries(r))if(typeof v==='string'&&k!=='thumb')r[k]=text(v,k==='text'?60000:4000)
+  if(r.type==='ref'){
+    const f=r.file
+    if(!f||!validHash(f.hash)||!/^[a-z0-9]{1,5}$/.test(f.ext||''))return null
+    r.file={hash:f.hash,ext:f.ext,name:text(f.name,120),bytes:Number(f.bytes)||0}
+    for(const k of ['categories','tags','labs'])r[k]=words(r[k])
+    r.priority=[1,2,3].includes(r.priority)?r.priority:2
+    r.status=['New','Reviewed','Used','Archived'].includes(r.status)?r.status:'New'
+    r.pins=(Array.isArray(r.pins)?r.pins:[]).filter(p=>p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1).slice(0,40).map(p=>({x:p.x,y:p.y,text:text(p.text,500)}))
+    if(!thumbOk(r.thumb))delete r.thumb
+  }
+  if(r.type==='set'||r.type==='brief')r.refs=words(r.refs,2000)
+  return r
+}
+// Newest edit wins. The losing copy is returned so the owner can restore it.
+export function merge(mine,theirs){
+  if(!mine)return {record:theirs}
+  if(!theirs)return {record:mine}
+  if(JSON.stringify(mine)===JSON.stringify(theirs))return {record:theirs}
+  return mine.updated>theirs.updated?{record:mine,lost:theirs}:{record:theirs,lost:mine}
+}
+export async function digest(blob){
+  const h=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')
+}
+export const newId=type=>type+'-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('')
+
+// Storage drivers. "update" reads and writes in one step, so two open tabs can
+// never work from the same old copy. Tests and private windows use memory.
+export function memoryDriver(){
+  const stores={records:new Map(),files:new Map()},copy=(s,v)=>s==='files'?v:structuredClone(v)
+  return {name:'memory',listen(){},async all(s){return [...stores[s].values()].map(v=>copy(s,v))},async get(s,k){return stores[s].get(k)},
+    async update(s,k,change){const old=stores[s].get(k),next=change(old&&copy(s,old));if(next)stores[s].set(k,copy(s,next));return next||old},
+    async sweep(spare){const list=[...stores.records.values()];let n=0;for(const f of [...stores.files.values()])if(!spare(f,list)){stores.files.delete(f.hash);n++}return n}}
+}
+export async function browserDriver(name='dragon-isles-workspace'){
+  const db=await new Promise((ok,no)=>{
+    const r=indexedDB.open(name,1)
+    r.onupgradeneeded=()=>{r.result.createObjectStore('records',{keyPath:'id'});r.result.createObjectStore('files',{keyPath:'hash'})}
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('blocked'))
+  })
+  db.onversionchange=()=>db.close()
+  const talk=typeof BroadcastChannel==='function'?new BroadcastChannel(name):null
+  // "work" starts its requests at once and may set the answer later.
+  const run=(stores,mode,work)=>new Promise((ok,no)=>{
+    const t=db.transaction(stores,mode);let out,broken
+    t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(broken||t.error)
+    work(t,x=>{out=x},e=>{broken=e;t.abort()})
+  })
+  const read=(s,ask)=>run([s],'readonly',(t,done)=>{const q=ask(t.objectStore(s));q.onsuccess=()=>done(q.result)})
+  return {name:'browser',all:s=>read(s,o=>o.getAll()),get:(s,k)=>read(s,o=>o.get(k)),
+    async update(s,k,change){
+      const next=await run([s],'readwrite',(t,done,fail)=>{const o=t.objectStore(s),q=o.get(k);q.onsuccess=()=>{try{const x=change(q.result);if(x)o.put(x);done(x||q.result)}catch(e){fail(e)}}})
+      if(s==='records')talk?.postMessage(k)
+      return next
+    },
+    sweep:spare=>run(['records','files'],'readwrite',(t,done)=>{
+      const q=t.objectStore('records').getAll()
+      q.onsuccess=()=>{let n=0;const c=t.objectStore('files').openCursor();c.onsuccess=()=>{const at=c.result;if(!at){done(n);return}if(!spare(at.value,q.result)){at.delete();n++}at.continue()}}
+    }),
+    listen(hear){if(talk)talk.onmessage=e=>hear(e.data)}}
+}
+
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),day=864e5
+// Older rows held one losing copy, newer ones hold a list.
+const losers=row=>row?.lost?[row.lost].flat():[]
+const withLost=(row,lost)=>{const {lost:_,...rest}=row,list=lost.filter(l=>l&&!l.deleted).slice(-10);return list.length?{...rest,lost:list}:rest}
+export async function openWorkspace(driver){
+  const live=new Map(),watchers=new Set()
+  // Each row wraps a record with facts about this device only.
+  const take=row=>{const record=clean(row?.record);if(record)live.set(record.id,{...row,record})}
+  const tell=()=>{for(const w of [...watchers])w()}
+  async function refresh(){for(const row of await driver.all('records'))take(row)}
+  await refresh()
+  driver.listen(async id=>{take(await driver.get('records',id));tell()})
+  let stamp=0
+  const after=old=>{stamp=Math.max(Date.now(),stamp+1,(Date.parse(old)||0)+1);return new Date(stamp).toISOString()}
+  // Disk first, memory second: what the page shows is what a reload will show.
+  async function change(id,edit){
+    let row
+    try{row=await driver.update('records',id,edit)}
+    catch(e){if(e.plain)throw e;throw unsaved(e)}
+    if(row)take(row)
+    return row
+  }
+  const unsaved=e=>Object.assign(Error(/quota/i.test(e?.name+' '+e?.message)?'Enheten har ikke plass til mer. Endringen ble ikke lagret.':'Endringen ble ikke lagret. Prøv igjen.'),{save:true,cause:e})
+  const ws={
+    driver:driver.name,refresh,
+    all:(type,test=()=>true)=>[...live.values()].map(r=>r.record).filter(r=>r.type===type&&!r.deleted&&test(r)).sort((a,b)=>b.added.localeCompare(a.added)),
+    get(id){const r=live.get(id)?.record;return r&&!r.deleted?r:null},
+    row:id=>live.get(id),rows:()=>[...live.values()],
+    async save(type,record){
+      const id=record.id||newId(type),base=live.get(id)?.record
+      const row=await change(id,disk=>{
+        const there=disk&&clean(disk.record),lost=losers(disk);let next=record
+        if(there&&!there.deleted&&there.updated!==base?.updated){
+          // Somebody else saved in the meantime. Change only what was edited here.
+          if(base&&!base.deleted){
+            next={...there};let clash=false
+            for(const k of new Set([...Object.keys(base),...Object.keys(record)]))if(k!=='updated'&&!same(base[k],record[k])){if(!same(there[k],base[k])&&!same(there[k],record[k]))clash=true;next[k]=record[k]}
+            if(clash)lost.push(there)
+          }else lost.push(there)
+        }
+        const at=after(there?.updated),made=clean({...next,type,id,added:next.added||at,updated:at})
+        if(!made)throw Object.assign(Error('Ugyldig oppføring'),{plain:true})
+        return withLost({id,record:made,sha:disk?.sha,repo:disk?.repo,dirty:true},lost)
+      })
+      tell();return row.record
+    },
+    // Change a few fields of something that exists.
+    edit(id,patch){const r=ws.get(id);return r?ws.save(r.type,{...r,...patch}):Promise.resolve(null)},
+    // A deletion is remembered, so a copy on its way up or down cannot revive it.
+    async remove(id){
+      await change(id,disk=>disk&&{id,record:{id,type:disk.record.type,added:disk.record.added,updated:after(disk.record.updated),deleted:true},sha:disk.sha,repo:disk.repo,dirty:true});tell()
+    },
+    // Something arrived from the shared repository.
+    receive:(theirs,sha,repo)=>change(theirs.id,disk=>{
+      const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,sha,repo,dirty},[...lost,...extra])
+      if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,false)
+      const m=merge(mine,theirs)
+      return clear(m.record,m.record!==theirs,disk.restored&&m.record===theirs?[]:[m.lost])
+    }),
+    // The repository has this record now. A later edit stays dirty.
+    sent:(record,sha,repo)=>change(record.id,disk=>{
+      if(!disk)return
+      const {restored,...row}=disk
+      return {...row,sha,repo,dirty:disk.record.updated!==record.updated}
+    }),
+    // From a backup: the original date decides, so old copies never win.
+    async restore(raw){
+      const r=clean(raw);if(!r||r.deleted)return 'invalid'
+      let used=false
+      await change(r.id,disk=>{if(disk&&disk.record.updated>=r.updated)return;used=true;return withLost({id:r.id,record:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),disk?.dirty?disk.record:null])})
+      return used?'used':'older'
+    },
+    // Drop one losing copy, or all of them.
+    async settle(id,index){await change(id,disk=>disk&&withLost(disk,index==null?[]:losers(disk).filter((_,i)=>i!==index)));tell()},
+    async addFile(blob){
+      const hash=await digest(blob)
+      try{await driver.update('files',hash,old=>({hash,blob:old?.blob||blob,at:Date.now()}))}catch(e){throw unsaved(e)}
+      return hash
+    },
+    async file(hash){return (await driver.get('files',hash))?.blob??null},
+    keepFile:(hash,blob)=>driver.update('files',hash,()=>({hash,blob,at:Date.now()})),
+    // Remove files nothing points at. The answer comes from the disk, and new
+    // files are spared: another tab may be about to save their reference.
+    sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>[r.record,...losers(r)].some(x=>x?.file?.hash===f.hash))),
+    pending:repo=>[...live.values()].filter(r=>r.record.deleted?r.dirty&&r.sha:r.dirty||(repo&&r.repo!==repo)).length,
+    conflicts:()=>[...live.values()].flatMap(r=>losers(r).map((lost,index)=>({id:r.id,record:r.record,lost,index}))),
+    watch(fn){watchers.add(fn);return()=>watchers.delete(fn)},changed:tell
+  }
+  return ws
+}

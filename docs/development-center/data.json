@@ -1,9 +1,258 @@
 {
  "generated": {
-  "at": "2026-12-24T14:21:04.089Z",
-  "parentCommit": "ce10a45"
+  "at": "2026-12-24T19:02:31.279Z",
+  "parentCommit": "2f3f8ea"
  },
- "schema": 2,
+ "schema": 3,
+ "design": {
+  "groups": [
+   {
+    "id": "color",
+    "name": "Farger",
+    "tokens": [
+     {
+      "id": "night",
+      "value": "#071f40",
+      "use": "Bakgrunn",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "enamel-low",
+      "value": "#0b203c",
+      "use": "Emalje, bunn",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "enamel",
+      "value": "#103251",
+      "use": "Emalje, midt",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "enamel-high",
+      "value": "#255b83",
+      "use": "Emalje, topp",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "edge",
+      "value": "#44749a",
+      "use": "Rolig kant",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "brass",
+      "value": "#f9c56a",
+      "use": "Messingkant",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "gold",
+      "value": "#ffdf8b",
+      "use": "Uthevet tekst og ikon",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "ink",
+      "value": "#4b2409",
+      "use": "Tekst på gull",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "text",
+      "value": "#ffffff",
+      "use": "Tekst",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "soft",
+      "value": "#bbdbef",
+      "use": "Dempet tekst",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "life",
+      "value": "#28d682",
+      "use": "Liv og fremgang",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "danger",
+      "value": "#ff6d50",
+      "use": "Skade og fare",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "focus",
+      "value": "#78faff",
+      "use": "Fokus og valg",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "sky",
+      "value": "#81c4e7",
+      "use": "Himmel bak drager",
+      "from": "docs/lab/arena/arena.css"
+     }
+    ]
+   },
+   {
+    "id": "rarity",
+    "name": "Sjeldenhet",
+    "tokens": [
+     {
+      "id": "common",
+      "value": "#d5f4ff",
+      "use": "Common",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "uncommon",
+      "value": "#7fffc2",
+      "use": "Uncommon",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "rare",
+      "value": "#77ccff",
+      "use": "Rare",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "epic",
+      "value": "#e4acff",
+      "use": "Epic",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "legendary",
+      "value": "#ffdf71",
+      "use": "Legendary",
+      "from": "docs/lab/arena/arena.css"
+     }
+    ]
+   },
+   {
+    "id": "material",
+    "name": "Materialer",
+    "tokens": [
+     {
+      "id": "panel",
+      "value": "linear-gradient(170deg,var(--ds-enamel-high),var(--ds-enamel) 62%,var(--ds-enamel-low))",
+      "use": "Emaljert panel",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "plate",
+      "value": "linear-gradient(#fff6bd,#ffdf79 35%,#ffae32 82%,#f39326)",
+      "use": "Gullknapp",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "lift",
+      "value": "inset 0 2px 1px #b7e9ff66,0 2px 0 1px #071932,0 6px 13px #061c3661",
+      "use": "Løft på knapp og panel",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "gold-lift",
+      "value": "inset 0 2px 0 #ffffdd,0 3px #984019,0 4px 6px #04193899",
+      "use": "Løft på gullknapp",
+      "from": "docs/lab/arena/arena.css"
+     }
+    ]
+   },
+   {
+    "id": "type",
+    "name": "Typografi",
+    "tokens": [
+     {
+      "id": "display",
+      "value": "Georgia,'Times New Roman',serif",
+      "use": "Overskrifter",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "body",
+      "value": "system-ui,-apple-system,'Segoe UI',sans-serif",
+      "use": "Brødtekst og knapper",
+      "from": "docs/lab/arena/arena.css"
+     }
+    ]
+   },
+   {
+    "id": "shape",
+    "name": "Form",
+    "tokens": [
+     {
+      "id": "round-panel",
+      "value": "18px",
+      "use": "Hjørner på panel",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "round-button",
+      "value": "14px",
+      "use": "Hjørner på knapp",
+      "from": "docs/lab/arena/arena.css"
+     },
+     {
+      "id": "touch",
+      "value": "44px",
+      "use": "Minste trykkflate",
+      "from": "design/ART-DIRECTION.md"
+     }
+    ]
+   },
+   {
+    "id": "motion",
+    "name": "Bevegelse",
+    "tokens": [
+     {
+      "id": "quick",
+      "value": "140ms",
+      "use": "Svar på trykk",
+      "from": "docs/style.css"
+     },
+     {
+      "id": "strike",
+      "value": "820ms",
+      "use": "Lengden på Strike",
+      "from": "src/lab/arena/feel.mjs"
+     },
+     {
+      "id": "spell",
+      "value": "1080ms",
+      "use": "Lengden på Skill",
+      "from": "src/lab/arena/feel.mjs"
+     },
+     {
+      "id": "ultimate",
+      "value": "1520ms",
+      "use": "Lengden på Ultimate",
+      "from": "src/lab/arena/feel.mjs"
+     }
+    ]
+   }
+  ],
+  "lights": [
+   {
+    "use": "Himmel",
+    "color": "#fff6f2",
+    "power": "1.37"
+   },
+   {
+    "use": "Sol",
+    "color": "#fff0d8",
+    "power": "2.32"
+   },
+   {
+    "use": "Kantlys",
+    "color": "#ffefdf",
+    "power": "3.5"
+   }
+  ]
+ },
  "notes": [
   "PROJECT-STATUS.md",
   "ROADMAP.md",
@@ -15,7 +264,8 @@
   "design/ART-DIRECTION.md",
   "design/PRODUCTION-ARCHITECTURE-2.md",
   "design/DEVELOPMENT-CENTER.md",
-  "studio/README.md"
+  "studio/README.md",
+  "design/FUNCTIONS-LAB.md"
  ],
  "parts": [
   {
@@ -3395,8 +3645,19 @@
    "result": "[Modelltesten](qa/foundation.test.mjs) sjekket alle 50 kampmodeller. Den største bruker 35 av 36 deler. Alle 50 animerte GLB-filer ble eksportert og lest tilbake med fire animasjoner hver."
   }
  ],
- "next": "å prøve én art til per ny kroppstype og se om spillere kjenner igjen både arten og familien i liten størrelse. Før samlingen utvides, må vi også gi plass til [flere spor på øya](KNOWN-ISSUES.md).",
+ "next": "å la eieren prøve kampversjonene i [Functions Lab](design/FUNCTIONS-LAB.md) og velge retning for dyrking. Hovedspillet er fryst imens.",
  "milestones": [
+  {
+   "no": "0",
+   "name": "Functions Lab",
+   "goal": "Eieren kan prøve, sammenligne og godkjenne versjoner av kamp og dyrking i Development Center uten at hovedspillet endres.",
+   "status": "review",
+   "label": "Pågår",
+   "owner": "Claude",
+   "depends": [],
+   "issues": [],
+   "evidence": "Combat Lab er bygget og testet i nettleser 24. desember 2026. Eieren har ikke godkjent en ny versjon ennå."
+  },
   {
    "no": "1",
    "name": "Production Foundation",
@@ -3415,7 +3676,7 @@
    "name": "Gjenbruk i praksis",
    "goal": "Gi én art til hver av de to nye kroppstypene. Vis at ansikt, farger, mønster og særtrekk kan tilpasses uten en ny kopi av hele modellen. Sammenlign på telefon og i enkel grafikk.",
    "status": "planned",
-   "label": "Neste mål",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "1"
@@ -3428,7 +3689,7 @@
    "name": "Flere arter og former",
    "goal": "Prøv første nye art fra ny oppskrift til oppdrag, inkludert spor, leksjoner, lagring og kamp. Utvid i små grupper og tell stadier som faktisk kan oppleves.",
    "status": "planned",
-   "label": "Planlagt",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "2"
@@ -3447,7 +3708,7 @@
    "name": "En sammenhengende reise",
    "goal": "La spilleren reise fra Emberfall til Frostspire og tilbake med samme lag. Ta vare på tidligere løste isbaner. La nye spillere finne veien fra øya til sitt første eventyr uten hjelp.",
    "status": "planned",
-   "label": "Planlagt",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "3"
@@ -3462,7 +3723,7 @@
    "name": "Langtidstest og utgivelse",
    "goal": "Følg nye og etablerte spillere over flere uker. Test pauser, ulike lag, gamle lagringer, oppdatering uten nett og ytelse på fysiske telefoner. Dokumenter og rett feil som stanser reisen eller kan koste spilleren fremdrift.",
    "status": "planned",
-   "label": "Planlagt",
+   "label": "På vent",
    "owner": null,
    "depends": [
     "4"
@@ -3484,10 +3745,24 @@
   },
   {
    "title": "Development Center med direkte 3D-visning",
+   "status": "actual",
+   "label": "Ferdig",
+   "owner": "Claude",
+   "source": null
+  },
+  {
+   "title": "Functions Lab med Combat Lab, inspirasjon og designsystem",
    "status": "review",
    "label": "Til gjennomgang",
    "owner": "Claude",
-   "source": null
+   "source": "design/FUNCTIONS-LAB.md"
+  },
+  {
+   "title": "Prøve kampversjonene og velge retning",
+   "status": "planned",
+   "label": "Venter på eieren",
+   "owner": "Eieren",
+   "source": "design/FUNCTIONS-LAB.md"
   },
   {
    "title": "Kartlegge kilder, modeller, avhengigheter og verktøy",
@@ -3578,31 +3853,29 @@
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Direkte 3D-visning av alle ressurser, og plass til egne referanser",
-   "source": null,
+   "assignment": "Functions Lab og Combat Lab",
+   "source": "design/FUNCTIONS-LAB.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/asset-viewer",
-   "base": "ce10a45",
+   "branch": "claude/functions-lab",
+   "base": "2f3f8ea",
    "paths": [
     "docs/development-center/",
     "src/devcenter/",
     "studio/development-center/",
-    "qa/development-center*",
-    "design/DEVELOPMENT-CENTER.md",
-    "AGENTS.md",
-    "package.json"
+    "development-center/",
+    "qa/",
+    "design/",
+    "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, README.md"
    ],
    "tests": [
-    "Lokalt 24. desember 2026 med Node 22 og Chromium",
-    "npm run studio: 48 og 391 tester besto",
-    "npm run foundation:check: 58 tester besto",
-    "npm run devcenter:mobile: 20 sider i fire skjermstørrelser, med kontroll av at 3D-modellene tegnes",
-    "node qa/mobile.cjs: spillets mobiltest besto",
-    "To agenter prøvde siden som nye brukere på en simulert telefon. Funnene om siden er rettet eller ført opp.",
-    "Ikke prøvd: Safari, fysisk telefon og opplasting til en ekte delt mappe"
+    "npm run devcenter:check: 32 av 32",
+    "npm run devcenter:mobile: 320x568, 568x320, 390x844 og 1280x800",
+    "npm run studio: 415 av 415 og 48 av 48",
+    "npm run foundation:check: 58 av 58",
+    "qa/mobile.cjs: fire løp gjennom spillet"
    ],
-   "handoff": "Eieren ser gjennom og godkjenner. Deretter blir den nye siden synlig på nett.",
+   "handoff": "Eieren prøver Combat Lab og gir tilbakemelding. ChatGPT kan se gjennom pull requesten.",
    "blockers": []
   },
   {
@@ -3709,11 +3982,11 @@
  "sources": [
   {
    "path": "PROJECT-STATUS.md",
-   "sha256": "3e6b4d730771"
+   "sha256": "4533d36c0e99"
   },
   {
    "path": "ROADMAP.md",
-   "sha256": "18432c1437c3"
+   "sha256": "c8db6dc9fd6a"
   },
   {
    "path": "KNOWN-ISSUES.md",
@@ -3721,11 +3994,11 @@
   },
   {
    "path": "DECISIONS.md",
-   "sha256": "e8f7640eea0f"
+   "sha256": "75004095f9e9"
   },
   {
    "path": "design/ART-DIRECTION.md",
-   "sha256": "ae4177b86c09"
+   "sha256": "8044e7ec0670"
   },
   {
    "path": "design/PRODUCTION-ARCHITECTURE-2.md",
@@ -3741,7 +4014,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "6b2c70d399f6"
+   "sha256": "8f3d23c97479"
   },
   {
    "path": ".github/workflows/studio-qa.yml",
@@ -3749,7 +4022,11 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "d41900fb4a31"
+   "sha256": "8be93ae58dae"
+  },
+  {
+   "path": "studio/development-center/tokens.json",
+   "sha256": "0256cd50c3f1"
   }
  ]
 }

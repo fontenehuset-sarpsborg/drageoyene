@@ -1,5 +1,7 @@
 # Arbeid med Dragon Isles
 
+**Fra 24. desember 2026 er hovedspillet fryst.** Nye funksjoner prøves, formes og godkjennes først i [Functions Lab](design/FUNCTIONS-LAB.md). Det gjelder både Claude og ChatGPT. Bare eieren kan godkjenne, og ingenting bygges inn i spillet før en versjon er merket Ready for Integration og eieren har bekreftet det.
+
 Start med [prosjektstatus](PROJECT-STATUS.md). Finn målet for denne runden i [veikartet](ROADMAP.md) og sjekk [åpne saker](KNOWN-ISSUES.md). Bruk [spilldesignet](GAME-DESIGN.md) for spilleropplevelsen og [stilarket](design/ART-DIRECTION.md) for utseende og bevegelse. Avklar hvilken spillmodus endringen gjelder. Spillet har engelsk grensesnitt. Prosjektnotater kan skrives på norsk.
 
 ## Fra oppdrag til spilltest
@@ -20,7 +22,11 @@ Start med [prosjektstatus](PROJECT-STATUS.md). Finn målet for denne runden i [v
 
 ## Eierens referanser
 
-Se etter stilbilder og 3D-filer fra eieren før du lager en ny modell eller effekt. De ligger i et eget privat repo som [Development Center](design/DEVELOPMENT-CENTER.md#referanser-fra-eieren) beskriver. Mangler du tilgang, si fra til eieren.
+Se etter stilbilder og 3D-filer fra eieren før du lager en ny modell eller effekt. De ligger i et eget privat repo som [Functions Lab](design/FUNCTIONS-LAB.md#delt-arbeidsområde) beskriver. Hent bare det kategoriene på referansen dekker. Mangler du tilgang, si fra til eieren.
+
+## Når ChatGPT ser gjennom arbeidet
+
+Vurder arkitektur, kodekvalitet, gjenbruk, spillmekanikk, brukervennlighet, ytelse, skalering, sikkerhet og langsiktige følger. Skriv funnene i pull requesten med fil, konkret situasjon og alvorlighetsgrad. Skill mellom det du har prøvd og det du har lest deg til.
 
 ## Bygg og kontroller
 
@@ -32,6 +38,8 @@ Bruk Node 24 og `npm ci` i en ny arbeidskopi. Nettlesertestene trenger Playwrigh
 | Rede eller spor | `npm run nursery:test`, `npm run collection:test`. Bruk `QA_FULL_BROOD=1 node qa/world-breeding-mobile.cjs` for hele slektstreet. |
 | Eventyr eller kamp | `npm run adventure:test`, `npm run emberfall:test`, `npm run emberfall:balance`. Prøv levende 3D med `QA_LIVE=1 node qa/adventure-mobile.cjs`. |
 | Delte regler eller lagring | `npm run studio` og relevant oppgraderingstest fra [README](README.md). |
+| Laboratorier, kampversjoner eller arbeidsområde | `npm run devcenter`, `npm run devcenter:check` og `npm run devcenter:mobile`. Se [Functions Lab](design/FUNCTIONS-LAB.md). |
+| Kampreglene i `docs/lab/arena/` eller `src/lab/arena/` | Kjør også `npm run devcenter:check`. Combat Lab bygges av de samme filene og stopper hvis et uttrykk er flyttet. |
 | Prosjektnotater, arter, deler, bygg eller agentoppdrag | `npm run devcenter`, så `npm run devcenter:check`. Se [Development Center](design/DEVELOPMENT-CENTER.md). |
 | Frostspire | `npm run frostspire:test`. Kontroller retur til Emberfall med uendret øylagring. |
 

@@ -94,7 +94,7 @@ export function strip(label,items,value,pick){
   return node
 }
 export function player(target,total){
-  const play=el('button',{type:'button',class:'gold',onclick:()=>{target.play(!target.playing);sync()}})
+  const play=el('button',{type:'button',onclick:()=>{target.play(!target.playing);sync()}})
   const range=el('input',{type:'range',min:0,max:1000,value:0,'aria-label':'Tidslinje',oninput:()=>target.seek(range.value/1000)})
   const clock=el('span',{class:'clock'})
   function sync(p){
@@ -103,4 +103,34 @@ export function player(target,total){
   }
   target.follow((p)=>sync(p));sync(0)
   return el('div',{class:'player'},play,range,clock)
+}
+// Several choices at once. "add" lets the owner type a new option.
+export function multi(label,options,values,change,add){
+  const chosen=new Set(values),box=el('div',{})
+  const chip=(v,text)=>el('label',{},el('input',{type:'checkbox',value:v,checked:chosen.has(v),onchange:e=>{e.target.checked?chosen.add(v):chosen.delete(v);change([...chosen])}}),el('span',{},text))
+  const draw=()=>{const known=new Set(options.map(o=>o[0]));fill(box,[...options,...[...chosen].filter(v=>!known.has(v)).map(v=>[v,v])].map(o=>chip(...o)))}
+  draw()
+  const field=add&&el('input',{'aria-label':add,placeholder:add,maxlength:60,onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();put()}}})
+  const put=()=>{const v=field.value.trim();if(v){chosen.add(v);field.value='';draw();change([...chosen])}}
+  // A word typed but not added still counts when the form is saved.
+  field?.addEventListener('focus',()=>{const form=field.closest('form');if(form)form.addEventListener('submit',put,true);else field.addEventListener('change',put)},{once:true})
+  return el('fieldset',{class:'choices wrap many'},el('legend',{},label),box,add&&el('div',{class:'addword'},field,el('button',{type:'button',onclick:put},'Legg til')))
+}
+export function field(label,node){const id='f'+Math.random().toString(36).slice(2,9);node.id=id;return el('div',{class:'field'},el('label',{for:id},label),node)}
+// A bottom sheet on phones and a centred panel on wide screens.
+export function sheet(title,build){
+  const body=el('div',{class:'sheetbody'}),d=el('dialog',{class:'sheetbox','aria-label':title},el('div',{class:'sheethead'},el('h2',{},title),el('button',{type:'button',class:'round','aria-label':'Lukk',onclick:()=>d.close()},'×')),body)
+  d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()})
+  fill(body,build(()=>d.close()));document.body.append(d);d.showModal()
+  return d
+}
+// A numeric setting with a mark at the shipped value and a way back to it.
+export function dial(label,value,[lo,hi,step],base,change,hint,unit=''){
+  const show=n=>number(n)+unit
+  const out=el('output',{},show(value)),reset=el('button',{type:'button',class:'plain',onclick:()=>{range.value=base;set(base)}},'Tilbake til '+show(base))
+  const range=el('input',{type:'range',min:lo,max:hi,step,value,'aria-label':label,oninput:()=>set(Number(range.value))})
+  const set=n=>{out.textContent=show(n);node.classList.toggle('changed',n!==base);reset.hidden=n===base;change(n)}
+  const node=el('div',{class:'dial'+(value!==base?' changed':'')},el('div',{class:'dialtop'},el('span',{},label),out),range,el('div',{class:'dialfoot'},hint&&el('small',{},hint),reset))
+  reset.hidden=value===base
+  return node
 }

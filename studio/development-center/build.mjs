@@ -13,7 +13,7 @@ import * as Arena from '../../docs/lab/arena/rules.mjs'
 const root=new URL('../../',import.meta.url)
 const read=path=>readFileSync(new URL(path,root),'utf8')
 export const target='docs/development-center/data.json'
-const sources=['PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','docs/species.mjs','src/lab/bloodline/anatomy.ts','package.json','.github/workflows/studio-qa.yml','studio/development-center/records.json']
+const sources=['PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','docs/species.mjs','src/lab/bloodline/anatomy.ts','package.json','.github/workflows/studio-qa.yml','studio/development-center/records.json','studio/development-center/tokens.json']
 
 const months=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember']
 export function norwegianDate(text){
@@ -44,8 +44,23 @@ function glbs(dir='docs'){
 }
 
 // Project notes are read inside the portal, from the same commit as the data.
-export const notes=['PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','GAME-DESIGN.md','AGENTS.md','CLAUDE.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','design/DEVELOPMENT-CENTER.md','studio/README.md']
+export const notes=['PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','GAME-DESIGN.md','AGENTS.md','CLAUDE.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','design/DEVELOPMENT-CENTER.md','studio/README.md','design/FUNCTIONS-LAB.md']
 export const documents=()=>Object.fromEntries(notes.map(path=>[path,read(path)]))
+
+// Values an owner can compare with the game. Each token must still occur in the
+// file it names, so the design system cannot drift away from Dragon Isles.
+const tokens=()=>JSON.parse(read('studio/development-center/tokens.json'))
+export function design(){
+  const {groups}=tokens()
+  const book=read('src/lab/bloodline/scene.ts')
+  const lights=[['HemisphereLight','Himmel'],['key=new T.DirectionalLight','Sol'],['kick=new T.DirectionalLight','Kantlys']].map(([name,use])=>{
+    const m=book.slice(book.indexOf(name)).match(/\('(#[0-9a-f]{6})'(?:,'#[0-9a-f]{6}')?,([\d.]+)\)/i)
+    assert.ok(m,'Light moved: '+name)
+    return {use,color:m[1],power:m[2]}
+  })
+  return {groups,lights}
+}
+export const tokenCSS=()=>'/* Built from studio/development-center/tokens.json. */\n:root{\n'+tokens().groups.flatMap(g=>g.tokens).map(t=>'  --ds-'+t.id+':'+t.value+';').join('\n')+'\n}\n'
 
 export async function snapshot(){
   const records=JSON.parse(read('studio/development-center/records.json'))
@@ -99,7 +114,7 @@ export async function snapshot(){
   }
   const effects=Arena.ids.map(id=>({id,moves:Arena.allMoves.map(move=>{const m=Arena.profile(id).moves[move];return {move,name:m.name,element:m.element,desc:m.desc,ally:!!m.ally,spread:!!(m.spread||m.splashHeal)}})}))
   return {
-    schema:2,notes,parts,clips,buildings,effects,references:records.references,evidence,recordsUpdated:records.updated,goal:300,forms,species,families,candidates:records.candidates,
+    schema:3,design:design(),notes,parts,clips,buildings,effects,references:records.references,evidence,recordsUpdated:records.updated,goal:300,forms,species,families,candidates:records.candidates,
     rules:rules.filter(r=>!families.some(f=>f.rule===r.text)),models,
     tests:rows(verification).map(([area,result])=>({area,result})),
     next:verification.match(/^Neste mål er (.+)$/m)?.[1]??null,
@@ -114,11 +129,13 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   if(process.argv.includes('--check')){
     const {generated,...current}=JSON.parse(read(target))
     assert.deepEqual(JSON.parse(read('docs/development-center/docs.json')),documents(),'Stale notes. Run npm run devcenter.')
+    assert.equal(read('docs/development-center/system/tokens.css'),tokenCSS(),'Stale tokens. Run npm run devcenter.')
     assert.deepEqual(current,JSON.parse(JSON.stringify(data)),'Stale snapshot. Run npm run devcenter.')
   }else{
     let commit=null
     try{commit=execFileSync('git',['rev-parse','--short=7','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim()}catch{}
     writeFileSync(new URL(target,root),JSON.stringify({generated:{at:new Date().toISOString(),parentCommit:commit},...data},null,1)+'\n')
+    writeFileSync(new URL('docs/development-center/system/tokens.css',root),tokenCSS())
     writeFileSync(new URL('docs/development-center/docs.json',root),JSON.stringify(documents())+'\n')
   }
   console.log(data.species.length+' species, '+data.forms.total+' forms, '+data.milestones.length+' milestones, '+data.issues.length+' issues, evidence '+data.evidence)

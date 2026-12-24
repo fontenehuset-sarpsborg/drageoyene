@@ -238,8 +238,7 @@ export function assetTiles(){
     el('a',{href:'#bygg'},buildingThumb(n('grove')),el('strong',{},'Bygg'),el('span',{},data.buildings.length+' modeller')),
     el('a',{href:'#animasjoner'},face(dragon('voltclaw')),el('strong',{},'Animasjoner'),el('span',{},data.clips.length+' grunnbevegelser')),
     el('a',{href:'#effekter'},thumb(1),el('strong',{},'Effekter'),el('span',{},data.effects.length*5+' kampeffekter')),
-    el('a',{href:'#egg'},buildingThumb(n('egg')),el('strong',{},'Egg'),el('span',{},data.species.length+' egg')),
-    el('a',{class:'own',href:'#referanser'},el('strong',{},'Dine referanser'),el('span',{},'Legg til stilbilder og 3D-filer')))
+    el('a',{href:'#egg'},buildingThumb(n('egg')),el('strong',{},'Egg'),el('span',{},data.species.length+' egg')))
 }
 // Pausing or slowing one panel must not freeze the next one.
 export function leave(){ticket++;viewer?.rest();effects?.speed(1)}

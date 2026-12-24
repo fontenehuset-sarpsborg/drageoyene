@@ -215,3 +215,9 @@ Use the raised teal and blue surfaces in docs/voyage.css with warm brass rims, u
 The two WebP sheets use four rows and four columns with transparent gutters, indexed left to right from zero. docs/emblems.webp covers navigation, island actions, resources and account controls. docs/sigils.webp covers elemental marks, action glyphs, weather and items. Keep the crop proportions and precache both files. Provide an accessible name for every icon-only control.
 
 Use the split island dock in landscape and two rows in portrait. Outside the island, reserve the left edge for navigation in landscape and the lower edge in portrait. Keep the current book filter visible after a refresh. Verify the active egg countdown with large resource counts, the Daily refresh control, the smallest shop dialog and keyboard focus. Run qa/interface-mobile.cjs with Playwright and Chromium at 320 × 568, 390 × 844, 568 × 320, 667 × 375 and 844 × 390. Also run the combat, sanctuary, evolution, island and breeding journeys before release.
+
+## Shared design system
+
+Development Center uses the same enamel panels, brass edges, gold plate and serif titles as the arena. The values live in `studio/development-center/tokens.json`, each with the game file it comes from. The game does not read that file, so changing the portal never changes the game. See [Functions Lab](FUNCTIONS-LAB.md#designsystem).
+
+Keep one gold action per panel. Show a selected option with a gold outline and gold text, not with a gold plate. Keep decoration away from long text, and test new screens at 320 × 568 first.

@@ -1,0 +1,35 @@
+/* Built from studio/development-center/tokens.json. */
+:root{
+  --ds-night:#071f40;
+  --ds-enamel-low:#0b203c;
+  --ds-enamel:#103251;
+  --ds-enamel-high:#255b83;
+  --ds-edge:#44749a;
+  --ds-brass:#f9c56a;
+  --ds-gold:#ffdf8b;
+  --ds-ink:#4b2409;
+  --ds-text:#ffffff;
+  --ds-soft:#bbdbef;
+  --ds-life:#28d682;
+  --ds-danger:#ff6d50;
+  --ds-focus:#78faff;
+  --ds-sky:#81c4e7;
+  --ds-common:#d5f4ff;
+  --ds-uncommon:#7fffc2;
+  --ds-rare:#77ccff;
+  --ds-epic:#e4acff;
+  --ds-legendary:#ffdf71;
+  --ds-panel:linear-gradient(170deg,var(--ds-enamel-high),var(--ds-enamel) 62%,var(--ds-enamel-low));
+  --ds-plate:linear-gradient(#fff6bd,#ffdf79 35%,#ffae32 82%,#f39326);
+  --ds-lift:inset 0 2px 1px #b7e9ff66,0 2px 0 1px #071932,0 6px 13px #061c3661;
+  --ds-gold-lift:inset 0 2px 0 #ffffdd,0 3px #984019,0 4px 6px #04193899;
+  --ds-display:Georgia,'Times New Roman',serif;
+  --ds-body:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ds-round-panel:18px;
+  --ds-round-button:14px;
+  --ds-touch:44px;
+  --ds-quick:140ms;
+  --ds-strike:820ms;
+  --ds-spell:1080ms;
+  --ds-ultimate:1520ms;
+}
