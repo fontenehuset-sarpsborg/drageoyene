@@ -1,0 +1,59 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "minigames",
+ "name": "Mini Games",
+ "playable": false,
+ "today": "Spillet har isbanene i Frostspire og gåtene i Adventure.",
+ "versions": [
+  {
+   "id": "minigames-a",
+   "letter": "A",
+   "name": "Existing Puzzles",
+   "note": "Isbanene og gåtene som finnes i spillet.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "38803bd8ac996f1998f8dcdaf5b7698bbe2721630f0420c8876c69249c01a3da"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/frostspire",
+  "src/adventure/puzzles.ts"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/minigames.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "src/adventure/puzzles.ts": "fe6fc1b25e33"
+ }
+}

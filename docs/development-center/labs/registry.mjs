@@ -6,6 +6,8 @@ export const tabs=Object.freeze([['play','Play / Test'],['configuration','Config
 export const labs=Object.freeze([
   {id:'combat',name:'Combat',about:'Test kamper, regler og kampskjerm.',module:'../combat/lab.mjs',rules:combat,
     today:'Arena er tre mot tre med 11 drager. Hver drage har fem angrep, og motstanderens neste trekk vises på forhånd. Kampene har ingen tilfeldighet.',
+    code:{placement:['src/devcenter/combat/layout.ts','docs/lab/arena/layout.mjs','docs/development-center/combat/skins.css'],settings:['docs/development-center/combat/config.mjs'],rules:['docs/development-center/combat/engine.mjs','studio/development-center/combat-engine.cjs'],screen:['docs/development-center/combat/lab.mjs']},style:['design/ART-DIRECTION.md#combat-70--battle-feel','design/ART-DIRECTION.md#shared-design-system'],issues:['K09','K10','K11'],
+    addVersion:'Add an entry in seeds() in docs/development-center/combat/config.mjs with a new id and letter. Never change an existing entry. The look may differ from the game; list how in the note.',
     sources:['docs/lab/arena/rules.mjs','docs/lab/arena/matchups.mjs','src/lab/arena/app.ts','src/adventure/combat.mjs'],
     sets:['Combat UI Concepts','Attack Selection','Dragon Positioning','Boss Battles','Health Bars','Spell Effects','Camera Angles'],
     docs:[['Kampmotoren','Laboratoriet bruker spillets egen kampmotor. Når pakken bygges, blir faste tall byttet ut med innstillingene dine. Med standardoppsettet gir motoren samme resultat som spillet, tur for tur. Det kontrolleres av en automatisk test.'],

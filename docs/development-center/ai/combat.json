@@ -1,0 +1,196 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "combat",
+ "name": "Combat",
+ "playable": true,
+ "today": "Arena er tre mot tre med 11 drager. Hver drage har fem angrep, og motstanderens neste trekk vises på forhånd. Kampene har ingen tilfeldighet.",
+ "versions": [
+  {
+   "id": "combat-a",
+   "letter": "A",
+   "name": "Existing Combat",
+   "note": "Kampen slik den er i spillet i dag. Bruk den som målestokk.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "engine": "370dc25916f21ec3",
+   "content": "7018d4794af47525cc3c0c885d44a960018c488c4bb7b8c10e113c6446be7347"
+  },
+  {
+   "id": "combat-b",
+   "letter": "B",
+   "name": "Experimental Combat",
+   "note": "Et forslag fra Claude: en smartere og litt sterkere motstander. Samspill mellom dragene lønner seg mer, og elementene betyr litt mindre.",
+   "scope": "both",
+   "stage": "prototype",
+   "approval": "none",
+   "madeBy": "Claude",
+   "engine": "370dc25916f21ec3",
+   "diffFrom": "combat-a",
+   "diff": [
+    [
+     "rules",
+     "Motstanderens tenkemåte",
+     "Som i spillet",
+     "Smart"
+    ],
+    [
+     "rules",
+     "Motstandernes liv",
+     "100 %",
+     "110 %"
+    ],
+    [
+     "rules",
+     "Motstandernes angrep",
+     "100 %",
+     "110 %"
+    ],
+    [
+     "rules",
+     "Kritisk treff",
+     "1.25",
+     "1.5"
+    ],
+    [
+     "rules",
+     "Sterkt element",
+     "1.45",
+     "1.3"
+    ],
+    [
+     "rules",
+     "Motstand",
+     "0.76",
+     "0.86"
+    ],
+    [
+     "rules",
+     "Merkebonus",
+     "1.2",
+     "1.3"
+    ]
+   ],
+   "content": "cee67f132c7bd908c0bbb452925a8e55fc903bf51bc4c3c84fd7c7bc74f522a1"
+  },
+  {
+   "id": "combat-c",
+   "letter": "C",
+   "name": "Alternative UI",
+   "note": "Et forslag fra Claude: samme kamp som A, men med angrepene nederst der tommelen når dem.",
+   "scope": "design",
+   "stage": "prototype",
+   "approval": "none",
+   "madeBy": "Claude",
+   "engine": "370dc25916f21ec3",
+   "diffFrom": "combat-a",
+   "diff": [
+    [
+     "look",
+     "Plassering av angrep",
+     "Midt på banen",
+     "Nederst ved tommelen"
+    ],
+    [
+     "look",
+     "Livsmålere",
+     "Navn og element",
+     "Stor måler"
+    ],
+    [
+     "look",
+     "Angrepsknapper",
+     "Runde",
+     "Kort"
+    ]
+   ],
+   "content": "79c30dca5d33baae94fe6d81401eed6aa97d448277013c4cbf10f397cba35e07"
+  }
+ ],
+ "evidence": [],
+ "issues": [
+  {
+   "id": "K09",
+   "name": "Nivåer i Combat Lab",
+   "risk": "Arena har ikke nivåer i spillet. Laboratoriet øker liv og angrep med et fast tillegg per nivå. En versjon som bygger på nivåer, trenger egne regler før den kan inn i spillet."
+  },
+  {
+   "id": "K10",
+   "name": "Den smarte motstanderen",
+   "risk": "Den velger det beste trekket akkurat nå og vurderer ikke svaret fra spilleren. Målinger mot den sier lite om dyktige spillere."
+  },
+  {
+   "id": "K11",
+   "name": "Kampmotoren og nye spillregler",
+   "risk": "Combat Lab bytter ut bestemte uttrykk i spillets kode når det bygges. Endres de, stopper byggingen til sømmen er oppdatert. Versjoner som er lagret før endringen, viser et varsel."
+  }
+ ],
+ "code": {
+  "placement": [
+   "src/devcenter/combat/layout.ts",
+   "docs/lab/arena/layout.mjs",
+   "docs/development-center/combat/skins.css"
+  ],
+  "settings": [
+   "docs/development-center/combat/config.mjs"
+  ],
+  "rules": [
+   "docs/development-center/combat/engine.mjs",
+   "studio/development-center/combat-engine.cjs"
+  ],
+  "screen": [
+   "docs/development-center/combat/lab.mjs"
+  ]
+ },
+ "gameSources": [
+  "docs/lab/arena/rules.mjs",
+  "docs/lab/arena/matchups.mjs",
+  "src/lab/arena/app.ts",
+  "src/adventure/combat.mjs"
+ ],
+ "addVersion": "Add an entry in seeds() in docs/development-center/combat/config.mjs with a new id and letter. Never change an existing entry. The look may differ from the game; list how in the note.",
+ "style": [
+  "design/ART-DIRECTION.md#combat-70--battle-feel",
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/combat.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "src/devcenter/combat/layout.ts": "1dca5f7408b3",
+  "docs/lab/arena/layout.mjs": "6a01377c3815",
+  "docs/development-center/combat/skins.css": "f7982bb884c5",
+  "docs/development-center/combat/config.mjs": "a98c941d19ef",
+  "docs/development-center/combat/engine.mjs": "eec20b401637",
+  "studio/development-center/combat-engine.cjs": "55372c053a48",
+  "docs/development-center/combat/lab.mjs": "c7657bec93d9",
+  "docs/lab/arena/rules.mjs": "59939799daa4",
+  "docs/lab/arena/matchups.mjs": "3c98db8aa8c4",
+  "src/lab/arena/app.ts": "e2481748c5a1",
+  "src/adventure/combat.mjs": "66edd8876ad8"
+ }
+}

@@ -140,8 +140,8 @@ test('Nothing is sent to a public repo or with a bad key',async()=>{
 })
 test('The brief keeps a visual reference away from the mechanics',async()=>{
   const ws=await openWorkspace(memoryDriver()),r=await add(ws,1,{title:'Fin meny',take:'Avrundede kort',dislikes:'Gemer',priority:1,pins:[{x:.5,y:.25,text:'denne knappen'}]}),lab=labs[0]
-  const t=developmentBrief({lab,task:'Ny plassering av knapper',refs:[r],versions:versionsOf(ws,lab),repo:'o/r',feedback:[{kind:'Feil',rating:2,text:'For tregt'}],date:new Date('2026-12-24')})
-  for(const x of ['Gjelder bare: Visual Design (form, flater og uttrykk)','sier ingenting om spillmekanikken','Avrundede kort','Gemer','50 % fra venstre, 25 % fra toppen','For tregt','ligger bare på eierens enhet','Hovedspillet er fryst','Ingen versjon er godkjent'])assert.ok(t.includes(x),x)
+  const t=developmentBrief({lab,task:'Ny plassering av knapper',refs:[r],versions:versionsOf(ws,lab),repo:'o/r',feedback:[{id:'feedback-1',added:'2026-12-24',kind:'Feil',rating:2,text:'For tregt'}],date:new Date('2026-12-24')})
+  for(const x of ['Gjelder bare: Visual Design (form, flater og uttrykk)','sier ingenting om spillmekanikken','Avrundede kort','Gemer','50 % fra venstre, 25 % fra toppen','For tregt','ligger bare på eierens enhet','Hovedspillet er fryst','Ikke godkjent'])assert.ok(t.includes(x),x)
   assert.ok(developmentBrief({lab,refs:[r],repo:'o/r',shared:()=>true}).includes('`'+filePath(r.file)+'` i det private repoet `o/r`'))
   assert.equal(categories.length,16);assert.ok(library(ws,{labs:await forSync(ws),repo:'o/r'})['LIBRARY.md'].includes('Fin meny'))
 })

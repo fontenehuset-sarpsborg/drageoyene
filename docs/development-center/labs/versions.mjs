@@ -42,6 +42,6 @@ export function verdicts(ws,lab){
 // Everything the overview files need, judged at the moment they are written.
 export async function forSync(ws){
   const out=[]
-  for(const l of labs){await judge(ws,l);out.push({...l,versions:()=>versionsOf(ws,l),verdicts:()=>verdicts(ws,l),journey:id=>journeyOf(ws,id)})}
+  for(const l of labs){await judge(ws,l);out.push({...l,versions:()=>versionsOf(ws,l),verdicts:()=>verdicts(ws,l),journey:id=>journeyOf(ws,id),evidence:evidence(ws).filter(e=>e.lab===l.id||versionsOf(ws,l).some(v=>v.id===e.version))})}
   return out
 }

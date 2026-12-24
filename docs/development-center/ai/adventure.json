@@ -1,0 +1,62 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "adventure",
+ "name": "Adventure",
+ "playable": false,
+ "today": "Adventure har fire kart med kamper og gåter: Emerald Wilds, Glass Harbour, Drowned Fleet og Sky Kilns.",
+ "versions": [
+  {
+   "id": "adventure-a",
+   "letter": "A",
+   "name": "Existing Adventure",
+   "note": "De fire kartene i Adventure.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "9ac44a621f58583fa19b138ea94c32d347ca4db3858e172098727b1d277b871b"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "src/adventure/story.mjs",
+  "src/adventure/encounters.mjs",
+  "src/adventure/progress.mjs"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/adventure.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "src/adventure/story.mjs": "1d2b369f6675",
+  "src/adventure/encounters.mjs": "f14a155158f6",
+  "src/adventure/progress.mjs": "66bce32479e4"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "events",
+ "name": "Events",
+ "playable": false,
+ "today": "Spillet har en ukesplan for spilleren og en daglig ekspedisjon.",
+ "versions": [
+  {
+   "id": "events-a",
+   "letter": "A",
+   "name": "Existing Week",
+   "note": "Dagens ukesplan og daglige ekspedisjon.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "609ddc6afc3dfd4840e9f98c786867c30f77cb2db5b54676f78bbccdea4fedd7"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/keeper-week.mjs",
+  "docs/game.mjs"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/events.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "docs/keeper-week.mjs": "6ed53fab1dd1",
+  "docs/game.mjs": "35c2ac9c9e42"
+ }
+}

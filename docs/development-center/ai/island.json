@@ -1,0 +1,62 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-lab",
+ "lab": "island",
+ "name": "Island & Building",
+ "playable": false,
+ "today": "Starfall Cay har fire habitater, en lodge og en havn. Tidehaven har bygninger som kan oppgraderes.",
+ "versions": [
+  {
+   "id": "island-a",
+   "letter": "A",
+   "name": "Existing Island",
+   "note": "Øya og bygningene slik de er i spillet.",
+   "scope": "both",
+   "stage": "integrated",
+   "approval": "shipped",
+   "madeBy": "Spillet",
+   "content": "ea1dfdf9b5bccafcbce577b9b1c056e450922249b596a3ad1abc6e7293d3ad19"
+  }
+ ],
+ "evidence": [],
+ "issues": [],
+ "code": {},
+ "gameSources": [
+  "docs/town.mjs",
+  "src/world/habitats.ts",
+  "src/world/lodge.ts"
+ ],
+ "style": [
+  "design/ART-DIRECTION.md#shared-design-system"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "labs/island.json",
+  "holds": "references, comments, feedback, decisions, versions made in the portal",
+  "ifNoAccess": "Work from the brief the owner pasted, and ask for the pictures."
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new version beside the old ones, in its own branch and pull request",
+  "report": [
+   "reference ids used",
+   "tests actually run",
+   "what was not tested"
+  ],
+  "rebuild": "npm run devcenter",
+  "check": "npm run devcenter:check",
+  "ifNoShell": "Write in the pull request that the rebuild remains. Claude runs it."
+ },
+ "sources": {
+  "docs/town.mjs": "083219028c8b",
+  "src/world/habitats.ts": "1000f6a860e5",
+  "src/world/lodge.ts": "2f38263b03d8"
+ }
+}

@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-24T21:53:34.851Z",
-  "parentCommit": "26bc033"
+  "at": "2026-12-24T21:58:40.781Z",
+  "parentCommit": "e1456c8"
  },
  "schema": 3,
  "design": {
@@ -3848,6 +3848,24 @@
    "name": "Frostspire",
    "risk": "Prøven lagrer lokale rekorder uavhengig av Adventure. Før de kobles sammen, test en spiller med eksisterende isrekorder og en annen med uferdig Emberfall. Begge skal beholde sine tidligere prestasjoner.",
    "check": null
+  },
+  {
+   "id": "K09",
+   "name": "Nivåer i Combat Lab",
+   "risk": "Arena har ikke nivåer i spillet. Laboratoriet øker liv og angrep med et fast tillegg per nivå. En versjon som bygger på nivåer, trenger egne regler før den kan inn i spillet.",
+   "check": null
+  },
+  {
+   "id": "K10",
+   "name": "Den smarte motstanderen",
+   "risk": "Den velger det beste trekket akkurat nå og vurderer ikke svaret fra spilleren. Målinger mot den sier lite om dyktige spillere.",
+   "check": null
+  },
+  {
+   "id": "K11",
+   "name": "Kampmotoren og nye spillregler",
+   "risk": "Combat Lab bytter ut bestemte uttrykk i spillets kode når det bygges. Endres de, stopper byggingen til sømmen er oppdatert. Versjoner som er lagret før endringen, viser et varsel.",
+   "check": null
   }
  ],
  "owner": {
@@ -3999,7 +4017,7 @@
   },
   {
    "path": "KNOWN-ISSUES.md",
-   "sha256": "f3432bc9abd1"
+   "sha256": "09bd3fd7c689"
   },
   {
    "path": "DECISIONS.md",
@@ -4023,7 +4041,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "8f3d23c97479"
+   "sha256": "12a655450c28"
   },
   {
    "path": ".github/workflows/studio-qa.yml",

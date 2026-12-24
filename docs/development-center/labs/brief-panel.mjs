@@ -1,6 +1,8 @@
 import {state,el,fill,field} from '../ui.mjs'
-import {developmentBrief} from '../brief.mjs'
-import {versionsOf,verdicts} from './versions.mjs'
+import {briefData,briefText} from '../brief.mjs'
+import {newId} from '../workspace.mjs'
+import {evidence} from '../owner-data.mjs'
+import {versionsOf,journeyOf} from './versions.mjs'
 import {isShared,fetchFile} from '../studio.mjs'
 import {picked} from '../picked.mjs'
 
@@ -20,18 +22,12 @@ export function briefPanel(ws,lab){
     return b
   }))
   async function make(){
-    const chosen=refs.map(id=>ws.get(id)).filter(Boolean),v=versions.find(x=>x.id===base.value),a=versions[0]
-    const differences=lab.rules&&v?.mechanic&&a?.mechanic&&v!==a?[...lab.rules.changes(a.mechanic,v.mechanic),...lab.rules.designChanges(a.design,v.design)]:[]
-    const name=id=>{const x=versions.find(y=>y.id===id);return x?(x.letter||'')+' '+x.name:''}
-    out.value=developmentBrief({lab,versions:versions.map(x=>{
-      // Versions made here exist only as data, so the brief spells them out.
-      const more=lab.rules&&ws.get(x.id)&&x.mechanic&&a?.mechanic&&x!==a?[...lab.rules.changes(a.mechanic,x.mechanic),...lab.rules.designChanges(a.design,x.design)].map(([w,,to])=>w+': '+to).join('; '):''
-      return {...x,note:[x.note,more&&'Avvik fra '+a.letter+': '+more+'.',ws.get(x.id)&&!isShared(ws,x.id)&&'Ligger bare på eierens enhet.'].filter(Boolean).join(' ')}
-    }),task:task.value+(v?'\n\nTa utgangspunkt i versjon '+v.letter+' · '+v.name+'.':''),refs:chosen,differences,
-      feedback:ws.all('feedback',f=>f.lab===lab.id&&f.state!=='Løst').slice(0,30).map(f=>({...f,version:name(f.version)})),decisions:ws.all('decision',d=>d.lab===lab.id),
-      approvals:verdicts(ws,lab),repo:state.data.references.repo,shared:r=>isShared(ws,r.id)})
+    const chosen=refs.map(id=>ws.get(id)).filter(Boolean),v=versions.find(x=>x.id===base.value)
+    const data=briefData({id:newId('brief'),lab,task:task.value,base:v?.id,refs:chosen,versions,journey:id=>journeyOf(ws,id),evidence:evidence(ws).filter(e=>versions.some(x=>x.id===e.version)),
+      feedback:ws.all('feedback',f=>f.lab===lab.id&&f.state!=='Løst'),decisions:ws.all('decision',d=>d.lab===lab.id),repo:state.data.references.repo,shared:r=>isShared(ws,r.id)})
+    out.value=briefText(data);json=JSON.stringify(data,null,1)
     result.hidden=false;result.scrollIntoView({block:'nearest'})
-    await ws.save('brief',{lab:lab.id,title:task.value.trim().slice(0,80)||lab.name,text:out.value,refs})
+    await ws.save('brief',{id:data.id,data,lab:lab.id,title:task.value.trim().slice(0,80)||lab.name,text:out.value,refs})
     // Build the attachments now: a share sheet must open straight from the tap.
     files=[]
     for(const r of chosen.slice(0,10)){try{const b=await fetchFile(ws,r);files.push(new File([b],r.file.name||r.title+'.'+r.file.ext,{type:b.type}))}catch{}}
@@ -39,9 +35,9 @@ export function briefPanel(ws,lab){
     const local=alone=chosen.filter(r=>!isShared(ws,r.id)).length
     say.textContent=local?local+(local===1?' fil ligger':' filer ligger')+' bare på denne enheten. Send dem med oppdraget, eller synkroniser først.':'Oppdraget er klart og lagret.'
   }
-  let files=[],alone=0
+  let files=[],alone=0,json=''
   const send=el('button',{type:'button',hidden:true,onclick:async()=>{try{await navigator.share({text:out.value,files})}catch(e){if(e.name!=='AbortError')say.textContent='Delingen ble ikke fullført. Kopier teksten i stedet.'}}},'Del med bildene')
-  fill(result,out,el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await navigator.clipboard.writeText(out.value);say.textContent='Kopiert. Lim det inn hos Claude eller ChatGPT.'+(alone?' Legg også ved '+(alone===1?'filen':'de '+alone+' filene')+' som bare ligger på denne enheten.':'')}catch{out.focus();out.select();say.textContent='Teksten er markert. Kopier den med menyen på telefonen.'}}},'Kopier oppdraget'),send))
+  fill(result,out,el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await navigator.clipboard.writeText(out.value);say.textContent='Kopiert. Lim det inn hos Claude eller ChatGPT.'+(alone?' Legg også ved '+(alone===1?'filen':'de '+alone+' filene')+' som bare ligger på denne enheten.':'')}catch{out.focus();out.select();say.textContent='Teksten er markert. Kopier den med menyen på telefonen.'}}},'Kopier oppdraget'),send,el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(json);say.textContent='Kopiert som JSON, for en AI som vil ha rene data.'}catch{say.textContent='Nettleseren lot oss ikke kopiere.'}}},'Kopier som JSON')))
   return el('div',{class:'stackform'},el('p',{},'Samler oppgaven, referansene, tilbakemeldingene og reglene i én tekst til Claude eller ChatGPT.'),
     field('Hva skal lages eller forbedres?',task),field('Ta utgangspunkt i',base),
     pool.length?el('details',{},el('summary',{},count),grid):el('p',{},'Ingen referanser ennå. ',el('a',{href:'#lab/'+lab.id+'/inspiration'},'Legg til inspirasjon')),
