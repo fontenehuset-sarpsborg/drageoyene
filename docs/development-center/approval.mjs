@@ -86,7 +86,7 @@ export async function verdict(version,records,owner,current=null){
     return {status,problem:moved?'engine':null,by,stops:[]}
   }
   const reopened=new Set(mine.filter(r=>r.verdict==='reopened').flatMap(r=>r.clears||[])),no=stops.find(x=>x.verdict==='rejected'&&!reopened.has(x.id))
-  const problem=signed.some(m=>m.act==='approve'&&m.record.statement.content!==now)?'changed':stops.length&&signed.length?null:['invalid','revoked','waiting','unsigned'].find(p=>claims.some(c=>c.problem===p))||null
+  const problem=signed.some(m=>m.act==='approve'&&m.record.statement.content!==now)?'changed':stops.length&&signed.length?null:['invalid','revoked','waiting','unsigned'].find(p=>claims.some(c=>c.problem===p&&(p==='waiting'?valid(c):!stops.length)))||null
   const state={status:no?'rejected':'none',problem,by:no?{record:no}:undefined,stops:stops.map(x=>x.id)}
   // The game's own version is what players have. It needs no approval.
   if(version.by==='Spillet'&&version.builtIn&&!no)return {status:'integrated',problem:null,shipped:true}

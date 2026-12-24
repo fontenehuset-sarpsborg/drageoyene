@@ -117,6 +117,8 @@ export function multi(label,options,values,change,add){
   return el('fieldset',{class:'choices wrap many'},el('legend',{},label),box,add&&el('div',{class:'addword'},field,el('button',{type:'button',onclick:put},'Legg til')))
 }
 export function field(label,node){const id='f'+Math.random().toString(36).slice(2,9);node.id=id;return el('div',{class:'field'},el('label',{for:id},label),node)}
+// A short word that something went well.
+export function said(text){document.querySelector('.toast')?.remove();const t=el('div',{class:'toast',role:'status'},text);document.body.append(t);setTimeout(()=>t.remove(),3200)}
 // A bottom sheet on phones and a centred panel on wide screens.
 // "back": the phone's Back gesture closes it instead of leaving the page.
 export function sheet(title,build,{back=false}={}){

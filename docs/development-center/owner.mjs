@@ -44,7 +44,7 @@ export function ownerPage(){
         make.disabled=true;try{await newOwnerKey(ws,label.value.trim()||device());say.textContent='Nøkkelen er laget. Kopier den til Claude, så blir den registrert.';await draw()}catch(e){if(e.save)throw e;say.textContent=e.message;make.disabled=false}}},rows.length?'Lag en nøkkel til':'Lag eiernøkkel')
       fill(box,rows.length?el('ul',{class:'tasks'},rows):el('p',{class:'notice'},'Du har ingen eiernøkkel ennå. Uten den kan ingen versjon bli godkjent.'),
         canSign()?[field('Navn på enheten',label),make]:el('p',{class:'notice'},'Nettleseren støtter ikke signering. Åpne siden i Safari eller Chrome.'),say,
-        el('details',{},el('summary',{},'Slik virker det'),el('ol',{},el('li',{},'Telefonen lager en nøkkel. Den hemmelige delen forlater aldri telefonen eller passordtjenesten din.'),el('li',{},'Claude legger den offentlige delen inn i prosjektet. Før du fletter inn, sjekker du at de tolv tegnene i endringen er de samme som du ser her.'),el('li',{},'Hver godkjenning åpnes med ansikt, fingeravtrykk eller skjermlås. Alle kan kontrollere den, men ingen andre kan lage den.'))),
+        el('details',{},el('summary',{},'Slik virker det'),el('ol',{},el('li',{},'Telefonen lager en nøkkel. Den hemmelige delen forlater aldri telefonen eller passordtjenesten din.'),el('li',{},'Claude legger den offentlige delen inn i prosjektet. Før du godtar endringen i GitHub, sjekker du at de tolv tegnene i endringen er de samme som du ser her.'),el('li',{},'Hver godkjenning åpnes med ansikt, fingeravtrykk eller skjermlås. Alle kan kontrollere den, men ingen andre kan lage den.'))),
         block('Slipp en endring inn i hovedspillet',release(ws)))
     }
     await draw()

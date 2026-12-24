@@ -1,6 +1,6 @@
 // Seven clearly different steps. Tests and reviews show up as evidence with a
 // name on them. Only a signature from the owner's device moves the last three.
-import {el,fill,tag,block,date,field,sheet} from '../ui.mjs'
+import {el,fill,tag,block,date,field,sheet,said} from '../ui.mjs'
 import {versionsOf,judge,journeyOf} from './versions.mjs'
 import {stageName} from '../brief.mjs'
 import {statement,statementId,contentHash,check,actions,steps} from '../approval.mjs'
@@ -9,7 +9,7 @@ import {owner,signingKeys} from '../owner-data.mjs'
 
 const title=v=>(v.letter?v.letter+' · ':'')+v.name
 const problems={unsigned:['Ikke signert','Noen har merket versjonen som godkjent uten din signatur. Den gjelder ikke. Godkjenn på nytt hvis det var deg.'],
-  waiting:['Venter på nøkkelen','Signaturen er gjort med en nøkkel som ikke er registrert i prosjektet ennå. Er det din nøkkel, gjelder den så snart Claude har registrert den.'],
+  waiting:['Venter på nøkkelen','Versjonen er signert. Godkjenningen gjelder når Claude har registrert nøkkelen i prosjektet.'],
   changed:['Endret etterpå','Versjonen er endret etter at du godkjente den. Se på den igjen, og godkjenn på nytt.'],
   engine:['Kampreglene er endret','Reglene som laboratoriet spiller, er endret siden versjonen ble lagret. Det du godkjente, er ikke lenger det du ser. Lag en ny variant og godkjenn den.'],
   invalid:['Ugyldig signatur','En signatur stemmer ikke. Den gjelder ikke. Be Claude undersøke hvor den kom fra.'],
@@ -53,7 +53,7 @@ export function approvalPanel(ws,lab,own={}){
   }
   async function test(v,b){
     b.disabled=true;b.textContent='Tester …'
-    try{const r=await own.selfTest(v);await ws.save('evidence',{lab:lab.id,version:v.id,kind:'auto',result:r.ok?'pass':'fail',by:'Portalen',text:r.text,engine:lab.rules?.engineId,content:await contentHash(v)});say.textContent=title(v)+': '+r.text}catch(e){if(e.save)throw e;say.textContent='Testen stoppet: '+e.message}
+    try{const r=await own.selfTest(v);await ws.save('evidence',{lab:lab.id,version:v.id,kind:'auto',result:r.ok?'pass':'fail',by:'Portalen',text:r.text,engine:lab.rules?.engineId,content:await contentHash(v)});said(r.ok?'Testen besto.':'Testen fant en feil.')}catch(e){if(e.save)throw e;say.textContent='Testen stoppet: '+e.message}
     await again()
   }
   function draw(){
@@ -65,20 +65,20 @@ export function approvalPanel(ws,lab,own={}){
         else{
           if(j.status==='none'&&j.steps[4].state!=='done')put(v.mechanic||v.stage!=='idea'?'Klar for manuell testing':'Har en prototype',()=>step(v,v.mechanic||v.stage!=='idea'?'testing':'prototype'))
           if(j.status==='none'&&j.steps[4].state==='done')put('Ikke klar likevel',()=>step(v,'iteration'))
-          if(j.status==='none')put('Godkjenn',()=>yes(v,'approve','Godkjenn '+title(v),'Du godkjenner akkurat denne versjonen. Endres den, må du godkjenne på nytt. Den blir ikke lagt inn i hovedspillet av seg selv.'))
+          if(j.status==='none'&&j.problem!=='waiting')put('Godkjenn',()=>yes(v,'approve','Godkjenn '+title(v),'Du godkjenner akkurat denne versjonen. Endres den, må du godkjenne på nytt. Den blir ikke lagt inn i hovedspillet av seg selv.'))
           if(j.status==='approved'&&!j.problem)put('Gi lov til å bygge inn',()=>yes(v,'ready','Gi lov til å bygge inn','Du gir lov til at denne versjonen kan bygges inn i hovedspillet. Når endringen er ferdig bygget, signerer du for akkurat den før den når spillerne.'),'gold')
           if(j.status==='ready'){put('Bekreft at den er i spillet',()=>yes(v,'integrated','Bekreft at den er i spillet','Bekreft bare når du har sett versjonen i hovedspillet.'));buttons.push(el('a',{class:'button',href:'#eier'},'Slipp endringen inn'))}
-          if(j.status!=='none')put('Trekk tilbake',()=>stop(v,'withdrawn','Trekk tilbake','Godkjenningen gjelder ikke lenger.'))
+          if(j.status!=='none'||j.problem==='waiting')put('Trekk tilbake',()=>stop(v,'withdrawn','Trekk tilbake','Godkjenningen gjelder ikke lenger.'))
           else put('Avvis',()=>stop(v,'rejected','Avvis '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','Skriv kort hvorfor, så vi lærer av det.'))
         }
       }
       const p=j.problem&&problems[j.problem]
       return el('article',{},el('h3',{},title(v)),j.status==='rejected'&&el('p',{},tag('blocked','Avvist')),
-        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
-        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),el('div',{class:'actions'},buttons))
+        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.text&&el('em',{},s.text),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
+        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1],j.problem==='waiting'&&[' ',el('a',{href:'#eier'},'Kopier nøkkelen til Claude')]),el('div',{class:'actions'},buttons))
     }))
-    const all=ws.all('approval',a=>a.lab===lab.id)
-    fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stageName(a.from)+' → '+stageName(a.to)),el('span',{},date(a.added)+(a.statement?' · signert':'')),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
+    const all=ws.all('approval',a=>a.lab===lab.id),ownKeys=new Set(owner().keys.map(k=>k.id))
+    fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stageName(a.from)+' → '+stageName(a.to)),el('span',{},date(a.added)+(a.statement?ownKeys.has(a.proof?.key)?' · signert':' · signert, venter på nøkkelen':'')),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
   }
   draw()
   // Another tab or a sync may have changed the picture.

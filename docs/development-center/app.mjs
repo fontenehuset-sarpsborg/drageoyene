@@ -5,6 +5,7 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {ownerPage} from './owner.mjs'
+import {storagePage} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 
@@ -57,7 +58,7 @@ function style(){
       data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-const more=[['Eieren',[['eier','Eiernøkkel']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[['Eieren',[['lagring','Lagring og sikkerhetskopi'],['eier','Eiernøkkel']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
@@ -141,7 +142,7 @@ function queue(){
   ]
 }
 
-const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,eier:ownerPage}
+const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,eier:ownerPage,lagring:storagePage}
 const tabs=['oversikt','functions','ressurser','inspirasjon']
 const parents={lab:'functions',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter'].map(p=>[p,'ressurser']))}
 function show(moved){

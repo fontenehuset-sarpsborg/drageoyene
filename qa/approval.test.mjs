@@ -56,7 +56,7 @@ test('Saying yes needs a signature, saying stop does not, and no clock can undo 
   assert.equal((await verdict(v,[a,no,{...stop('approval-4',2,'reopened'),clears:['approval-3']}],o)).status,'none','reopening revived an old approval')
   const claim={type:'approval',lab:'combat',version:v.id,to:'approved',verdict:'approved',updated:at(6)}
   const x=await verdict({...v,stage:'approved'},[claim],o);assert.deepEqual([x.status,x.problem],['none','unsigned'])
-  assert.equal((await verdict(v,[await record(device(),'approve',1)],o)).problem,'waiting')
+  assert.equal((await verdict(v,[await record(device(),'approve',1)],o)).problem,'waiting');assert.equal((await verdict(v,[await record(device(),'approve',1),stop('approval-9',2)],o)).problem,null,'a withdrawn signature still promised to count')
   const gone={...o,keys:[{...d.key,revoked:at(3)}]};assert.deepEqual([(await verdict(v,[a],gone))].map(x=>[x.status,x.problem]),[['none','revoked']])
 })
 test('Tests and reviews are evidence and never the owner',async()=>{

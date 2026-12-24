@@ -2,7 +2,7 @@
 import {openWorkspace,browserDriver,memoryDriver,filesOf} from './workspace.mjs'
 import {github,sync} from './sync.mjs'
 import {forSync} from './labs/versions.mjs'
-import {state,el,fill} from './ui.mjs'
+import {state,el,fill,head,said} from './ui.mjs'
 import {drafts} from './store.mjs'
 import {canSign,createKey,lock,unlock} from './passkey.mjs'
 import {owner} from './owner-data.mjs'
@@ -112,7 +112,7 @@ export function sharing(ws){
       draw()
     }},'Synkroniser nå')
     const file=el('input',{type:'file',id:'kopi',accept:'.dragonbackup,.json,application/json,application/octet-stream',onchange:async()=>{
-      try{const n=await restore(ws,file.files[0],t=>{say.textContent=t});say.textContent=n.used+(n.used===1?' ting er hentet inn: bilder, notater og valg.':' ting er hentet inn: bilder, notater og valg.')+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
+      try{const n=await restore(ws,file.files[0],t=>{say.textContent=t});say.textContent=n.used+(n.used===1?' ting er hentet inn: bilder, notater og valg.':' ting er hentet inn: bilder, notater og valg.')+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'');said(n.used?'Kopien er hentet inn. Alt er på plass.':'Alt i kopien fantes her fra før.')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
       file.value='';draw()
     }})
     fill(box,
@@ -154,3 +154,8 @@ export function sharing(ws){
   return box
 }
 export const megabytes=n=>n<1048576?Math.max(1,Math.round(n/1024)).toLocaleString('nb-NO')+' KB':(n/1048576).toLocaleString('nb-NO',{maximumFractionDigits:1})+' MB'
+// Its own page, so a copy is never at the bottom of a long board.
+export function storagePage(){
+  const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(ws=>fill(box,sharing(ws)))
+  return [head('Lagring og sikkerhetskopi','Bilder, notater, versjoner og godkjenninger på denne enheten.'),box]
+}

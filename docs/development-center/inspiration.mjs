@@ -1,6 +1,6 @@
 // The reference library and its moodboard. One implementation serves every
 // lab: a board is the same library, filtered to that lab.
-import {el,fill,tag,head,date,choices,multi,field,sheet} from './ui.mjs'
+import {el,fill,tag,head,date,choices,multi,field,sheet,said} from './ui.mjs'
 import {categories,priorities} from './brief.mjs'
 import {labs,lab as find} from './labs/registry.mjs'
 import {versionsOf} from './labs/versions.mjs'
@@ -70,22 +70,23 @@ function counted(refs,key){const n=new Map();for(const r of refs)for(const w of 
 function bulk(ws,refs,lab,done,fresh=false){
   sheet(refs.length===1?'Merk referansen':'Merk '+refs.length+' referanser',close=>{
     let cats=[],tags=[],offCats=[],offTags=[],where=[],away=[],prio=null,state=null
-    const say=el('p',{class:'count said',role:'status'}),take=el('textarea',{rows:2,maxlength:1000}),go=el('button',{type:'submit',class:'gold'},refs.length===1?'Lagre':'Bruk på alle '+refs.length)
+    const say=el('p',{class:'count said',role:'status'}),take=el('textarea',{rows:2,maxlength:1000}),sort=el('button',{type:'submit'},'Sorter i grupper'),go=el('button',{type:'submit',class:'gold'},refs.length===1?'Lagre':'Bruk på alle '+refs.length)
     const hasCats=counted(refs,'categories'),hasTags=counted(refs,'tags'),hasLabs=counted(refs,'labs').map(([id])=>[id,find(id)?.name||id]).filter(([id])=>id!==lab?.id)
     const mix=(old,add,off)=>[...new Set([...old.filter(w=>!off.includes(w)),...add])]
     return el('form',{class:'stackform',onsubmit:async e=>{
       e.preventDefault();go.disabled=true
+      const how=e.submitter===sort?'sort':undefined,any=[cats,tags,offCats,offTags,where,away].some(l=>l.length)||prio||state||take.value.trim()
       try{
         await learn(ws,cats);let n=0
-        for(const old of refs){
+        if(any)for(const old of refs){
           const r=ws.get(old.id);if(!r)continue
           if(++n%10===0)say.textContent='Lagrer '+n+' av '+refs.length+' …'
           await ws.edit(r.id,{categories:mix(r.categories,cats,offCats),tags:mix(r.tags,tags,offTags),labs:mix(r.labs,where,away),...(prio?{priority:prio}:{}),...(state?{status:state}:{}),...(take.value.trim()?{take:take.value.trim()}:{})})
         }
       }finally{go.disabled=false}
-      close();done();said(refs.length+(refs.length===1?' referanse er oppdatert.':' referanser er oppdatert.'))
+      close();done(how);if(any)said(refs.length+(refs.length===1?' referanse er oppdatert.':' referanser er oppdatert.'))
     }},el('div',{class:'thumbs'},refs.slice(0,12).map(r=>r.thumb?el('img',{src:r.thumb,alt:r.title}):el('span',{class:'blank'},r.file.ext.toUpperCase())),refs.length>12&&el('span',{class:'blank'},'+'+(refs.length-12))),
-      fresh&&refs.length>1&&el('p',{},'Er bildene ulike? ',el('button',{type:'button',onclick:()=>{close();done('sort')}},'Sorter i grupper')),
+      fresh&&refs.length>1&&el('p',{},'Er bildene ulike? ',sort),
       !lab&&multi('Hvilke laboratorier gjelder det?',labOptions,where,v=>{where=v}),
       multi('Hva er relevant?',allCategories(ws),cats,v=>{cats=v},'Egen kategori'),
       multi('Tags',allTags(ws).map(t=>[t,t]),tags,v=>{tags=v},'Ny tag'),
@@ -94,8 +95,6 @@ function bulk(ws,refs,lab,done,fresh=false){
       el('details',{},el('summary',{},lab?'Flere laboratorier og status':'Status'),el('div',{class:'stackform'},lab&&multi('Bruk også i',labOptions.filter(o=>o[0]!==lab.id),where,v=>{where=v}),choices('Status',['New','Reviewed','Used','Archived'].map(w=>[w,w]),null,v=>{state=v}))),say,go)
   })
 }
-// A short word that something went well.
-function said(text){document.querySelector('.toast')?.remove();const t=el('div',{class:'toast',role:'status'},text);document.body.append(t);setTimeout(()=>t.remove(),2600)}
 const views={}
 // The pictures the owner was looking at, for stepping to the next one.
 let trail=[]
@@ -110,7 +109,7 @@ export function board(ws,lab){
     const bar=el('progress',{max:files.length,value:0,'aria-label':'Legger til filer'}),count=el('span',{}),stop=el('button',{type:'button',onclick:()=>{halt=true;stop.disabled=true}},'Stopp'),warn=e=>e.preventDefault()
     busy=true;halt=false;input.disabled=true;fill(say,el('span',{class:'loading'},count,bar,files.length>3&&stop));addEventListener('beforeunload',warn)
     let r
-    try{r=await addFiles(ws,files,lab,(i,n)=>{bar.value=i;count.textContent='Legger til '+i+' av '+n},()=>halt)}finally{busy=false;input.disabled=false;removeEventListener('beforeunload',warn)}
+    try{r=await addFiles(ws,files,lab,(i,n)=>{bar.value=i;count.textContent='Legger til '+i+' av '+n;if(i===4||i%20===0)draw()},()=>halt)}finally{busy=false;input.disabled=false;removeEventListener('beforeunload',warn)}
     const {made,again,problems}=r
     fill(say,made.length+(made.length===1?' referanse er lagret.':' referanser er lagret.')+(again.length?' '+again.length+(again.length===1?' fantes':' fantes')+' fra før og er gjenbrukt.':''),
       problems.length>0&&el('details',{open:problems.length<4},el('summary',{},problems.length+(problems.length===1?' fil ble':' filer ble')+' ikke med'),el('ul',{class:'files'},problems.slice(0,50).map(t=>el('li',{},t)))))
@@ -121,14 +120,14 @@ export function board(ws,lab){
   function visible(){
     const set=view.set&&ws.get(view.set),q=view.q.trim().toLowerCase()
     return base().filter(r=>(view.only==='archived'?r.status==='Archived':r.status!=='Archived')&&(view.only!=='favorite'||r.favorite)&&(view.only!=='new'||r.status==='New')&&(view.only!=='loose'||!r.categories.length)&&(!set||set.refs.includes(r.id))&&
-      (!view.cats.length||(view.all?view.cats.every(c=>r.categories.includes(c)):view.cats.some(c=>r.categories.includes(c))))&&(!q||q.split(/\s+/).every(w=>[r.title,...r.tags,...r.categories,r.take,r.likes,r.dislikes,r.source,...r.pins.map(p=>p.text)].join(' ').toLowerCase().includes(w))))
+      (!view.cats.length||(view.all?view.cats.every(c=>r.categories.includes(c)):view.cats.some(c=>r.categories.includes(c))))&&(!q||q.split(/\s+/).every(w=>[r.title,...r.tags,...r.categories,...r.labs.map(id=>find(id)?.name||''),r.take,r.likes,r.dislikes,r.source,...r.pins.map(p=>p.text)].join(' ').toLowerCase().includes(w))))
       .sort((a,b)=>view.sort==='priority'?a.priority-b.priority||b.added.localeCompare(a.added):view.sort==='old'?a.added.localeCompare(b.added):b.added.localeCompare(a.added))
   }
   function drawSets(){
     if(!lab){sets.hidden=true;return}
     const mine=ws.all('set',s=>s.lab===lab.id),ideas=(lab.sets||[]).filter(n=>!mine.some(s=>s.name===n))
-    fill(sets,el('button',{type:'button','aria-pressed':!view.set,onclick:()=>{view.set='';draw()}},'Alle'),mine.map(s=>el('button',{type:'button','aria-pressed':view.set===s.id,onclick:()=>{Object.assign(view,{set:s.id,q:'',cats:[],only:'active'});delete words.dataset.key;drawFilters();draw()}},s.name+' ('+s.refs.filter(id=>ws.get(id)).length+')')),
-      el('button',{type:'button',class:'plain',onclick:()=>newSet([...chosen],ideas)},'+ Samling'),view.set&&el('button',{type:'button',class:'plain',onclick:editSet},'Endre samlingen'))
+    fill(sets,view.set&&el('button',{type:'button',class:'plain',onclick:editSet},'Endre samlingen'),el('button',{type:'button','aria-pressed':!view.set,onclick:()=>{view.set='';draw()}},'Alle'),mine.map(s=>el('button',{type:'button','aria-pressed':view.set===s.id,onclick:()=>{Object.assign(view,{set:s.id,q:'',cats:[],only:'active'});delete words.dataset.key;drawFilters();draw()}},s.name+' ('+s.refs.filter(id=>ws.get(id)).length+')')),
+      el('button',{type:'button',class:'plain',onclick:()=>newSet([...chosen],ideas)},'+ Samling'))
   }
   function editSet(){
     const s=ws.get(view.set);if(!s)return
@@ -140,7 +139,7 @@ export function board(ws,lab){
   }
   function newSet(refs,ideas=[]){
     sheet('Ny samling',close=>{
-      const name=el('input',{maxlength:60}),make=async n=>{if(!n.trim())return;const s=await ws.save('set',{lab:lab?.id||'',name:n.trim(),refs});view.set=refs.length?view.set:s.id;close();stop();draw()}
+      const name=el('input',{maxlength:60}),make=async n=>{if(!n.trim())return;const s=await ws.save('set',{lab:lab?.id||'',name:n.trim(),refs});view.set=refs.length?view.set:s.id;close();stop();draw();said(refs.length?refs.length+(refs.length===1?' bilde':' bilder')+' lagt i '+s.name+'.':'Samlingen er laget.')}
       return el('form',{class:'stackform',onsubmit:e=>{e.preventDefault();make(name.value)}},field('Navn',name),ideas.length>0&&el('div',{class:'choices wrap'},el('p',{class:'fine'},'Forslag'),el('div',{class:'actions'},ideas.map(n=>el('button',{type:'button',onclick:()=>make(n)},n)))),el('button',{type:'submit',class:'gold'},'Lag samlingen'))
     })
   }
@@ -149,8 +148,11 @@ export function board(ws,lab){
     bar.hidden=!selecting
     if(!selecting)return
     const refs=[...chosen].map(id=>ws.get(id)).filter(Boolean),n=refs.length
-    fill(bar,el('div',{class:'selecttop'},el('strong',{'aria-live':'polite'},n?n+' valgt':'Trykk på bildene du vil bruke'),el('button',{type:'button',onclick:()=>{stop();draw()}},'Ferdig')),el('div',{class:'actions'},
-      el('button',{type:'button',disabled:!n,class:'gold',onclick:()=>bulk(ws,refs,lab,()=>{stop();draw()})},'Merk'),
+    fill(bar,el('div',{class:'selecttop'},el('strong',{'aria-live':'polite'},n?n+' valgt':view.only==='loose'?'Velg neste gruppe, '+list.length+' igjen':'Trykk på bildene du vil bruke'),el('button',{type:'button',onclick:()=>{stop();draw()}},'Ferdig')),el('div',{class:'actions'},
+      el('button',{type:'button',disabled:!n,class:'gold',onclick:()=>bulk(ws,refs,lab,()=>{
+        // Sorting a pile: stay ready for the next group until none are left.
+        if(view.only==='loose'){chosen.clear();view.q='';drawFilters();selecting=base().some(r=>!r.categories.length&&r.status!=='Archived')}else stop()
+        draw()})},'Merk'),
       el('button',{type:'button',disabled:!n,onclick:()=>{const go=id=>{picked.set(id,refs.map(r=>r.id));location.hash='lab/'+id+'/documentation/brief'};lab?go(lab.id):sheet('Hvilket laboratorium?',close=>el('div',{class:'stackform'},labs.map(l=>el('button',{type:'button',onclick:()=>{close();go(l.id)}},l.name))))}},'Lag oppdrag'),
       el('button',{type:'button',disabled:n<2||n>4,onclick:()=>compare(ws,refs)},'Sammenlign'),
       lab&&el('button',{type:'button',disabled:!n,onclick:()=>addToSet(refs)},'I samling'),
@@ -161,7 +163,7 @@ export function board(ws,lab){
   function addToSet(refs){
     const mine=ws.all('set',s=>s.lab===lab.id)
     if(!mine.length){newSet(refs.map(r=>r.id),lab.sets||[]);return}
-    sheet('Legg i samling',close=>el('div',{class:'stackform'},mine.map(s=>el('button',{type:'button',onclick:async()=>{await ws.edit(s.id,{refs:[...new Set([...(ws.get(s.id)||s).refs,...refs.map(r=>r.id)])]});close();stop();draw()}},s.name)),el('button',{type:'button',class:'plain',onclick:()=>{close();newSet(refs.map(r=>r.id),lab.sets||[])}},'+ Ny samling')))
+    sheet('Legg i samling',close=>el('div',{class:'stackform'},mine.map(s=>el('button',{type:'button',onclick:async()=>{await ws.edit(s.id,{refs:[...new Set([...(ws.get(s.id)||s).refs,...refs.map(r=>r.id)])]});close();stop();draw();said('Lagt i '+s.name+'.')}},s.name)),el('button',{type:'button',class:'plain',onclick:()=>{close();newSet(refs.map(r=>r.id),lab.sets||[])}},'+ Ny samling')))
   }
   // Tiles come a screenful at a time, so a library of thousands opens at once.
   const more=el('button',{type:'button',class:'more',onclick:()=>grow()}),near=typeof IntersectionObserver==='function'?new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))grow()},{rootMargin:'600px'}):null
@@ -183,7 +185,7 @@ export function board(ws,lab){
     fill(grid,list.length?list.slice(0,view.shown).map(tile):el('p',{class:'empty'},all.length?view.only==='loose'?view.q.trim()?'Alle treff på «'+view.q.trim()+'» har fått kategori. Søk etter noe annet, eller fjern søket.':'Alle har fått kategori.':view.set&&!ws.get(view.set)?.refs.length?'Samlingen er tom. Trykk Velg flere under Alle, merk bildene og velg I samling.':'Ingen referanser passer filteret.':'Tavla er tom. Legg til skjermbilder, skisser, videoer eller 3D-filer du liker.'))
     tools.hidden=!all.length;drawWords()
     const on=view.cats.length||view.q.trim()||view.only!=='active'||view.set
-    fill(filtered,...(on?['Filter på: '+list.length+' av '+all.length+' vises. ',el('button',{type:'button',onclick:()=>{Object.assign(view,{cats:[],q:'',only:'active',set:''});delete words.dataset.key;drawFilters();draw()}},'Fjern filteret')]:[]));filtered.hidden=!on
+    fill(filtered,...(on?['Viser '+list.length+' av '+all.length+': '+[view.q.trim()&&'«'+view.q.trim()+'»',...view.cats,view.set&&ws.get(view.set)?.name,{loose:'uten kategori',favorite:'favoritter',new:'nye',archived:'arkiv'}[view.only]].filter(Boolean).join(', ')+'. ',el('button',{type:'button',onclick:()=>{Object.assign(view,{cats:[],q:'',only:'active',set:''});delete words.dataset.key;drawFilters();draw()}},'Fjern filteret')]:[]));filtered.hidden=!on
   }
   // Only words that are in use can narrow the board, so only those are offered.
   const words=el('div'),drawWords=()=>{
@@ -192,13 +194,13 @@ export function board(ws,lab){
     words.dataset.key=key;fill(words,used.length?multi('Kategorier',used,view.cats,x=>{view.cats=x;draw()}):el('p',{class:'fine'},'Merk referansene med kategorier for å filtrere på dem.'))
   }
   let typing
-  const drawFilters=()=>fill(filters,field('Søk',el('input',{type:'search',value:view.q,oninput:e=>{view.q=e.target.value;clearTimeout(typing);typing=setTimeout(()=>{view.shown=60;draw()},150)}})),words,
+  const search=el('div'),drawFilters=()=>{fill(search,field('Søk',el('input',{type:'search',value:view.q,placeholder:'Navn, tag, kategori eller kommentar',oninput:e=>{view.q=e.target.value;clearTimeout(typing);typing=setTimeout(()=>{view.shown=60;draw()},150)}})));fill(filters,words,
     choices('Når du velger flere kategorier',[['any','Vis bilder med minst én'],['all','Bare bilder med alle']],view.all?'all':'any',x=>{view.all=x==='all';draw()}),
     choices('Vis',[['active','Alle'],['favorite','Favoritter'],['loose','Uten kategori'],['new','Nye'],['archived','Arkiv']],view.only,x=>{view.only=x;draw()}),
-    choices('Rekkefølge',[['priority','Prioritet'],['new','Nyeste'],['old','Eldste']],view.sort,x=>{view.sort=x;draw()}))
+    choices('Rekkefølge',[['priority','Prioritet'],['new','Nyeste'],['old','Eldste']],view.sort,x=>{view.sort=x;draw()}))}
   const filtered=el('p',{class:'filtered'})
   drawFilters()
-  const tools=el('div',{class:'stackform'},sets,el('div',{class:'actions'},el('button',{type:'button',onclick:()=>{selecting=!selecting;if(!selecting)stop();draw()}},'Velg flere'),el('details',{class:'inline'},el('summary',{},'Søk og filtrer'),filters)),filtered,!lab&&el('p',{class:'fine'},'Samlinger lages inne i et laboratorium.'))
+  const tools=el('div',{class:'stackform'},sets,el('div',{class:'actions'},el('button',{type:'button',onclick:()=>{selecting=!selecting;if(!selecting)stop();draw()}},'Velg flere'),el('details',{class:'inline'},el('summary',{},'Filtrer og sorter'),filters)),search,filtered,!lab&&el('p',{class:'fine'},'Samlinger lages inne i et laboratorium.'))
   // A sync, a restored backup or another tab may add pictures at any time.
   let soon;const off=ws.watch(()=>{clearTimeout(soon);soon=setTimeout(()=>{if(grid.isConnected&&!busy&&!selecting&&!document.querySelector('dialog[open]'))draw()},200)})
   draw();near?.observe(more);addEventListener('hashchange',()=>{near?.disconnect();off();clearTimeout(soon)},{once:true})

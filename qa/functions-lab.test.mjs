@@ -248,7 +248,7 @@ test('A verdict in the shared folder is written once and cannot be erased',async
   g.files().set('workspace/decision/'+x.id+'.json','other');g.blobs.set('other',JSON.stringify({...x,type:'decision',title:'x'}));await sync(a,hub());assert.equal(a.get(x.id).type,'approval')
   g.files().set(recordPath(x),'swap');g.blobs.set('swap',JSON.stringify({...x,verdict:'moved'}));const b=await openWorkspace(memoryDriver());await sync(b,hub());assert.equal(b.get(x.id).verdict,'moved')
   for(let i=0;i<3;i++){await sync(a,hub());await sync(b,hub())}assert.equal(b.get(x.id).verdict,'withdrawn');const n=g.commits.size;for(let i=0;i<3;i++){await sync(a,hub());await sync(b,hub())}assert.equal(g.commits.size,n,'devices kept fighting')
-  assert.equal(await a.restore({...x,verdict:'moved',updated:new Date(Date.now()+5000).toISOString()}),'older');assert.equal(await a.restore({...x,type:'decision',title:'t'}),'used')
+  assert.equal(await a.restore({...x,verdict:'moved',updated:new Date(Date.now()+5000).toISOString()}),'older');assert.equal(await a.restore({...x,type:'decision',title:'t'}),'invalid')
   await assert.rejects(a.remove(x.id),/Trekk den tilbake/);assert.ok(good)
 })
 test('Keys that are not registered never travel, and every kind of file is kept',async()=>{

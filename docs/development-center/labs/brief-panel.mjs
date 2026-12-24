@@ -34,7 +34,7 @@ export function briefPanel(ws,lab){
     for(const r of chosen.slice(0,10)){try{const b=await fetchFile(ws,r);files.push(new File([b],r.file.name||r.title+'.'+r.file.ext,{type:b.type}))}catch{}}
     send.hidden=!navigator.canShare?.({files,text:out.value})||!files.length
     const local=alone=chosen.filter(r=>!isShared(ws,r.id)).length
-    say.textContent=local?local+(local===1?' fil ligger':' filer ligger')+' bare på denne enheten. Send dem med oppdraget, eller synkroniser først.':'Oppdraget er klart og lagret.'
+    say.textContent=local?local+(local===1?' fil ligger':' filer ligger')+' bare på denne enheten. Send dem med oppdraget, eller del dem først under Mer, Lagring.':'Oppdraget er klart og lagret.'
   }
   const earlier=ws.all('brief',b=>b.lab===lab.id&&b.text)
   let files=[],alone=0,json=''
