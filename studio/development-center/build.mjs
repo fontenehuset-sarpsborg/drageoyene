@@ -70,6 +70,14 @@ export async function engineId(){
   const {engine}=createRequire(import.meta.url)('./combat-engine.cjs'),h=createHash('sha256').update(await engine(fileURLToPath(root).replace(/\/$/,''))).update(read('docs/development-center/combat/engine.mjs'))
   return "// Built by npm run devcenter from the combat rules the lab plays.\nexport const engineId='"+h.digest('hex').slice(0,16)+"'\n"
 }
+// The page asks for every module at once instead of finding them one by one.
+export function preloads(html){
+  const dir='docs/development-center/',seen=new Set(),visit=f=>{if(seen.has(f))return;seen.add(f);for(const m of read(f).matchAll(/^(?:import|export)[^;'"]*?from\s*'(\.[^']+)'/gm))visit(new URL(m[1],'http://x/'+f).pathname.slice(1))}
+  visit(dir+'app.mjs')
+  const near=f=>f.startsWith(dir)?f.slice(dir.length):'../'+f.slice(5)
+  return html.replace(/<!-- modules -->[^]*?<!-- \/modules -->/,()=>'<!-- modules -->\n'+[...seen].slice(1).map(f=>'<link rel="modulepreload" href="'+near(f)+'">').join('\n')+'\n<!-- /modules -->')
+}
+const page='docs/development-center/index.html'
 const engineFile='docs/development-center/combat/engine-id.mjs'
 export async function snapshot(){
   const records=JSON.parse(read('studio/development-center/records.json'))
@@ -143,6 +151,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   if(process.argv.includes('--check')){
     const {generated,...current}=JSON.parse(read(target))
     assert.deepEqual(JSON.parse(read('docs/development-center/docs.json')),documents(),'Stale notes. Run npm run devcenter.')
+    assert.equal(read(page),preloads(read(page)),'Stale module list. Run npm run devcenter.')
     assert.equal(read('docs/development-center/system/tokens.css'),tokenCSS(),'Stale tokens. Run npm run devcenter.')
     assert.deepEqual(readdirSync(new URL(folder,root)).sort(),Object.keys(ai).sort(),'Stale AI files. Run npm run devcenter.')
     for(const [f,text] of Object.entries(ai))assert.equal(read(folder+f),text,'Stale '+f+'. Run npm run devcenter.')
@@ -151,6 +160,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     let commit=null
     try{commit=execFileSync('git',['rev-parse','--short=7','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim()}catch{}
     writeFileSync(new URL(target,root),JSON.stringify({generated:{at:new Date().toISOString(),parentCommit:commit},...data},null,1)+'\n')
+    writeFileSync(new URL(page,root),preloads(read(page)))
     writeFileSync(new URL('docs/development-center/system/tokens.css',root),tokenCSS())
     mkdirSync(new URL(folder,root),{recursive:true})
     for(const f of readdirSync(new URL(folder,root)))if(!(f in ai))unlinkSync(new URL(folder+f,root))

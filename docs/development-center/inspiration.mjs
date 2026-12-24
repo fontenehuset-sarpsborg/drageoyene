@@ -238,7 +238,7 @@ function detail(ws,id,from){
   const soon=patch=>{waiting={...waiting,...patch};clearTimeout(timer);timer=setTimeout(()=>put({}),350)}
   // A swipe back or a closed tab must not drop the last words.
   const flush=()=>{if(Object.keys(waiting).length&&ws.get(id))put({})}
-  addEventListener('hashchange',flush,{once:true});addEventListener('pagehide',flush,{once:true})
+  addEventListener('pagehide',flush);addEventListener('hashchange',()=>{removeEventListener('pagehide',flush);flush()},{once:true})
   const long=(label,key,hint)=>{const t=el('textarea',{rows:2,maxlength:2000,placeholder:hint||'',oninput:()=>soon({[key]:t.value})});t.value=r[key]||'';return field(label,t)}
   function drawPins(){
     frame?.querySelectorAll('.pin').forEach(p=>p.remove())

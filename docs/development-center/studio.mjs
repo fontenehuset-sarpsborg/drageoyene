@@ -146,7 +146,9 @@ export function sharing(ws){
         }catch(x){err.textContent=x.message;go.disabled=false}
       }},el('label',{for:'repo'},'Navn på mappen'),repo,el('label',{for:'nokkel'},'Nøkkel'),key,el('label',{class:'tick'},keep,'Husk på denne enheten, låst med ansikt, fingeravtrykk eller skjermlås'),err,go,el('p',{class:'fine'},'Nøkkelen sendes bare til GitHub. Uten haken glemmes den når siden lukkes. Velg en nøkkel som utløper.')))
   }
-  draw();off=ws.watch(()=>{if(!box.isConnected)return;const s=box.contains(document.activeElement)&&document.activeElement.matches('input');if(!s)draw()})
+  draw()
+  // Many saves in a row become one redraw.
+  let soon;off=ws.watch(()=>{clearTimeout(soon);soon=setTimeout(()=>{if(box.isConnected&&!(box.contains(document.activeElement)&&document.activeElement.matches('input')))draw()},200)})
   // Panels end with the page they sit on.
   addEventListener('hashchange',()=>off(),{once:true})
   return box

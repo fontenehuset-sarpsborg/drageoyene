@@ -5,7 +5,8 @@ import {clean,recordPath,filePath,filesOf,local} from './workspace.mjs'
 import {library} from './brief.mjs'
 
 const words={401:'Nøkkelen virker ikke lenger. Lag en ny og koble til på nytt.',403:'Nøkkelen har ikke lov til dette. Den må kunne lese og skrive innhold.',404:'Fant ikke mappen. Sjekk navnet og at nøkkelen gjelder akkurat denne mappen.'}
-const base64=async blob=>{const b=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)}
+// The browser's own reader does this off the page's thread; Node has none.
+const base64=async blob=>{if(typeof FileReader==='function')return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>no(f.error);f.readAsDataURL(blob)});const b=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)}
 // The name Git gives a text file. Knowing it ourselves means a commit from
 // another device can never be mistaken for our own.
 export async function gitSha(text){
@@ -61,7 +62,7 @@ const each=async(list,width,work)=>{const queue=[...list];await Promise.all(Arra
 export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
   const repo=await hub.inspect(),branch=repo.default_branch||'main',name=repo.full_name
   await ws.refresh()
-  let received=0,shared=0,total=0
+  let received=0,sent=0,shared=0,total=0
   for(let attempt=0;;){
     progress(total?'Laster opp fil '+shared+' av '+total+' …':'Leser det som er delt …')
     let head=await hub.head(branch)
@@ -110,14 +111,21 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
       continue
     }
     const tree=[],own=[],about=typeof labs==='function'?await labs():labs
-    for(const r of dirty){const content=JSON.stringify(r.record,null,1)+'\n';own.push([r.record,await gitSha(content)]);tree.push({path:recordPath(r.record),mode:'100644',type:'blob',content})}
+    // Previews make records heavy, so a large first upload goes in portions too.
+    let weight=0
+    for(const r of dirty){if(weight>4e6)break;const content=JSON.stringify(r.record,null,1)+'\n';weight+=content.length;own.push([r.record,await gitSha(content)]);tree.push({path:recordPath(r.record),mode:'100644',type:'blob',content})}
+    if(own.length<dirty.length){
+      progress('Lagrer '+own.length+' av '+dirty.length+' endringer …')
+      if(await save(tree,'Update the studio workspace ('+own.length+' records)')){for(const [record,sha] of own)await ws.sent(record,sha,name);sent+=own.length}
+      continue
+    }
     // A README somebody else wrote is left alone.
     const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name})
     if(readme&&readme!==await gitSha(pages['README.md'])&&!(await (await hub.blob(readme)).text()).startsWith('# Dragon Isles workspace'))delete pages['README.md']
     // Overviews are written when their text changed, whatever the reason.
     for(const [path,content] of Object.entries(pages))if(head.files.get(path)!==await gitSha(content))tree.push({path,mode:'100644',type:'blob',content})
     for(const path of head.files.keys())if(/^labs\/[a-z]+\.(md|json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
-    const result={received,sent:dirty.length,files:shared,missing,unreadable}
+    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable}
     if(!tree.length){ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
     if(!await save(tree,'Update the studio workspace ('+dirty.length+' records)'))continue
