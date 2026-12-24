@@ -76,11 +76,13 @@ test('GitHub opens the frozen game for one exact change only',async()=>{
   assert.equal((await ask(game,[yes],{before:[yes]})).ok,false,'an old signature opened the game again')
   const ready=await release(d,game,{action:'ready'});assert.equal((await ask(game,[ready,null,{},await release(device(),game)])).ok,false)
   assert.equal((await judge({files:game,owner:{...o,keys:[{...d.key,revoked:at(9)}]},after:[yes]})).ok,false)
+  let deep={};for(let i=0;i<9000;i++)deep={a:deep};assert.equal((await ask(game,[{statement:deep},yes],{before:[{statement:deep}]})).ok,true,'one unreadable file stopped everything')
 })
 test('The approval system cannot be loosened without the owner',async()=>{
   const d=device(),o=owner(d)
-  for(const p of ['.github/workflows/frozen-game.yml','.github/workflows/new.yml','studio/development-center/gate.mjs','studio/development-center/owner-keys.json','docs/development-center/approval.mjs','docs/development-center/labs/approval-panel.mjs']){
+  for(const p of ['.github/workflows/frozen-game.yml','.github/workflows/new.yml','studio/development-center/gate.mjs','docs/development-center/owner-keys.json','docs/development-center/approval.mjs','docs/development-center/labs/approval-panel.mjs']){
     assert.ok(isControl(p),p);assert.equal((await judge({files:[file(p)],owner:o})).ok,false,p);assert.equal((await judge({files:[file(p)],owner:owner()})).warn,true)}
+  assert.equal((await judge({files:[file('studio/development-center/gate.mjs')],owner:{...o,keys:[{...d.key,revoked:at(1)}]}})).ok,false,'a lost phone opened the approval system')
   assert.equal((await judge({files:[file('approvals/old.json','')],owner:o})).ok,false,'an old approval was removed');assert.equal((await judge({files:[file('approvals/old.json')],owner:o})).ok,false)
   for(const p of ['docs/lab/arena/rules.mjs','docs/sw.js','src/lab/arena/app.ts','supabase/config.toml','index.html','docs/development-center.js','package.json','_config.yml','CNAME','404.html','schema.sql','studio/build-bloodline.cjs','docs/ny.md'])assert.ok(isGame(p),p)
   for(const p of ['docs/development-center/a.mjs','src/devcenter/viewer.ts','studio/development-center/x','approvals/a.json','AGENTS.md','PROJECT-STATUS.md'])assert.ok(!isGame(p),p)
@@ -101,7 +103,7 @@ test('The control reads a real merge, and the portal computes the same code',asy
   }finally{process.chdir(was);rmSync(dir,{recursive:true,force:true})}
 })
 test('The repository holds only public halves, and no AI writes the owner\'s steps',()=>{
-  const read=f=>JSON.parse(readFileSync(new URL('../studio/development-center/'+f,import.meta.url),'utf8')),keys=read('owner-keys.json').keys
+  const read=f=>JSON.parse(readFileSync(new URL('../'+f,import.meta.url),'utf8')),keys=read('docs/development-center/owner-keys.json').keys
   for(const k of keys){assert.deepEqual(Object.keys(k).filter(x=>!['id','publicKey','alg','label','added','revoked'].includes(x)),[]);assert.ok(unb64(k.publicKey).length>80)}
-  for(const e of read('evidence.json').evidence){assert.ok(['auto','technical'].includes(e.kind));assert.match(e.content,/^[0-9a-f]{64}$/);assert.ok(e.by&&!/eier/i.test(e.by))}
+  for(const e of read('studio/development-center/evidence.json').evidence){assert.ok(['auto','technical'].includes(e.kind));assert.match(e.content,/^[0-9a-f]{64}$/);assert.ok(e.by&&!/eier/i.test(e.by))}
 })

@@ -20,11 +20,11 @@ Tester og gjennomganger er bevis som ligger ved siden av. De flytter aldri de tr
 ## Slik virker signaturen
 
 - Telefonen lager en nøkkel (passkey). Den hemmelige delen forlater aldri telefonen eller passordtjenesten til eieren.
-- Den offentlige delen ligger i `studio/development-center/owner-keys.json`. Med den kan Claude, ChatGPT og GitHub kontrollere en signatur, men ikke lage en.
+- Den offentlige delen ligger i `docs/development-center/owner-keys.json`. Med den kan Claude, ChatGPT og GitHub kontrollere en signatur, men ikke lage en.
 - Signaturen gjelder et fingeravtrykk av hele versjonen. Endres noe etterpå, gjelder den ikke lenger. Det omfatter også modellfiler og nye felter.
 - «Klar for integrasjon» peker på godkjenningen før den. Et steg kan ikke hoppes over.
 - Et nei trenger ingen signatur. Det står til eieren signerer på nytt og navngir akkurat det neiet. Klokkeslett avgjør ingenting.
-- Et avslag eller en tilbaketrekking kan ikke slettes eller endres gjennom delingen. Enheten som kjenner den, legger den tilbake.
+- Et avslag eller en tilbaketrekking kan ikke slettes eller endres gjennom delingen så lenge én enhet kjenner den. Den legger den tilbake, og alle enheter velger neiet.
 - Endres kampreglene i laboratoriet, viser portalen at det eieren godkjente ikke lenger er det som spilles.
 
 ## Hovedspillet er låst på GitHub
@@ -48,7 +48,7 @@ Tester og gjennomganger er bevis som ligger ved siden av. De flytter aldri de tr
 2. Claude legger den inn i `owner-keys.json` i en egen pull request.
 3. Eieren sammenligner de tolv tegnene på telefonen med tegnene Claude oppgir, og fletter inn.
 
-Er telefonen mistet, legges `revoked` på nøkkelen. Da gjelder ingen av signaturene dens, heller ikke de gamle.
+Registrer gjerne to nøkler, for eksempel telefon og datamaskin. Er telefonen mistet, legges `revoked` på nøkkelen, og den andre signerer for endringen. Da gjelder ingen av signaturene til den gamle. Har du bare én nøkkel, må du flette inn den nye som administrator på GitHub. Ingen andre skal kunne det.
 
 ## Det kode i portalen ikke kan løse
 

@@ -12,6 +12,7 @@ const words=(x,max=40)=>Array.isArray(x)?[...new Set(x.filter(v=>typeof v==='str
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 export const thumbOk=t=>typeof t==='string'&&/^data:image\/(webp|png|jpeg);base64,[\w+/=]{0,90000}$/.test(t)
 
+const soon=864e5,plain=d=>{const t=Date.parse(d)||0;return new Date(t>Date.now()+soon?Date.now():t).toISOString()}
 const strings=['title','name','text','lab','note','take','likes','dislikes','source','kind','state','letter','versionName','comment','context','by','stage','from','to','verdict','scope']
 const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''}}
 const last=Date.parse('2100-01-01'),day0=d=>new Date(Math.min(last,Date.parse(d)||0)).toISOString()
@@ -28,8 +29,11 @@ export const foreign=r=>!!r&&typeof r==='object'&&validId(r.id)&&typeof r.type==
 export function clean(raw){
   if(foreign(raw))return {...raw,updated:day0(raw.updated),added:day0(raw.added||raw.updated)}
   if(!raw||typeof raw!=='object'||!types.includes(raw.type)||!validId(raw.id))return null
-  const r={...raw,schema,updated:day0(raw.updated)}
-  r.added=raw.added?day0(raw.added):r.updated
+  // Verdicts are named as such, so nothing else can hide behind the same name.
+  if((raw.type==='approval')!==raw.id.startsWith('approval-'))return null
+  // A date from the future would win every comparison, so it becomes now.
+  const r={...raw,schema,updated:plain(raw.updated)}
+  r.added=raw.added?plain(raw.added):r.updated
   if(r.deleted)return {id:r.id,type:r.type,schema,added:r.added,updated:r.updated,deleted:true}
   for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
   for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
@@ -109,6 +113,8 @@ export async function browserDriver(name='dragon-isles-workspace'){
     listen(hear){if(talk)talk.onmessage=e=>hear(e.data)}}
 }
 
+const facts=r=>{const {updated,added,schema,...x}=r;return JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v)},sameFacts=(a,b)=>facts(a)===facts(b)
+const stops=r=>!r.statement&&['withdrawn','rejected'].includes(r.verdict),stricter=(a,b)=>stops(a)!==stops(b)?stops(a):facts(a)<facts(b)
 const day=864e5,light=({thumb,...r})=>r
 // Older rows held one losing copy, newer ones hold a list.
 const losers=row=>row?.lost?[row.lost].flat():[]
@@ -122,7 +128,7 @@ export async function openWorkspace(driver){
   await refresh()
   driver.listen(async id=>{take(await driver.get('records',id));tell()})
   let stamp=0
-  const after=old=>{stamp=Math.max(Date.now(),stamp+1,(Date.parse(old)||0)+1);return new Date(stamp).toISOString()}
+  const after=old=>{const t=Date.parse(old)||0;stamp=Math.max(Date.now(),stamp+1,t>Date.now()+soon?0:t+1);return new Date(stamp).toISOString()}
   // Disk first, memory second: what the page shows is what a reload will show.
   async function change(id,edit){
     let row
@@ -174,9 +180,10 @@ export async function openWorkspace(driver){
     receive:(theirs,sha,repo)=>change(theirs.id,disk=>{
       const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,base:light(theirs),sha,repo,dirty},[...lost,...extra])
       if(local(theirs.type))return
-      // A verdict is written once. Changing or removing one is never accepted;
-      // our copy goes back up. Neither may anything change what it is.
-      if(mine&&!foreign(mine)&&(mine.type!==theirs.type||mine.type==='approval'&&!mine.deleted&&!same({...mine,updated:0},{...theirs,updated:0})))return {...disk,sha,repo,dirty:true}
+      if(mine&&mine.type!==theirs.type)return
+      // A verdict is written once. If two copies differ, every device must pick
+      // the same one: a no before anything else, then a fixed order.
+      if(mine?.type==='approval'&&!foreign(mine)&&(foreign(theirs)||!sameFacts(mine,theirs)))return theirs.type==='approval'&&!foreign(theirs)&&!theirs.deleted&&stricter(theirs,mine)?{id:theirs.id,record:theirs,sha,repo,dirty:false}:{...disk,sha,repo,dirty:true}
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,false)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)
       const m=disk.base&&disk.repo===repo&&!mine.deleted&&!theirs.deleted?mergeFields(disk.base,mine,theirs,after(mine.updated>theirs.updated?mine.updated:theirs.updated)):merge(mine,theirs)
@@ -186,14 +193,15 @@ export async function openWorkspace(driver){
     sent:(record,sha,repo)=>change(record.id,disk=>{
       if(!disk)return
       const {restored,...row}=disk
-      return {...row,sha,repo,base:light(record),dirty:disk.record.updated!==record.updated}
+      return {...row,sha,repo,base:light(record),dirty:!same(clean(disk.record),clean(record))}
     }),
     // From a backup: the original date decides, so old copies never win.
     async restore(raw){
       const r=clean(raw);if(!r||r.deleted)return 'invalid'
       let used=false
-      await change(r.id,disk=>{if(disk&&disk.record.updated>=r.updated)return;used=true;return withLost({id:r.id,record:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),disk?.dirty?disk.record:null])})
-      return used?'used':'older'
+      let wrong=false
+      await change(r.id,disk=>{if(disk&&disk.record.type!==r.type){wrong=true;return}if(disk&&(disk.record.updated>=r.updated||r.type==='approval'))return;used=true;return withLost({id:r.id,record:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),disk?.dirty?disk.record:null])})
+      return wrong?'invalid':used?'used':'older'
     },
     // Drop one losing copy, or all of them.
     async settle(id,index){await change(id,disk=>disk&&withLost(disk,index==null?[]:losers(disk).filter((_,i)=>i!==index)));tell()},

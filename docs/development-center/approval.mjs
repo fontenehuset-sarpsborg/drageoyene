@@ -70,7 +70,7 @@ export async function check(record,owner){
 // be harder than letting it through, and it stands until a new signature names it.
 // Clocks decide nothing here: they differ between devices and can be forged.
 export async function verdict(version,records,owner,current=null){
-  const now=await contentHash(version),mine=records.filter(r=>r.version===version.id&&!r.deleted),signed=[],claims=[],stops=[]
+  const now=await contentHash(version),mine=records.filter(r=>r.version===version.id&&r.lab===version.lab&&!r.deleted),signed=[],claims=[],stops=[]
   for(const r of mine){
     if(r.statement||r.proof){
       const proof=await check(r,owner),m={record:r,proof,act:r.statement?.action}
@@ -113,7 +113,7 @@ export async function journey(version,{records=[],evidence=[],owner,engine=null}
 // Everything in the repository belongs to the game unless it is named here.
 const studio=['docs/development-center/','src/devcenter/','studio/development-center/','development-center/','design/','qa/','approvals/']
 // These decide what a signature means, so they are guarded like the game.
-const control=['.github/','studio/development-center/owner-keys.json','studio/development-center/gate.mjs',...['approval','passkey','owner','owner-data','labs/approval-panel','labs/versions'].map(f=>'docs/development-center/'+f+'.mjs')]
+const control=['.github/','docs/development-center/owner-keys.json','studio/development-center/gate.mjs',...['approval','passkey','owner','owner-data','release','labs/approval-panel','labs/versions'].map(f=>'docs/development-center/'+f+'.mjs')]
 export const isControl=p=>control.some(c=>p===c||c.endsWith('/')&&p.startsWith(c))
 export const isGame=p=>!isControl(p)&&!studio.some(s=>p.startsWith(s))&&!/^[A-Z][A-Z-]*\.md$/.test(p)
 // A change is a list of {path,from,to}. "from" and "to" are "mode sha", or empty

@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-24T22:47:02.394Z",
-  "parentCommit": "bd38c4b"
+  "at": "2026-12-24T22:50:59.892Z",
+  "parentCommit": "62dc81f"
  },
  "schema": 3,
  "design": {
@@ -3882,14 +3882,6 @@
    "check": null
   }
  ],
- "owner": {
-  "about": "Public halves of the owner's passkeys. Only the owner merges a change here. See design/APPROVALS.md.",
-  "rpId": "fontenehuset-sarpsborg.github.io",
-  "origins": [
-   "https://fontenehuset-sarpsborg.github.io"
-  ],
-  "keys": []
- },
  "versionEvidence": [
   {
    "version": "combat-a",

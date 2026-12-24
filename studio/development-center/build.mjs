@@ -135,7 +135,7 @@ export async function snapshot(){
     rules:rules.filter(r=>!families.some(f=>f.rule===r.text)),models,
     tests:rows(verification).map(([area,result])=>({area,result})),
     next:verification.match(/^Neste mål er (.+)$/m)?.[1]??null,
-    milestones,tasks:records.tasks,issues,owner:JSON.parse(read('studio/development-center/owner-keys.json')),versionEvidence:JSON.parse(read('studio/development-center/evidence.json')).evidence,agents:records.agents,
+    milestones,tasks:records.tasks,issues,versionEvidence:JSON.parse(read('studio/development-center/evidence.json')).evidence,agents:records.agents,
     tools:{dependencies,...records.tools},ledgers:records.ledgers,
     sources:sources.map(path=>({path,sha256:createHash('sha256').update(read(path)).digest('hex').slice(0,12)}))
   }

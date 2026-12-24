@@ -7,15 +7,17 @@ import {pathToFileURL} from 'node:url'
 import {check,statementId,guarded,isGame,changeHash,shortCode} from '../../docs/development-center/approval.mjs'
 
 export async function judge({files,owner,before=[],after=[]}){
-  const list=guarded(files),code=await changeHash(files),used=new Set(),notes=[],active=owner.keys.some(k=>!k.revoked)
+  const list=guarded(files),code=await changeHash(files),used=new Set(),notes=[],active=owner.keys.some(k=>!k.revoked),first=!owner.keys.length
   if(!list.length)return {ok:true,list,code:null,notes}
-  if(!active&&!list.some(f=>isGame(f.path))){notes.push('No owner key is registered yet, so changes to the approval system are only pointed out.');return {ok:true,list,code,notes,warn:true}}
-  if(!active)notes.push('No owner key is registered on main yet.')
-  for(const r of before)if(r?.statement)used.add(await statementId(r.statement))
+  if(first&&!list.some(f=>isGame(f.path))){notes.push('No owner key is registered yet, so changes to the approval system are only pointed out.');return {ok:true,list,code,notes,warn:true}}
+  if(!active)notes.push(first?'No owner key is registered on main yet.':'Every owner key is blocked. Only the owner can register a new one, as administrator on GitHub.')
+  // A record nobody can read must not stop the ones that can be read.
+  const idOf=async r=>{try{return r?.statement?await statementId(r.statement):null}catch{return null}}
+  for(const r of before)used.add(await idOf(r))
   let ok=false
   for(const r of after){
-    const s=r?.statement
-    if(!s||used.has(await statementId(s)))continue
+    const s=r?.statement,id=await idOf(r)
+    if(!id||used.has(id))continue
     const proof=await check(r,owner)
     if(proof!=='owner')notes.push('An approval was not accepted: '+proof+'.')
     else if(s.action!=='release')notes.push('"'+s.action+'" approves a version, not a change to the game.')
@@ -44,7 +46,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const [main,head]=process.argv.slice(2)
   if(!/^[0-9a-f]{40}$/.test(main||'')||!/^[0-9a-f]{40}$/.test(head||''))throw Error('Give the full main and head commits')
   let tree;try{tree=merged(main,head)}catch{console.log('::error::This change does not merge cleanly with main.');process.exit(1)}
-  const owner=JSON.parse(git('show',main+':studio/development-center/owner-keys.json')),r=await judge({files:changes(main,tree),owner,before:readSide(main),after:readSide(tree)}),names=r.list.slice(0,20).map(f=>f.path).join(', ')+(r.list.length>20?' and '+(r.list.length-20)+' more':'')
+  const owner=JSON.parse(git('show',main+':docs/development-center/owner-keys.json')),r=await judge({files:changes(main,tree),owner,before:readSide(main),after:readSide(tree)}),names=r.list.slice(0,20).map(f=>f.path).join(', ')+(r.list.length>20?' and '+(r.list.length-20)+' more':'')
   for(const n of r.notes)console.log(n)
   if(r.warn)console.log('::warning::This touches the approval system. The owner should look at: '+names)
   if(r.ok)console.log(r.list.length?'Accepted.':'The game and the approval system are not changed.')

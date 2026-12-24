@@ -24,7 +24,7 @@ export function briefPanel(ws,lab){
   async function make(){
     if(!task.value.trim()){say.textContent='Skriv hva som skal lages først.';task.focus();return}
     const chosen=refs.map(id=>ws.get(id)).filter(Boolean),v=versions.find(x=>x.id===base.value)
-    const data=briefData({id:newId('brief'),lab,task:task.value,base:v?.id,refs:chosen,versions,journey:id=>journeyOf(ws,id),evidence:evidence(ws).filter(e=>versions.some(x=>x.id===e.version)),
+    const data=briefData({id:newId('brief'),lab,task:task.value,base:v?.id,refs:chosen,versions,journey:id=>journeyOf(ws,id,lab),evidence:evidence(ws).filter(e=>versions.some(x=>x.id===e.version)),
       feedback:ws.all('feedback',f=>f.lab===lab.id&&f.state!=='Løst'),decisions:ws.all('decision',d=>d.lab===lab.id),repo:state.data.references.repo,shared:r=>isShared(ws,r.id)})
     out.value=briefText(data);json=JSON.stringify(data,null,1)
     result.hidden=false;result.scrollIntoView({block:'nearest'})

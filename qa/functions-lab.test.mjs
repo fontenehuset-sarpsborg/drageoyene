@@ -244,7 +244,11 @@ test('A verdict in the shared folder is written once and cannot be erased',async
   for(const [i,bad] of [{...x,verdict:'moved',updated:'2027-01-01T00:00:00.000Z'},{id:x.id,type:'approval',deleted:true,updated:'2027-01-01T00:00:00.000Z'},{...x,schema:99,updated:'2027-01-01T00:00:00.000Z'}].entries()){
     g.files().set(recordPath(x),'evil'+i);g.blobs.set('evil'+i,JSON.stringify(bad));await sync(a,hub());assert.equal(a.get(x.id)?.verdict,'withdrawn','case '+i);assert.equal(JSON.parse(g.read(recordPath(x))).verdict,'withdrawn')
   }
+  // A copy under another type is ignored, also by a device that sees it first, and nobody keeps resending.
   g.files().set('workspace/decision/'+x.id+'.json','other');g.blobs.set('other',JSON.stringify({...x,type:'decision',title:'x'}));await sync(a,hub());assert.equal(a.get(x.id).type,'approval')
+  g.files().set(recordPath(x),'swap');g.blobs.set('swap',JSON.stringify({...x,verdict:'moved'}));const b=await openWorkspace(memoryDriver());await sync(b,hub());assert.equal(b.get(x.id).verdict,'moved')
+  for(let i=0;i<3;i++){await sync(a,hub());await sync(b,hub())}assert.equal(b.get(x.id).verdict,'withdrawn');const n=g.commits.size;for(let i=0;i<3;i++){await sync(a,hub());await sync(b,hub())}assert.equal(g.commits.size,n,'devices kept fighting')
+  assert.equal(await a.restore({...x,verdict:'moved',updated:new Date(Date.now()+5000).toISOString()}),'older');assert.equal(await a.restore({...x,type:'decision',title:'t'}),'used')
   await assert.rejects(a.remove(x.id),/Trekk den tilbake/);assert.ok(good)
 })
 test('Keys that are not registered never travel, and every kind of file is kept',async()=>{
@@ -259,4 +263,9 @@ test('The built files match their sources',()=>{
 test('Files are kept even where the browser refuses file objects',async()=>{
   const d=memoryDriver(),put=d.update;d.update=(s,k,change)=>put(s,k,old=>{const x=change(old);if(x?.blob)throw Object.assign(Error('refused'),{name:'UnknownError'});return x})
   const ws=await openWorkspace(d),h=await ws.addFile(new Blob(['bilde'],{type:'image/png'})),b=await ws.file(h);assert.equal(await b.text(),'bilde');assert.equal(b.type,'image/png')
+})
+test('A date from the future does not swallow later edits',async()=>{
+  const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),x=await a.save('decision',{lab:'combat',title:'t',text:'1'});await sync(a,hub())
+  g.files().set(recordPath(x),'late');g.blobs.set('late',JSON.stringify({...x,text:'9999',updated:'9999-01-01'}));await sync(a,hub());await a.edit(x.id,{text:'ny'});assert.ok(Date.parse(a.get(x.id).updated)<Date.now()+5000)
+  g.before=()=>a.edit(x.id,{text:'midt i'});await sync(a,hub());assert.equal(a.pending('o/r'),1);await sync(a,hub());assert.equal(JSON.parse(g.read(recordPath(x))).text,'midt i')
 })

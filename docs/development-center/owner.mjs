@@ -26,7 +26,7 @@ function release(ws){
           go.disabled=false}},'Signer for denne endringen')
         fill(out,el('p',{},el('strong',{},'«'+c.title+'»'),' av '+(c.by||'ukjent')+' endrer '+c.game+(c.game===1?' fil':' filer')+' i hovedspillet'+(c.list.length>c.game?' og '+(c.list.length-c.game)+' i godkjenningssystemet':'')+'.'),el('p',{class:'fine'},'Kode: '+shortCode(c.code)+'. GitHub viser den samme koden.'),
           el('details',{},el('summary',{},'Filene'),el('ul',{class:'files'},c.list.slice(0,200).map(f=>el('li',{},el('code',{},f.path),!f.from?' ny':!f.to?' fjernet':'')))),
-          el('p',{},'Signaturen gjelder bare akkurat dette innholdet. Endres én fil etterpå, må du signere på nytt.'),field('Hvorfor slipper du den inn? (valgfri)',why),go)
+          el('p',{},'Signaturen gjelder bare akkurat dette innholdet. Endres én fil etterpå, må du signere på nytt.'),field('Hvorfor slipper du den inn? (valgfri, blir synlig for alle)',why),go)
       }
     }catch(x){say.textContent=x.message}
     look.disabled=false
@@ -39,7 +39,7 @@ export function ownerPage(){
       const o=owner(),mine=ws.all('ownerkey').filter(r=>r.key?.publicKey),rows=[]
       for(const k of o.keys)rows.push(el('li',{},el('strong',{},k.label||'Nøkkel'),el('span',{},k.revoked?tag('blocked','Sperret'):tag('actual','Registrert')),el('span',{},await fingerprint(k.publicKey))))
       for(const r of mine)if(!o.keys.some(k=>k.id===r.key.id))rows.push(el('li',{},el('strong',{},r.key.label||'Nøkkel'),el('span',{},tag('review','Venter på registrering')),el('span',{},await fingerprint(r.key.publicKey)),
-        el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:()=>copy('Registrer den offentlige eiernøkkelen min i studio/development-center/owner-keys.json:\n'+JSON.stringify(r.key),say,'Kopiert. Lim det inn i samtalen med Claude. Teksten er ikke hemmelig.')},'Kopier til Claude'),el('button',{type:'button',onclick:async()=>{await ws.remove(r.id);draw()}},'Fjern'))))
+        el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:()=>copy('Registrer den offentlige eiernøkkelen min i docs/development-center/owner-keys.json:\n'+JSON.stringify(r.key),say,'Kopiert. Lim det inn i samtalen med Claude. Teksten er ikke hemmelig.')},'Kopier til Claude'),el('button',{type:'button',onclick:async()=>{await ws.remove(r.id);draw()}},'Fjern'))))
       const label=el('input',{maxlength:40,value:device()}),make=el('button',{type:'button',class:rows.length?null:'gold',onclick:async()=>{
         make.disabled=true;try{await newOwnerKey(ws,label.value.trim()||device());say.textContent='Nøkkelen er laget. Kopier den til Claude, så blir den registrert.';await draw()}catch(e){if(e.save)throw e;say.textContent=e.message;make.disabled=false}}},rows.length?'Lag en nøkkel til':'Lag eiernøkkel')
       fill(box,rows.length?el('ul',{class:'tasks'},rows):el('p',{class:'notice'},'Du har ingen eiernøkkel ennå. Uten den kan ingen versjon bli godkjent.'),

@@ -29,7 +29,7 @@ files/<sha256>.<ext> filene, lagret én gang hver
 - Endres ulike felter på to enheter, beholdes begge. Endres samme felt, vinner den nyeste, og den andre tas vare på til eieren velger.
 - En nedlastet fil må ha innholdet navnet lover. En ødelagt oppføring repareres fra en enhet som har den, eller meldes.
 - Oppføringer fra en nyere utgave av portalen bæres videre uten å endres.
-- Sikkerhetskopien inneholder alt i én fil. Den overskriver aldri noe nyere.
+- Sikkerhetskopien inneholder alle oppføringer og filer på enheten i én fil. Den overskriver aldri noe nyere. Den andre utgaven av en konflikt som ikke er avgjort, er ikke med.
 
 ## Sikkerhetsvurdering
 
@@ -58,7 +58,7 @@ En AI starter i [`docs/development-center/ai/index.json`](../docs/development-ce
 
 ## Dette må eieren gjøre
 
-1. **Beskytt `main`.** På GitHub: Settings → Rules → New branch ruleset. Velg `main`, krev pull request, krev kontrollen `owner-approval`, og blokker force push. La ingen AI-konto få gå rundt regelen.
+1. **Beskytt `main`.** På GitHub: Settings → Rules → New branch ruleset. Velg `main`, krev pull request, krev kontrollen `owner-approval` med GitHub Actions som kilde, krev at grenen er oppdatert før den flettes, og blokker force push. La ingen AI-konto få gå rundt regelen. Slå av «rebase merging» under Settings → General, fordi en slik fletting kan bli annerledes enn det kontrollen så.
 2. **Velg adresse før nøkkelen lages.** Enten bli på dagens adresse, eller la portalen få sin egen. Det siste er tryggest.
 3. **Lag eiernøkkelen** under Mer → Eiernøkkel, og send den offentlige delen til Claude.
 4. **Opprett det private repoet** `dragon-isles-references`, og gi Claude og ChatGPT tilgang til bare det.

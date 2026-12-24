@@ -14,10 +14,10 @@ export function decisions(text){
 export async function aiFiles(data,read){
   const sha=p=>createHash('sha256').update(read(p)).digest('hex').slice(0,12),out={},plain=s=>String(s).replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|`/g,'')
   const deliver={as:'A new version beside the old ones, in its own branch and pull request',report:['reference ids used','tests actually run','what was not tested'],rebuild:'npm run devcenter',check:'npm run devcenter:check',ifNoShell:'Write in the pull request that the rebuild remains. Claude runs it.'}
-  const all=decisions(read('DECISIONS.md'))
+  const owner=JSON.parse(read('docs/development-center/owner-keys.json')),all=decisions(read('DECISIONS.md'))
   for(const lab of labs){
     const versions=builtIn(lab),facts=[]
-    for(const v of versions)facts.push({...versionData(v,versions[0],lab,await journey(v,{records:[],evidence:data.versionEvidence,owner:data.owner})),content:await contentHash(v)})
+    for(const v of versions)facts.push({...versionData(v,versions[0],lab,await journey(v,{records:[],evidence:data.versionEvidence,owner})),content:await contentHash(v)})
     const sources=[...new Set([...Object.values(lab.code||{}).flat(),...lab.sources])]
     out[lab.id+'.json']={contract,kind:'dragon-isles-lab',lab:lab.id,name:lab.name,playable:!!lab.module,today:lab.today,...(lab.questions?{questions:lab.questions}:{}),
       versions:facts,evidence:data.versionEvidence.filter(e=>versions.some(v=>v.id===e.version)).map(evidenceData),

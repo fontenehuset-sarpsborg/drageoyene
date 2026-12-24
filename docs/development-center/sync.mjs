@@ -81,7 +81,9 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
       let theirs=null
       try{theirs=clean(JSON.parse(await (await hub.blob(sha)).text()))}catch(e){if(e.status||e.wait||/kontakt/.test(e.message))throw e}
       if(!theirs||recordPath(theirs)!==path){broken.add(path);return}
-      await ws.receive(theirs,sha,name);received++
+      const row=await ws.receive(theirs,sha,name)
+      if(row&&row.record.type!==theirs.type){broken.add(path);return}
+      received++
     })
     // Whatever this repository lacks goes up, also after a change of repository.
     const waiting=ws.rows().filter(r=>!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))

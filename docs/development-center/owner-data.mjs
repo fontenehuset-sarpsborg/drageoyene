@@ -3,8 +3,11 @@ import {state} from './ui.mjs'
 import {createKey} from './passkey.mjs'
 import {hex,sha256} from './approval.mjs'
 const nobody={rpId:'',origins:[],keys:[]}
+// The keys come straight from their own guarded file, not from the snapshot that
+// any build may rewrite. Without it, nobody counts as the owner.
+const registered=globalThis.document?await fetch(new URL('owner-keys.json',import.meta.url),{cache:'no-cache'}).then(r=>r.ok?r.json():nobody).catch(()=>nobody):nobody
 export function owner(){
-  const o=state.data?.owner||nobody
+  const o=registered
   // On a developer's own machine the address differs, so signatures made there
   // are only good there.
   return globalThis.location?.hostname==='localhost'?{...o,rpId:'localhost',origins:[location.origin]}:o

@@ -40,7 +40,7 @@ export function approvalPanel(ws,lab,own={}){
     sheet(name,close=>{
       if(!canSign())return el('p',{class:'notice'},'Nettleseren kan ikke signere. Åpne portalen i Safari eller Chrome på telefonen.')
       if(!signingKeys(ws).length)return el('div',{class:'stackform'},el('p',{},'En godkjenning signeres med ansikt, fingeravtrykk eller skjermlås, så bare du kan gi den. Lag nøkkelen din først. Det tar et halvt minutt.'),el('a',{class:'button gold',href:'#eier',onclick:close},'Lag eiernøkkel'))
-      const j=journeyOf(ws,v.id),missing=j.steps.filter(s=>['auto','technical','manual'].includes(s.id)&&s.state!=='done'),a=versionsOf(ws,lab)[0]
+      const j=journeyOf(ws,v.id,lab),missing=j.steps.filter(s=>['auto','technical','manual'].includes(s.id)&&s.state!=='done'),a=versionsOf(ws,lab)[0]
       const diff=lab.rules&&v.mechanic&&a!==v&&a?.mechanic?[...lab.rules.changes(a.mechanic,v.mechanic),...lab.rules.designChanges(a.design,v.design)]:[]
       const note=el('textarea',{rows:3,maxlength:1000}),err=el('p',{class:'count said',role:'status'}),go=el('button',{type:'submit',class:'gold'},'Signer og '+(action==='approve'?'godkjenn':action==='ready'?'gi lov':'bekreft'))
       return el('form',{class:'stackform',onsubmit:async e=>{
@@ -58,7 +58,7 @@ export function approvalPanel(ws,lab,own={}){
   }
   function draw(){
     fill(box,versionsOf(ws,lab).map(v=>{
-      const j=journeyOf(ws,v.id),buttons=[],now=j.steps.findLastIndex(s=>s.state==='done'),put=(name,act,cls)=>buttons.push(el('button',{type:'button',class:cls,onclick:act},name))
+      const j=journeyOf(ws,v.id,lab),buttons=[],now=j.steps.findLastIndex(s=>s.state==='done'),put=(name,act,cls)=>buttons.push(el('button',{type:'button',class:cls,onclick:act},name))
       if(!j.shipped){
         if(own.selfTest&&v.mechanic){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
         if(j.status==='rejected')put('Ta opp igjen',async()=>{await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to:'iteration',verdict:'reopened',clears:j.stops,comment:''});await again()})
