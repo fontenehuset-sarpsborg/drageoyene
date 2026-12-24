@@ -95,7 +95,7 @@ function hub(){
       await page.getByRole('button',{name:'Mål begge versjonene'}).click();await page.getByText('Seire med dette laget').waitFor({timeout:60000})
       // Design: only the look changes.
       await page.click('.tabs a[href$=design]');await page.frameLocator('.phone iframe').locator('body[data-ready=true]').waitFor({timeout:60000})
-      await page.getByRole('radio',{name:'Pergament'}).evaluate((e,tall)=>e.scrollIntoView({block:tall?'start':'center'}),height>500);await page.getByRole('radio',{name:'Pergament'}).check({force:true});await page.frameLocator('.phone iframe').locator('body[data-lab-skin=parchment][data-ready=true]').waitFor({timeout:60000})
+      await page.getByRole('radio',{name:'Pergament'}).evaluate((e,tall)=>e.scrollIntoView({block:tall?'start':'center'}),height>500);await page.getByRole('radio',{name:'Pergament'}).evaluate(e=>e.click());await page.frameLocator('.phone iframe').locator('body[data-lab-skin=parchment][data-ready=true]').waitFor({timeout:60000})
       // Twenty screenshots, tagged in one go, then one of them differently.
       await page.click('.tabs a[href$=inspiration]');await page.waitForSelector('#nyefiler',{state:'attached'})
       const files=[];for(let i=1;i<=20;i++)files.push({name:'Skjerm '+i+'.png',mimeType:'image/png',buffer:await png(page,i)})
