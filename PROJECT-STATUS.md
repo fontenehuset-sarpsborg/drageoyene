@@ -1,6 +1,6 @@
 # Dragon Isles · prosjektstatus
 
-**Nå: [Functions Lab](design/FUNCTIONS-LAB.md) og Studio 4.0.** Hovedspillet er fryst fra 24. desember 2026. Tallene under beskriver spillet slik det ble kontrollert 20. desember.
+**Nå: [Functions Lab](design/FUNCTIONS-LAB.md) og Studio 4.0.** Hovedspillet er fryst siden julaften. Tallene under beskriver spillet slik det ble kontrollert 20. desember.
 
 **20. desember 2026 · Production Foundation**
 
