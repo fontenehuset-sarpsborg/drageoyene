@@ -9,7 +9,26 @@ import {MTLLoader} from 'three/examples/jsm/loaders/MTLLoader.js'
 import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js'
 import {FBXLoader} from 'three/examples/jsm/loaders/FBXLoader.js'
 
-export type Opened={root:T.Object3D,clips:T.AnimationClip[]}
+import {fullSize} from './facts'
+
+export type Opened={root:T.Object3D,clips:T.AnimationClip[],smaller?:boolean}
+// A 4096 px picture takes 85 MB of graphics memory, and a phone has little.
+// The screen never needs more than this. The stored file is not touched.
+const widest=2048
+async function lighten(o:Opened){
+  const seen=new Set<T.Source>()
+  const all:T.Texture[]=[];o.root.traverse(x=>{for(const m of [(x as T.Mesh).material].flat())if(m)for(const v of Object.values(m))if((v as any)?.isTexture)all.push(v as T.Texture)})
+  for(const t of all){
+    const source=t.source,i:any=source?.data;if(!i||seen.has(source))continue
+    seen.add(source);const w=i.width,h=i.height,k=widest/Math.max(w,h);if(!(k<1))continue
+    const W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));let small:any=null
+    // One picture at a time, and the large copy is let go before the next.
+    if(typeof ImageBitmap!=='undefined'&&i instanceof ImageBitmap)try{small=await createImageBitmap(i,{resizeWidth:W,resizeHeight:H,resizeQuality:'medium',premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch{/* older browsers */}
+    if(!small||small.width!==W){small?.close?.();small=document.createElement('canvas');small.width=W;small.height=H;const g=small.getContext('2d');if(!g)continue;g.drawImage(i,0,0,W,H)}
+    fullSize.set(source,{width:w,height:h});source.data=small;source.needsUpdate=true;i.close?.();o.smaller=true
+  }
+  return o
+}
 const plain=(url:string)=>{const n=url.split(/[?#]/)[0].split(/[\\/]/).pop()!;try{return decodeURIComponent(n).toLowerCase()}catch{return n.toLowerCase()}}
 const nothing='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
 // "beside" holds the files that came with the model, by lower-case name.
@@ -22,7 +41,7 @@ export async function openModel(file:Blob,name:string,beside:Map<string,Blob>=ne
   })
   // OBJ and FBX hand over the shape before the pictures are there. Wait for them.
   const all=new Promise<void>(ok=>{manager.onLoad=()=>ok()});manager.itemStart('model')
-  try{const o=await open(file,name,manager,beside);manager.itemEnd('model');if(/\.(obj|fbx)$/i.test(name))await Promise.race([all,new Promise(ok=>setTimeout(ok,20000))]);return o}finally{setTimeout(()=>made.forEach(u=>URL.revokeObjectURL(u)),30000)}
+  try{const o=await open(file,name,manager,beside);manager.itemEnd('model');if(/\.(obj|fbx)$/i.test(name))await Promise.race([all,new Promise(ok=>setTimeout(ok,20000))]);return await lighten(o)}finally{setTimeout(()=>made.forEach(u=>URL.revokeObjectURL(u)),30000)}
 }
 export const readModel=async(file:Blob,name:string)=>(await openModel(file,name)).root
 const decoders=new URL('./draco/',import.meta.url).href

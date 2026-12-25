@@ -52,7 +52,7 @@ Registrer gjerne to nøkler, for eksempel telefon og datamaskin. Er telefonen mi
 
 ## Det kode i portalen ikke kan løse
 
-- **GitHub må kreve kontrollen, og få lov til å starte den.** `main` krever kontrollen siden 24. desember, men GitHub stopper arbeidsflyten til eieren har tillatt den. Til da kan ingenting flettes. Det er trygt, men upraktisk. Se [hva eieren må gjøre](STORAGE.md#dette-må-eieren-gjøre).
+- **GitHub må kreve kontrollen, og få lov til å starte den.** `main` krever kontrollen siden 24. desember, og eieren tillot arbeidsflyten 25. desember. Prøvd samme dag: En pull request som endret en spillfil ble stoppet, og Studio 4.1 slapp gjennom. Slettes tillatelsen, får kontrollen «startup failure» og ingenting kan flettes. Se [hva eieren må gjøre](STORAGE.md#dette-må-eieren-gjøre).
 - **Adressen deles.** Alle nettsider på `fontenehuset-sarpsborg.github.io` kan be telefonen om den samme signaturen. En ondsinnet side der kan vise noe annet enn den ber om. En egen adresse løser det, og bør velges før nøkkelen lages, fordi nøkkelen hører til adressen.
 - **Portalen selv kan endres** gjennom en pull request som blir flettet inn. Les derfor endringer i portalen før du fletter.
 

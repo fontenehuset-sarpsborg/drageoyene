@@ -51,6 +51,8 @@ Kategori, arkitektur, art og livsstadium følger hver versjon og er dekket av si
 | Rekvisitt | 5 000 | 3 | 4 | 4 à 1024 px | 16 MB | 10 | 4 MB | Kisten og sokkelen i spillet har rundt 1 000 trekanter. |
 | Animasjon | 80 000 | 12 | 36 | 8 à 2048 px | 64 MB | 80 | 15 MB | Fila skal gi bevegelse til en eksisterende rigg. Formen er mindre viktig. |
 
+Teksturer over 2048 px vises i 2048 px, slik at telefonen bruker mindre minne. Originalen lagres og måles i full størrelse.
+
 Teksturminne er beregnet fra bildenes størrelse, ikke målt på en telefon. Ingen av grensene er prøvd på en fysisk telefon. Tall som ikke kan leses, står som ukjent.
 
 ## Arkitekturer
