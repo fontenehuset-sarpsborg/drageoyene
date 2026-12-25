@@ -1,5 +1,8 @@
 import * as T from 'three'
 import type {Opened} from './files'
+
+// The size a picture had in the file, when the screen shows a smaller copy.
+export const fullSize=new WeakMap<object,{width:number,height:number}>()
 // The same facts as pipeline/gltf.mjs, counted from an opened model. Used for
 // the formats that only a 3D engine can read.
 export function facts({root,clips}:Opened,format:string){
@@ -14,7 +17,7 @@ export function facts({root,clips}:Opened,format:string){
     triangles+=Math.floor((g.index?.count??g.attributes.position?.count??0)/3)*((o as T.InstancedMesh).isInstancedMesh?(o as T.InstancedMesh).count:1);drawCalls+=Array.isArray(m.material)?Math.max(1,g.groups.length):1
     if(!g.attributes.normal)bare++
     if(names.length<40&&o.name)names.push(o.name.slice(0,60))
-    for(const x of list)if(x){materials.add(x);for(const v of Object.values(x))if((v as any)?.isTexture){const t=v as T.Texture;if(!pictures.has(t.source)){const i:any=t.source?.data;pictures.set(t.source,{name:t.name||'Tekstur',format:null,width:i?.width>1?i.width:null,height:i?.height>1?i.height:null,bytes:null})}}}
+    for(const x of list)if(x){materials.add(x);for(const v of Object.values(x))if((v as any)?.isTexture){const t=v as T.Texture;if(!pictures.has(t.source)){const i:any=fullSize.get(t.source)||t.source?.data;pictures.set(t.source,{name:t.name||'Tekstur',format:null,width:i?.width>1?i.width:null,height:i?.height>1?i.height:null,bytes:null})}}}
     if((o as T.SkinnedMesh).isSkinnedMesh){skeletons++;for(const b of (o as T.SkinnedMesh).skeleton.bones)bones.add(b)}
   })
   const box=new T.Box3().setFromObject(root,true),size=box.getSize(new T.Vector3()),r=(x:number)=>Math.round(x*1e5)/1e5,textures=[...pictures.values()]

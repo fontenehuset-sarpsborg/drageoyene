@@ -89,7 +89,7 @@
    "who": "Claude",
    "what": "Studio 4.1: 3D Asset Pipeline",
    "status": "Til gjennomgang",
-   "branch": "claude/asset-pipeline",
+   "branch": "claude/pipeline-polish",
    "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren importerer sin første Tripo-drage."
   },
   {
@@ -100,13 +100,8 @@
    "handoff": "Skriv funnene i pull requesten."
   },
   {
-   "who": "Claude",
-   "what": "Studio 4.1: Asset Pipeline for egne 3D-modeller",
-   "status": "Til gjennomgang"
-  },
-  {
    "who": "Eieren",
-   "what": "Tillate låsen på GitHub og lage eiernøkkel",
+   "what": "Flette inn og prøve eiernøkkelen",
    "status": "Venter på eieren"
   },
   {
@@ -387,7 +382,7 @@
   "PROJECT-STATUS.md": "1106c5cab00b",
   "ROADMAP.md": "4847788f7613",
   "DECISIONS.md": "20666ef1811e",
-  "KNOWN-ISSUES.md": "4c9d4adebb63",
-  "studio/development-center/records.json": "582cadc43100"
+  "KNOWN-ISSUES.md": "3725f9d66513",
+  "studio/development-center/records.json": "06e8cc2168da"
  }
 }

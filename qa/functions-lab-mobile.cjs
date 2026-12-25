@@ -128,4 +128,6 @@ const out=path.join(root,'qa-results')
     }
     const {page}=await open(390,844);await page.goto(origin+'/development-center/#functions');await page.waitForSelector('.labs');assert.match(page.url(),/docs\/development-center\/#functions$/);console.log('PASS short address')
   }catch(e){console.log('Page errors:',errors.slice(0,5),'Said:',await last?.locator('.said').allInnerTexts().catch(()=>[]));await last?.screenshot({path:path.join(out,'failed.png')}).catch(()=>{});throw e}finally{await browser.close();server.close()}
+  // The owner's yes and no need a virtual phone, which only Chromium has.
+  if(!process.env.QA_BROWSER)require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'changes-mobile.cjs')],{stdio:'inherit'})
 })().catch(e=>{console.error(e);process.exit(1)})
