@@ -140,7 +140,7 @@ canvas.onpointerdown = (e) => {
 }
 canvas.onpointermove = (e) => {
   const old = fingers.get(e.pointerId)
-  if (!old) return
+  if (!old || measuring) return
   const gap = () => {
     const [a, b] = [...fingers.values()]
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
@@ -164,12 +164,14 @@ canvas.addEventListener(
   { passive: false },
 )
 const zoom = (k: number) => {
+  if (measuring) return
   view.far = Math.min(2.5, Math.max(0.3, view.far * k))
 }
 
 const times: number[] = []
 const work: number[] = []
 let last = performance.now()
+let sharpest = 2
 function frame(now: number) {
   requestAnimationFrame(frame)
   const dt = Math.min(0.1, (now - last) / 1000)
@@ -177,7 +179,7 @@ function frame(now: number) {
   last = now
   const width = canvas.clientWidth
   const height = canvas.clientHeight
-  const sharp = Math.min(devicePixelRatio, 2)
+  const sharp = Math.min(devicePixelRatio, sharpest)
   if (canvas.width !== Math.round(width * sharp) || canvas.height !== Math.round(height * sharp)) {
     renderer.setPixelRatio(sharp)
     renderer.setSize(width, height, false)
@@ -203,42 +205,74 @@ function frame(now: number) {
   if (work.push(performance.now() - began) > 2000) work.shift()
 }
 
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault()
+  lost = true
+  note.textContent =
+    'Telefonen gikk tom for grafikkminne. Send meg et skjermbilde av dette, og last siden på nytt.'
+})
+let lost = false
+
+/** One line of numbers for the herd that is shown now. */
+async function sample(label: string, ms = 4000) {
+  await wait(1200)
+  times.length = 0
+  work.length = 0
+  await wait(ms)
+  const sorted = times.toSorted((a, b) => a - b)
+  const mean = sorted.reduce((s, t) => s + t, 0) / Math.max(1, sorted.length)
+  const late = sorted.filter((t) => t > 34).length / Math.max(1, sorted.length)
+  const busy = work.reduce((s, t) => s + t, 0) / Math.max(1, work.length)
+  const { calls, triangles } = renderer.info.render
+  const line = `${label}: ${Math.round(1000 / mean)} bilder/s, ${Math.round(late * 100)} % for sene, prosessor ${busy.toFixed(1)} ms, ${triangles} trekanter, ${calls} tegnekall`
+  // A steady 30 with an idle processor is the phone holding back, not a slow phone.
+  const held = mean > 31 && mean < 36 && busy < 8 && late < 0.1
+  return held ? `${line} (låst til 30, slå av strømsparing)` : line
+}
+
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 at<HTMLButtonElement>('#measure').onclick = async (e) => {
   const button = e.currentTarget as HTMLButtonElement
   if (measuring) return
   measuring = true
   button.disabled = true
-  const before = count
+  const before = { count, clip, speed, ...view }
+  // Always the same picture, so two phones can be compared.
+  Object.assign(view, { yaw: 0.6, tilt: 0.16, far: 1 })
+  clip = 'walk'
+  speed = 1
   const lines: string[] = []
   for (const n of [1, 3, 6, 10]) {
     count = n
     note.textContent = `Måler med ${n} ${n === 1 ? 'drage' : 'drager'} …`
     await fill()
-    await wait(1200)
-    times.length = 0
-    work.length = 0
-    await wait(4000)
-    const sorted = times.toSorted((a, b) => a - b)
-    const mean = sorted.reduce((s, t) => s + t, 0) / Math.max(1, sorted.length)
-    const slow = sorted[Math.floor(sorted.length * 0.95)] ?? 0
-    const busy = work.reduce((s, t) => s + t, 0) / Math.max(1, work.length)
-    const { calls, triangles } = renderer.info.render
-    lines.push(
-      `${n}: ${Math.round(1000 / mean)} bilder/s, tregeste ${slow.toFixed(0)} ms, prosessor ${busy.toFixed(1)} ms, ${triangles} trekanter, ${calls} tegnekall`,
-    )
+    lines.push(await sample(String(n)))
     result.textContent = lines.join('\n')
   }
+  // Faster with fewer pixels means the screen is the limit, not the dragons.
+  count = 6
+  await fill()
+  note.textContent = 'Måler seks drager med færre piksler …'
+  sharpest = 1
+  lines.push(await sample('6, færre piksler'))
+  sharpest = 2
+  note.textContent = 'Måler seks drager i ett minutt, for å se om telefonen blir varm …'
+  lines.push(await sample('6, etter ett minutt', 60_000))
   const gl = renderer.getContext()
   const info = gl.getExtension('WEBGL_debug_renderer_info')
   const chip = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'ukjent'
-  lines.push(`Skjerm ${canvas.width} × ${canvas.height}, grafikk: ${chip}`)
+  lines.push(
+    `Skjerm ${canvas.width} × ${canvas.height}, ${renderer.info.memory.textures} teksturer, grafikk: ${chip}`,
+  )
   result.textContent = lines.join('\n')
-  count = before
+  count = before.count
+  clip = before.clip
+  speed = before.speed
+  Object.assign(view, { yaw: before.yaw, tilt: before.tilt, far: before.far })
   measuring = false
   await fill()
   button.disabled = false
-  note.textContent = 'Ferdig. Ta et skjermbilde av tallene og send meg.'
+  if (!lost) note.textContent = 'Ferdig. Ta et skjermbilde av tallene og send meg.'
 }
 
 fill()

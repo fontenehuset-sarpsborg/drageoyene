@@ -12,7 +12,13 @@ import { makeGlb } from './make-glb.ts'
 const family = families['quadruped-winged']
 assert.ok(family)
 const good = readGlb(makeGlb())
-const rig: RigMeasures = { openEdges: 0, pointsWithoutBone: 0, bonesInside: 1, lowest: { walk: -0.03 } }
+const rig: RigMeasures = {
+  openEdges: 0,
+  pointsWithoutBone: 0,
+  bonesInside: 1,
+  lowest: { walk: -0.03 },
+  loopGap: { walk: 0 },
+}
 type Broken = { facts?: Partial<GlbFacts>; rig?: Partial<RigMeasures>; expected?: Partial<Expected> }
 const verdict = (b: Broken) =>
   validateDragon({ ...good, ...b.facts }, { family, length: 6, ...b.expected }, { ...rig, ...b.rig }).map(
@@ -63,6 +69,7 @@ const cases: [string, Broken][] = [
   ['error open', { rig: { openEdges: 3 } }],
   ['error loose', { rig: { pointsWithoutBone: 1 } }],
   ['error fit', { rig: { bonesInside: 0.4 } }],
+  ['error loop', { rig: { loopGap: { walk: 0.3 } } }],
   ['error picture', { facts: { images: [{ ...picture, width: 0, height: 0 }] } }],
   ['warning sinks', { rig: { lowest: { bite: -0.28 } } }],
   ['warning triangles', { facts: { triangles: 30_000 } }],

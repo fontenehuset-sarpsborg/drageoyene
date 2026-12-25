@@ -40,7 +40,7 @@ export function actor(dragon: Dragon, alone = false): Actor {
         copy.flipY = material.map.flipY
         copy.colorSpace = material.map.colorSpace
         material.map = copy
-        own.push(copy)
+        own.push(copy, { dispose: () => (canvas.width = 0) })
       }
       o.material = material
       own.push(material)
@@ -54,6 +54,8 @@ export function actor(dragon: Dragon, alone = false): Actor {
     const next = mixer.clipAction(clip)
     const once = name === 'bite'
     next.reset().setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Number.POSITIVE_INFINITY)
+    // Holds the last pose, or the next clip would fade in from the shape the mesh was made in.
+    next.clampWhenFinished = once
     next.play()
     if (now && now !== next) now.crossFadeTo(next, 0.2, false)
     now = next
@@ -66,6 +68,10 @@ export function actor(dragon: Dragon, alone = false): Actor {
     stop: () => {
       mixer.stopAllAction()
       mixer.uncacheRoot(root)
+      // Every copy has a small picture of its bones on the graphics card.
+      root.traverse((o) => {
+        if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
+      })
       for (const o of own) o.dispose()
     },
   }

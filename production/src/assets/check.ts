@@ -14,7 +14,7 @@ export type RigReport = {
   file: { name: string; sha256: string }
   walkSpeed: number
   weights: { open_edges: number; points_without_bone: number; bones_inside: number }
-  clips: Record<string, { seconds: number; loop: boolean; hitAt?: number; lowest: number }>
+  clips: Record<string, { seconds: number; loop: boolean; hitAt?: number; lowest: number; loopGap?: number }>
 }
 export type Checked = {
   facts: GlbFacts
@@ -43,6 +43,7 @@ export function checkDragon(
       pointsWithoutBone: report.weights.points_without_bone,
       bonesInside: report.weights.bones_inside,
       lowest: Object.fromEntries(clips.map(([name, c]) => [name, c.lowest])),
+      loopGap: Object.fromEntries(clips.map(([name, c]) => [name, c.loopGap ?? 0])),
     },
   )
   if (sha256 !== report.file.sha256) {
