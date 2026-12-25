@@ -101,7 +101,7 @@
   },
   {
    "who": "Eieren",
-   "what": "Flette inn og prøve eiernøkkelen",
+   "what": "Prøve å godta en endring med ett trykk",
    "status": "Venter på eieren"
   },
   {
@@ -383,6 +383,6 @@
   "ROADMAP.md": "4847788f7613",
   "DECISIONS.md": "20666ef1811e",
   "KNOWN-ISSUES.md": "3725f9d66513",
-  "studio/development-center/records.json": "06e8cc2168da"
+  "studio/development-center/records.json": "a72f4c850529"
  }
 }
