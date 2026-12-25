@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T00:50:28.987Z",
-  "parentCommit": "ad02fdb"
+  "at": "2026-12-25T09:44:52.001Z",
+  "parentCommit": "67a420e"
  },
  "schema": 3,
  "design": {
@@ -3864,13 +3864,13 @@
   },
   {
    "title": "Studio 4.1: Asset Pipeline for egne 3D-modeller",
-   "status": "review",
-   "label": "Til gjennomgang",
+   "status": "actual",
+   "label": "Ferdig",
    "owner": "Claude",
    "source": "design/ASSET-PIPELINE.md"
   },
   {
-   "title": "Tillate låsen på GitHub og lage eiernøkkel",
+   "title": "Flette inn og prøve eiernøkkelen",
    "status": "planned",
    "label": "Venter på eieren",
    "owner": "Eieren",
@@ -3989,7 +3989,7 @@
   {
    "id": "K12",
    "name": "3D på ekte telefon",
-   "risk": "Asset Pipeline er prøvd i nettleser på datamaskin, ikke på en fysisk telefon. Store modeller kan bruke mer minne enn telefonen har. Lukkes når eieren har importert og sammenlignet en modell på sin egen telefon.",
+   "risk": "Asset Pipeline er prøvd i nettleser på datamaskin, ikke på en fysisk telefon. Store teksturer vises i mindre størrelse, men modeller med svært mange trekanter kan fortsatt bruke mer minne enn telefonen har. Lukkes når eieren har importert og sammenlignet en modell på sin egen telefon.",
    "check": null
   },
   {
@@ -4047,8 +4047,8 @@
    "source": "design/ASSET-PIPELINE.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/asset-pipeline",
-   "base": "ee8c28b",
+   "branch": "claude/pipeline-polish",
+   "base": "66939be",
    "paths": [
     "docs/development-center/",
     "src/devcenter/",
@@ -4069,8 +4069,7 @@
    ],
    "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren importerer sin første Tripo-drage.",
    "blockers": [
-    "GitHub starter ikke låsen før eieren har tillatt arbeidsflyten",
-    "Eiernøkkelen er ikke laget"
+    "Eiernøkkelen er ikke prøvd med en ekte signatur"
    ]
   },
   {
@@ -4185,7 +4184,7 @@
   },
   {
    "path": "KNOWN-ISSUES.md",
-   "sha256": "4c9d4adebb63"
+   "sha256": "3725f9d66513"
   },
   {
    "path": "DECISIONS.md",
@@ -4217,7 +4216,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "582cadc43100"
+   "sha256": "06e8cc2168da"
   },
   {
    "path": "studio/development-center/tokens.json",

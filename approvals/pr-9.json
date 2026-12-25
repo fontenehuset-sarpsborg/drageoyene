@@ -1,0 +1,35 @@
+{
+ "lab": "game",
+ "version": "pr-9",
+ "versionName": "Endring 9",
+ "from": "ready",
+ "to": "release",
+ "verdict": "signed",
+ "comment": "Trengs",
+ "statement": {
+  "v": 2,
+  "app": "dragon-isles-studio",
+  "action": "release",
+  "lab": "game",
+  "version": "pr-9",
+  "content": "2635bb64b4e3cc38568de7d4c6f7a090268fcc6ba237f03286223b0082ffedd9",
+  "comment": "Trengs",
+  "previous": null,
+  "clears": [],
+  "at": "2026-12-25T10:01:25.755Z",
+  "nonce": "d27a0a350a15cf1af38a9d16"
+ },
+ "proof": {
+  "key": "Uzy-IyVe19JAwAczc6FQSA6Sucg",
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBzZ9VhVcf59mY_mpetI55iuP8Rd_fUGnBaZInu9jCFQ_hmNOIj617B01JSZ-oY7uu49I3aXwAfnxM4U_W_coLA",
+  "alg": -7,
+  "data": "RtO0ZlsAcrtMdfJfVOrqSLa2ZUgScoHX1tI_u-fLwUUdAAAAAA",
+  "client": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoidzUzRmIxX1ExSGg5SE5ESGpMNjBkcENnZUxMQ2FuUnV5QzEteVFjVEJ3SSIsIm9yaWdpbiI6Imh0dHBzOi8vZm9udGVuZWh1c2V0LXNhcnBzYm9yZy5naXRodWIuaW8iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+  "signature": "MEUCIGtYJCpRbtm12PX6DxisyAUJemp4tw0fK4FHbf9PINhxAiEAhfaXIBHHSmAsKEEF96Z83AjNeFvl8JhB0OKXTnwgizc"
+ },
+ "type": "approval",
+ "id": "approval-my2tm8by-ac2f7b34",
+ "added": "2026-12-25T10:01:27.995Z",
+ "updated": "2026-12-25T10:01:27.995Z",
+ "schema": 1
+}

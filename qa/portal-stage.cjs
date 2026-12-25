@@ -33,4 +33,6 @@ function hub(){
   }
   return g
 }
-module.exports={root,server,hub}
+// The front page asks how many changes wait. Tests answer: none.
+const quiet=context=>context.route('https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'[]'}))
+module.exports={root,server,hub,quiet}

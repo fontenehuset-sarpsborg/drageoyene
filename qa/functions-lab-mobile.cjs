@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {mkdir}=require('node:fs/promises')
 const path=require('node:path')
 const playwright=require('playwright')
-const {root,server,hub}=require('./portal-stage.cjs')
+const {root,server,hub,quiet}=require('./portal-stage.cjs')
 const out=path.join(root,'qa-results')
 ;(async()=>{
   await mkdir(out,{recursive:true});await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
@@ -14,6 +14,7 @@ const out=path.join(root,'qa-results')
   async function open(width,height,git){
     const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
     if(git)await context.route('https://api.github.com/**',git.serve)
+    await quiet(context)
     last=page;page.setDefaultTimeout(process.env.CI?90000:30000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
     return {context,page}
   }
@@ -99,7 +100,7 @@ const out=path.join(root,'qa-results')
       await other.page.locator('.tile').first().click();await other.page.waitForSelector('.pinframe img');await other.context.close()
       // Without the owner's key nothing can be approved, and the way there works.
       await page.goto(url+'#lab/combat/approval');await page.waitForSelector('.journey');await page.locator('article').nth(2).getByRole('button',{name:'Godkjenn',exact:true}).click();await page.getByRole('link',{name:'Lag eiernøkkel'}).or(page.locator('.sheetbox .notice')).first().waitFor()
-      await page.goto(url+'#eier');await page.getByRole('heading',{name:'Eiernøkkel'}).waitFor();await page.getByText('Slipp en endring inn i hovedspillet').waitFor()
+      await page.goto(url+'#eier');await page.getByRole('heading',{name:'Eiernøkkel'}).waitFor();await page.getByRole('link',{name:'Se endringer som venter'}).waitFor()
       assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('windfarers-arena-v1'),localStorage.getItem('windfarers-bloodline-v2')]),['spillerens','spillerens'])
       assert.deepEqual(errors,[]);await context.close();console.log('PASS',size)
     }
@@ -130,4 +131,6 @@ const out=path.join(root,'qa-results')
     }
     const {page}=await open(390,844);await page.goto(origin+'/development-center/#functions');await page.waitForSelector('.labs');assert.match(page.url(),/docs\/development-center\/#functions$/);console.log('PASS short address')
   }catch(e){console.log('Page errors:',errors.slice(0,5),'Said:',await last?.locator('.said').allInnerTexts().catch(()=>[]));await last?.screenshot({path:path.join(out,'failed.png')}).catch(()=>{});throw e}finally{await browser.close();server.close()}
+  // The owner's yes and no need a virtual phone, which only Chromium has.
+  if(!process.env.QA_BROWSER)require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'changes-mobile.cjs')],{stdio:'inherit'})
 })().catch(e=>{console.error(e);process.exit(1)})

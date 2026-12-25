@@ -424,3 +424,9 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 .labbody>.modelstudio{margin-top:-24px}
 @media (max-height:600px) and (max-width:499px){.comparestudio .screen,.modelstudio .screen{height:42svh}}
 .jumpto{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px}.jumpto>*{flex:none}
+
+/* Changes that wait for the owner */
+.pending{display:flex;align-items:center;gap:12px;max-width:560px;min-height:56px;padding:8px 16px;margin-bottom:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:inherit;text-decoration:none}.pending .ico{width:28px;height:28px}.pending span{display:grid;line-height:1.25}.pending small{color:var(--soft)}
+.change{display:grid;gap:10px}.change h2{margin:0}.verdicts{display:flex;flex-wrap:wrap;gap:8px}
+.decide{display:grid;grid-template-columns:2fr 1fr;gap:10px}.decide button{min-height:56px;font-size:1.1rem;font-weight:800}
+.said-by{overflow-wrap:anywhere;max-width:100%}.said-by h1,.said-by h2{font-size:1.1rem}

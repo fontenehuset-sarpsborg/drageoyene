@@ -35,7 +35,19 @@ Tester og gjennomganger er bevis som ligger ved siden av. De flytter aldri de tr
 - En endring i spillet slipper bare inn med signaturen `release`. Den gjelder akkurat de filene og det innholdet, og kan ikke brukes til noe annet.
 - Når en nøkkel er registrert, gjelder det samme for selve godkjenningssystemet.
 
-### Slipp en ferdig endring inn
+### Godta eller avslå med ett trykk
+
+Under **Mer → Endringer** ligger alle åpne pull requester til `main`, med hva de handler om, om testene besto, og om de endrer spillet eller låsen.
+
+- **Godta:** Ett blikk med Face ID signerer innholdet eieren ser, og låser opp GitHub-nøkkelen for det øyeblikket. Portalen legger inn signaturen, venter på låsen og fletter. Endringer utenfor spillet og låsen trenger ingen signatur, men fortsatt Face ID.
+- **Avslå:** Pull requesten lukkes med eierens begrunnelse. Ingenting slettes.
+- **Stopper selv:** Hvert steg nevner nøyaktig hvilken commit det gjelder. Kommer det noe nytt inn underveis, eller blir resultatet et annet enn det eieren så, flettes ingenting.
+
+GitHub-nøkkelen lages én gang og gjelder bare dette repoet, med rett til innhold og pull requester. Den ligger kryptert på telefonen og kan bare åpnes med eiernøkkelen. Den kan ikke endre `.github/workflows`, så slike endringer får et siste trykk på GitHub. Den kan heller ikke lage signaturer: Spillet og låsen er beskyttet selv om nøkkelen kommer på avveie. Da kan den stoppes på GitHub under Settings → Developer settings.
+
+Reglene ligger fortsatt i låsen på GitHub, ikke på denne siden. `changes.mjs` er en låst fil.
+
+### Slipp en ferdig endring inn for hånd
 
 1. AI-en åpner en pull request. Kontrollen stopper den og viser en kode.
 2. Eieren åpner **Mer → Eiernøkkel** og skriver nummeret. Siden viser filene og den samme koden.
@@ -52,7 +64,7 @@ Registrer gjerne to nøkler, for eksempel telefon og datamaskin. Er telefonen mi
 
 ## Det kode i portalen ikke kan løse
 
-- **GitHub må kreve kontrollen, og få lov til å starte den.** `main` krever kontrollen siden 24. desember, men GitHub stopper arbeidsflyten til eieren har tillatt den. Til da kan ingenting flettes. Det er trygt, men upraktisk. Se [hva eieren må gjøre](STORAGE.md#dette-må-eieren-gjøre).
+- **GitHub må kreve kontrollen, og få lov til å starte den.** `main` krever kontrollen siden 24. desember, og eieren tillot arbeidsflyten 25. desember. Prøvd samme dag: En pull request som endret en spillfil ble stoppet, og Studio 4.1 slapp gjennom. Slettes tillatelsen, får kontrollen «startup failure» og ingenting kan flettes. Se [hva eieren må gjøre](STORAGE.md#dette-må-eieren-gjøre).
 - **Adressen deles.** Alle nettsider på `fontenehuset-sarpsborg.github.io` kan be telefonen om den samme signaturen. En ondsinnet side der kan vise noe annet enn den ber om. En egen adresse løser det, og bør velges før nøkkelen lages, fordi nøkkelen hører til adressen.
 - **Portalen selv kan endres** gjennom en pull request som blir flettet inn. Les derfor endringer i portalen før du fletter.
 
