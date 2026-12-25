@@ -1,5 +1,7 @@
 # Dragon Isles · prosjektstatus
 
+> Gjelder prototypen, som er fryst. Det nye arbeidet står i [production/NOW.md](production/NOW.md).
+
 **Nå: [Functions Lab](design/FUNCTIONS-LAB.md) og Studio 4.1 med [Asset Pipeline](design/ASSET-PIPELINE.md).** Hovedspillet er fryst siden julaften. Tallene under beskriver spillet slik det ble kontrollert 20. desember.
 
 **20. desember 2026 · Production Foundation**

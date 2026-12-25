@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "classic-adult-base",
+      "version": 1,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "fb68295c030053351ac9afbf48f1a8705272eae083a6aef8c09c1829b5436ee9",
+        "bytes": 1090012
+      },
+      "source": {
+        "sha256": "cef8faf7f9100e989625ceb0f076b7b5f2c7747a1ab1ffa7a5ea416c23dc09bf"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 19950,
+      "walkSpeed": 0.95,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 3,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "strider-adult-base",
+      "version": 1,
+      "status": "draft",
+      "architecture": "strider",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "a189af1b96880e1d380efff94cb82d4a37353c1515ab9818066f97704e3f667b",
+        "bytes": 1102772
+      },
+      "source": {
+        "sha256": "8b15717ce562d68b3b3d38181c66ab71e222a556cfed53d1ae29c1125cda6a49"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 19577,
+      "walkSpeed": 1.407,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 3,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "titan-adult-base",
+      "version": 1,
+      "status": "draft",
+      "architecture": "titan",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "eeaeaba08d5ab6ea1e5f77e9791838ebabacf7b8d10f3710e38c685cc81ce54e",
+        "bytes": 1097540
+      },
+      "source": {
+        "sha256": "cc9980b09ff2e46bc255f64e857ffe5b5f9ff47b8499449b928f2832a37626aa"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 19969,
+      "walkSpeed": 0.95,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 3,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ]
+    }
+  ]
+}

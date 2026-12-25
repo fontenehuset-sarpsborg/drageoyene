@@ -1,0 +1,85 @@
+{
+  "about": "Body plans the owner chose on 25 December 2026. The ids are working names for the structure. The owner wants a name of our own on each, so name is null until he has picked one, and proposal is only a suggestion. No name may point to an element, because every body must be able to wear every element.",
+  "list": [
+    {
+      "id": "classic",
+      "name": null,
+      "proposal": "Truewing",
+      "family": "quadruped-winged",
+      "mesh": "delivered",
+      "needs": "The template for the family."
+    },
+    {
+      "id": "titan",
+      "name": null,
+      "proposal": "Bulwark",
+      "family": "quadruped-winged",
+      "mesh": "delivered",
+      "needs": "Back plates. Air between mane and wing root in the next mesh."
+    },
+    {
+      "id": "strider",
+      "name": null,
+      "proposal": "Courser",
+      "family": "quadruped-winged",
+      "mesh": "delivered",
+      "needs": "Air between mane and wing root in the next mesh."
+    },
+    {
+      "id": "drake",
+      "name": null,
+      "proposal": "Trailjaw",
+      "family": "quadruped-winged",
+      "mesh": "none",
+      "needs": "Whether it has wings is open. Without them, add without: [wings]."
+    },
+    {
+      "id": "sprite",
+      "name": null,
+      "proposal": "Flitling",
+      "family": "quadruped-winged",
+      "mesh": "none",
+      "needs": "Hovering clips, a large head, perhaps a second pair of wings."
+    },
+    {
+      "id": "mech",
+      "name": null,
+      "proposal": "Gearhide",
+      "family": "quadruped-winged",
+      "mesh": "none",
+      "needs": "Separate hard parts with one bone each instead of soft weights."
+    },
+    {
+      "id": "hydra",
+      "name": null,
+      "proposal": "Manycrown",
+      "family": "quadruped-winged",
+      "mesh": "none",
+      "needs": "A new module for extra necks, each with a head and a mouth socket. Number of heads is open."
+    },
+    {
+      "id": "wyvern",
+      "name": null,
+      "proposal": "Hookwing",
+      "family": "biped-wingarm",
+      "mesh": "partial",
+      "needs": "A new mesh. Two legs, and the arms are the wings."
+    },
+    {
+      "id": "cockatrice",
+      "name": null,
+      "proposal": "Plumeclaw",
+      "family": "biped-wingarm",
+      "mesh": "none",
+      "needs": "Beak, comb and feather wings. Separate wings or wing arms is open."
+    },
+    {
+      "id": "serpent",
+      "name": null,
+      "proposal": "Coilback",
+      "family": "chain",
+      "mesh": "none",
+      "needs": "A mesh made stretched out. The coil is made by the bones."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+name: Production quick check
+# Lint, types, boundaries and fast tests for the new foundation. No secrets.
+on:
+  # Every pull request, because a file that steers an AI can be put anywhere.
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['production/**', '.agents/**', '.claude/**', '.codex/**', '.vscode/**', '.mcp.json', 'AGENTS.md', 'CLAUDE.md', '.github/workflows/**']
+permissions:
+  contents: read
+concurrency:
+  group: production-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # All history, so the handover note can be compared with the main branch.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: Is the next AI told what changed?
+        if: github.event_name == 'pull_request'
+        run: node tools/handover.ts "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}

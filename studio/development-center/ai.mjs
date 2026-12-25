@@ -46,7 +46,7 @@ export async function aiFiles(data,read){
     assignments:[...data.agents.map(a=>({who:a.name,what:a.assignment,status:a.label,branch:a.branch,handoff:a.handoff})),...data.tasks.filter(t=>t.status!=='actual').map(t=>({who:t.owner,what:t.title,status:t.label}))],
     issues:data.issues.map(i=>({id:i.id,name:i.name})),
     tests:{latest:data.agents.flatMap(a=>a.tests.map(t=>({by:a.name,text:t}))),game:data.tests.map(t=>({area:t.area,read:'PROJECT-STATUS.md'}))},
-    decisions:all,read:{rules:'AGENTS.md',style:'design/ART-DIRECTION.md#shared-design-system',tokens:'studio/development-center/tokens.json',approvals:'design/APPROVALS.md',labs:'design/FUNCTIONS-LAB.md',decisions:'DECISIONS.md',issues:'KNOWN-ISSUES.md'},
+    decisions:all,read:{rules:'AGENTS.md',newWork:'production/NOW.md',style:'design/ART-DIRECTION.md#shared-design-system',tokens:'studio/development-center/tokens.json',approvals:'design/APPROVALS.md',labs:'design/FUNCTIONS-LAB.md',decisions:'DECISIONS.md',issues:'KNOWN-ISSUES.md'},
     statuses,forbidden,deliver,private:{repo:data.references.repo,read:'INDEX.json'},
     sources:Object.fromEntries(['PROJECT-STATUS.md','ROADMAP.md','DECISIONS.md','KNOWN-ISSUES.md','studio/development-center/records.json'].map(p=>[p,sha(p)]))}
   return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,JSON.stringify(v,null,1)+'\n']))

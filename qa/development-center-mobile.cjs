@@ -10,7 +10,7 @@ const server=createServer(async(q,r)=>{
   const file=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'))
   try{if(!file.startsWith(root+path.sep))throw 0;const body=await readFile(file);r.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});r.end(body)}catch{r.writeHead(404);r.end()}
 })
-const routes=['oversikt','drager','drager/classic','drager/wyvern','drager/serpent?art=ribbon&alder=baby','deler','bygg','animasjoner','effekter','egg','functions',...['play','configuration','design','inspiration','versions','feedback','documentation','approval'].map(t=>'lab/combat/'+t),'lab/farming/play','lab/ui/design','lab/events/documentation','inspirasjon','ressurser','system','stil','mer','kontor','logg','prosjekt','veikart','agenter','verktoy','ko','notater','dok/design/ART-DIRECTION.md']
+const routes=['oversikt','drager','drager/classic','drager/wyvern','drager/serpent?art=ribbon&alder=baby','deler','bygg','animasjoner','effekter','egg','functions',...['play','configuration','design','inspiration','versions','feedback','documentation','approval'].map(t=>'lab/combat/'+t),'lab/farming/play','lab/ui/design','lab/events/documentation','inspirasjon','ressurser','system','stil','mer','kontor','kunnskap','logg','prosjekt','veikart','agenter','verktoy','ko','notater','dok/design/ART-DIRECTION.md']
 const live=/^(drager\/|deler|bygg|animasjoner|effekter)/
 const corners=[[0,0,0],[9,0,0],[0,9,0],[0,0,9]]
 const solid='solid t\n'+[[0,2,1],[0,1,3],[0,3,2],[1,2,3]].map(f=>'facet normal 0 0 0\nouter loop\n'+f.map(i=>'vertex '+corners[i].join(' ')).join('\n')+'\nendloop\nendfacet\n').join('')+'endsolid t'

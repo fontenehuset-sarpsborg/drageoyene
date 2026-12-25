@@ -1,0 +1,49 @@
+# Beslutninger
+
+Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
+
+## Eieren
+
+| Dato | Beslutning |
+| --- | --- |
+| 25.12.2026 | GitHub er prosjektets hukommelse. En ny chat med Claude, ChatGPT eller Codex skal kunne fortsette uten forklaring. |
+| 25.12.2026 | AI-ene sier fra når en enklere modell sparer mye, eller når en sterkere anbefales, med grunn. |
+| 25.12.2026 | Prototypen er en vellykket preproduksjon. En ny produksjonsfase starter med erfaringene, ikke med koden. |
+| 25.12.2026 | Rekkefølge: kunnskap, fundament, drager, prøveområde, kamp, et lite helt spill, resten av verden, innhold i stor skala. |
+| 25.12.2026 | Arkitekturene er Classic, Titan, Strider, Wyvern, Serpent, Sprite, Mech, Hydra, Drake og Cockatrice. Eastern er ute. Alle skal få egne navn. |
+| 25.12.2026 | Et arkitekturnavn peker aldri på et element. Alle kropper skal kunne få alle elementer. |
+| 25.12.2026 | Konseptarket er fasit for stilen. Eieren ser referansebilder før kreditter brukes. |
+| 25.12.2026 | Godkjenning er ett trykk i portalen. Ingen AI godkjenner for eieren. |
+| 24.12.2026 | Hovedspillet er fryst. |
+
+## Tekniske valg tatt av Claude, kan gjøres om
+
+| Dato | Valg | Hvorfor | Hva som ville endret det |
+| --- | --- | --- | --- |
+| 25.12.2026 | Ingen fremmede ferdigheter er tatt inn. Fem egne, skrevet fra erfaring. | 43 kilder vurdert. Ingen hadde bevist nytte for oss, og flere kjører egen kode eller sender ut data. | En kilde med målt nytte. |
+| 25.12.2026 | Ferdighetene ligger i `.agents/skills`, med lenker fra `.claude/skills`. | Leses av Codex, Claude og flere uten kopier. | Windows uten støtte for lenker. |
+| 25.12.2026 | Ukentlig oppdateringssjekk uten AI, i én låst sak. **Venter på eierens ja**, som gis ved å slå sammen endringen. | Gratis, lite støy, og tekst utenfra når aldri en AI. | |
+| 25.12.2026 | Pakken `gltf-validator` fra Khronos brukes i kontrollen av dragefiler. **Venter på eierens ja** på samme måte. Den er ikke med i spillet. | Den offisielle kontrollen av formatet. Gratis og åpen, Apache 2.0. | |
+| 25.12.2026 | Fundamentet ligger i `production/` i prototypens repo til et eget repo finnes. | Claude kan ikke opprette repoer herfra. Mappen er selvstendig og kan flyttes hel. | Eieren oppretter `dragon-isles`. |
+| 25.12.2026 | Genererte modeller er formen. Vår kode eier skjelett, bevegelse, festepunkter og kontroll. | De genererte ligger tydelig nærmest stilarket, og prøven viste at de lar seg rigge automatisk. | Nye modeller som ikke lar seg rigge. |
+| 25.12.2026 | Tre riggfamilier i stedet for ett felles skjelett eller ti ulike. | **Antatt:** sju av ti kan dele bein og bevegelser. Bevist på tre med lik kroppsplan. Wyvern og Serpent har en annen kroppsplan og får egne familier. En familie er delt i moduler, så en kropp kan være uten vinger. | Prøven av Wyvern, Serpent, Mech eller Hydra. |
+| 25.12.2026 | Bevegelser skrives én gang som vendinger i verdensretninger, målt i dragens egne beinlengder. | Samme gange passet Classic, Titan og Strider uten håndarbeid. | Bevegelser som trenger mer karakter enn dette gir. |
+| 25.12.2026 | Skjelett og bevegelser lages med Blender uten skjerm. | Gratis, kan gjentas, og kjører likt på PC-en og i skyen. 13 sekunder per drage. | |
+| 25.12.2026 | TypeScript, Three.js og PWA videreføres. | Fungerer, og kunnskapen finnes. | |
+| 25.12.2026 | React og PostHog er ikke tatt inn. | De er **ikke** i bruk i prototypen, så dette er et nytt valg. Ingenting i fase 2 eller 3 trenger dem. | Vurder React når menyene i fase 5 skal bygges, og PostHog med samtykke før ekte spillere. |
+| 25.12.2026 | Streng typesjekk, lint og regler for hva som kan bruke hva fra første linje. | Prototypen mangler alle tre, og det er hovedårsaken til at den er tung å endre. | |
+| 25.12.2026 | Modellfiler ligger ikke i det offentlige repoet. Der ligger bare fingeravtrykk og fakta. | De er eierens, og de gjør repoet tungt. | |
+
+## Historikk fra prototypen
+
+| Dato | Hva | Gjelder fortsatt? |
+| --- | --- | --- |
+| 19.12.2026 | Startet som «Drageøyene», ble Dragon Isles på engelsk. | Ja |
+| 19.–20.12.2026 | Kamp gikk fra versjon 2.0 til 7.0 på to dager. | Som erfaring |
+| 20.12.2026 | Mål på 300 former. | Nei, erstattet av 1000+ |
+| 20.12.2026 | Arts-ID er fast og bestemmer utseendet. Kropp lagres ikke i spillerens data. | Ja |
+| 20.12.2026 | Kamp viser alltid voksen drage. | Ja, til kamp designes på nytt |
+| 24.12.2026 | Mekanikk og utseende versjoneres hver for seg, og en lagret versjon endres aldri. | Ja |
+| 24.12.2026 | Signert godkjenning med Face ID. | Nei, fjernet dagen etter fordi det var tungt |
+
+Den fulle loggen står i `DECISIONS.md` i prototypen. De fleste beslutningene der er skrevet av en AI uten at det står om eieren tok dem.

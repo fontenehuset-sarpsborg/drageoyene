@@ -1,0 +1,30 @@
+{
+  "note": "Made by npm run skills. The portal reads this.",
+  "skills": [
+    {
+      "name": "critical-review",
+      "status": "recommended",
+      "norsk": "La en uavhengig kritiker prøve å felle arbeidet før eieren ser det."
+    },
+    {
+      "name": "development-center",
+      "status": "experimental",
+      "norsk": "Endre portalen uten å ødelegge den eller prototypen."
+    },
+    {
+      "name": "dragon-references",
+      "status": "experimental",
+      "norsk": "Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell."
+    },
+    {
+      "name": "dragon-rigging",
+      "status": "experimental",
+      "norsk": "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
+    },
+    {
+      "name": "evaluate-external",
+      "status": "required",
+      "norsk": "Vurdere og eventuelt ta inn noe utenfra på en trygg måte."
+    }
+  ]
+}
