@@ -1,8 +1,8 @@
 name: Production quick check
 # Lint, types, boundaries and fast tests for the new foundation. No secrets.
 on:
+  # Every pull request, because a file that steers an AI can be put anywhere.
   pull_request:
-    paths: ['production/**', '.agents/**', '.claude/**', '.codex/**', '.vscode/**', '.mcp.json', 'AGENTS.md', 'CLAUDE.md', '.github/workflows/**']
   push:
     branches: [main]
     paths: ['production/**', '.agents/**', '.claude/**', '.codex/**', '.vscode/**', '.mcp.json', 'AGENTS.md', 'CLAUDE.md', '.github/workflows/**']
