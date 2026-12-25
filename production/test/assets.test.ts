@@ -120,6 +120,8 @@ test('a report belongs to one exact file', () => {
   const unmeasured = { ...report, clips: { ...report.clips, idle: { seconds: 1.5, loop: true, lowest: 0 } } }
   assert.deepEqual(check('a'.repeat(64), unmeasured), ['loop'])
   assert.throws(() => check('a'.repeat(64), { ...report, stage: 'egg' }), /Unknown stage/)
+  assert.throws(() => check('a'.repeat(64), { ...report, variant: 'b'.repeat(65) }), /Invalid variant/)
+  assert.doesNotThrow(() => check('a'.repeat(64), { ...report, variant: 'b'.repeat(64) }))
   assert.throws(() => check('a'.repeat(64), { ...report, architecture: 'fish' }), /Unknown architecture/)
 })
 

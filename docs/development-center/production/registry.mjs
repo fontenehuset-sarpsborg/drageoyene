@@ -4,7 +4,7 @@ import {verdict} from '../approval.mjs'
 
 const ages={adult:'Voksen',young:'Ungdrage',baby:'Baby'}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1)
-const slug=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,63}$/.test(s)
+const slug=s=>typeof s==='string'&&s.length<=64&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)
 export const key=m=>m.id+'@'+m.version
 export const title=m=>m.label+' · v'+m.version
 export const pilot=m=>['classic','titan','strider'].includes(m.architecture)&&m.version===1&&m.stage==='adult'&&m.variant==='base'
@@ -73,7 +73,7 @@ export async function decisions(ws,models){
   }
   return out
 }
-export const status=(m,d)=>d.get(key(m))?.status||(m.status==='approved'?'approved':'pending')
+export const status=(m,d)=>d.get(key(m))?.status||'pending'
 export async function verify(m,blob){
   if(!blob||blob.size!==m.file.bytes||await digest(blob)!==m.file.sha256)
     throw Error('Filen stemmer ikke med '+title(m)+'. Velg riktig GLB-fil.')

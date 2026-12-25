@@ -26,7 +26,7 @@ export type Checked = {
 export function rigIdentity({ architecture, stage, variant }: RigReport) {
   const age = stages.find((s) => s === stage)
   if (!age) throw new Error(`Unknown stage ${stage}`)
-  if (typeof variant !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(variant))
+  if (typeof variant !== 'string' || variant.length > 64 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(variant))
     throw new Error(`Invalid variant ${variant}`)
   return { architecture, stage: age, variant }
 }

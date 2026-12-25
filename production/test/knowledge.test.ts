@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import type { AssetEntry } from '../src/assets/manifest.ts'
 import { readLessons } from '../src/knowledge/lessons.ts'
 import { isGoingOn, route } from '../src/knowledge/route.ts'
 import { scan, startsByItself, unlocked } from '../src/knowledge/scan.ts'
@@ -122,6 +124,38 @@ test('the brief follows NOW only for a bare continuation', () => {
   const direct = brief('Kjør på med å endre øynene på Classic')
   assert.doesNotMatch(direct, /The next task is/)
   assert.match(direct, /dragon-references\/SKILL\.md/)
+})
+
+// This check also runs when the only changed file is the handover note.
+test('the next visual task points to the named active model and an existing clip', () => {
+  const note = readFileSync(new URL('../NOW.md', import.meta.url), 'utf8')
+  if (!note.includes('<!-- review')) return
+  const task = note
+    .split(/^## Neste oppgave\s*$/m)[1]
+    ?.split(/^## /m)[0]
+    ?.trim()
+  assert.ok(task)
+  const mark = task.match(/^<!-- review ([a-z0-9-]+) ([a-z0-9_-]+) (\d{1,3}) -->$/m)
+  assert.ok(mark && Number(mark[3]) <= 100, 'Invalid review marker in NOW.md')
+  assert.equal(note.split('<!-- review').length, 2)
+  const assets: AssetEntry[] = JSON.parse(
+    readFileSync(new URL('../data/assets.json', import.meta.url), 'utf8'),
+  ).assets
+  const model = assets
+    .filter((m) => m.id === mark[1] && m.status !== 'retired')
+    .sort((a, b) => b.version - a.version)[0]
+  assert.ok(model, 'Review requires an active model')
+  assert.ok(
+    task
+      .match(/^\*\*(.+?)\*\*/)?.[1]
+      ?.toLowerCase()
+      .includes(model.architecture),
+    'Review title must name the model',
+  )
+  assert.ok(
+    model.clips.some((c) => c.name === mark[2]),
+    'Review clip is missing',
+  )
 })
 
 test('lessons follow the task, and are few', () => {

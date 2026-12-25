@@ -359,7 +359,10 @@ def main():
     name = marks["architecture"]
     if marks["stage"] not in ("adult", "young", "baby"):
         sys.exit("Unknown stage")
-    if not re.fullmatch(r"[a-z][a-z0-9-]{1,30}", name) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", marks["variant"]):
+    variant = marks["variant"]
+    if (not re.fullmatch(r"[a-z][a-z0-9-]{1,30}", name)
+            or not isinstance(variant, str) or len(variant) > 64
+            or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", variant)):
         sys.exit("Invalid architecture or variant")
     # Match assetId() in src/assets/manifest.ts. The armature keeps its original name.
     asset_id = f"{name}-{marks['stage']}-{marks['variant']}"

@@ -79,3 +79,12 @@ test('editing the shared asset never leaves a stale approval on the dashboard',a
   await ws.save('asset',original)
   assert.equal(status(m,await decisions(ws,[m])),'approved')
 })
+test('a public flag alone cannot grant approval or carry it to new bytes',async()=>{
+  const {m,blob}=await sample(),ws=await workspace(),claimed={...m,status:'approved'}
+  assert.equal(status(claimed,await decisions(ws,[claimed])),'pending')
+  const v=await register(ws,claimed,blob)
+  await ws.save('approval',{lab:'assets',version:v.id,to:'approved',verdict:'approved',content:await contentHash(v)})
+  assert.equal(status(claimed,await decisions(ws,[claimed])),'approved')
+  const changed={...claimed,file:(await sample('different')).m.file}
+  assert.equal(status(changed,await decisions(ws,[changed])),'pending')
+})
