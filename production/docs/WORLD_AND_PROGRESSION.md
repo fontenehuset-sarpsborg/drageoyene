@@ -29,3 +29,7 @@
 ## Mangler
 
 Ingenting er prøvd på en fysisk telefon med en spiller som ikke har laget spillet. Automatiske gjennomspillinger viser at noe virker, ikke at det er forståelig.
+
+## Verdt å lese før fase 5
+
+Grenen `production-accelerator` har en plan fra 21. desember 2026 som aldri ble slått sammen. Den foreslår å simulere spillere som spiller én, tre og seks økter om dagen, og en som er borte i 14 dager, og måle dag 1, 7, 30, 90 og 365. Bruk den når progresjonen skal regnes på. **Forslag**, ikke prøvd.
