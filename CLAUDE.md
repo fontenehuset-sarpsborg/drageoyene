@@ -8,8 +8,9 @@ The main game is frozen. Development Center is where features are tried, designe
 
 - Do not change game rules, saves, database, art or existing builds. A critical fix to the live game needs the owner's yes first.
 - Build experiments as new versions in a lab. Never overwrite or delete an earlier version.
-- Only the owner approves. Passing tests, measurements and an AI review are not approval. An approval is a signature from the owner's own device. Never write, copy or edit an approval or an owner key on the owner's behalf, and never call something approved without a valid signature.
-- Integrate into the game only when the owner has signed Ready for Integration, in a separate pull request. The owner also signs for that exact change before it can be merged.
+- The owner approves with one tap in the portal. Passing tests, measurements and an AI review are not approval. Never set Approved, Ready or Integrated on the owner's behalf.
+- Integrate into the game only when the owner says the game is open again, in a separate pull request.
+- Every pull request is shown in the owner's log. Start the description with one short, plain paragraph in Norwegian about what changed. See [design/APPROVALS.md](design/APPROVALS.md).
 - Reuse the game's own code through the lab's adapters instead of copying it.
 
 ## Claude's part

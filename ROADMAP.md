@@ -11,7 +11,7 @@ Eieren endret strategien 24. desember 2026. Hovedspillet er fryst mens kjernemek
 - Combat Lab er det første komplette laboratoriet. Eieren prøver versjonene og gir tilbakemelding.
 - Farming skal utvikles i en ny retning. Dagens tidsbaserte løsning er bare et sammenligningsgrunnlag.
 - De andre laboratoriene får en prototype når eieren har valgt retning og samlet inspirasjon.
-- Studio 4.0 la fundamentet: signerte godkjenninger, trygg deling, et felles grunnlag for Claude og ChatGPT, og plass til store mengder inspirasjon.
+- Studio 4.0 la fundamentet: godkjenning, trygg deling, et felles grunnlag for Claude og ChatGPT, og plass til store mengder inspirasjon.
 
 - Studio 4.1 la til [Asset Pipeline](design/ASSET-PIPELINE.md): import, kontroll, visning og sammenligning av 3D-modeller.
 

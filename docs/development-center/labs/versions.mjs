@@ -1,6 +1,10 @@
 import {labs} from './registry.mjs'
 import {journey} from '../approval.mjs'
-import {owner,evidence} from '../owner-data.mjs'
+import {state} from '../ui.mjs'
+
+// Notes from the repository come first. Those from the workspace may be written
+// by anyone with access, so they are shown with the name they claim.
+export const evidence=ws=>[...(state.data?.versionEvidence||[]),...ws.all('evidence').filter(e=>['auto','technical'].includes(e.kind)).map(e=>({...e,at:e.updated}))]
 
 const old='2026-12-24T12:00:00.000Z'
 // Built-in versions come from code. A stored record with the same id may only
@@ -10,8 +14,8 @@ export function builtIn(lab){
   return own.map(s=>({...s,type:'version',lab:lab.id,scope:s.scope||'both',added:old,updated:old,by:s.by||'Claude',builtIn:true}))
 }
 const known=new WeakMap(),turns=new Map(),decided=['approved','ready','integrated','rejected']
-// The stage field is only a note. The owner's steps come from signatures, so
-// judge() must run before a page shows them. Until then they count as unproven.
+// The stage field is only a note. The owner's steps come from the history, so
+// judge() must run before a page shows them.
 export function versionsOf(ws,lab){
   const seeds=builtIn(lab),ids=new Set(seeds.map(v=>v.id)),stored=ws.all('version',v=>v.lab===lab.id&&!ids.has(v.id)).map(({builtIn:_,...v})=>v)
   return [...seeds.map(v=>({...v,stage:ws.get(v.id)?.stage||v.stage})),...stored].map(v=>{
@@ -25,7 +29,7 @@ export async function judge(ws,lab){
   const records=ws.all('approval',a=>a.lab===lab.id),proof=evidence(ws)
   // Judge the raw versions, not the already judged ones.
   const raw=[...builtIn(lab).map(v=>({...v,stage:ws.get(v.id)?.stage||v.stage})),...ws.all('version',v=>v.lab===lab.id&&!builtIn(lab).some(b=>b.id===v.id)).map(({builtIn:_,...v})=>v)]
-  for(const v of raw)fresh.set(v.id,await journey(v,{records,evidence:proof,owner:owner(),engine:v.mechanic?lab.rules?.engineId:null}))
+  for(const v of raw)fresh.set(v.id,await journey(v,{records,evidence:proof,engine:v.mechanic?lab.rules?.engineId:null}))
   if(turns.get(lab.id)!==turn)return
   const map=known.get(ws)||new Map();known.set(ws,map);for(const [id,j] of fresh)map.set(lab.id+'/'+id,j)
 }
@@ -39,7 +43,7 @@ export function nextLetter(list){
 export function verdicts(ws,lab){
   return versionsOf(ws,lab).filter(v=>!v.builtIn||v.by!=='Spillet').flatMap(v=>{
     const j=journeyOf(ws,v.id,lab)
-    return j&&['approved','ready','integrated','rejected'].includes(j.status)&&j.by?[{...j.by.record,versionName:(v.letter?v.letter+' · ':'')+v.name,verdict:j.status==='rejected'?'rejected':'approved',signed:j.by.proof==='owner'}]:[]
+    return j&&['approved','ready','integrated','rejected'].includes(j.status)&&j.by?[{...j.by.record,versionName:(v.letter?v.letter+' · ':'')+v.name,verdict:j.status==='rejected'?'rejected':'approved'}]:[]
   })
 }
 // Everything the overview files need, judged at the moment they are written.

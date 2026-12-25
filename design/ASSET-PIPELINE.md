@@ -10,7 +10,7 @@ Du finner den under **Ressurser → Asset Pipeline**.
 2. **Kontroll.** Portalen teller og måler filen, og sier om den er hel.
 3. **Se på den.** Vinkler, lys, bakgrunn, trådmodell, uten teksturer, ytre mål, skjelett og animasjoner.
 4. **Sammenlign** med en tidligere versjon, en drage fra spillet eller en bygning. Kamera og lys er felles.
-5. **Be om endringer, eller godkjenn** med [signaturen din](APPROVALS.md). En ny fil blir en ny versjon. Ingen versjon endres eller slettes.
+5. **Be om endringer, eller godkjenn** med ett trykk. Valget står i [loggen](APPROVALS.md). En ny fil blir en ny versjon. Ingen versjon endres eller slettes.
 6. **Klargjør** et oppdrag til Claude, ChatGPT eller, fra Studio 4.2, Blender.
 
 ## Filtyper
@@ -31,11 +31,11 @@ Grensen er 95 MB per fil. GitHub tar ikke imot filer over 100 MB.
 | Imported, Awaiting Validation, Validation Failed, Technically Validated | Portalen, ut fra filen og kontrollen |
 | Awaiting Visual Review | Den som sier at modellen er klar for eieren |
 | Changes Requested | Eieren |
-| Owner Approved, Game Ready, Integrated | **Bare eierens signatur** |
+| Owner Approved, Game Ready, Integrated | Eieren, med ett trykk |
 
-Statusen regnes ut hver gang siden vises, i den låste filen `approval.mjs`. Den lagres ikke. En rapport teller bare for akkurat den filen den er laget for. Alle med tilgang til det private repoet kan skrive en teknisk rapport, så de tekniske statusene er en hjelp, ikke et bevis. De tre siste kan ikke forfalskes uten eierens nøkkel.
+Statusen regnes ut hver gang siden vises, i `approval.mjs`. Den lagres ikke. En rapport teller bare for akkurat den filen den er laget for. Alle med tilgang til det private repoet kan skrive en teknisk rapport, så de tekniske statusene er en hjelp, ikke et bevis.
 
-Kategori, arkitektur, art og livsstadium følger hver versjon og er dekket av signaturen. Endres de etterpå, faller modellen tilbake til Awaiting Visual Review. En teknisk kontroll sier at filen er hel. Den sier ingenting om hvordan modellen ser ut.
+Kategori, arkitektur, art og livsstadium følger hver versjon og er dekket av godkjenningen. Endres de etterpå, faller modellen tilbake til Awaiting Visual Review. En teknisk kontroll sier at filen er hel. Den sier ingenting om hvordan modellen ser ut.
 
 ## Kvalitetskrav
 
@@ -73,7 +73,7 @@ En modell peker på arkitekturen sin med `arch`. En modell i kategorien Dragon B
 | Sider | `pipeline/pages.mjs`, `screen.mjs` | Alt eieren ser. |
 | AI | `pipeline/ai.mjs`, `job.mjs` | Oversikter og oppdrag. |
 
-Filene ligger i `docs/development-center/` der ikke annet står. En modell er en `asset`, og hver fil er en vanlig `version` med `lab: "assets"`. Derfor virker signaturer, deling, sikkerhetskopi og konflikter uten eget lager. Filene i en versjon skrives én gang. En annen kopi med samme ID kan ikke bytte dem ut eller slette dem. Kontrollen er vanlig `evidence` med feltet `report`.
+Filene ligger i `docs/development-center/` der ikke annet står. En modell er en `asset`, og hver fil er en vanlig `version` med `lab: "assets"`. Derfor virker godkjenning, deling, sikkerhetskopi og konflikter uten eget lager. Filene i en versjon skrives én gang. En annen kopi med samme ID kan ikke bytte dem ut eller slette dem. Kontrollen er vanlig `evidence` med feltet `report`.
 
 ## For Claude og ChatGPT
 

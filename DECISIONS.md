@@ -75,3 +75,7 @@ En modell over målet for trekanter er ikke ødelagt. Derfor gir grensene en anb
 ## 25. desember 2026 · Ett bilde for to modeller
 
 Sammenligningen tegner begge modellene i samme 3D-flate. To flater ville brukt mer minne på telefon og krevd synkronisering av kamera, lys og tid.
+
+## 25. desember 2026 · Logg i stedet for signering
+
+Eieren ønsket en lettere arbeidsflyt. Signering med Face ID, eiernøkkelen, siden Endringer og låsen på GitHub er derfor fjernet. Godkjenning er ett trykk i portalen, og **Mer → Logg** viser alt som er gjort. Dette erstatter de to beslutningene om signering fra 24. desember. Ulempen er at ingen teknisk sperre lenger hindrer en AI med skrivetilgang i å endre spillet eller skrive et valg. Hovedspillet er fortsatt fryst til eieren sier noe annet. Se [Godkjenning og logg](design/APPROVALS.md).

@@ -1,8 +1,7 @@
 import {state,el,fill,field,date} from '../ui.mjs'
 import {briefData,briefText} from '../brief.mjs'
 import {newId} from '../workspace.mjs'
-import {evidence} from '../owner-data.mjs'
-import {versionsOf,journeyOf} from './versions.mjs'
+import {versionsOf,journeyOf,evidence} from './versions.mjs'
 import {isShared,fetchFile} from '../studio.mjs'
 import {picked} from '../picked.mjs'
 

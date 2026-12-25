@@ -59,7 +59,7 @@ Referanser, versjoner, tilbakemeldinger, beslutninger og godkjenninger lagres i 
 
 ## Godkjenning
 
-Bare eieren godkjenner, med signatur fra sin egen telefon. Tester og AI-vurderinger er bevis, ikke godkjenning. Stegene og kontrollen på GitHub er beskrevet i [Godkjenninger](APPROVALS.md).
+Eieren godkjenner med ett trykk. Tester og AI-vurderinger er hjelp, ikke godkjenning. Stegene og loggen er beskrevet i [Godkjenning og logg](APPROVALS.md).
 
 ## Designsystem
 
@@ -69,7 +69,7 @@ Bare eieren godkjenner, med signatur fra sin egen telefon. Tester og AI-vurderin
 
 - `npm run devcenter` bygger data, 3D-visning, kampmotor og kampskjerm.
 - `npm run devcenter:check` sjekker at alt er oppdatert, og kjører regeltestene.
-- `npm run devcenter:mobile` bruker portalen i fire skjermstørrelser. Den spiller kamper, merker 20 bilder, synkroniserer to enheter, lager en eiernøkkel, godkjenner og trekker tilbake.
+- `npm run devcenter:mobile` bruker portalen i fire skjermstørrelser. Den spiller kamper, merker 20 bilder, synkroniserer to enheter, godkjenner, angrer og leser loggen.
 - `node qa/asset-pipeline-mobile.cjs` tar en Wyvern gjennom hele Asset Pipeline, og prøver ødelagte, ufullstendige og avbrutte importer.
 - `npm run devcenter:scale` legger inn 100 bilder, sorterer dem, velger noen til et oppdrag og gjenoppretter alt på en ny enhet.
 - `npm run devcenter:evidence -- <navn>` spiller alle innebygde versjoner automatisk og lagrer resultatet som bevis.

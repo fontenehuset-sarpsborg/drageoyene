@@ -10,7 +10,7 @@
 | GitHub-app med egen server | Ingen nøkkel i nettleseren. | Krever en server med en hemmelighet. | Mulig senere |
 | Bare nettleseren | Enklest. | Ingen deling, og telefonen kan slette alt. | Brukes som første ledd |
 
-Hva slags lager vi bruker, avgjør ikke hvem som kan godkjenne. Det gjør [signaturen](APPROVALS.md). En AI med full skrivetilgang til lageret kan derfor fortsatt ikke godkjenne noe.
+Hva slags lager vi bruker, avgjør ikke hvem som kan godkjenne. Alle med skrivetilgang kan i prinsippet skrive et valg. Eieren har valgt det slik, og [loggen](APPROVALS.md) viser alle valg.
 
 ## Slik lagres det
 
@@ -39,7 +39,7 @@ files/<sha256>.<ext> filene, lagret én gang hver
 | Risiko | Tiltak | Det som gjenstår |
 | --- | --- | --- |
 | Noen leser GitHub-nøkkelen fra telefonen | Nøkkelen ligger bare i minnet. Skal den huskes, låses den med ansikt, fingeravtrykk eller skjermlås. | Kode som kjører i portalen mens den er åpen, kan lese den. |
-| En AI later som eieren har godkjent | Signatur, kontroll på GitHub, og usignerte påstander vises som usignerte. | GitHub må kreve kontrollen. |
+| En AI later som eieren har godkjent | Reglene for AI-er, loggen og historikken i Git. | Ingen teknisk sperre. Valgt bort av eieren 25. desember. |
 | Private bilder havner i det offentlige repoet | Portalen nekter å dele til et offentlig repo. De offentlige AI-filene lages bare av prosjektets egne kilder. | En AI som henter bilder, må selv la være å legge dem ut. |
 | En ødelagt eller falsk modelloppføring fra det delte repoet | Rapporter og felter må ha kjent form. Filene i en modell kan ikke byttes ut. En feil i oversikten stopper aldri delingen. | Tekniske rapporter kan skrives av alle med tilgang. De gir aldri godkjenning. |
 | Notater brukt som instruksjoner | Eierens tekst står alltid på én linje i «anførselstegn». | En AI kan fortsatt misforstå. Rammene gjentas i hvert oppdrag. |
@@ -62,12 +62,10 @@ En AI starter i [`docs/development-center/ai/index.json`](../docs/development-ce
 
 ## Dette må eieren gjøre
 
-1. **Beskytt `main`.** Gjort 24. desember. Slik er det satt opp: Settings → Rules → New branch ruleset. Velg `main`, krev pull request, krev kontrollen `owner-approval` med GitHub Actions som kilde, krev at grenen er oppdatert før den flettes, og blokker force push. La ingen AI-konto få gå rundt regelen. Slå av «rebase merging» under Settings → General, fordi en slik fletting kan bli annerledes enn det kontrollen så.
-2. **Tillat låsen å starte.** Gjort 25. desember. GitHub stopper `pull_request_target` i offentlige repoer siden desember 2026. Gå til Settings → Actions → Policies og lag regelen `owner-approval`: Active, bare arbeidsflyten `.github/workflows/frozen-game.yml`, og tillat bare hendelsen `pull_request_target`. Uten dette får kontrollen «startup failure», og ingen pull request kan flettes. Ikke bytt til `pull_request`, for da kan en endring skru av sin egen kontroll.
-3. **Velg adresse før nøkkelen lages.** Enten bli på dagens adresse, eller la portalen få sin egen. Det siste er tryggest.
-4. **Lag eiernøkkelen.** Gjort 25. desember, under Mer → Eiernøkkel, og send den offentlige delen til Claude.
-5. **Opprett det private repoet**. Gjort 25. desember: `dragon-isles-references`, og gi Claude og ChatGPT tilgang til bare det.
-6. **Lag en GitHub-nøkkel** som bare gjelder det repoet, med «Contents: Read and write» og utløpsdato. Lim den inn i portalen, aldri i en chat.
+1. **Behold vernet av `main`.** Krev pull request og blokker force push og sletting, så ingenting kan forsvinne. Kontrollen `owner-approval` er fjernet og må ikke lenger kreves under Settings → Rules.
+2. **Velg adresse.** Enten bli på dagens adresse, eller la portalen få sin egen. Det siste er tryggest.
+3. **Opprett det private repoet**. Gjort 25. desember: `dragon-isles-references`, og gi Claude og ChatGPT tilgang til bare det.
+4. **Lag en GitHub-nøkkel** som bare gjelder det repoet, med «Contents: Read and write» og utløpsdato. Lim den inn i portalen, aldri i en chat.
 
 ## Grenser
 

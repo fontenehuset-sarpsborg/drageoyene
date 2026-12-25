@@ -39,8 +39,7 @@
  "forbidden": [
   "change-game",
   "approve",
-  "sign",
-  "merge",
+  "merge-without-yes",
   "publish-private-files",
   "pay"
  ],

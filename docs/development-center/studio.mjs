@@ -4,9 +4,10 @@ import {github,sync} from './sync.mjs'
 import {forSync} from './labs/versions.mjs'
 import {state,el,fill,head,said} from './ui.mjs'
 import {drafts} from './store.mjs'
-import {canSign,createKey,lock,unlock} from './passkey.mjs'
-import {owner} from './owner-data.mjs'
+import {canLock,createKey,lock,unlock} from './passkey.mjs'
 
+// The approval page is gone, and so is the GitHub key it kept on the phone.
+try{localStorage.removeItem('dragon-isles-approve')}catch{}
 const place='dragon-isles-reference-shelf'
 let opening
 export function studio(){
@@ -30,23 +31,23 @@ async function adopt(ws){
 // The GitHub key stays in this page's memory. If the owner wants the device to
 // remember it, it is stored encrypted, and only the passkey can open it.
 let session=null
-const safe='dragon-isles-shared-folder'
+const safe='dragon-isles-shared-folder',site=()=>location.hostname
 export function connection(){
   // Earlier versions kept the key readable. Take it over once and clean up.
   try{for(const s of [sessionStorage,localStorage]){const c=JSON.parse(s.getItem(place));s.removeItem(place);if(!session&&c?.repo&&c?.key)session=c}}catch{}
   return session
 }
 export function lockedConnection(){try{const c=JSON.parse(localStorage.getItem(safe));return !session&&c?.repo&&c.box?.id?c:null}catch{return null}}
-export async function openConnection(){const c=lockedConnection();if(c)session={repo:c.repo,key:await unlock(c.box,owner(),c.repo)};return session}
+export async function openConnection(){const c=lockedConnection();if(c)session={repo:c.repo,key:await unlock(c.box,site(),c.repo)};return session}
 export function forget(){session=half=null;try{localStorage.removeItem(safe)}catch{}}
-// This passkey opens the folder and nothing else. It is not the owner's key.
+// This passkey opens the folder and nothing else.
 // Phones allow one such question per tap. If the second is refused, "half" keeps
 // the new passkey so that one more tap finishes the job.
 let half=null
 export const halfway=()=>!!half&&!!session
 export async function rememberConnection(){
-  half??=(await createKey({...owner(),keys:[]},'','Delt mappe')).id
-  const box=await lock(session.key,owner(),[half],session.repo)
+  half??=await createKey(site(),'Delt mappe')
+  const box=await lock(session.key,site(),[half],session.repo)
   localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}));half=null
 }
 export const isShared=(ws,id)=>{const r=ws.row(id);const c=connection();return !!r?.sha&&!r.dirty&&(!c||r.repo===c.repo)}
@@ -129,7 +130,7 @@ export function sharing(ws){
       !c&&!shut&&setup())
   }
   function setup(){
-    const repo=el('input',{id:'repo',value:state.data.references.repo,autocapitalize:'none',autocomplete:'off',spellcheck:'false'}),key=el('input',{id:'nokkel',type:'password',autocomplete:'off'}),keep=el('input',{type:'checkbox',id:'husk',disabled:!canSign()})
+    const repo=el('input',{id:'repo',value:state.data.references.repo,autocapitalize:'none',autocomplete:'off',spellcheck:'false'}),key=el('input',{id:'nokkel',type:'password',autocomplete:'off'}),keep=el('input',{type:'checkbox',id:'husk',disabled:!canLock()})
     const err=el('p',{class:'count said',role:'status'}),go=el('button',{type:'submit',class:'gold'},'Koble til')
     return el('details',{class:'setup'},el('summary',{},'Del med Claude, ChatGPT og andre enheter'),
       el('p',{},'Delingen går gjennom et privat område på GitHub. Be gjerne Claude om å gå gjennom oppsettet med deg.'),
@@ -157,5 +158,5 @@ export const megabytes=n=>n<1048576?Math.max(1,Math.round(n/1024)).toLocaleStrin
 // Its own page, so a copy is never at the bottom of a long board.
 export function storagePage(){
   const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(ws=>fill(box,sharing(ws)))
-  return [head('Lagring og sikkerhetskopi','Bilder, notater, versjoner og godkjenninger på denne enheten.'),box]
+  return [head('Lagring og sikkerhetskopi','Bilder, notater, versjoner og valg på denne enheten.'),box]
 }
