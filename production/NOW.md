@@ -39,7 +39,7 @@ Ferdig når eieren har sett det i Playground og valgt.
 
 ## Kjent og uferdig
 
-- Kontoret-testen i Chromium gikk ut på tid én gang på GitHub da den tok et bilde. Årsaken er ikke funnet.
+- Kontoret-testen i Chromium gikk ut på tid to ganger på GitHub da den tok et bilde. Tegningen får nå pauser i testen. Skjer det igjen, er årsaken en annen.
 - Bevegelsene er en prøve. Eieren har ikke godkjent dem.
 - `tools/blender/swap.py` er en prøve. Filene den lager, kan ikke inn i manifestet.
 - Three.js er på 0.180. Vurder 0.188 etter 11. januar 2027, i en egen endring.
