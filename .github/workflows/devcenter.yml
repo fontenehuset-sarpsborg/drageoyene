@@ -8,7 +8,7 @@ permissions:
 jobs:
   portal:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +33,10 @@ jobs:
         env:
           QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/functions-lab-mobile.cjs
+      - name: A dragon through the Asset Pipeline
+        env:
+          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/asset-pipeline-mobile.cjs
       - name: A hundred pictures
         env:
           QA_BROWSER: ${{ matrix.browser }}

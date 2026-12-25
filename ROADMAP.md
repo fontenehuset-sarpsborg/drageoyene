@@ -13,10 +13,11 @@ Eieren endret strategien 24. desember 2026. Hovedspillet er fryst mens kjernemek
 - De andre laboratoriene får en prototype når eieren har valgt retning og samlet inspirasjon.
 - Studio 4.0 la fundamentet: signerte godkjenninger, trygg deling, et felles grunnlag for Claude og ChatGPT, og plass til store mengder inspirasjon.
 
+- Studio 4.1 la til [Asset Pipeline](design/ASSET-PIPELINE.md): import, kontroll, visning og sammenligning av 3D-modeller.
+
 Neste oppdrag er planlagt, men ikke startet:
 
-- **Studio 4.1 · 3D Asset Pipeline.** Bruk `files` på en versjon til modellfiler, og `evidence` til kontroll av deler, størrelse og animasjoner. Begge finnes og er dekket av signaturen.
-- **Studio 4.2 · Blender Production Toolkit.** Krever eierens ja til lokale programmer.
+- **Studio 4.2 · Blender Production Toolkit.** Krever eierens ja til lokale programmer. Bygg på [produksjonsoppdraget](design/schemas/production-job.schema.json), og begynn med én modell på eierens egen maskin.
 - **Studio 4.3 · Dragon Production Matrix.** Lag matrisen som én generert fil. Bruk oppføringer bare til unntak og vurderinger.
 - **Studio 4.4 · Experiment Framework.** Kampmotoren kjører uten nettleser og kan brukes direkte.
 - **Studio 4.5 · Automated Playtesting.** Bygg videre på `npm run devcenter:evidence`.

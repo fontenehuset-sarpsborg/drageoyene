@@ -42,6 +42,10 @@ Mekanikk og utseende er to atskilte deler av en versjon. En lagret versjon endre
 
 Kampen har plass til tre drager på hver side, med mulighet for tomme plasser. Strike er alltid gratis, så en drage kan aldri stå uten et lovlig trekk. Større lag, nye angrepstyper og mer enn tre fokuspoeng krever endringer i selve motoren.
 
+## 3D-modeller
+
+Egne modeller importeres, kontrolleres og sammenlignes i [Asset Pipeline](ASSET-PIPELINE.md).
+
 ## Delt arbeidsområde
 
 Referanser, versjoner, tilbakemeldinger, beslutninger og godkjenninger lagres i nettleseren og deles gjennom et privat GitHub-repo. Oppbygning, sikkerhet og hvordan Claude og ChatGPT får tilgang står i [Lagring, sikkerhet og tilgang](STORAGE.md).
@@ -66,6 +70,7 @@ Bare eieren godkjenner, med signatur fra sin egen telefon. Tester og AI-vurderin
 - `npm run devcenter` bygger data, 3D-visning, kampmotor og kampskjerm.
 - `npm run devcenter:check` sjekker at alt er oppdatert, og kjører regeltestene.
 - `npm run devcenter:mobile` bruker portalen i fire skjermstørrelser. Den spiller kamper, merker 20 bilder, synkroniserer to enheter, lager en eiernøkkel, godkjenner og trekker tilbake.
+- `npm run devcenter:assets` tar en Wyvern gjennom hele Asset Pipeline, og prøver ødelagte, ufullstendige og avbrutte importer.
 - `npm run devcenter:scale` legger inn 100 bilder, sorterer dem, velger noen til et oppdrag og gjenoppretter alt på en ny enhet.
 - `npm run devcenter:evidence -- <navn>` spiller alle innebygde versjoner automatisk og lagrer resultatet som bevis.
 

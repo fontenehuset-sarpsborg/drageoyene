@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T00:26:48.542Z",
-  "parentCommit": "0aef7af"
+  "at": "2026-12-25T00:29:44.105Z",
+  "parentCommit": "f908472"
  },
  "schema": 3,
  "design": {
@@ -1467,7 +1467,7 @@
   "repo": "fontenehuset-sarpsborg/dragon-isles-references"
  },
  "evidence": "2026-12-20",
- "recordsUpdated": "2026-12-24",
+ "recordsUpdated": "2026-12-25",
  "goal": 300,
  "forms": {
   "baby": 46,
@@ -3857,13 +3857,20 @@
   },
   {
    "title": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
-   "status": "review",
-   "label": "Til gjennomgang",
+   "status": "actual",
+   "label": "Ferdig",
    "owner": "Claude",
    "source": "design/STORAGE.md"
   },
   {
-   "title": "Beskytte main, lage eiernøkkel og opprette privat repo",
+   "title": "Studio 4.1: Asset Pipeline for egne 3D-modeller",
+   "status": "review",
+   "label": "Til gjennomgang",
+   "owner": "Claude",
+   "source": "design/ASSET-PIPELINE.md"
+  },
+  {
+   "title": "Tillate låsen på GitHub og lage eiernøkkel",
    "status": "planned",
    "label": "Venter på eieren",
    "owner": "Eieren",
@@ -3978,6 +3985,24 @@
    "name": "Kampmotoren og nye spillregler",
    "risk": "Combat Lab bytter ut bestemte uttrykk i spillets kode når det bygges. Endres de, stopper byggingen til sømmen er oppdatert. Versjoner som er lagret før endringen, viser et varsel.",
    "check": null
+  },
+  {
+   "id": "K12",
+   "name": "3D på ekte telefon",
+   "risk": "Asset Pipeline er prøvd i nettleser på datamaskin, ikke på en fysisk telefon. Store modeller kan bruke mer minne enn telefonen har. Lukkes når eieren har importert og sammenlignet en modell på sin egen telefon.",
+   "check": null
+  },
+  {
+   "id": "K13",
+   "name": "Store modellfiler",
+   "risk": "Deling av filer over 40 MB er ikke prøvd mot ekte GitHub. Grensen i portalen er 95 MB. Hold modellene under 40 MB til det er kontrollert.",
+   "check": null
+  },
+  {
+   "id": "K14",
+   "name": "Meshopt og KTX2",
+   "risk": "Modeller med slik komprimering kan lagres og delvis telles, men ikke vises. Eksporter uten, eller med Draco.",
+   "check": null
   }
  ],
  "versionEvidence": [
@@ -4018,14 +4043,15 @@
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Studio 4.0: sikkert fundament",
-   "source": "design/STORAGE.md",
+   "assignment": "Studio 4.1: 3D Asset Pipeline",
+   "source": "design/ASSET-PIPELINE.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/studio-foundation",
-   "base": "0350041",
+   "branch": "claude/asset-pipeline",
+   "base": "ee8c28b",
    "paths": [
     "docs/development-center/",
+    "src/devcenter/",
     "studio/development-center/",
     ".github/workflows/",
     "qa/",
@@ -4041,15 +4067,15 @@
     "npm run foundation:check: 58 av 58",
     "qa/mobile.cjs: fire løp gjennom spillet"
    ],
-   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen.",
+   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren importerer sin første Tripo-drage.",
    "blockers": [
-    "Privat repo er ikke opprettet",
-    "main er ikke beskyttet på GitHub"
+    "GitHub starter ikke låsen før eieren har tillatt arbeidsflyten",
+    "Eiernøkkelen er ikke laget"
    ]
   },
   {
    "name": "ChatGPT",
-   "assignment": "Uavhengig gjennomgang av Studio 4.0",
+   "assignment": "Uavhengig gjennomgang av Studio 4.1",
    "source": "design/HANDOVER-CHATGPT.md",
    "status": "planned",
    "label": "Klar til å starte",
@@ -4151,19 +4177,19 @@
  "sources": [
   {
    "path": "PROJECT-STATUS.md",
-   "sha256": "773def5c5db7"
+   "sha256": "1106c5cab00b"
   },
   {
    "path": "ROADMAP.md",
-   "sha256": "dbd0a07bdd9a"
+   "sha256": "4847788f7613"
   },
   {
    "path": "KNOWN-ISSUES.md",
-   "sha256": "09bd3fd7c689"
+   "sha256": "4c9d4adebb63"
   },
   {
    "path": "DECISIONS.md",
-   "sha256": "18ff282fa458"
+   "sha256": "20666ef1811e"
   },
   {
    "path": "design/ART-DIRECTION.md",
@@ -4191,7 +4217,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "84b99924401f"
+   "sha256": "a132a07638cd"
   },
   {
    "path": "studio/development-center/tokens.json",
