@@ -2,7 +2,7 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job'])
+export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -14,13 +14,17 @@ export const thumbOk=t=>typeof t==='string'&&/^data:image\/(webp|png|jpeg);base6
 
 const soon=864e5,plain=d=>{const t=Date.parse(d)||0;return new Date(t>Date.now()+soon?Date.now():t).toISOString()}
 const strings=['title','name','text','lab','note','take','likes','dislikes','source','kind','state','letter','versionName','comment','context','by','stage','from','to','verdict','scope','category','arch','species','part','age','rig','proportions','wings','tail','clothing','accessories','style','limits','asset','version','format','instructions','thumbOf']
-const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''},asset:{title:'Uten navn',category:'other'},architecture:{name:'Uten navn'},job:{title:'Uten navn',state:'draft'}}
+const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''},asset:{title:'Uten navn',category:'other'},architecture:{name:'Uten navn'},job:{title:'Uten navn',state:'draft'},delivery:{title:'Uten navn',category:'other',state:'waiting'}}
 const last=Date.parse('2100-01-01'),day0=d=>new Date(Math.min(last,Date.parse(d)||0)).toISOString()
 // Public halves of keys the owner has not registered yet. A copy that travelled
 // through the shared folder could be swapped, so these never leave the device.
 export const local=type=>type==='ownerkey'
 // Every file a record points at, whatever kind of record it is.
 export const filesOf=r=>[r?.file,...(Array.isArray(r?.files)?r.files:[])].filter(f=>f&&validHash(f.hash)&&/^[a-z0-9]{1,5}$/.test(f.ext||''))
+// A model that waits at Tripo. The address may come from anyone with access to
+// the shared folder, so only Tripo's own file servers are accepted.
+export function tripoFile(url){try{const u=new URL(url),ext=u.pathname.split('.').pop().toLowerCase();return u.protocol==='https:'&&!u.username&&!u.port&&/(^|\.)data\.tripo3d\.com$/.test(u.hostname)&&['glb','fbx','obj','stl'].includes(ext)?ext:null}catch{return null}}
+const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x),tripoIds=x=>{const o=Object.fromEntries(['model','task','export'].filter(k=>uuid(x?.[k])).map(k=>[k,x[k]]));return Object.keys(o).length?o:undefined}
 // A newer portal may have written things this one does not understand. Such a
 // record is kept exactly as it is: carried along, never shown and never edited.
 export const schema=1
@@ -48,7 +52,9 @@ export function clean(raw){
     r.pins=(Array.isArray(r.pins)?r.pins:[]).filter(p=>p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1).slice(0,40).map(p=>({x:p.x,y:p.y,text:text(p.text,500)}))
     if(!thumbOk(r.thumb))delete r.thumb
   }
-  if(r.type==='asset'||(r.type==='version'&&r.lab==='assets')){
+  if(r.tripo!==undefined){const t=tripoIds(r.tripo);if(t)r.tripo=t;else delete r.tripo}
+  if(r.type==='delivery'){if(!tripoFile(r.url))delete r.url;if(r.expires)r.expires=day0(r.expires);if(r.state!=='fetched')r.state='waiting'}
+  if(r.type==='delivery'||r.type==='asset'||(r.type==='version'&&r.lab==='assets')){
     for(const k of ['arch','species','part','category'])if(r[k]&&!slugOk(r[k]))delete r[k]
     if(!['baby','young','adult'].includes(r.age))delete r.age
     if(r.type==='version'&&!/^[A-Z]{1,3}$/.test(r.letter||''))r.letter=''

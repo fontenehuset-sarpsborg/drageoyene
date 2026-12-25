@@ -24,6 +24,7 @@ export function fromWorkspace(ws){
     if(a.lab==='game'){out.push({kind:'project',at:a.added,title:(a.versionName||'Endring')+' signert',text:a.comment,by:'Eieren',link:null});continue}
     const to=chose[a.verdict==='signed'?a.to:a.verdict]||stageName(a.to);const v=a.lab==='assets'&&ws.get(a.version);add(a,(v?'Versjon '+(v.letter||'?'):a.versionName||'Versjon')+': '+to,a.comment)
   }
+  for(const d of ws.all('delivery'))out.push({kind:'work',at:d.added,title:d.title+' · Laget i '+(d.source||'Tripo'),text:d.note,by:d.by||'',link:d.asset?'#modell/'+d.asset:'#pipeline'})
   for(const f of ws.all('feedback'))add(f,'Kommentar',f.text)
   for(const d of ws.all('decision'))add(d,'Beslutning: '+d.title,d.text)
   for(const b of ws.all('brief'))add(b,'Oppdrag laget',b.title)

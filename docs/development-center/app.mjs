@@ -1,11 +1,11 @@
 import * as Queue from './queue.mjs'
-import {state,el,tag,kinds,head,block,facts,date,face,source,rich,markdown,dragon} from './ui.mjs'
+import {state,el,fill,tag,kinds,head,block,facts,date,face,source,rich,markdown,dragon} from './ui.mjs'
 import {dragons,architecture,parts,buildings,animations,effectPanel,eggs,assetTiles,leave} from './assets.mjs'
 import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storagePage} from './studio.mjs'
+import {storagePage,studio,syncBar} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 
@@ -27,9 +27,17 @@ function formMap(){
 }
 const issues=list=>el('div',{class:'stack'},list.map(i=>el('details',{},el('summary',{},el('span',{class:'id'},i.id),i.name),el('p',{},...rich(i.risk)),i.check&&el('p',{},el('strong',{},'Kan lukkes når: '),...rich(i.check)))))
 
+// What came in from Claude or ChatGPT, on the first page the owner sees.
+function news(){
+  const box=el('div',{});studio().then(ws=>{
+    const draw=()=>{const l=ws.all('delivery',d=>d.state==='waiting'&&d.url&&!(Date.parse(d.expires)<=Date.now()));fill(cards,l.length>0&&el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},l.length===1?l[0].title+' er klar':l.length+' modeller er klare'),el('small',{},l.length===1?'Trykk for å hente den inn':l.map(d=>d.title).join(', ')))))},cards=el('div',{})
+    draw();fill(box,cards,syncBar(ws));const off=ws.watch(()=>{if(box.isConnected)draw()});addEventListener('hashchange',off,{once:true})
+  }).catch(e=>console.warn(e));return box
+}
 function home(){
   const next=data.milestones.find(m=>m.status!=='verified-local'&&m.status!=='actual'),grow=data.milestones.find(m=>m.issues.length&&m.status==='planned'),reviews=data.tasks.filter(t=>t.status==='review')
   return [
+    news(),
     logCard(glyph('progression')),
     el('a',{class:'quick',href:'#lab/combat/play/quick'},glyph('combat'),el('span',{},el('strong',{},'Quick Fight'),el('small',{},'Prøv kampen med ett trykk'))),
     el('div',{class:'jump'},el('a',{href:'#functions'},glyph('functions'),el('strong',{},'Functions'),el('span',{},'Test og form én funksjon om gangen')),el('a',{href:'#inspirasjon'},glyph('inspiration'),el('strong',{},'Inspirasjon'),el('span',{},'Legg til bilder, video og 3D')),el('a',{href:'#pipeline',class:'wide'},glyph('assets'),el('strong',{},'Asset Pipeline'),el('span',{},'Importer og undersøk 3D-modeller'))),

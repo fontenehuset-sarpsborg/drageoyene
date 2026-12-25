@@ -95,7 +95,7 @@ export async function take(ws,g,meta,{asset=null,step=()=>{}}={}){
   const fresh=asset?null:{id:newId('asset'),title,category:category(meta.category).id,source:meta.source||'',tags:meta.tags||[],note:meta.note||'',refs:meta.refs||[],arch:meta.arch||'',species:meta.species||'',age:meta.age||''}
   asset=asset?ws.get(asset.id)||asset:fresh
   await refresh(ws)
-  const version=await ws.save('version',{lab:'assets',asset:asset.id,letter:nextLetter(versionsFor(ws,asset.id)),name:asset.title,note:meta.change||'',scope:'design',stage:'prototype',source:meta.source||asset.source||'',by:'Eieren',files,...Object.fromEntries(claims.map(k=>[k,asset[k]||'']))})
+  const version=await ws.save('version',{lab:'assets',asset:asset.id,letter:nextLetter(versionsFor(ws,asset.id)),name:asset.title,note:meta.change||'',scope:'design',stage:'prototype',source:meta.source||asset.source||'',by:'Eieren',files,...(meta.tripo?{tripo:meta.tripo}:{}),...Object.fromEntries(claims.map(k=>[k,asset[k]||'']))})
   if(fresh)asset=await ws.save('asset',fresh)
   let report=null,problem=null,thumb=null
   try{step('Kontrollerer '+g.main.name);report=await control(ws,version,asset.category,async source=>{thumb=await picture(source)})}catch(e){if(e.save)throw e;console.warn(e);problem='Kontrollen kunne ikke fullføres. Prøv igjen fra modellens side.'}

@@ -1,7 +1,7 @@
 // Asset Pipeline: the list, the import, one model, the comparison and the
 // architectures. Loaded only when one of them is opened.
 import {state,el,fill,tag,head,block,facts,date,choices,multi,field,sheet,said,dial} from '../ui.mjs'
-import {studio,megabytes,isShared,fetchFile} from '../studio.mjs'
+import {studio,megabytes,isShared,fetchFile,syncBar,quietSync} from '../studio.mjs'
 import {loadEngine} from '../assets.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
 import {briefPanel} from '../labs/brief-panel.mjs'
@@ -13,6 +13,7 @@ import {assetLab,formats,formatText,group,statuses,statusName,versionsFor,checkO
 import {take,control,describe,rejudge} from './intake.mjs'
 import {screen3d,parse,options,rows,ages} from './screen.mjs'
 import {assetData} from './ai.mjs'
+import {deliveries} from './deliver.mjs'
 import {buildJob,safeJob,exports_,outcomes} from './job.mjs'
 
 const kind={imported:'unverified','awaiting-validation':'unverified','validation-failed':'blocked','changes-requested':'blocked','technically-validated':'review','awaiting-review':'review'}
@@ -77,7 +78,7 @@ export async function importFiles(ws,files,{asset=null,preset={},done=()=>{}}={}
       const gone=new Promise(ok=>{addEventListener('popstate',ok,{once:true});setTimeout(ok,400)});close();await gone;await refresh(ws)
       said(out.length===1?(out[0].again?'Akkurat denne filen finnes fra før.':'Lagret som versjon '+out[0].version.letter+'.'):out.length+' modeller er importert.')
       if(problems.length||out.some(r=>r.problem))sheet('Ikke alt gikk bra',()=>el('ul',{class:'files'},[...problems,...out.filter(r=>r.problem).map(r=>r.asset.title+': '+r.problem)].map(t=>el('li',{},t))))
-      done(out)
+      quietSync(ws);done(out)
     }},el('ul',{class:'files'},groups.slice(0,30).map(g=>el('li',{},el('strong',{},g.main.name),' '+megabytes(g.main.size+g.beside.reduce((s,f)=>s+f.size,0)),g.beside.length>0&&', med '+g.beside.length+(g.beside.length===1?' tilhørende fil':' tilhørende filer'),el('br',{}),formatText[formats[g.ext]]+'.',
         g.missing.length>0&&el('span',{class:'warnline'},' Mangler '+g.missing.slice(0,6).join(', ')+'. Velg modellen og disse filene samtidig, ellers vises den uten.'),
         g.main.size>40*1048576&&el('span',{class:'warnline'},' Filen er stor. Den lagres her, men deling av så store filer er ikke prøvd.')))),
@@ -118,7 +119,7 @@ export function pipeline(){
     }
     draw();const off=ws.watch(()=>{if(grid.isConnected&&!busy)refresh(ws).then(draw)});addEventListener('hashchange',off,{once:true})
     const search=el('input',{type:'search',value:view.q,placeholder:'Navn, tag eller verktøy',oninput:()=>{view.q=search.value;draw()}})
-    return [dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
+    return [syncBar(ws),deliveries(ws,done),dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
       el('details',{open:!!(view.q||view.cat||view.status||view.archived)},el('summary',{},'Søk og filter'),el('div',{class:'stackform'},field('Søk',search),field('Kategori',select([['','Alle'],...categories.map(c=>[c.id,c.name])],view.cat,v=>{view.cat=v;draw()})),field('Status',select([['','Alle'],...statuses.map(s=>[s[0],s[1]])],view.status,v=>{view.status=v;draw()})),el('label',{class:'tick'},el('input',{type:'checkbox',checked:view.archived,onchange:e=>{view.archived=e.target.checked;draw()}}),'Vis arkiverte'))),
       count,grid,el('details',{},el('summary',{},'Hva betyr statusene?'),facts(statuses.map(s=>[s[1],s[2]])))]
   })]

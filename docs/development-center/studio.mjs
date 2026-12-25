@@ -15,7 +15,7 @@ export function studio(){
     let ws
     try{ws=await openWorkspace(await browserDriver())}catch(e){if(e.reload)throw e;console.warn(e);ws=await openWorkspace(memoryDriver())}
     if(ws.driver==='browser'){navigator.storage?.persist?.().catch(()=>{});await adopt(ws).catch(e=>console.warn(e));ws.sweep().catch(()=>{})}
-    return ws
+    automatic(ws);return ws
   })()
 }
 // Files added with the first version of the reference page move in once.
@@ -67,6 +67,34 @@ export function syncNow(ws,progress){
   const work=()=>sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress})
   // One tab at a time.
   return running??=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
+}
+// Once the folder is open, everything saved goes out by itself a moment later.
+// The same picture is never sent twice, so a refusal cannot turn into a loop.
+export const auto={state:'idle',at:0,text:'',watch:new Set()}
+const report=x=>{Object.assign(auto,x);for(const w of [...auto.watch])w()}
+export async function quietSync(ws){
+  if(!connection())return null
+  report({state:'busy',text:''})
+  try{const r=await syncNow(ws);report({state:'done',at:Date.now()});return r}
+  catch(e){console.warn(e);report({state:'failed',text:e.message});return null}
+}
+function automatic(ws){
+  let timer,tried=''
+  const picture=()=>ws.rows().filter(r=>r.dirty).map(r=>r.record.id+r.record.updated).sort().join()
+  ws.watch(()=>{clearTimeout(timer);timer=setTimeout(()=>{const c=connection(),now=c&&!running&&ws.pending(c.repo)?picture():'';if(!now||now===tried)return;tried=now;quietSync(ws)},4000)})
+}
+// One line that says whether Claude has the latest, and gets what is new.
+export function syncBar(ws){
+  const box=el('div',{class:'syncbar'})
+  const clock=t=>new Date(t).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
+  function draw(){
+    const open=connection(),shut=lockedConnection(),failed=auto.state==='failed'
+    const go=el('button',{type:'button',class:shut?'gold':null,disabled:auto.state==='busy',onclick:async()=>{go.disabled=true;try{if(!connection())await openConnection()}catch(e){said(e.message);go.disabled=false;return}quietSync(ws)}},shut?'Lås opp og hent nytt':'Hent nytt')
+    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Delt med Claude og ChatGPT':auto.at?'Synkronisert kl. '+clock(auto.at):'Koblet til'),go]:[el('span',{},'Bare på denne enheten'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
+  }
+  const mine=()=>{if(box.isConnected)draw()};auto.watch.add(mine);addEventListener('hashchange',()=>auto.watch.delete(mine),{once:true})
+  draw();if(connection()&&auto.state!=='busy'&&Date.now()-auto.at>120000)queueMicrotask(()=>quietSync(ws))
+  return box
 }
 // A backup is one line of text about the content, then the files as they are.
 // Nothing is unpacked in memory, so a large library fits on a phone.

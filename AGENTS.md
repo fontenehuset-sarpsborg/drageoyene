@@ -26,6 +26,10 @@ Start med [prosjektstatus](PROJECT-STATUS.md). Finn målet for denne runden i [v
 
 Se etter stilbilder og 3D-filer fra eieren før du lager en ny modell eller effekt. De ligger i et eget privat repo som [Functions Lab](design/FUNCTIONS-LAB.md#delt-arbeidsområde) beskriver. Hent bare det kategoriene på referansen dekker. Mangler du tilgang, si fra til eieren.
 
+## Modeller fra Tripo
+
+Spør eieren før hver generering. Eksporter med en gang, og legg modellen klar til henting i portalen. Se [Fra Tripo til portalen](design/ASSET-PIPELINE.md#fra-tripo-til-portalen).
+
 ## Når ChatGPT ser gjennom arbeidet
 
 Vurder arkitektur, kodekvalitet, gjenbruk, spillmekanikk, brukervennlighet, ytelse, skalering, sikkerhet og langsiktige følger. Skriv funnene i pull requesten med fil, konkret situasjon og alvorlighetsgrad. Skill mellom det du har prøvd og det du har lest deg til.
