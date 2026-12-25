@@ -109,7 +109,7 @@ export function pipeline(){
       const shown=all.filter(({a,s})=>(!view.cat||a.category===view.cat)&&(!view.status||s===view.status)&&(!q||q.split(/\s+/).every(w=>[a.title,a.source,...a.tags,category(a.category).name,a.arch?archName(ws,a.arch):'',a.note].join(' ').toLowerCase().includes(w))))
       count.textContent=all.length?shown.length+' av '+all.length+(all.length===1?' modell':' modeller'):''
       fill(grid,shown.length?shown.map(({a,v,s})=>el('a',{class:'button tile',href:'#modell/'+a.id},a.thumb?el('img',{src:a.thumb,alt:'',loading:'lazy'}):el('span',{class:'blank'},v?mainFile(v)?.ext.toUpperCase():'3D'),el('strong',{},a.title),el('small',{},category(a.category).name+(v?' · versjon '+v.letter:'')),el('small',{},statusTag(s)))):
-        el('div',{class:'notice empty'},all.length?'Ingen modeller passer med valgene.':view.archived?'Ingen arkiverte modeller.':['Ingen modeller ennå. Last ned en GLB fra Tripo, og trykk på Importer. Du kan også ',el('button',{type:'button',class:'plain',onclick:()=>fromGame(ws,done)},'prøve med en drage fra spillet'),'.']))
+        el('div',{class:'notice empty'},all.length?'Ingen modeller passer med valgene.':view.archived?'Ingen arkiverte modeller.':[el('p',{},'Ingen modeller ennå.'),el('p',{},'Last ned en modell som GLB, for eksempel fra Tripo, og trykk på Importer. Vil du bare prøve først, kan du hente en drage fra spillet.')]))
     }
     draw();const off=ws.watch(()=>{if(grid.isConnected&&!busy)refresh(ws).then(draw)});addEventListener('hashchange',off,{once:true})
     const search=el('input',{type:'search',value:view.q,placeholder:'Navn, tag eller verktøy',oninput:()=>{view.q=search.value;draw()}})

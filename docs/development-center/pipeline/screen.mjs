@@ -36,13 +36,13 @@ export function screen3d(ws,{ready=()=>{}}={}){
     try{
       box=await inspector()
       const found=keys.map(k=>typeof k==='string'?parse(ws,k):k),errors=[]
-      const sources=await Promise.all(found.map(async(x,i)=>{if(!x)return null;try{return {source:await load(ws,x),name:x.name}}catch(e){console.warn(e);errors[i]=e.message;return null}}))
+      const sources=await Promise.all(found.map(async(x,i)=>{if(!x)return null;try{return {source:await load(ws,x),name:x.name}}catch(e){console.warn(e);errors[i]=/^Fil/.test(e.message)?e.message:'Modellen kan ikke vises. Se den tekniske kontrollen.';return null}}))
       if(mine!==turn||!host.isConnected){return}
       host.replaceChildren(box.el);const wrong=box.show(sources)
       for(const i of wrong)errors[i]=errors[i]||'Modellen kan ikke vises.'
-      const failed=found.map((x,i)=>errors[i]&&x?x.name+': '+(/fetch|Unexpected|parse|JSON|undefined|null/i.test(errors[i])?'Filen kan ikke vises.':errors[i]):null).filter(Boolean)
+      const failed=found.map((x,i)=>errors[i]&&x?(found.length>1?x.name+': ':'')+errors[i]:null).filter(Boolean)
       if(failed.length&&failed.length===found.filter(Boolean).length){note.textContent=failed.join(' ');fill(host,note)}
-      controls(box,found.filter(Boolean).length>1,failed)
+      else controls(box,found.filter(Boolean).length>1,failed)
       ready(box,errors)
     }catch(e){console.warn(e);if(mine===turn){note.textContent='3D-visningen kunne ikke hentes. Sjekk nettet og prøv igjen.';fill(host,note)}}
   }
