@@ -42,7 +42,7 @@ Bare eieren kan si at en fase er ferdig.
 ### Fase 1
 
 - [x] `npm run check` går på under ett minutt.
-- [x] En ødelagt drage blir stoppet av kontrollen. Fjernes en av de 22 reglene, feiler en test.
+- [x] En ødelagt drage blir stoppet av kontrollen. Fjernes en av reglene, feiler en test.
 - [ ] Hurtigtesten er grønn på GitHub.
 - [ ] Fundamentet ligger i eget repo.
 - [ ] Et prøvemiljø finnes på egen adresse, atskilt fra dagens spill.

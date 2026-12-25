@@ -75,7 +75,7 @@ export function validateDragon(facts: GlbFacts, expected: Expected, rig: RigMeas
   }
 
   for (const [clip, gap] of Object.entries(rig.loopGap)) {
-    if (gap > 0.02) error('loop', `${clip} ends ${gap.toFixed(2)} units from where it began`)
+    if (!(gap <= 0.02)) error('loop', `${clip} ends ${gap.toFixed(2)} units from where it began`)
   }
 
   if (facts.triangles > 25_000) warning('triangles', `${facts.triangles} triangles, provisional limit 25 000`)

@@ -4,10 +4,10 @@ description: Have finished Dragon Isles work tried by an independent critic befo
 metadata:
   status: recommended
   area: quality
-  triggers: "vurder, gjennomgang, kritisk, kvalitetssikr, revisjon, sjekk arbeidet, audit, review, critic"
+  triggers: "vurder, gjennomgang, kritisk, kvalitetssikr, revisjon, sjekk arbeidet, se over, se gjennom, audit, review, critic"
   docs: ""
   norsk: "La en uavhengig kritiker prøve å felle arbeidet før eieren ser det."
-  evidence: "The review of the foundation found 13 weaknesses that 7 green tests had missed. One tool would have deleted the owner's approvals."
+  evidence: "The review of the foundation found 13 weaknesses that 7 green tests had missed. One tool would have deleted the owner's approvals. Used as written the same evening it found 15 more, 4 of them serious."
   limits: "Costs about 230 000 tokens for a large review. Not worth it for a small change."
   evaluated: "2026-12-25"
 ---

@@ -4,7 +4,7 @@ description: Decide whether Dragon Isles should use something from outside, such
 metadata:
   status: required
   area: security
-  triggers: "ekstern, skill, verktøy, pakke, bibliotek, oppdater, oppgrader, nytt verktøy, github repo, mcp, avhengighet, lisens, external, package, upgrade, dependency, install"
+  triggers: "ekstern, skill, skills, verktøy, pakke, pakken, pakker, bibliotek, oppgrader, oppdater three, oppdater pakke, oppdater blender, ukesjekk, github repo, mcp, avhengighet, lisens, external, package, upgrade, dependency, install"
   docs: "production/docs/INTELLIGENCE.md"
   norsk: "Vurdere og eventuelt ta inn noe utenfra på en trygg måte."
   evidence: "43 sources judged on 25 December 2026. One package and two open formats were adopted, and no foreign skill."

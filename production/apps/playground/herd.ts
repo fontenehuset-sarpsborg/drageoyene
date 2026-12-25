@@ -60,7 +60,10 @@ export function actor(dragon: Dragon, alone = false): Actor {
     if (now && now !== next) now.crossFadeTo(next, 0.2, false)
     now = next
   }
-  mixer.addEventListener('finished', () => play('idle'))
+  // Something else may have been chosen while the bite was fading out.
+  mixer.addEventListener('finished', (e) => {
+    if (e.action === now) play('idle')
+  })
   return {
     root,
     play,

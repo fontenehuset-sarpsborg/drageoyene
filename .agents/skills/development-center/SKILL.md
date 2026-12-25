@@ -2,9 +2,9 @@
 name: development-center
 description: Change the Development Center portal the owner uses on his phone, without breaking it or the frozen prototype. Use when adding or changing a portal page, the office, the log, the asset pipeline or the labs, or when a portal test fails.
 metadata:
-  status: recommended
+  status: experimental
   area: portal
-  triggers: "portal, development center, kontor, logg, side, lab, asset pipeline, dashboard, knapp, meny, page, office, dashboard"
+  triggers: "portal, development center, kontor, logg, loggen, side i, siden i, en side, lab, laben, labben, labs, asset pipeline, dashboard, knapp, knappen, meny, menyen, kunnskapssiden, office"
   docs: "design/PROTOTYPE-WORK.md production/docs/DEVELOPMENT_CENTER.md"
   norsk: "Endre portalen uten å ødelegge den eller prototypen."
   evidence: "The office and the FBX colours, 25 December 2026. The traps below were all hit once."

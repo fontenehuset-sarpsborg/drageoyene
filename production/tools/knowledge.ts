@@ -3,6 +3,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from '
 import path from 'node:path'
 import { type Lesson, readLessons } from '../src/knowledge/lessons.ts'
 import { readSkill, type Skill } from '../src/knowledge/skills.ts'
+import { readSources } from '../src/knowledge/sources.ts'
 
 export const production = path.resolve(import.meta.dirname, '..')
 export const root = path.resolve(production, '..')
@@ -15,21 +16,8 @@ export const loadSkills = (): Skill[] =>
 export const loadLessons = (): Lesson[] =>
   readLessons(JSON.parse(readFileSync(path.join(production, 'knowledge/lessons.json'), 'utf8')).lessons)
 
-export type Source = {
-  name: string
-  url: string
-  commit?: string
-  licence: string
-  kind: string
-  verdict: 'adopt' | 'learn' | 'watch' | 'reject'
-  reason: string
-  took?: string
-  read: string
-  reviewAfter?: string
-}
-export type Sources = { sources: Source[]; searches: { name: string; query: string; since: string }[] }
-export const loadSources = (): Sources =>
-  JSON.parse(readFileSync(path.join(production, 'knowledge/sources.json'), 'utf8')) as Sources
+export const loadSources = () =>
+  readSources(JSON.parse(readFileSync(path.join(production, 'knowledge/sources.json'), 'utf8')))
 
 /** Claude looks in .claude/skills. Each entry there must be a link to the one real skill. */
 export function brokenLinks(names: string[]): string[] {

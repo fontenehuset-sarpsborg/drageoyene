@@ -6,19 +6,18 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { route } from '../src/knowledge/route.ts'
+import { isGoingOn, route } from '../src/knowledge/route.ts'
 import { loadLessons, loadSkills, production } from './knowledge.ts'
 
 const task = process.argv.slice(2).join(' ').trim()
 const skills = loadSkills()
 const lessons = loadLessons()
 if (task) {
-  // "Go on" means the task that is written down as the next one.
   const next =
     readFileSync(path.join(production, 'NOW.md'), 'utf8').match(
       /^## Neste oppgave\n([\s\S]*?)(?=^## )/m,
     )?.[1] ?? ''
-  const goOn = /\b(neste|fortsett|continue|next)\b/i.test(task)
+  const goOn = isGoingOn(task)
   if (goOn) console.log(`The next task is:\n${next.trimEnd()}\n`)
   const found = route(goOn ? next : task, skills, lessons)
   const docs = [...new Set(found.skills.flatMap((s) => s.docs))]

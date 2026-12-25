@@ -2,9 +2,9 @@
 name: dragon-rigging
 description: Give a finished Dragon Isles dragon mesh a skeleton, weights, sockets and animation clips with headless Blender, then check it and show it in the Playground. Use when rigging or re-rigging a dragon, adding or changing an animation, making landmarks for a new body, or fixing holes, stretching, sliding feet or a dragon that moves wrongly.
 metadata:
-  status: recommended
+  status: experimental
   area: dragons
-  triggers: "rigg, skjelett, bein, animasjon, beveg, gange, klipp, blender, landemerke, vekter, munn, kjeve, blunk, baby, ungdrage, playground, rig, skeleton, bone, animat, clip, walk, jaw, blink, glb"
+  triggers: "rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, klipp, blender, landemerke, vekter, munn, munnen, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
   docs: "production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."

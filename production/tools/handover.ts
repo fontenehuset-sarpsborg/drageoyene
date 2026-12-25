@@ -12,7 +12,8 @@ const wrong: string[] = []
 const now = readFileSync(path.join(production, 'NOW.md'), 'utf8')
 for (const heading of ['Der vi er', 'Sist levert', 'Neste oppgave', 'Venter på eieren', 'Kjent og uferdig']) {
   const body = now.split(/^## /m).find((s) => s.startsWith(`${heading}\n`))
-  if (!body || body.trim() === heading) wrong.push(`NOW.md needs something under "${heading}"`)
+  if (!body || body.slice(heading.length).trim().length < 20)
+    wrong.push(`NOW.md needs something under "${heading}"`)
 }
 if (now.split('\n').length > 80)
   wrong.push('NOW.md is over 80 lines. Git keeps the history, so remove what is done')
@@ -23,7 +24,7 @@ if (base) {
     encoding: 'utf8',
   }).split('\n')
   const work = changed.filter((f) =>
-    /^(production\/(src|tools|data|apps|docs|knowledge)\/|\.agents\/)/.test(f),
+    /^(production\/(?!NOW\.md)|\.agents\/|\.github\/|AGENTS\.md|CLAUDE\.md)/.test(f),
   )
   if (work.length && !changed.includes('production/NOW.md'))
     wrong.push(

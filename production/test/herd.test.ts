@@ -29,6 +29,23 @@ test('a bite goes over into rest without falling back to the shape the dragon wa
   assert.ok(lowest > 0.99, `sank to ${lowest.toFixed(2)}`)
 })
 
+test('walking chosen late in a bite is not taken over by rest', () => {
+  for (const chosen of [0.5, 0.85, 0.95]) {
+    const p = puppet()
+    const walk = p.clips[0]?.clone()
+    assert.ok(walk)
+    walk.name = 'walk'
+    walk.tracks = [new T.VectorKeyframeTrack('hips.position', [0, 1], [0, 3, 0, 0, 3, 0])]
+    const a = actor({ ...p, clips: [...p.clips, walk] })
+    a.play('bite')
+    for (let t = 0; t < 2.5; t += 1 / 60) {
+      if (t < chosen && t + 1 / 60 >= chosen) a.play('walk')
+      a.update(1 / 60)
+    }
+    assert.equal(a.root.getObjectByName('hips')?.position.y, 3, `chosen at ${chosen}`)
+  }
+})
+
 test('an actor that leaves gives its bones back', () => {
   const a = actor(puppet())
   let freed = 0

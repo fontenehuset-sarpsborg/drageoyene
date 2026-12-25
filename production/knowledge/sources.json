@@ -3,18 +3,15 @@
   "searches": [
     {
       "name": "Ferdigheter for Three.js og spill",
-      "query": "threejs skill in:name,description stars:>20",
-      "since": "2026-12-25"
+      "query": "threejs skill in:name,description stars:>20"
     },
     {
       "name": "Ferdigheter for Blender",
-      "query": "blender skill agent in:name,description stars:>20",
-      "since": "2026-12-25"
+      "query": "blender skill agent in:name,description stars:>20"
     },
     {
       "name": "Automatisk rigging",
-      "query": "auto rigging in:name,description stars:>50",
-      "since": "2026-12-25"
+      "query": "auto rigging in:name,description stars:>50"
     }
   ],
   "sources": [
@@ -26,7 +23,8 @@
       "kind": "tool",
       "verdict": "adopt",
       "reason": "Den offisielle kontrollen av filformatet. Ingen avhengigheter. Låst til 2.0.0-dev.3.10.",
-      "read": "2026-12-25"
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
     },
     {
       "name": "Agent Skills-standarden",
@@ -47,7 +45,8 @@
       "kind": "standard",
       "verdict": "adopt",
       "reason": "Felles inngang for AI-er. Bare et format, ingen kode.",
-      "read": "2026-12-25"
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
     },
     {
       "name": "Superpowers",
@@ -255,7 +254,8 @@
       "kind": "skills",
       "verdict": "watch",
       "reason": "Aktuell bare hvis vi går over til WebGPU. Kan ikke kopieres uten lisens.",
-      "read": "2026-12-25"
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
     },
     {
       "name": "Three agent skills",
@@ -432,7 +432,8 @@
       "kind": "tool",
       "verdict": "watch",
       "reason": "Penere nett, men kaster tekstur og vekter. Modellene våre klarer seg uten.",
-      "read": "2026-12-25"
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
     },
     {
       "name": "Instant Meshes",
@@ -442,7 +443,8 @@
       "kind": "tool",
       "verdict": "watch",
       "reason": "Som QuadriFlow.",
-      "read": "2026-12-25"
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
     },
     {
       "name": "Tripo rigging og animasjon",

@@ -205,13 +205,17 @@ function frame(now: number) {
   if (work.push(performance.now() - began) > 2000) work.shift()
 }
 
-canvas.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault()
-  lost = true
-  note.textContent =
-    'Telefonen gikk tom for grafikkminne. Send meg et skjermbilde av dette, og last siden på nytt.'
-})
 let lost = false
+const crash = new Promise<never>((_, stop) => {
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
+    lost = true
+    note.textContent =
+      'Telefonen gikk tom for grafikkminne. Send meg et skjermbilde av dette, og last siden på nytt.'
+    stop(new Error('The graphics were lost'))
+  })
+})
+crash.catch(() => {})
 
 /** One line of numbers for the herd that is shown now. */
 async function sample(label: string, ms = 4000) {
@@ -230,7 +234,8 @@ async function sample(label: string, ms = 4000) {
   return held ? `${line} (låst til 30, slå av strømsparing)` : line
 }
 
-const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
+/** A screen that has crashed still counts frames, and very fast ones, so a crash ends every wait. */
+const wait = (ms: number) => Promise.race([new Promise((ok) => setTimeout(ok, ms)), crash])
 at<HTMLButtonElement>('#measure').onclick = async (e) => {
   const button = e.currentTarget as HTMLButtonElement
   if (measuring) return
@@ -242,6 +247,26 @@ at<HTMLButtonElement>('#measure').onclick = async (e) => {
   clip = 'walk'
   speed = 1
   const lines: string[] = []
+  try {
+    await measure(lines)
+  } catch (e) {
+    lines.push(`Stoppet med ${count} ${count === 1 ? 'drage' : 'drager'}${lost ? ': grafikken krasjet' : ''}`)
+    result.textContent = lines.join('\n')
+    if (!lost) note.textContent = 'Målingen stoppet. Ta et skjermbilde og send meg.'
+    console.error(e)
+    if (lost) return
+  }
+  sharpest = 2
+  count = before.count
+  clip = before.clip
+  speed = before.speed
+  Object.assign(view, { yaw: before.yaw, tilt: before.tilt, far: before.far })
+  measuring = false
+  await fill()
+  button.disabled = false
+}
+
+async function measure(lines: string[]) {
   for (const n of [1, 3, 6, 10]) {
     count = n
     note.textContent = `Måler med ${n} ${n === 1 ? 'drage' : 'drager'} …`
@@ -265,14 +290,7 @@ at<HTMLButtonElement>('#measure').onclick = async (e) => {
     `Skjerm ${canvas.width} × ${canvas.height}, ${renderer.info.memory.textures} teksturer, grafikk: ${chip}`,
   )
   result.textContent = lines.join('\n')
-  count = before.count
-  clip = before.clip
-  speed = before.speed
-  Object.assign(view, { yaw: before.yaw, tilt: before.tilt, far: before.far })
-  measuring = false
-  await fill()
-  button.disabled = false
-  if (!lost) note.textContent = 'Ferdig. Ta et skjermbilde av tallene og send meg.'
+  note.textContent = 'Ferdig. Ta et skjermbilde av tallene og send meg.'
 }
 
 fill()

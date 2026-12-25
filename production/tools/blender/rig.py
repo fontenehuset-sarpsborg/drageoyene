@@ -294,8 +294,9 @@ def bake(rig, stretch):
             seen = stretch()
             worst, lowest = max(worst, seen["over_double"]), min(lowest, seen["lowest"])
             crushed = max(crushed, seen["under_fifth"])
-        # A clip that repeats must end where it began.
-        gap = max((solved[0][b.name].translation - solved[-1][b.name].translation).length for b in rig.bones) if repeats else 0
+        # A clip that repeats must end where it began. Three points on each bone also show a turn or a twist.
+        marks = [(b.name, p * b.bone.length) for b in rig.bones for p in (Vector(), Vector((0, 1, 0)), Vector((1, 0, 0)))]
+        gap = max((solved[0][n] @ p - solved[-1][n] @ p).length for n, p in marks) if repeats else 0
         rig.planted(False)
         action = bpy.data.actions.new(name)
         arm.animation_data.action = action

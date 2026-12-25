@@ -138,7 +138,7 @@
       "words": ["test", "regel", "kontroll", "validat", "kvalitet", "check"],
       "lesson": "Fjern én regel om gangen og se om en test feiler. Det viser hvilke tester som bare ser ut som tester.",
       "evidence": "test/assets.test.ts",
-      "gain": "Fra 15 av 15 fjernede regler uoppdaget til 0 av 22",
+      "gain": "Fra 15 av 15 fjernede regler uoppdaget til ingen",
       "lives": "critical-review"
     },
     {
@@ -191,8 +191,8 @@
       "date": "2026-12-25",
       "kind": "trap",
       "words": ["privat", "offentlig", "publiser", "playground", "modell", "private"],
-      "lesson": "En side med private modeller må aldri skrives til en mappe Git tar med. Verktøyet nekter nå.",
-      "evidence": "Den kritiske gjennomgangen",
+      "lesson": "En side med private modeller må aldri skrives til en mappe Git tar med. Sperren må regne fra repoets rot, ikke fra mappen du står i.",
+      "evidence": "Skjedde nesten to ganger 25. desember. Første sperre slapp gjennom ../docs, som er den publiserte mappen. Egen test nå.",
       "lives": "dragon-rigging"
     },
     {
@@ -203,6 +203,24 @@
       "lesson": "Kopier aldri kampreglene for et nytt forsøk. Prototypen endte med fem motorer og tre kopier av tallene.",
       "evidence": "Gjennomgangen av prototypen",
       "lives": "docs/COMBAT_LESSONS.md"
+    },
+    {
+      "id": "dead-screen-counts-fast",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["ytelse", "måling", "måle", "krasj", "mobil", "telefon", "performance", "measure", "fps"],
+      "lesson": "En skjerm som har krasjet, teller fortsatt bilder, og veldig raske. Stopp målingen når grafikken er borte, og si det i tallene.",
+      "evidence": "Etter et krasj viste Playground 60 bilder i sekundet med ti drager. Nå står det «grafikken krasjet».",
+      "gain": "Målingen kan ikke lenger vise topptall etter et krasj"
+    },
+    {
+      "id": "list-what-is-allowed",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["sikkerhet", "sperre", "innstilling", "regel", "kontroll", "security", "settings"],
+      "lesson": "Skriv ned det som er lov, og avvis resten. En kontroll som leter etter farlige ord, blir lurt av en annen skrivemåte eller en annen mappe.",
+      "evidence": "Kritikeren la inn fire filer som starter kode av seg selv, og alle tester var grønne.",
+      "lives": "src/knowledge/scan.ts"
     }
   ]
 }

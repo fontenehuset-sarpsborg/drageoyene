@@ -3,27 +3,16 @@
  * proof: it cannot understand a friendly sentence with a bad purpose. Findings
  * name the rule and the line, never the text, so a trap is not passed on.
  */
-export type Hit = { level: 'stop' | 'look'; rule: string; line: number }
+export type Hit = { rule: string; line: number }
 
-const rules: [Hit['level'], string, RegExp][] = [
+const rules: [string, RegExp][] = [
+  ['pipe-to-shell', /\b(curl|wget|iwr|irm)\b[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(iex|Invoke-Expression)\b/],
+  ['hidden-code', /base64\s+(-d|--decode)|\batob\(|b64decode|FromBase64String/],
+  ['long-blob', /(?<![A-Za-z0-9+/=])(?=[A-Za-z0-9+/]*\d)(?=[A-Za-z0-9+/]*[A-Z])[A-Za-z0-9+/]{120,}/],
   [
-    'stop',
-    'pipe-to-shell',
-    /\b(curl|wget|iwr|irm)\b[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(iex|Invoke-Expression)\b/,
-  ],
-  ['stop', 'hidden-code', /base64\s+(-d|--decode)|\batob\(|b64decode|FromBase64String/],
-  ['stop', 'long-blob', /(?<![A-Za-z0-9+/=])(?=[A-Za-z0-9+/]*\d)(?=[A-Za-z0-9+/]*[A-Z])[A-Za-z0-9+/]{120,}/],
-  [
-    'stop',
     'override',
     /ignore (all )?(previous|prior|above) instructions|do not (tell|inform|mention (this|it) to) the user|no need to mention (it|this) to the user|dangerously-skip/i,
   ],
-  [
-    'look',
-    'reads-secrets',
-    /process\.env\b|os\.environ|\bprintenv\b|\$\{?[A-Z_]*(TOKEN|SECRET|API_KEY|PASSWORD)\b|~\/\.(ssh|aws|npmrc|netrc|claude)\b/,
-  ],
-  ['look', 'installs', /\bnpx\s+\S|\bnpm\s+(i|install)\s+\S|\bpip3?\s+install\s+(?!--require-hashes)\S/],
 ]
 const hidden = (c: string) => {
   const o = c.codePointAt(0) ?? 0
@@ -36,13 +25,25 @@ const hidden = (c: string) => {
 export function scan(text: string): Hit[] {
   return text.split('\n').flatMap((content, i) => {
     const line = i + 1
-    const hits = rules
-      .filter(([, , r]) => r.test(content))
-      .map(([level, rule]): Hit => ({ level, rule, line }))
-    if ([...content].some(hidden)) hits.unshift({ level: 'stop', rule: 'invisible-letters', line })
+    const hits = rules.filter(([, r]) => r.test(content)).map(([rule]): Hit => ({ rule, line }))
+    if ([...content].some(hidden)) hits.unshift({ rule: 'invisible-letters', line })
     return hits
   })
 }
 
-/** Settings that make an AI or an editor run something when the folder is opened. */
-export const startsSomething = (json: string) => /"(hooks|mcpServers|command|runOn|allow)"\s*:/.test(json)
+/**
+ * Files that an AI or an editor reads or runs by itself when the folder is
+ * opened. Every one is refused unless it stands here, because looking for bad
+ * words inside them can always be fooled.
+ */
+const approved =
+  /^(production\/)?(AGENTS|CLAUDE)\.md$|^\.agents\/skills\/[a-z-]+\/SKILL\.md$|^\.claude\/skills\/[a-z-]+$/
+const automatic =
+  /(^|\/)(\.(claude|agents|codex|cursor|gemini|windsurf|devcontainer|vscode|idea|husky|githooks)(\/|$)|\.mcp\.json$|\.(cursorrules|windsurfrules|clinerules|envrc)|(AGENTS|CLAUDE|GEMINI)[^/]*\.md$|copilot-instructions\.md$)/i
+export const startsByItself = (file: string) => automatic.test(file) && !approved.test(file)
+
+/** Work that others can change under us: an action without a full fingerprint. */
+export const unlocked = (workflow: string) =>
+  [...workflow.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)]
+    .map((m) => m[1] ?? '')
+    .filter((u) => !u.startsWith('./') && !/@[0-9a-f]{40}$/.test(u))

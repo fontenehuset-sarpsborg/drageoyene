@@ -22,7 +22,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | --- | --- | --- | --- |
 | 25.12.2026 | Ingen fremmede ferdigheter er tatt inn. Fem egne, skrevet fra erfaring. | 43 kilder vurdert. Ingen hadde bevist nytte for oss, og flere kjører egen kode eller sender ut data. | En kilde med målt nytte. |
 | 25.12.2026 | Ferdighetene ligger i `.agents/skills`, med lenker fra `.claude/skills`. | Leses av Codex, Claude og flere uten kopier. | Windows uten støtte for lenker. |
-| 25.12.2026 | Ukentlig oppdateringssjekk uten AI, i én låst sak. | Gratis, lite støy, og tekst utenfra når aldri en AI. | |
+| 25.12.2026 | Ukentlig oppdateringssjekk uten AI, i én låst sak. **Venter på eierens ja**, som gis ved å slå sammen endringen. | Gratis, lite støy, og tekst utenfra når aldri en AI. | |
+| 25.12.2026 | Pakken `gltf-validator` fra Khronos brukes i kontrollen av dragefiler. **Venter på eierens ja** på samme måte. Den er ikke med i spillet. | Den offisielle kontrollen av formatet. Gratis og åpen, Apache 2.0. | |
 | 25.12.2026 | Fundamentet ligger i `production/` i prototypens repo til et eget repo finnes. | Claude kan ikke opprette repoer herfra. Mappen er selvstendig og kan flyttes hel. | Eieren oppretter `dragon-isles`. |
 | 25.12.2026 | Genererte modeller er formen. Vår kode eier skjelett, bevegelse, festepunkter og kontroll. | De genererte ligger tydelig nærmest stilarket, og prøven viste at de lar seg rigge automatisk. | Nye modeller som ikke lar seg rigge. |
 | 25.12.2026 | Tre riggfamilier i stedet for ett felles skjelett eller ti ulike. | **Antatt:** sju av ti kan dele bein og bevegelser. Bevist på tre med lik kroppsplan. Wyvern og Serpent har en annen kroppsplan og får egne familier. En familie er delt i moduler, så en kropp kan være uten vinger. | Prøven av Wyvern, Serpent, Mech eller Hydra. |

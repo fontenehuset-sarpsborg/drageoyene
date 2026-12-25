@@ -12,7 +12,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 Et felles kunnskapssystem for alle AI-er, og feil rettet etter fire undersøkelser. Se [INTELLIGENCE](docs/INTELLIGENCE.md) og [gjennomgangen](knowledge/reviews/2026-12-25-foundation-audit.md).
 
-- **Prøvd:** alle tester, Playground i Chromium, og en AI uten forkunnskap som fant fram fra repoet.
+- **Prøvd:** alle tester, Playground i Chromium, [to AI-er uten forkunnskap](knowledge/reviews/2026-12-25-cold-start.md) som fant fram fra repoet, og [en kritiker](knowledge/reviews/2026-12-25-critic.md) som fant 15 feil. De er rettet.
 - **Ikke prøvd:** ekte telefon, Safari, ChatGPT, og ukesjekken på GitHub. Den kan først kjøre når den ligger på hovedgrenen.
 
 ## Neste oppgave
@@ -28,7 +28,7 @@ Ferdig når eieren har sett det i Playground og valgt.
 
 ## Venter på eieren
 
-1. Ja til å slå sammen endring 17 (fundamentet) og endringen som bygger på den (kunnskapssystemet).
+1. Ja til å slå sammen endring 17 (fundamentet) og endringen som bygger på den (kunnskapssystemet). Et ja til den andre er også et ja til to nye ting: en gratis ukesjekk som skriver i en åpen sak på GitHub, og kontrollpakken `gltf-validator`.
 2. «Mål ytelsen» i Playground på egen telefon.
 3. Hvilket Tripo-abonnement som gjaldt 25. desember 2026.
 4. Svar på de fem spørsmålene i [GAME_VISION](docs/GAME_VISION.md).

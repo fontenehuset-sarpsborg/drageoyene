@@ -12,6 +12,8 @@ import { loadSources, production, root } from './knowledge.ts'
 
 const today = new Date().toISOString().slice(0, 10)
 const news: News[] = []
+/** What we use and this does not look at. Said out loud, so nobody believes it was checked. */
+const unchecked: string[] = []
 const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repository } = process.env
 
 async function json(url: string, options: RequestInit = {}): Promise<unknown> {
@@ -47,9 +49,17 @@ for (const file of [path.join(root, 'package.json'), path.join(production, 'pack
   const p = JSON.parse(readFileSync(file, 'utf8')) as Record<string, Record<string, string> | undefined>
   for (const [name, v] of Object.entries({ ...p.dependencies, ...p.devDependencies })) packages.set(name, v)
 }
+const workflows = globSync('.github/workflows/*.yml', { cwd: root }).map((f) =>
+  readFileSync(path.join(root, f), 'utf8'),
+)
+for (const m of workflows.join('\n').matchAll(/\bplaywright@([\d.]+)/g))
+  packages.set('playwright', m[1] ?? '')
 for (const [name, have] of [...packages].sort()) {
   // A test version is locked on purpose, and type packages follow the package they describe.
-  if (!strict.version(have) || name.startsWith('@types/')) continue
+  if (!strict.version(have) || name.startsWith('@types/')) {
+    unchecked.push(name)
+    continue
+  }
   await attempt(name, async () => {
     const doc = (await json(`https://registry.npmjs.org/${name}`)) as {
       'dist-tags': { latest: string }
@@ -61,9 +71,10 @@ for (const [name, have] of [...packages].sort()) {
       news.push({ kind: 'version', name, have, now, released: strict.date(doc.time[now]) })
   })
 }
-const blender = readFileSync(path.join(production, 'requirements-blender.txt'), 'utf8').match(
-  /^bpy==([\d.]+)/m,
-)?.[1]
+const python = readFileSync(path.join(production, 'requirements-blender.txt'), 'utf8')
+const blender = python.match(/^bpy==([\d.]+)/m)?.[1]
+// They come with Blender, and are changed together with it.
+for (const m of python.matchAll(/^([\w.-]+)==/gm)) if (m[1] !== 'bpy') unchecked.push(m[1] ?? '')
 if (blender) {
   await attempt('bpy', async () => {
     const doc = (await json('https://pypi.org/pypi/bpy/json')) as {
@@ -83,10 +94,8 @@ if (blender) {
   })
 }
 const actions = new Map<string, { sha: string; tag: string }>()
-for (const f of globSync('.github/workflows/*.yml', { cwd: root })) {
-  for (const m of readFileSync(path.join(root, f), 'utf8').matchAll(
-    /uses: ([\w-]+\/[\w-]+)@([0-9a-f]{40}) # v([\d.]+)/g,
-  )) {
+for (const w of workflows) {
+  for (const m of w.matchAll(/uses: ([\w-]+\/[\w-]+)@([0-9a-f]{40}) # v([\d.]+)/g)) {
     actions.set(m[1] ?? '', { sha: m[2] ?? '', tag: m[3] ?? '' })
   }
 }
@@ -115,9 +124,10 @@ for (const s of sources) {
     news.push({ kind: 'due', name: s.name, since: s.read, changed: now ? now !== s.commit : null })
   })
 }
+const recent = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10)
 for (const s of searches) {
   await attempt(s.name, async () => {
-    const q = encodeURIComponent(`${s.query} created:>${s.since}`)
+    const q = encodeURIComponent(`${s.query} created:>${recent}`)
     const found = (await json(
       `https://api.github.com/search/repositories?per_page=1&q=${q}`,
       token ? { headers: { authorization: `Bearer ${token}` } } : {},
@@ -129,13 +139,12 @@ for (const s of searches) {
         kind: 'found',
         name: s.name,
         count,
-        since: s.since,
         link: `https://github.com/search?type=repositories&s=stars&q=${q}`,
       })
   })
 }
 
-const body = report(news, today)
+const body = report(news, today, unchecked)
 console.log(body)
 if (process.argv.includes('--issue')) {
   if (!token || !repository) throw new Error('Only GitHub Actions may write the issue')
@@ -150,24 +159,27 @@ if (process.argv.includes('--issue')) {
   const mine = (await json(
     `${api}?state=all&labels=${label}&creator=${encodeURIComponent('github-actions[bot]')}&per_page=1`,
     { headers },
-  )) as { number: number; body: string }[]
+  )) as { number: number; body: string | null; locked: boolean }[]
   const title = 'Ukens sjekk av verktøy og kilder'
   const old = mine[0]
-  if (!old) {
-    const made = (await json(api, {
+  let issue = old
+  if (!issue) {
+    issue = (await json(api, {
       method: 'POST',
       headers,
       body: JSON.stringify({ title, body, labels: [label] }),
-    })) as { number: number }
-    // Locked, so strangers cannot add text that an AI later reads.
-    const locked = await fetch(`${api}/${made.number}/lock`, { method: 'PUT', headers, body: '{}' })
-    if (!locked.ok) throw new Error('The issue could not be locked')
-  } else if (old.body.replace(/^Sjekket [\d-]+/, '') !== body.replace(/^Sjekket [\d-]+/, '')) {
-    await json(`${api}/${old.number}`, {
+    })) as typeof old
+  } else if ((issue.body ?? '').replace(/^Sjekket [\d-]+/, '') !== body.replace(/^Sjekket [\d-]+/, '')) {
+    await json(`${api}/${issue.number}`, {
       method: 'PATCH',
       headers,
       body: JSON.stringify({ body, state: 'open' }),
     })
+  }
+  // Locked, so strangers cannot add text that an AI later reads. Tried every week until it holds.
+  if (issue && !issue.locked) {
+    const locked = await fetch(`${api}/${issue.number}/lock`, { method: 'PUT', headers, body: '{}' })
+    if (!locked.ok) throw new Error('The issue could not be locked')
   }
 }
 // Silence must not look like good news.

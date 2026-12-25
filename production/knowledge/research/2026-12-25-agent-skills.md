@@ -7,7 +7,7 @@ Method: repositories shallow-cloned and read, nothing run. Docs read through Web
 ## 0. Urgent: two rule files are probably not loading
 
 - Claude Code reads `AGENTS.md` by default **only when no `CLAUDE.md` exists** in the working directory or above; otherwise only `CLAUDE.md` ([memory docs](https://code.claude.com/docs/en/memory)).
-- Root `CLAUDE.md` does not `@`-import root `AGENTS.md`. `production/CLAUDE.md` links it as `[AGENTS.md](../../../AGENTS.md)`, which is a Markdown link, not an import. So neither `AGENTS.md` is auto-loaded by Claude Code **(inference from the documented rule; confirm with `/memory`)**.
+- Root `CLAUDE.md` does not `@`-import root `AGENTS.md`. `production/CLAUDE.md` links it as `[AGENTS.md](AGENTS.md)`, which is a Markdown link, not an import. So neither `AGENTS.md` is auto-loaded by Claude Code **(inference from the documented rule; confirm with `/memory`)**.
 - Fix: put `@AGENTS.md` on its own line in both `CLAUDE.md` files. Imports resolve relative to the importing file, max depth four ([same page](https://code.claude.com/docs/en/memory)). Imports do not save context.
 - Codex concatenates `AGENTS.md` from project root **down to the current directory and no further** ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)). Started at root, it does not auto-load `production/AGENTS.md`. The pointer at the top of root `AGENTS.md` is therefore essential. Keep it.
 

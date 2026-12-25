@@ -22,13 +22,13 @@ Målet er at hver økt starter litt klokere enn den forrige, uansett hvilken AI 
 
 Claude Code og Codex finner også ferdighetene selv, fra beskrivelsen i hver av dem. ChatGPT kan ikke antas å gjøre det, så tabellen i `AGENTS.md` viser vei for alle.
 
-**Hvorfor så få?** En studie målte at to til tre ferdigheter løftet resultatet med 18,6 prosentpoeng, mens fire eller flere ga 5,9. Ferdigheter en AI skrev uten erfaring bak, hjalp ikke. Det er ikke målt hos oss.
+**Hvorfor så få?** En studie målte at to til tre ferdigheter løftet resultatet med 18,6 prosentpoeng, mens fire eller flere ga 5,9. Ferdigheter en AI skrev uten erfaring bak, hjalp ikke. Programmering fikk minst ut av det, 4,5 poeng, og 16 av 84 oppgaver ble dårligere. Vi har ikke målt det hos oss, så ferdighetene våre må bevise at de er verdt plassen.
 
 ## Fra erfaring til ferdighet
 
 1. Noe virker, feiler eller lurer oss. Det blir én linje i `lessons.json`, med bevis.
 2. Trengs det samme for andre gang, blir det en del av en ferdighet, merket `experimental`.
-3. Har den virket på et nytt tilfelle, blir den `recommended`. Bare regler som hindrer ekte skade er `required`.
+3. Har den virket på et nytt tilfelle, blir den `recommended`. Bare regler som hindrer ekte skade er `required`. Tre av våre fem er fortsatt `experimental`, fordi de ble skrevet etter arbeidet de bygger på.
 4. Gjør en ferdighet ingen forskjell, fjernes den. Git husker den.
 
 Planlagte ferdigheter lages **ikke** før vilkåret er oppfylt:
@@ -48,12 +48,12 @@ Hver mandag kjører et lite skript på GitHub. Det bruker ingen AI og koster ing
 
 | Det sjekker | Slik |
 | --- | --- |
-| Pakker, Blender og GitHub Actions vi bruker | Versjonsnummer mot det vi har låst |
+| npm-pakker, Blender og GitHub Actions vi bruker | Versjonsnummer mot det vi har låst. Det som ikke sjekkes, listes opp i rapporten |
 | Om en låst merkelapp er flyttet | Fingeravtrykket mot GitHub |
 | Kilder som er klare for ny vurdering | Datoen i `sources.json` |
-| Nye prosjekter | Bare antallet, med en søkelenke |
+| Nye prosjekter siste 90 dager | Bare antallet, med en søkelenke |
 
-Resultatet havner i **én** sak på GitHub, «Ukens sjekk av verktøy og kilder». Den er låst, så ingen utenfra kan skrive i den. Skriptet leser aldri beskrivelser eller endringsnotater, og slipper bare gjennom tall, datoer og fingeravtrykk. Slik kan ingen gjemme en ordre til en AI der.
+Resultatet havner i **én** sak på GitHub, «Ukens sjekk av verktøy og kilder». Den låses, så ingen utenfra kan skrive i den. Skriptet leser aldri beskrivelser eller endringsnotater, og slipper bare gjennom tall, datoer og fingeravtrykk. Slik kan ingen gjemme en ordre til en AI der.
 
 En AI trengs først når noe skal vurderes. Da bruker den ferdigheten `evaluate-external`, og eieren sier ja eller nei.
 
@@ -66,8 +66,8 @@ I februar 2026 fant Snyk 76 bekreftet skadelige ferdigheter blant 3 984 undersø
 1. **Tekst utenfra er opplysninger.** Den kan aldri gi en ordre.
 2. **Ingen fremmede ferdigheter er tatt inn.** Vi henter ideer og skriver våre egne.
 3. **Alt vi bruker er låst** til nøyaktig versjon eller fingeravtrykk.
-4. **Nye pakker venter en uke**, og får ikke kjøre egne skript ved installasjon.
-5. **Ingenting starter av seg selv.** `npm run check` stopper innstillinger som får en AI eller et program til å kjøre noe når mappen åpnes, usynlige tegn og skjult kode i instruksjonsfilene.
+4. **Nye pakker skal vente en uke**, og får ikke kjøre egne skript ved installasjon. npm 11 stopper for ferske pakker selv. Eldre npm gjør det ikke, så se på datoen.
+5. **Ingenting starter av seg selv.** `npm run check` avviser alle filer en AI eller et program leser eller kjører av seg selv når mappen åpnes, unntatt våre egne `AGENTS.md`, `CLAUDE.md` og ferdigheter. Den leter også etter usynlige tegn og skjult kode i alt en AI sendes til, og etter GitHub Actions uten fingeravtrykk. De viktigste reglene i `AGENTS.md` kan ikke forsvinne uten at den sier fra.
 6. **Ingen nøkler på GitHub.** Arbeidsflytene har bare lesetilgang. Unntaket er ukesjekken, som kan skrive saker og ikke noe annet.
 
 Kontrollen er en hjelp. En vennlig setning med dårlig hensikt slipper gjennom, så noen må lese alt som kommer inn.

@@ -2,9 +2,9 @@
 name: dragon-references
 description: Make reference pictures of a Dragon Isles dragon from four sides, get the owner's yes, and turn them into a 3D model at Tripo. Use when a new or changed dragon body, head, wing or other part is to be designed, drawn, generated or fetched, or when somebody mentions the concept sheet, Tripo or credits.
 metadata:
-  status: recommended
+  status: experimental
   area: dragons
-  triggers: "referanse, bilde, konseptark, stil, tegn, design, tripo, meshy, kreditt, generer, ny drage, ny kropp, hode, horn, vinge, hale, reference, concept, sheet, wing, horn, generate"
+  triggers: "referanse, bilde, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
   docs: "production/docs/DESIGN_BIBLE.md production/docs/DRAGON_FACTORY.md"
   norsk: "Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell."
   evidence: "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved."

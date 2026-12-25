@@ -43,7 +43,10 @@ export function checkDragon(
       pointsWithoutBone: report.weights.points_without_bone,
       bonesInside: report.weights.bones_inside,
       lowest: Object.fromEntries(clips.map(([name, c]) => [name, c.lowest])),
-      loopGap: Object.fromEntries(clips.map(([name, c]) => [name, c.loopGap ?? 0])),
+      loopGap: Object.fromEntries(
+        // Not measured is not the same as measured and fine.
+        clips.filter(([, c]) => c.loop).map(([name, c]) => [name, c.loopGap ?? Number.NaN]),
+      ),
     },
   )
   if (sha256 !== report.file.sha256) {
