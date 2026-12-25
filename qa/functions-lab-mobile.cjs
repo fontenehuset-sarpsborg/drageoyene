@@ -1,40 +1,11 @@
 // Plays and uses the Functions Lab the way the owner would. Writes screens to
 // qa-results. GitHub is replaced by a small private repo in memory.
 const assert=require('node:assert/strict')
-const {createServer}=require('node:http')
-const {readFile,mkdir}=require('node:fs/promises')
+const {mkdir}=require('node:fs/promises')
 const path=require('node:path')
-const {createHash}=require('node:crypto')
 const playwright=require('playwright')
-const root=path.resolve(__dirname,'..'),out=path.join(root,'qa-results')
-const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png'}
-const server=createServer(async(q,r)=>{
-  const file=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'))
-  try{if(!file.startsWith(root+path.sep))throw 0;const body=await readFile(file);r.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});r.end(body)}catch{r.writeHead(404);r.end()}
-})
-function hub(){
-  const g={blobs:new Map(),trees:new Map(),commits:new Map(),head:null,n:0},id=()=>(++g.n).toString(16).padStart(40,'0'),keep=b=>{const s=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');g.blobs.set(s,b);return s}
-  const seed=f=>{const t=id();g.trees.set(t,f);const c=id();g.commits.set(c,{tree:t,parent:g.head});g.head=c}
-  g.files=()=>g.head?g.trees.get(g.commits.get(g.head).tree):new Map()
-  g.serve=async route=>{
-    const q=route.request(),p=q.url().replace('https://api.github.com/repos/test/refs',''),m=q.method(),body=q.postData()?JSON.parse(q.postData()):null
-    const send=(status,json)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(json)})
-    if(m==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}})
-    if(p==='')return send(200,{private:true,permissions:{push:true},default_branch:'main',full_name:'test/refs'})
-    if(p==='/git/ref/heads/main')return g.head?send(200,{object:{sha:g.head}}):send(409,{})
-    if(p.startsWith('/git/commits/'))return send(200,{tree:{sha:g.commits.get(p.slice(13)).tree}})
-    if(p.startsWith('/git/trees/')&&m==='GET')return send(200,{tree:[...g.trees.get(p.slice(11).split('?')[0])].map(([path,sha])=>({path,sha,type:'blob'}))})
-    if(p.startsWith('/git/blobs/')&&m==='GET')return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},body:g.blobs.get(p.slice(11))})
-    if(p.startsWith('/contents/files/'))return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},body:g.blobs.get(g.files().get(p.slice(10)))})
-    if(p.startsWith('/contents/')){seed(new Map([['README.md',keep(Buffer.from(body.content,'base64'))]]));return send(201,{})}
-    if(p==='/git/blobs')return send(201,{sha:keep(Buffer.from(body.content,'base64'))})
-    if(p==='/git/trees'){const f=new Map(g.trees.get(body.base_tree));for(const t of body.tree)t.sha===null?f.delete(t.path):f.set(t.path,t.sha||keep(Buffer.from(t.content)));const t=id();g.trees.set(t,f);return send(201,{sha:t})}
-    if(p==='/git/commits'){const c=id();g.commits.set(c,{tree:body.tree,parent:body.parents[0]});return send(201,{sha:c})}
-    if(p.startsWith('/git/refs/')){g.head=body.sha;return send(200,{})}
-    return send(404,{})
-  }
-  return g
-}
+const {root,server,hub}=require('./portal-stage.cjs')
+const out=path.join(root,'qa-results')
 ;(async()=>{
   await mkdir(out,{recursive:true});await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
   const origin='http://127.0.0.1:'+server.address().port,url=origin+'/docs/development-center/'

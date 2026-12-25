@@ -1,0 +1,115 @@
+// One real model through the whole Asset Pipeline, the way the owner would do
+// it on a phone: the Wyvern from the game, a lighter second version, comparison,
+// reference, assignment, sharing, backup and restore. Then files that are wrong.
+// No approval is made here: only the owner can do that.
+const assert=require('node:assert/strict')
+const {mkdir}=require('node:fs/promises')
+const {createHash}=require('node:crypto')
+const path=require('node:path')
+const playwright=require('playwright')
+const {root,server,hub}=require('./portal-stage.cjs')
+const out=path.join(root,'qa-results'),sha=b=>createHash('sha256').update(b).digest('hex')
+const chunks=b=>{const n=b.readUInt32LE(12);return {json:JSON.parse(b.subarray(20,20+n)),bin:b.subarray(28+n)}}
+function glb(json,bin){
+  let j=Buffer.from(JSON.stringify(json));j=Buffer.concat([j,Buffer.alloc((4-j.length%4)%4,32)]);const top=Buffer.alloc(20),mid=Buffer.alloc(8)
+  top.write('glTF');top.writeUInt32LE(2,4);top.writeUInt32LE(28+j.length+bin.length,8);top.writeUInt32LE(j.length,12);top.write('JSON',16);mid.writeUInt32LE(bin.length,0);mid.write('BIN\0',4)
+  return Buffer.concat([top,j,mid,bin])
+}
+// Half the triangles, as a stand-in for a version made lighter in Blender.
+function lighter(b){const {json,bin}=chunks(b),seen=new Set();for(const m of json.meshes)for(const p of m.primitives)if(p.indices!=null&&!seen.has(p.indices)){seen.add(p.indices);const a=json.accessors[p.indices];a.count=Math.floor(a.count/6)*3;delete a.min;delete a.max}return glb(json,bin)}
+const triangle=(material={})=>{const bin=Buffer.alloc(60);[0,0,0,1,0,0,0,1,0].forEach((x,i)=>bin.writeFloatLE(x,i*4));[0,0,1,0,0,1].forEach((x,i)=>bin.writeFloatLE(x,36+i*4))
+  return {json:{asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0,TEXCOORD_0:1},...material}]}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[1,1,0]},{bufferView:1,componentType:5126,count:3,type:'VEC2'}],bufferViews:[{buffer:0,byteLength:36},{buffer:0,byteOffset:36,byteLength:24}],buffers:[{byteLength:60}]},bin}}
+const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materials:[{pbrMetallicRoughness:{baseColorTexture:{index:0}}}],textures:[{source:0}],images:[{uri:'skin.png'}]});t.json.buffers[0].uri='data:application/octet-stream;base64,'+t.bin.toString('base64');return Buffer.from(JSON.stringify(t.json))}
+;(async()=>{
+  await mkdir(out,{recursive:true});await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+  const origin='http://127.0.0.1:'+server.address().port,url=origin+'/docs/development-center/'
+  const browser=await playwright[process.env.QA_BROWSER||'chromium'].launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.QA_BROWSER?[]:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+  const errors=[];let last
+  async function open(width,height,git){
+    const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
+    if(git)await context.route('https://api.github.com/**',git.serve)
+    last=page;page.setDefaultTimeout(process.env.CI?120000:60000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
+    return {context,page}
+  }
+  const shot=(page,name,fullPage=false)=>page.screenshot({path:path.join(out,'assets-'+name+'.png'),fullPage})
+  const file=(name,buffer)=>({name,mimeType:'application/octet-stream',buffer}),pick=(page,files)=>page.setInputFiles('#modellfiler',files)
+  const viewed=page=>page.locator('.inspector').waitFor()
+  // A shape is on screen when the canvas has many different colours in it.
+  const drawn=async page=>{const b=await page.locator('.inspector canvas').screenshot();return page.evaluate(async d=>{const i=new Image();i.src='data:image/png;base64,'+d;await i.decode();const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(i,0,0,64,64);const s=new Set(),p=g.getImageData(0,0,64,64).data;for(let k=0;k<p.length;k+=4)s.add(p[k]>>4<<8|p[k+1]>>4<<4|p[k+2]>>4);return s.size},b.toString('base64'))}
+  const tick=(page,name)=>page.locator('.choices label').filter({has:page.getByText(name,{exact:true})}).locator('input').first().click()
+  const wide=async page=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sideways scroll '+page.url())
+  const download=async(page,click)=>{const [d]=await Promise.all([page.waitForEvent('download'),click()]);const s=await d.createReadStream(),b=[];for await(const c of s)b.push(c);return {name:d.suggestedFilename(),bytes:Buffer.concat(b)}}
+  const wyvern=async page=>{await page.goto(url+'#pipeline');await page.getByRole('button',{name:'Hent en drage fra spillet'}).first().click();await page.getByRole('button',{name:'Hent dragen'}).click();await page.getByRole('button',{name:'Importer',exact:true}).click();await page.waitForURL(/#modell\//);await viewed(page)}
+  try{
+    const git=hub(),{context,page}=await open(390,844,git)
+    await page.goto(url);await page.getByRole('link',{name:/Asset Pipeline/}).first().click();await page.getByText('Ingen modeller ennå').waitFor();await shot(page,'empty');await wide(page)
+    // A picture to link to first.
+    await page.goto(url+'#inspirasjon');const png=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.fillStyle='#396';g.fillRect(0,0,300,300);return c.toDataURL('image/png').split(',')[1]}),'base64')
+    await page.setInputFiles('#nyefiler',{name:'vinger.png',mimeType:'image/png',buffer:png});await page.locator('.sheetbox button.gold').click();await page.waitForSelector('.sheetbox',{state:'detached'})
+    // 1. The Wyvern goes in.
+    await wyvern(page);await page.getByText('Technically Validated').first().waitFor();await page.waitForTimeout(900);assert.ok(await drawn(page)>12,'nothing drawn');await wide(page);await shot(page,'model');await shot(page,'model-full',true)
+    const first=await download(page,async()=>{await page.getByText(/^Filer i versjon A/).click();await page.getByRole('button',{name:'Last ned',exact:true}).first().click()})
+    assert.equal(await page.locator('details[open] code').last().innerText(),sha(first.bytes).slice(0,16));console.log('PASS import, control and unchanged original',(first.bytes.length/1048576).toFixed(1)+' MB')
+    // 2. Every control on the screen.
+    await page.getByText('Visning, kamera og lys').click()
+    for(const a of ['Forfra','Side','Bakfra','Ovenfra','Skrått']){await page.getByRole('button',{name:a,exact:true}).click();await page.waitForTimeout(120);assert.ok(await drawn(page)>8,a)}
+    for(const t of ['Trådmodell','Uten teksturer','Ytre mål','Skjelett'])await tick(page,t)
+    await page.waitForTimeout(300);await shot(page,'inspect');for(const t of ['Trådmodell','Uten teksturer','Ytre mål','Skjelett'])await tick(page,t)
+    await tick(page,'Fly');await page.locator('.player').waitFor();const t0=await page.locator('.clock').innerText();await page.waitForTimeout(700);assert.notEqual(await page.locator('.clock').innerText(),t0,'the clip stands still')
+    for(const t of ['Uten perspektiv','Mørk','Fra siden'])await tick(page,t);await page.waitForTimeout(200);assert.ok(await drawn(page)>8);console.log('PASS angles, layers, light, animation')
+    // 3. Architecture is linked, and a reference and a tag are added.
+    await page.getByRole('button',{name:'Endre opplysninger'}).click();await page.getByLabel('Ny tag').fill('testmodell');await page.locator('.sheetbox').getByText('Inspirasjon',{exact:true}).click();await page.locator('.sheetbox .pickgrid button').first().click();await page.locator('.sheetbox button.gold').click();await page.waitForSelector('.sheetbox',{state:'detached'})
+    await page.locator('dd').getByRole('link',{name:'Wyvern'}).waitFor();await page.locator('.pickgrid').getByText('vinger').first().waitFor()
+    // 4. A lighter version of the same model.
+    await pick(page,file('wyvern-lett.glb',lighter(first.bytes)));await page.getByLabel('Hva er endret?').fill('Halvparten av trekantene');await page.getByRole('button',{name:'Lagre som ny versjon'}).click();await page.getByText('Versjon B er lagret og vises nå.').waitFor();assert.equal(await page.locator('.choices input:checked').first().evaluate(i=>i.parentNode.innerText),'B')
+    await pick(page,file('igjen.glb',lighter(first.bytes)));await page.getByRole('button',{name:'Lagre som ny versjon'}).click();await page.getByText('Denne filen er allerede versjon B.').waitFor();console.log('PASS second version, and the same file is not stored twice')
+    // 5. Side by side.
+    await page.getByRole('link',{name:'Sammenlign med A'}).click();await page.locator('.diffrow').nth(3).waitFor();const row=await page.locator('.diffrow').filter({hasText:'Trekanter'}).innerText();assert.match(row,/−50 %/);await page.waitForTimeout(900);assert.ok(await drawn(page)>12);await wide(page);await shot(page,'compare');await shot(page,'compare-full',true)
+    await page.goto(url+'#sammenlign');await page.locator('.diffrow').nth(3).waitFor();await page.getByRole('button',{name:'Baby og voksen'}).click();await page.locator('.diffrow b').filter({hasText:'baby'}).waitFor();await page.waitForTimeout(600);await tick(page,'Virkelig størrelse');await page.waitForTimeout(300);await shot(page,'baby')
+    const mem=await page.evaluate(async()=>{const m=await import(new URL('pipeline/intake.mjs',document.baseURI));return m.viewer().stats()});assert.equal(mem.panes,2)
+    await page.goto(url+'#ressurser');await page.waitForTimeout(300);assert.equal(await page.evaluate(async()=>{const m=await import(new URL('pipeline/intake.mjs',document.baseURI));return m.viewer().stats().panes}),0);console.log('PASS comparison, ages, and models are let go')
+    // 6. Comment, technical status and assignment.
+    await page.goto(url+'#pipeline');await page.locator('.tile').first().click();await viewed(page)
+    await page.getByLabel(/Hva vil du endre på versjon B/).fill('Vingene er for tykke');await page.getByRole('button',{name:'Kjør kontrollen på nytt'}).click();await page.getByRole('link',{name:'Sammenlign med A'}).click();await page.locator('.diffrow').nth(3).waitFor();await page.goBack();await viewed(page);assert.equal(await page.getByLabel(/Hva vil du endre på versjon B/).inputValue(),'Vingene er for tykke')
+    await page.getByRole('button',{name:'Lagre kommentar'}).click();await page.getByText('Vingene er for tykke').first().waitFor()
+    await page.getByRole('button',{name:'Klar for manuell testing'}).click();await page.getByText('Awaiting Visual Review').first().waitFor()
+    await page.getByRole('button',{name:'Be om endringer'}).click();await page.getByLabel('Kommentar (må fylles ut)').fill('Tynnere vinger');await page.locator('.sheetbox button.gold').click();await page.waitForSelector('.sheetbox',{state:'detached'});await page.getByText('Changes Requested').first().waitFor()
+    await page.getByRole('button',{name:'Godkjenn',exact:true}).waitFor({state:'detached'});assert.equal(await page.getByText('Owner Approved').count(),0)
+    await page.locator('#vurdering').getByRole('button',{name:'Lag oppdrag',exact:true}).click();assert.equal(await page.getByLabel('Hva skal lages eller forbedres?').inputValue(),'Tynnere vinger');await shot(page,'changes');await page.getByLabel('Hva skal lages eller forbedres?').fill('Gjør vingene tynnere.');await page.locator('#oppdrag').getByRole('button',{name:'Lag oppdrag',exact:true}).click();const brief=await page.getByLabel('Ferdig oppdrag').inputValue()
+    for(const w of ['Modellen','files/','wyvern','Vingene er for tykke','vinger','trekanter','Ikke flett'])assert.ok(brief.includes(w),'brief: '+w)
+    await page.getByText(/^Klargjør for Blender/).click();await tick(page,'Lettere modell for mobil');await page.getByLabel('Beskrivelse').fill('Behold ansiktet.');await page.getByRole('button',{name:'Lagre oppdraget'}).click();await page.getByText(/^Klargjør for Blender/).click()
+    const job=JSON.parse((await download(page,()=>page.getByRole('button',{name:'Last ned JSON'}).click())).bytes);assert.equal(job.state,'draft');assert.equal(job.permissions.runs,false);assert.equal(job.source.original.sha256,sha(lighter(first.bytes)));assert.deepEqual(job.order.outcome,['mesh']);console.log('PASS comment, status, assignment and production order')
+    // 7. Shared, and opened on another device.
+    const connect=async p=>{await p.goto(url+'#lagring');await p.getByText('Del med Claude, ChatGPT og andre enheter').click();await p.getByLabel('Navn på mappen').fill('test/refs');await p.getByLabel('Nøkkel',{exact:true}).fill('prøve');await p.getByRole('button',{name:'Koble til',exact:true}).click();await p.getByRole('button',{name:'Synkroniser nå'}).click();await p.getByText(/^Synkronisert\./).waitFor()}
+    await connect(page);const shared=[...git.files().keys()],index=JSON.parse(git.blobs.get(git.files().get('assets/INDEX.json'))),one=git.blobs.get(git.files().get(index.assets[0].read)),data=JSON.parse(one)
+    assert.ok(shared.includes('files/'+sha(first.bytes)+'.glb'));assert.equal(index.assets[0].status,'changes-requested');assert.equal(data.versions.length,2);assert.equal(data.feedback[0].ownerText,'Vingene er for tykke');assert.ok(one.length<9000,'too long for an AI: '+one.length)
+    const two=await open(390,844,git);await connect(two.page);await two.page.goto(url+'#pipeline');await two.page.locator('.tile').first().click();await viewed(two.page);await two.page.waitForTimeout(600);assert.ok(await drawn(two.page)>12);await two.context.close();last=page;console.log('PASS shared and opened on a second device,',one.length,'characters for an AI')
+    // 8. Backup and restore on an empty device.
+    await page.goto(url+'#lagring');const copy=await download(page,()=>page.getByRole('button',{name:'Last ned sikkerhetskopi'}).click()),three=await open(1280,800)
+    await three.page.goto(url+'#lagring');await three.page.setInputFiles('#kopi',{name:'kopi.dragonbackup',mimeType:'application/octet-stream',buffer:copy.bytes});await three.page.getByText(/er hentet inn/).first().waitFor();await three.page.goto(url+'#pipeline');await three.page.locator('.tile').first().click();await viewed(three.page);await three.page.waitForTimeout(900);assert.ok(await drawn(three.page)>12);await shot(three.page,'desktop')
+    const again=await download(three.page,async()=>{await three.page.getByText(/^Filer i versjon B/).click();await three.page.getByRole('button',{name:'Last ned',exact:true}).first().click()});assert.equal(sha(again.bytes),sha(lighter(first.bytes)));await three.page.goto(url+'#sammenlign');await three.page.locator('.diffrow').nth(3).waitFor();await three.page.waitForTimeout(700);await shot(three.page,'desktop-compare');await three.context.close();last=page;console.log('PASS backup and restore with the exact files')
+    // 9. Architectures and limits.
+    await page.goto(url+'#arkitektur/wyvern');await viewed(page);await page.waitForTimeout(700);assert.ok(await drawn(page)>12);await page.getByText('Two hind feet').waitFor();await wide(page);await shot(page,'architecture',true)
+    await page.goto(url+'#arkitekturer');await page.getByRole('button',{name:'Ny arkitektur'}).click();await page.getByLabel('Navn').fill('Lindorm');await page.getByLabel('Antall lemmer, uten vinger').fill('2');await page.locator('.sheetbox button.gold').click();await page.waitForURL(/arkitektur\/lindorm/);await page.getByText('Lagt til av deg').waitFor()
+    await page.goto(url+'#kvalitet');await page.getByText('Drage',{exact:true}).click();await page.getByLabel('Trekanter').first().fill('10000');await page.getByRole('button',{name:'Lagre'}).first().click();await page.getByText('er vurdert på nytt').waitFor();await shot(page,'limits')
+    await page.goto(url+'#pipeline');await page.locator('.tile').first().click();await page.getByText(/Målet er høyst 10\s000/).waitFor();console.log('PASS architectures and own limits')
+    // 10. Files that are wrong.
+    await page.goto(url+'#pipeline');const add=async(files,button='Importer')=>{await page.locator('#modellfiler').waitFor({state:'attached'});await pick(page,files);await page.getByRole('button',{name:button,exact:true}).click();await page.waitForSelector('.sheetbox',{state:'detached'})}
+    await add(file('avkuttet.glb',first.bytes.subarray(0,400000)));await page.waitForURL(/#modell/);await page.getByText('Validation Failed').first().waitFor();await shot(page,'broken',true)
+    await page.goto(url+'#pipeline');await add(file('hud.gltf',textured()));await page.waitForURL(/#modell/);await page.getByText('Validation Failed').first().waitFor();await page.getByText(/skin\.png/).first().waitFor()
+    await page.goto(url+'#pipeline');await add([file('hud.gltf',textured()),{name:'skin.png',mimeType:'image/png',buffer:png}]);await page.waitForURL(/#modell/);await page.getByText('Technically Validated').first().waitFor()
+    // Pictures beside an OBJ arrive later than the shape. The control must wait.
+    await page.goto(url+'#pipeline');await add([file('plate.obj',Buffer.from('mtllib plate.mtl\nv 0 0 0\nv 4 0 0\nv 4 4 1\nv 0 4 1\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nusemtl a\nf 1/1 2/2 3/3 4/4\n')),file('plate.mtl',Buffer.from('newmtl a\nKd 1 1 1\nmap_Kd vinger.png\n')),{name:'vinger.png',mimeType:'image/png',buffer:png}]);await page.waitForURL(/#modell/);await page.getByText('Technically Validated').first().waitFor();await viewed(page);await page.waitForTimeout(400);await shot(page,'obj')
+    // Whole on paper, but nothing can open it.
+    await page.goto(url+'#pipeline');const bent=chunks(first.bytes);bent.json.meshes[0].primitives[0].attributes.TEXCOORD_0=bent.json.accessors.push({bufferView:0,componentType:5126,count:9e6,type:'VEC2'})-1;await add(file('utenfor.glb',glb(bent.json,bent.bin)));await page.waitForURL(/#modell/);await page.getByText('Validation Failed').first().waitFor()
+    await page.goto(url+'#pipeline');await add(file('arbeid.blend',Buffer.from('BLENDER-v400')));await page.waitForURL(/#modell/);await page.getByText(/er en arbeidsfil/).waitFor();await page.getByText('Imported',{exact:true}).first().waitFor()
+    await page.goto(url+'#pipeline');await page.locator('#modellfiler').waitFor({state:'attached'});await pick(page,file('alt.zip',Buffer.from('PK')));await page.getByText('Pakk ut ZIP-filen først').waitFor();await page.keyboard.press('Escape')
+    await add([file('boks.obj',Buffer.from('o boks\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\nf 1 3 4\nf 1 2 4\nf 2 3 4\n')),file('tull.glb',Buffer.from('ikke en modell')),file('tom.glb',Buffer.alloc(0))],'Importer alle').catch(()=>{});await page.getByText(/tom\.glb/).first().waitFor();await page.keyboard.press('Escape');await page.locator('.tile').filter({hasText:'boks'}).click();await page.getByText('Må konverteres').waitFor();await page.waitForTimeout(500);assert.ok(await drawn(page)>4);console.log('PASS broken, incomplete, foreign and empty files')
+    // 11. The page closes in the middle of an import.
+    await page.goto(url+'#pipeline');await page.locator('#modellfiler').waitFor({state:'attached'});const big=chunks(first.bytes);big.json.asset.extras={n:2};await pick(page,file('avbrutt.glb',glb(big.json,big.bin)));page.on('dialog',d=>d.accept())
+    await page.getByRole('button',{name:'Importer',exact:true}).click();await page.getByText(/Kontrollerer|Lager bilde/).waitFor();await page.reload();await page.locator('.tile').filter({hasText:'avbrutt'}).click();const st=await page.locator('.about .tag').first().innerText();if(st==='Awaiting Validation')await page.getByRole('button',{name:'Kjør kontrollen'}).click();await page.getByText('Technically Validated').first().waitFor();console.log('PASS interrupted import can be finished ('+st+')')
+    // 12. Small, sideways and wide screens.
+    for(const [w,h] of [[320,568],[568,320],[1280,800]]){await page.setViewportSize({width:w,height:h});for(const r of ['#pipeline','#sammenlign','#arkitekturer','#arkitektur/wyvern','#kvalitet']){await page.goto(url+r);await page.locator('h1').first().waitFor();await page.waitForTimeout(500);await wide(page);if(r==='#sammenlign')await shot(page,'compare-'+w)}}
+    await context.close();assert.deepEqual(errors,[]);console.log('PASS all screens, no page errors')
+  }catch(e){console.log('Page errors:',errors.slice(0,5),'Said:',await last?.locator('.said').allInnerTexts().catch(()=>[]),last?.url());await last?.screenshot({path:path.join(out,'failed.png')}).catch(()=>{});throw e}finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

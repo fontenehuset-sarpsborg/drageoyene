@@ -59,10 +59,11 @@ export function github(repo,key,request=(...a)=>fetch(...a),{sleep=pause,patienc
 }
 
 const each=async(list,width,work)=>{const queue=[...list];await Promise.all(Array.from({length:width},async()=>{while(queue.length)await work(queue.shift())}))}
-export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
+export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{}}={}){
   const repo=await hub.inspect(),branch=repo.default_branch||'main',name=repo.full_name
   await ws.refresh()
   let received=0,sent=0,shared=0,total=0
+  const refused=new Set()
   for(let attempt=0;;){
     progress(total?'Laster opp fil '+shared+' av '+total+' …':'Leser det som er delt …')
     let head=await hub.head(branch)
@@ -91,7 +92,7 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
     for(const r of waiting)if(!dirty.includes(r))await ws.sent(r.record,undefined,name)
     const unreadable=[...broken].filter(p=>!dirty.some(r=>recordPath(r.record)===p)).length
     const files=new Map();let missing=0
-    for(const row of ws.rows())if(!row.record.deleted)for(const f of filesOf(row.record)){const p=filePath(f);if(!head.files.has(p)&&!files.has(p)){if(await ws.hasFile(f.hash))files.set(p,f.hash);else missing++}}
+    for(const row of ws.rows())if(!row.record.deleted)for(const f of filesOf(row.record)){const p=filePath(f);if(!head.files.has(p)&&!files.has(p)&&!refused.has(p)){if(await ws.hasFile(f.hash))files.set(p,f.hash);else missing++}}
     if(files.size&&!total)total=files.size
     const save=async(tree,message)=>{
       let next
@@ -103,13 +104,21 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
     if(files.size){
       // Files go first, a few at a time, each batch as its own commit. If the
       // phone sleeps halfway, the next sync continues where this one stopped.
-      const now=[...files].slice(0,batch),tree=[]
-      await each(now,3,async([path,hash])=>{
+      const now=[...files].slice(0,batch),tree=[],size=new Map();for(const r of ws.rows())for(const f of filesOf(r.record))size.set(f.hash,Number(f.bytes)||0)
+      const big=h=>size.get(h)>10*1048576
+      // Large models go alone, so a phone never holds three of them as text.
+      await each(now,now.some(([,h])=>big(h))?1:3,async([path,hash])=>{
         const known=name+'/'+path
-        if(!uploaded.has(known))uploaded.set(known,(await hub.call('/git/blobs','POST',{encoding:'base64',content:await base64(await ws.file(hash))})).sha)
+        if(!uploaded.has(known))try{uploaded.set(known,(await hub.call('/git/blobs','POST',{encoding:'base64',content:await base64(await ws.file(hash))})).sha)}
+        catch(e){
+          // One file GitHub will not take must not hold back everything else.
+          if(e.status===413||e.status===422||(!e.status&&big(hash))){refused.add(path);return}
+          throw e
+        }
         tree.push({path,mode:'100644',type:'blob',sha:uploaded.get(known)});progress('Laster opp fil '+Math.min(total,shared+tree.length)+' av '+total+' …')
       })
-      if(await save(tree,'Add '+now.length+(now.length===1?' file':' files')))shared+=now.length
+      if(!tree.length)continue
+      if(await save(tree,'Add '+tree.length+(tree.length===1?' file':' files')))shared+=tree.length
       continue
     }
     const tree=[],own=[],about=typeof labs==='function'?await labs():labs
@@ -122,12 +131,12 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
       continue
     }
     // A README somebody else wrote is left alone.
-    const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name})
+    const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name,extra:await Promise.resolve().then(extra).catch(e=>{console.warn(e);return {}})})
     if(readme&&readme!==await gitSha(pages['README.md'])&&!(await (await hub.blob(readme)).text()).startsWith('# Dragon Isles workspace'))delete pages['README.md']
     // Overviews are written when their text changed, whatever the reason.
     for(const [path,content] of Object.entries(pages))if(head.files.get(path)!==await gitSha(content))tree.push({path,mode:'100644',type:'blob',content})
-    for(const path of head.files.keys())if(/^labs\/[a-z]+\.(md|json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
-    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable}
+    for(const path of head.files.keys())if(/^(labs\/[a-z]+\.(md|json)|assets\/asset-[a-z0-9-]+\.json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
+    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable,refused:refused.size}
     if(!tree.length){ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
     if(!await save(tree,'Update the studio workspace ('+dirty.length+' records)'))continue

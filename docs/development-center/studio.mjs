@@ -63,7 +63,7 @@ let running=null
 export function syncNow(ws,progress){
   const c=connection()
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
-  const work=()=>sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),progress})
+  const work=()=>sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress})
   // One tab at a time.
   return running??=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
 }
@@ -107,7 +107,7 @@ export function sharing(ws){
     const c=connection(),shut=lockedConnection(),waiting=ws.pending(c?.repo),clash=ws.conflicts()
     const run=el('button',{type:'button',class:'gold',onclick:async()=>{
       run.disabled=true
-      try{const r=await syncNow(ws,t=>{say.textContent=t});say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')}
+      try{const r=await syncNow(ws,t=>{say.textContent=t});say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')+(r.refused?' '+r.refused+(r.refused===1?' stor fil':' store filer')+' ble ikke tatt imot av GitHub og ligger bare her. Lag en mindre utgave.':'')}
       catch(e){say.textContent=e.message}
       draw()
     }},'Synkroniser nå')

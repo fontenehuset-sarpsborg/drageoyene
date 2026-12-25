@@ -109,6 +109,21 @@ export async function journey(version,{records=[],evidence=[],owner,engine=null}
   return {...v,steps:steps.map(([id,name,about])=>({id,name,about,...states[id]}))}
 }
 
+// Where a 3D model stands. The last three come only from the owner's signature.
+export const production=Object.freeze([
+  ['imported','Imported','Filen er lagret.'],['awaiting-validation','Awaiting Validation','Den tekniske kontrollen er ikke kjørt.'],['validation-failed','Validation Failed','Kontrollen fant feil i filen.'],
+  ['technically-validated','Technically Validated','Filen er hel. Det sier ikke noe om hvordan den ser ut.'],['awaiting-review','Awaiting Visual Review','Klar for at du ser på den.'],['changes-requested','Changes Requested','Du har bedt om endringer.'],
+  ['owner-approved','Owner Approved','Du har godkjent den med signatur.'],['game-ready','Game Ready','Du har gitt lov til å bygge den inn.'],['integrated','Integrated','Den er i spillet.']])
+// "moved": what the model is said to be has changed since the version was signed.
+export function productionOf({status,stage,report,viewable=true,moved=false}){
+  const signed={integrated:'integrated',ready:'game-ready',approved:'owner-approved'}[status]
+  if(signed)return moved?'awaiting-review':signed
+  if(status==='rejected')return 'changes-requested'
+  if(!['passed','warning','failed'].includes(report))return viewable?'awaiting-validation':'imported'
+  if(report==='failed')return 'validation-failed'
+  return stage==='testing'?'awaiting-review':'technically-validated'
+}
+
 // ---- The frozen game ------------------------------------------------------
 // Everything in the repository belongs to the game unless it is named here.
 const studio=['docs/development-center/','src/devcenter/','studio/development-center/','development-center/','design/','qa/','approvals/']

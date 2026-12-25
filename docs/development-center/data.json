@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-24T23:15:55.032Z",
-  "parentCommit": "379578c"
+  "at": "2026-12-25T00:50:28.987Z",
+  "parentCommit": "ad02fdb"
  },
  "schema": 3,
  "design": {
@@ -1467,7 +1467,7 @@
   "repo": "fontenehuset-sarpsborg/dragon-isles-references"
  },
  "evidence": "2026-12-20",
- "recordsUpdated": "2026-12-24",
+ "recordsUpdated": "2026-12-25",
  "goal": 300,
  "forms": {
   "baby": 46,
@@ -3599,6 +3599,104 @@
   "Eastern",
   "Hydra"
  ],
+ "architectures": [
+  {
+   "name": "Classic",
+   "id": "classic",
+   "status": "game",
+   "limbs": 4,
+   "wings": "To vinger på ryggen",
+   "tail": "Hale med flamme eller finne",
+   "source": "design/ART-DIRECTION.md",
+   "rule": "Four paws support the chest and haunches. Leave clear sky between the folded wing and the tail flame. Keep the existing gait and camera framing.",
+   "reference": "ember",
+   "species": 48
+  },
+  {
+   "name": "Wyvern",
+   "id": "wyvern",
+   "status": "game",
+   "limbs": 2,
+   "wings": "Armene er vinger",
+   "tail": "Hale med krok",
+   "source": "design/ART-DIRECTION.md",
+   "rule": "Two hind feet carry the weight. The arms fold at the elbow and extend into scalloped wings. Keep the gold hook clear of the wing tip. Check the full reach from the front and back in Flight. Both claws stay on the perch during a grounded strike.",
+   "reference": "hook",
+   "species": 1
+  },
+  {
+   "name": "Serpent",
+   "id": "serpent",
+   "status": "game",
+   "limbs": 0,
+   "wings": "Seil ved halsen",
+   "tail": "Kveilet kropp med én flamme",
+   "source": "design/ART-DIRECTION.md",
+   "rule": "Read the broad coil first, then follow the S of the neck to the face. Keep the lower cream sweep, gold lozenges, neck sails and single raised flame. The coil supports the body. Draw contact at the coil, with no paw shadows.",
+   "reference": "ribbon",
+   "species": 1
+  },
+  {
+   "name": "Western Dragon",
+   "id": "western",
+   "status": "listed",
+   "source": "Studio 4.1"
+  },
+  {
+   "name": "Eastern Dragon",
+   "id": "eastern",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Drake",
+   "id": "drake",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Amphiptere",
+   "id": "amphiptere",
+   "status": "listed",
+   "source": "Studio 4.1"
+  },
+  {
+   "name": "Wyrm",
+   "id": "wyrm",
+   "status": "listed",
+   "source": "Studio 4.1"
+  },
+  {
+   "name": "Titan",
+   "id": "titan",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Fairy",
+   "id": "fairy",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Aquatic",
+   "id": "aquatic",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Feathered",
+   "id": "feathered",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Hydra",
+   "id": "hydra",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  }
+ ],
  "rules": [
   {
    "name": "Growth",
@@ -3759,13 +3857,20 @@
   },
   {
    "title": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
-   "status": "review",
-   "label": "Til gjennomgang",
+   "status": "actual",
+   "label": "Ferdig",
    "owner": "Claude",
    "source": "design/STORAGE.md"
   },
   {
-   "title": "Beskytte main, lage eiernøkkel og opprette privat repo",
+   "title": "Studio 4.1: Asset Pipeline for egne 3D-modeller",
+   "status": "review",
+   "label": "Til gjennomgang",
+   "owner": "Claude",
+   "source": "design/ASSET-PIPELINE.md"
+  },
+  {
+   "title": "Tillate låsen på GitHub og lage eiernøkkel",
    "status": "planned",
    "label": "Venter på eieren",
    "owner": "Eieren",
@@ -3880,6 +3985,24 @@
    "name": "Kampmotoren og nye spillregler",
    "risk": "Combat Lab bytter ut bestemte uttrykk i spillets kode når det bygges. Endres de, stopper byggingen til sømmen er oppdatert. Versjoner som er lagret før endringen, viser et varsel.",
    "check": null
+  },
+  {
+   "id": "K12",
+   "name": "3D på ekte telefon",
+   "risk": "Asset Pipeline er prøvd i nettleser på datamaskin, ikke på en fysisk telefon. Store modeller kan bruke mer minne enn telefonen har. Lukkes når eieren har importert og sammenlignet en modell på sin egen telefon.",
+   "check": null
+  },
+  {
+   "id": "K13",
+   "name": "Store modellfiler",
+   "risk": "Deling av filer over 40 MB er ikke prøvd mot ekte GitHub. Grensen i portalen er 95 MB. Hold modellene under 40 MB til det er kontrollert.",
+   "check": null
+  },
+  {
+   "id": "K14",
+   "name": "Meshopt og KTX2",
+   "risk": "Modeller med slik komprimering kan lagres og delvis telles, men ikke vises. Eksporter uten, eller med Draco.",
+   "check": null
   }
  ],
  "versionEvidence": [
@@ -3920,14 +4043,15 @@
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Studio 4.0: sikkert fundament",
-   "source": "design/STORAGE.md",
+   "assignment": "Studio 4.1: 3D Asset Pipeline",
+   "source": "design/ASSET-PIPELINE.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/studio-foundation",
-   "base": "0350041",
+   "branch": "claude/asset-pipeline",
+   "base": "ee8c28b",
    "paths": [
     "docs/development-center/",
+    "src/devcenter/",
     "studio/development-center/",
     ".github/workflows/",
     "qa/",
@@ -3935,23 +4059,23 @@
     "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, KNOWN-ISSUES.md, package.json"
    ],
    "tests": [
-    "npm run devcenter:check: 52 av 52",
+    "npm run devcenter:check: 72 av 72",
+    "qa/asset-pipeline-mobile.cjs i Chromium: Galehook fra import til oppdrag, deling og gjenoppretting, og ødelagte filer",
     "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking",
-    "functions-lab-mobile i WebKit på GitHub: fire skjermstørrelser",
-    "100 bilder i Chromium og WebKit på GitHub",
-    "npm run studio: 48 av 48 og 434 av 434",
+    "100 bilder i Chromium",
+    "npm run studio: regel- og balansetester uten feil",
     "npm run foundation:check: 58 av 58",
     "qa/mobile.cjs: fire løp gjennom spillet"
    ],
-   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen.",
+   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren importerer sin første Tripo-drage.",
    "blockers": [
-    "Privat repo er ikke opprettet",
-    "main er ikke beskyttet på GitHub"
+    "GitHub starter ikke låsen før eieren har tillatt arbeidsflyten",
+    "Eiernøkkelen er ikke laget"
    ]
   },
   {
    "name": "ChatGPT",
-   "assignment": "Uavhengig gjennomgang av Studio 4.0",
+   "assignment": "Uavhengig gjennomgang av Studio 4.1",
    "source": "design/HANDOVER-CHATGPT.md",
    "status": "planned",
    "label": "Klar til å starte",
@@ -4053,19 +4177,19 @@
  "sources": [
   {
    "path": "PROJECT-STATUS.md",
-   "sha256": "773def5c5db7"
+   "sha256": "1106c5cab00b"
   },
   {
    "path": "ROADMAP.md",
-   "sha256": "dbd0a07bdd9a"
+   "sha256": "4847788f7613"
   },
   {
    "path": "KNOWN-ISSUES.md",
-   "sha256": "09bd3fd7c689"
+   "sha256": "4c9d4adebb63"
   },
   {
    "path": "DECISIONS.md",
-   "sha256": "18ff282fa458"
+   "sha256": "20666ef1811e"
   },
   {
    "path": "design/ART-DIRECTION.md",
@@ -4093,7 +4217,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "84b99924401f"
+   "sha256": "582cadc43100"
   },
   {
    "path": "studio/development-center/tokens.json",

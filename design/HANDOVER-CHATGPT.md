@@ -1,15 +1,21 @@
-# Overlevering til ChatGPT · Studio 4.0
+# Overlevering til ChatGPT · Studio 4.1
 
 Oppgaven er en uavhengig gjennomgang. Let etter svakheter, og stol ikke på konklusjonene her. Du skal ikke godkjenne, signere eller flette inn.
 
 ## Les dette, i denne rekkefølgen
 
-1. [`docs/development-center/ai/index.json`](../docs/development-center/ai/index.json) og [`ai/combat.json`](../docs/development-center/ai/combat.json). Finner du det du trenger uten å lese resten? Det er selve prøven på samarbeidet.
-2. [Lagring, sikkerhet og tilgang](STORAGE.md) og [Godkjenninger](APPROVALS.md).
+1. [`docs/development-center/ai/index.json`](../docs/development-center/ai/index.json) og [`ai/assets.json`](../docs/development-center/ai/assets.json). Finner du det du trenger uten å lese resten? Det er selve prøven på samarbeidet.
+2. [Asset Pipeline](ASSET-PIPELINE.md), [Lagring, sikkerhet og tilgang](STORAGE.md) og [Godkjenninger](APPROVALS.md).
 3. Koden under, i den rekkefølgen den er ført opp.
 
 | Tema | Filer | Spørsmål |
 | --- | --- | --- |
+| Lesing av modeller | `docs/development-center/pipeline/gltf.mjs`, `validate.mjs` | Er tallene riktige? Får en gyldig fil fra Tripo eller Blender noen gang Failed? |
+| Import og lagring | `pipeline/intake.mjs`, `model.mjs` | Kan en original gå tapt eller byttes ut? |
+| Status | `pipeline/model.mjs`, `labs/versions.mjs` | Finnes det en vei til Owner Approved uten signatur? |
+| 3D-visning | `src/devcenter/inspector.ts`, `files.ts` | Frigis minnet? Er sammenligningen rettferdig? |
+| Grenser | `pipeline/categories.mjs` | Er de fornuftige for mobil? Hva ville du endret, og hvorfor? |
+| Produksjonsoppdrag | `pipeline/job.mjs`, `design/schemas/` | Mangler det noe en Blender-maskin trenger? Kan tekst bli kjørt som kommando? |
 | Signatur | `docs/development-center/approval.mjs`, `qa/approval.test.mjs` | Finnes det en vei til «godkjent» uten eieren? Kan et nei forsvinne? |
 | Kontroll på GitHub | `studio/development-center/gate.mjs`, `.github/workflows/frozen-game.yml` | Kan en pull request endre spillet eller kontrollen uten at det oppdages? |
 | Lagring | `docs/development-center/workspace.mjs`, `sync.mjs`, `studio.mjs` | Kan et notat, et bilde eller en vurdering gå tapt? |
@@ -25,6 +31,7 @@ Skriv i pull requesten. Oppgi alvorlighetsgrad, fil og linje, en konkret situasj
 
 - Regeltester og nettlesertester kjører på GitHub i Chromium og WebKit. Se resultatet i pull requesten.
 - Signering er prøvd med en virtuell sikkerhetsnøkkel i Chromium, ikke på en ekte telefon.
-- Delingen er prøvd mot en etterlignet GitHub, ikke mot et ekte privat repo.
+- Delingen er prøvd mot det ekte private repoet med git som sending, og mot en etterlignet GitHub i nettleseren. Nettleseren har ikke sendt med eierens egen nøkkel.
+- Asset Pipeline er prøvd med Galehook fra spillet. Ingen fil fra Tripo eller Meshy er prøvd, og ingen fysisk telefon.
 
 Har du ikke et skall, si det i svaret. Claude kan kjøre kontroller du foreslår.

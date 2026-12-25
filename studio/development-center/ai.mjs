@@ -5,6 +5,9 @@ import {createHash} from 'node:crypto'
 import {labs} from '../../docs/development-center/labs/registry.mjs'
 import {builtIn} from '../../docs/development-center/labs/versions.mjs'
 import {contract,forbidden,statuses,versionData,evidenceData} from '../../docs/development-center/brief.mjs'
+import {categories,profiles,limits,sources} from '../../docs/development-center/pipeline/categories.mjs'
+import {statuses as production,formats} from '../../docs/development-center/pipeline/model.mjs'
+import {jobFormat,jobVersion,exports_,outcomes} from '../../docs/development-center/pipeline/job.mjs'
 import {journey,contentHash} from '../../docs/development-center/approval.mjs'
 
 export function decisions(text){
@@ -26,9 +29,20 @@ export async function aiFiles(data,read){
       private:{repo:data.references.repo,read:'labs/'+lab.id+'.json',holds:'references, comments, feedback, decisions, versions made in the portal',ifNoAccess:'Work from the brief the owner pasted, and ask for the pictures.'},
       forbidden,deliver,sources:Object.fromEntries(sources.filter(p=>/\.\w+$/.test(p)).map(p=>[p,sha(p)]))}
   }
+  out['assets.json']={contract,kind:'dragon-isles-asset-pipeline',about:'How 3D models enter the project. The models themselves are private.',
+    categories:categories.map(c=>({id:c.id,name:c.name,profile:c.profile})),sources,formats,
+    limits:Object.fromEntries(Object.entries(profiles).map(([id,p])=>[id,Object.fromEntries(limits.map(([k])=>[k,p[k]]))])),limitsNote:'Provisional. Exceeding one is advice, never a failure. The owner may have changed them. Reasons: design/ASSET-PIPELINE.md',
+    statuses:production.map(([id,name])=>({id,name,setBy:['owner-approved','game-ready','integrated'].includes(id)?'owner signature only':id==='changes-requested'?'owner':'portal'})),
+    architectures:data.architectures.map(a=>({id:a.id,name:a.name,status:a.status,limbs:a.limbs??null,wings:a.wings??null,tail:a.tail??null,rule:a.rule?plain(a.rule):null,reference:a.reference??null,source:a.source})),
+    job:{format:jobFormat,version:jobVersion,schema:'design/schemas/production-job.schema.json',exports:exports_.map(e=>e[0]),outcomes:outcomes.map(o=>o[0]),runs:false},
+    review:{how:'Add workspace/evidence/<id>.json in the private repository with type evidence, lab assets, version, kind technical, result pass or fail, by your name, content (the hash in the version file is not enough: use contentHash from approval.mjs) and text.',never:'It does not change the approval.'},
+    code:['docs/development-center/pipeline/','src/devcenter/inspector.ts','src/devcenter/files.ts'],read:['design/ASSET-PIPELINE.md','design/APPROVALS.md'],
+    private:{repo:data.references.repo,read:'assets/INDEX.json',then:'assets/<asset id>.json'},forbidden,deliver:{as:'A new model file the owner imports as a new version, or a written recommendation',never:'Never change or replace an earlier file'},
+    hashes:Object.fromEntries(['studio/development-center/architectures.json','docs/development-center/pipeline/categories.mjs','design/schemas/production-job.schema.json'].map(p=>[p,sha(p)]))}
   out['index.json']={contract,kind:'dragon-isles-studio',about:'Start here. Then open one lab file. Sources win over this file if their hash differs.',language:{owner:'Norwegian',game:'English'},
     status:{now:data.milestones.find(m=>m.no==='0')?.goal,next:plain(data.next),gameFrozen:true},
     labs:labs.map(l=>({id:l.id,name:l.name,playable:!!l.module,read:'docs/development-center/ai/'+l.id+'.json'})),
+    assets:{name:'Asset Pipeline',read:'docs/development-center/ai/assets.json',private:'assets/INDEX.json'},
     assignments:[...data.agents.map(a=>({who:a.name,what:a.assignment,status:a.label,branch:a.branch,handoff:a.handoff})),...data.tasks.filter(t=>t.status!=='actual').map(t=>({who:t.owner,what:t.title,status:t.label}))],
     issues:data.issues.map(i=>({id:i.id,name:i.name})),
     tests:{latest:data.agents.flatMap(a=>a.tests.map(t=>({by:a.name,text:t}))),game:data.tests.map(t=>({area:t.area,read:'PROJECT-STATUS.md'}))},

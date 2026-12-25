@@ -399,3 +399,28 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 
 /* A hidden file field must never catch a tap meant for a button. */
 .sharing,.add{position:relative}input[type=file]{pointer-events:none}
+
+/* Asset Pipeline */
+.jump .wide{grid-column:1/-1}
+.lazy{display:contents}
+.dropzone{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.dropzone input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
+.dropzone input:focus-visible+span,.dropzone:focus-within label{outline:3px solid #fff;outline-offset:3px}
+.goldfile{background:var(--gold);border-color:var(--gold);color:var(--ds-ink)}
+.warnline{color:#ffc98a}
+.inspector{touch-action:pan-y}
+.view.inspector canvas{height:100%}
+.panes{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:1fr 1fr}
+.panes.down{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.panes span{padding:8px 12px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000a}.panes .ink{color:#10263c;text-shadow:none}
+.modelstudio .screen{height:min(50svh,480px)}
+.comparestudio .screen{height:min(58svh,620px)}
+.angles{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px}.angles button{padding:0 2px;font-size:.86rem}
+.findings{list-style:none;padding:0;display:grid;gap:10px}.finding{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:10px 12px;border-left:3px solid var(--line);background:var(--panel);border-radius:6px}
+.finding>span:last-child{grid-column:1/-1;color:var(--soft)}.finding.warning{border-color:#a9d2ff}.finding.failed{border-color:#ffaca0}.finding.passed{border-color:#8fe0b0}
+.comparepick{display:grid;gap:12px}
+@media (min-width:900px){.goldfile{min-height:48px}.dropzone{border:2px dashed var(--line);border-radius:18px;padding:16px}.dropzone.over{border-color:var(--gold);background:var(--panel)}.modelstudio .screen,.comparestudio .screen{height:min(72svh,680px)}}
+@media (max-width:899px){.dropzone .wideonly{display:none}}
+.labbody>.modelstudio{margin-top:-24px}
+@media (max-height:600px) and (max-width:499px){.comparestudio .screen,.modelstudio .screen{height:42svh}}
+.jumpto{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px}.jumpto>*{flex:none}
