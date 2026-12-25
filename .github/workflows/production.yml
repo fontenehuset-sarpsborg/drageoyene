@@ -1,0 +1,31 @@
+name: Production quick check
+# Lint, types, boundaries and fast tests for the new foundation. No secrets.
+on:
+  pull_request:
+    paths: ['production/**', '.github/workflows/production.yml']
+  push:
+    branches: [main]
+    paths: ['production/**', '.github/workflows/production.yml']
+permissions:
+  contents: read
+concurrency:
+  group: production-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run check
