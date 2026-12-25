@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T18:28:43.494Z",
-  "parentCommit": "a93e6ed"
+  "at": "2026-12-25T19:34:41.841Z",
+  "parentCommit": "371fda6"
  },
  "schema": 3,
  "design": {
@@ -4208,7 +4208,7 @@
   },
   {
    "path": "package.json",
-   "sha256": "bb942e998318"
+   "sha256": "43777ae2e272"
   },
   {
    "path": ".github/workflows/studio-qa.yml",

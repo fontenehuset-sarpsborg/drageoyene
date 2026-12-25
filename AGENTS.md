@@ -22,6 +22,17 @@ Start med [prosjektstatus](PROJECT-STATUS.md). Finn målet for denne runden i [v
 | Balanse | Sammenlign samme lag og handlinger før og etter. Mål hvor mange økter og valg et mål krever. |
 | Uavhengig test | Prøv en gammel lagring, en tom profil, oppdatering uten nett og den mest utsatte mobilvisningen. |
 
+## Kontoret: meld hva du gjør
+
+Eieren følger med på agentene i portalen (**Mer → Kontoret**). Har du tilgang til det private repoet, så meld fra når du starter et oppdrag, når du går over til noe nytt og når du er ferdig eller må vente. Det gjelder også hver underagent du starter.
+
+```
+node studio/development-center/agent-status.mjs <privat mappe> --id <navn-på-oppdraget> --who claude|gpt \
+  --name Byggeren --station plan|research|code|art|test|review|rest --task "Hva oppdraget er" --step "Hva du gjør nå" --state working|waiting|done|failed
+```
+
+Skriv kort på norsk. Aldri nøkler, adresser eller privat innhold. Feiler meldingen, så fortsett med oppdraget.
+
 ## Eierens referanser
 
 Se etter stilbilder og 3D-filer fra eieren før du lager en ny modell eller effekt. De ligger i et eget privat repo som [Functions Lab](design/FUNCTIONS-LAB.md#delt-arbeidsområde) beskriver. Hent bare det kategoriene på referansen dekker. Mangler du tilgang, si fra til eieren.

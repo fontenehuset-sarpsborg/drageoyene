@@ -7,7 +7,7 @@ process.chdir(path.resolve(__dirname,'../..'))
 const out='docs/development-center/build',draco='node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.js'
 async function main(){
   const check=process.argv.includes('--check')
-  const made=await build({entryPoints:{viewer:'src/devcenter/viewer.ts'},outdir:out,bundle:true,minify:true,splitting:true,format:'esm',target:'es2020',write:false,
+  const made=await build({entryPoints:{viewer:'src/devcenter/viewer.ts',office:'src/devcenter/office.ts'},outdir:out,bundle:true,minify:true,splitting:true,format:'esm',target:'es2020',write:false,
     outExtension:{'.js':'.mjs'},chunkNames:'[name]-[hash]',legalComments:'none'})
   // The combat lab: the game's rules as a factory, and the arena around them.
   const root=process.cwd(),screen=await fight(root)
