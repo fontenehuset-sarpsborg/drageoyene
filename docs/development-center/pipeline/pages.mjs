@@ -23,7 +23,6 @@ const select=(list,value,change)=>{const s=el('select',{onchange:()=>change?.(s.
 const page=build=>{const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(async ws=>{await refresh(ws);if(box.isConnected)fill(box,build(ws,box))}).catch(e=>{console.warn(e);fill(box,el('p',{class:'notice'},'Siden kunne ikke åpnes. Last den på nytt.'))});return box}
 const archOptions=ws=>[['','Ikke valgt'],...architectures(ws,state.data).map(a=>[a.id,a.name])]
 const archName=(ws,id)=>architectures(ws,state.data).find(a=>a.id===id)?.name||id
-const accept=[...Object.keys(formats),'mtl','bin','png','jpg','jpeg','webp','ktx2','tga','zip'].map(e=>'.'+e).join(',')
 
 // Text that is typed but not saved survives a redraw and a trip to another page.
 const drafts=new Map()
@@ -86,7 +85,9 @@ export async function importFiles(ws,files,{asset=null,preset={},done=()=>{}}={}
   },{back:true,guard:true})
 }
 function dropZone(ws,own){
-  const input=el('input',{type:'file',id:'modellfiler',multiple:true,accept,onchange:()=>{const f=[...input.files];input.value='';importFiles(ws,f,own)}})
+  // No "accept": an iPhone greys out every file type it does not know, FBX among
+  // them. group() sorts the files and says why one is left out.
+  const input=el('input',{type:'file',id:'modellfiler',multiple:true,onchange:()=>{const f=[...input.files];input.value='';importFiles(ws,f,own)}})
   const zone=el('div',{class:'dropzone'},el('label',{class:'filebutton goldfile',for:'modellfiler'},own.asset?'Legg til ny versjon':'Importer 3D-modell'),input,el('span',{class:'fine wideonly'},'eller slipp filene her'))
   zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over')});zone.addEventListener('dragleave',()=>zone.classList.remove('over'))
   zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');importFiles(ws,[...e.dataTransfer.files],own)})
