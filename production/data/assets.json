@@ -2,12 +2,16 @@
   "version": 1,
   "assets": [
     {
-      "id": "classic-base",
+      "id": "classic-adult-base",
       "version": 1,
+      "status": "draft",
       "architecture": "classic",
       "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
       "file": {
-        "sha256": "7865d4f495c626f1f0f10d119bce181baf136655a8e2b2f1549413a117ed984c",
+        "sha256": "fb68295c030053351ac9afbf48f1a8705272eae083a6aef8c09c1829b5436ee9",
         "bytes": 1090012
       },
       "source": {
@@ -15,7 +19,6 @@
       },
       "origin": "Tripo, from our own reference pictures",
       "licence": "To be confirmed with the terms of the owner’s Tripo plan",
-      "status": "draft",
       "triangles": 19950,
       "walkSpeed": 0.95,
       "clips": [
@@ -43,12 +46,16 @@
       ]
     },
     {
-      "id": "strider-base",
+      "id": "strider-adult-base",
       "version": 1,
+      "status": "draft",
       "architecture": "strider",
       "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
       "file": {
-        "sha256": "43715395fa5e07314e4e1ef512378d7e03cf3d17ea904d51e350851814d346b5",
+        "sha256": "a189af1b96880e1d380efff94cb82d4a37353c1515ab9818066f97704e3f667b",
         "bytes": 1102772
       },
       "source": {
@@ -56,7 +63,6 @@
       },
       "origin": "Tripo, from our own reference pictures",
       "licence": "To be confirmed with the terms of the owner’s Tripo plan",
-      "status": "draft",
       "triangles": 19577,
       "walkSpeed": 1.407,
       "clips": [
@@ -84,12 +90,16 @@
       ]
     },
     {
-      "id": "titan-base",
+      "id": "titan-adult-base",
       "version": 1,
+      "status": "draft",
       "architecture": "titan",
       "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
       "file": {
-        "sha256": "dade095694b2dec4281d90bc87f8ad1c1d837f046a253f5cdb34949e0ed7e103",
+        "sha256": "eeaeaba08d5ab6ea1e5f77e9791838ebabacf7b8d10f3710e38c685cc81ce54e",
         "bytes": 1097540
       },
       "source": {
@@ -97,7 +107,6 @@
       },
       "origin": "Tripo, from our own reference pictures",
       "licence": "To be confirmed with the terms of the owner’s Tripo plan",
-      "status": "draft",
       "triangles": 19969,
       "walkSpeed": 0.95,
       "clips": [

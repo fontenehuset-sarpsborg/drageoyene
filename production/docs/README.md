@@ -7,6 +7,7 @@ Hver ting står ett sted. Er to dokumenter uenige, gjelder det som står øverst
 | [GAME_VISION](GAME_VISION.md) | Hva spillet er, og hva det aldri skal bli |
 | [DECISIONS](DECISIONS.md) | Hva som er bestemt, av hvem og hvorfor |
 | [ROADMAP](ROADMAP.md) | Rekkefølgen, hva som må være oppfylt, og hvor vi er |
+| [ARCHITECTURE](ARCHITECTURE.md) | Hvordan koden er delt, og hvordan kamp, server og lagring skal henge sammen |
 | [DRAGON_FACTORY](DRAGON_FACTORY.md) | Hvordan én drage blir til 1000 |
 | [ASSET_STANDARD](ASSET_STANDARD.md) | Hva en modellfil må oppfylle |
 | [ASSET_INVENTORY](ASSET_INVENTORY.md) | Modellene vi har |

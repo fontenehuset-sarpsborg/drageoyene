@@ -2,7 +2,10 @@ name: Dragon Isles Studio QA
 on:
   push:
     branches: [main]
+    # The new foundation cannot change this game and has its own quick check.
+    paths-ignore: ['production/**', '.github/workflows/production.yml']
   pull_request:
+    paths-ignore: ['production/**', '.github/workflows/production.yml']
   workflow_dispatch:
 
 permissions:

@@ -18,9 +18,34 @@ export async function load(bytes: ArrayBuffer, walkSpeed: number): Promise<Drago
   return { scene: gltf.scene, clips: gltf.animations, walkSpeed }
 }
 
-/** Every actor has its own skeleton and shares shape and picture with the others. */
-export function actor(dragon: Dragon): Actor {
+/**
+ * Every actor has its own skeleton and shares shape and picture with the others.
+ * With "alone" it also gets its own copy of the picture, the way ten different
+ * dragons would have, so a measurement does not look better than the game will.
+ */
+export function actor(dragon: Dragon, alone = false): Actor {
   const root = clone(dragon.scene)
+  const own: { dispose(): void }[] = []
+  if (alone) {
+    root.traverse((o) => {
+      if (!(o instanceof T.SkinnedMesh)) return
+      const material = (o.material as T.MeshStandardMaterial).clone()
+      const picture = material.map?.image as ImageBitmap | undefined
+      if (material.map && picture) {
+        const canvas = document.createElement('canvas')
+        canvas.width = picture.width
+        canvas.height = picture.height
+        canvas.getContext('2d')?.drawImage(picture, 0, 0)
+        const copy = new T.CanvasTexture(canvas)
+        copy.flipY = material.map.flipY
+        copy.colorSpace = material.map.colorSpace
+        material.map = copy
+        own.push(copy)
+      }
+      o.material = material
+      own.push(material)
+    })
+  }
   const mixer = new T.AnimationMixer(root)
   let now: T.AnimationAction | undefined
   const play = (name: string) => {
@@ -41,6 +66,7 @@ export function actor(dragon: Dragon): Actor {
     stop: () => {
       mixer.stopAllAction()
       mixer.uncacheRoot(root)
+      for (const o of own) o.dispose()
     },
   }
 }

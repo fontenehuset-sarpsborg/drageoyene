@@ -1,4 +1,4 @@
-"""Pilot: puts one dragon's wings on another body, and gives the body new colours.
+"""Pilot, not production: puts one dragon's wings on another body, and gives the body new colours.
 
     python swap.py <body.glb> <giver.glb> <out.glb> [--hues 275:200,60:175] [--picture out.png]
 
@@ -77,6 +77,7 @@ def main():
     args.add_argument("--hues", default="")
     a = args.parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.render.fps, bpy.context.scene.frame_start = 24, 0
     arm, body = take(a.body)
     spare, wings = take(a.giver)
     keep(body, wings=False)
@@ -104,6 +105,10 @@ def main():
     if a.hues:
         pairs = [tuple(map(float, p.split(":"))) for p in a.hues.split(",")]
         recolour(body, pairs)
+    for t in arm.animation_data.nla_tracks:  # the reader puts clips on frame 1
+        for strip in t.strips:
+            length = strip.frame_end - strip.frame_start
+            strip.frame_start, strip.frame_end = 0, length
     wings.name, body.name = "part.wings", "body"
     bpy.ops.export_scene.gltf(filepath=str(a.out.resolve()), export_animation_mode="NLA_TRACKS", export_image_format="JPEG", export_image_quality=88)
     print("SWAPPED", a.out)

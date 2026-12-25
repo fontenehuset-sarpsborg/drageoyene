@@ -2,6 +2,9 @@
  "format": "dragon-rig-landmarks",
  "version": 1,
  "architecture": "classic",
+ "stage": "adult",
+ "variant": "base",
+ "length": 6,
  "family": "quadruped-winged",
  "space": "Blender: +X snout, +Z up, ground at 0, total length 6 units. Left side only; the right side is mirrored.",
  "spine": [

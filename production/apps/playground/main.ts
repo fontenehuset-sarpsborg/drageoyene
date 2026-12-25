@@ -53,7 +53,7 @@ async function fill() {
   }
   const wide = Math.ceil(Math.sqrt(count))
   made.forEach((d, i) => {
-    const a = actor(d)
+    const a = actor(d, measuring)
     a.root.position.set(
       (Math.floor(i / wide) - (Math.ceil(count / wide) - 1) / 2) * 7.5,
       0,
@@ -168,6 +168,7 @@ const zoom = (k: number) => {
 }
 
 const times: number[] = []
+const work: number[] = []
 let last = performance.now()
 function frame(now: number) {
   requestAnimationFrame(frame)
@@ -182,6 +183,7 @@ function frame(now: number) {
     renderer.setSize(width, height, false)
     camera.aspect = width / height
   }
+  const began = performance.now()
   for (const a of herd) a.update(dt * speed)
   // The ground moves under the dragon as fast as its feet push it back.
   if (clip === 'walk' && count === 1 && chosen)
@@ -198,6 +200,7 @@ function frame(now: number) {
   camera.lookAt(0, middle, 0)
   camera.updateProjectionMatrix()
   renderer.render(scene, camera)
+  if (work.push(performance.now() - began) > 2000) work.shift()
 }
 
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
@@ -214,13 +217,15 @@ at<HTMLButtonElement>('#measure').onclick = async (e) => {
     await fill()
     await wait(1200)
     times.length = 0
+    work.length = 0
     await wait(4000)
     const sorted = times.toSorted((a, b) => a - b)
     const mean = sorted.reduce((s, t) => s + t, 0) / Math.max(1, sorted.length)
     const slow = sorted[Math.floor(sorted.length * 0.95)] ?? 0
+    const busy = work.reduce((s, t) => s + t, 0) / Math.max(1, work.length)
     const { calls, triangles } = renderer.info.render
     lines.push(
-      `${n}: ${Math.round(1000 / mean)} bilder/s, tregeste ${slow.toFixed(0)} ms, ${triangles} trekanter, ${calls} tegnekall`,
+      `${n}: ${Math.round(1000 / mean)} bilder/s, tregeste ${slow.toFixed(0)} ms, prosessor ${busy.toFixed(1)} ms, ${triangles} trekanter, ${calls} tegnekall`,
     )
     result.textContent = lines.join('\n')
   }
@@ -230,8 +235,8 @@ at<HTMLButtonElement>('#measure').onclick = async (e) => {
   lines.push(`Skjerm ${canvas.width} × ${canvas.height}, grafikk: ${chip}`)
   result.textContent = lines.join('\n')
   count = before
-  await fill()
   measuring = false
+  await fill()
   button.disabled = false
   note.textContent = 'Ferdig. Ta et skjermbilde av tallene og send meg.'
 }

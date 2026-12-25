@@ -2,12 +2,13 @@
 type Accessor = { count: number; componentType: number; type: string; min?: number[]; max?: number[] }
 type Gltf = {
   asset: { generator?: string }
+  extensionsRequired?: string[]
   accessors?: Accessor[]
   meshes?: { primitives: { attributes: Record<string, number>; indices?: number; material?: number }[] }[]
   nodes?: { name?: string; mesh?: number; skin?: number; children?: number[] }[]
   skins?: { joints: number[] }[]
   animations?: { name?: string; samplers: { input: number }[]; channels: { target: { path: string } }[] }[]
-  materials?: unknown[]
+  materials?: { pbrMetallicRoughness?: { metallicFactor?: number; metallicRoughnessTexture?: unknown } }[]
   images?: { bufferView?: number; mimeType?: string; uri?: string }[]
   bufferViews?: { byteOffset?: number; byteLength: number }[]
 }
@@ -21,9 +22,14 @@ export type GlbFacts = {
   skins: number
   influences: number
   nodes: string[]
-  clips: { name: string; start: number; seconds: number }[]
+  clips: { name: string; start: number; seconds: number; tracks: number }[]
   images: { type: string; width: number; height: number; bytes: number }[]
+  /** Pictures that are not packed in the file. */
   external: boolean
+  extensions: string[]
+  /** Names of the bones the surface can follow. */
+  skinned: string[]
+  shiny: boolean
   min: [number, number, number]
   max: [number, number, number]
 }
@@ -52,9 +58,14 @@ export function readGlb(file: Uint8Array): GlbFacts {
       name: a.name ?? '',
       start: Math.min(...a.samplers.map((s) => accessor(s.input)?.min?.[0] ?? 0)),
       seconds: Math.max(0, ...a.samplers.map((s) => accessor(s.input)?.max?.[0] ?? 0)),
+      tracks: a.channels.length,
     })),
     images: [],
-    external: (gltf.images ?? []).some((i) => i.uri !== undefined && !i.uri.startsWith('data:')),
+    external: (gltf.images ?? []).some((i) => i.bufferView === undefined),
+    extensions: gltf.extensionsRequired ?? [],
+    skinned: (gltf.skins ?? []).flatMap((s) => s.joints.map((j) => gltf.nodes?.[j]?.name ?? '')),
+    // glTF counts a missing value as fully metallic.
+    shiny: (gltf.materials ?? []).some((m) => (m.pbrMetallicRoughness?.metallicFactor ?? 1) > 0),
     min: [Infinity, Infinity, Infinity],
     max: [-Infinity, -Infinity, -Infinity],
   }

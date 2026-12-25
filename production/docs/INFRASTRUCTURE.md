@@ -2,13 +2,15 @@
 
 ## Dagens testtid, målt på GitHub
 
+Hentet av Claude fra GitHub 25. desember 2026, fra siste grønne kjøring av hver: [Studio QA](https://github.com/fontenehuset-sarpsborg/drageoyene/actions/runs/51839664816) og [Development Center](https://github.com/fontenehuset-sarpsborg/drageoyene/actions/runs/51838541393).
+
 | Arbeidsflyt | Tid | Tyngste del |
 | --- | --- | --- |
 | Studio QA | 518 s | Graphics Lab, 199 s |
 | Development Center, Chromium | 566 s | Asset Pipeline 246 s, Kontoret 136 s |
 | Development Center, WebKit | 495 s | Asset Pipeline 195 s, Kontoret 95 s |
 
-Alle tre kjører på en vanlig endring i portalen. Studio QA kjører også når bare et dokument er endret.
+Alle tre kjører på en vanlig endring i portalen. Studio QA kjørte også når bare et dokument var endret. Nå hopper den over endringer som bare gjelder `production/`.
 
 **Endring 14** retter mye av dette, men kolliderer nå med hovedversjonen og mangler testen av Kontoret. **Forslag:** hent testoppsettet derfra i en ny, liten endring.
 

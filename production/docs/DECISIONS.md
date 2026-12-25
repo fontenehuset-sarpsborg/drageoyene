@@ -20,7 +20,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | --- | --- | --- | --- |
 | 25.12.2026 | Fundamentet ligger i `production/` i prototypens repo til et eget repo finnes. | Claude kan ikke opprette repoer herfra. Mappen er selvstendig og kan flyttes hel. | Eieren oppretter `dragon-isles`. |
 | 25.12.2026 | Genererte modeller er formen. Vår kode eier skjelett, bevegelse, festepunkter og kontroll. | De genererte ligger tydelig nærmest stilarket, og prøven viste at de lar seg rigge automatisk. | Nye modeller som ikke lar seg rigge. |
-| 25.12.2026 | Tre riggfamilier i stedet for ett felles skjelett eller ti ulike. | Sju av ti arkitekturer kan dele bein og bevegelser. Wyvern og Serpent blir dårligere hvis de tvinges inn. | Prøven av Wyvern eller Serpent. |
+| 25.12.2026 | Tre riggfamilier i stedet for ett felles skjelett eller ti ulike. | **Antatt:** sju av ti kan dele bein og bevegelser. Bevist på tre med lik kroppsplan. Wyvern og Serpent har en annen kroppsplan og får egne familier. En familie er delt i moduler, så en kropp kan være uten vinger. | Prøven av Wyvern, Serpent, Mech eller Hydra. |
 | 25.12.2026 | Bevegelser skrives én gang som vendinger i verdensretninger, målt i dragens egne beinlengder. | Samme gange passet Classic, Titan og Strider uten håndarbeid. | Bevegelser som trenger mer karakter enn dette gir. |
 | 25.12.2026 | Skjelett og bevegelser lages med Blender uten skjerm. | Gratis, kan gjentas, og kjører likt på PC-en og i skyen. 13 sekunder per drage. | |
 | 25.12.2026 | TypeScript, Three.js og PWA videreføres. | Fungerer, og kunnskapen finnes. | |

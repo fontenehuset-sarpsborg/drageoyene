@@ -1,16 +1,16 @@
 # Modellene vi har
 
-Filene er private. Her står bare hva som finnes. Målt med `npm run assets` og Blender 25. desember 2026.
+Filene er private. Her står bare hva som finnes. Målt med `npm run assets` og Blender 25. desember 2026. Eierens vurderinger ligger i det private repoet. Ingen av modellene er formelt godkjent i portalen.
 
 ## Nye modeller
 
-| Modell | Trekanter | Skall | Rigget | Eierens vurdering | Neste |
-| --- | --- | --- | --- | --- | --- |
-| Classic | 19 950 | 1, helt tett | Prøve, 4 bevegelser | Likte den. Ikke formelt godkjent i portalen. | Full kjede, se [veikartet](ROADMAP.md) |
-| Titan v2 | 19 966 | 2, tette | Prøve, 4 bevegelser | Likte den. Ikke formelt godkjent. | Mer luft mellom manke og vinge |
-| Strider | 19 602 | 1, helt tett | Prøve, 4 bevegelser | Likte den. Ikke formelt godkjent. | Vingerot må ryddes |
-| Wyvern v.2 | 10 671 | 3, med 274 åpne kanter | Nei | Øynene avvist, resten greit | Nye referanser |
-| Titan v1 | Ikke målt på nytt | | Nei | Erstattet av v2 | Arkiv |
+| Modell | Trekanter | Skall | Rigget | Neste |
+| --- | --- | --- | --- | --- |
+| Classic | 19 950 | 1, helt tett | Prøve, 4 bevegelser | Full kjede, se [veikartet](ROADMAP.md) |
+| Titan v2 | 19 966 | 2, tette | Prøve, 4 bevegelser | Mer luft mellom manke og vinge |
+| Strider | 19 602 | 1, helt tett | Prøve, 4 bevegelser | Vingerot må ryddes |
+| Wyvern v.2 | 10 671 | 3, med 274 åpne kanter | Nei | Prøverigges først, så nye referanser |
+| Titan v1 | Ikke målt på nytt | | Nei | Arkiv, erstattet av v2 |
 
 Alle de nye har ett materiale og én tekstur på 2048 piksler. Prøvene bruker 1024 piksler og er 1,1 MB hver. Øynene er malt, og munnen kan ikke åpnes.
 

@@ -48,11 +48,11 @@ Navnene er arbeidsnavn. Data ligger i `production/data/architectures.json`.
 | Classic | Truewing | Firbent med vinger | Ja, rigget som prøve |
 | Titan | Bulwark | Firbent med vinger | Ja, rigget som prøve |
 | Strider | Courser | Firbent med vinger | Ja, rigget som prøve |
-| Drake | Trailjaw | Firbent med vinger, uten vingene | Nei |
+| Drake | Trailjaw | Firbent, kanskje uten vingemodulen | Nei |
 | Sprite | Flitling | Firbent med vinger | Nei |
 | Mech | Gearhide | Firbent med vinger, harde deler | Nei |
 | Hydra | Manycrown | Firbent med vinger, flere halser | Nei |
-| Wyvern | Hookwing | Tobent med vingearmer | v.2, øynene avvist |
+| Wyvern | Hookwing | Tobent med vingearmer | Delvis |
 | Cockatrice | Plumeclaw | Tobent med vingearmer | Nei |
 | Serpent | Coilback | Kjede | Nei |
 

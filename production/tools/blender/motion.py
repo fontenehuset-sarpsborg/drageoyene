@@ -69,7 +69,7 @@ def bite(rig, u):
     rig.turn("neck2", Y, 12 * w)
     rig.turn("head", Y, (-30 if ahead else -8) * w)
     for i in (1, 2, 3):
-        rig.turn(f"tail{i}", Y, -6 * w)
+        rig.turn(f"tail{i}", Y, 5 * abs(w))  # lifts, so a low tail never goes into the ground
     rig.both("wingarm", X, 14 * max(0, -w) + 8 * max(0, w))
 
 

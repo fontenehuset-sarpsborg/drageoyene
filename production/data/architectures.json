@@ -31,7 +31,7 @@
       "proposal": "Trailjaw",
       "family": "quadruped-winged",
       "mesh": "none",
-      "needs": "The family without wing bones. Wings yes or no is open."
+      "needs": "Whether it has wings is open. Without them, add without: [wings]."
     },
     {
       "id": "sprite",
@@ -55,7 +55,7 @@
       "proposal": "Manycrown",
       "family": "quadruped-winged",
       "mesh": "none",
-      "needs": "Several neck chains with a head and a mouth socket each. Number of heads is open."
+      "needs": "A new module for extra necks, each with a head and a mouth socket. Number of heads is open."
     },
     {
       "id": "wyvern",
@@ -63,7 +63,7 @@
       "proposal": "Hookwing",
       "family": "biped-wingarm",
       "mesh": "partial",
-      "needs": "The owner's v.2 has rejected eyes and an open shell. Two legs, and the arms are the wings."
+      "needs": "A new mesh. Two legs, and the arms are the wings."
     },
     {
       "id": "cockatrice",

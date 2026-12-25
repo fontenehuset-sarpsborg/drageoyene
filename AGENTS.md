@@ -1,5 +1,7 @@
 # Arbeid med Dragon Isles
 
+**Ny produksjonsfase fra 25. desember 2026.** Arbeid med nye drager, rigging og det nye spillet starter i [`production/NOW.md`](production/NOW.md) og følger [`production/AGENTS.md`](production/AGENTS.md). Resten av denne filen gjelder prototypen og dagens portal.
+
 **Start i [`docs/development-center/ai/index.json`](docs/development-center/ai/index.json).** Åpne deretter filen for ditt laboratorium. Den viser status, versjoner, riktige kodefiler, kjente feil og hva du ikke har lov til. Les bare de notatene den peker på.
 
 **Fra 24. desember 2026 er hovedspillet fryst.** Nye funksjoner prøves, formes og godkjennes først i [Functions Lab](design/FUNCTIONS-LAB.md). Det gjelder både Claude og ChatGPT. Eieren godkjenner med ett trykk i portalen, og ingenting bygges inn i spillet før eieren har sagt at det skal åpnes. Begynn beskrivelsen av hver pull request med ett kort avsnitt på norsk om hva som er endret. Det vises i loggen eieren leser. Se [Godkjenning og logg](design/APPROVALS.md).

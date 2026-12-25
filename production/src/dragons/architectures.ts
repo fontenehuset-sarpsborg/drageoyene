@@ -8,6 +8,8 @@ export type Architecture = {
   name: string | null
   proposal: string
   family: string
+  /** Modules of the family this body does not have, such as wings. */
+  without: string[]
   mesh: 'delivered' | 'partial' | 'none'
   needs: string
 }
@@ -19,7 +21,7 @@ export function readArchitectures(raw: unknown): Architecture[] {
     const fail = (why: string): never => {
       throw new Error(`Architecture ${String(entry.id)}: ${why}`)
     }
-    const { id, name, proposal, family, mesh, needs } = entry
+    const { id, name, proposal, family, mesh, needs, without = [] } = entry
     if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{1,30}$/.test(id)) return fail('bad id')
     if (seen.has(id)) return fail('listed twice')
     seen.add(id)
@@ -28,8 +30,12 @@ export function readArchitectures(raw: unknown): Architecture[] {
       return fail('proposal and needs must be text')
     if (typeof family !== 'string' || !(family in families))
       return fail(`unknown rig family ${String(family)}`)
+    const modules = families[family]?.modules ?? {}
+    if (!Array.isArray(without) || without.some((m) => m === 'body' || !(String(m) in modules))) {
+      return fail('goes without a module the family does not have')
+    }
     if (mesh !== 'delivered' && mesh !== 'partial' && mesh !== 'none') return fail('unknown mesh state')
-    return { id, name, proposal, family, mesh, needs }
+    return { id, name, proposal, family, without: without.map(String), mesh, needs }
   })
 }
 

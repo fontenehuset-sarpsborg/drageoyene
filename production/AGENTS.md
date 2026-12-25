@@ -17,8 +17,8 @@ Aldri i det hele tatt: nøkler eller hemmelige lenker i kode, logg eller chat. F
 
 ## Slik jobber vi
 
-1. Én oppgave, én gren, én liten pull request. Skriv i `NOW.md` hvilke filer du tar, før du begynner.
-2. Meld fra i Kontoret når du starter, bytter arbeid, venter og er ferdig.
+1. Én oppgave, én gren, én liten pull request. Åpne pull requesten som utkast med en gang, og skriv hvilke filer du tar. Se på åpne pull requester før du begynner, så to ikke tar det samme.
+2. Meld fra i Kontoret når du starter, bytter arbeid, venter og er ferdig. Kommandoen står i [prototypens regler](../AGENTS.md#kontoret-meld-hva-du-gjør).
 3. Kjør `npm run check`. Se på det du har laget, ikke bare på testene.
 4. Start beskrivelsen av pull requesten med ett kort avsnitt på norsk. Skriv hva som er prøvd, hva som ikke er prøvd, og hva som er neste steg.
 5. Oppdater `NOW.md`. Nye beslutninger føres i [DECISIONS](docs/DECISIONS.md) med hvem som tok dem.

@@ -16,17 +16,17 @@ from pathlib import Path
 import bpy  # first: it brings bmesh and mathutils with it
 import bmesh
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 import motion  # noqa: E402
 
 SPINE = ["hips", "spine", "chest", "neck1", "neck2", "head"]
 LIMBS = {"hind": ["thigh", "shin", "hock", "toes"], "front": ["upperarm", "forearm", "hand"]}
-LENGTH = 6
 IK_LENGTH = {"hind": 3, "front": 2}
 
 
-def load(path):
+def load(path, length):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if path.suffix.lower() == ".fbx":
         bpy.ops.wm.fbx_import(filepath=str(path))
@@ -42,10 +42,10 @@ def load(path):
     bpy.context.view_layer.objects.active = mesh
     mesh.select_set(True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    # Every adult is six units long and stands on the ground, whatever the file used.
+    # The landmarks say how long the body is, whatever units the file used.
     corners = [Vector(c) for c in mesh.bound_box]
     size = max(c.x for c in corners) - min(c.x for c in corners)
-    mesh.data.transform(Matrix.Scale(LENGTH / size, 4) @ Matrix.Translation((0, 0, -min(c.z for c in corners))))
+    mesh.data.transform(Matrix.Scale(length / size, 4) @ Matrix.Translation((0, 0, -min(c.z for c in corners))))
     for material in mesh.data.materials:  # painted and matt, never shiny
         for node in material.node_tree.nodes:
             if node.type == "BSDF_PRINCIPLED":
@@ -113,6 +113,27 @@ def skeleton(marks):
     return arm
 
 
+def inside(mesh, arm):
+    """Share of the bones that lie inside the body. Wings are too thin to count."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    tree = BVHTree.FromBMesh(bm)
+    bones = [b for b in arm.data.bones if b.use_deform and not b.name.startswith("wing")]
+    hits = 0
+    for b in bones:
+        middle = (b.head_local + b.tail_local) / 2
+        # A point is inside when most straight lines out of it cross the surface an odd number of times.
+        votes = 0
+        for way in ((1, 0.13, 0.07), (0.05, 1, 0.11), (0.09, 0.04, 1)):
+            at, crossed, step = middle, 0, Vector(way).normalized()
+            while (hit := tree.ray_cast(at, step)[0]) is not None:
+                at, crossed = hit + step * 1e-4, crossed + 1
+            votes += crossed % 2
+        hits += votes >= 2
+    bm.free()
+    return round(hits / len(bones), 2)
+
+
 def close(bm):
     """Closes every hole and paints the patch like the rim. Returns edges left open."""
     open_edges = lambda: [e for e in bm.edges if e.is_boundary]
@@ -153,6 +174,7 @@ def weigh(mesh, arm):
     arm.select_set(True)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    fit = inside(mesh, arm)
     names = {g.index: g.name for g in mesh.vertex_groups}
     is_wing = lambda n: n.startswith("wing")
     is_head = lambda n: n in ("head", "neck1", "neck2")
@@ -179,7 +201,7 @@ def weigh(mesh, arm):
     bpy.ops.object.vertex_group_normalize_all(lock_active=False)
     bpy.ops.object.mode_set(mode="OBJECT")
     loose = sum(sum(g.weight for g in v.groups) < 0.5 for v in mesh.data.vertices)
-    return {"cut_faces": cut, "open_edges": still_open, "points_without_bone": loose}
+    return {"cut_faces": cut, "open_edges": still_open, "points_without_bone": loose, "bones_inside": fit}
 
 
 class Rig:
@@ -251,7 +273,7 @@ class Stretch:
     def __call__(self):
         shown = self.mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
         ratios = sorted((shown.vertices[a].co - shown.vertices[b].co).length / n for a, b, n in self.edges)
-        return {"p99": round(ratios[-len(ratios) // 100], 2), "max": round(ratios[-1], 1), "over_double": sum(r > 2 for r in ratios)}
+        return {"lowest": round(min(v.co.z for v in shown.vertices), 2), "p99": round(ratios[-len(ratios) // 100], 2), "max": round(ratios[-1], 1), "over_double": sum(r > 2 for r in ratios)}
 
 
 def bake(rig, stretch):
@@ -263,13 +285,14 @@ def bake(rig, stretch):
     arm.animation_data_create()
     report, actions = {}, []
     for name, (move, frames, repeats, hit) in motion.CLIPS.items():
-        solved, worst = [], 0
+        solved, worst, lowest = [], 0, 0
         for i in range(frames + 1):
             rig.rest()
             move(rig, i / frames)
             bpy.context.view_layer.update()
             solved.append({b.name: b.matrix.copy() for b in rig.bones})
-            worst = max(worst, stretch()["over_double"])
+            seen = stretch()
+            worst, lowest = max(worst, seen["over_double"]), min(lowest, seen["lowest"])
         rig.planted(False)
         action = bpy.data.actions.new(name)
         arm.animation_data.action = action
@@ -285,7 +308,7 @@ def bake(rig, stretch):
                     b.keyframe_insert("location", frame=i)
         arm.animation_data.action = None
         rig.planted(True)
-        report[name] = {"seconds": round(frames / motion.FPS, 3), "loop": repeats, **({"hitAt": hit} if hit else {}), "stretchedEdges": worst}
+        report[name] = {"seconds": round(frames / motion.FPS, 3), "loop": repeats, **({"hitAt": hit} if hit else {}), "stretchedEdges": worst, "lowest": lowest}
     rig.drop()
     for b in rig.bones:
         b.matrix_basis = Matrix()
@@ -330,7 +353,7 @@ def main():
         sys.exit("No movement library for " + marks["family"])
     name = marks["architecture"]
 
-    mesh = load(a.mesh)
+    mesh = load(a.mesh, marks["length"])
     arm = skeleton(marks)
     mesh.name, mesh.data.name, arm.name = "body", "body", name
     weights = weigh(mesh, arm)
@@ -358,7 +381,8 @@ def main():
     file = a.out / f"{name}.glb"
     bpy.ops.export_scene.gltf(filepath=str(file), export_animation_mode="NLA_TRACKS", export_image_format="JPEG", export_image_quality=88)
     report = {
-        "format": "dragon-rig-report", "version": 1, "architecture": name, "family": marks["family"],
+        "format": "dragon-rig-report", "version": 1, "architecture": name, "stage": marks["stage"], "variant": marks["variant"],
+        "family": marks["family"], "length": marks["length"],
         "source": {"sha256": hashlib.sha256(a.mesh.read_bytes()).hexdigest()},
         "file": {"name": file.name, "bytes": file.stat().st_size, "sha256": hashlib.sha256(file.read_bytes()).hexdigest()},
         "blender": bpy.app.version_string, "bones": len(arm.data.bones), "walkSpeed": round(motion.walk_speed(rig.leg), 3),

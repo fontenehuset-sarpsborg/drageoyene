@@ -31,7 +31,7 @@ Byggeklossene gir langt flere kombinasjoner enn vi trenger. Artene velges for h�
 | 8. Deler og drakter | `tools/blender/swap.py`, prøve | **Eieren godkjenner i grupper** | Kanskje, for nye deler |
 | 9. Arkiv og oversikt | Manifest | | Nei |
 
-Steg 5 og 6 tar rundt 15 sekunder per drage uten skjermkort. Landemerkene tok noen minutter per drage og kan trolig foreslås automatisk senere.
+Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok noen minutter per drage og kan trolig foreslås automatisk senere.
 
 ## Det prøven 25. desember viste
 
@@ -40,6 +40,7 @@ Steg 5 og 6 tar rundt 15 sekunder per drage uten skjermkort. Landemerkene tok no
 - Automatiske vekter på alle tre modellene, uten løse punkter eller hull. En kort stund hadde Titan et hull i halsen mens alle tester var grønne. Bildene avslørte det, og nå stopper kontrollen slike filer.
 - Samme hvile, gange, bitt og vingeslag på tre svært ulike kropper. Føttene styres mot bakken, og steglengden følger beinlengden.
 - Fargebytte på kroppen.
+- En modell som står feil vei, blir oppdaget: 40 % av beina lå inni kroppen, mot 100 % når den står riktig.
 - Resultatet åpnes i Three.js som én drage, ett materiale og ett tegnekall.
 
 **Virker ikke ennå:**
@@ -49,6 +50,13 @@ Steg 5 og 6 tar rundt 15 sekunder per drage uten skjermkort. Landemerkene tok no
 - Vinger foldes ikke pent. Membranen trenger egne bein eller en egen form.
 - Munnen kan ikke åpnes, og øynene kan ikke blunke.
 - Bittet er kort og litt stivt. Det er en prøve, ikke ferdig animasjon.
+
+**Beviser ikke ennå:**
+
+- At metoden tåler en annen kroppsplan. Alle tre har fire bein og to vinger.
+- At den er rask nok på telefon.
+- At den gir godkjente babyer og ungdrager.
+- At drage nummer 50 er like god. Landemerkene ble satt for hånd.
 
 ## Krav til neste referansebilder
 
@@ -68,15 +76,27 @@ Steg 5 og 6 tar rundt 15 sekunder per drage uten skjermkort. Landemerkene tok no
 | `biped-wingarm` | Wyvern, Cockatrice | Ikke prøvd |
 | `chain` | Serpent, og halser til Hydra | Ikke prøvd |
 
-Mech trenger harde deler med ett bein hver. Hydra trenger flere halskjeder. Begge arver resten av den firbente familien.
+Bare Classic, Titan og Strider er bevist. At de fire andre passer i den firbente familien, er **antatt**. Mech trenger harde deler med ett bein hver, og Hydra en ny modul for flere halser.
 
 ## Rekkefølge
 
-1. **Classic ferdig.** Munn, øyne, seks bevegelser til, ungdrage og baby.
-2. **Strider** med samme bevegelser og to drakter: Storm og Vann.
-3. **Wyvern** med nye referanser etter kravene over.
+1. **Avklar det usikre, uten kreditter.** Kan Classic få munn og blunk, eller må den lages på nytt? Virker en prøverigg på Wyvern v.2? Hva klarer telefonen?
+2. **Classic ferdig.** Lages på nytt etter kravene over hvis punkt 1 sier det. Så seks bevegelser til, ungdrage og baby.
+3. **Strider** med samme bevegelser og to drakter: Storm og Vann. Deretter **Wyvern** med nye referanser.
 4. **Delebytte** med én vinge, én hale og ett par horn laget som egne deler.
 5. **Titan** oppdatert, så **Serpent**.
 6. Hydra, Mech, Sprite, Drake og Cockatrice, én om gangen.
 
-Punkt 1 kan starte uten kreditter. Punkt 3 og 4 krever trolig generering.
+Punkt 1 koster ingen kreditter. Punkt 2 til 4 krever trolig generering, og eieren får prisen først.
+
+## Effekter
+
+Effekter lages i kode og festes til festepunktene, så én effekt virker på alle kropper.
+
+| Bibliotek | Eksempler | Når |
+| --- | --- | --- |
+| Element | Flamme, bobler, blader, gnister | Etter første drakt |
+| Angrep | Pust, bitt, nedslag | Kampprøven i fase 3 |
+| Sjeldenhet | Svakt lys, få partikler | Etter tre godkjente arter |
+
+Prototypen har elleve tydelige angrepseffekter i `src/lab/arena/magic.ts`. Formene kan gjenbrukes, men koden er bundet til enkeltarter.

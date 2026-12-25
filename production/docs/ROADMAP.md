@@ -6,10 +6,10 @@ Retningen er riktig. Prototypen er en uke gammel, så koden er billig å legge f
 
 Fire ting bør justeres, og alle er **forslag**:
 
-1. **En ny start fjerner ikke rot av seg selv.** Prototypen fikk fem kampmotorer på fire dager fordi hvert forsøk fikk sin egen kopi. Reglene i [TECHNICAL_LESSONS](TECHNICAL_LESSONS.md) er derfor kontrollert av maskin fra første dag.
+1. **En ny start fjerner ikke rot av seg selv.** Prototypen fikk fem kampmotorer på fire dager fordi hvert forsøk fikk sin egen kopi. De viktigste reglene i [TECHNICAL_LESSONS](TECHNICAL_LESSONS.md) kontrolleres derfor av maskin fra første dag. Resten er opp til den som ser over.
 2. **Én drage helt ferdig først.** Classic tas fra fil til godkjent voksen, ungdrage og baby med blikk, munn og lyd. Alt vi ikke har løst, dukker opp der. Deretter Strider, som viser gjenbruk, og Wyvern, som viser en ny riggfamilie.
 3. **En liten kampprøve hører til fase 3.** To drager som biter hverandre, er nok til å se om bevegelse, treffpunkt og kamera henger sammen. Kampreglene venter til fase 4.
-4. **Fjorten laboratorier og fjorten roller er for mange nå.** Vi begynner med [tre verktøy](DEVELOPMENT_CENTER.md) og [fem ansvar](../AGENTS.md).
+4. **Fjorten laboratorier og fjorten roller er for mange nå.** Vi begynner med [fem steder](DEVELOPMENT_CENTER.md), der tre er i bruk, og [fem ansvar](../AGENTS.md).
 
 **Den største risikoen er eierens tid.** 1000 arter i tre stadier er 3000 former å se på. Metoden må la eieren godkjenne arkitekturer, deler og drakter, og bare se over arter i grupper.
 
@@ -42,7 +42,7 @@ Bare eieren kan si at en fase er ferdig.
 ### Fase 1
 
 - [x] `npm run check` går på under ett minutt.
-- [x] En ødelagt drage blir stoppet av kontrollen, og testene viser det.
+- [x] En ødelagt drage blir stoppet av kontrollen. Fjernes en av de 22 reglene, feiler en test.
 - [ ] Hurtigtesten er grønn på GitHub.
 - [ ] Fundamentet ligger i eget repo.
 - [ ] Et prøvemiljø finnes på egen adresse, atskilt fra dagens spill.
@@ -71,15 +71,26 @@ Metoden er bevist når:
 
 - [ ] Én motor brukes av spill, server og laboratorium, og samme frø gir samme kamp.
 - [ ] Eieren har spilt minst ti kamper på telefon og vil spille flere.
+- [ ] Seks drager og effekter holder bildefrekvensen som ble satt i fase 2.
+- [ ] En kamp fra en feilmelding kan spilles av på nytt.
 
 ### Fase 5
 
 - [ ] En ny spiller klekker, steller, navngir og kjemper med en drage uten forklaring.
 - [ ] Spillet virker uten nett og etter en oppdatering uten tapt fremgang.
+- [ ] Første oppstart på mobilnett er målt og godtatt av eieren.
+- [ ] Dokumentene stemmer med det som er bygget.
 
 ### Fase 6 og 7
 
-Kriteriene skrives når fase 5 er spilt. Ingen masseproduksjon av drager før fase 2 er godkjent.
+Foreløpige porter. De gjøres konkrete når fase 5 er spilt.
+
+- [ ] Hvert nytt system bruker den samme kjernen, dataformatene og lagringen.
+- [ ] En ny art kan legges til uten endring i koden.
+- [ ] Eieren kan se over tjue arter på én økt.
+- [ ] Kvaliteten på art nummer 50 er godkjent mot art nummer 5 side om side.
+
+Ingen masseproduksjon av drager før fase 2 er godkjent.
 
 ## Avhengigheter
 

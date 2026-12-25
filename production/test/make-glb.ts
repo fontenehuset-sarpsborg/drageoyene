@@ -1,17 +1,18 @@
 /** Builds tiny GLB files for the tests, so no private dragon is needed in public. */
-import { families, sockets } from '../src/dragons/families.ts'
+import { families, required, sockets } from '../src/dragons/families.ts'
 
 type Change = (gltf: Record<string, unknown> & { nodes: { name: string }[] }) => void
 
 export function makeGlb(change: Change = () => {}): Uint8Array {
   const family = families['quadruped-winged']
   if (!family) throw new Error('missing family')
-  const names = [...family.bones, ...sockets]
+  const needs = required(family)
+  const names = [...needs.bones, ...sockets]
   const gltf = {
     asset: { version: '2.0' },
     nodes: [...names.map((name) => ({ name })), { name: 'body', mesh: 0, skin: 0 }],
     skins: [{ joints: names.map((_, i) => i) }],
-    materials: [{}],
+    materials: [{ pbrMetallicRoughness: { metallicFactor: 0 } }],
     meshes: [
       { primitives: [{ attributes: { POSITION: 0, WEIGHTS_0: 2, JOINTS_0: 2 }, indices: 1, material: 0 }] },
     ],
@@ -21,7 +22,7 @@ export function makeGlb(change: Change = () => {}): Uint8Array {
       { count: 300, componentType: 5126, type: 'VEC4' },
       { count: 10, componentType: 5126, type: 'SCALAR', min: [0], max: [1.5] },
     ],
-    animations: family.clips.map((name) => ({
+    animations: needs.clips.map((name) => ({
       name,
       samplers: [{ input: 3 }],
       channels: [{ target: { path: 'rotation' } }],

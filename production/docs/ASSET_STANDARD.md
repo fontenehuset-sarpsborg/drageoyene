@@ -1,15 +1,15 @@
 # Standard for dragefiler
 
-Kontrolleres av `npm run assets -- <mappe>`. **Feil** stopper filen. **Advarsler** er foreløpige grenser som skal settes på nytt når eierens telefon er målt.
+Kontrolleres av `npm run assets -- <mappe>`. Hver regel under har sin egen test. **Feil** stopper filen. **Advarsler** er foreløpige grenser som skal settes på nytt når eierens telefon er målt.
 
 ## Fil og rom
 
 | Tema | Regel | Kontroll |
 | --- | --- | --- |
-| Format | Én GLB med alt inni. Ingen Meshopt eller KTX2 ennå, fordi portalen ikke kan vise det. | Feil ved løse bilder |
-| Mål | En voksen drage er 6 enheter lang. Ekte størrelse i spillet settes i data. | Feil utenfor 5,5 til 6,5 |
-| Retning | I filen: +X mot snuten, +Y opp, +Z mot dragens høyre. | Følger av riggverktøyet |
-| Nullpunkt | På bakken, midt under dragen. | Feil hvis føttene ikke står på 0 |
+| Format | Én GLB med alt inni. Ingen Meshopt eller KTX2 ennå, fordi portalen ikke kan vise det. | Feil ved løse bilder og ved utvidelser |
+| Mål | En voksen drage er 6 enheter lang. Andre stadier har egen lengde i landemerkefilen. Ekte størrelse i spillet settes i data. | Feil ved mer enn 0,5 fra oppgitt lengde |
+| Retning | I filen: +X mot snuten, +Y opp, +Z mot dragens høyre. | Feil hvis under 85 % av beina ligger inni kroppen |
+| Nullpunkt | På bakken, midt under dragen. | Feil hvis føttene ikke står på 0, eller dragen ikke er midtstilt |
 | Skall | Ett tett skall per del. | Feil ved åpne kanter eller punkter uten bein, fra riggrapporten |
 
 glTF anbefaler +Z framover. Vi bruker +X fordi alle eksisterende modeller, skulpturer og prototypen gjør det.
@@ -19,6 +19,7 @@ glTF anbefaler +Z framover. Vi bruker +X fordi alle eksisterende modeller, skulp
 - Bein har faste navn per familie, se `src/dragons/families.ts`. Venstre og høyre heter `.L` og `.R`.
 - Three.js fjerner punktum i navn når filen lastes. Bruk `loadedName()`.
 - Høyst fire bein påvirker hvert punkt.
+- En familie består av moduler. En arkitektur uten vinger skriver `"without": ["wings"]`, og kontrollen krever da verken vingebein eller vingeslag.
 - Ny riggfamilie: legg den til som `planned`, bevis den på én ekte modell, og sett den så til `proven`. Kontrollen avviser familier som ikke er bevist.
 
 ## Festepunkter
@@ -31,13 +32,15 @@ glTF anbefaler +Z framover. Vi bruker +X fordi alle eksisterende modeller, skulp
 | `socket.back` | Ryggdeler og effekter |
 | `socket.tailtip` | Flamme, finne og haleangrep |
 
-Kollisjonsformer og kameraankre legges til når kampprøven i fase 3 viser hva som trengs.
+Yttergrenser regnes ut av bevegelsene når filen lastes, fordi vingene går langt utenfor hvilestillingen. Kollisjonsformer og kameraankre legges til når kampprøven i fase 3 viser hva som trengs.
 
 ## Bevegelser
 
 - Navnene er små engelske ord: `idle`, `walk`, `bite`, `flap`. Neste: `run`, `turn`, `hit`, `sleep`, `fly`, `greet`.
 - Bevegelser står på stedet. Spillet flytter dragen med `walkSpeed` fra manifestet, så føttene ikke glir.
 - Et klipp starter på tid 0. Et klipp som gjentas, har samme første og siste stilling.
+- Ingen del skal synke mer enn 0,12 enheter under bakken. Det gir en advarsel.
+- **Flukt:** klippet `fly` gjelder dragen i lufta, med føttene løftet. Spillet bestemmer høyden. Avgang og landing blir egne klipp når de trengs.
 - Angrep har `hitAt`, andelen av klippet der treffet skjer.
 
 ## Foreløpige grenser
@@ -53,13 +56,15 @@ Tegnekall gjelder én drage uten skygge. LOD og teksturkomprimering tas inn hvis
 
 ## Teksturer
 
+- Ett sett UV-koordinater per del, uten speiling på merker som skal være ulike.
 - Én fargetekstur. Ingen malte skarpe skygger, for de blir feil når dragen snur seg.
-- Matt overflate: metall 0, ruhet 0,8.
+- Matt overflate: metall 0, ruhet 0,8. Metall over 0 er en feil.
 - **Kommer:** en maske med fire områder (kropp, buk, aksent og detaljer), så en drakt kan byttes uten å farge buken.
 
 ## Opphav og versjon
 
 - Filen heter fingeravtrykket sitt. En ny fil er en ny versjon, aldri en erstatning.
+- ID-en er arkitektur, stadium og variant, for eksempel `classic-adult-base`. Verktøyet legger til nye versjoner og rører aldri en linje som finnes.
 - Manifestet peker på modellen den er laget av, hvor den kom fra og hvilke rettigheter som gjelder.
 - Verktøy skriver alltid `draft`. Bare eieren kan gjøre den til `approved`.
 
