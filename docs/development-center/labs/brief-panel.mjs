@@ -14,7 +14,7 @@ export function briefPanel(ws,lab,own={}){
   let refs=own.refs?own.refs.filter(id=>ws.get(id)):picked.for(lab.id).filter(id=>ws.get(id))
   if(!refs.length)refs=mine.filter(r=>r.priority===1||r.favorite).map(r=>r.id)
   const pool=[...new Map([...refs.map(id=>ws.get(id)),...mine].filter(Boolean).map(r=>[r.id,r])).values()]
-  const task=el('textarea',{rows:4,maxlength:4000,placeholder:'For eksempel: Lag en ny plassering av angrepsknappene som er lettere å nå med én hånd.'})
+  const task=el('textarea',{rows:4,'data-keep':own.id?'brief':null,maxlength:4000,placeholder:'For eksempel: Lag en ny plassering av angrepsknappene som er lettere å nå med én hånd.'})
   const versions=versionsOf(ws,lab).filter(only),base=el('select',{},el('option',{value:''},'Ingen bestemt versjon'),versions.map(v=>el('option',{value:v.id},(v.letter||'')+' · '+v.name)))
   const out=el('textarea',{class:'brief',rows:12,readonly:true,'aria-label':'Ferdig oppdrag'}),say=el('p',{class:'count said',role:'status'}),result=el('div',{class:'stackform',hidden:true})
   const count=el('span',{})

@@ -20,7 +20,9 @@ export async function openModel(file:Blob,name:string,beside:Map<string,Blob>=ne
     const b=beside.get(plain(url));if(!b)return nothing
     const u=URL.createObjectURL(b);made.push(u);return u
   })
-  try{return await open(file,name,manager,beside)}finally{setTimeout(()=>made.forEach(u=>URL.revokeObjectURL(u)),30000)}
+  // OBJ and FBX hand over the shape before the pictures are there. Wait for them.
+  const all=new Promise<void>(ok=>{manager.onLoad=()=>ok()});manager.itemStart('model')
+  try{const o=await open(file,name,manager,beside);manager.itemEnd('model');if(/\.(obj|fbx)$/i.test(name))await Promise.race([all,new Promise(ok=>setTimeout(ok,20000))]);return o}finally{setTimeout(()=>made.forEach(u=>URL.revokeObjectURL(u)),30000)}
 }
 export const readModel=async(file:Blob,name:string)=>(await openModel(file,name)).root
 const decoders=new URL('./draco/',import.meta.url).href
@@ -38,7 +40,10 @@ async function open(file:Blob,name:string,manager:T.LoadingManager,beside:Map<st
   if(ext==='glb'||ext==='gltf'){
     // The decoder runs in a worker and is only fetched when a file needs it.
     const draco=new DRACOLoader(manager).setDecoderPath(decoders).setDecoderConfig({type:'js'})
-    try{const g=await new GLTFLoader(manager).setDRACOLoader(draco).parseAsync(ext==='glb'?bytes:text(),'');return {root:g.scene??g.scenes[0],clips:g.animations}}finally{draco.dispose()}
+    try{const g=await new GLTFLoader(manager).setDRACOLoader(draco).parseAsync(ext==='glb'?bytes:text(),'');let root:T.Object3D|undefined=g.scene??g.scenes[0]
+      // A file may leave out the scene. Then every loose part belongs to it.
+      if(!root){const nodes=(g.parser.json.nodes||[]) as {children?:number[]}[],inner=new Set(nodes.flatMap(n=>n.children||[]));root=new T.Group();for(let i=0;i<nodes.length;i++)if(!inner.has(i))root.add(await g.parser.getDependency('node',i))}
+      return {root,clips:g.animations}}finally{draco.dispose()}
   }
   const still=(root:T.Object3D)=>({root,clips:[] as T.AnimationClip[]})
   if(ext==='stl'){const m=solid(new STLLoader().parse(bytes));m.rotation.x=-Math.PI/2;const g=new T.Group();g.add(m);return still(g)}
@@ -52,3 +57,8 @@ async function open(file:Blob,name:string,manager:T.LoadingManager,beside:Map<st
   throw Error('Unsupported format')
 }
 export {facts} from './facts'
+export function dispose(root:T.Object3D){
+  const done=new Set<any>(),drop=(x:any)=>{if(x&&!done.has(x)){done.add(x);x.dispose?.()}}
+  root.traverse(o=>{const m=o as any;if(!m.geometry)return;drop(m.geometry);m.skeleton?.dispose?.()
+    for(const x of [m.material].flat())if(x){for(const v of Object.values(x))if((v as any)?.isTexture){(v as any).source?.data?.close?.();drop(v)}drop(x)}})
+}

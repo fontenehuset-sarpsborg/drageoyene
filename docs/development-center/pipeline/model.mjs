@@ -2,6 +2,7 @@
 // in is a version of it, saved once and never changed. A version is the studio's
 // ordinary version record, so signatures, sharing and backup already cover it.
 import {versionsOf,journeyOf,judge} from '../labs/versions.mjs'
+import {production,productionOf,contentHash} from '../approval.mjs'
 import {extension} from '../store.mjs'
 import {needs,openGLB,baseName} from './gltf.mjs'
 
@@ -38,26 +39,33 @@ export async function group(files){
   return {groups:out,refused}
 }
 
-// Production status. The last three come only from the owner's signature.
-export const statuses=Object.freeze([
-  ['imported','Imported','Filen er lagret.'],['awaiting-validation','Awaiting Validation','Den tekniske kontrollen er ikke kjørt.'],['validation-failed','Validation Failed','Kontrollen fant feil i filen.'],
-  ['technically-validated','Technically Validated','Filen er hel. Det sier ikke noe om hvordan den ser ut.'],['awaiting-review','Awaiting Visual Review','Klar for at du ser på den.'],['changes-requested','Changes Requested','Du har bedt om endringer.'],
-  ['owner-approved','Owner Approved','Du har godkjent den med signatur.'],['game-ready','Game Ready','Du har gitt lov til å bygge den inn.'],['integrated','Integrated','Den er i spillet.']])
-export const statusName=id=>statuses.find(s=>s[0]===id)?.[1]||'Imported'
-export function production(v,journey,report){
-  const s=journey?.status
-  if(s==='integrated')return 'integrated';if(s==='ready')return 'game-ready';if(s==='approved')return 'owner-approved';if(s==='rejected')return 'changes-requested'
-  if(!report)return formatOf(v)==='source'?'imported':'awaiting-validation'
-  if(report.status==='failed')return 'validation-failed'
-  return v.stage==='testing'?'awaiting-review':'technically-validated'
+export {production as statuses}
+export const statusName=id=>production.find(s=>s[0]===id)?.[1]||'Imported'
+// What a model is said to be follows each version, so the signature covers it.
+export const claims=['category','arch','species','age']
+const claim=x=>claims.map(k=>x?.[k]||'').join('|')
+// One pass over the library serves every question asked in the same moment.
+const index=new WeakMap()
+function shelf(ws){
+  let m=index.get(ws)
+  if(!m){m=new Map();for(const v of versionsOf(ws,assetLab))if(v.asset&&mainFile(v)){if(!m.has(v.asset))m.set(v.asset,[]);m.get(v.asset).push(v)}
+    for(const l of m.values())l.sort((a,b)=>a.added.localeCompare(b.added)||a.id.localeCompare(b.id));index.set(ws,m);setTimeout(()=>{if(index.get(ws)===m)index.delete(ws)},0)}
+  return m
 }
-const rank=v=>[String(v.letter||'').length,String(v.letter||'')]
-export const versionsFor=(ws,id)=>versionsOf(ws,assetLab).filter(v=>v.asset===id).sort((a,b)=>rank(a)[0]-rank(b)[0]||rank(a)[1].localeCompare(rank(b)[1]))
-export const checkOf=(ws,v)=>ws.all('evidence',e=>e.lab==='assets'&&e.version===v.id&&e.kind==='auto'&&e.report)[0]||null
+export const versionsFor=(ws,id)=>shelf(ws).get(id)||[]
+// A report counts only for the exact content it was made for.
+const checks=new WeakMap()
+export async function refresh(ws){
+  await judge(ws,assetLab)
+  const by=new Map(),out=new Map();for(const e of ws.all('evidence',e=>e.lab==='assets'&&e.kind==='auto'&&e.report)){if(!by.has(e.version))by.set(e.version,[]);by.get(e.version).push(e)}
+  for(const v of ws.all('version',v=>v.lab==='assets')){const mine=by.get(v.id);if(!mine)continue;const now=await contentHash(v),e=mine.filter(e=>e.content===now).sort((a,b)=>b.updated.localeCompare(a.updated))[0];if(e)out.set(v.id,e)}
+  checks.set(ws,out);index.delete(ws)
+}
+export const checkOf=(ws,v)=>checks.get(ws)?.get(v.id)||null
 export const reportOf=(ws,v)=>checkOf(ws,v)?.report||null
-export const statusOf=(ws,v)=>production(v,journeyOf(ws,v.id,assetLab),reportOf(ws,v))
+export const moved=(ws,v)=>claim(ws.get(v.asset))!==claim(v)
+export const statusOf=(ws,v)=>productionOf({status:journeyOf(ws,v.id,assetLab)?.status,stage:v.stage,report:reportOf(ws,v)?.status,viewable:formatOf(v)!=='source',moved:moved(ws,v)})
 export const newest=(ws,id)=>versionsFor(ws,id).at(-1)||null
-export const refresh=ws=>judge(ws,assetLab)
 // Advice that is still open, for the people and AIs that will fix it.
 export const advice=report=>(report?.findings||[]).filter(f=>f.level==='failed'||f.level==='warning').map(f=>f.label+': '+f.text)
 // Architectures: the project's list with what the owner has registered on top.

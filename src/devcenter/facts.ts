@@ -11,7 +11,7 @@ export function facts({root,clips}:Opened,format:string){
     if(!m.isMesh)return
     const g=m.geometry,list=Array.isArray(m.material)?m.material:[m.material]
     if(!geometries.has(g)){geometries.add(g);vertices+=g.attributes.position?.count||0}
-    triangles+=Math.floor((g.index?.count??g.attributes.position?.count??0)/3);drawCalls+=Array.isArray(m.material)?Math.max(1,g.groups.length):1
+    triangles+=Math.floor((g.index?.count??g.attributes.position?.count??0)/3)*((o as T.InstancedMesh).isInstancedMesh?(o as T.InstancedMesh).count:1);drawCalls+=Array.isArray(m.material)?Math.max(1,g.groups.length):1
     if(!g.attributes.normal)bare++
     if(names.length<40&&o.name)names.push(o.name.slice(0,60))
     for(const x of list)if(x){materials.add(x);for(const v of Object.values(x))if((v as any)?.isTexture){const t=v as T.Texture;if(!pictures.has(t.source)){const i:any=t.source?.data;pictures.set(t.source,{name:t.name||'Tekstur',format:null,width:i?.width>1?i.width:null,height:i?.height>1?i.height:null,bytes:null})}}}

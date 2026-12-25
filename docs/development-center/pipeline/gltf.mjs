@@ -63,6 +63,8 @@ export function analyse(bytes,ext,files=new Map()){
   const list=k=>arr(json[k])
   const buffers=list('buffers').map((b,i)=>{
     const got=typeof b?.uri==='string'?b.uri.startsWith('data:')?fromData(b.uri):files.get(base(b.uri)):i===0?bin:null
+    // A stand-in for compressed data holds nothing of its own.
+    if(!got&&b?.extensions?.EXT_meshopt_compression)return null
     if(!got){bad('buffer',b?.uri?'Filen «'+base(b.uri)+'» mangler. Legg den ved når du importerer.':'Modelldataene mangler i filen.');return null}
     if(got.length<num(b.byteLength)){bad('buffer','Modelldataene er kortere enn de skal være.')}
     return got
@@ -73,21 +75,39 @@ export function analyse(bytes,ext,files=new Map()){
   function numbers(i,want){
     const a=accessor(i);if(!a||!types[a.type]||!sizes[a.componentType])return null
     const w=types[a.type],s=sizes[a.componentType],n=a.count;if(!Number.isInteger(n)||n<0||n>5e7)return null
-    if(a.bufferView==null)return a.sparse?null:new Float32Array(n*w)
+    if(want&&w!==want)return null
+    if(a.bufferView==null)return sparse(a,new Float32Array(n*w),w,n)
     const v=view(a.bufferView);if(!v)return null
     const step=v.stride||w*s,from=num(a.byteOffset);if(n&&from+(n-1)*step+w*s>v.data.length){bad('accessor','Modelldata mangler for en del av overflaten.');return null}
-    if(want&&w!==want)return null
     const d=new DataView(v.data.buffer,v.data.byteOffset,v.data.byteLength),read={5120:p=>d.getInt8(p),5121:p=>d.getUint8(p),5122:p=>d.getInt16(p,true),5123:p=>d.getUint16(p,true),5125:p=>d.getUint32(p,true),5126:p=>d.getFloat32(p,true)}[a.componentType]
     const top={5120:127,5121:255,5122:32767,5123:65535}[a.componentType],k=a.normalized&&top?1/top:1,out=a.componentType===5125?new Uint32Array(n*w):new Float32Array(n*w)
     for(let e=0;e<n;e++)for(let c=0;c<w;c++)out[e*w+c]=read(from+e*step+c*s)*k
+    return a.sparse?sparse(a,out,w,n):out
+  }
+  // A few values stored on their own on top of the rest.
+  function sparse(a,out,w,n){
+    if(!a.sparse)return out
+    const s=a.sparse,m=s.count,at=view(s.indices?.bufferView),to=view(s.values?.bufferView),is=sizes[s.indices?.componentType],vs=sizes[a.componentType],i0=num(s.indices?.byteOffset),v0=num(s.values?.byteOffset)
+    if(!Number.isInteger(m)||m<0||!at||!to||!is||i0+m*is>at.data.length||v0+m*w*vs>to.data.length||a.componentType!==5126)return null
+    const I=new DataView(at.data.buffer,at.data.byteOffset),V=new DataView(to.data.buffer,to.data.byteOffset)
+    for(let e=0;e<m;e++){const k=is===4?I.getUint32(i0+e*4,true):is===2?I.getUint16(i0+e*2,true):I.getUint8(i0+e);if(k>=n)return null;for(let c=0;c<w;c++)out[k*w+c]=V.getFloat32(v0+(e*w+c)*4,true)}
     return out
+  }
+  // Data nobody counts must still be inside the file, or no program can open it.
+  function inside(i,what){
+    if(i==null)return
+    const a=accessor(i),w=types[a?.type],s=sizes[a?.componentType];if(!a||!w||!s||!Number.isInteger(a.count)||a.count<0){bad('accessor',what+' mangler data.');return}
+    if(a.bufferView==null)return
+    const raw=list('bufferViews')[a.bufferView];if(raw?.extensions?.EXT_meshopt_compression)return
+    const v=view(a.bufferView);if(!v){bad('accessor',what+' mangler data.');return}
+    if(a.count&&num(a.byteOffset)+(a.count-1)*(v.stride||w*s)+w*s>v.data.length)bad('accessor',what+' peker utenfor filen.')
   }
   // Pictures
   const images=list('images').map((im,i)=>{
     const data=im?.bufferView!=null?view(im.bufferView)?.data:typeof im?.uri==='string'?im.uri.startsWith('data:')?fromData(im.uri):files.get(base(im.uri)):null
     const name=String(im?.name||(im?.uri&&!im.uri.startsWith('data:')?base(im.uri):'Tekstur '+(i+1))).slice(0,80)
     if(!data){bad('texture',im?.uri&&!im.uri.startsWith('data:')?'Teksturen «'+base(im.uri)+'» mangler.':'Teksturen «'+name+'» mangler innhold.');return {name,format:null,width:null,height:null,bytes:null}}
-    const p=picture(data);if(!p||!p.width||!p.height)bad('picture','Teksturen «'+name+'» kan ikke leses.')
+    const p=picture(data);if(!p||!p.width||!p.height||p.format==='PNG'&&!text(data.subarray(-64)).includes('IEND'))bad('picture','Teksturen «'+name+'» kan ikke leses.')
     return {name,format:p?.format??null,width:p?.width??null,height:p?.height??null,bytes:data.length}
   })
   const used=new Set()
@@ -100,9 +120,11 @@ export function analyse(bytes,ext,files=new Map()){
     if(!a){bad('position','En del av modellen mangler form.');return {vertices:0,triangles:0,min:null,max:null}}
     if(p.material!=null&&!list('materials')[p.material])bad('material','En del av modellen peker på et materiale som ikke finnes.')
     if(p.material==null)loose++
+    if(!draco){for(const [k,i] of Object.entries(p.attributes))if(k!=='POSITION')inside(i,'Overflaten ('+String(k).slice(0,20)+')');for(const t of arr(p.targets))for(const i of Object.values(t||{}))inside(i,'En formendring')}
+    const unit=a.normalized?1/({5120:127,5121:255,5122:32767,5123:65535}[a.componentType]||1):1
     const idx=p.indices!=null?accessor(p.indices):null;if(p.indices!=null&&!idx)bad('index','En del av modellen mangler trekanter.')
     const n=num(idx?.count,num(a.count)),mode=p.mode??4,triangles=mode===4?Math.floor(n/3):mode===5||mode===6?Math.max(0,n-2):0
-    const out={points:p.attributes.POSITION,vertices:num(a.count),triangles,uv:p.attributes.TEXCOORD_0!=null,normal:p.attributes.NORMAL!=null,skin:p.attributes.JOINTS_0!=null,min:arr(a.min).length===3?a.min:null,max:arr(a.max).length===3?a.max:null,positions:null}
+    const out={points:p.attributes.POSITION,vertices:num(a.count),triangles,uv:p.attributes.TEXCOORD_0!=null,normal:p.attributes.NORMAL!=null,skin:p.attributes.JOINTS_0!=null,min:arr(a.min).length===3?a.min.map(x=>num(x)*unit):null,max:arr(a.max).length===3?a.max.map(x=>num(x)*unit):null,positions:null}
     if(draco||meshopt){packed=true;return out}
     const xyz=numbers(p.attributes.POSITION,3)
     if(!xyz){bad('position','Formen kan ikke leses for en del av modellen.');return out}
@@ -115,7 +137,13 @@ export function analyse(bytes,ext,files=new Map()){
   // Where every node stands at rest, for skeletons.
   const world=new Map(),parentOf=new Map();list('nodes').forEach((n,i)=>{for(const c of arr(n?.children))if(!parentOf.has(c))parentOf.set(c,i)})
   function placed(i,depth=0){if(world.has(i))return world.get(i);const n=list('nodes')[i];if(!n||depth>500)return identity;const p=parentOf.get(i),m=p==null?matrix(n):multiply(placed(p,depth+1),matrix(n));world.set(i,m);return m}
-  const skins=list('skins').map(s=>{const inv=s?.inverseBindMatrices!=null?numbers(s.inverseBindMatrices,16):null;return arr(s?.joints).map((j,k)=>multiply(placed(j),inv&&inv.length>=k*16+16?[...inv.subarray(k*16,k*16+16)]:identity))})
+  const skins=list('skins').map(s=>{const inv=(inside(s?.inverseBindMatrices,'Skjelettet'),s?.inverseBindMatrices!=null)?numbers(s.inverseBindMatrices,16):null;return arr(s?.joints).map((j,k)=>multiply(placed(j),inv&&inv.length>=k*16+16?[...inv.subarray(k*16,k*16+16)]:identity))})
+  // One mesh drawn many times from a list of places.
+  function repeats(n){
+    const a=n.extensions?.EXT_mesh_gpu_instancing?.attributes;if(!a)return null
+    const t=a.TRANSLATION!=null&&numbers(a.TRANSLATION,3),q=a.ROTATION!=null&&numbers(a.ROTATION,4),s=a.SCALE!=null&&numbers(a.SCALE,3),count=Math.min(2e5,Math.max(t?t.length/3:0,q?q.length/4:0,s?s.length/3:0))
+    return count?Array.from({length:count},(_,i)=>matrix({translation:t?[...t.subarray(i*3,i*3+3)]:null,rotation:q?[...q.subarray(i*4,i*4+4)]:null,scale:s?[...s.subarray(i*3,i*3+3)]:null})):null
+  }
   // Walk the scene. A node may only be reached once.
   const nodes=list('nodes'),scene=list('scenes')[num(json.scene)],seen=new Set(),low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity],names=[]
   const counted=new Set();let drawn=0,vertices=0,triangles=0,degenerate=0,exact=true,instances=0,cut=false
@@ -130,14 +158,18 @@ export function analyse(bytes,ext,files=new Map()){
     const m=multiply(parent,matrix(n)),mesh=n.mesh!=null?meshes[n.mesh]:null
     if(n.mesh!=null&&!mesh)bad('node','En del av modellen peker på en form som ikke finnes.')
     if(mesh){
-      instances++;if(names.length<40)names.push(String(n.name||list('meshes')[n.mesh].name||'').slice(0,60))
+      const copies=repeats(n);instances+=copies?.length??1;if(names.length<40)names.push(String(n.name||list('meshes')[n.mesh].name||'').slice(0,60))
       // A skinned mesh ignores its own node and follows its bones instead.
       const at=n.skin!=null?identity:m
       for(const p of mesh){
-        drawn++;if(!counted.has(p.points)){counted.add(p.points);vertices+=p.vertices}triangles+=p.triangles;degenerate+=p.flat||0
-        const grow=(x,y,z)=>{const q=point(at,x,y,z);for(let k=0;k<3;k++){if(q[k]<low[k])low[k]=q[k];if(q[k]>high[k])high[k]=q[k]}}
+        drawn++;if(!counted.has(p.points)){counted.add(p.points);vertices+=p.vertices}triangles+=p.triangles*(copies?.length??1);degenerate+=p.flat||0
+        const put=(x,y,z,m)=>{const q=point(m,x,y,z);for(let k=0;k<3;k++){if(q[k]<low[k])low[k]=q[k];if(q[k]>high[k])high[k]=q[k]}},grow=(x,y,z)=>put(x,y,z,at)
+        const corners=f=>{for(const x of [p.min[0],p.max[0]])for(const y of [p.min[1],p.max[1]])for(const z of [p.min[2],p.max[2]])f(x,y,z)}
         const bones=n.skin!=null&&skins[n.skin]
-        if(bones&&p.positions&&p.joints&&p.weights&&budget.n>0){
+        if(copies){
+          if(p.positions&&!p.min){p.min=[Infinity,Infinity,Infinity];p.max=[-Infinity,-Infinity,-Infinity];for(let e=0;e<p.positions.length;e++){const k=e%3;p.min[k]=Math.min(p.min[k],p.positions[e]);p.max[k]=Math.max(p.max[k],p.positions[e])}}
+          exact=false;if(p.min&&p.max)for(const c of copies.slice(0,20000)){const q=multiply(at,c);corners((x,y,z)=>put(x,y,z,q))}
+        }else if(bones&&p.positions&&p.joints&&p.weights&&budget.n>0){
           budget.n-=p.positions.length*4
           for(let e=0,w=0;e<p.positions.length;e+=3,w+=4){
             let X=0,Y=0,Z=0,sum=0
@@ -145,7 +177,7 @@ export function analyse(bytes,ext,files=new Map()){
             if(sum>0)grow(X/sum,Y/sum,Z/sum)
           }
         }else if(p.positions&&budget.n>0){budget.n-=p.positions.length;for(let e=0;e<p.positions.length;e+=3)grow(p.positions[e],p.positions[e+1],p.positions[e+2])}
-        else if(p.min&&p.max){exact=false;for(const x of [p.min[0],p.max[0]])for(const y of [p.min[1],p.max[1]])for(const z of [p.min[2],p.max[2]])grow(x,y,z)}
+        else if(p.min&&p.max){exact=false;if(bones)for(const b of bones)corners((x,y,z)=>put(x,y,z,b));else corners(grow)}
         else exact=false
       }
     }
@@ -153,7 +185,7 @@ export function analyse(bytes,ext,files=new Map()){
   }
   if(cut)bad('node','Modellen har for mange nivåer til å kontrolleres helt.')
   const joints=new Set(list('skins').flatMap(s=>arr(s?.joints)));for(const j of joints)if(!nodes[j])bad('skin','Skjelettet peker på et ledd som ikke finnes.')
-  const animations=list('animations').map((a,i)=>{let end=0;for(const s of arr(a?.samplers)){const t=accessor(s?.input);if(!t){bad('animation','En animasjon mangler tidspunkter.');continue}end=Math.max(end,num(arr(t.max)[0]))}for(const c of arr(a?.channels))if(c?.target?.node!=null&&!nodes[c.target.node])bad('animation','En animasjon styrer en del som ikke finnes.');return {name:String(a?.name||'Animasjon '+(i+1)).slice(0,80),seconds:Math.round(end*1000)/1000,channels:arr(a?.channels).length}})
+  const animations=list('animations').map((a,i)=>{let end=0;for(const s of arr(a?.samplers)){const t=accessor(s?.input);inside(s?.input,'En animasjon');inside(s?.output,'En animasjon');if(!t){bad('animation','En animasjon mangler tidspunkter.');continue}end=Math.max(end,num(arr(t.max)[0]))}for(const c of arr(a?.channels))if(c?.target?.node!=null&&!nodes[c.target.node])bad('animation','En animasjon styrer en del som ikke finnes.');return {name:String(a?.name||'Animasjon '+(i+1)).slice(0,80),seconds:Math.round(end*1000)/1000,channels:arr(a?.channels).length}})
   const box=low[0]<=high[0]?{min:low.map(round),max:high.map(round),size:low.map((x,k)=>round(high[k]-x)),exact}:null
   const required=arr(json.extensionsRequired).map(String)
   const all=meshes.flat()

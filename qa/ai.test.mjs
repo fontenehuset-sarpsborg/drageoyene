@@ -1,4 +1,6 @@
 import {test} from 'node:test'
+// The Asset Pipeline's own tests run together with these.
+import './pipeline.test.mjs'
 import assert from 'node:assert/strict'
 import {readdirSync,readFileSync,existsSync} from 'node:fs'
 import {briefData,briefText,labData,library,forbidden} from '../docs/development-center/brief.mjs'

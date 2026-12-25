@@ -16,6 +16,10 @@ export function reportData(r){
   return {status:r.status,rules:r.rules,profile:r.profile,limits:r.limits,facts:{format:f.format,triangles:f.triangles,vertices:f.vertices,meshes:f.meshes,materials:f.materials,drawCalls:f.drawCalls,bytes:r.bytes,bones:f.bones,animations:f.animations?.slice(0,20).map(a=>({name:quote(a.name,60),seconds:a.seconds}))??null,textures:f.textures?.slice(0,12).map(t=>({name:quote(t.name,60),width:t.width,height:t.height,format:t.format}))??null,size:f.box?.size??null},
     findings:r.findings.filter(x=>x.level==='failed'||x.level==='warning').map(x=>({id:x.id,level:x.level,kind:x.kind,text:quote(x.label+': '+x.text,300),value:x.value??null,limit:x.limit??null}))}
 }
+const promise=Object.freeze({runs:false,pays:false,approves:false,note:'A job is a description. A person must start it. The result comes back as a new version and is not approved.'})
+// A stored job may have been changed by others. Whatever it says, it still
+// starts nothing and has no permissions.
+export const safeJob=d=>d?.format===jobFormat&&d.version===jobVersion&&d.source?.original?{...d,state:'draft',permissions:promise,log:[]}:null
 export function buildJob(ws,{id,version,asset,format='glb',outcome=[],instructions='',repo,date=new Date()}){
   const main=mainFile(version)
   return {
@@ -26,7 +30,7 @@ export function buildJob(ws,{id,version,asset,format='glb',outcome=[],instructio
     references:(asset.refs||[]).map(x=>ws.get(x)).filter(Boolean).slice(0,20).map(r=>({id:r.id,title:quote(r.title,120),path:filePath(r.file),use:r.categories,take:quote(r.take,300)||null})),
     order:{export:format,outcome,ownerText:quote(instructions,2000),improvements:advice(reportOf(ws,version)).map(t=>quote(t,300))},
     expects:{keepOriginal:true,newVersionOf:asset.id,unit:'game units, a dragon is about 5 to 7 across',up:'+Y',pivot:'on the ground between the feet',limits:reportOf(ws,version)?.limits||null},
-    permissions:{runs:false,pays:false,approves:false,note:'A job is a description. A person must start it. The result comes back as a new version and is not approved.'},
+    permissions:promise,
     log:[]
   }
 }

@@ -26,13 +26,14 @@ export function judgeFacts(facts,profile,bytes){
     const memory=facts.textures.reduce((s,t)=>s+textureBytes(t),0)/MB
     if(facts.textures.length)at('textureMemory','Teksturminne, beregnet',Math.round(memory*10)/10,profile.textureMemory,' MB','Dette er beregnet fra størrelsen på bildene, ikke målt på en telefon.')
     const odd=facts.textures.filter(t=>t.width&&(t.width&(t.width-1)||t.height&(t.height-1)));if(odd.length)add('pot','warning','advice','Uvanlig teksturstørrelse',odd.length+(odd.length===1?' tekstur har':' teksturer har')+' mål som ikke er 256, 512, 1024 eller lignende. Noen telefoner bruker da mer minne.')
-    if(facts.unusedTextures>0)add('unused','warning','advice','Ubrukte teksturer',facts.unusedTextures+' bilder ligger i filen uten å bli brukt.')
+    if(facts.unusedTextures>0)add('unused','warning','advice','Ubrukte teksturer',facts.unusedTextures+(facts.unusedTextures===1?' bilde':' bilder')+' ligger i filen uten å bli brukt.')
   }
   at('megabytes','Filstørrelse',Math.round(bytes/MB*100)/100,profile.megabytes,' MB','Komprimer teksturene eller forenkle formen.')
   if(facts.box){
     const [x,y,z]=facts.box.size,big=Math.max(x,y,z)
     add('size','info','fact','Mål, bredde × høyde × dybde',n(x)+' × '+n(y)+' × '+n(z)+' enheter'+(facts.box.exact?'':' (oppgitt av filen, ikke kontrollert)'),facts.box.size)
     if(!(big>0))add('scale','failed','error','Skala','Modellen har ingen utstrekning.')
+    else if(profile.id==='dragon'&&(big<2.5||big>15))add('scale','warning','advice','Størrelse','Modellen er '+n(big)+' enheter. Spillets drager er rundt 5 til 7, så den må gjøres omtrent '+(big<6?n(Math.round(60/big)/10)+' ganger større.':n(Math.round(big/.6)/10)+' ganger mindre.'),big)
     else if(big>100||big<.05)add('scale','warning','advice','Skala','Modellen er '+n(big)+' enheter på det største. Spillets drager er rundt 5 til 7. Skalaen er trolig feil.',big)
     else add('scale','passed','fact','Skala','Største mål er '+n(big)+' enheter. Spillets drager er rundt 5 til 7.',big)
     const m=facts.box.min,M=facts.box.max,cx=(m[0]+M[0])/2,cz=(m[2]+M[2])/2,off=Math.hypot(cx,cz)/(big||1),low=Math.abs(m[1])/(y||big||1)
@@ -52,9 +53,9 @@ export function judgeFacts(facts,profile,bytes){
     else add('animations','info','fact','Animasjoner','Ingen',0)
     if(profile.animations&&facts.bones){const gone=profile.animations.filter(w=>!facts.animations.some(a=>wanted[w].test(a.name)));if(gone.length)add('moves','warning','advice','Mangler bevegelser','Spillets drager har '+profile.animations.join(', ')+'. Fant ikke '+gone.join(', ')+' ut fra navnene.')}
   }
-  if(facts.withoutNormals)add('normals','warning','advice','Flater uten retning','Lyset kan bli feil på '+facts.withoutNormals+' deler.')
+  if(facts.withoutNormals)add('normals','warning','advice','Flater uten retning','Lyset kan bli feil på '+facts.withoutNormals+(facts.withoutNormals===1?' del.':' deler.'))
   if(facts.degenerate>Math.max(50,facts.triangles*.01))add('flatfaces','warning','advice','Tomme trekanter',n(facts.degenerate)+' trekanter har ingen flate.')
-  if(facts.withoutMaterial)add('nomaterial','warning','advice','Uten materiale',facts.withoutMaterial+' deler har ikke eget materiale.')
+  if(facts.withoutMaterial)add('nomaterial','warning','advice','Uten materiale',facts.withoutMaterial+(facts.withoutMaterial===1?' del':' deler')+' har ikke eget materiale.')
   const status=out.some(f=>f.level==='failed')?'failed':out.some(f=>f.level==='warning')?'warning':'passed'
   return {status,findings:out}
 }
@@ -67,5 +68,5 @@ export async function validate({bytes,ext,files,profile,read}){
     else return null
   }catch(e){facts={format:ext.toUpperCase(),problems:[{id:'open',text:e instanceof ModelError?e.message:'Modellen kan ikke leses. Filen er skadet eller av en type vi ikke støtter.'}],vertices:0,triangles:0,meshes:0,materials:0,drawCalls:0,textures:null,animations:null,bones:null,box:null}}
   const total=bytes.length+[...(files?.values()||[])].reduce((s,b)=>s+b.length,0)
-  return {rules:rulesVersion,profile:profile.id,limits:Object.fromEntries(['triangles','materials','drawCalls','textures','textureSize','textureMemory','bones','megabytes'].map(k=>[k,profile[k]])),bytes:total,facts:{...facts,problems:undefined},...judgeFacts(facts,profile,total)}
+  return {rules:rulesVersion,profile:profile.id,limits:Object.fromEntries(['triangles','materials','drawCalls','textures','textureSize','textureMemory','bones','megabytes'].map(k=>[k,profile[k]])),bytes:total,facts,...judgeFacts(facts,profile,total)}
 }

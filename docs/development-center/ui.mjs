@@ -121,12 +121,13 @@ export function field(label,node){const id='f'+Math.random().toString(36).slice(
 export function said(text){document.querySelector('.toast')?.remove();const t=el('div',{class:'toast',role:'status'},text);document.body.append(t);setTimeout(()=>t.remove(),3200)}
 // A bottom sheet on phones and a centred panel on wide screens.
 // "back": the phone's Back gesture closes it instead of leaving the page.
-export function sheet(title,build,{back=false}={}){
+export function sheet(title,build,{back=false,guard=false}={}){
+  let touched=guard
   const body=el('div',{class:'sheetbody'}),d=el('dialog',{class:'sheetbox','aria-label':title},el('div',{class:'sheethead'},el('h2',{},title),el('button',{type:'button',class:'round','aria-label':'Lukk',onclick:()=>d.close()},'×')),body)
   const pop=()=>d.close(),gone=()=>d.close()
   if(back){history.pushState({sheet:true},'');addEventListener('popstate',pop)}
   addEventListener('hashchange',gone)
-  d.addEventListener('close',()=>{removeEventListener('popstate',pop);removeEventListener('hashchange',gone);if(back&&history.state?.sheet)history.back();d.remove()});d.addEventListener('click',e=>{if(e.target===d)d.close()})
+  d.addEventListener('close',()=>{removeEventListener('popstate',pop);removeEventListener('hashchange',gone);if(back&&history.state?.sheet)history.back();d.remove()});d.addEventListener('input',()=>{touched=true});d.addEventListener('click',e=>{if(e.target===d&&!touched)d.close()})
   fill(body,build(()=>d.close()));document.body.append(d);d.showModal()
   return d
 }

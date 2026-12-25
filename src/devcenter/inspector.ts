@@ -7,30 +7,33 @@ import {makeDragon} from '../lab/bloodline/dragon'
 import {DURATION} from '../../docs/lab/motion.mjs'
 import {buildings} from './models'
 import {facts} from './facts'
-import type {Opened} from './files'
+import {dispose,type Opened} from './files'
 
 export type Source=({type:'file'}&Opened)|{type:'dragon',id:string,stage:number,small?:boolean}|{type:'building',id:string,level?:number}
 type Pane={root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
 export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0,0],back:[180,0],left:[-90,0],right:[90,0],top:[0,89.9],under:[0,-60]}
+// "Fly", "Flight" and "flight_loop" are the same movement in two files.
+const moves:[string,RegExp][]=[['strike',/strike|attack|bite|angrep/i],['flight',/fl(y|ight)|glide|hover/i],['walk',/walk|gå\b/i],['idle',/idle|rest|stand|hvile/i]]
+const move=(n:string)=>moves.find(m=>m[1].test(n))?.[0]??n.toLowerCase()
+const own=(p:Pane,n:string|null)=>n==null?null:p.names.includes(n)?n:p.names.find(x=>move(x)===move(n))??null
 const {PI,sin,cos,max,min,hypot}=Math,deg=PI/180
 export const defaults={projection:'perspective',background:'sky',light:'studio',wireframe:false,textures:true,box:false,bones:false,ground:true,same:true}
 export type Settings=typeof defaults
 const backgrounds:Record<string,[string,string]>={sky:['#a8dcf7','#4f94cf'],dark:['#1b3450','#071a31'],light:['#ffffff','#dfe5ea'],grey:['#808080','#808080']}
 
-function dispose(root:T.Object3D){
-  const done=new Set<any>(),drop=(x:any)=>{if(x&&!done.has(x)){done.add(x);x.dispose?.()}}
-  root.traverse(o=>{const m=o as any;if(!m.geometry)return;drop(m.geometry);m.skeleton?.dispose?.()
-    for(const x of [m.material].flat())if(x){for(const v of Object.values(x))if((v as any)?.isTexture){(v as any).source?.data?.close?.();drop(v)}drop(x)}})
-}
 export function createInspector(){
   const el=document.createElement('div');el.className='view inspector'
+  const big=document.createElement('button');big.type='button';big.title='Snu fritt';const tools=document.createElement('div');tools.className='viewtools';tools.append(big)
   const canvas=document.createElement('canvas');canvas.tabIndex=0;canvas.setAttribute('role','img')
   const names=document.createElement('div');names.className='panes';names.setAttribute('aria-hidden','true')
   const note=document.createElement('p');note.className='viewnote';note.setAttribute('role','status')
-  el.append(canvas,names,note)
+  el.append(canvas,names,note,tools)
+  const expand=(on:boolean)=>{el.classList.toggle('big',on);document.body.classList.toggle('viewing',on);big.textContent=on?'×':'⤢';big.setAttribute('aria-label',on?'Lukk stor visning':'Stor visning, snu fritt');dirty=true}
+  big.onclick=()=>{if(!el.classList.contains('big')){history.pushState({view:true},'');expand(true)}else if(history.state?.view)history.back();else expand(false)}
+  addEventListener('popstate',()=>{if(el.classList.contains('big'))expand(false)})
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.autoClear=false
   const eye=new T.PerspectiveCamera(26,1,.1,100),flat=new T.OrthographicCamera(-1,1,1,-1,.1,100)
-  const room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
+  let room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
   const still=matchMedia('(prefers-reduced-motion: reduce)');playing=!still.matches
@@ -62,6 +65,8 @@ export function createInspector(){
     if(source.type==='dragon')known.animations=list.map(n=>({name:n,seconds:length(n),channels:0}))
     const helpers:T.Object3D[]=[],frame=new T.Box3Helper(box,new T.Color('#ffd966'));frame.name='box';helpers.push(frame)
     const axes=new T.AxesHelper(max(...box.getSize(new T.Vector3()).toArray())*.35);axes.name='box';helpers.push(axes)
+    // Inside the same group, so they grow with the model.
+    home.add(...helpers)
     if(bones){const k=new T.SkeletonHelper(root);k.name='bones';(k.material as T.LineBasicMaterial).depthTest=false;helpers.push(k)}
     return {root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
   }
@@ -81,7 +86,6 @@ export function createInspector(){
       const S=scenes[i];if(!p)return
       look(p);for(const x of p.helpers)x.visible=x.name==='box'?set.box:set.bones
       const r=max(p.size.x,p.size.y,p.size.z),k=two&&set.same?biggest/r:1;p.home.scale.setScalar(k)
-      for(const x of p.helpers)if(x.name==='box')x.scale.setScalar(1)
       const own=p.own,L={studio:[own?.35:1.7,own?1.5:2.4,own?.5:1.5,own?.75:0],game:[1.7,2.4,1.5,0],flat:[3,0,0,own?.4:0],side:[.15,4,.2,own?.12:0]}[set.light as 'studio']||[1,1,1,.5]
       ;[S.sky.intensity,S.sun.intensity,S.rim.intensity]=L as [number,number,number];S.s.environment=L[3]?room:null;S.s.environmentIntensity=L[3]
       S.floor.visible=S.grid.visible=set.ground
@@ -105,7 +109,7 @@ export function createInspector(){
     panes.forEach((p,i)=>{
       if(!p)return
       const S=scenes[i],centre=mid[i].clone(),right=new T.Vector3(cos(a),0,-sin(a)),up=new T.Vector3(-sin(b)*sin(a),cos(b),-sin(b)*cos(a))
-      p.play(clip,clip?t%p.length(clip):t)
+      const move=own(p,clip);p.play(move,move?t%p.length(move):t)
       const ground=p.box.min.y*p.home.scale.x;S.floor.position.set(centre.x,ground,centre.z);S.floor.scale.setScalar(r*2);S.grid.position.set(0,ground+.0005*r,0)
       const step=10**Math.round(Math.log10(r/6));S.grid.scale.setScalar(step)
       const look=centre.add(right.multiplyScalar(pan.x*r)).add(up.multiplyScalar(pan.y*r)),cam=set.projection==='ortho'?flat:eye
@@ -122,16 +126,18 @@ export function createInspector(){
   function frame(now:number){
     requestAnimationFrame(frame);const dt=min(.1,(now-last)/1000);last=now
     if(!el.isConnected||!seen||document.hidden||lost)return
-    const cw=canvas.clientWidth,ch=canvas.clientHeight,moving=playing&&panes.some(p=>p&&p.names.length)
+    const cw=canvas.clientWidth,ch=canvas.clientHeight,moving=playing&&panes.some(p=>p&&p.names.length&&(clip||!p.own))
     if(cw!==w||ch!==h){w=cw;h=ch;if(!w||!h)return;renderer.setPixelRatio(min(devicePixelRatio,2,Math.sqrt(1600000/(w*h))));renderer.setSize(w,h,false);dirty=true}
     if(!moving&&!dirty)return
     if(moving)clock+=dt*speed
     dirty=false;draw();if(clip)listen(clock/span()%1,playing)
   }
-  const span=()=>clip?max(.001,...panes.map(p=>p&&p.names.includes(clip!)?p.length(clip!):0)):1
+  const span=()=>clip?max(.001,...panes.map(p=>{const c=p&&own(p,clip);return c?p!.length(c):0})):1
   requestAnimationFrame(frame)
   new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;dirty=true}).observe(el)
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;note.textContent='3D-visningen stoppet fordi telefonen trengte minnet. Last siden på nytt.'})
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;note.textContent=gone})
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;note.textContent='';room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;dress()})
+  const gone='3D-visningen stoppet fordi telefonen trengte minnet. Vent litt, eller last siden på nytt.'
   // One finger turns, two fingers zoom and move.
   const fingers=new Map<number,[number,number]>();let gap=0,mid:[number,number]|null=null
   const turn=(x:number,y:number)=>{yaw=(yaw+x)%360;pitch=max(-89.9,min(89.9,pitch+y));dirty=true},scale=(k:number)=>{zoom=max(.3,min(12,zoom*k));dirty=true},slide=(x:number,y:number)=>{const k=1.4/(zoom*max(200,min(w,h)));pan.x=max(-2,min(2,pan.x-x*k));pan.y=max(-2,min(2,pan.y+y*k));dirty=true}
@@ -149,8 +155,8 @@ export function createInspector(){
   const api={el,
     // Each entry opens on its own, so one broken model leaves the other visible.
     show(list:({source:Source,name:string}|null)[]){
-      panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent='';const wrong:number[]=[]
-      list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers)})
+      panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
+      list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
       names.replaceChildren(...labels.map(t=>{const s=document.createElement('span');s.textContent=panes.length>1?t:'';return s}))
       canvas.setAttribute('aria-label',labels.filter(Boolean).join(' og ')+'. Dra for å snu, knip for å zoome.')
       if(!panes.some(Boolean))note.textContent='Modellen kan ikke vises.'
@@ -159,7 +165,7 @@ export function createInspector(){
     settings(x:Partial<Settings>){set={...set,...x};el.style.background='radial-gradient(circle at 50% 35%,'+(backgrounds[set.background]||backgrounds.sky).join(',')+')';dress();return set},
     get current(){return {...set}},
     view(name:string){[yaw,pitch]=views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
-    clips:()=>[...new Set(panes.flatMap(p=>p?.names||[]))],hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
+    clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>move(m)===move(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
     clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,
     size:(i=0)=>panes[i]?.size.toArray()??null,
@@ -171,8 +177,8 @@ export function createInspector(){
       const g=c.getContext('2d')!,sky=g.createRadialGradient(120,90,10,120,110,170);sky.addColorStop(0,'#a8dcf7');sky.addColorStop(1,'#4f94cf');g.fillStyle=sky;g.fillRect(0,0,240,240);g.drawImage(canvas,0,0,240,240)
       yaw=y;pitch=q;zoom=z;pan.copy(v);panes=keep;set=old;w=W;h=H;w=0;dress();return c.toDataURL('image/webp',.8)
     },
-    close(){panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
+    close(){expand(false);panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
   }
-  api.settings({})
+  expand(false);api.settings({})
   return api
 }

@@ -2,6 +2,7 @@
 // the architectures, so all three look and work alike.
 import {el,fill,choices,multi,player} from '../ui.mjs'
 import {inspector,openVersion} from './intake.mjs'
+import {loadEngine} from '../assets.mjs'
 import {versionsFor,formatOf} from './model.mjs'
 import {state} from '../ui.mjs'
 
@@ -36,8 +37,8 @@ export function screen3d(ws,{ready=()=>{}}={}){
     try{
       box=await inspector()
       const found=keys.map(k=>typeof k==='string'?parse(ws,k):k),errors=[]
-      const sources=await Promise.all(found.map(async(x,i)=>{if(!x)return null;try{return {source:await load(ws,x),name:x.name}}catch(e){console.warn(e);errors[i]=/^Fil/.test(e.message)?e.message:'Modellen kan ikke vises. Se den tekniske kontrollen.';return null}}))
-      if(mine!==turn||!host.isConnected){return}
+      const sources=await Promise.all(found.map(async(x,i)=>{if(!x||mine!==turn)return null;try{return {source:await load(ws,x),name:x.name}}catch(e){console.warn(e);errors[i]=/^Fil/.test(e.message)?e.message:'Modellen kan ikke vises. Se den tekniske kontrollen.';return null}}))
+      if(mine!==turn||!host.isConnected){const f=await (await loadEngine()).openFiles();for(const x of sources)if(x?.source.root)f.dispose(x.source.root);return}
       host.replaceChildren(box.el);const wrong=box.show(sources)
       for(const i of wrong)errors[i]=errors[i]||'Modellen kan ikke vises.'
       const failed=found.map((x,i)=>errors[i]&&x?(found.length>1?x.name+': ':'')+errors[i]:null).filter(Boolean)
@@ -49,12 +50,13 @@ export function screen3d(ws,{ready=()=>{}}={}){
   function controls(v,two,failed){
     const s=v.current,clips=v.clips(),tick=[['wireframe','Trådmodell'],['plain','Uten teksturer'],['box','Ytre mål'],v.hasBones()&&['bones','Skjelett'],['ground','Gulv']].filter(Boolean)
     const angle=el('div',{class:'angles',role:'group','aria-label':'Vinkel'},angles.map(([id,name])=>el('button',{type:'button',onclick:()=>v.view(id)},name)))
-    const time=el('div',{}),clock=n=>fill(time,n&&player({play:x=>v.play(x),seek:x=>v.seek(x),follow:f=>v.follow(f),get playing(){return v.playing}},()=>v.seconds()))
+    const time=el('div',{}),lack=el('p',{class:'count',role:'status'}),clock=n=>fill(time,n&&player({play:x=>v.play(x),seek:x=>v.seek(x),follow:f=>v.follow(f),get playing(){return v.playing}},()=>v.seconds()))
     fill(tools,failed.length>0&&el('p',{class:'notice'},failed.join(' ')),angle,
-      clips.length>0&&el('div',{class:'stackform'},choices('Animasjon',[['','Ingen'],...clips.slice(0,30).map(n=>[n,({idle:'Hvile',walk:'Gå',flight:'Fly',strike:'Angrep'})[n.toLowerCase()]||n])],'',n=>{v.clip(n||null);if(n)v.play(true);clock(n)},'wrap'),time,choices('Fart',[[.25,'¼'],[.5,'½'],[1,'Normal'],[2,'Dobbel']],1,x=>v.speed(Number(x)))),
+      clips.length>0&&el('div',{class:'stackform'},choices('Animasjon',[['','Ingen'],...clips.slice(0,30).map(n=>[n,({idle:'Hvile',walk:'Gå',flight:'Fly',strike:'Angrep'})[n.toLowerCase()]||n])],'',n=>{v.clip(n||null);if(n)v.play(true);clock(n);const gone=n?v.lacks(n):[];lack.textContent=gone.length?gone.join(' og ')+' har ikke denne bevegelsen.':''},'wrap'),lack,time),
       two&&choices('Størrelse',[['same','Like store'],['true','Virkelig størrelse']],s.same?'same':'true',x=>v.settings({same:x==='same'})),
-      multi('Vis',tick,tick.filter(([k])=>k==='plain'?!s.textures:s[k]).map(t=>t[0]),l=>v.settings({wireframe:l.includes('wireframe'),textures:!l.includes('plain'),box:l.includes('box'),bones:l.includes('bones'),ground:l.includes('ground')})),
-      el('details',{},el('summary',{},'Kamera, bakgrunn og lys'),el('div',{class:'stackform'},
+      two&&sizes(v),
+      el('details',{},el('summary',{},'Visning, kamera og lys'),el('div',{class:'stackform'},multi('Vis',tick,tick.filter(([k])=>k==='plain'?!s.textures:s[k]).map(t=>t[0]),l=>v.settings({wireframe:l.includes('wireframe'),textures:!l.includes('plain'),box:l.includes('box'),bones:l.includes('bones'),ground:l.includes('ground')})),
+        clips.length>0&&choices('Fart',[[.25,'¼'],[.5,'½'],[1,'Normal'],[2,'Dobbel']],1,x=>v.speed(Number(x))),
         choices('Kamera',[['perspective','Perspektiv'],['ortho','Uten perspektiv']],s.projection,x=>v.settings({projection:x})),
         choices('Bakgrunn',[['sky','Himmel'],['dark','Mørk'],['grey','Grå'],['light','Lys']],s.background,x=>v.settings({background:x})),
         choices('Lys',[['studio','Studio'],['game','Som i spillet'],['side','Fra siden'],['flat','Jevnt']],s.light,x=>v.settings({light:x})),
@@ -64,6 +66,10 @@ export function screen3d(ws,{ready=()=>{}}={}){
 }
 const n=(x,u='')=>x==null?'Ukjent':typeof x==='number'?x.toLocaleString('nb-NO',{maximumFractionDigits:2})+u:x
 // The same rows for two models. A number we do not have is called unknown.
+function sizes(v){
+  const [a,b]=[0,1].map(i=>Math.max(...v.size(i)||[0])),k=a&&b?Math.max(a/b,b/a):1
+  return k>1.5?el('p',{class:'fine'},'Når de vises like store, ser du ikke at den ene i virkeligheten er omtrent '+k.toLocaleString('nb-NO',{maximumFractionDigits:k<10?1:0})+' ganger større.'):null
+}
 export function rows(a,b){
   const tex=f=>f?.textures?.length??null,big=f=>f?.textures?.length?Math.max(...f.textures.map(t=>Math.max(t.width||0,t.height||0)))||null:f?.textures?0:null
   const list=[['Trekanter',f=>f?.triangles],['Punkter',f=>f?.vertices],['Tegnekall',f=>f?.drawCalls],['Materialer',f=>f?.materials],['Teksturer',tex],['Største tekstur',big,' px'],['Ledd',f=>f?.bones],['Animasjoner',f=>f?.animations?.length],

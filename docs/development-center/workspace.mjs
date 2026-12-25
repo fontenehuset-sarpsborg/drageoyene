@@ -48,12 +48,34 @@ export function clean(raw){
     r.pins=(Array.isArray(r.pins)?r.pins:[]).filter(p=>p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1).slice(0,40).map(p=>({x:p.x,y:p.y,text:text(p.text,500)}))
     if(!thumbOk(r.thumb))delete r.thumb
   }
-  if(r.type==='asset'){r.tags=words(r.tags);r.refs=words(r.refs,200);if(!thumbOk(r.thumb))delete r.thumb}
+  if(r.type==='asset'||(r.type==='version'&&r.lab==='assets')){
+    for(const k of ['arch','species','part','category'])if(r[k]&&!slugOk(r[k]))delete r[k]
+    if(!['baby','young','adult'].includes(r.age))delete r.age
+    if(r.type==='version'&&!/^[A-Z]{1,3}$/.test(r.letter||''))r.letter=''
+  }
+  if(r.type==='evidence'&&r.report!==undefined){const x=cleanReport(r.report);if(x)r.report=x;else delete r.report}
+  if(r.type==='asset'){if(!r.category)r.category='other';r.tags=words(r.tags);r.refs=words(r.refs,200);if(!thumbOk(r.thumb))delete r.thumb}
   if(r.type==='architecture'){for(const k of ['parts','animations','stages','refs'])r[k]=words(r[k],60);if(!Number.isInteger(r.limbs)||r.limbs<0||r.limbs>40)delete r.limbs}
   if(r.type==='version'&&r.files!==undefined)r.files=(Array.isArray(r.files)?r.files:[]).filter(f=>f&&validHash(f.hash)&&/^[a-z0-9]{1,5}$/.test(f.ext||'')).slice(0,200).map(f=>({...f,name:text(f.name,120),bytes:Number(f.bytes)||0}))
   if(r.type==='set'||r.type==='brief')r.refs=words(r.refs,2000)
   return r
 }
+// A control report may come from anyone with access to the shared folder, and
+// ends up on pages, in briefs and in files for the AIs. Only known shapes pass.
+const slugOk=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,40}$/.test(s),num=x=>typeof x==='number'&&Number.isFinite(x)?x:null,three=x=>Array.isArray(x)&&x.length===3&&x.every(n=>num(n)!=null)?x:null,list=(x,max)=>(Array.isArray(x)?x:[]).filter(v=>v&&typeof v==='object').slice(0,max)
+export function cleanReport(x){
+  if(!x||typeof x!=='object'||!['passed','warning','failed'].includes(x.status)||!x.facts||typeof x.facts!=='object')return
+  const f=x.facts,box=three(f.box?.size)?{size:f.box.size,min:three(f.box.min)||[0,0,0],max:three(f.box.max)||f.box.size,exact:f.box.exact===true}:null,facts={format:text(f.format,12),box,compressed:f.compressed===true}
+  for(const k of ['vertices','triangles','meshes','instances','drawCalls','materials','withoutMaterial','degenerate','withoutUV','withoutNormals','morphTargets','unusedTextures','skeletons','bones','skinnedParts'])facts[k]=num(f[k])
+  facts.textures=Array.isArray(f.textures)?list(f.textures,60).map(t=>({name:text(t.name,80),format:text(t.format,12)||null,width:num(t.width),height:num(t.height),bytes:num(t.bytes)})):null
+  facts.animations=Array.isArray(f.animations)?list(f.animations,60).map(a=>({name:text(a.name,80),seconds:num(a.seconds)??0,channels:num(a.channels)??0})):null
+  facts.unreadable=words(f.unreadable,20);facts.problems=list(f.problems,40).map(p=>({id:text(p.id,40),text:text(p.text,400)}));if(f.convert===true)facts.convert=true;if(f.upright===false)facts.upright=false
+  return {rules:num(x.rules)??0,profile:slugOk(x.profile)?x.profile:'',bytes:num(x.bytes)??0,limits:Object.fromEntries(Object.entries(x.limits&&typeof x.limits==='object'?x.limits:{}).filter(([k,v])=>/^[a-zA-Z]{1,20}$/.test(k)&&num(v)!=null).slice(0,12)),status:x.status,facts,
+    findings:list(x.findings,80).filter(q=>['failed','warning','passed','info'].includes(q.level)).map(q=>({id:text(q.id,40),level:q.level,kind:['error','advice','fact'].includes(q.kind)?q.kind:'fact',label:text(q.label,80),text:text(q.text,400),value:num(q.value)??three(q.value),limit:num(q.limit)}))}
+}
+// A model file is written once: a copy with other files under the same name is
+// not a newer version, it is another model.
+const model=r=>r?.type==='version'&&r.lab==='assets'&&!r.deleted&&!foreign(r),fixed=r=>Object.fromEntries(['lab','asset','letter','files','by'].filter(k=>r[k]!==undefined).map(k=>[k,r[k]]))
 // Newest edit wins. The losing copy is returned so the owner can restore it.
 export function merge(mine,theirs){
   if(!mine)return {record:theirs}
@@ -166,6 +188,7 @@ export async function openWorkspace(driver){
             if(clash)lost.push(there)
           }else lost.push(there)
         }
+        if(model(there))next={...next,...fixed(there)}
         const at=after(there?.updated),made=clean({...next,type,id,added:next.added||at,updated:at})
         if(!made)throw Object.assign(Error('Ugyldig oppføring'),{plain:true})
         return withLost({id,record:made,base:disk?.base,sha:disk?.sha,repo:disk?.repo,dirty:true},lost)
@@ -177,6 +200,7 @@ export async function openWorkspace(driver){
     // A deletion is remembered, so a copy on its way up or down cannot revive it.
     async remove(id){
       if(live.get(id)?.record.type==='approval')throw Error('En vurdering kan ikke slettes. Trekk den tilbake i stedet.')
+      if(model(live.get(id)?.record))throw Error('En modell kan ikke slettes. Arkiver den i stedet.')
       await change(id,disk=>disk&&{id,record:{id,type:disk.record.type,added:disk.record.added,updated:after(disk.record.updated),deleted:true},sha:disk.sha,repo:disk.repo,dirty:true});tell()
     },
     // Something arrived from the shared repository.
@@ -187,10 +211,15 @@ export async function openWorkspace(driver){
       // A verdict is written once. If two copies differ, every device must pick
       // the same one: a no before anything else, then a fixed order.
       if(mine?.type==='approval'&&!foreign(mine)&&(foreign(theirs)||!sameFacts(mine,theirs)))return theirs.type==='approval'&&!foreign(theirs)&&!theirs.deleted&&stricter(theirs,mine)?{id:theirs.id,record:theirs,sha,repo,dirty:false}:{...disk,sha,repo,dirty:true}
-      if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,false)
+      let kept=false
+      if(model(mine)&&!foreign(theirs)){
+        if(theirs.deleted)return {...disk,sha,repo,dirty:true}
+        if(!same(fixed(mine),fixed(theirs))){theirs={...theirs,...fixed(mine)};kept=true}
+      }
+      if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,kept)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)
       const m=disk.base&&disk.repo===repo&&!mine.deleted&&!theirs.deleted?mergeFields(disk.base,mine,theirs,after(mine.updated>theirs.updated?mine.updated:theirs.updated)):merge(mine,theirs)
-      return clear(m.record,m.record!==theirs,disk.restored&&m.record===theirs?[]:[m.lost])
+      return clear(m.record,kept||m.record!==theirs,disk.restored&&m.record===theirs?[]:[m.lost])
     }),
     // The repository has this record now. A later edit stays dirty.
     sent:(record,sha,repo)=>change(record.id,disk=>{
@@ -203,7 +232,7 @@ export async function openWorkspace(driver){
       const r=clean(raw);if(!r||r.deleted)return 'invalid'
       let used=false
       let wrong=false
-      await change(r.id,disk=>{if(disk&&disk.record.type!==r.type){wrong=true;return}if(disk&&(disk.record.updated>=r.updated||r.type==='approval'))return;used=true;return withLost({id:r.id,record:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),disk?.dirty?disk.record:null])})
+      await change(r.id,disk=>{if(disk&&disk.record.type!==r.type){wrong=true;return}if(disk&&(disk.record.updated>=r.updated||r.type==='approval'))return;used=true;return withLost({id:r.id,record:model(disk?.record)?{...r,...fixed(disk.record)}:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),disk?.dirty?disk.record:null])})
       return wrong?'invalid':used?'used':'older'
     },
     // Drop one losing copy, or all of them.
