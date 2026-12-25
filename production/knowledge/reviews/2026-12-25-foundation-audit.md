@@ -23,7 +23,7 @@
 | Målingen på telefon kunne ikke sammenlignes | Fast vinkel, andel sene bilder, varsel om strømsparing, prøve med færre piksler og ett minutts varmetest | Prøvd i Chromium |
 | Filformatet ble bare kontrollert av oss selv | Khronos sin offisielle kontroll er med | Alle tre filene er gyldige |
 | Riggrapporten så strekk, men ikke sammenklemming eller hopp i gjentakelser | Begge måles. Hopp stopper filen, sammenklemming står bare i rapporten | En drage med en vingefinger som vrir seg gjennom klippet, blir stoppet |
-| GitHub Actions var låst til merkelapper som kan flyttes, og bygget for en Node-versjon som er fjernet | Låst til fingeravtrykk, nyeste hovedversjon | Fingeravtrykkene er sjekket mot GitHub. Kjøringen: se pull requesten |
+| GitHub Actions var låst til merkelapper som kan flyttes, og bygget for en Node-versjon som er fjernet | Låst til fingeravtrykk, nyeste hovedversjon | Fingeravtrykkene er sjekket mot GitHub. Alle fire kontroller grønne på endring 18. To portaltester måtte kjøres to ganger |
 | Pakker var løst låst, og Blender ikke i det hele tatt | Nøyaktige versjoner og fingeravtrykk | Prøveinstallasjon med krav om fingeravtrykk |
 
 ## Det vi hadde oversett

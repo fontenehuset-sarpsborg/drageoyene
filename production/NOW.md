@@ -28,7 +28,7 @@ Ferdig når eieren har sett det i Playground og valgt.
 
 ## Venter på eieren
 
-1. Ja til å slå sammen endring 17 (fundamentet) og endringen som bygger på den (kunnskapssystemet). Et ja til den andre er også et ja til to nye ting: en gratis ukesjekk som skriver i en åpen sak på GitHub, og kontrollpakken `gltf-validator`.
+1. Ja til å slå sammen endring 17 (fundamentet), og så endring 18 (kunnskapssystemet), som bygger på den. Et ja til den andre er også et ja til to nye ting: en gratis ukesjekk som skriver i en åpen sak på GitHub, og kontrollpakken `gltf-validator`.
 2. «Mål ytelsen» i Playground på egen telefon.
 3. Hvilket Tripo-abonnement som gjaldt 25. desember 2026.
 4. Svar på de fem spørsmålene i [GAME_VISION](docs/GAME_VISION.md).
@@ -39,6 +39,7 @@ Ferdig når eieren har sett det i Playground og valgt.
 
 ## Kjent og uferdig
 
+- Kontoret-testen i Chromium gikk ut på tid én gang på GitHub da den tok et bilde. Årsaken er ikke funnet.
 - Bevegelsene er en prøve. Eieren har ikke godkjent dem.
 - `tools/blender/swap.py` er en prøve. Filene den lager, kan ikke inn i manifestet.
 - Three.js er på 0.180. Vurder 0.188 etter 11. januar 2027, i en egen endring.

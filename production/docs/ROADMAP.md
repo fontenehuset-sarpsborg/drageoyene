@@ -43,7 +43,7 @@ Bare eieren kan si at en fase er ferdig.
 
 - [x] `npm run check` går på under ett minutt.
 - [x] En ødelagt drage blir stoppet av kontrollen. Fjernes en av reglene, feiler en test.
-- [ ] Hurtigtesten er grønn på GitHub.
+- [x] Hurtigtesten er grønn på GitHub.
 - [ ] Fundamentet ligger i eget repo.
 - [ ] Et prøvemiljø finnes på egen adresse, atskilt fra dagens spill.
 - [x] En ny AI uten forkunnskap finner fram bare fra repoet. Prøvd to ganger 25. desember, med og uten mulighet til å kjøre kommandoer.

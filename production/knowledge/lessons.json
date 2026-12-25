@@ -169,12 +169,12 @@
       "lives": "development-center"
     },
     {
-      "id": "webkit-once-more",
+      "id": "wait-for-the-redraw",
       "date": "2026-12-25",
       "kind": "trap",
       "words": ["webkit", "safari", "test", "github", "portal", "ci"],
-      "lesson": "Asset Pipeline-testen i WebKit har gått ut på tid én gang uten at koden var endret. Kjør den én gang til før du leter etter feil.",
-      "evidence": "Endring 17",
+      "lesson": "Går en portaltest ut på tid bare av og til, trykker den trolig mens siden tegnes på nytt. Vent på at arbeidet er ferdig, ikke på klokken. Kjør på nytt bare for å finne ut om det er tilfeldig.",
+      "evidence": "Asset Pipeline i WebKit stoppet slik i endring 17 og 18, på lenken rett etter «Kjør kontrollen på nytt».",
       "lives": "development-center"
     },
     {
