@@ -109,6 +109,8 @@ const out=path.join(root,'qa-results')
       const git=hub(),{context,page}=await open(390,844,git),here=url.replace('127.0.0.1','localhost'),cdp=await context.newCDPSession(page)
       await cdp.send('WebAuthn.enable');const {authenticatorId}=await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',ctap2Version:'ctap2_1',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,hasPrf:true,automaticPresenceSimulation:true}})
       const card=()=>page.locator('article').filter({hasText:'C · Alternative UI'}),done=()=>card().locator('.journey .done span').allInnerTexts()
+      // The real owner has a key. This test begins before that.
+      await context.route('**/development-center/owner-keys.json',async route=>{const x=await(await route.fetch()).json();x.keys=[];await route.fulfill({json:x})})
       await page.goto(here+'#eier');await page.getByRole('button',{name:'Lag eiernøkkel'}).click();await page.getByText('Venter på registrering').waitFor()
       const key=await page.evaluate(async()=>(await(await import('./studio.mjs')).studio()).all('ownerkey')[0].key);assert.ok(key.publicKey&&!JSON.stringify(key).includes('private'))
       const approve=async()=>{await card().getByRole('button',{name:'Godkjenn',exact:true}).click();await page.getByRole('button',{name:'Signer og godkjenn'}).click();await page.waitForSelector('.sheetbox',{state:'detached'})}
