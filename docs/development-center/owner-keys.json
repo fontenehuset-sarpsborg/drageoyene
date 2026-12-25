@@ -2,5 +2,7 @@
  "about": "Public halves of the owner's passkeys. Only the owner merges a change here. See design/APPROVALS.md.",
  "rpId": "fontenehuset-sarpsborg.github.io",
  "origins": ["https://fontenehuset-sarpsborg.github.io"],
- "keys": []
+ "keys": [
+  {"id": "Uzy-IyVe19JAwAczc6FQSA6Sucg", "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBzZ9VhVcf59mY_mpetI55iuP8Rd_fUGnBaZInu9jCFQ_hmNOIj617B01JSZ-oY7uu49I3aXwAfnxM4U_W_coLA", "alg": -7, "label": "iPhone", "added": "2026-12-25T04:39:09.772Z"}
+ ]
 }
