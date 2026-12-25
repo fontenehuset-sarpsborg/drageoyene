@@ -80,7 +80,7 @@ test('GitHub opens the frozen game for one exact change only',async()=>{
 })
 test('The approval system cannot be loosened without the owner',async()=>{
   const d=device(),o=owner(d)
-  for(const p of ['.github/workflows/frozen-game.yml','.github/workflows/new.yml','studio/development-center/gate.mjs','docs/development-center/owner-keys.json','docs/development-center/approval.mjs','docs/development-center/labs/approval-panel.mjs']){
+  for(const p of ['.github/workflows/frozen-game.yml','.github/workflows/new.yml','studio/development-center/gate.mjs','docs/development-center/owner-keys.json','docs/development-center/approval.mjs','docs/development-center/labs/approval-panel.mjs','docs/development-center/changes.mjs']){
     assert.ok(isControl(p),p);assert.equal((await judge({files:[file(p)],owner:o})).ok,false,p);assert.equal((await judge({files:[file(p)],owner:owner()})).warn,true)}
   assert.equal((await judge({files:[file('studio/development-center/gate.mjs')],owner:{...o,keys:[{...d.key,revoked:at(1)}]}})).ok,false,'a lost phone opened the approval system')
   assert.equal((await judge({files:[file('approvals/old.json','')],owner:o})).ok,false,'an old approval was removed');assert.equal((await judge({files:[file('approvals/old.json')],owner:o})).ok,false)
@@ -106,4 +106,41 @@ test('The repository holds only public halves, and no AI writes the owner\'s ste
   const read=f=>JSON.parse(readFileSync(new URL('../'+f,import.meta.url),'utf8')),keys=read('docs/development-center/owner-keys.json').keys
   for(const k of keys){assert.deepEqual(Object.keys(k).filter(x=>!['id','publicKey','alg','label','added','revoked'].includes(x)),[]);assert.ok(unb64(k.publicKey).length>80)}
   for(const e of read('studio/development-center/evidence.json').evidence){assert.ok(['auto','technical'].includes(e.kind));assert.match(e.content,/^[0-9a-f]{64}$/);assert.ok(e.by&&!/eier/i.test(e.by))}
+})
+
+// ---- The owner's yes or no from the phone ----------------------------------
+import {carry,decline,summary,tests,project} from '../docs/development-center/changes.mjs'
+function hubFor(change={}){
+  const g={head:'h1',main:'m1',state:'clean',log:[],parents:new Map([['h1',['m1']]]),gate:'success',...change}
+  g.call=async(path,method='GET',body)=>{
+    g.log.push(method+' '+path.split('?')[0])
+    if(g.before)await g.before(g,method,path)
+    if(path==='/pulls/7'&&method==='GET')return {state:g.closed?'closed':'open',merged:false,mergeable_state:g.state,head:{sha:g.head,ref:'claude/x',repo:{full_name:g.from||project}}}
+    if(path==='/git/ref/heads/main')return {object:{sha:g.main}}
+    if(path.endsWith('/update-branch')){assert.equal(body.expected_head_sha,g.head);g.parents.set('h2',g.sneak?['evil',g.main]:[g.head,g.main]);g.head='h2';g.state='clean';return {}}
+    if(path.startsWith('/git/commits/'))return {parents:g.parents.get(path.slice(13)).map(sha=>({sha}))}
+    if(path.startsWith('/contents/')&&method==='GET'){if(g.old)return {sha:'old'};throw Object.assign(Error('x'),{status:404})}
+    if(path.startsWith('/contents/')){g.put=JSON.parse(Buffer.from(body.content,'base64'));g.sha=body.sha;const parent=g.head;g.head='h3';return {commit:{sha:'h3',parents:[{sha:parent}]}}}
+    if(path.includes('/check-runs'))return {check_runs:[{id:1,name:'owner-approval',status:'completed',conclusion:'failure'},{id:2,name:'owner-approval',status:'completed',conclusion:g.gate}]}
+    if(path.endsWith('/merge')){if(g.refuse)throw Object.assign(Error('x'),{status:g.refuse});assert.equal(body.sha,g.head);g.merged=true;return {merged:true}}
+    return {}
+  }
+  g.go=(record={ok:'æøå'},code='c')=>carry(g,{number:7,head:'h1',code:'c'},record,{read:async()=>({head:g.head,code:g.now||code}),pause:async()=>{},patience:8});return g
+}
+test('A yes merges exactly what the owner saw',async()=>{
+  let g=hubFor();await g.go();assert.ok(g.merged);assert.deepEqual(g.put,{ok:'æøå'})
+  g=hubFor({state:'behind'});await g.go();assert.ok(g.merged);assert.equal(g.head,'h3')
+  g=hubFor({old:true});await g.go();assert.equal(g.sha,'old')
+  g=hubFor();await g.go(null);assert.ok(g.merged);assert.equal(g.put,undefined,'an ordinary change needs no signature')
+})
+test('Anything that moves underway stops the yes',async()=>{
+  for(const [why,change] of Object.entries({pushed:{head:'h9'},sneaked:{state:'behind',sneak:true},content:{now:'other'},locked:{gate:'failure'},closed:{closed:true},foreign:{from:'x/y'},busy:{refuse:405},
+    late:{before:(g,m,p)=>{if(m==='PUT'&&p.startsWith('/contents/'))g.head='evil'}},after:{before:(g,m,p)=>{if(p.includes('/check-runs')&&g.head==='h3')g.head='evil'}}})){
+    const g=hubFor(change);await assert.rejects(g.go(),undefined,why);assert.ok(!g.merged,why)}
+  const g=hubFor({refuse:403});await assert.rejects(g.go(),e=>e.open===true)
+})
+test('A no closes the change and says why',async()=>{const g=hubFor();await decline(g,{number:7},'For mørk\n# x');assert.deepEqual(g.log.slice(1),['POST /issues/7/comments','PATCH /pulls/7'])})
+test('The list speaks plainly',()=>{
+  assert.equal(summary('# Tittel\n\nKort **om** [dette](http://x).\n\n- a'),'Kort om dette.');assert.equal(summary(null),'');assert.equal(summary('<!-- a -->\n\n| a |'),'')
+  const r=(id,status,conclusion,name='portal')=>({id,name,status,conclusion});assert.equal(tests([r(1,'completed','failure'),r(2,'completed','success')])[0],'actual');assert.equal(tests([r(1,'completed','success'),r(2,'completed','failure','x')])[0],'blocked');assert.equal(tests([r(1,'in_progress')])[0],'review');assert.equal(tests([r(1,'completed','failure','owner-approval')])[0],'unverified')
 })

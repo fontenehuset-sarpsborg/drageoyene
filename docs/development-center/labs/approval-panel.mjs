@@ -16,10 +16,10 @@ const problems={unsigned:['Ikke signert','Noen har merket versjonen som godkjent
   revoked:['Nøkkelen er sperret','Signaturen er gjort med en nøkkel som er sperret.']}
 
 // Ask for the signature first. Nothing is stored unless it holds.
-export async function signedRecord(ws,{action,lab,version,versionName,content,comment,from,previous=null,clears=[]}){
+export async function signedRecord(ws,{action,lab,version,versionName,content,comment,from,previous=null,clears=[]},signer=sign){
   const keys=signingKeys(ws);if(!keys.length)throw Error('Lag eiernøkkelen din først, under Mer.')
   const s=statement({action,lab,version,content,comment,previous,clears})
-  const record={lab,version,versionName,from,to:actions[action],verdict:'signed',comment,statement:s,proof:await sign(s,owner(),keys)}
+  const record={lab,version,versionName,from,to:actions[action],verdict:'signed',comment,statement:s,proof:await signer(s,owner(),keys)}
   if(!['owner','waiting'].includes(await check(record,owner())))throw Error('Signaturen kunne ikke kontrolleres. Ingenting er lagret.')
   return ws.save('approval',record)
 }

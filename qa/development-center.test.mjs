@@ -49,9 +49,9 @@ test('Everything opens inside the portal and the game save is left alone',()=>{
     const code=readFileSync(new URL(name,dir),'utf8')
     assert.doesNotMatch(code,/vindfarerne|windfarers-|innerHTML|serviceWorker|WebSocket|XMLHttpRequest/,name)
     if(!/combat.index/.test(name))assert.doesNotMatch(code,/(src|href)(=|:)\s*["'`]https?:|url\(["']?https?:/,name)
-    // Only sync and release reading call GitHub. The page policy names it, to allow it.
-    if(!['sync.mjs','release.mjs','index.html'].includes(name))assert.doesNotMatch(code,/https:\/\/api/,name)
-    if(!['studio.mjs','combat/lab.mjs'].includes(name))assert.doesNotMatch(code,/localStorage/,name)
+    // Only sync, release reading and the owner's yes or no call GitHub. The page policy names it, to allow it.
+    if(!['sync.mjs','release.mjs','changes.mjs','index.html'].includes(name))assert.doesNotMatch(code,/https:\/\/api/,name)
+    if(!['studio.mjs','combat/lab.mjs','changes.mjs'].includes(name))assert.doesNotMatch(code,/localStorage/,name)
   }
   for(const path of data.notes)assert.ok(existsSync(new URL(path,root)),path)
 })

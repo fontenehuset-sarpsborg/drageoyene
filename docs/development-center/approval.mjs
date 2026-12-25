@@ -128,7 +128,7 @@ export function productionOf({status,stage,report,viewable=true,moved=false}){
 // Everything in the repository belongs to the game unless it is named here.
 const studio=['docs/development-center/','src/devcenter/','studio/development-center/','development-center/','design/','qa/','approvals/']
 // These decide what a signature means, so they are guarded like the game.
-const control=['.github/','docs/development-center/owner-keys.json','studio/development-center/gate.mjs',...['approval','passkey','owner','owner-data','release','labs/approval-panel','labs/versions'].map(f=>'docs/development-center/'+f+'.mjs')]
+const control=['.github/','docs/development-center/owner-keys.json','studio/development-center/gate.mjs',...['approval','passkey','owner','owner-data','release','changes','labs/approval-panel','labs/versions'].map(f=>'docs/development-center/'+f+'.mjs')]
 export const isControl=p=>control.some(c=>p===c||c.endsWith('/')&&p.startsWith(c))
 export const isGame=p=>!isControl(p)&&!studio.some(s=>p.startsWith(s))&&!/^[A-Z][A-Z-]*\.md$/.test(p)
 // A change is a list of {path,from,to}. "from" and "to" are "mode sha", or empty

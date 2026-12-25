@@ -99,7 +99,7 @@ const out=path.join(root,'qa-results')
       await other.page.locator('.tile').first().click();await other.page.waitForSelector('.pinframe img');await other.context.close()
       // Without the owner's key nothing can be approved, and the way there works.
       await page.goto(url+'#lab/combat/approval');await page.waitForSelector('.journey');await page.locator('article').nth(2).getByRole('button',{name:'Godkjenn',exact:true}).click();await page.getByRole('link',{name:'Lag eiernøkkel'}).or(page.locator('.sheetbox .notice')).first().waitFor()
-      await page.goto(url+'#eier');await page.getByRole('heading',{name:'Eiernøkkel'}).waitFor();await page.getByText('Slipp en endring inn i hovedspillet').waitFor()
+      await page.goto(url+'#eier');await page.getByRole('heading',{name:'Eiernøkkel'}).waitFor();await page.getByRole('link',{name:'Se endringer som venter'}).waitFor()
       assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('windfarers-arena-v1'),localStorage.getItem('windfarers-bloodline-v2')]),['spillerens','spillerens'])
       assert.deepEqual(errors,[]);await context.close();console.log('PASS',size)
     }
