@@ -1,0 +1,421 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-asset-pipeline",
+ "about": "How 3D models enter the project. The models themselves are private.",
+ "categories": [
+  {
+   "id": "architecture",
+   "name": "Dragon Base Architecture",
+   "profile": "dragon"
+  },
+  {
+   "id": "species",
+   "name": "Dragon Species",
+   "profile": "dragon"
+  },
+  {
+   "id": "bodypart",
+   "name": "Dragon Body Parts",
+   "profile": "part"
+  },
+  {
+   "id": "evolution",
+   "name": "Evolution Stage",
+   "profile": "dragon"
+  },
+  {
+   "id": "building",
+   "name": "Buildings",
+   "profile": "building"
+  },
+  {
+   "id": "habitat",
+   "name": "Habitats",
+   "profile": "building"
+  },
+  {
+   "id": "npc",
+   "name": "NPCs",
+   "profile": "character"
+  },
+  {
+   "id": "event",
+   "name": "Events",
+   "profile": "building"
+  },
+  {
+   "id": "landscape",
+   "name": "Landscape",
+   "profile": "landscape"
+  },
+  {
+   "id": "vegetation",
+   "name": "Vegetation",
+   "profile": "prop"
+  },
+  {
+   "id": "prop",
+   "name": "Props",
+   "profile": "prop"
+  },
+  {
+   "id": "egg",
+   "name": "Eggs",
+   "profile": "prop"
+  },
+  {
+   "id": "animation",
+   "name": "Animation Assets",
+   "profile": "motion"
+  },
+  {
+   "id": "other",
+   "name": "Other",
+   "profile": "prop"
+  }
+ ],
+ "sources": [
+  "Tripo",
+  "Meshy",
+  "Blender",
+  "Dragon Isles",
+  "Annet"
+ ],
+ "formats": {
+  "glb": "direct",
+  "gltf": "direct",
+  "fbx": "convert",
+  "obj": "convert",
+  "stl": "convert",
+  "ply": "convert",
+  "blend": "source",
+  "usdz": "source",
+  "3mf": "source",
+  "step": "source",
+  "stp": "source",
+  "max": "source",
+  "c4d": "source",
+  "ztl": "source",
+  "ma": "source",
+  "mb": "source"
+ },
+ "limits": {
+  "dragon": {
+   "triangles": 80000,
+   "materials": 12,
+   "drawCalls": 36,
+   "textures": 8,
+   "textureSize": 2048,
+   "textureMemory": 64,
+   "bones": 80,
+   "megabytes": 15
+  },
+  "part": {
+   "triangles": 20000,
+   "materials": 3,
+   "drawCalls": 6,
+   "textures": 4,
+   "textureSize": 1024,
+   "textureMemory": 24,
+   "bones": 30,
+   "megabytes": 6
+  },
+  "building": {
+   "triangles": 45000,
+   "materials": 8,
+   "drawCalls": 20,
+   "textures": 8,
+   "textureSize": 2048,
+   "textureMemory": 64,
+   "bones": 20,
+   "megabytes": 15
+  },
+  "landscape": {
+   "triangles": 330000,
+   "materials": 12,
+   "drawCalls": 30,
+   "textures": 12,
+   "textureSize": 2048,
+   "textureMemory": 128,
+   "bones": 0,
+   "megabytes": 40
+  },
+  "character": {
+   "triangles": 30000,
+   "materials": 4,
+   "drawCalls": 10,
+   "textures": 6,
+   "textureSize": 1024,
+   "textureMemory": 32,
+   "bones": 70,
+   "megabytes": 10
+  },
+  "prop": {
+   "triangles": 5000,
+   "materials": 3,
+   "drawCalls": 4,
+   "textures": 4,
+   "textureSize": 1024,
+   "textureMemory": 16,
+   "bones": 10,
+   "megabytes": 4
+  },
+  "motion": {
+   "triangles": 80000,
+   "materials": 12,
+   "drawCalls": 36,
+   "textures": 8,
+   "textureSize": 2048,
+   "textureMemory": 64,
+   "bones": 80,
+   "megabytes": 15
+  }
+ },
+ "limitsNote": "Provisional. Exceeding one is advice, never a failure. The owner may have changed them. Reasons: design/ASSET-PIPELINE.md",
+ "statuses": [
+  {
+   "id": "imported",
+   "name": "Imported",
+   "setBy": "portal"
+  },
+  {
+   "id": "awaiting-validation",
+   "name": "Awaiting Validation",
+   "setBy": "portal"
+  },
+  {
+   "id": "validation-failed",
+   "name": "Validation Failed",
+   "setBy": "portal"
+  },
+  {
+   "id": "technically-validated",
+   "name": "Technically Validated",
+   "setBy": "portal"
+  },
+  {
+   "id": "awaiting-review",
+   "name": "Awaiting Visual Review",
+   "setBy": "portal"
+  },
+  {
+   "id": "changes-requested",
+   "name": "Changes Requested",
+   "setBy": "owner"
+  },
+  {
+   "id": "owner-approved",
+   "name": "Owner Approved",
+   "setBy": "owner signature only"
+  },
+  {
+   "id": "game-ready",
+   "name": "Game Ready",
+   "setBy": "owner signature only"
+  },
+  {
+   "id": "integrated",
+   "name": "Integrated",
+   "setBy": "owner signature only"
+  }
+ ],
+ "architectures": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "status": "game",
+   "limbs": 4,
+   "wings": "To vinger på ryggen",
+   "tail": "Hale med flamme eller finne",
+   "rule": "Four paws support the chest and haunches. Leave clear sky between the folded wing and the tail flame. Keep the existing gait and camera framing.",
+   "reference": "ember",
+   "source": "design/ART-DIRECTION.md"
+  },
+  {
+   "id": "wyvern",
+   "name": "Wyvern",
+   "status": "game",
+   "limbs": 2,
+   "wings": "Armene er vinger",
+   "tail": "Hale med krok",
+   "rule": "Two hind feet carry the weight. The arms fold at the elbow and extend into scalloped wings. Keep the gold hook clear of the wing tip. Check the full reach from the front and back in Flight. Both claws stay on the perch during a grounded strike.",
+   "reference": "hook",
+   "source": "design/ART-DIRECTION.md"
+  },
+  {
+   "id": "serpent",
+   "name": "Serpent",
+   "status": "game",
+   "limbs": 0,
+   "wings": "Seil ved halsen",
+   "tail": "Kveilet kropp med én flamme",
+   "rule": "Read the broad coil first, then follow the S of the neck to the face. Keep the lower cream sweep, gold lozenges, neck sails and single raised flame. The coil supports the body. Draw contact at the coil, with no paw shadows.",
+   "reference": "ribbon",
+   "source": "design/ART-DIRECTION.md"
+  },
+  {
+   "id": "western",
+   "name": "Western Dragon",
+   "status": "listed",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "Studio 4.1"
+  },
+  {
+   "id": "eastern",
+   "name": "Eastern Dragon",
+   "status": "candidate",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "id": "drake",
+   "name": "Drake",
+   "status": "candidate",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "id": "amphiptere",
+   "name": "Amphiptere",
+   "status": "listed",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "Studio 4.1"
+  },
+  {
+   "id": "wyrm",
+   "name": "Wyrm",
+   "status": "listed",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "Studio 4.1"
+  },
+  {
+   "id": "titan",
+   "name": "Titan",
+   "status": "candidate",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "id": "fairy",
+   "name": "Fairy",
+   "status": "candidate",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "id": "aquatic",
+   "name": "Aquatic",
+   "status": "candidate",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "id": "feathered",
+   "name": "Feathered",
+   "status": "candidate",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "id": "hydra",
+   "name": "Hydra",
+   "status": "candidate",
+   "limbs": null,
+   "wings": null,
+   "tail": null,
+   "rule": null,
+   "reference": null,
+   "source": "studio/development-center/records.json"
+  }
+ ],
+ "job": {
+  "format": "dragon-isles-production-job",
+  "version": 1,
+  "schema": "design/schemas/production-job.schema.json",
+  "exports": [
+   "glb",
+   "glb+blend",
+   "blend"
+  ],
+  "outcomes": [
+   "mesh",
+   "rig",
+   "clips",
+   "textures",
+   "pivot",
+   "preview"
+  ],
+  "runs": false
+ },
+ "review": {
+  "how": "Add workspace/evidence/<id>.json in the private repository with type evidence, lab assets, version, kind technical, result pass or fail, by your name, content (the hash in the version file is not enough: use contentHash from approval.mjs) and text.",
+  "never": "It does not change the approval."
+ },
+ "code": [
+  "docs/development-center/pipeline/",
+  "src/devcenter/inspector.ts",
+  "src/devcenter/files.ts"
+ ],
+ "read": [
+  "design/ASSET-PIPELINE.md",
+  "design/APPROVALS.md"
+ ],
+ "private": {
+  "repo": "fontenehuset-sarpsborg/dragon-isles-references",
+  "read": "assets/INDEX.json",
+  "then": "assets/<asset id>.json"
+ },
+ "forbidden": [
+  "change-game",
+  "approve",
+  "sign",
+  "merge",
+  "publish-private-files",
+  "pay"
+ ],
+ "deliver": {
+  "as": "A new model file the owner imports as a new version, or a written recommendation",
+  "never": "Never change or replace an earlier file"
+ },
+ "hashes": {
+  "studio/development-center/architectures.json": "cc0f1d6a6ae1",
+  "docs/development-center/pipeline/categories.mjs": "5d060126bd80",
+  "design/schemas/production-job.schema.json": "037e72570533"
+ }
+}

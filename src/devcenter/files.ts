@@ -5,12 +5,28 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js'
 import {OBJLoader} from 'three/examples/jsm/loaders/OBJLoader.js'
 import {PLYLoader} from 'three/examples/jsm/loaders/PLYLoader.js'
+import {MTLLoader} from 'three/examples/jsm/loaders/MTLLoader.js'
+import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js'
 import {FBXLoader} from 'three/examples/jsm/loaders/FBXLoader.js'
 
+export type Opened={root:T.Object3D,clips:T.AnimationClip[]}
+const plain=(url:string)=>{const n=url.split(/[?#]/)[0].split(/[\\/]/).pop()!;try{return decodeURIComponent(n).toLowerCase()}catch{return n.toLowerCase()}}
 const nothing='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
-export async function readModel(file:Blob,name:string):Promise<T.Object3D>{
-  const manager=new T.LoadingManager()
-  manager.setURLModifier(url=>/^(data|blob):/.test(url)?url:nothing)
+// "beside" holds the files that came with the model, by lower-case name.
+export async function openModel(file:Blob,name:string,beside:Map<string,Blob>=new Map()):Promise<Opened>{
+  const manager=new T.LoadingManager(),made:string[]=[]
+  manager.setURLModifier(url=>{
+    if(/^(data|blob):/.test(url)||url.startsWith(decoders))return url
+    const b=beside.get(plain(url));if(!b)return nothing
+    const u=URL.createObjectURL(b);made.push(u);return u
+  })
+  // OBJ and FBX hand over the shape before the pictures are there. Wait for them.
+  const all=new Promise<void>(ok=>{manager.onLoad=()=>ok()});manager.itemStart('model')
+  try{const o=await open(file,name,manager,beside);manager.itemEnd('model');if(/\.(obj|fbx)$/i.test(name))await Promise.race([all,new Promise(ok=>setTimeout(ok,20000))]);return o}finally{setTimeout(()=>made.forEach(u=>URL.revokeObjectURL(u)),30000)}
+}
+export const readModel=async(file:Blob,name:string)=>(await openModel(file,name)).root
+const decoders=new URL('./draco/',import.meta.url).href
+async function open(file:Blob,name:string,manager:T.LoadingManager,beside:Map<string,Blob>):Promise<Opened>{
   const bytes=await file.arrayBuffer(),ext=name.split('.').pop()!.toLowerCase()
   const text=()=>new TextDecoder().decode(bytes)
   const solid=(g:T.BufferGeometry)=>{
@@ -21,10 +37,28 @@ export async function readModel(file:Blob,name:string):Promise<T.Object3D>{
     if(!lit){g.deleteAttribute('normal');g.computeVertexNormals()}
     return new T.Mesh(g,new T.MeshStandardMaterial({color:g.attributes.color?0xffffff:0xc9d2dc,vertexColors:!!g.attributes.color,roughness:.7,side:T.DoubleSide}))
   }
-  if(ext==='glb'||ext==='gltf')return (await new GLTFLoader(manager).parseAsync(ext==='glb'?bytes:text(),'')).scene
-  if(ext==='stl'){const m=solid(new STLLoader().parse(bytes));m.rotation.x=-Math.PI/2;const g=new T.Group();g.add(m);return g}
-  if(ext==='ply')return solid(new PLYLoader().parse(bytes))
-  if(ext==='obj')return new OBJLoader(manager).parse(text())
-  if(ext==='fbx')return new FBXLoader(manager).parse(bytes,'')
+  if(ext==='glb'||ext==='gltf'){
+    // The decoder runs in a worker and is only fetched when a file needs it.
+    const draco=new DRACOLoader(manager).setDecoderPath(decoders).setDecoderConfig({type:'js'})
+    try{const g=await new GLTFLoader(manager).setDRACOLoader(draco).parseAsync(ext==='glb'?bytes:text(),'');let root:T.Object3D|undefined=g.scene??g.scenes[0]
+      // A file may leave out the scene. Then every loose part belongs to it.
+      if(!root){const nodes=(g.parser.json.nodes||[]) as {children?:number[]}[],inner=new Set(nodes.flatMap(n=>n.children||[]));root=new T.Group();for(let i=0;i<nodes.length;i++)if(!inner.has(i))root.add(await g.parser.getDependency('node',i))}
+      return {root,clips:g.animations}}finally{draco.dispose()}
+  }
+  const still=(root:T.Object3D)=>({root,clips:[] as T.AnimationClip[]})
+  if(ext==='stl'){const m=solid(new STLLoader().parse(bytes));m.rotation.x=-Math.PI/2;const g=new T.Group();g.add(m);return still(g)}
+  if(ext==='ply')return still(solid(new PLYLoader().parse(bytes)))
+  if(ext==='obj'){
+    const loader=new OBJLoader(manager),mtl=[...beside].find(([n])=>n.endsWith('.mtl'))
+    if(mtl){const m=new MTLLoader(manager).parse(await mtl[1].text(),'');m.preload();loader.setMaterials(m)}
+    return still(loader.parse(text()))
+  }
+  if(ext==='fbx'){const g=new FBXLoader(manager).parse(bytes,'');return {root:g,clips:g.animations}}
   throw Error('Unsupported format')
+}
+export {facts} from './facts'
+export function dispose(root:T.Object3D){
+  const done=new Set<any>(),drop=(x:any)=>{if(x&&!done.has(x)){done.add(x);x.dispose?.()}}
+  root.traverse(o=>{const m=o as any;if(!m.geometry)return;drop(m.geometry);m.skeleton?.dispose?.()
+    for(const x of [m.material].flat())if(x){for(const v of Object.values(x))if((v as any)?.isTexture){(v as any).source?.data?.close?.();drop(v)}drop(x)}})
 }

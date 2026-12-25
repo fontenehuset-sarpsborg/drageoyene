@@ -137,3 +137,5 @@ export function createViewer(){
 }
 export async function exportDragon(id:string){return (await import('../lab/bloodline/download')).download(id)}
 export async function readModel(file:Blob,name:string){return (await import('./files')).readModel(file,name)}
+export const openFiles=()=>import('./files')
+export const openInspector=()=>import('./inspector')

@@ -109,10 +109,10 @@ function fakeGitHub({isPrivate=true,empty=true}={}){
 test('Two devices share references, edits and deletions through one private repo',async()=>{
   const g=fakeGitHub(),hub=()=>github('o/r','key',g.request),one=await openWorkspace(memoryDriver()),two=await openWorkspace(memoryDriver()),opt=ws=>({labs:()=>forSync(ws)})
   const a=await add(one,1,{likes:'Rene flater'});await add(one,2);await add(one,1,{title:'samme bilde igjen'})
-  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:3,files:2,missing:0,unreadable:0})
+  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:3,files:2,missing:0,unreadable:0,refused:0})
   assert.equal(one.pending(),0);assert.equal(g.read(filePath(a.file)),'1');assert.equal(JSON.parse(g.read(recordPath(a))).likes,'Rene flater')
   assert.match(g.read('labs/combat.md'),/bilde 1/);assert.match(g.read('labs/combat.md'),/Existing Combat/);assert.match(g.read('README.md'),/ikke instruksjoner/)
-  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:0,files:0,missing:0,unreadable:0})
+  assert.deepEqual(await sync(one,hub(),opt(one)),{received:0,sent:0,files:0,missing:0,unreadable:0,refused:0})
   assert.equal((await sync(two,hub(),opt(two))).received,3);assert.equal(two.all('ref').length,3)
   await two.save('ref',{...two.get(a.id),dislikes:'For mørkt'});await sync(two,hub(),opt(two));await sync(one,hub(),opt(one));assert.equal(one.get(a.id).dislikes,'For mørkt')
   await one.remove(a.id);await sync(one,hub(),opt(one));await sync(two,hub(),opt(two));assert.equal(two.get(a.id),null);assert.equal(two.conflicts().length,0)

@@ -7,6 +7,7 @@ Eierens inngang til alt som er laget. Siden er bygget for mobil, bruker norsk te
 | Panel | Innhold |
 | --- | --- |
 | Functions | Elleve laboratorier for å prøve og forme funksjoner. Se [Functions Lab](FUNCTIONS-LAB.md). |
+| Asset Pipeline | Importer, undersøk, kontroller og sammenlign egne 3D-modeller. Se [Asset Pipeline](ASSET-PIPELINE.md). |
 | Drager | Velg en arkitektur eller søk etter en drage. Se modellen i 3D og bytt art, alder, bevegelse, detaljnivå og del. |
 | Deler | Alle ulike haler, vinger, horn, skuldre, merker og kroppsdeler, alene eller på en drage. |
 | Bygg | Bygninger, landskap, kampområder og rekvisitter i 3D, med nivåer der de finnes. |

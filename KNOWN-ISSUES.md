@@ -23,3 +23,6 @@ Gjennomgang 20. desember 2026. Sakene beskriver begrensninger og risiko ved vide
 - **K09 · Nivåer i Combat Lab.** Arena har ikke nivåer i spillet. Laboratoriet øker liv og angrep med et fast tillegg per nivå. En versjon som bygger på nivåer, trenger egne regler før den kan inn i spillet.
 - **K10 · Den smarte motstanderen.** Den velger det beste trekket akkurat nå og vurderer ikke svaret fra spilleren. Målinger mot den sier lite om dyktige spillere.
 - **K11 · Kampmotoren og nye spillregler.** Combat Lab bytter ut bestemte uttrykk i spillets kode når det bygges. Endres de, stopper byggingen til sømmen er oppdatert. Versjoner som er lagret før endringen, viser et varsel.
+- **K12 · 3D på ekte telefon.** Asset Pipeline er prøvd i nettleser på datamaskin, ikke på en fysisk telefon. Store modeller kan bruke mer minne enn telefonen har. Lukkes når eieren har importert og sammenlignet en modell på sin egen telefon.
+- **K13 · Store modellfiler.** Deling av filer over 40 MB er ikke prøvd mot ekte GitHub. Grensen i portalen er 95 MB. Hold modellene under 40 MB til det er kontrollert.
+- **K14 · Meshopt og KTX2.** Modeller med slik komprimering kan lagres og delvis telles, men ikke vises. Eksporter uten, eller med Draco.

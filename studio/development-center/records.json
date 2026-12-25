@@ -1,6 +1,6 @@
 {
  "note": "Håndskrevne opplysninger som ikke kan regnes ut fra spillet. Repoet er offentlig: ingen nøkler, kontodetaljer, maskinnavn eller private tall.",
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "milestones": {
   "0": {
    "status": "review",
@@ -96,13 +96,20 @@
   },
   {
    "title": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
-   "status": "review",
-   "label": "Til gjennomgang",
+   "status": "actual",
+   "label": "Ferdig",
    "owner": "Claude",
    "source": "design/STORAGE.md"
   },
   {
-   "title": "Beskytte main, lage eiernøkkel og opprette privat repo",
+   "title": "Studio 4.1: Asset Pipeline for egne 3D-modeller",
+   "status": "review",
+   "label": "Til gjennomgang",
+   "owner": "Claude",
+   "source": "design/ASSET-PIPELINE.md"
+  },
+  {
+   "title": "Tillate låsen på GitHub og lage eiernøkkel",
    "status": "planned",
    "label": "Venter på eieren",
    "owner": "Eieren",
@@ -183,14 +190,15 @@
  "agents": [
   {
    "name": "Claude",
-   "assignment": "Studio 4.0: sikkert fundament",
-   "source": "design/STORAGE.md",
+   "assignment": "Studio 4.1: 3D Asset Pipeline",
+   "source": "design/ASSET-PIPELINE.md",
    "status": "review",
    "label": "Til gjennomgang",
-   "branch": "claude/studio-foundation",
-   "base": "0350041",
+   "branch": "claude/asset-pipeline",
+   "base": "ee8c28b",
    "paths": [
     "docs/development-center/",
+    "src/devcenter/",
     "studio/development-center/",
     ".github/workflows/",
     "qa/",
@@ -198,23 +206,23 @@
     "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, KNOWN-ISSUES.md, package.json"
    ],
    "tests": [
-    "npm run devcenter:check: 52 av 52",
+    "npm run devcenter:check: 72 av 72",
+    "qa/asset-pipeline-mobile.cjs i Chromium: Galehook fra import til oppdrag, deling og gjenoppretting, og ødelagte filer",
     "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking",
-    "functions-lab-mobile i WebKit på GitHub: fire skjermstørrelser",
-    "100 bilder i Chromium og WebKit på GitHub",
-    "npm run studio: 48 av 48 og 434 av 434",
+    "100 bilder i Chromium",
+    "npm run studio: regel- og balansetester uten feil",
     "npm run foundation:check: 58 av 58",
     "qa/mobile.cjs: fire løp gjennom spillet"
    ],
-   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren prøver kampversjonene og lager eiernøkkelen.",
+   "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren importerer sin første Tripo-drage.",
    "blockers": [
-    "Privat repo er ikke opprettet",
-    "main er ikke beskyttet på GitHub"
+    "GitHub starter ikke låsen før eieren har tillatt arbeidsflyten",
+    "Eiernøkkelen er ikke laget"
    ]
   },
   {
    "name": "ChatGPT",
-   "assignment": "Uavhengig gjennomgang av Studio 4.0",
+   "assignment": "Uavhengig gjennomgang av Studio 4.1",
    "source": "design/HANDOVER-CHATGPT.md",
    "status": "planned",
    "label": "Klar til å starte",

@@ -23,7 +23,10 @@ export async function signedRecord(ws,{action,lab,version,versionName,content,co
   if(!['owner','waiting'].includes(await check(record,owner())))throw Error('Signaturen kunne ikke kontrolleres. Ingenting er lagret.')
   return ws.save('approval',record)
 }
+// "own" may name the steps for one laboratory. It changes words, never rules:
+// {only, no, rejected, reopen, skip:[step ids], words:{step:[name,about]}, next}
 export function approvalPanel(ws,lab,own={}){
+  const stepName=id=>id==='rejected'&&own.rejected||own.words?.[id]?.[0]||stageName(id),said_=s=>own.words?.[s.id]?{...s,name:own.words[s.id][0],about:own.words[s.id][1]}:s
   const box=el('div',{class:'cards'}),log=el('div'),say=el('p',{class:'count said',role:'status'})
   const again=async()=>{await judge(ws,lab);draw()}
   async function step(v,to){await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:'moved',comment:''});await ws.save('version',{...(ws.get(v.id)||v),stage:to});await again()}
@@ -34,7 +37,7 @@ export function approvalPanel(ws,lab,own={}){
       return el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(must&&!note.value.trim()){err.textContent=must;return}
         await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to:verdict==='rejected'?'rejected':'iteration',verdict,comment:note.value.trim()});await ws.save('version',{...(ws.get(v.id)||v),stage:'iteration'});close();await again()}},
         el('p',{},explain),field(must?'Kommentar (må fylles ut)':'Kommentar (valgfri)',note),err,el('button',{type:'submit',class:'gold'},name))
-    })
+    },{back:true})
   }
   function yes(v,action,name,explain){
     sheet(name,close=>{
@@ -57,11 +60,11 @@ export function approvalPanel(ws,lab,own={}){
     await again()
   }
   function draw(){
-    fill(box,versionsOf(ws,lab).map(v=>{
+    fill(box,versionsOf(ws,lab).filter(own.only||(()=>true)).map(v=>{
       const j=journeyOf(ws,v.id,lab),buttons=[],now=j.steps.findLastIndex(s=>s.state==='done'),put=(name,act,cls)=>buttons.push(el('button',{type:'button',class:cls,onclick:act},name))
       if(!j.shipped){
-        if(own.selfTest&&v.mechanic){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
-        if(j.status==='rejected')put('Ta opp igjen',async()=>{await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to:'iteration',verdict:'reopened',clears:j.stops,comment:''});await again()})
+        if(own.selfTest&&(v.mechanic||v.files)){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
+        if(j.status==='rejected')put(own.reopen||'Ta opp igjen',async()=>{await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to:'iteration',verdict:'reopened',clears:j.stops,comment:''});await again()})
         else{
           if(j.status==='none'&&j.steps[4].state!=='done')put(v.mechanic||v.stage!=='idea'?'Klar for manuell testing':'Har en prototype',()=>step(v,v.mechanic||v.stage!=='idea'?'testing':'prototype'))
           if(j.status==='none'&&j.steps[4].state==='done')put('Ikke klar likevel',()=>step(v,'iteration'))
@@ -69,19 +72,19 @@ export function approvalPanel(ws,lab,own={}){
           if(j.status==='approved'&&!j.problem)put('Gi lov til å bygge inn',()=>yes(v,'ready','Gi lov til å bygge inn','Du gir lov til at denne versjonen kan bygges inn i hovedspillet. Når endringen er ferdig bygget, signerer du for akkurat den før den når spillerne.'),'gold')
           if(j.status==='ready'){put('Bekreft at den er i spillet',()=>yes(v,'integrated','Bekreft at den er i spillet','Bekreft bare når du har sett versjonen i hovedspillet.'));buttons.push(el('a',{class:'button',href:'#eier'},'Slipp endringen inn'))}
           if(j.status!=='none'||j.problem==='waiting')put('Trekk tilbake',()=>stop(v,'withdrawn','Trekk tilbake','Godkjenningen gjelder ikke lenger.'))
-          else put('Avvis',()=>stop(v,'rejected','Avvis '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','Skriv kort hvorfor, så vi lærer av det.'))
+          else put(own.no||'Avvis',()=>stop(v,'rejected',(own.no||'Avvis')+': '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','Skriv kort hvorfor, så vi lærer av det.'))
         }
       }
-      const p=j.problem&&problems[j.problem]
-      return el('article',{},el('h3',{},title(v)),j.status==='rejected'&&el('p',{},tag('blocked','Avvist')),
-        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.text&&el('em',{},s.text),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
+      const p=j.problem&&problems[j.problem],shown=j.steps.filter(s=>!own.skip?.includes(s.id)).map(said_)
+      return el('article',{},el('h3',{},title(v)),j.status==='rejected'&&el('p',{},tag('blocked',own.rejected||'Avvist'),j.by?.record?.comment&&' «'+j.by.record.comment+'»'),j.status==='rejected'&&own.next?.(v,j.by?.record?.comment||''),
+        el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},shown.map(s=>el('li',{class:s.state,'aria-current':s.id===j.steps[now]?.id?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.text&&el('em',{},s.text),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
         p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1],j.problem==='waiting'&&[' ',el('a',{href:'#eier'},'Kopier nøkkelen til Claude')]),el('div',{class:'actions'},buttons))
     }))
-    const all=ws.all('approval',a=>a.lab===lab.id),ownKeys=new Set(owner().keys.map(k=>k.id))
-    fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stageName(a.from)+' → '+stageName(a.to)),el('span',{},date(a.added)+(a.statement?ownKeys.has(a.proof?.key)?' · signert':' · signert, venter på nøkkelen':'')),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
+    const all=ws.all('approval',a=>a.lab===lab.id&&(!own.only||own.only({id:a.version}))),ownKeys=new Set(owner().keys.map(k=>k.id))
+    fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stepName(a.from)+' → '+stepName(a.to)),el('span',{},date(a.added)+(a.statement?ownKeys.has(a.proof?.key)?' · signert':' · signert, venter på nøkkelen':'')),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
   }
   draw()
   // Another tab or a sync may have changed the picture.
   const off=ws.watch(()=>{if(box.isConnected&&!box.contains(document.activeElement))again()});addEventListener('hashchange',off,{once:true})
-  return [el('details',{},el('summary',{},'Hva betyr stegene?'),el('dl',{},steps.map(([,name,about])=>el('div',{},el('dt',{},name),el('dd',{},about))))),el('p',{},'Automatiske tester og tekniske vurderinger hjelper deg å velge. Bare du kan godkjenne, med ansikt, fingeravtrykk eller skjermlås.'),say,box,block('Historikk',log)]
+  return [el('details',{},el('summary',{},'Hva betyr stegene?'),el('dl',{},steps.filter(s=>!own.skip?.includes(s[0])).map(([id,name,about])=>[id,...(own.words?.[id]||[name,about])]).map(([,name,about])=>el('div',{},el('dt',{},name),el('dd',{},about))))),el('p',{},'Automatiske tester og tekniske vurderinger hjelper deg å velge. Bare du kan godkjenne, med ansikt, fingeravtrykk eller skjermlås.'),say,box,block('Historikk',log)]
 }

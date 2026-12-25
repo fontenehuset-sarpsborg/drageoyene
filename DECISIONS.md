@@ -63,3 +63,15 @@ Alternativene ble vurdert på nytt. Repoet gir historikk, er atskilt fra spiller
 ## 24. desember 2026 · Ett maskinlesbart grunnlag for begge AI-ene
 
 Claude og ChatGPT leste 60 til 70 KB før de kunne begynne. Nå bygges små filer i `docs/development-center/ai/` av prosjektets egne kilder. Tekst fra eieren ligger alltid merket for seg, så et notat ikke kan bli tatt for en regel.
+
+## 25. desember 2026 · En modellfil er en vanlig versjon
+
+Modeller kunne fått sitt eget lager og sin egen status. I stedet er hver fil en `version` med `lab: "assets"`, og modellen den hører til er en `asset`. Da virker signatur, deling, sikkerhetskopi og konflikter fra Studio 4.0 uten endring. Statusen regnes ut fra kontroll og signatur, og lagres ikke, så den ikke kan skrives feil. Se [Asset Pipeline](design/ASSET-PIPELINE.md).
+
+## 25. desember 2026 · Feil er bare ødelagte filer
+
+En modell over målet for trekanter er ikke ødelagt. Derfor gir grensene en anbefaling, og bare manglende eller ugyldige data gir Failed. Grensene bygger på spillets egne modeller, men er ikke prøvd på telefon, så eieren kan endre dem.
+
+## 25. desember 2026 · Ett bilde for to modeller
+
+Sammenligningen tegner begge modellene i samme 3D-flate. To flater ville brukt mer minne på telefon og krevd synkronisering av kamera, lys og tid.
