@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T00:39:33.854Z",
-  "parentCommit": "552eac8"
+  "at": "2026-12-25T00:50:28.987Z",
+  "parentCommit": "ad02fdb"
  },
  "schema": 3,
  "design": {
@@ -4059,11 +4059,11 @@
     "AGENTS.md, CLAUDE.md, ROADMAP.md, DECISIONS.md, PROJECT-STATUS.md, KNOWN-ISSUES.md, package.json"
    ],
    "tests": [
-    "npm run devcenter:check: 52 av 52",
+    "npm run devcenter:check: 72 av 72",
+    "qa/asset-pipeline-mobile.cjs i Chromium: Galehook fra import til oppdrag, deling og gjenoppretting, og ødelagte filer",
     "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking",
-    "functions-lab-mobile i WebKit på GitHub: fire skjermstørrelser",
-    "100 bilder i Chromium og WebKit på GitHub",
-    "npm run studio: 48 av 48 og 434 av 434",
+    "100 bilder i Chromium",
+    "npm run studio: regel- og balansetester uten feil",
     "npm run foundation:check: 58 av 58",
     "qa/mobile.cjs: fire løp gjennom spillet"
    ],
@@ -4217,7 +4217,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "a132a07638cd"
+   "sha256": "582cadc43100"
   },
   {
    "path": "studio/development-center/tokens.json",

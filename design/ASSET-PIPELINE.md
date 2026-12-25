@@ -33,11 +33,13 @@ Grensen er 95 MB per fil. GitHub tar ikke imot filer over 100 MB.
 | Changes Requested | Eieren |
 | Owner Approved, Game Ready, Integrated | **Bare eierens signatur** |
 
-Statusen regnes ut hver gang siden vises. Den lagres ikke, så den kan heller ikke skrives feil. En teknisk kontroll sier at filen er hel. Den sier ingenting om hvordan modellen ser ut.
+Statusen regnes ut hver gang siden vises, i den låste filen `approval.mjs`. Den lagres ikke. En rapport teller bare for akkurat den filen den er laget for. Alle med tilgang til det private repoet kan skrive en teknisk rapport, så de tekniske statusene er en hjelp, ikke et bevis. De tre siste kan ikke forfalskes uten eierens nøkkel.
+
+Kategori, arkitektur, art og livsstadium følger hver versjon og er dekket av signaturen. Endres de etterpå, faller modellen tilbake til Awaiting Visual Review. En teknisk kontroll sier at filen er hel. Den sier ingenting om hvordan modellen ser ut.
 
 ## Kvalitetskrav
 
-**Failed** brukes bare når filen er ødelagt eller mangler noe. Går en modell over et mål, får den **Warning** og en anbefaling. Grensene er foreløpige, og eieren kan endre dem under **Kvalitetskrav**. Rapporten lagrer hvilke grenser den ble målt mot.
+**Failed** brukes bare når filen er ødelagt, mangler noe eller ikke lar seg åpne i 3D. Går en modell over et mål, får den **Warning** og en anbefaling. Grensene er foreløpige, og eieren kan endre dem under **Kvalitetskrav**. Da vurderes modellene på nytt med en gang. En drage utenfor 2,5 til 15 enheter får beskjed om hvor mye den må skaleres.
 
 | Profil | Trekanter | Materialer | Tegnekall | Tekstur | Teksturminne | Ledd | Fil | Hvorfor |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,7 +71,7 @@ En modell peker på arkitekturen sin med `arch`. En modell i kategorien Dragon B
 | Sider | `pipeline/pages.mjs`, `screen.mjs` | Alt eieren ser. |
 | AI | `pipeline/ai.mjs`, `job.mjs` | Oversikter og oppdrag. |
 
-Filene ligger i `docs/development-center/` der ikke annet står. En modell er en `asset`, og hver fil er en vanlig `version` med `lab: "assets"`. Derfor virker signaturer, deling, sikkerhetskopi og konflikter uten egen kode. Kontrollen er vanlig `evidence` med feltet `report`.
+Filene ligger i `docs/development-center/` der ikke annet står. En modell er en `asset`, og hver fil er en vanlig `version` med `lab: "assets"`. Derfor virker signaturer, deling, sikkerhetskopi og konflikter uten eget lager. Filene i en versjon skrives én gang. En annen kopi med samme ID kan ikke bytte dem ut eller slette dem. Kontrollen er vanlig `evidence` med feltet `report`.
 
 ## For Claude og ChatGPT
 

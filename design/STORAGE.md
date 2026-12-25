@@ -29,6 +29,7 @@ files/<sha256>.<ext> filene, lagret én gang hver
 
 - Filene lastes opp i grupper på tjue. Hver gruppe er trygg når den er sendt, så en avbrutt synkronisering fortsetter der den slapp.
 - Endres ulike felter på to enheter, beholdes begge. Endres samme felt, vinner den nyeste, og den andre tas vare på til eieren velger.
+- Filer over 10 MB sendes én om gangen. Nekter GitHub å ta imot en fil, deles resten likevel, og portalen sier fra.
 - En nedlastet fil må ha innholdet navnet lover. En ødelagt oppføring repareres fra en enhet som har den, eller meldes.
 - Oppføringer fra en nyere utgave av portalen bæres videre uten å endres.
 - Sikkerhetskopien inneholder alle oppføringer og filer på enheten i én fil. Den overskriver aldri noe nyere. Den andre utgaven av en konflikt som ikke er avgjort, er ikke med.
@@ -40,6 +41,7 @@ files/<sha256>.<ext> filene, lagret én gang hver
 | Noen leser GitHub-nøkkelen fra telefonen | Nøkkelen ligger bare i minnet. Skal den huskes, låses den med ansikt, fingeravtrykk eller skjermlås. | Kode som kjører i portalen mens den er åpen, kan lese den. |
 | En AI later som eieren har godkjent | Signatur, kontroll på GitHub, og usignerte påstander vises som usignerte. | GitHub må kreve kontrollen. |
 | Private bilder havner i det offentlige repoet | Portalen nekter å dele til et offentlig repo. De offentlige AI-filene lages bare av prosjektets egne kilder. | En AI som henter bilder, må selv la være å legge dem ut. |
+| En ødelagt eller falsk modelloppføring fra det delte repoet | Rapporter og felter må ha kjent form. Filene i en modell kan ikke byttes ut. En feil i oversikten stopper aldri delingen. | Tekniske rapporter kan skrives av alle med tilgang. De gir aldri godkjenning. |
 | Notater brukt som instruksjoner | Eierens tekst står alltid på én linje i «anførselstegn». | En AI kan fortsatt misforstå. Rammene gjentas i hvert oppdrag. |
 | Andre nettsider på samme adresse leser lagringen | Portalen nekter å åpnes inne i en annen side. | Nettleseren skiller ikke mellom sider på samme adresse. En egen adresse løser det. |
 | Spillets hurtigbuffer (`docs/sw.js`) leverer en gammel eller falsk portal | Ingen. Filen hører til det fryste spillet. | Bør rettes når eieren åpner for det. |

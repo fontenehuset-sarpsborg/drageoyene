@@ -202,7 +202,11 @@
   "latest": [
    {
     "by": "Claude",
-    "text": "npm run devcenter:check: 52 av 52"
+    "text": "npm run devcenter:check: 72 av 72"
+   },
+   {
+    "by": "Claude",
+    "text": "qa/asset-pipeline-mobile.cjs i Chromium: Galehook fra import til oppdrag, deling og gjenoppretting, og ødelagte filer"
    },
    {
     "by": "Claude",
@@ -210,15 +214,11 @@
    },
    {
     "by": "Claude",
-    "text": "functions-lab-mobile i WebKit på GitHub: fire skjermstørrelser"
+    "text": "100 bilder i Chromium"
    },
    {
     "by": "Claude",
-    "text": "100 bilder i Chromium og WebKit på GitHub"
-   },
-   {
-    "by": "Claude",
-    "text": "npm run studio: 48 av 48 og 434 av 434"
+    "text": "npm run studio: regel- og balansetester uten feil"
    },
    {
     "by": "Claude",
@@ -388,6 +388,6 @@
   "ROADMAP.md": "4847788f7613",
   "DECISIONS.md": "20666ef1811e",
   "KNOWN-ISSUES.md": "4c9d4adebb63",
-  "studio/development-center/records.json": "a132a07638cd"
+  "studio/development-center/records.json": "582cadc43100"
  }
 }
