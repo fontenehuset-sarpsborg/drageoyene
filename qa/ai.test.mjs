@@ -10,7 +10,7 @@ import {forSync,judge,journeyOf,versionsOf} from '../docs/development-center/lab
 const root=new URL('../',import.meta.url),ai=new URL('docs/development-center/ai/',root),lab=labs[0],read=f=>JSON.parse(readFileSync(new URL(f,ai),'utf8'))
 const add=async(ws,n,more={})=>{const hash=await ws.addFile(new Blob([String(n)]));return ws.save('ref',{title:'bilde '+n,file:{hash,ext:'png',name:n+'.png',bytes:1},categories:['Visual Design'],tags:[],labs:['combat'],priority:2,...more})}
 test('An AI finds its way with less than 25 KB, and every path exists',()=>{
-  const index=read('index.json');assert.equal(index.labs.length,labs.length);assert.equal(readdirSync(ai).length,labs.length+2);const a=readFileSync(new URL(index.assets.read,root),'utf8');assert.ok(a.length<14000,a.length);for(const p of [...JSON.parse(a).code,...JSON.parse(a).read,JSON.parse(a).job.schema])assert.ok(existsSync(new URL(p,root)),p)
+  const index=read('index.json');assert.equal(index.labs.length,labs.length);assert.equal(readdirSync(ai).length,labs.length+3);const look=read("style.json");assert.ok(existsSync(new URL(look.sheet,root))&&look.tripo.prompt.length<2000);const a=readFileSync(new URL(index.assets.read,root),'utf8');assert.ok(a.length<14000,a.length);for(const p of [...JSON.parse(a).code,...JSON.parse(a).read,JSON.parse(a).job.schema])assert.ok(existsSync(new URL(p,root)),p)
   for(const l of index.labs){
     const text=readFileSync(new URL(l.read,root),'utf8'),d=JSON.parse(text);assert.ok(text.length<9000,l.id+' '+text.length)
     for(const p of [...Object.values(d.code).flat(),...d.gameSources,...d.style.map(s=>s.split('#')[0])])assert.ok(existsSync(new URL(p,root)),p)

@@ -79,3 +79,7 @@ Sammenligningen tegner begge modellene i samme 3D-flate. To flater ville brukt m
 ## 25. desember 2026 · Logg i stedet for signering
 
 Eieren ønsket en lettere arbeidsflyt. Signering med Face ID, eiernøkkelen, siden Endringer og låsen på GitHub er derfor fjernet. Godkjenning er ett trykk i portalen, og **Mer → Logg** viser alt som er gjort. Dette erstatter de to beslutningene om signering fra 24. desember. Ulempen er at ingen teknisk sperre lenger hindrer en AI med skrivetilgang i å endre spillet eller skrive et valg. Hovedspillet er fortsatt fryst til eieren sier noe annet. Se [Godkjenning og logg](design/APPROVALS.md).
+
+## 25. desember 2026 · Ett element om gangen
+
+Eieren arbeider med utseende og følelse på enkeltdeler, og kobler dem sammen senere. Nye konsepter vurderes ikke mot hele spillet uten at eieren ber om det. Spilltestene kjører derfor bare når filer i spillet endres. Et eget kunnskapsnettverk ble vurdert og valgt bort, fordi portalen allerede har status, beslutninger, logg og kilder. Det som manglet, erfaringer, er lagt til. Se [Nå](NOW.md).

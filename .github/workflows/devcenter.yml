@@ -2,17 +2,17 @@ name: Development Center
 # The portal in Chromium and in WebKit, the engine behind Safari. No secrets.
 on:
   pull_request:
-    paths: ['docs/development-center/**','src/devcenter/**','studio/development-center/**','qa/**','docs/lab/arena/**','src/lab/arena/**','.github/workflows/devcenter.yml']
+    paths: ['*.md','docs/development-center/**','src/devcenter/**','studio/development-center/**','qa/**','docs/lab/arena/**','src/lab/arena/**','.github/workflows/devcenter.yml']
 permissions:
   contents: read
+concurrency:
+  group: devcenter-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  portal:
+  # Rules, notes and data. Answers in a minute.
+  quick:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,30 +23,39 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run devcenter:check
+      - run: node --test qa/pipeline.test.mjs
+  # Each flow on its own machine, so they run side by side.
+  portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        flow: [functions-lab-mobile, asset-pipeline-mobile, tripo-mobile, inspiration-scale]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Install the browser separately from game dependencies
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps "$BROWSER"
-      - name: The laboratories, sharing, approval and the log
+      - name: Use the portal the way the owner does
         env:
-          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/functions-lab-mobile.cjs
-      - name: A dragon through the Asset Pipeline
-        env:
-          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/asset-pipeline-mobile.cjs
-      - name: Models from Tripo
-        env:
-          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/tripo-mobile.cjs
-      - name: A hundred pictures
-        env:
-          QA_BROWSER: ${{ matrix.browser }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/inspiration-scale.cjs 100
+          FLOW: ${{ matrix.flow }}
+          QA_BROWSER: ${{ (matrix.browser == 'webkit' || matrix.flow == 'inspiration-scale') && matrix.browser || '' }}
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "qa/$FLOW.cjs" ${{ matrix.flow == 'inspiration-scale' && '100' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screens-${{ matrix.browser }}
+          name: screens-${{ matrix.browser }}-${{ matrix.flow }}
           path: qa-results
+          retention-days: 7

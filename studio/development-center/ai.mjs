@@ -8,6 +8,7 @@ import {contract,forbidden,statuses,versionData,evidenceData} from '../../docs/d
 import {categories,profiles,limits,sources} from '../../docs/development-center/pipeline/categories.mjs'
 import {statuses as production,formats} from '../../docs/development-center/pipeline/model.mjs'
 import {jobFormat,jobVersion,exports_,outcomes} from '../../docs/development-center/pipeline/job.mjs'
+import {sheet,dragons,rules,avoid,legs,promptFor,recipe} from '../../docs/development-center/style-guide.mjs'
 import {journey,contentHash} from '../../docs/development-center/approval.mjs'
 
 export function decisions(text){
@@ -39,14 +40,15 @@ export async function aiFiles(data,read){
     code:['docs/development-center/pipeline/','src/devcenter/inspector.ts','src/devcenter/files.ts'],read:['design/ASSET-PIPELINE.md','design/APPROVALS.md'],
     private:{repo:data.references.repo,read:'assets/INDEX.json',then:'assets/<asset id>.json'},forbidden,deliver:{as:'A new model file the owner imports as a new version, or a written recommendation',never:'Never change or replace an earlier file'},
     hashes:Object.fromEntries(['studio/development-center/architectures.json','docs/development-center/pipeline/categories.mjs','design/schemas/production-job.schema.json'].map(p=>[p,sha(p)]))}
-  out['index.json']={contract,kind:'dragon-isles-studio',about:'Start here. Then open one lab file. Sources win over this file if their hash differs.',language:{owner:'Norwegian',game:'English'},
+  out['style.json']={contract,kind:'dragon-isles-style',about:'The concept sheet decides how a dragon looks. Look at it before making anything.',sheet:sheet.file,dragons:dragons.map(({at,...d})=>d),belly:'#ecdcb4',rules:rules.map(([part,yes,no])=>({part,yes,no})),tripo:{steps:recipe,prompt:promptFor({what:'<what it is, in English>'}),legs:Object.fromEntries(legs.map(l=>[l[0],l[2]])),avoid},lessons:'private repository: assets/LESSONS.json'}
+  out['index.json']={contract,kind:'dragon-isles-studio',about:'Read NOW.md first: what we work on and what to leave alone. Then open one lab file. Sources win over this file if their hash differs.',language:{owner:'Norwegian',game:'English'},
     status:{now:data.milestones.find(m=>m.no==='0')?.goal,next:plain(data.next),gameFrozen:true},
     labs:labs.map(l=>({id:l.id,name:l.name,playable:!!l.module,read:'docs/development-center/ai/'+l.id+'.json'})),
     assets:{name:'Asset Pipeline',read:'docs/development-center/ai/assets.json',private:'assets/INDEX.json'},
     assignments:[...data.agents.map(a=>({who:a.name,what:a.assignment,status:a.label,branch:a.branch,handoff:a.handoff})),...data.tasks.filter(t=>t.status!=='actual').map(t=>({who:t.owner,what:t.title,status:t.label}))],
     issues:data.issues.map(i=>({id:i.id,name:i.name})),
     tests:{latest:data.agents.flatMap(a=>a.tests.map(t=>({by:a.name,text:t}))),game:data.tests.map(t=>({area:t.area,read:'PROJECT-STATUS.md'}))},
-    decisions:all,read:{rules:'AGENTS.md',style:'design/ART-DIRECTION.md#shared-design-system',tokens:'studio/development-center/tokens.json',approvals:'design/APPROVALS.md',labs:'design/FUNCTIONS-LAB.md',decisions:'DECISIONS.md',issues:'KNOWN-ISSUES.md'},
+    decisions:all,read:{now:'NOW.md',rules:'AGENTS.md',look:'docs/development-center/ai/style.json',style:'design/ART-DIRECTION.md#shared-design-system',tokens:'studio/development-center/tokens.json',approvals:'design/APPROVALS.md',labs:'design/FUNCTIONS-LAB.md',decisions:'DECISIONS.md',issues:'KNOWN-ISSUES.md'},
     statuses,forbidden,deliver,private:{repo:data.references.repo,read:'INDEX.json'},
     sources:Object.fromEntries(['PROJECT-STATUS.md','ROADMAP.md','DECISIONS.md','KNOWN-ISSUES.md','studio/development-center/records.json'].map(p=>[p,sha(p)]))}
   return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,JSON.stringify(v,null,1)+'\n']))

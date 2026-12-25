@@ -1,10 +1,12 @@
 # Arbeid med Dragon Isles
 
-**Start i [`docs/development-center/ai/index.json`](docs/development-center/ai/index.json).** Åpne deretter filen for ditt laboratorium. Den viser status, versjoner, riktige kodefiler, kjente feil og hva du ikke har lov til. Les bare de notatene den peker på.
+**Les [NOW.md](NOW.md) først.** Den sier hva vi arbeider med, og hva du skal la ligge. Vi bygger ett element om gangen.
+
+**Fortsett i [`docs/development-center/ai/index.json`](docs/development-center/ai/index.json).** Åpne deretter filen for ditt laboratorium. Den viser status, versjoner, riktige kodefiler, kjente feil og hva du ikke har lov til. Les bare de notatene den peker på.
 
 **Fra 24. desember 2026 er hovedspillet fryst.** Nye funksjoner prøves, formes og godkjennes først i [Functions Lab](design/FUNCTIONS-LAB.md). Det gjelder både Claude og ChatGPT. Eieren godkjenner med ett trykk i portalen, og ingenting bygges inn i spillet før eieren har sagt at det skal åpnes. Begynn beskrivelsen av hver pull request med ett kort avsnitt på norsk om hva som er endret. Det vises i loggen eieren leser. Se [Godkjenning og logg](design/APPROVALS.md).
 
-Start med [prosjektstatus](PROJECT-STATUS.md). Finn målet for denne runden i [veikartet](ROADMAP.md) og sjekk [åpne saker](KNOWN-ISSUES.md). Bruk [spilldesignet](GAME-DESIGN.md) for spilleropplevelsen og [stilarket](design/ART-DIRECTION.md) for utseende og bevegelse. Avklar hvilken spillmodus endringen gjelder. Spillet har engelsk grensesnitt. Prosjektnotater kan skrives på norsk.
+Gjelder oppdraget selve spillet, start med [prosjektstatus](PROJECT-STATUS.md), [veikartet](ROADMAP.md) og [åpne saker](KNOWN-ISSUES.md). Bruk [spilldesignet](GAME-DESIGN.md) for spilleropplevelsen og [stilarket](design/ART-DIRECTION.md) for utseende og bevegelse. Avklar hvilken spillmodus endringen gjelder. Spillet har engelsk grensesnitt. Prosjektnotater kan skrives på norsk.
 
 ## Fra oppdrag til spilltest
 
@@ -28,7 +30,7 @@ Se etter stilbilder og 3D-filer fra eieren før du lager en ny modell eller effe
 
 ## Modeller fra Tripo
 
-Spør eieren før hver generering. Eksporter med en gang, og legg modellen klar til henting i portalen. Se [Fra Tripo til portalen](design/ASSET-PIPELINE.md#fra-tripo-til-portalen).
+Spør eieren før hver generering. Bruk alltid referansebilder i stilen til konseptarket, aldri tekst alene. Eksporter med en gang, og legg modellen klar til henting i portalen. Se [Fra Tripo til portalen](design/ASSET-PIPELINE.md#fra-tripo-til-portalen).
 
 ## Når ChatGPT ser gjennom arbeidet
 

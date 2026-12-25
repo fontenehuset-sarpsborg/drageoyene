@@ -65,6 +65,8 @@ export const checkOf=(ws,v)=>checks.get(ws)?.get(v.id)||null
 export const reportOf=(ws,v)=>checkOf(ws,v)?.report||null
 export const moved=(ws,v)=>claim(ws.get(v.asset))!==claim(v)
 export const statusOf=(ws,v)=>productionOf({status:journeyOf(ws,v.id,assetLab)?.status,stage:v.stage,report:reportOf(ws,v)?.status,viewable:formatOf(v)!=='source',moved:moved(ws,v)})
+// Whole models the owner has not said anything about yet.
+export const toReview=ws=>ws.all('asset',a=>!a.archived).filter(a=>{const v=newest(ws,a.id);return v&&['technically-validated','awaiting-review'].includes(statusOf(ws,v))})
 export const newest=(ws,id)=>versionsFor(ws,id).at(-1)||null
 // Advice that is still open, for the people and AIs that will fix it.
 export const advice=report=>(report?.findings||[]).filter(f=>f.level==='failed'||f.level==='warning').map(f=>f.label+': '+f.text)
