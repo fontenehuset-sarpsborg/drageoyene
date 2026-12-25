@@ -1,4 +1,4 @@
-# Development Center 2.0
+# Development Center 2.1
 
 Dagens portal fortsetter å være stedet eieren bruker. Den får nye deler etter hvert som de trengs. En ny portal bygges ikke ved siden av.
 
@@ -16,13 +16,20 @@ Et laboratorium er spillets egne deler med ekstra knapper. Playground bruker sam
 | **Kunnskap** | Knowledge Base, Release Center | Første utgave finnes: ferdigheter, erfaringer og kilder. |
 | **Kamp og verden** | Combat Lab, World Builder | Fase 4 og 6. |
 
+## Fra oppgave til tilbakemelding
+
+1. Hjem viser neste oppgave fra `production/NOW.md`. Bildet er en stilreferanse. Dragon Factory henter siste aktive utgave av hver modell fra `data/assets.json`.
+2. Åpne Playground. Koble til den private mappen eller velg en GLB-fil. Portalen kontrollerer filstørrelse, SHA-256 og bevegelsene. De tre første pilotene ligger i `rigged/2026-12-25-pilot/`. Senere filer hentes fra `files/<sha256>.glb`.
+3. Velg en annen modell eller utgave for sammenligning. Begge følger samme kamera, lys og prosent av bevegelsen. Den øverste eller venstre er den du vurderer. Den som skriver neste oppgave kan sette startpunktet med `<!-- review strider-adult-base flap 50 -->` på en egen linje.
+4. Velg «Be om endringer» og skriv hva du ser. Versjon, klipp og prosent følger kommentaren. Bare eieren kan velge «Godkjenn». Godkjenningen gjelder denne filen i denne utgaven. Den utgir ingenting og endrer ingen spilldata.
+5. Se svaret under Vurdering. Uten tilkobling ligger svar lokalt i nettleseren. Kontroller at synkroniseringen er ferdig før du fortsetter på en annen enhet. I den private mappen får neste AI opplysningene under `assets/` sammen med historikken. Ta med allmenne erfaringer i kunnskapsbasen uten å gjengi private kommentarer.
+
+Arkiv åpner prototypen og de eldre laboratoriene. For lokal gjennomgang og testnivåer, se [TESTING](TESTING.md).
+
 ## Neste i portalen
 
-1. **Vis riggede drager.** En dragefil skal kunne spille alle bevegelsene sine i portalen. Den viser allerede klipp i GLB-filer, men er ikke prøvd med de nye.
-2. **Drageoversikt.** Én rad per arkitektur med det som er gjort: referanse, modell, rigg, bevegelser, stadier, ytelse og godkjenning. Lages av manifestet, føres ikke for hånd.
-3. **Levering uten Tripo-lenke.** I dag kan bare filer hos Tripo legges klar til henting. Riggede filer må kunne legges klar fra det private repoet.
-4. **Mer i Kunnskap:** ukens funn, hvilke ferdigheter hver oppgave brukte, og status for produksjonsmetodene. Vent til det finnes nok å vise.
-5. **Playground inn i portalen** når den har fått flere bevegelser.
+- Mål på en fysisk telefon og sjekk at store filer og sammenligninger fungerer der.
+- Vis ytelse, manglende stadier og referanser etter hvert som vi får pålitelige tall for hver modell.
 
 ## Dette må løses
 

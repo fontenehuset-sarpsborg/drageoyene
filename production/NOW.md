@@ -10,16 +10,18 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
-Endring 18 kom inn i endring 17. Begge er i hovedgrenen. De gir felles kunnskap på tvers av økter. Se [INTELLIGENCE](docs/INTELLIGENCE.md) og [gjennomgangen](knowledge/reviews/2026-12-25-foundation-audit.md).
+Game Dev 2.1 i endring 20. [Portalen](docs/DEVELOPMENT_CENTER.md) åpner på produksjon. Samme drage kan sammenlignes med tidligere utgaver. Bare eieren velger. Norske startbeskjeder finner oppgaven under. Se [testnivåene](docs/TESTING.md).
 
-- **Prøvd:** alle tester, Playground i Chromium, [to AI-er uten forkunnskap](knowledge/reviews/2026-12-25-cold-start.md) som fant fram fra repoet, og [en kritiker](knowledge/reviews/2026-12-25-critic.md) som fant 15 feil. De er rettet.
-- **Ikke prøvd:** ekte telefon, Safari, ChatGPT, og ukesjekken på GitHub. Den kan først kjøre når den ligger på hovedgrenen.
+- Prøvd i Chromium med mobilbredde, blant annet Strider og en lokal sammenligningsfil. Testkommentar med versjon, bevegelse og prosent kom fram i en simulert privat mappe.
+- Ingen modell er endret eller godkjent. Ekte iPhone og deling med eierens innlogging gjenstår.
 
 ## Neste oppgave
 
-**Kontroller vingefestet på Strider.** Åpne Playground i portalen. Velg Strider, vingeslag og halvveis i klippet. Se etter taggete felt mellom vingen og nakken. Test i samme vinkel etter en endring. Bruk `dragon-rigging` og vis sammenligningen før godkjenning.
+**Kontroller vingefestet på Strider.** Åpne Playground i portalen. Velg Strider, vingeslag og halvveis i klippet. Se etter taggete felt mellom vingen og nakken. Test i samme vinkel etter en endring. På den ferdige GLB-filen må du også sjekke åpne kanter og flater som skjærer hverandre. Bruk `dragon-rigging` og vis sammenligningen før godkjenning.
 
-Etterpå blir neste modelloppgave munn og blunk på Classic. Ingen kreditter.
+<!-- review strider-adult-base flap 50 -->
+
+Etter at eieren har sett sammenligningen, er neste modelloppgave munn og blunk på Classic. Ingen kreditter.
 
 1. Legg hengsel og fire til fem punkter langs den malte munnlinjen i `data/rigs/classic.json`. Skjær der i `rig.py`, gi underkjeven beinet `jaw` og lag en mørk munnhule. `jaw` blir en egen modul i `families.ts`. Begrunnelse og krav står i [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler).
 2. Lag blunk i skyggeleggingen i `apps/playground/herd.ts`, styrt av ett tall fra 0 til 1.

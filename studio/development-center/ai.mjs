@@ -39,8 +39,8 @@ export async function aiFiles(data,read){
     code:['docs/development-center/pipeline/','src/devcenter/inspector.ts','src/devcenter/files.ts'],read:['design/ASSET-PIPELINE.md','design/APPROVALS.md'],
     private:{repo:data.references.repo,read:'assets/INDEX.json',then:'assets/<asset id>.json'},forbidden,deliver:{as:'A new model file the owner imports as a new version, or a written recommendation',never:'Never change or replace an earlier file'},
     hashes:Object.fromEntries(['studio/development-center/architectures.json','docs/development-center/pipeline/categories.mjs','design/schemas/production-job.schema.json'].map(p=>[p,sha(p)]))}
-  out['index.json']={contract,kind:'dragon-isles-studio',about:'Start here. Then open one lab file. Sources win over this file if their hash differs.',language:{owner:'Norwegian',game:'English'},
-    status:{now:data.milestones.find(m=>m.no==='0')?.goal,next:plain(data.next),gameFrozen:true},
+  out['index.json']={contract,kind:'dragon-isles-studio',about:'New work starts in production/NOW.md. Labs, assignments and game totals below are the frozen prototype.',language:{owner:'Norwegian',game:'English'},
+    status:{now:'Dragon Factory og visuell vurdering. Se production/data/assets.json.',next:'Les Neste oppgave i production/NOW.md.',gameFrozen:true},
     labs:labs.map(l=>({id:l.id,name:l.name,playable:!!l.module,read:'docs/development-center/ai/'+l.id+'.json'})),
     assets:{name:'Asset Pipeline',read:'docs/development-center/ai/assets.json',private:'assets/INDEX.json'},
     assignments:[...data.agents.map(a=>({who:a.name,what:a.assignment,status:a.label,branch:a.branch,handoff:a.handoff})),...data.tasks.filter(t=>t.status!=='actual').map(t=>({who:t.owner,what:t.title,status:t.label}))],

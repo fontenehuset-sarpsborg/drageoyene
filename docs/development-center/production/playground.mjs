@@ -1,0 +1,157 @@
+import {el,fill,field,choices,player,tag} from '../ui.mjs'
+import {studio,connection,lockedConnection,openConnection,syncBar} from '../studio.mjs'
+import {github} from '../sync.mjs'
+import {assetLab,refresh,reportOf} from '../pipeline/model.mjs'
+import {control,inspector,openVersion} from '../pipeline/intake.mjs'
+import {approvalPanel} from '../labs/approval-panel.mjs'
+import {readCatalogue,route,key,title,register,privateFile,matches,matchesAsset} from './registry.mjs'
+
+const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',flight:'Flukt',strike:'Angrep'}
+const button=(label,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},label)
+const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>choose(list.find(m=>key(m)===e.target.value))},
+  blank&&el('option',{value:''},blank),list.map(m=>el('option',{value:key(m),selected:m===value},"v"+m.version+" · "+m.label))))
+
+export function playground(q,id){
+  const page=el('div',{class:'rig-play'},el('h1',{},'Playground'),el('p',{role:'status'},'Henter drager …'))
+  let active=true,view=null
+  addEventListener('hashchange',()=>{active=false;view?.close()},{once:true})
+  const live=()=>active&&page.isConnected
+  async function start(){
+    const [catalog,ws]=await Promise.all([readCatalogue(),studio()])
+    if(!live())return
+    const {focus,all}=catalog
+    const m=id?all.find(x=>key(x)===id):focus,other=all.find(x=>key(x)===q.get('mot'))
+    if(!m||other===m||(q.has('mot')&&!other)){
+      fill(page,el('h1',{},'Playground'),el('p',{},'Versjonen finnes ikke i den aktive oversikten.'),el('a',{href:'#factory'},'Velg fra Dragon Factory'))
+      return
+    }
+    const versions=all.slice().sort((a,b)=>a.label.localeCompare(b.label,'nb')||b.version-a.version)
+    const alternatives=versions.filter(x=>x!==m).sort((a,b)=>Number(b.id===m.id)-Number(a.id===m.id))
+    const previous=alternatives.find(x=>x.id===m.id&&x.version<m.version)
+    const panel=el('div',{class:'rig-stage'}),answer=el('div',{class:'rig-answer'})
+    const target=m.id===focus?.id?catalog.pose:null
+    const picks=other?[m,other]:[m]
+    const slots=picks.map(()=>el('div',{class:'rig-source'})),ready=new Map()
+    fill(page,el('div',{class:'rig-title'},el('h1',{},'Playground'),el('a',{href:'#vurdering'},'Vurdering ›')),
+      el('div',{class:'rig-chooser'},pick('Vurder',versions,m,x=>{location.hash=route(x,x===other?null:other)}),
+        pick('Sammenlign med',alternatives,other,x=>{location.hash=route(m,x)},'Vis alene')),
+      !other&&previous&&el('a',{class:'button',href:route(m,previous)},'Sammenlign med v'+previous.version),
+      target&&el('p',{class:'rig-task'},catalog.heading,' ',moves[target.clip]||target.clip,' ved ',Math.round(target.position*100),' %.'),
+      el('div',{class:'rig-sources'},slots),panel,answer,
+      el('div',{class:'rig-tools'},el('a',{href:'#factory'},'Dragon Factory'),el('a',{href:'#pipeline'},'Asset Pipeline'),el('a',{href:'#logg'},'Logg')),
+      syncBar(ws))
+    let drawing=false
+    async function accept(model,blob,slot){
+      if(!live())return
+      const v=await register(ws,model,blob)
+      await refresh(ws)
+      const report=reportOf(ws,v)||await control(ws,v,'architecture')
+      if(report.status==='failed')throw Error('Teknisk feil. Kontroller modellen i Asset Pipeline.')
+      const names=report.facts.animations?.map(c=>c.name)||[]
+      if(model.clips.some(c=>!names.includes(c.name)))throw Error('Bevegelsene stemmer ikke med registeret.')
+      ready.set(model,v)
+      fill(slot,tag('actual',title(model)+' hentet'))
+      if(ready.size===picks.length&&!drawing){
+        drawing=true
+        try{
+          const box=await inspector()
+          if(!live())return
+          view=box
+          const panes=[]
+          for(const p of picks){
+            const source=await openVersion(ws,ready.get(p))
+            panes.push({source,name:title(p)})
+          }
+          if(!live())return
+          if(box.show(panes,{syncPhase:true}).length)throw Error('En modell kan ikke vises.')
+          box.settings({light:'game',background:'dark',ground:true,textures:true,wireframe:false,box:false,bones:false,same:true,projection:'perspective'})
+          box.speed(1)
+          for(const s of slots)s.hidden=true
+          const host=el('div',{class:'screen'},box.el)
+          const clipper=el('div'),time=el('div'),pct=el('span',{class:'rig-percent'})
+          let clip='',position=0
+          const common=box.clips().filter(n=>!box.lacks(n).length)
+          function select(n,pos){
+            clip=n;box.clip(n)
+            if(pos!=null)box.seek(pos)
+            else box.play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+            const slider=player({play:v=>box.play(v),seek:x=>box.seek(x),follow:f=>box.follow((x,on)=>{
+              position=Math.round(100*x);pct.textContent=position+' %';f(x,on)
+            }),get playing(){return box.playing}},()=>box.seconds())
+            position=Math.round((pos||0)*100);pct.textContent=position+' %'
+            if(pos!=null)box.seek(pos)
+            fill(time,slider)
+            fill(clipper,choices('Bevegelse',common.map(x=>[x,moves[x]||x]),n,x=>select(x),'wrap'))
+          }
+          const pose=target&&common.includes(target.clip)?target:null
+          const reset=()=>{box.view('threequarter');box.zoom(1.18);if(pose)select(pose.clip,pose.position)}
+          if(!common.length)throw Error('Ingen felles bevegelser. Velg en annen sammenligning.')
+          reset()
+          if(!pose)select(common[0])
+          const titleText=el('div',{class:'rig-title'},el('strong',{},other?'Felles tidslinje':title(m)),pct)
+          const controls=el('div',{class:'rig-controls'},titleText,time,clipper,
+            choices('Hastighet',[[.25,'¼'],[.5,'½'],[1,'Vanlig']],1,x=>box.speed(Number(x))),
+            el('div',{class:'actions'},button(pose?'Til funnet':'Nullstill kamera',reset),
+              button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
+              button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
+            el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':''))
+          fill(panel,host,controls)
+          const version=ready.get(m)
+          const context=()=>title(m)+' · '+(moves[clip]||clip)+' · '+position+' %'+(other?' · mot '+title(other):'')
+          await refresh(ws)
+          if(!live())return
+          const guard=()=>live()&&picks.every(model=>{
+            const v=ready.get(model),saved=ws.get(v.id)
+            return matches(saved,model)&&saved.asset===v.asset&&matchesAsset(ws.get(v.asset),model)
+          })&&!host.querySelector('.viewnote')?.textContent
+          const review=approvalPanel(ws,assetLab,{reviewOnly:true,context,guard,only:v=>v.id===version.id,
+            no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Ta opp igjen'})
+          fill(answer,el('h2',{},'Vurder '+title(m)),el('p',{class:'fine'},'Svaret følger denne filen. Ved endringsønsker lagres bevegelsen og tidspunktet sammen med kommentaren.'),
+            ws.driver==='memory'&&el('p',{class:'notice'},'Midlertidig lagring. Svaret forsvinner når siden lukkes.'),
+            review,el('a',{href:'#modell/'+version.asset+'?v='+version.id},'Se teknisk kontroll og historikk ›'))
+        }catch(e){
+          if(live())fill(panel,el('p',{class:'notice',role:'alert'},'Fikk ikke vist alle modellene i 3D. ',e.message),button('Prøv på nytt',()=>location.reload()))
+        }
+      }
+    }
+    function request(model,i){
+      const slot=slots[i]
+      const message=el('p',{role:'status',class:'fine'})
+      const ask=button('Hent privat modell',()=>load(), 'gold')
+      const input=el('input',{type:'file',accept:'.glb',onchange:e=>{const file=e.target.files[0];if(file)load(file);e.target.value=''}})
+      const local=el('label',{class:'filebutton'},'Velg GLB-fil',input)
+      const actions=el('div',{class:'actions'},ask,local)
+      const settings=el('a',{href:'#lagring'},'Koble til privat mappe')
+      fill(slot,el('strong',{},title(model)),message,actions,settings)
+      async function load(file,initial=false){
+        actions.hidden=settings.hidden=true
+        message.textContent='Kontrollerer filen …'
+        try{
+          let blob=file||await ws.file(model.file.sha256)
+          if(!blob){
+            if(!connection()&&(initial||!lockedConnection()))return
+            const c=connection()||await openConnection()
+            if(!c)return
+            message.textContent='Henter fra privat mappe …'
+            blob=await privateFile(github(c.repo,c.key),model)
+          }
+          await accept(model,blob,slot)
+        }catch(e){
+          message.textContent=e.message||'Filen kunne ikke åpnes.'
+        }finally{
+          if(!ready.has(model)){
+            const locked=lockedConnection(),has=connection()
+            if(message.textContent==='Kontrollerer filen …')message.textContent='Modellen ligger privat. Du kan også åpne den riktige filen fra enheten.'
+            ask.textContent=locked?'Lås opp og hent':'Hent privat modell'
+            ask.hidden=!(locked||has);settings.hidden=!!(locked||has);actions.hidden=false
+          }
+        }
+      }
+      return load(null,true)
+    }
+    // Load one at a time to limit memory use on the phone.
+    for(const [i,p] of picks.entries())if(live())await request(p,i)
+  }
+  start().catch(()=>{if(live())fill(page,el('h1',{},'Playground'),el('p',{role:'alert'},'Kunne ikke åpne drageoversikten.'),button('Prøv på nytt',()=>location.reload()))})
+  return [page]
+}

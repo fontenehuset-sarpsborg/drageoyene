@@ -39,6 +39,7 @@ Yttergrenser regnes ut av bevegelsene når filen lastes, fordi vingene går lang
 - Navnene er små engelske ord: `idle`, `walk`, `bite`, `flap`. Neste: `run`, `turn`, `hit`, `sleep`, `fly`, `greet`.
 - Bevegelser står på stedet. Spillet flytter dragen med `walkSpeed` fra manifestet, så føttene ikke glir.
 - Et klipp starter på tid 0. Et klipp som gjentas, har samme første og siste stilling.
+- GLB og riggrapport må ha samme klipp, hvert navn bare én gang i modellen. Lengden kan avvike med høyst ett millisekund ved avrunding. Manglende eller feil klipp stopper registreringen.
 - Ingen del skal synke mer enn 0,12 enheter under bakken. Det gir en advarsel.
 - **Flukt:** klippet `fly` gjelder dragen i lufta, med føttene løftet. Spillet bestemmer høyden. Avgang og landing blir egne klipp når de trengs.
 - Angrep har `hitAt`, andelen av klippet der treffet skjer.
@@ -63,8 +64,9 @@ Tegnekall gjelder én drage uten skygge. LOD og teksturkomprimering tas inn hvis
 
 ## Opphav og versjon
 
-- Filen heter fingeravtrykket sitt. En ny fil er en ny versjon, aldri en erstatning.
-- ID-en er arkitektur, stadium og variant, for eksempel `classic-adult-base`. Verktøyet legger til nye versjoner og rører aldri en linje som finnes.
+- I arbeidsmappen får modellen, rapporten og posebildene samme ID med arkitektur, stadium og variant. `classic-adult-base.glb` og `classic-baby-base.glb` kan ligge sammen. Eksporter en ny revisjon av samme ID til en ny mappe.
+- Playground leser gangfarten fra rapporten ved siden av hver modell. Den kan fortsatt lese eldre filpar som `classic.glb` og `classic.report.json`. Velg bestemte former med `npm run playground -- private/rigged private/playground.html classic-adult-base=Voksen classic-baby-base=Baby`.
+- I arkivet heter filen fingeravtrykket sitt. Verktøyet legger til nye versjoner i manifestet og rører aldri en linje som finnes.
 - Manifestet peker på modellen den er laget av, hvor den kom fra og hvilke rettigheter som gjelder.
 - Verktøy skriver alltid `draft`. Bare eieren kan gjøre den til `approved`.
 

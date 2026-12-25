@@ -221,6 +221,15 @@
       "lesson": "Skriv ned det som er lov, og avvis resten. En kontroll som leter etter farlige ord, blir lurt av en annen skrivemåte eller en annen mappe.",
       "evidence": "Kritikeren la inn fire filer som starter kode av seg selv, og alle tester var grønne.",
       "lives": "src/knowledge/scan.ts"
+    },
+    {
+      "id": "exported-wing-seam",
+      "date": "2026-12-26",
+      "kind": "trap",
+      "words": ["vingefeste", "vingerot", "søm", "triangulering", "mesh", "strider"],
+      "lesson": "Sjekk den eksporterte GLB-filen ved samme prosent av vingeslaget. Se både etter åpne kanter og trekanter som skjærer hverandre før du velger en penere søm.",
+      "evidence": "Lokal Blender-prøve på Strider. Etter sammenslåing av identiske posisjoner gikk åpne kanter fra 11 til 0, men mulige skjæringer mellom trekantpar uten felles hjørner økte fra 17 til 106 i grunnposen. Prøven ble lagt bort.",
+      "lives": "docs/DEVELOPMENT_CENTER.md"
     }
   ]
 }

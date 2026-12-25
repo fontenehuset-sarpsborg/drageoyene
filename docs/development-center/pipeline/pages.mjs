@@ -5,11 +5,12 @@ import {studio,megabytes,isShared,fetchFile,syncBar,quietSync} from '../studio.m
 import {loadEngine} from '../assets.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
 import {briefPanel} from '../labs/brief-panel.mjs'
+import {stageName} from '../brief.mjs'
 import {newId} from '../workspace.mjs'
 import {imageTypes,modelTypes} from '../store.mjs'
 import {categories,category,sources,profiles,profileFor,limits,isDragon} from './categories.mjs'
 import {levels} from './validate.mjs'
-import {assetLab,formats,formatText,group,statuses,statusName,versionsFor,checkOf,reportOf,statusOf,refresh,newest,moved,mainFile,formatOf,architectures,slug} from './model.mjs'
+import {assetLab,formats,formatText,group,statuses,statusName,versionsFor,checkOf,reportOf,statusOf,refresh,newest,playgroundLink,moved,mainFile,formatOf,architectures,slug} from './model.mjs'
 import {take,control,describe,rejudge} from './intake.mjs'
 import {screen3d,parse,options,rows,ages} from './screen.mjs'
 import {assetData} from './ai.mjs'
@@ -177,8 +178,8 @@ export function model(params,id){
         el('div',{class:'actions'},el('button',{type:'button',onclick:()=>edit(ws,a,draw)},'Endre opplysninger')),
         dropZone(ws,{asset:a,preset:{source:a.source||'Tripo'},done}),
         section('kontroll','Teknisk kontroll',report?reportView(report):el('p',{},formatOf(v)==='source'?'Arbeidsfiler kan ikke kontrolleres her.':'Kontrollen er ikke kjørt.'),say,formatOf(v)!=='source'&&el('div',{class:'actions'},bad()>0&&el('button',{type:'button',onclick:()=>order('Rett dette i modellen:\n'+reportOf(ws,v).findings.filter(f=>['failed','warning'].includes(f.level)).map(f=>'- '+f.label+': '+f.text).join('\n'))},'Lag oppdrag om dette'),run)),
-        section('vurdering','Din vurdering',approvalPanel(ws,assetLab,{...words,only:x=>x.id===v.id,next:(_,why)=>el('div',{class:'notice'},el('p',{},'Neste steg: Lag et oppdrag til Claude eller ChatGPT, eller hent en ny utgave fra Tripo og legg den til som ny versjon.'),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>order(why)},'Lag oppdrag'),el('label',{class:'filebutton',for:'modellfiler'},'Legg til ny versjon')))}).slice(1)),
-        folded('kommentarer','Kommentarer'+(wrong.length+feed.length?' ('+(wrong.length+feed.length)+')':''),el('p',{class:'fine'},'En kommentar er et notat. Trykk på Be om endringer over når versjonen ikke er god nok.'),wrong.length+feed.length>0&&el('div',{class:'cards'},wrong.map(x=>el('article',{},el('p',{},tag('blocked','Endring ønsket'),' ',x.comment),el('p',{class:'fine'},'Versjon '+(versions.find(y=>y.id===x.version)?.letter||'?')+' · '+date(x.added)))),feed.map(f=>el('article',{},el('p',{},f.text),el('p',{class:'fine'},[versions.find(x=>x.id===f.version)?.letter&&'Versjon '+versions.find(x=>x.id===f.version).letter,date(f.added)].filter(Boolean).join(' · ')),choices('Status',['Åpen','Planlagt','Løst'].map(x=>[x,x]),f.state,x=>ws.edit(f.id,{state:x}))))),
+        section('vurdering','Din vurdering',v.productionKey?productionReview(ws,v):approvalPanel(ws,assetLab,{...words,only:x=>x.id===v.id,next:(_,why)=>el('div',{class:'notice'},el('p',{},'Neste steg: Lag et oppdrag til Claude eller ChatGPT, eller hent en ny utgave fra Tripo og legg den til som ny versjon.'),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>order(why)},'Lag oppdrag'),el('label',{class:'filebutton',for:'modellfiler'},'Legg til ny versjon')))}).slice(1)),
+        folded('kommentarer','Kommentarer'+(wrong.length+feed.length?' ('+(wrong.length+feed.length)+')':''),el('p',{class:'fine'},v.productionKey?'Be om endringer i Playground for å lagre bevegelse og tidspunkt sammen med ønsket.':'En kommentar er et notat. Trykk på Be om endringer over når versjonen ikke er god nok.'),wrong.length+feed.length>0&&el('div',{class:'cards'},wrong.map(x=>el('article',{},el('p',{},tag('blocked','Endring ønsket'),' ',x.comment),el('p',{class:'fine'},'Versjon '+(versions.find(y=>y.id===x.version)?.letter||'?')+' · '+date(x.added)))),feed.map(f=>el('article',{},el('p',{},f.text),el('p',{class:'fine'},[versions.find(x=>x.id===f.version)?.letter&&'Versjon '+versions.find(x=>x.id===f.version).letter,date(f.added)].filter(Boolean).join(' · ')),choices('Status',['Åpen','Planlagt','Løst'].map(x=>[x,x]),f.state,x=>ws.edit(f.id,{state:x}))))),
           el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(!comment.value.trim())return;await ws.save('feedback',{lab:'assets',kind:'Ønske',text:comment.value.trim(),version:v.id,state:'Åpen'});drafts.delete(v.id+'/comment');said('Kommentaren er lagret.');draw();body.querySelector('#kommentarer').open=true;body.querySelector('#kommentarer textarea')?.focus({preventScroll:true})}},field('Hva vil du endre på versjon '+v.letter+'?',comment),el('button',{type:'submit'},'Lagre kommentar'))),
         folded('opplysninger','Opplysninger',facts([['Arkitektur',a.arch?el('a',{href:'#arkitektur/'+a.arch},archName(ws,a.arch)):'Ikke valgt'],a.species&&['Art',state.data.species.find(d=>d.id===a.species)?.name],a.age&&['Livsstadium',{baby:'Baby',young:'Ung',adult:'Voksen'}[a.age]],a.tags.length&&['Tags',a.tags.join(', ')],a.note&&['Kommentar',a.note],['Importert',date(v.added)],v.note&&['Endret i '+v.letter,v.note]]),
           refs.length>0&&el('div',{class:'pickgrid'},refs.map(r=>el('a',{class:'button tile',href:'#ref/'+r.id},r.thumb?el('img',{src:r.thumb,alt:''}):el('span',{class:'blank'},r.file.ext.toUpperCase()),el('small',{},r.title))))),
@@ -201,6 +202,17 @@ export function model(params,id){
 }
 const section=(id,title,...x)=>{const b=block(title,...x);b.id=id;return b}
 const folded=(id,title,...x)=>el('details',{id},el('summary',{},title),...x)
+// Production decisions require the exact file in the viewer. History stays readable here.
+function productionReview(ws,v){
+  const href=playgroundLink(v)
+  const history=ws.all('approval',a=>a.lab==='assets'&&a.version===v.id)
+  return [
+    href?el('a',{class:'button',href},'Vurder i Playground'):el('p',{class:'notice'},'Ugyldig versjon i modellregisteret.'),
+    folded('historikk','Historikk',history.length?el('ul',{class:'tasks'},history.map(a=>el('li',{},
+      el('strong',{},a.versionName),el('span',{},stageName(a.from)+' → '+stageName(a.to)),el('span',{},date(a.added)),
+      a.context&&el('p',{class:'fine'},a.context),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
+  ]
+}
 // The same steps as everywhere else, in words that fit a model file.
 const words={no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Angre ønsket om endringer',skip:['idea','prototype'],words:{auto:['Filen er kontrollert','Portalen har lest filen og sett at den er hel.'],technical:['Gjennomgått av Claude eller ChatGPT','Valgfritt. En vurdering av hvordan modellen er bygget.'],manual:['Klar for at du ser på den','Nå er det din tur.']}}
 function edit(ws,a,done){

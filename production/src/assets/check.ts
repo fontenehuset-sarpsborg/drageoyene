@@ -1,7 +1,7 @@
 import type { Architecture } from '../dragons/architectures.ts'
 import { families } from '../dragons/families.ts'
 import { type GlbFacts, readGlb } from './glb.ts'
-import { type AssetEntry, type Stage, stages } from './manifest.ts'
+import { type AssetEntry, stages } from './manifest.ts'
 import { type Finding, validateDragon } from './validate.ts'
 
 /** What tools/blender/rig.py writes beside every dragon. */
@@ -22,6 +22,15 @@ export type Checked = {
   entry: Omit<AssetEntry, 'id' | 'version' | 'status'>
 }
 
+/** The same identity is used by the manifest and the private Playground. */
+export function rigIdentity({ architecture, stage, variant }: RigReport) {
+  const age = stages.find((s) => s === stage)
+  if (!age) throw new Error(`Unknown stage ${stage}`)
+  if (typeof variant !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(variant))
+    throw new Error(`Invalid variant ${variant}`)
+  return { architecture, stage: age, variant }
+}
+
 /** One dragon and its report in, everything we know about it out. */
 export function checkDragon(
   bytes: Uint8Array,
@@ -32,9 +41,9 @@ export function checkDragon(
   const architecture = known.find((a) => a.id === report.architecture)
   const family = families[architecture?.family ?? '']
   if (!architecture || !family) throw new Error(`Unknown architecture ${report.architecture}`)
-  if (!stages.includes(report.stage as Stage)) throw new Error(`Unknown stage ${report.stage}`)
+  const identity = rigIdentity(report)
   const facts = readGlb(bytes)
-  const clips = Object.entries(report.clips)
+  const clips = Object.entries(report.clips ?? {})
   const findings = validateDragon(
     facts,
     { family, without: architecture.without, length: report.length },
@@ -52,14 +61,34 @@ export function checkDragon(
   if (sha256 !== report.file.sha256) {
     findings.push({ level: 'error', id: 'hash', text: 'The file is not the one the report describes' })
   }
+  if (!Number.isFinite(report.walkSpeed) || report.walkSpeed <= 0)
+    findings.push({ level: 'error', id: 'speed', text: 'Missing or invalid walking speed' })
+
+  // A matching file fingerprint alone says nothing about a missing or mislabelled clip in the report.
+  const seen = new Set<string>()
+  const reported = new Map(clips)
+  for (const { name, seconds } of facts.clips) {
+    if (seen.has(name))
+      findings.push({ level: 'error', id: 'clip-duplicate', text: `Duplicate GLB clip: ${name}` })
+    seen.add(name)
+    const c = reported.get(name)
+    if (!c) findings.push({ level: 'error', id: 'report-missing', text: `No report for clip: ${name}` })
+    // Blender reports in milliseconds, while the GLB retains fractions of a frame.
+    else if (!Number.isFinite(c.seconds) || c.seconds <= 0 || Math.abs(c.seconds - seconds) > 0.001)
+      findings.push({ level: 'error', id: 'report-duration', text: `Wrong duration for clip: ${name}` })
+  }
+  for (const name of reported.keys()) {
+    if (!seen.has(name))
+      findings.push({ level: 'error', id: 'report-extra', text: `Clip only in report: ${name}` })
+  }
   return {
     facts,
     findings,
     entry: {
-      architecture: architecture.id,
+      architecture: identity.architecture,
       family: family.id,
-      stage: report.stage as Stage,
-      variant: report.variant,
+      stage: identity.stage,
+      variant: identity.variant,
       length: report.length,
       file: { sha256, bytes: facts.bytes },
       source: report.source,

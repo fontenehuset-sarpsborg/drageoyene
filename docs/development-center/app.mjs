@@ -1,3 +1,4 @@
+import {productionPage} from './production/home.mjs'
 import * as Queue from './queue.mjs'
 import {state,el,fill,tag,kinds,head,block,facts,date,face,source,rich,markdown,dragon} from './ui.mjs'
 import {dragons,architecture,parts,buildings,animations,effectPanel,eggs,assetTiles,leave} from './assets.mjs'
@@ -14,7 +15,7 @@ import {knowledgePage} from './knowledge.mjs'
 // The Asset Pipeline is fetched the first time somebody opens it.
 const lazy=name=>(q,id)=>{
   const box=el('div',{class:'lazy'},el('p',{},'Åpner …'))
-  import('./pipeline/pages.mjs').then(m=>{if(!box.isConnected)return;box.replaceChildren(...m[name](q,id).flat(3).filter(Boolean));const t=box.querySelector('h1')?.textContent;if(t)document.title=t+' · Dragon Isles Development Center'}).catch(e=>{console.warn(e);box.replaceChildren(el('p',{class:'notice'},'Siden kunne ikke hentes. Sjekk nettet og last på nytt.'))})
+  ;(name==='playground'?import('./production/playground.mjs'):import('./pipeline/pages.mjs')).then(m=>{if(!box.isConnected)return;box.replaceChildren(...m[name](q,id).flat(3).filter(Boolean));const t=box.querySelector('h1')?.textContent;if(t)document.title=t+' · Dragon Isles Development Center'}).catch(e=>{console.warn(e);box.replaceChildren(el('p',{class:'notice'},'Siden kunne ikke hentes. Sjekk nettet og last på nytt.'))})
   return [box]
 }
 
@@ -36,24 +37,19 @@ function news(){
     draw();fill(box,cards,syncBar(ws));const off=ws.watch(()=>{if(box.isConnected)draw()});addEventListener('hashchange',off,{once:true})
   }).catch(e=>console.warn(e));return box
 }
+const quickFight=()=>el('a',{class:'quick archive-fight',href:'#lab/combat/play/quick'},glyph('combat'),'Quick Fight · prototype')
 function home(){
-  const next=data.milestones.find(m=>m.status!=='verified-local'&&m.status!=='actual'),grow=data.milestones.find(m=>m.issues.length&&m.status==='planned'),reviews=data.tasks.filter(t=>t.status==='review')
-  return [
-    news(),
-    logCard(glyph('progression')),
-    el('a',{class:'quick',href:'#lab/combat/play/quick'},glyph('combat'),el('span',{},el('strong',{},'Quick Fight'),el('small',{},'Prøv kampen med ett trykk'))),
-    el('a',{class:'quick',href:'#kontor'},glyph('experimental'),el('span',{},el('strong',{},'Kontoret'),el('small',{},'Se hva agentene driver med'))),
+  return [productionPage('overview'),quickFight(),news(),logCard(glyph('progression'))]
+}
+function archive(){
+  return [head('Arkiv','Hovedspillet er fryst. Tallene her gjelder den gamle prototypen.'),quickFight(),
     el('div',{class:'jump'},el('a',{href:'#functions'},glyph('functions'),el('strong',{},'Functions'),el('span',{},'Test og form én funksjon om gangen')),el('a',{href:'#inspirasjon'},glyph('inspiration'),el('strong',{},'Inspirasjon'),el('span',{},'Legg til bilder, video og 3D')),el('a',{href:'#pipeline',class:'wide'},glyph('assets'),el('strong',{},'Asset Pipeline'),el('span',{},'Importer og undersøk 3D-modeller'))),
     el('div',{class:'hero'},
-      el('div',{class:'total'},el('h1',{},el('strong',{},String(data.forms.total)),' drageformer'),el('p',{},'Delmålet er omtrent '+data.goal+'.')),
+      el('div',{class:'total'},el('h2',{},el('strong',{},String(data.forms.total)),' drageformer i prototypen')),
       formMap(),
       el('p',{class:'key'},data.families.map(x=>el('a',{href:'#drager/'+x.id},el('i',{class:x.id}),x.name+' ('+x.species+')')),el('span',{},el('i',{class:'none'}),'Finnes ikke'))),
     block('Se ressursene',assetTiles()),
-    block('Fremdrift',el('div',{class:'tasks'},
-      el('a',{href:'#veikart'},el('strong',{},'Nå: '+next.name),el('span',{},tag(next.status,next.label))),
-      el('a',{href:'#prosjekt'},el('strong',{},'Må løses før flere arter'),el('span',{},grow.issues.map(id=>data.issues.find(i=>i.id===id).name).join(', '))),
-      reviews.map(t=>el('a',{href:'#agenter'},el('strong',{},t.title),el('span',{},tag(t.status,t.label)))),
-      el('a',{href:'#prosjekt'},el('strong',{},data.issues.length+' åpne saker'),el('span',{},'Sist gjennomgått '+date(data.evidence)))))
+    block('Prototypens dokumentasjon',list([['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Tidligere oppdrag'],['notater','Prosjektnotater']]))
   ]
 }
 const provenance=()=>block('Hvor tallene kommer fra',
@@ -61,7 +57,7 @@ const provenance=()=>block('Hvor tallene kommer fra',
   el('details',{},el('summary',{},data.sources.length+' kildefiler'),el('ul',{class:'files'},data.sources.map(s=>el('li',{},source(s.path),' ',el('code',{},s.sha256))))))
 function project(){
   return [
-    head('Status og åpne saker'),
+    head('Prototype · status og åpne saker'),
     el('p',{class:'legend'},tag('actual','Faktisk'),' finnes i kode eller testlogg. ',tag('planned','Planlagt'),' er ikke laget. ',tag('unverified','Ikke bekreftet'),' mangler dokumentasjon. ',tag('simulated','Simulert'),' er bare en øvelse.'),
     data.next&&block('Neste mål',el('p',{},...rich(data.next[0].toUpperCase()+data.next.slice(1)))),
     block('Åpne saker',el('p',{},source('KNOWN-ISSUES.md','Les hele listen')),issues(data.issues)),
@@ -77,7 +73,7 @@ function style(){
       data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-const more=[['Eieren',[['kontor','Kontoret: se agentene jobbe'],['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['kunnskap','Kunnskap: det AI-ene har lært'],['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[['Produksjon',[['factory','Dragon Factory'],['playground','Playground'],['vurdering','Vurdering'],['kunnskap','Kunnskap'],['pipeline','Asset Pipeline'],['inspirasjon','Inspirasjon'],['arkiv','Arkiv og Functions Lab'],['ressurser','Prototypens ressurser']]],['Eieren',[['kontor','Kontoret: se agentene jobbe'],['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prototype',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
@@ -96,7 +92,7 @@ function reader(_,path){
 }
 function roadmap(){
   return [
-    head('Veikart','Hovedspillet er fryst mens funksjonene prøves i laboratorier. Rundt '+data.goal+' former er et delmål, ikke et tak.'),
+    head('Veikart for prototypen','Hovedspillet er fryst mens funksjonene prøves i laboratorier. Rundt '+data.goal+' former er et delmål, ikke et tak.'),
     el('ol',{class:'route'},data.milestones.map(m=>el('li',{class:kinds[m.status],'data-no':m.no},el('h2',{},m.name),el('p',{},tag(m.status,m.label)),el('p',{},m.goal),
       facts([['Ansvarlig',m.owner||'Ikke tildelt'],['Bygger på',m.depends.length?m.depends.map(n=>data.milestones.find(x=>x.no===n).name).join(', '):'Ingen tidligere milepæl'],['Må løses',m.issues.length?m.issues.map(id=>el('div',{},el('a',{href:'#prosjekt'},id+' '+data.issues.find(i=>i.id===id).name))):'Ingen kjente saker stopper denne'],['Dokumentasjon',m.evidence||'Finnes ikke ennå']])))),
     el('p',{class:'fine'},'Rekkefølgen kommer fra ',source('ROADMAP.md','veikartet'),'. Claude har foreslått koblingene til åpne saker.'),
@@ -162,9 +158,9 @@ function queue(){
   ]
 }
 
-const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
-const tabs=['oversikt','functions','ressurser','inspirasjon']
-const parents={lab:'functions',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
+const pages={oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const tabs=['oversikt','factory','playground','vurdering']
+const parents={lab:'mer',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
 function show(moved){
   const [path,query='']=location.hash.slice(1).split('?')
   if(path==='main')return

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { readLessons } from '../src/knowledge/lessons.ts'
 import { isGoingOn, route } from '../src/knowledge/route.ts'
@@ -6,7 +7,7 @@ import { scan, startsByItself, unlocked } from '../src/knowledge/scan.ts'
 import { fillTable, readSkill } from '../src/knowledge/skills.ts'
 import { readSources } from '../src/knowledge/sources.ts'
 import { type News, newer, report, strict } from '../src/knowledge/watch.ts'
-import { loadLessons, loadSkills, root } from '../tools/knowledge.ts'
+import { loadLessons, loadSkills, production, root } from '../tools/knowledge.ts'
 import { mayWrite } from '../tools/private.ts'
 
 const skills = loadSkills()
@@ -19,6 +20,12 @@ const asked: [string, string][] = [
   ['dragen glir når den går, fiks gangen', 'dragon-rigging'],
   ['lag baby og ungdrage av Classic', 'dragon-rigging'],
   ['add a run animation', 'dragon-rigging'],
+  ['Fiks øynene på Classic', 'dragon-references'],
+  ['Øynene på Wyvern ser fortsatt feil ut', 'dragon-references'],
+  ['Fiks vingen på Strider', 'dragon-rigging'],
+  ['Vingene til Strider revner', 'dragon-rigging'],
+  ['Kontroller vingefestet på Strider', 'dragon-rigging'],
+  ['Lag blunk med begge øynene', 'dragon-rigging'],
   ['lag referansebilder av Sprite', 'dragon-references'],
   ['bruk kreditter i Tripo på en ny drage', 'dragon-references'],
   ['tegn nye vinger i stilen fra konseptarket', 'dragon-references'],
@@ -57,6 +64,8 @@ test('a task no skill covers gets none, instead of a wrong one', () => {
     'beinhard balanse i kampen',
     'hva er sideeffektene av avl',
     'labyrint på øya',
+    'vent et øyeblikk',
+    'hvor mange poeng gir en sving?',
     'legg til neste nivå i kampen',
     '',
   ]
@@ -74,16 +83,57 @@ test('only a bare "go on" means the next task', () => {
     'continue',
     'ok, fortsett med neste oppgave',
     'go on',
+    'Kjør på!',
+    'Kjør på med det du anbefaler!',
+    'Kjør videre med det du anbefaler',
+    'Gjør det du anbefaler',
+    'Start Game Dev 2',
+    'Fortsett med Dragon Isles',
+    'Kan du fortsette med Game Dev 2.1?',
+    'kjør 2.1 planen',
+    'Jeg stoler på deg, kjør på med neste oppgave!',
+    'Fortsett med prosjektet nå',
+    'Please continue with the next step',
+    'Gå videre med neste steg',
+    'Hva er neste?',
   ])
     assert.ok(isGoingOn(t), t)
-  for (const t of ['legg til neste nivå i kampen', 'continue improving the combat', 'på', 'arbeidet', ''])
+  for (const t of [
+    'legg til neste nivå i kampen',
+    'continue improving the combat',
+    'Kjør på med å endre øynene på Classic',
+    'Gjør det du anbefaler, men vent med vingene',
+    'Kjør 2.2-planen',
+    'Start Game Dev 2 med en ny modell',
+    'Kjør på uten å teste',
+    'Ikke fortsett',
+    'Hva anbefaler du?',
+    'på',
+    'arbeidet',
+    '',
+  ])
     assert.ok(!isGoingOn(t), t)
+})
+
+test('the brief follows NOW only for a bare continuation', () => {
+  const brief = (text: string) =>
+    execFileSync(process.execPath, ['tools/brief.ts', text], { cwd: production, encoding: 'utf8' })
+  assert.match(brief('Kjør på!'), /The next task is:\n.+[\s\S]+production\/NOW\.md/)
+  const direct = brief('Kjør på med å endre øynene på Classic')
+  assert.doesNotMatch(direct, /The next task is/)
+  assert.match(direct, /dragon-references\/SKILL\.md/)
 })
 
 test('lessons follow the task, and are few', () => {
   const found = route('bytte vinger mellom to drager', skills, lessons).lessons
   assert.ok(found.some((l) => l.id === 'cut-wings-are-ragged'))
   assert.ok(found.length <= 5)
+  const feet = route('Fiks at føttene glir på Titan', skills, lessons)
+  assert.ok(!feet.lessons.some((l) => l.id === 'stone-is-grey'))
+  const wing = route('Kontroller vingefestet på Strider', skills, lessons)
+  assert.ok(!wing.lessons.some((l) => l.id === 'list-what-is-allowed'))
+  assert.ok(wing.lessons.some((l) => l.id === 'air-at-the-wing-root'))
+  assert.ok(route('Hva vet vi om Titan?', skills, lessons).lessons.length > 0)
 })
 
 const header = (change: Record<string, string> = {}, top = '') => {

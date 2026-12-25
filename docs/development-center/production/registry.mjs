@@ -1,0 +1,105 @@
+// The public catalogue contains facts. Files and owner decisions stay in the private workspace.
+import {digest,validHash} from '../workspace.mjs'
+import {verdict} from '../approval.mjs'
+
+const ages={adult:'Voksen',young:'Ungdrage',baby:'Baby'}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1)
+const slug=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,63}$/.test(s)
+export const key=m=>m.id+'@'+m.version
+export const title=m=>m.label+' · v'+m.version
+export const pilot=m=>['classic','titan','strider'].includes(m.architecture)&&m.version===1&&m.stage==='adult'&&m.variant==='base'
+export const route=(m,second)=>'#playground/'+key(m)+(second?'?mot='+key(second):'')
+export function catalogue(manifest,plans,note){
+  if(manifest.version!==1||!Array.isArray(manifest.assets)||!Array.isArray(plans.list))throw Error('Ukjent register')
+  const bodies=new Map(plans.list.map(x=>[x.id,x.name||cap(x.id)]))
+  const latest=new Map(),all=[],seen=new Set()
+  for(const raw of manifest.assets){
+    const {id,architecture,stage,variant,version,status,file,clips}=raw
+    if(!slug(architecture)||!bodies.has(architecture)||!slug(variant)||!Object.hasOwn(ages,stage)||
+      id!==[architecture,stage,variant].join('-')||!Number.isSafeInteger(version)||version<1||
+      !validHash(file.sha256)||!Number.isSafeInteger(file.bytes)||file.bytes<=0||file.bytes>95000000||
+      !['draft','approved','retired'].includes(status)||!Array.isArray(clips)||seen.has(key(raw)))throw Error('Ugyldig modell i registeret')
+    seen.add(key(raw))
+    const name=bodies.get(architecture),age=ages[stage]
+    const m={...raw,name,age,label:name+' · '+age+(variant==='base'?'':' · '+variant)}
+    if(status==='retired')continue
+    all.push(m)
+    if((latest.get(id)?.version||0)<version)latest.set(id,m)
+  }
+  const current=[...latest.values()].sort((a,b)=>a.label.localeCompare(b.label,'nb'))
+  const task=note.split(/^## Neste oppgave\s*$/m)[1]?.split(/^## /m)[0]?.trim()||''
+  const heading=task.match(/^\*\*(.+?)\*\*/)?.[1]||'Se gjennom modellene'
+  const mark=task.match(/<!-- review ([a-z0-9-]+) ([a-z0-9_-]+) (\d{1,3}) -->/)
+  const focus=latest.get(mark?.[1])||current.find(x=>heading.toLowerCase().includes(x.architecture))||current[0]
+  const pose=mark&&mark[1]===focus?.id&&focus.clips.some(c=>c.name===mark[2])&&Number(mark[3])<=100
+    ?{clip:mark[2],position:Number(mark[3])/100}:null
+  return {all,current,bodies,focus,heading,pose}
+}
+export async function readCatalogue(){
+  const get=async file=>{
+    const r=await fetch('../../production/'+file,{cache:'no-cache'})
+    if(!r.ok)throw Error('Kan ikke lese registeret')
+    return file.endsWith('.json')?r.json():r.text()
+  }
+  return catalogue(...await Promise.all(['data/assets.json','data/architectures.json','NOW.md'].map(get)))
+}
+// Stable ids allow a second device to replay the same decision after syncing.
+// Match both the manifest identity and the full file digest, never just a title.
+export async function idsFor(m){
+  const id=async s=>(await digest(new Blob([s]))).slice(0,40)
+  return {asset:'asset-rig-'+await id(m.id),version:'version-rig-'+await id(key(m)+'/'+m.file.sha256)}
+}
+const hasIdentity=(a,m)=>a?.category==='architecture'&&!a.species&&a.age===m.stage&&a.arch===m.architecture
+export const matchesAsset=(a,m)=>a?.type==='asset'&&a.productionId===m.id&&hasIdentity(a,m)
+export function matches(v,m){
+  return v?.type==='version'&&v.lab==='assets'&&v.productionKey===key(m)&&hasIdentity(v,m)&&
+    v.files?.length===1&&v.files[0].role==='model'&&v.files[0].ext==='glb'&&v.files[0].hash===m.file.sha256
+}
+export async function decisions(ws,models){
+  const records=ws.all('approval',a=>a.lab==='assets'),out=new Map()
+  const byKey=new Map(models.map(m=>[key(m),m]))
+  for(const v of ws.all('version',v=>v.lab==='assets'&&v.productionKey)){
+    const m=byKey.get(v.productionKey)
+    if(!m)continue
+    const ids=await idsFor(m)
+    if(v.id!==ids.version)continue
+    if(!matches(v,m)||v.asset!==ids.asset||!matchesAsset(ws.get(ids.asset),m)){
+      out.set(key(m),{status:'pending',comment:'Kontroller modellens opplysninger i Asset Pipeline.'})
+      continue
+    }
+    const j=await verdict(v,records)
+    const status=j.status==='rejected'?'changes':j.status!=='none'?'approved':j.stops.length||j.problem?'pending':null
+    if(status)out.set(key(m),{status,comment:j.by?.record.comment||''})
+  }
+  return out
+}
+export const status=(m,d)=>d.get(key(m))?.status||(m.status==='approved'?'approved':'pending')
+export async function verify(m,blob){
+  if(!blob||blob.size!==m.file.bytes||await digest(blob)!==m.file.sha256)
+    throw Error('Filen stemmer ikke med '+title(m)+'. Velg riktig GLB-fil.')
+}
+export async function privateFile(hub,m){
+  await hub.inspect()
+  const path=pilot(m)?'rigged/2026-12-25-pilot/'+m.architecture+'.glb':'files/'+m.file.sha256+'.glb'
+  try{return await hub.call('/contents/'+path,'GET',null,true)}
+  catch(e){
+    if(!pilot(m)||e.status!==404)throw e
+    return hub.call('/contents/files/'+m.file.sha256+'.glb','GET',null,true)
+  }
+}
+export async function register(ws,m,blob){
+  await verify(m,blob)
+  const ids=await idsFor(m),old=ws.get(ids.version),asset=ws.get(ids.asset)
+  if(old&&(!matches(old,m)||old.asset!==ids.asset))throw Error('Feil versjon i arbeidsområdet. Kontroller filene i Asset Pipeline.')
+  if(asset&&!matchesAsset(asset,m))
+    throw Error('Modellens opplysninger er endret. Kontroller dem i Asset Pipeline.')
+  const info={category:'architecture',arch:m.architecture,age:m.stage,source:'Dragon Isles'}
+  if(!await ws.file(m.file.sha256))await ws.keepFile(m.file.sha256,blob)
+  if(!asset)await ws.save('asset',{id:ids.asset,productionId:m.id,title:m.label,...info})
+  if(old)return old
+  const file={hash:m.file.sha256,ext:'glb',name:m.id+'-v'+m.version+'.glb',bytes:m.file.bytes,role:'model'}
+  let letter='',n=m.version
+  while(n){n--;letter=String.fromCharCode(65+n%26)+letter;n=Math.floor(n/26)}
+  return ws.save('version',{id:ids.version,lab:'assets',productionKey:key(m),asset:ids.asset,letter,
+    name:title(m),by:'Dragon Isles',files:[file],scope:'design',stage:'testing',...info})
+}

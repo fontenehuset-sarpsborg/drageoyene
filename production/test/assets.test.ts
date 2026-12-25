@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { checkDragon, type RigReport } from '../src/assets/check.ts'
 import { type GlbFacts, readGlb } from '../src/assets/glb.ts'
@@ -100,7 +104,9 @@ const report: RigReport = {
   file: { name: 'x.glb', sha256: 'a'.repeat(64) },
   walkSpeed: 1,
   weights: { open_edges: 0, points_without_bone: 0, bones_inside: 1 },
-  clips: { idle: { seconds: 1.5, loop: true, lowest: 0, loopGap: 0 } },
+  clips: Object.fromEntries(
+    good.clips.map(({ name, seconds }) => [name, { seconds, loop: name !== 'bite', lowest: 0, loopGap: 0 }]),
+  ),
 }
 
 test('a report belongs to one exact file', () => {
@@ -111,10 +117,61 @@ test('a report belongs to one exact file', () => {
   assert.deepEqual(check('a'.repeat(64), { ...report, weights: { ...report.weights, open_edges: 9 } }), [
     'open',
   ])
-  const unmeasured = { ...report, clips: { idle: { seconds: 1.5, loop: true, lowest: 0 } } }
+  const unmeasured = { ...report, clips: { ...report.clips, idle: { seconds: 1.5, loop: true, lowest: 0 } } }
   assert.deepEqual(check('a'.repeat(64), unmeasured), ['loop'])
   assert.throws(() => check('a'.repeat(64), { ...report, stage: 'egg' }), /Unknown stage/)
   assert.throws(() => check('a'.repeat(64), { ...report, architecture: 'fish' }), /Unknown architecture/)
+})
+
+test('every GLB clip must appear exactly once with its measured duration in the report', () => {
+  const errors = (clips: RigReport['clips'], file = makeGlb()) =>
+    checkDragon(file, report.file.sha256, { ...report, clips }, architectures).findings.map((f) => f.id)
+  const { bite, ...missing } = report.clips
+  assert.ok(bite)
+  assert.deepEqual(errors(missing), ['report-missing'])
+  assert.deepEqual(errors({ ...report.clips, extra: bite }), ['report-extra'])
+  for (const seconds of [1, Number.NaN]) {
+    assert.deepEqual(errors({ ...report.clips, bite: { ...bite, seconds } }), ['report-duration'])
+  }
+  assert.deepEqual(errors({ ...report.clips, bite: { ...bite, seconds: bite.seconds + 0.0004 } }), [])
+  const duplicate = makeGlb((g) => {
+    const clips = g.animations as unknown[]
+    clips.push(clips[0])
+  })
+  assert.deepEqual(errors(report.clips, duplicate), ['clip-duplicate'])
+})
+
+test('one Playground packs earlier adult exports, babies and variants with their own walking speeds', (t) => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'dragon-playground-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const output = path.join(folder, 'playground.html')
+  const arch = report.architecture
+  const expected = [
+    { stage: 'adult', variant: 'base', walkSpeed: 1.2 },
+    { stage: 'baby', variant: 'base', walkSpeed: 0.75 },
+    { stage: 'baby', variant: 'dawn', walkSpeed: 0.9 },
+  ] as const
+  for (const item of expected) {
+    const id = assetId({ architecture: arch, ...item })
+    const name = item.stage === 'adult' ? arch : id
+    const glb = makeGlb((g) => Object.assign(g, { extras: { id } }))
+    const file = { name: `${name}.glb`, sha256: createHash('sha256').update(glb).digest('hex') }
+    writeFileSync(path.join(folder, file.name), glb)
+    writeFileSync(path.join(folder, `${name}.report.json`), JSON.stringify({ ...report, ...item, file }))
+  }
+  const pack = (...args: string[]) => {
+    execFileSync(process.execPath, ['tools/playground.ts', folder, output, ...args], { stdio: 'pipe' })
+    const line = readFileSync(output, 'utf8').match(/const __PACKED=(\[.*?\]);/)?.[1]
+    assert.ok(line)
+    const packed: { id: string; title: string; walkSpeed: number; glb: string }[] = JSON.parse(line)
+    return packed.map(({ id, walkSpeed, glb }) => {
+      assert.ok(Buffer.from(glb, 'base64').includes(id))
+      return [id, walkSpeed]
+    })
+  }
+  const all = expected.map((item) => [assetId({ architecture: arch, ...item }), item.walkSpeed])
+  assert.deepEqual(pack(), all)
+  assert.deepEqual(pack(`${arch}=Adult`, `${arch}-baby-dawn=Dawn`), [all[0], all[2]])
 })
 
 test('the official check of the format is heard', async () => {

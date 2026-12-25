@@ -36,6 +36,7 @@ export function createInspector(){
   let room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
+  let syncPhase=false
   const still=matchMedia('(prefers-reduced-motion: reduce)');playing=!still.matches
   let listen:(p:number,playing:boolean)=>void=()=>{}
   const scenes=[0,1].map(()=>{
@@ -105,11 +106,11 @@ export function createInspector(){
     const [a,b]=[yaw*deg,pitch*deg],wide=hypot(size.x,size.z),r=max(size.x,size.y,size.z)||1,half=Math.tan(eye.fov*PI/360)
     const tall=size.y*Math.abs(cos(b))+wide*Math.abs(sin(b)),reach=max(tall,wide/ratio)*.56,d=(reach/half+wide*.5)
     renderer.setScissorTest(false);renderer.clear()
-    const t=clock
+    const phase=syncPhase&&clip?clock/span()%1:null
     panes.forEach((p,i)=>{
       if(!p)return
       const S=scenes[i],centre=mid[i].clone(),right=new T.Vector3(cos(a),0,-sin(a)),up=new T.Vector3(-sin(b)*sin(a),cos(b),-sin(b)*cos(a))
-      const move=own(p,clip);p.play(move,move?t%p.length(move):t)
+      const move=own(p,clip);p.play(move,move&&phase!==null?phase*p.length(move):clock)
       const ground=p.box.min.y*p.home.scale.x;S.floor.position.set(centre.x,ground,centre.z);S.floor.scale.setScalar(r*2);S.grid.position.set(0,ground+.0005*r,0)
       const step=10**Math.round(Math.log10(r/6));S.grid.scale.setScalar(step)
       const look=centre.add(right.multiplyScalar(pan.x*r)).add(up.multiplyScalar(pan.y*r)),cam=set.projection==='ortho'?flat:eye
@@ -132,7 +133,13 @@ export function createInspector(){
     if(moving)clock+=dt*speed
     dirty=false;draw();if(clip)listen(clock/span()%1,playing)
   }
-  const span=()=>clip?max(.001,...panes.map(p=>{const c=p&&own(p,clip);return c?p!.length(c):0})):1
+  // In Playground the model under review sets the clock. Its reference
+  // follows the same fraction of its own clip, even if the duration changed.
+  const span=()=>{
+    if(!clip)return 1
+    const lengths=panes.map(p=>{const c=p&&own(p,clip);return p&&c?p.length(c):0})
+    return syncPhase&&lengths[0]?lengths[0]:max(.001,...lengths)
+  }
   requestAnimationFrame(frame)
   new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;dirty=true}).observe(el)
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;note.textContent=gone})
@@ -154,7 +161,8 @@ export function createInspector(){
   canvas.addEventListener('keydown',e=>{const m=e.shiftKey,act:Record<string,()=>void>={ArrowLeft:()=>m?slide(20,0):turn(-12,0),ArrowRight:()=>m?slide(-20,0):turn(12,0),ArrowUp:()=>m?slide(0,20):turn(0,8),ArrowDown:()=>m?slide(0,-20):turn(0,-8),'+':()=>scale(1.2),'-':()=>scale(1/1.2),'0':()=>api.view('threequarter')};if(act[e.key]){e.preventDefault();act[e.key]()}})
   const api={el,
     // Each entry opens on its own, so one broken model leaves the other visible.
-    show(list:({source:Source,name:string}|null)[]){
+    show(list:({source:Source,name:string}|null)[],options:{syncPhase?:boolean}={}){
+      syncPhase=!!options.syncPhase
       panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
       list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
       names.replaceChildren(...labels.map(t=>{const s=document.createElement('span');s.textContent=panes.length>1?t:'';return s}))

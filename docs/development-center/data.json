@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T22:19:58.381Z",
-  "parentCommit": "8dc0855"
+  "at": "2026-12-25T23:46:11.796Z",
+  "parentCommit": "360a235"
  },
  "schema": 3,
  "design": {
@@ -4213,7 +4213,7 @@
   },
   {
    "path": ".github/workflows/studio-qa.yml",
-   "sha256": "d798b9eea163"
+   "sha256": "632a7295af93"
   },
   {
    "path": "studio/development-center/records.json",

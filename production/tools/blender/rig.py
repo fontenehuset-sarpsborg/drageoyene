@@ -3,13 +3,14 @@
     python rig.py <mesh.fbx or .glb> <landmarks.json> <out folder> [--pictures] [--texture 1024]
 
 Needs the free module "bpy" (Blender) and runs without a screen or a graphics
-card. The mesh file is only read. Writes <architecture>.glb, a report with
+card. The mesh file is only read. Writes <architecture>-<stage>-<variant>.glb, a report with
 measured numbers and, with --pictures, the hard poses as PNG.
 """
 import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -356,6 +357,16 @@ def main():
     if marks["family"] != "quadruped-winged":
         sys.exit("No movement library for " + marks["family"])
     name = marks["architecture"]
+    if marks["stage"] not in ("adult", "young", "baby"):
+        sys.exit("Unknown stage")
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,30}", name) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", marks["variant"]):
+        sys.exit("Invalid architecture or variant")
+    # Match assetId() in src/assets/manifest.ts. The armature keeps its original name.
+    asset_id = f"{name}-{marks['stage']}-{marks['variant']}"
+    file = a.out / f"{asset_id}.glb"
+    report_file = a.out / f"{asset_id}.report.json"
+    if file.exists() or report_file.exists():
+        sys.exit(f"{asset_id} already exists. Export a new revision to a new folder.")
 
     mesh = load(a.mesh, marks["length"])
     arm = skeleton(marks)
@@ -371,7 +382,7 @@ def main():
         bpy.context.view_layer.update()
         poses[pose] = stretch()
         if a.pictures:
-            bpy.context.scene.render.filepath = str(a.out / f"{name}-{pose}.png")
+            bpy.context.scene.render.filepath = str(a.out / f"{asset_id}-{pose}.png")
             bpy.ops.render.render(write_still=True)
     rig.planted(True)
     clips = bake(rig, stretch)
@@ -382,7 +393,6 @@ def main():
     for image in bpy.data.images:
         if a.texture and image.size[0] > a.texture:
             image.scale(a.texture, a.texture)
-    file = a.out / f"{name}.glb"
     bpy.ops.export_scene.gltf(filepath=str(file), export_animation_mode="NLA_TRACKS", export_image_format="JPEG", export_image_quality=88)
     report = {
         "format": "dragon-rig-report", "version": 1, "architecture": name, "stage": marks["stage"], "variant": marks["variant"],
@@ -392,7 +402,7 @@ def main():
         "blender": bpy.app.version_string, "bones": len(arm.data.bones), "walkSpeed": round(motion.walk_speed(rig.leg), 3),
         "weights": weights, "poses": poses, "clips": clips,
     }
-    (a.out / f"{name}.report.json").write_text(json.dumps(report, indent=1) + "\n")
+    report_file.write_text(json.dumps(report, indent=1) + "\n")
     print("REPORT", json.dumps({k: report[k] for k in ("architecture", "bones", "walkSpeed", "weights", "clips")}))
 
 

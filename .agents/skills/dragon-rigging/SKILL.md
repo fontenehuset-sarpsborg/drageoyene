@@ -4,7 +4,7 @@ description: Give a finished Dragon Isles dragon mesh a skeleton, weights, socke
 metadata:
   status: experimental
   area: dragons
-  triggers: "rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, klipp, blender, landemerke, vekter, munn, munnen, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
+  triggers: "rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
   docs: "production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
@@ -22,6 +22,8 @@ python tools/blender/rig.py <original.fbx> data/rigs/<body>.json private/rigged 
 npm run assets -- private/rigged
 npm run playground -- private/rigged private/playground.html
 ```
+
+Each export uses `architecture-stage-variant` for the GLB, report and pose pictures. Keep different ages together and revisions in separate folders. The Playground takes optional `id=Title` arguments. Old `architecture=Title` arguments still select the adult base. Check the wing root and mane in motion even when the file passes all structural checks.
 
 ## A new body
 
@@ -46,7 +48,7 @@ A jaw, a membrane or a second neck touches five places: the points in `data/rigs
 | You see | It is |
 | --- | --- |
 | Mane stretched out to the wing | They grew together in the mesh. The tool cuts a few faces between them. If it is many, the mesh needs more air there. |
-| Black or see-through patch | An open hole. `npm run assets` stops it. Read `close()` in `rig.py`. |
+| Black, bright or see-through patch | Inspect the texture seams and cut faces in `close()` in `rig.py`. A closed surface can still look torn. |
 | Tail in the ground | `lowest` in the report. Lift the tail in the clip. |
 | A jerk when a clip starts over | The clip does not start at time 0, or `loopGap` is not 0. |
 | A flash of the resting shape after an attack | The player let go of the last pose. `clampWhenFinished` must be on for clips that play once. |

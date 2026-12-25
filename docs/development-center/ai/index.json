@@ -1,14 +1,14 @@
 {
  "contract": 1,
  "kind": "dragon-isles-studio",
- "about": "Start here. Then open one lab file. Sources win over this file if their hash differs.",
+ "about": "New work starts in production/NOW.md. Labs, assignments and game totals below are the frozen prototype.",
  "language": {
   "owner": "Norwegian",
   "game": "English"
  },
  "status": {
-  "now": "Eieren kan prøve, sammenligne og godkjenne versjoner av kamp og dyrking i Development Center uten at hovedspillet endres.",
-  "next": "å la eieren prøve kampversjonene i Functions Lab og velge retning for dyrking. Hovedspillet er fryst imens.",
+  "now": "Dragon Factory og visuell vurdering. Se production/data/assets.json.",
+  "next": "Les Neste oppgave i production/NOW.md.",
   "gameFrozen": true
  },
  "labs": [
