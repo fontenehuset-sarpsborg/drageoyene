@@ -1,0 +1,104 @@
+{
+ "contract": 1,
+ "kind": "dragon-isles-style",
+ "about": "The concept sheet decides how a dragon looks. Look at it before making anything.",
+ "sheet": "docs/lab/ember/concept.webp",
+ "dragons": [
+  {
+   "name": "Ild",
+   "body": "#d4432f",
+   "shade": "#85271b",
+   "accent": "#f28a2e",
+   "eye": "#e08a1e",
+   "shows": "Kraftig og stolt. Flammen på halen er det du kjenner den igjen på."
+  },
+  {
+   "name": "Vann",
+   "body": "#2fb4bf",
+   "shade": "#1b6288",
+   "accent": "#7be0e6",
+   "eye": "#2c80a0",
+   "shows": "Slank og rolig. Finner på hodet, svømmeføtter og finnehale."
+  },
+  {
+   "name": "Natur",
+   "body": "#87963d",
+   "shade": "#3e6b2a",
+   "accent": "#a9c63c",
+   "eye": "#e08a1e",
+   "shows": "Lav og tung. Blader i store, rene flater, ikke mange små."
+  },
+  {
+   "name": "Storm",
+   "body": "#8155a7",
+   "shade": "#4d2a6e",
+   "accent": "#f7d564",
+   "eye": "#e0901e",
+   "shows": "Lett og på vei framover. Store vinger og spiss hale."
+  }
+ ],
+ "belly": "#ecdcb4",
+ "rules": [
+  {
+   "part": "Kropp",
+   "yes": "Runde, tydelige muskler i én sammenhengende form. Fire bein som bærer vekten, eller to og vinger for wyvern.",
+   "no": "Synlige ledd, kuler satt sammen, armer som henger som på et menneske."
+  },
+  {
+   "part": "Farge",
+   "yes": "Én klar, mettet hovedfarge, en mørkere rygg og én lys aksent.",
+   "no": "Grått, beige eller støvete over hele kroppen."
+  },
+  {
+   "part": "Buk",
+   "yes": "Kremhvit fra haken og ned under halen, med myke, brede plater.",
+   "no": "Buk i samme farge som kroppen, eller mange smale riller."
+  },
+  {
+   "part": "Øyne",
+   "yes": "Store, mandelformede og framover. Mørk øvre kant, tydelig bryn og klart lys i blikket.",
+   "no": "Små øyne, blikk ut til siden, eller flate øyne malt på hodet."
+  },
+  {
+   "part": "Uttrykk",
+   "yes": "Selvsikkert og vennlig. Et lite smil, gjerne én synlig tann.",
+   "no": "Sint, skremmende eller tomt."
+  },
+  {
+   "part": "Hode",
+   "yes": "Kort snute, to buede elfenbenshorn, og en krage av noen få store tagger eller finner.",
+   "no": "Lang krokodillesnute eller mange små pigger."
+  },
+  {
+   "part": "Overflate",
+   "yes": "Glatt, med myk håndmalt skygge. Store rolige flater.",
+   "no": "Realistiske skjell, støy, grus eller riper."
+  },
+  {
+   "part": "Kjennetegn",
+   "yes": "Ett stort særtrekk per art, som du ser i silhuetten.",
+   "no": "Mange små detaljer som konkurrerer."
+  },
+  {
+   "part": "Føtter",
+   "yes": "Brede poter med tre store, kremhvite klør.",
+   "no": "Tynne tær eller lange, skarpe klør."
+  }
+ ],
+ "tripo": {
+  "steps": [
+   "Lag referansebilder først: forfra, venstre, bak og høyre, i stilen på konseptarket. Eieren ser dem før kreditter brukes.",
+   "Bruk alltid bildene i Tripo. Tekst alene ga Titan feil kropp, matte farger og små øyne.",
+   "Bruk den nyeste HD-modellen og 2K-tekstur. Be om rundt 20 000 trekanter.",
+   "Sammenlign med konseptarket før modellen legges i portalen, og skriv en erfaring."
+  ],
+  "prompt": "<what it is, in English>. Stands on exactly four strong legs, chest low, weight on all four paws. Stylized 3D game character, one continuous organic body with rounded, clearly defined muscles and no visible joints. One bright saturated main color with a darker back and a single light accent color. Smooth cream-white belly from chin to under the tail with wide soft plates. Short muzzle, two curved ivory horns, a crest of a few large spikes. Large almond-shaped expressive eyes on the front of the face, both looking forward, dark upper lid line, bold brows, crisp highlight. Confident friendly smile with one small tooth. Broad paws with three large cream claws. Smooth hand-painted surface with large calm color areas and soft shading, one signature feature that reads in silhouette. Neutral symmetrical standing pose, even light, plain background.",
+  "legs": {
+   "four": "Stands on exactly four strong legs, chest low, weight on all four paws.",
+   "wyvern": "Exactly two strong hind legs, the arms are the wings, no front paws.",
+   "none": "No legs, long serpent body resting in one broad coil."
+  },
+  "avoid": "realistic scales, noise, gravel texture, muted dusty colors, grey body, small eyes, eyes looking sideways, angry face, human arms, standing upright like a person, segmented body, visible joints, many small spikes, extra limbs, floating parts, base, dark shadows"
+ },
+ "lessons": "private repository: assets/LESSONS.json"
+}

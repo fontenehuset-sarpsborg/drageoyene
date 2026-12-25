@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T13:24:51.463Z",
-  "parentCommit": "9fbf03d"
+  "at": "2026-12-25T15:11:30.582Z",
+  "parentCommit": "b1e72ea"
  },
  "schema": 3,
  "design": {
@@ -254,6 +254,7 @@
   ]
  },
  "notes": [
+  "NOW.md",
   "PROJECT-STATUS.md",
   "ROADMAP.md",
   "KNOWN-ISSUES.md",
@@ -4188,7 +4189,7 @@
   },
   {
    "path": "DECISIONS.md",
-   "sha256": "354bb3edb0a0"
+   "sha256": "90c205352228"
   },
   {
    "path": "design/ART-DIRECTION.md",
@@ -4212,7 +4213,7 @@
   },
   {
    "path": ".github/workflows/studio-qa.yml",
-   "sha256": "b6c13ee67ec9"
+   "sha256": "815b82d57a9e"
   },
   {
    "path": "studio/development-center/records.json",

@@ -9,7 +9,7 @@ import {newId} from '../workspace.mjs'
 import {imageTypes,modelTypes} from '../store.mjs'
 import {categories,category,sources,profiles,profileFor,limits,isDragon} from './categories.mjs'
 import {levels} from './validate.mjs'
-import {assetLab,formats,formatText,group,statuses,statusName,versionsFor,checkOf,reportOf,statusOf,refresh,newest,moved,mainFile,formatOf,architectures,slug} from './model.mjs'
+import {assetLab,formats,formatText,group,statuses,statusName,versionsFor,checkOf,reportOf,statusOf,refresh,newest,toReview,moved,mainFile,formatOf,architectures,slug} from './model.mjs'
 import {take,control,describe,rejudge} from './intake.mjs'
 import {screen3d,parse,options,rows,ages} from './screen.mjs'
 import {assetData} from './ai.mjs'
@@ -114,12 +114,13 @@ export function pipeline(){
       const q=view.q.trim().toLowerCase(),all=ws.all('asset',a=>!!a.archived===view.archived).map(a=>{const v=newest(ws,a.id);return {a,v,s:v?statusOf(ws,v):'imported'}})
       const shown=all.filter(({a,s})=>(!view.cat||a.category===view.cat)&&(!view.status||s===view.status)&&(!q||q.split(/\s+/).every(w=>[a.title,a.source,...a.tags,category(a.category).name,a.arch?archName(ws,a.arch):'',a.note].join(' ').toLowerCase().includes(w))))
       count.textContent=all.length?shown.length+' av '+all.length+(all.length===1?' modell':' modeller'):''
-      fill(grid,shown.length?shown.map(({a,v,s})=>el('a',{class:'button tile',href:'#modell/'+a.id},a.thumb?el('img',{src:a.thumb,alt:'',loading:'lazy'}):el('span',{class:'blank'},v?mainFile(v)?.ext.toUpperCase():'3D'),el('strong',{},a.title),el('small',{},category(a.category).name+(v?' · versjon '+v.letter:'')),el('small',{},statusTag(s)))):
+      const fresh=new Set(toReview(ws).map(a=>a.id));shown.sort((x,y)=>fresh.has(y.a.id)-fresh.has(x.a.id))
+      fill(grid,shown.length?shown.map(({a,v,s})=>el('a',{class:'button tile',href:'#modell/'+a.id},fresh.has(a.id)&&el('b',{class:'new'},'Ny'),a.thumb?el('img',{src:a.thumb,alt:'',loading:'lazy'}):el('span',{class:'blank'},v?mainFile(v)?.ext.toUpperCase():'3D'),el('strong',{},a.title),el('small',{},category(a.category).name+(v?' · versjon '+v.letter:'')),el('small',{},statusTag(s)))):
         el('div',{class:'notice empty'},all.length?'Ingen modeller passer med valgene.':view.archived?'Ingen arkiverte modeller.':[el('p',{},'Ingen modeller ennå.'),el('p',{},'Last ned en modell som GLB, for eksempel fra Tripo, og trykk på Importer. Vil du bare prøve først, kan du hente en drage fra spillet.')]))
     }
     draw();const off=ws.watch(()=>{if(grid.isConnected&&!busy)refresh(ws).then(draw)});addEventListener('hashchange',off,{once:true})
     const search=el('input',{type:'search',value:view.q,placeholder:'Navn, tag eller verktøy',oninput:()=>{view.q=search.value;draw()}})
-    return [syncBar(ws),deliveries(ws,done),dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
+    return [syncBar(ws),deliveries(ws,done),dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#stil'},'Stil'),el('a',{class:'button',href:'#erfaringer'},'Erfaringer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
       el('details',{open:!!(view.q||view.cat||view.status||view.archived)},el('summary',{},'Søk og filter'),el('div',{class:'stackform'},field('Søk',search),field('Kategori',select([['','Alle'],...categories.map(c=>[c.id,c.name])],view.cat,v=>{view.cat=v;draw()})),field('Status',select([['','Alle'],...statuses.map(s=>[s[0],s[1]])],view.status,v=>{view.status=v;draw()})),el('label',{class:'tick'},el('input',{type:'checkbox',checked:view.archived,onchange:e=>{view.archived=e.target.checked;draw()}}),'Vis arkiverte'))),
       count,grid,el('details',{},el('summary',{},'Hva betyr statusene?'),facts(statuses.map(s=>[s[1],s[2]])))]
   })]

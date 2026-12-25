@@ -2,7 +2,43 @@ name: Dragon Isles Studio QA
 on:
   push:
     branches: [main]
+    paths-ignore:
+      # Nothing here can change the game, so the game is not tested for it.
+      - '*.md'
+      - 'design/**'
+      - 'approvals/**'
+      - 'docs/development-center/**'
+      - 'src/devcenter/**'
+      - 'studio/development-center/**'
+      - 'qa/development-center*'
+      - 'qa/functions-lab*'
+      - 'qa/asset-pipeline-mobile.cjs'
+      - 'qa/tripo-mobile.cjs'
+      - 'qa/pipeline.test.mjs'
+      - 'qa/approval.test.mjs'
+      - 'qa/ai.test.mjs'
+      - 'qa/inspiration-scale.cjs'
+      - 'qa/portal-stage.cjs'
+      - '.github/workflows/devcenter.yml'
   pull_request:
+    paths-ignore:
+      # Nothing here can change the game, so the game is not tested for it.
+      - '*.md'
+      - 'design/**'
+      - 'approvals/**'
+      - 'docs/development-center/**'
+      - 'src/devcenter/**'
+      - 'studio/development-center/**'
+      - 'qa/development-center*'
+      - 'qa/functions-lab*'
+      - 'qa/asset-pipeline-mobile.cjs'
+      - 'qa/tripo-mobile.cjs'
+      - 'qa/pipeline.test.mjs'
+      - 'qa/approval.test.mjs'
+      - 'qa/ai.test.mjs'
+      - 'qa/inspiration-scale.cjs'
+      - 'qa/portal-stage.cjs'
+      - '.github/workflows/devcenter.yml'
   workflow_dispatch:
 
 permissions:

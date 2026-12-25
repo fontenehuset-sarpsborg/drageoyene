@@ -45,7 +45,7 @@ function glbs(dir='docs'){
 }
 
 // Project notes are read inside the portal, from the same commit as the data.
-export const notes=['PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','GAME-DESIGN.md','AGENTS.md','CLAUDE.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','design/DEVELOPMENT-CENTER.md','studio/README.md','design/FUNCTIONS-LAB.md']
+export const notes=['NOW.md','PROJECT-STATUS.md','ROADMAP.md','KNOWN-ISSUES.md','DECISIONS.md','GAME-DESIGN.md','AGENTS.md','CLAUDE.md','design/ART-DIRECTION.md','design/PRODUCTION-ARCHITECTURE-2.md','design/DEVELOPMENT-CENTER.md','studio/README.md','design/FUNCTIONS-LAB.md']
 export const documents=()=>Object.fromEntries(notes.map(path=>[path,read(path)]))
 
 // Values an owner can compare with the game. Each token must still occur in the

@@ -5,7 +5,9 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storagePage,studio,syncBar} from './studio.mjs'
+import {storagePage,studio,syncBar,auto,connection} from './studio.mjs'
+import {stylePage} from './style-page.mjs'
+import {lessonsPage} from './lessons.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 
@@ -27,12 +29,31 @@ function formMap(){
 }
 const issues=list=>el('div',{class:'stack'},list.map(i=>el('details',{},el('summary',{},el('span',{class:'id'},i.id),i.name),el('p',{},...rich(i.risk)),i.check&&el('p',{},el('strong',{},'Kan lukkes når: '),...rich(i.check)))))
 
-// What came in from Claude or ChatGPT, on the first page the owner sees.
+// ---- What waits for the owner ----------------------------------------------
+// Models that Claude made come in by themselves when the shared folder is open.
+// The number on Ressurser says how many the owner has not looked at yet.
+const waits={review:[],fetch:[],busy:[],hear:new Set()}
+async function openDesk(){
+  const ws=await studio(),[m,d]=await Promise.all([import('./pipeline/model.mjs'),import('./pipeline/deliver.mjs')])
+  let turn=0
+  const count=async()=>{
+    const mine=++turn;await m.refresh(ws);if(mine!==turn)return
+    const open=d.waiting(ws).filter(x=>!d.expired(x));waits.review=m.toReview(ws);waits.busy=open.filter(x=>d.at.get(x.id)==='busy');waits.fetch=open.filter(x=>!waits.busy.includes(x))
+    const n=waits.review.length+waits.fetch.length,link=document.querySelector('nav a[href="#ressurser"]');let b=link.querySelector('.badge')
+    if(!n)b?.remove();else{if(!b){b=el('b',{class:'badge'});link.append(b)}b.textContent=String(n);b.setAttribute('aria-label',n+(n===1?' venter på deg':' venter på deg'))}
+    for(const h of [...waits.hear])h()
+  }
+  let soon;const later=()=>{clearTimeout(soon);soon=setTimeout(count,150)};ws.watch(later);d.hear.add(later);await count()
+  auto.watch.add(()=>{if(auto.state==='done')d.autoFetch(ws)});if(connection())d.autoFetch(ws)
+  return ws
+}
 function news(){
-  const box=el('div',{});studio().then(ws=>{
-    const draw=()=>{const l=ws.all('delivery',d=>d.state==='waiting'&&d.url&&!(Date.parse(d.expires)<=Date.now()));fill(cards,l.length>0&&el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},l.length===1?l[0].title+' er klar':l.length+' modeller er klare'),el('small',{},l.length===1?'Trykk for å hente den inn':l.map(d=>d.title).join(', ')))))},cards=el('div',{})
-    draw();fill(box,cards,syncBar(ws));const off=ws.watch(()=>{if(box.isConnected)draw()});addEventListener('hashchange',off,{once:true})
-  }).catch(e=>console.warn(e));return box
+  const box=el('div',{}),cards=el('div',{})
+  const line=(title,small,href='#pipeline')=>el('a',{class:'quick',href},glyph('assets'),el('span',{},el('strong',{},title),el('small',{},small))),names=l=>l.map(x=>x.title).join(', ')
+  const draw=()=>{if(!box.isConnected)return;const {review:r,fetch:f,busy:b}=waits
+    fill(cards,b.length>0&&el('p',{class:'count',role:'status'},'Henter '+names(b)+' …'),f.length>0&&line(f.length===1?f[0].title+' er klar':f.length+' modeller er klare','Trykk for å hente'),r.length>0&&line(r.length===1?'Se på '+r[0].title:r.length+' modeller venter på deg',r.length===1?'Ny og ikke vurdert':names(r),r.length===1?'#modell/'+r[0].id:'#pipeline'))}
+  waits.hear.add(draw);addEventListener('hashchange',()=>waits.hear.delete(draw),{once:true})
+  studio().then(ws=>{fill(box,cards,syncBar(ws));draw()}).catch(e=>console.warn(e));return box
 }
 function home(){
   const next=data.milestones.find(m=>m.status!=='verified-local'&&m.status!=='actual'),grow=data.milestones.find(m=>m.issues.length&&m.status==='planned'),reviews=data.tasks.filter(t=>t.status==='review')
@@ -67,18 +88,11 @@ function project(){
     provenance()
   ]
 }
-function style(){
-  return [head('Style DNA','Embertail er referansen for ansikt, blikk, materialer og lys. Reglene under er på originalspråket fra ',source('design/ART-DIRECTION.md','stilarket'),'.'),
-    el('figure',{},el('img',{src:'../lab/ember/concept.webp',width:1254,height:1254,loading:'lazy',alt:'Konseptark med fire drager: rød med flammehale, blå med finnehale, grønn med bladrygg og lilla med store vinger'}),el('figcaption',{},'Konseptarket. Den røde dragen øverst til venstre er Embertail.')),
-    el('div',{class:'stack'},data.families.map(f=>el('details',{},el('summary',{},f.name,' ',tag(f.approval,f.label)),el('p',{lang:'en'},f.rule),el('p',{},f.evidence),el('p',{},el('a',{href:'#drager/'+f.id},'Se '+f.name+' i 3D')))),
-      data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
-    block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
-}
-const more=[['Eieren',[['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[['Eieren',[['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['stil','Style DNA'],['erfaringer','Erfaringer'],['system','Designsystem']]],['Prosjekt',[['dok/NOW.md','Nå: hva vi arbeider med'],['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
-const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),assetTiles()]
+const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),el('div',{class:'actions'},el('a',{class:'button',href:'#stil'},'Style DNA'),el('a',{class:'button',href:'#erfaringer'},'Erfaringer')),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
-const noteNames={'PROJECT-STATUS.md':'Prosjektstatus','ROADMAP.md':'Veikart','KNOWN-ISSUES.md':'Åpne saker','DECISIONS.md':'Beslutninger','GAME-DESIGN.md':'Spilldesign','AGENTS.md':'Arbeidsflyt','CLAUDE.md':'Instruks til Claude','design/ART-DIRECTION.md':'Stilark','design/PRODUCTION-ARCHITECTURE-2.md':'Produksjonsplan','design/DEVELOPMENT-CENTER.md':'Om denne siden','studio/README.md':'Roller i studioet','design/FUNCTIONS-LAB.md':'Functions Lab og deling'}
+const noteNames={'NOW.md':'Nå','PROJECT-STATUS.md':'Prosjektstatus','ROADMAP.md':'Veikart','KNOWN-ISSUES.md':'Åpne saker','DECISIONS.md':'Beslutninger','GAME-DESIGN.md':'Spilldesign','AGENTS.md':'Arbeidsflyt','CLAUDE.md':'Instruks til Claude','design/ART-DIRECTION.md':'Stilark','design/PRODUCTION-ARCHITECTURE-2.md':'Produksjonsplan','design/DEVELOPMENT-CENTER.md':'Om denne siden','studio/README.md':'Roller i studioet','design/FUNCTIONS-LAB.md':'Functions Lab og deling'}
 const notes=()=>[head('Prosjektnotater'),list(data.notes.map(p=>['dok/'+p,noteNames[p]||p]))]
 let texts
 function reader(_,path){
@@ -158,7 +172,7 @@ function queue(){
   ]
 }
 
-const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:stylePage,erfaringer:lessonsPage,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
 const tabs=['oversikt','functions','ressurser','inspirasjon']
 const parents={lab:'functions',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
 function show(moved){
@@ -189,6 +203,7 @@ try{
   // A save that failed must never look like it worked.
   addEventListener('unhandledrejection',e=>{if(!e.reason?.save)return;e.preventDefault();document.querySelector('.alarm')?.remove();const box=el('div',{class:'alarm',role:'alert'},el('p',{},e.reason.message),el('button',{type:'button',onclick:()=>box.remove()},'Lukk'));(document.querySelector('dialog[open]')||document.body).append(box)})
   show(false)
+  openDesk().catch(e=>console.warn(e))
 }catch(e){
   console.warn(e)
   main.replaceChildren(el('p',{class:'notice'},'Prosjektdataene kunne ikke hentes. Sjekk nettet og last siden på nytt.'))
