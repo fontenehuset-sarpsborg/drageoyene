@@ -38,7 +38,7 @@ const pixels=page=>page.evaluate(()=>new Promise(done=>{
     for(const [width,height] of [[320,568],[568,320],[390,844],[1280,800]]){
       const context=await browser.newContext({viewport:{width,height},hasTouch:width<900}),page=await context.newPage(),errors=[];await require('./portal-stage.cjs').quiet(context)
       page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&errors.push(m.text()))
-      page.on('request',r=>/* only the public list of changes */r.url()==='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/pulls?state=open&base=main&per_page=30'||/^(blob:|data:)/.test(r.url())||r.url().startsWith(origin)||errors.push('external '+r.url()))
+      page.on('request',r=>/* only the public list of changes */r.url()==='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/pulls?state=all&base=main&sort=updated&direction=desc&per_page=60'||/^(blob:|data:)/.test(r.url())||r.url().startsWith(origin)||errors.push('external '+r.url()))
       page.on('response',r=>r.status()<400||errors.push(r.status()+' '+r.url()))
       await page.goto(url);await page.waitForSelector('.formmap')
       await page.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
