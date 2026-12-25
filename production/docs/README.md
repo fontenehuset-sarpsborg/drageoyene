@@ -18,6 +18,7 @@ Hver ting står ett sted. Er to dokumenter uenige, gjelder det som står øverst
 | [TECHNICAL_LESSONS](TECHNICAL_LESSONS.md) | Det koden har lært oss, også feilene |
 | [FEATURE_CATALOGUE](FEATURE_CATALOGUE.md) | Alt prototypen har, og hva som skjer med det |
 | [DEVELOPMENT_CENTER](DEVELOPMENT_CENTER.md) | Verktøyene rundt produksjonen |
+| [INTELLIGENCE](INTELLIGENCE.md) | Hvordan prosjektet lærer, finner nytt og holder seg trygt |
 | [INFRASTRUCTURE](INFRASTRUCTURE.md) | Tester, miljøer, lagring og PC-en |
 
 Eierens tilbakemeldinger er private og ligger i `knowledge/PLAYER_FEEDBACK.md` i det private repoet.

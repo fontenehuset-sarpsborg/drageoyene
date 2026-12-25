@@ -12,6 +12,8 @@ export type RigMeasures = {
   bonesInside: number
   /** Lowest point of each clip. The ground is 0. */
   lowest: Record<string, number>
+  /** Distance between the first and last pose of clips that repeat. */
+  loopGap: Record<string, number>
 }
 
 export type Expected = { family: Family; without?: string[]; length: number }
@@ -70,6 +72,10 @@ export function validateDragon(facts: GlbFacts, expected: Expected, rig: RigMeas
   }
   for (const [clip, y] of Object.entries(rig.lowest)) {
     if (y < -0.12) warning('sinks', `${clip} goes ${(-y).toFixed(2)} units below the ground`)
+  }
+
+  for (const [clip, gap] of Object.entries(rig.loopGap)) {
+    if (!(gap <= 0.02)) error('loop', `${clip} ends ${gap.toFixed(2)} units from where it began`)
   }
 
   if (facts.triangles > 25_000) warning('triangles', `${facts.triangles} triangles, provisional limit 25 000`)

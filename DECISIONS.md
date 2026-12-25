@@ -1,5 +1,7 @@
 # Dragon Isles · beslutningslogg
 
+> Gjelder prototypen, som er fryst. Det nye arbeidet står i [production/NOW.md](production/NOW.md).
+
 Denne loggen forklarer valg det er lett å miste mellom arbeidsøkter. Legg inn dato, begrunnelse og konsekvens når et valg endrer retning. Ved endring, vis til beslutningen som erstattes.
 
 ## 20. desember 2026 · Hva målet på 300 betyr

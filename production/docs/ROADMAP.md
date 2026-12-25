@@ -19,7 +19,7 @@ Ingen fase er ferdig. Det som står under «Gjort», er kontrollert.
 
 | Fase | Status | Gjort | Gjenstår |
 | --- | --- | --- | --- |
-| 0. Kunnskap | Nesten ferdig | Gjennomgang av prototypen, erfaringsbibliotek | Eierens spilltilbakemeldinger, svar på åpne spørsmål |
+| 0. Kunnskap | Nesten ferdig | Gjennomgang av prototypen, erfaringsbibliotek, ferdigheter og onboarding | Eierens spilltilbakemeldinger, svar på åpne spørsmål |
 | 1. Fundament | Startet | Struktur, streng typesjekk, lint, regler, tester, asset-standard, hurtigtest | Eget repo, prøvemiljø, filer utenfor Git |
 | 2. Dragon Factory | Startet | Tre drager rigget med felles bevegelser som prøve | Se portene under |
 | 3. Playground | Startet | Første side med bevegelse, 1 til 10 drager og ytelsesmåling | Løp, flukt, sving, treff, søvn, personlighet, kampprøve |
@@ -42,10 +42,11 @@ Bare eieren kan si at en fase er ferdig.
 ### Fase 1
 
 - [x] `npm run check` går på under ett minutt.
-- [x] En ødelagt drage blir stoppet av kontrollen. Fjernes en av de 22 reglene, feiler en test.
-- [ ] Hurtigtesten er grønn på GitHub.
+- [x] En ødelagt drage blir stoppet av kontrollen. Fjernes en av reglene, feiler en test.
+- [x] Hurtigtesten er grønn på GitHub.
 - [ ] Fundamentet ligger i eget repo.
 - [ ] Et prøvemiljø finnes på egen adresse, atskilt fra dagens spill.
+- [x] En ny AI uten forkunnskap finner fram bare fra repoet. Prøvd to ganger 25. desember, med og uten mulighet til å kjøre kommandoer.
 - [ ] ChatGPT har tatt et lite oppdrag bare ut fra `AGENTS.md` og `NOW.md`.
 
 ### Fase 2

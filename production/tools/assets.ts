@@ -10,6 +10,7 @@ import path from 'node:path'
 import { checkDragon, type RigReport } from '../src/assets/check.ts'
 import { type AssetEntry, addAssets } from '../src/assets/manifest.ts'
 import { architectures } from '../src/dragons/architectures.ts'
+import { checkFormat } from './format.ts'
 
 const [folder, flag, out] = process.argv.slice(2)
 if (!folder) throw new Error('Give a folder')
@@ -29,6 +30,7 @@ for (const file of files) {
   const sha256 = createHash('sha256').update(bytes).digest('hex')
   const report = JSON.parse(readFileSync(reportFile, 'utf8')) as RigReport
   const { facts, findings, entry } = checkDragon(bytes, sha256, report, architectures)
+  findings.push(...(await checkFormat(bytes)))
   failed ||= findings.some((f) => f.level === 'error')
   const size = `${facts.triangles} triangles, ${facts.joints} bones, ${(facts.bytes / 1e6).toFixed(2)} MB`
   console.log(`${name}: ${findings.length ? '' : 'ok, '}${size}`)

@@ -1,0 +1,56 @@
+---
+name: dragon-rigging
+description: Give a finished Dragon Isles dragon mesh a skeleton, weights, sockets and animation clips with headless Blender, then check it and show it in the Playground. Use when rigging or re-rigging a dragon, adding or changing an animation, making landmarks for a new body, or fixing holes, stretching, sliding feet or a dragon that moves wrongly.
+metadata:
+  status: experimental
+  area: dragons
+  triggers: "rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, klipp, blender, landemerke, vekter, munn, munnen, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
+  docs: "production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
+  norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
+  evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
+  limits: "Only four legs and two wings are proven. No jaw, blink or folding wings yet. The owner has not approved the movements."
+  evaluated: "2026-12-25"
+---
+
+# Rigging a dragon
+
+Run everything from `production/`. The originals are in `files/` in the private repository `fontenehuset-sarpsborg/dragon-isles-references`. The file is named after its fingerprint, and `source.sha256` in `data/assets.json` says which one belongs to which dragon.
+
+```
+pip install --require-hashes --only-binary=:all: -r requirements-blender.txt
+python tools/blender/rig.py <original.fbx> data/rigs/<body>.json private/rigged --pictures --texture 1024
+npm run assets -- private/rigged
+npm run playground -- private/rigged private/playground.html
+```
+
+## A new body
+
+1. Render it from the side and the front with a grid of half units. Length is 6, snout towards +X, ground at 0.
+2. Copy the landmark file of the closest body in `data/rigs/` and move the points. Joints lie in the middle of the limb, not on the skin. Only the left side is written.
+3. Run it. `bones_inside` was 1.00 for all three good ones and 0.40 for one that was turned around.
+4. **Look at every picture.** Titan once had a hole in its neck while every test was green.
+
+## A clip
+
+- Clips live in `tools/blender/motion.py`. They are turns about world directions, measured in leg lengths. That is why one clip fits every body, so never write a number that fits one dragon.
+- Feet are placed by goals. Move the goal, never the leg bones.
+- A repeating clip ends exactly where it began. A blow sets the share of the clip where it lands.
+- Try a clip on all bodies in the family, and watch it move in the Playground at slow speed. One picture hides sliding feet.
+
+## A new kind of bone
+
+A jaw, a membrane or a second neck touches five places: the points in `data/rigs/`, `skeleton()` and `weigh()` in `rig.py`, a module in `src/dragons/families.ts` so the check demands it, a clip in `motion.py`, and `production/docs/ASSET_STANDARD.md`. Make it a module of its own, so bodies without it still pass.
+
+## When it looks wrong
+
+| You see | It is |
+| --- | --- |
+| Mane stretched out to the wing | They grew together in the mesh. The tool cuts a few faces between them. If it is many, the mesh needs more air there. |
+| Black or see-through patch | An open hole. `npm run assets` stops it. Read `close()` in `rig.py`. |
+| Tail in the ground | `lowest` in the report. Lift the tail in the clip. |
+| A jerk when a clip starts over | The clip does not start at time 0, or `loopGap` is not 0. |
+| A flash of the resting shape after an attack | The player let go of the last pose. `clampWhenFinished` must be on for clips that play once. |
+
+## Before you say it is done
+
+`npm run check` and `npm run assets` are green, you have seen all pictures and every clip, and the report says what the owner has not approved. Add `--manifest data/assets.json` only for files that are to be kept, and store those in the private repository.

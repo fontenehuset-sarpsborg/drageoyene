@@ -7,23 +7,28 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "npm run lint && npm run types && npm run boundaries && npm test",
+    "check": "npm run lint && npm run types && npm run boundaries && npm test && npm run skills -- --check && npm run handover",
     "lint": "biome check .",
     "format": "biome check --write .",
     "types": "tsc --noEmit",
     "boundaries": "node tools/boundaries.ts",
     "test": "node --test 'test/*.test.ts'",
     "assets": "node tools/assets.ts",
+    "brief": "node tools/brief.ts",
+    "skills": "node tools/skills.ts",
+    "handover": "node tools/handover.ts",
+    "watch": "node tools/watch.ts",
     "playground": "node tools/playground.ts"
   },
   "dependencies": {
     "three": "0.180.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.0",
-    "@types/node": "^24.0.0",
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "24.19.5",
     "@types/three": "0.180.0",
     "esbuild": "0.28.2",
-    "typescript": "^5.9.0"
+    "gltf-validator": "2.0.0-dev.3.10",
+    "typescript": "5.9.3"
   }
 }

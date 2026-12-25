@@ -22,11 +22,11 @@ Byggeklossene gir langt flere kombinasjoner enn vi trenger. Artene velges for h�
 | Steg | Verktøy | Stopp og se | Koster kreditter |
 | --- | --- | --- | --- |
 | 1. Referanse fra fire sider | Skulptur i kode eller bilde | **Eieren godkjenner** | Nei |
-| 2. Modell | Tripo, fra bildene | **Eieren sier ja til prisen først** | Ca. 25 oppgitt, ikke bekreftet |
+| 2. Modell | Tripo, fra bildene. Noter abonnementet, for det avgjør rettighetene | **Eieren sier ja til prisen først** | Ca. 25 oppgitt, ikke bekreftet |
 | 3. Inn i portalen | Asset Pipeline | Eieren ser den | Nei |
 | 4. Landemerker | Én liten fil per arkitektur | | Nei |
 | 5. Skjelett, vekter og bevegelser | `tools/blender/rig.py` | Bilder av harde bøyninger | Nei |
-| 6. Kontroll | `npm run assets` | Feil stopper her | Nei |
+| 6. Kontroll | `npm run assets`, med Khronos sin offisielle kontroll | Feil stopper her | Nei |
 | 7. Se den bevege seg | Playground | **Eieren godkjenner** | Nei |
 | 8. Deler og drakter | `tools/blender/swap.py`, prøve | **Eieren godkjenner i grupper** | Kanskje, for nye deler |
 | 9. Arkiv og oversikt | Manifest | | Nei |
@@ -60,13 +60,20 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 
 ## Krav til neste referansebilder
 
-1. Vingene halvt ut og fri fra kroppen.
-2. Luft mellom manke, horn og vingerot.
-3. Halen strukket ut. Slanger ligger rette, kveilen lages av skjelettet.
-4. Bein fra hverandre og alle føtter flatt på bakken.
-5. Munnen litt åpen, så kjeven kan bli en egen del.
-6. Øynene store og framover, og gjerne egne kuler.
-7. Deler som skal kunne byttes, tegnes også alene.
+Hele oppskriften står i ferdigheten `dragon-references`. Det viktigste: vingene halvt ut og fri fra kroppen, luft ved vingeroten, halen strukket ut, munnen litt åpen, store øyne framover, jevnt lys uten malte skygger, og deler som skal byttes tegnet alene.
+
+## Slik løser vi det som mangler
+
+Metodene er kjent fra andre spill. Ingen er prøvd hos oss, og ingen koster kreditter. Detaljene står i [undersøkelsen](../knowledge/research/2026-12-25-blender-rigging-3d.md).
+
+| Mangler | Metode | Bestått når |
+| --- | --- | --- |
+| Munn | Skjær langs den malte munnlinjen, gi underkjeven et eget bein og lag en mørk munnhule inni | Ingen hull eller rifter fra 0 til 30 grader |
+| Blunk | Mal øyelokket i skyggeleggingen, styrt av ett tall. Ingen ekstra form | Leses som et blunk i telefonstørrelse |
+| Vingefolding | Ett eller to ekstra bein i hver membran, mellom fingrene | Foldet vinge uten sammenklemte flater |
+| Drakter | Gråtoner, en maske med fire områder og en liten fargestripe per drakt | Buk, klør og øyne beholder fargen |
+| Byttbare deler | Fast feste per arkitektur. Delen går inn i kroppen med en krage eller skjell over skjøten | To kropper, ingen synlig skjøt |
+| Baby og ungdrage | Større hode og øyne, kortere bein og små vinger på samme skjelett, pluss litt rundere form | Eieren synes den er søt, ikke krympet |
 
 ## Riggfamilier
 
@@ -80,14 +87,21 @@ Bare Classic, Titan og Strider er bevist. At de fire andre passer i den firbente
 
 ## Rekkefølge
 
-1. **Avklar det usikre, uten kreditter.** Kan Classic få munn og blunk, eller må den lages på nytt? Virker en prøverigg på Wyvern v.2? Hva klarer telefonen?
-2. **Classic ferdig.** Lages på nytt etter kravene over hvis punkt 1 sier det. Så seks bevegelser til, ungdrage og baby.
-3. **Strider** med samme bevegelser og to drakter: Storm og Vann. Deretter **Wyvern** med nye referanser.
-4. **Delebytte** med én vinge, én hale og ett par horn laget som egne deler.
-5. **Titan** oppdatert, så **Serpent**.
-6. Hydra, Mech, Sprite, Drake og Cockatrice, én om gangen.
+| Nr. | Gjør | Kreditter | Eieren avgjør |
+| --- | --- | --- | --- |
+| 1 | **Munn og blunk på Classic.** Prøv samme punkter på Titan og Strider | 0 | Kan modellene beholdes, eller må de lages på nytt? |
+| 2 | **Mål på eierens telefon** | 0 | Grensene i [ASSET_STANDARD](ASSET_STANDARD.md) settes |
+| 3 | **Membranbein og vingefolding** | 0 | |
+| 4 | **Prøverigg Wyvern v.2** i ny familie | 0 | |
+| 5 | **Maske og tre drakter på Strider** | 0 | Kjenner du igjen både kropp og element? |
+| 6 | **Classic ferdig:** resten av bevegelsene, ungdrage og baby | 0, eller ca. 25 hvis den må lages på nytt | Godkjenner første hele drage |
+| 7 | **Løse deler:** én vinge, én hale og ett par horn på to kropper | Trolig, prisen først | Godkjenner metoden |
+| 8 | **Wyvern og Serpent** fra nye referanser | Ca. 25 hver | Godkjenner bildene først |
+| 9 | Resten av arkitekturene, én om gangen | Ca. 25 hver | |
 
-Punkt 1 koster ingen kreditter. Punkt 2 til 4 krever trolig generering, og eieren får prisen først.
+Punkt 1 kommer først fordi svaret avgjør hva alle senere referansebilder må vise, og om vi bruker kreditter på nytt. Ingen masseproduksjon før fase 2 er godkjent.
+
+**Tripo og Meshy:** Bruk Tripo til form fra bilder. Ikke kjøp rigging eller bevegelser. Tripo har ingen type for firbent med vinger, og Meshy rigger bare mennesker. Tripos oppdeling i deler kan være verdt én betalt prøve i punkt 7.
 
 ## Effekter
 

@@ -1,5 +1,7 @@
 # Veien til Dragon Isles v1.0
 
+> Gjelder prototypen, som er fryst. Det nye arbeidet står i [production/NOW.md](production/NOW.md).
+
 Målet er et mobilspill med omtrent 300 drageformer, gjenkjennelige kroppstyper og nok variasjon til at spilleren vil vende tilbake over tid. 11.1 er navnet på en utviklingsrunde. v1.0 betegner første planlagte helhetlige utgivelse.
 
 [Status akkurat nå](PROJECT-STATUS.md) · [Åpne saker](KNOWN-ISSUES.md) · [Spilldesign](GAME-DESIGN.md)

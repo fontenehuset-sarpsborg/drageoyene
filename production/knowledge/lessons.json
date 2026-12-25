@@ -1,0 +1,226 @@
+{
+  "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
+  "lessons": [
+    {
+      "id": "sheet-beside-you",
+      "date": "2026-12-25",
+      "kind": "worked",
+      "words": ["referanse", "bilde", "stil", "konsept", "tegn", "design", "reference", "style"],
+      "lesson": "Ha konseptarket ved siden av deg hele tiden og sammenlign i samme vinkel. Runde 1 ble tegnet fra en beskrivelse og avvist, runde 2 ble godtatt.",
+      "evidence": "Eierens ord 25. desember, skulpturene i det private repoet",
+      "gain": "Fra avvist til godtatt på én runde",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "four-views-not-text",
+      "date": "2026-12-25",
+      "kind": "worked",
+      "words": ["tripo", "generer", "modell", "kreditt", "bilde", "generate"],
+      "lesson": "Lag modeller fra fire bilder, aldri fra tekst alene. Tekst ga Titan feil kropp og matte farger.",
+      "evidence": "Titan V1 mot Titan v2",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "stone-is-grey",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["titan", "farge", "tekst", "prompt", "tripo"],
+      "lesson": "Ord som stein og sandstein gir grå drager. Be om én klar hovedfarge.",
+      "evidence": "Titan V1",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "tripo-fbx",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["tripo", "eksport", "glb", "fbx", "portal", "hent", "export"],
+      "lesson": "Eksporter fra Tripo som FBX med teksturene inni. Portalen kan ikke åpne GLB-filene derfra.",
+      "evidence": "Levering 25. desember",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "fbx-grey-veil",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["fbx", "tekstur", "material", "grå", "portal", "texture"],
+      "lesson": "FBX kommer med blanke materialer som gir dragen et grått slør. Gjør dem matte.",
+      "evidence": "Endring 15",
+      "lives": "development-center"
+    },
+    {
+      "id": "air-at-the-wing-root",
+      "date": "2026-12-25",
+      "kind": "failed",
+      "words": ["vinge", "manke", "referanse", "rigg", "titan", "strider", "wing"],
+      "lesson": "Der manke og vinge er tegnet inntil hverandre, vokser de sammen i modellen. Tegn luft mellom dem.",
+      "evidence": "248 flater måtte klippes på Strider og 141 på Titan, mot 28 på Classic",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "one-library-many-bodies",
+      "date": "2026-12-25",
+      "kind": "worked",
+      "words": ["animasjon", "klipp", "gange", "beveg", "rigg", "bein", "clip", "animat"],
+      "lesson": "Skriv bevegelser som vendinger i verdensretninger, målt i beinlengder. Da passer ett klipp til alle kropper i familien.",
+      "evidence": "Fire klipp på Classic, Titan og Strider",
+      "gain": "10 til 15 sekunder per drage og ingen håndarbeid på klippene",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "look-at-every-picture",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["test", "kontroll", "bilde", "rigg", "ferdig", "check"],
+      "lesson": "Se på alle bildene selv når testene er grønne. Titan hadde et hull i halsen mens alt var grønt.",
+      "evidence": "Prøveriggingen 25. desember",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "cut-wings-are-ragged",
+      "date": "2026-12-25",
+      "kind": "failed",
+      "words": ["vinge", "del", "bytte", "modul", "hale", "horn", "swap", "part"],
+      "lesson": "Deler klippet ut av en ferdig drage får frynsete kanter. Lag dem som egne deler med krage mot kroppen.",
+      "evidence": "tools/blender/swap.py, vingene til Classic på Strider",
+      "lives": "docs/DRAGON_FACTORY.md"
+    },
+    {
+      "id": "hue-needs-mask",
+      "date": "2026-12-25",
+      "kind": "failed",
+      "words": ["farge", "drakt", "element", "tekstur", "maske", "mønster", "colour", "texture"],
+      "lesson": "Å dreie fargene virker på kroppen, men tar med buken. Bruk en maske som sier hva som er kropp, buk, aksent og detalj.",
+      "evidence": "Fargeprøven av Classic",
+      "lives": "docs/DRAGON_FACTORY.md"
+    },
+    {
+      "id": "mesh-is-the-weight",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["fil", "størrelse", "ytelse", "mobil", "komprim", "tekstur", "size"],
+      "lesson": "En drage på 1,1 MB er mest form. Teksturen er bare rundt 150 KB, så mindre tekstur gir ikke mindre fil av betydning.",
+      "evidence": "Målt på tre filer: 140 til 165 KB tekstur, rundt 69 KB bevegelser",
+      "lives": "docs/ASSET_STANDARD.md"
+    },
+    {
+      "id": "bite-fell-back",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["animasjon", "angrep", "bitt", "klipp", "playground", "attack", "clip"],
+      "lesson": "Et klipp som spilles én gang, må holde siste stilling. Ellers blinker dragen tilbake til grunnstillingen.",
+      "evidence": "test/herd.test.ts: beinet falt fra 1 til 0 før rettelsen",
+      "gain": "Synlig hopp etter hvert bitt er borte",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "manifest-kept-nothing",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["manifest", "godkjen", "register", "verktøy", "approve"],
+      "lesson": "Et verktøy som skriver en oversikt, må legge til og aldri skrive over. Første utgave ville slettet eierens godkjenninger.",
+      "evidence": "Den kritiske gjennomgangen, addAssets()",
+      "lives": "critical-review"
+    },
+    {
+      "id": "critic-beats-green",
+      "date": "2026-12-25",
+      "kind": "worked",
+      "words": ["vurder", "gjennomgang", "kritisk", "test", "kvalitet", "review"],
+      "lesson": "En kritiker som ikke har sett arbeidet bli til, finner det testene ikke ser.",
+      "evidence": "Fundamentet 25. desember",
+      "gain": "13 svakheter funnet mens alle 7 tester var grønne",
+      "lives": "critical-review"
+    },
+    {
+      "id": "take-out-a-rule",
+      "date": "2026-12-25",
+      "kind": "worked",
+      "words": ["test", "regel", "kontroll", "validat", "kvalitet", "check"],
+      "lesson": "Fjern én regel om gangen og se om en test feiler. Det viser hvilke tester som bare ser ut som tester.",
+      "evidence": "test/assets.test.ts",
+      "gain": "Fra 15 av 15 fjernede regler uoppdaget til ingen",
+      "lives": "critical-review"
+    },
+    {
+      "id": "claude-reads-claude-md",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["claude", "agents", "regler", "onboarding", "instruks", "minne", "rules"],
+      "lesson": "Claude Code leser CLAUDE.md og hopper over AGENTS.md når begge finnes. CLAUDE.md må derfor hente inn AGENTS.md med @AGENTS.md.",
+      "evidence": "Claudes dokumentasjon, og denne økten fikk bare CLAUDE.md",
+      "lives": "docs/INTELLIGENCE.md"
+    },
+    {
+      "id": "few-skills",
+      "date": "2026-12-25",
+      "kind": "worked",
+      "words": ["ferdighet", "skill", "kunnskap", "kontekst", "token", "context"],
+      "lesson": "Få og korte ferdigheter hjelper mest. Aldri mer enn tre til én oppgave.",
+      "evidence": "SkillsBench, ikke målt hos oss: 2 til 3 ferdigheter ga 18,6 poeng, 4 eller flere 5,9",
+      "lives": "evaluate-external"
+    },
+    {
+      "id": "quick-fight-first",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["portal", "forside", "snarvei", "front", "side", "page"],
+      "lesson": "Quick Fight må være den første snarveien på forsiden. En ny snarvei tok plassen og brøt testen.",
+      "evidence": "Endring 16",
+      "lives": "development-center"
+    },
+    {
+      "id": "wait-for-the-redraw",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["webkit", "safari", "test", "github", "portal", "ci"],
+      "lesson": "Går en portaltest ut på tid bare av og til, trykker den trolig mens siden tegnes på nytt. Vent på at arbeidet er ferdig, ikke på klokken. Kjør på nytt bare for å finne ut om det er tilfeldig.",
+      "evidence": "Asset Pipeline i WebKit stoppet slik i endring 17 og 18, på lenken rett etter «Kjør kontrollen på nytt».",
+      "lives": "development-center"
+    },
+    {
+      "id": "tags-can-move",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["github", "action", "workflow", "sikkerhet", "ci", "oppgrader", "security"],
+      "lesson": "Lås GitHub Actions til commit, ikke til v4. Merkelapper kan flyttes til skadelig kode.",
+      "evidence": "I mars 2026 ble 76 av 77 merkelapper i trivy-action flyttet",
+      "lives": "evaluate-external"
+    },
+    {
+      "id": "private-page-in-public",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["privat", "offentlig", "publiser", "playground", "modell", "private"],
+      "lesson": "En side med private modeller må aldri skrives til en mappe Git tar med. Sperren må regne fra repoets rot, ikke fra mappen du står i.",
+      "evidence": "Skjedde nesten to ganger 25. desember. Første sperre slapp gjennom ../docs, som er den publiserte mappen. Egen test nå.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "five-engines",
+      "date": "2026-12-25",
+      "kind": "failed",
+      "words": ["kamp", "motor", "regler", "balanse", "kopi", "combat", "engine"],
+      "lesson": "Kopier aldri kampreglene for et nytt forsøk. Prototypen endte med fem motorer og tre kopier av tallene.",
+      "evidence": "Gjennomgangen av prototypen",
+      "lives": "docs/COMBAT_LESSONS.md"
+    },
+    {
+      "id": "dead-screen-counts-fast",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["ytelse", "måling", "måle", "krasj", "mobil", "telefon", "performance", "measure", "fps"],
+      "lesson": "En skjerm som har krasjet, teller fortsatt bilder, og veldig raske. Stopp målingen når grafikken er borte, og si det i tallene.",
+      "evidence": "Etter et krasj viste Playground 60 bilder i sekundet med ti drager. Nå står det «grafikken krasjet».",
+      "gain": "Målingen kan ikke lenger vise topptall etter et krasj"
+    },
+    {
+      "id": "list-what-is-allowed",
+      "date": "2026-12-25",
+      "kind": "trap",
+      "words": ["sikkerhet", "sperre", "innstilling", "regel", "kontroll", "security", "settings"],
+      "lesson": "Skriv ned det som er lov, og avvis resten. En kontroll som leter etter farlige ord, blir lurt av en annen skrivemåte eller en annen mappe.",
+      "evidence": "Kritikeren la inn fire filer som starter kode av seg selv, og alle tester var grønne.",
+      "lives": "src/knowledge/scan.ts"
+    }
+  ]
+}

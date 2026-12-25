@@ -7,12 +7,19 @@ import { type AssetEntry, addAssets, assetId, stages } from '../src/assets/manif
 import { type Expected, type RigMeasures, validateDragon } from '../src/assets/validate.ts'
 import { architectures, readArchitectures } from '../src/dragons/architectures.ts'
 import { families } from '../src/dragons/families.ts'
+import { checkFormat } from '../tools/format.ts'
 import { makeGlb } from './make-glb.ts'
 
 const family = families['quadruped-winged']
 assert.ok(family)
 const good = readGlb(makeGlb())
-const rig: RigMeasures = { openEdges: 0, pointsWithoutBone: 0, bonesInside: 1, lowest: { walk: -0.03 } }
+const rig: RigMeasures = {
+  openEdges: 0,
+  pointsWithoutBone: 0,
+  bonesInside: 1,
+  lowest: { walk: -0.03 },
+  loopGap: { walk: 0 },
+}
 type Broken = { facts?: Partial<GlbFacts>; rig?: Partial<RigMeasures>; expected?: Partial<Expected> }
 const verdict = (b: Broken) =>
   validateDragon({ ...good, ...b.facts }, { family, length: 6, ...b.expected }, { ...rig, ...b.rig }).map(
@@ -63,6 +70,8 @@ const cases: [string, Broken][] = [
   ['error open', { rig: { openEdges: 3 } }],
   ['error loose', { rig: { pointsWithoutBone: 1 } }],
   ['error fit', { rig: { bonesInside: 0.4 } }],
+  ['error loop', { rig: { loopGap: { walk: 0.3 } } }],
+  ['error loop', { rig: { loopGap: { walk: Number.NaN } } }],
   ['error picture', { facts: { images: [{ ...picture, width: 0, height: 0 }] } }],
   ['warning sinks', { rig: { lowest: { bite: -0.28 } } }],
   ['warning triangles', { facts: { triangles: 30_000 } }],
@@ -91,7 +100,7 @@ const report: RigReport = {
   file: { name: 'x.glb', sha256: 'a'.repeat(64) },
   walkSpeed: 1,
   weights: { open_edges: 0, points_without_bone: 0, bones_inside: 1 },
-  clips: { idle: { seconds: 1.5, loop: true, lowest: 0 } },
+  clips: { idle: { seconds: 1.5, loop: true, lowest: 0, loopGap: 0 } },
 }
 
 test('a report belongs to one exact file', () => {
@@ -102,8 +111,17 @@ test('a report belongs to one exact file', () => {
   assert.deepEqual(check('a'.repeat(64), { ...report, weights: { ...report.weights, open_edges: 9 } }), [
     'open',
   ])
+  const unmeasured = { ...report, clips: { idle: { seconds: 1.5, loop: true, lowest: 0 } } }
+  assert.deepEqual(check('a'.repeat(64), unmeasured), ['loop'])
   assert.throws(() => check('a'.repeat(64), { ...report, stage: 'egg' }), /Unknown stage/)
   assert.throws(() => check('a'.repeat(64), { ...report, architecture: 'fish' }), /Unknown architecture/)
+})
+
+test('the official check of the format is heard', async () => {
+  const broken = makeGlb((g) => Object.assign(g, { scene: 99 }))
+  assert.ok(
+    (await checkFormat(broken)).some((f) => f.level === 'error' && f.id === 'gltf' && /scene/.test(f.text)),
+  )
 })
 
 test('new files never erase or inherit an approval', () => {

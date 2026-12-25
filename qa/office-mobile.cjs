@@ -20,6 +20,12 @@ const headers={'access-control-allow-origin':'*','access-control-allow-headers':
   try{
     for(const [width,height] of [[320,568],[390,844],[1280,800]]){
       const context=await browser.newContext({viewport:{width,height},hasTouch:width<900}),page=await context.newPage(),errors=[],writes=[];await quiet(context)
+      // Without a graphics card the drawing takes every moment there is, and a picture may never get its turn. Ten frames a second leaves room.
+      if(!process.env.QA_BROWSER)await context.addInitScript(()=>{
+        const draw=requestAnimationFrame.bind(window),stop=cancelAnimationFrame.bind(window),on=new Map();let n=0
+        window.requestAnimationFrame=f=>{const id=++n;on.set(id,{wait:setTimeout(()=>on.set(id,{draw:draw(t=>{on.delete(id);f(t)})}),100)});return id}
+        window.cancelAnimationFrame=id=>{const v=on.get(id);on.delete(id);if(v?.draw)stop(v.draw);else clearTimeout(v?.wait)}
+      })
       await context.route('https://api.github.com/repos/test/refs/**',r=>{
         const q=r.request(),p=q.url().split('/repos/test/refs')[1]
         if(q.method()==='OPTIONS')return r.fulfill({status:204,headers})

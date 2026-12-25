@@ -262,7 +262,7 @@ class Rig:
 
 
 class Stretch:
-    """How far the surface is pulled. Twice the length at rest is visible."""
+    """How far the surface is pulled or crushed. Twice the length at rest is visible, and so is a fifth of it."""
 
     def __init__(self, mesh):
         self.mesh = mesh
@@ -273,7 +273,7 @@ class Stretch:
     def __call__(self):
         shown = self.mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
         ratios = sorted((shown.vertices[a].co - shown.vertices[b].co).length / n for a, b, n in self.edges)
-        return {"lowest": round(min(v.co.z for v in shown.vertices), 2), "p99": round(ratios[-len(ratios) // 100], 2), "max": round(ratios[-1], 1), "over_double": sum(r > 2 for r in ratios)}
+        return {"lowest": round(min(v.co.z for v in shown.vertices), 2), "p99": round(ratios[-len(ratios) // 100], 2), "max": round(ratios[-1], 1), "over_double": sum(r > 2 for r in ratios), "under_fifth": sum(r < 0.2 for r in ratios)}
 
 
 def bake(rig, stretch):
@@ -285,7 +285,7 @@ def bake(rig, stretch):
     arm.animation_data_create()
     report, actions = {}, []
     for name, (move, frames, repeats, hit) in motion.CLIPS.items():
-        solved, worst, lowest = [], 0, 0
+        solved, worst, lowest, crushed = [], 0, 0, 0
         for i in range(frames + 1):
             rig.rest()
             move(rig, i / frames)
@@ -293,6 +293,10 @@ def bake(rig, stretch):
             solved.append({b.name: b.matrix.copy() for b in rig.bones})
             seen = stretch()
             worst, lowest = max(worst, seen["over_double"]), min(lowest, seen["lowest"])
+            crushed = max(crushed, seen["under_fifth"])
+        # A clip that repeats must end where it began. Three points on each bone also show a turn or a twist.
+        marks = [(b.name, p * b.bone.length) for b in rig.bones for p in (Vector(), Vector((0, 1, 0)), Vector((1, 0, 0)))]
+        gap = max((solved[0][n] @ p - solved[-1][n] @ p).length for n, p in marks) if repeats else 0
         rig.planted(False)
         action = bpy.data.actions.new(name)
         arm.animation_data.action = action
@@ -308,7 +312,7 @@ def bake(rig, stretch):
                     b.keyframe_insert("location", frame=i)
         arm.animation_data.action = None
         rig.planted(True)
-        report[name] = {"seconds": round(frames / motion.FPS, 3), "loop": repeats, **({"hitAt": hit} if hit else {}), "stretchedEdges": worst, "lowest": lowest}
+        report[name] = {"seconds": round(frames / motion.FPS, 3), "loop": repeats, **({"hitAt": hit} if hit else {}), "stretchedEdges": worst, "crushedEdges": crushed, "lowest": lowest, **({"loopGap": round(gap, 4)} if repeats else {})}
     rig.drop()
     for b in rig.bones:
         b.matrix_basis = Matrix()
