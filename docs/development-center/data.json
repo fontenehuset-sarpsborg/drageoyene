@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-24T23:15:55.032Z",
-  "parentCommit": "379578c"
+  "at": "2026-12-25T00:04:26.018Z",
+  "parentCommit": "ee8c28b"
  },
  "schema": 3,
  "design": {
@@ -3598,6 +3598,104 @@
   "Drake",
   "Eastern",
   "Hydra"
+ ],
+ "architectures": [
+  {
+   "name": "Classic",
+   "id": "classic",
+   "status": "game",
+   "limbs": 4,
+   "wings": "To vinger på ryggen",
+   "tail": "Hale med flamme eller finne",
+   "source": "design/ART-DIRECTION.md",
+   "rule": "Four paws support the chest and haunches. Leave clear sky between the folded wing and the tail flame. Keep the existing gait and camera framing.",
+   "reference": "ember",
+   "species": 48
+  },
+  {
+   "name": "Wyvern",
+   "id": "wyvern",
+   "status": "game",
+   "limbs": 2,
+   "wings": "Armene er vinger",
+   "tail": "Hale med krok",
+   "source": "design/ART-DIRECTION.md",
+   "rule": "Two hind feet carry the weight. The arms fold at the elbow and extend into scalloped wings. Keep the gold hook clear of the wing tip. Check the full reach from the front and back in Flight. Both claws stay on the perch during a grounded strike.",
+   "reference": "hook",
+   "species": 1
+  },
+  {
+   "name": "Serpent",
+   "id": "serpent",
+   "status": "game",
+   "limbs": 0,
+   "wings": "Seil ved halsen",
+   "tail": "Kveilet kropp med én flamme",
+   "source": "design/ART-DIRECTION.md",
+   "rule": "Read the broad coil first, then follow the S of the neck to the face. Keep the lower cream sweep, gold lozenges, neck sails and single raised flame. The coil supports the body. Draw contact at the coil, with no paw shadows.",
+   "reference": "ribbon",
+   "species": 1
+  },
+  {
+   "name": "Western Dragon",
+   "id": "western",
+   "status": "listed",
+   "source": "Studio 4.1"
+  },
+  {
+   "name": "Eastern Dragon",
+   "id": "eastern",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Drake",
+   "id": "drake",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Amphiptere",
+   "id": "amphiptere",
+   "status": "listed",
+   "source": "Studio 4.1"
+  },
+  {
+   "name": "Wyrm",
+   "id": "wyrm",
+   "status": "listed",
+   "source": "Studio 4.1"
+  },
+  {
+   "name": "Titan",
+   "id": "titan",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Fairy",
+   "id": "fairy",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Aquatic",
+   "id": "aquatic",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Feathered",
+   "id": "feathered",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  },
+  {
+   "name": "Hydra",
+   "id": "hydra",
+   "status": "candidate",
+   "source": "studio/development-center/records.json"
+  }
  ],
  "rules": [
   {

@@ -77,6 +77,12 @@ export function preloads(html){
   const near=f=>f.startsWith(dir)?f.slice(dir.length):'../'+f.slice(5)
   return html.replace(/<!-- modules -->[^]*?<!-- \/modules -->/,()=>'<!-- modules -->\n'+[...seen].slice(1).map(f=>'<link rel="modulepreload" href="'+near(f)+'">').join('\n')+'\n<!-- /modules -->')
 }
+// Names and rules of the architectures in the game come from the game itself.
+export function architectures(families){
+  const list=JSON.parse(read('studio/development-center/architectures.json')).list
+  for(const f of families)assert.ok(list.some(a=>a.id===f.id&&a.status==='game'),'Architecture missing from architectures.json: '+f.id)
+  return list.map(a=>{const f=families.find(x=>x.id===a.id);assert.equal(a.status==='game',!!f,'Architecture status: '+a.id);return {name:a.name??f?.name,...a,...(f?{name:f.name,rule:f.rule,reference:f.reference,species:f.species}:{})}})
+}
 const page='docs/development-center/index.html'
 const engineFile='docs/development-center/combat/engine-id.mjs'
 export async function snapshot(){
@@ -131,7 +137,7 @@ export async function snapshot(){
   }
   const effects=Arena.ids.map(id=>({id,moves:Arena.allMoves.map(move=>{const m=Arena.profile(id).moves[move];return {move,name:m.name,element:m.element,desc:m.desc,ally:!!m.ally,spread:!!(m.spread||m.splashHeal)}})}))
   return {
-    schema:3,design:design(),notes,parts,clips,buildings,effects,references:records.references,evidence,recordsUpdated:records.updated,goal:300,forms,species,families,candidates:records.candidates,
+    schema:3,design:design(),notes,parts,clips,buildings,effects,references:records.references,evidence,recordsUpdated:records.updated,goal:300,forms,species,families,candidates:records.candidates,architectures:architectures(families),
     rules:rules.filter(r=>!families.some(f=>f.rule===r.text)),models,
     tests:rows(verification).map(([area,result])=>({area,result})),
     next:verification.match(/^Neste mål er (.+)$/m)?.[1]??null,

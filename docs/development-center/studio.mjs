@@ -63,7 +63,7 @@ let running=null
 export function syncNow(ws,progress){
   const c=connection()
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
-  const work=()=>sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),progress})
+  const work=()=>sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress})
   // One tab at a time.
   return running??=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
 }

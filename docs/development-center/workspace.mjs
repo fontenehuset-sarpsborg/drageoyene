@@ -2,7 +2,7 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey'])
+export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -13,8 +13,8 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 export const thumbOk=t=>typeof t==='string'&&/^data:image\/(webp|png|jpeg);base64,[\w+/=]{0,90000}$/.test(t)
 
 const soon=864e5,plain=d=>{const t=Date.parse(d)||0;return new Date(t>Date.now()+soon?Date.now():t).toISOString()}
-const strings=['title','name','text','lab','note','take','likes','dislikes','source','kind','state','letter','versionName','comment','context','by','stage','from','to','verdict','scope']
-const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''}}
+const strings=['title','name','text','lab','note','take','likes','dislikes','source','kind','state','letter','versionName','comment','context','by','stage','from','to','verdict','scope','category','arch','species','part','age','rig','proportions','wings','tail','clothing','accessories','style','limits','asset','version','format','instructions','thumbOf']
+const required={ref:{title:'Uten navn'},set:{name:'Uten navn',lab:''},category:{name:'Uten navn'},config:{name:'Uten navn'},version:{name:'Uten navn',lab:'',stage:'idea'},feedback:{kind:'Erfaring',text:'',state:'Åpen'},decision:{title:'Uten navn',text:''},approval:{versionName:'',from:'idea',to:'idea',verdict:'moved'},brief:{title:'Uten navn',text:''},asset:{title:'Uten navn',category:'other'},architecture:{name:'Uten navn'},job:{title:'Uten navn',state:'draft'}}
 const last=Date.parse('2100-01-01'),day0=d=>new Date(Math.min(last,Date.parse(d)||0)).toISOString()
 // Public halves of keys the owner has not registered yet. A copy that travelled
 // through the shared folder could be swapped, so these never leave the device.
@@ -48,6 +48,9 @@ export function clean(raw){
     r.pins=(Array.isArray(r.pins)?r.pins:[]).filter(p=>p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1).slice(0,40).map(p=>({x:p.x,y:p.y,text:text(p.text,500)}))
     if(!thumbOk(r.thumb))delete r.thumb
   }
+  if(r.type==='asset'){r.tags=words(r.tags);r.refs=words(r.refs,200);if(!thumbOk(r.thumb))delete r.thumb}
+  if(r.type==='architecture'){for(const k of ['parts','animations','stages','refs'])r[k]=words(r[k],60);if(!Number.isInteger(r.limbs)||r.limbs<0||r.limbs>40)delete r.limbs}
+  if(r.type==='version'&&r.files!==undefined)r.files=(Array.isArray(r.files)?r.files:[]).filter(f=>f&&validHash(f.hash)&&/^[a-z0-9]{1,5}$/.test(f.ext||'')).slice(0,200).map(f=>({...f,name:text(f.name,120),bytes:Number(f.bytes)||0}))
   if(r.type==='set'||r.type==='brief')r.refs=words(r.refs,2000)
   return r
 }

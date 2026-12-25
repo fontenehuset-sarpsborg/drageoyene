@@ -59,7 +59,7 @@ export function github(repo,key,request=(...a)=>fetch(...a),{sleep=pause,patienc
 }
 
 const each=async(list,width,work)=>{const queue=[...list];await Promise.all(Array.from({length:width},async()=>{while(queue.length)await work(queue.shift())}))}
-export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
+export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{}}={}){
   const repo=await hub.inspect(),branch=repo.default_branch||'main',name=repo.full_name
   await ws.refresh()
   let received=0,sent=0,shared=0,total=0
@@ -122,11 +122,11 @@ export async function sync(ws,hub,{labs=[],progress=()=>{}}={}){
       continue
     }
     // A README somebody else wrote is left alone.
-    const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name})
+    const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name,extra:await extra()})
     if(readme&&readme!==await gitSha(pages['README.md'])&&!(await (await hub.blob(readme)).text()).startsWith('# Dragon Isles workspace'))delete pages['README.md']
     // Overviews are written when their text changed, whatever the reason.
     for(const [path,content] of Object.entries(pages))if(head.files.get(path)!==await gitSha(content))tree.push({path,mode:'100644',type:'blob',content})
-    for(const path of head.files.keys())if(/^labs\/[a-z]+\.(md|json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
+    for(const path of head.files.keys())if(/^(labs\/[a-z]+\.(md|json)|assets\/[\w-]+\.json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
     const result={received,sent:sent+dirty.length,files:shared,missing,unreadable}
     if(!tree.length){ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))

@@ -1,0 +1,178 @@
+// The Asset Inspector: one canvas with one or two models that share a camera,
+// lights and clock. Two models in one canvas means one graphics context, which
+// is what a phone can afford.
+import * as T from 'three'
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
+import {makeDragon} from '../lab/bloodline/dragon'
+import {DURATION} from '../../docs/lab/motion.mjs'
+import {buildings} from './models'
+import {facts} from './facts'
+import type {Opened} from './files'
+
+export type Source=({type:'file'}&Opened)|{type:'dragon',id:string,stage:number,small?:boolean}|{type:'building',id:string,level?:number}
+type Pane={root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
+export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0,0],back:[180,0],left:[-90,0],right:[90,0],top:[0,89.9],under:[0,-60]}
+const {PI,sin,cos,max,min,hypot}=Math,deg=PI/180
+export const defaults={projection:'perspective',background:'sky',light:'studio',wireframe:false,textures:true,box:false,bones:false,ground:true,same:true}
+export type Settings=typeof defaults
+const backgrounds:Record<string,[string,string]>={sky:['#a8dcf7','#4f94cf'],dark:['#1b3450','#071a31'],light:['#ffffff','#dfe5ea'],grey:['#808080','#808080']}
+
+function dispose(root:T.Object3D){
+  const done=new Set<any>(),drop=(x:any)=>{if(x&&!done.has(x)){done.add(x);x.dispose?.()}}
+  root.traverse(o=>{const m=o as any;if(!m.geometry)return;drop(m.geometry);m.skeleton?.dispose?.()
+    for(const x of [m.material].flat())if(x){for(const v of Object.values(x))if((v as any)?.isTexture){(v as any).source?.data?.close?.();drop(v)}drop(x)}})
+}
+export function createInspector(){
+  const el=document.createElement('div');el.className='view inspector'
+  const canvas=document.createElement('canvas');canvas.tabIndex=0;canvas.setAttribute('role','img')
+  const names=document.createElement('div');names.className='panes';names.setAttribute('aria-hidden','true')
+  const note=document.createElement('p');note.className='viewnote';note.setAttribute('role','status')
+  el.append(canvas,names,note)
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.autoClear=false
+  const eye=new T.PerspectiveCamera(26,1,.1,100),flat=new T.OrthographicCamera(-1,1,1,-1,.1,100)
+  const room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
+  const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
+  let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
+  const still=matchMedia('(prefers-reduced-motion: reduce)');playing=!still.matches
+  let listen:(p:number,playing:boolean)=>void=()=>{}
+  const scenes=[0,1].map(()=>{
+    const s=new T.Scene(),sky=new T.HemisphereLight(0xfff8f4,0xb9b4dc,1),sun=new T.DirectionalLight(0xffefd6,1),rim=new T.DirectionalLight(0xffeccb,1),floor=new T.Mesh(new T.CircleGeometry(1,64).rotateX(-PI/2),new T.ShadowMaterial({opacity:.28})),grid=new T.GridHelper(20,20,0x35506b,0x35506b);(grid.material as T.Material).transparent=true;(grid.material as T.Material).opacity=.32
+    sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;floor.receiveShadow=true
+    s.add(sky,sun,sun.target,rim,floor,grid);return {s,sky,sun,rim,floor,grid}
+  })
+  function open(source:Source):Pane{
+    let root:T.Object3D,play:Pane['play']=()=>{},list:string[]=[],length=(_:string)=>1,own=false,free=()=>{}
+    if(source.type==='file'){
+      root=source.root;own=true;free=()=>dispose(root)
+      const mixer=new T.AnimationMixer(root),byName=new Map<string,T.AnimationClip>()
+      source.clips.forEach((c,i)=>{let n=c.name||'Animasjon '+(i+1);while(byName.has(n))n+=' ’';byName.set(n,c)})
+      list=[...byName.keys()];length=n=>byName.get(n)?.duration||1
+      let now:T.AnimationAction|null=null,name:string|null=null
+      play=(n,t)=>{const c=n!=null?byName.get(n):undefined;if((c?n:null)!==name){mixer.stopAllAction();now=c?mixer.clipAction(c):null;now?.play();name=c?n:null}if(now){now.time=t%(now.getClip().duration||1);mixer.update(0)}}
+    }else if(source.type==='dragon'){
+      const rig=makeDragon(source.id,!!source.small,source.stage);root=rig.root;list=source.stage===2?Object.keys(DURATION):['idle'];length=n=>(DURATION as any)[n]||3
+      play=(n,t)=>{const c=(n&&list.includes(n)?n:'idle') as keyof typeof DURATION,d=(DURATION as any)[c]||3;rig.pose(c,t%d,t%d/d)}
+      play('idle',0);free=()=>dispose(root)
+    }else{root=buildings[source.id].make(source.level??buildings[source.id].levels??1);free=()=>dispose(root)}
+    const home=new T.Group();home.add(root);home.updateMatrixWorld(true)
+    const box=new T.Box3();let bones=0
+    root.traverseVisible(o=>{const m=o as T.Mesh;if(m.isMesh){box.expandByObject(m,true);m.frustumCulled=false;if(!(m.material as any).isMeshBasicMaterial){m.castShadow=true;m.receiveShadow=true}}if((o as any).isBone)bones++})
+    if(box.isEmpty()||!Number.isFinite(box.min.x+box.max.x+box.min.y+box.max.y+box.min.z+box.max.z)){free();throw Error('Empty model')}
+    const known=facts({root:home,clips:source.type==='file'?source.clips:[]},source.type==='file'?'Fil':'Spillet')
+    if(source.type==='dragon')known.animations=list.map(n=>({name:n,seconds:length(n),channels:0}))
+    const helpers:T.Object3D[]=[],frame=new T.Box3Helper(box,new T.Color('#ffd966'));frame.name='box';helpers.push(frame)
+    const axes=new T.AxesHelper(max(...box.getSize(new T.Vector3()).toArray())*.35);axes.name='box';helpers.push(axes)
+    if(bones){const k=new T.SkeletonHelper(root);k.name='bones';(k.material as T.LineBasicMaterial).depthTest=false;helpers.push(k)}
+    return {root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
+  }
+  function drop(i:number){const p=panes[i];if(!p)return;look(p,true);scenes[i].s.remove(p.home,...p.helpers);for(const x of p.helpers)(x as any).dispose?.();p.free();panes[i]=null}
+  // Swap materials for the wire and clay views, and always hand the own ones back.
+  function look(p:Pane,back=false){
+    for(const [m,mat] of p.saved)m.material=mat
+    p.saved.clear()
+    p.root.traverse(o=>{const m=o as T.Mesh;if(!m.isMesh)return;const list=[m.material].flat() as any[]
+      if(!back&&!set.textures){p.saved.set(m,m.material);m.material=clay;return}
+      for(const x of list)if('wireframe' in x)x.wireframe=!back&&set.wireframe})
+    clay.wireframe=!back&&set.wireframe&&!set.textures
+  }
+  function dress(){
+    const two=panes.filter(Boolean).length===2,biggest=max(...panes.map(p=>p?max(p.size.x,p.size.y,p.size.z):0))
+    panes.forEach((p,i)=>{
+      const S=scenes[i];if(!p)return
+      look(p);for(const x of p.helpers)x.visible=x.name==='box'?set.box:set.bones
+      const r=max(p.size.x,p.size.y,p.size.z),k=two&&set.same?biggest/r:1;p.home.scale.setScalar(k)
+      for(const x of p.helpers)if(x.name==='box')x.scale.setScalar(1)
+      const own=p.own,L={studio:[own?.35:1.7,own?1.5:2.4,own?.5:1.5,own?.75:0],game:[1.7,2.4,1.5,0],flat:[3,0,0,own?.4:0],side:[.15,4,.2,own?.12:0]}[set.light as 'studio']||[1,1,1,.5]
+      ;[S.sky.intensity,S.sun.intensity,S.rim.intensity]=L as [number,number,number];S.s.environment=L[3]?room:null;S.s.environmentIntensity=L[3]
+      S.floor.visible=S.grid.visible=set.ground
+    })
+    for(const n of names.children)(n as HTMLElement).className=set.background==='light'?'ink':''
+    dirty=true
+  }
+  // Both panes are framed by the larger model, so sizes can be compared.
+  function measure(){
+    const live=panes.filter(Boolean) as Pane[],box=new T.Vector3(),mid:T.Vector3[]=[]
+    for(const p of panes){if(!p){mid.push(new T.Vector3());continue}const k=p.home.scale.x;box.max(p.size.clone().multiplyScalar(k));mid.push(p.centre.clone().multiplyScalar(k))}
+    return {size:box,mid,live}
+  }
+  function draw(){
+    const {size,mid,live}=measure();if(!live.length||!w||!h)return
+    const two=panes.length>1,down=two&&w<h*1.25,cell:[number,number]=two?down?[w,h/2]:[w/2,h]:[w,h],ratio=cell[0]/cell[1]
+    const [a,b]=[yaw*deg,pitch*deg],wide=hypot(size.x,size.z),r=max(size.x,size.y,size.z)||1,half=Math.tan(eye.fov*PI/360)
+    const tall=size.y*Math.abs(cos(b))+wide*Math.abs(sin(b)),reach=max(tall,wide/ratio)*.56,d=(reach/half+wide*.5)
+    renderer.setScissorTest(false);renderer.clear()
+    const t=clock
+    panes.forEach((p,i)=>{
+      if(!p)return
+      const S=scenes[i],centre=mid[i].clone(),right=new T.Vector3(cos(a),0,-sin(a)),up=new T.Vector3(-sin(b)*sin(a),cos(b),-sin(b)*cos(a))
+      p.play(clip,clip?t%p.length(clip):t)
+      const ground=p.box.min.y*p.home.scale.x;S.floor.position.set(centre.x,ground,centre.z);S.floor.scale.setScalar(r*2);S.grid.position.set(0,ground+.0005*r,0)
+      const step=10**Math.round(Math.log10(r/6));S.grid.scale.setScalar(step)
+      const look=centre.add(right.multiplyScalar(pan.x*r)).add(up.multiplyScalar(pan.y*r)),cam=set.projection==='ortho'?flat:eye
+      const far=set.projection==='ortho'?d*2:d/zoom;cam.position.set(sin(a)*cos(b),sin(b),cos(a)*cos(b)).multiplyScalar(far).add(look);cam.up.set(0,1,0);cam.lookAt(look);cam.near=max(r*.002,far-wide*2.5-r);cam.far=far+wide*3+r*3
+      if(cam===eye)eye.aspect=ratio;else{const y=reach/zoom;flat.top=y;flat.bottom=-y;flat.left=-y*ratio;flat.right=y*ratio}
+      cam.updateProjectionMatrix()
+      const c=mid[i];S.sun.position.set(sin(a-.6)*1.4,2,cos(a-.6)*1.4).multiplyScalar(r).add(c);S.sun.target.position.copy(c);S.rim.position.set(-sin(a),.5,-cos(a)).multiplyScalar(r).add(c)
+      Object.assign(S.sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:r*.1,far:r*6});S.sun.shadow.normalBias=r*.004;S.sun.shadow.camera.updateProjectionMatrix()
+      const x=two&&!down&&i?w/2:0,y=two&&down&&!i?h/2:0
+      renderer.setViewport(x,y,...cell);renderer.setScissor(x,y,...cell);renderer.setScissorTest(true);renderer.render(S.s,cam)
+    })
+    names.classList.toggle('down',down);renderer.setScissorTest(false)
+  }
+  function frame(now:number){
+    requestAnimationFrame(frame);const dt=min(.1,(now-last)/1000);last=now
+    if(!el.isConnected||!seen||document.hidden||lost)return
+    const cw=canvas.clientWidth,ch=canvas.clientHeight,moving=playing&&panes.some(p=>p&&p.names.length)
+    if(cw!==w||ch!==h){w=cw;h=ch;if(!w||!h)return;renderer.setPixelRatio(min(devicePixelRatio,2,Math.sqrt(1600000/(w*h))));renderer.setSize(w,h,false);dirty=true}
+    if(!moving&&!dirty)return
+    if(moving)clock+=dt*speed
+    dirty=false;draw();if(clip)listen(clock/span()%1,playing)
+  }
+  const span=()=>clip?max(.001,...panes.map(p=>p&&p.names.includes(clip!)?p.length(clip!):0)):1
+  requestAnimationFrame(frame)
+  new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;dirty=true}).observe(el)
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;note.textContent='3D-visningen stoppet fordi telefonen trengte minnet. Last siden på nytt.'})
+  // One finger turns, two fingers zoom and move.
+  const fingers=new Map<number,[number,number]>();let gap=0,mid:[number,number]|null=null
+  const turn=(x:number,y:number)=>{yaw=(yaw+x)%360;pitch=max(-89.9,min(89.9,pitch+y));dirty=true},scale=(k:number)=>{zoom=max(.3,min(12,zoom*k));dirty=true},slide=(x:number,y:number)=>{const k=1.4/(zoom*max(200,min(w,h)));pan.x=max(-2,min(2,pan.x-x*k));pan.y=max(-2,min(2,pan.y+y*k));dirty=true}
+  canvas.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture?.(e.pointerId);gap=0;mid=null})
+  canvas.addEventListener('pointermove',e=>{
+    const old=fingers.get(e.pointerId);if(!old)return
+    fingers.set(e.pointerId,[e.clientX,e.clientY])
+    if(fingers.size===1){if(e.shiftKey||e.buttons&6)slide(e.clientX-old[0],e.clientY-old[1]);else turn(-(e.clientX-old[0])*.5,(e.clientY-old[1])*.35)}
+    else{const [p,q]=[...fingers.values()],next=hypot(p[0]-q[0],p[1]-q[1]),m:[number,number]=[(p[0]+q[0])/2,(p[1]+q[1])/2];if(gap)scale(next/gap);if(mid)slide(m[0]-mid[0],m[1]-mid[1]);gap=next;mid=m}
+  })
+  for(const n of ['pointerup','pointercancel'] as const)canvas.addEventListener(n,e=>{fingers.delete(e.pointerId);gap=0;mid=null})
+  canvas.addEventListener('contextmenu',e=>e.preventDefault())
+  canvas.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||document.activeElement===canvas){e.preventDefault();scale(Math.exp(-e.deltaY*.002))}},{passive:false})
+  canvas.addEventListener('keydown',e=>{const m=e.shiftKey,act:Record<string,()=>void>={ArrowLeft:()=>m?slide(20,0):turn(-12,0),ArrowRight:()=>m?slide(-20,0):turn(12,0),ArrowUp:()=>m?slide(0,20):turn(0,8),ArrowDown:()=>m?slide(0,-20):turn(0,-8),'+':()=>scale(1.2),'-':()=>scale(1/1.2),'0':()=>api.view('threequarter')};if(act[e.key]){e.preventDefault();act[e.key]()}})
+  const api={el,
+    // Each entry opens on its own, so one broken model leaves the other visible.
+    show(list:({source:Source,name:string}|null)[]){
+      panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent='';const wrong:number[]=[]
+      list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers)})
+      names.replaceChildren(...labels.map(t=>{const s=document.createElement('span');s.textContent=panes.length>1?t:'';return s}))
+      canvas.setAttribute('aria-label',labels.filter(Boolean).join(' og ')+'. Dra for å snu, knip for å zoome.')
+      if(!panes.some(Boolean))note.textContent='Modellen kan ikke vises.'
+      w=0;api.view('threequarter');dress();return wrong
+    },
+    settings(x:Partial<Settings>){set={...set,...x};el.style.background='radial-gradient(circle at 50% 35%,'+(backgrounds[set.background]||backgrounds.sky).join(',')+')';dress();return set},
+    get current(){return {...set}},
+    view(name:string){[yaw,pitch]=views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
+    clips:()=>[...new Set(panes.flatMap(p=>p?.names||[]))],hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
+    clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
+    facts:(i=0)=>panes[i]?.facts??null,
+    size:(i=0)=>panes[i]?.size.toArray()??null,
+    // A square picture of the first model, for lists.
+    snapshot(){
+      const p=panes[0];if(!p||lost)return null
+      const c=document.createElement('canvas');c.width=c.height=240;const old={...set},keep=panes;panes=[p];set={...set,wireframe:false,textures:true,box:false,bones:false,ground:false,projection:'perspective'};dress()
+      const [y,q,z,v]=[yaw,pitch,zoom,pan.clone()];[yaw,pitch]=views.threequarter;zoom=1.05;pan.set(0,0);const [W,H]=[w,h];w=h=480;renderer.setPixelRatio(1);renderer.setSize(480,480,false);draw()
+      const g=c.getContext('2d')!,sky=g.createRadialGradient(120,90,10,120,110,170);sky.addColorStop(0,'#a8dcf7');sky.addColorStop(1,'#4f94cf');g.fillStyle=sky;g.fillRect(0,0,240,240);g.drawImage(canvas,0,0,240,240)
+      yaw=y;pitch=q;zoom=z;pan.copy(v);panes=keep;set=old;w=W;h=H;w=0;dress();return c.toDataURL('image/webp',.8)
+    },
+    close(){panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
+  }
+  api.settings({})
+  return api
+}

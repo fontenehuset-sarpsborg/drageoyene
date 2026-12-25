@@ -57,10 +57,10 @@ export function approvalPanel(ws,lab,own={}){
     await again()
   }
   function draw(){
-    fill(box,versionsOf(ws,lab).map(v=>{
+    fill(box,versionsOf(ws,lab).filter(own.only||(()=>true)).map(v=>{
       const j=journeyOf(ws,v.id,lab),buttons=[],now=j.steps.findLastIndex(s=>s.state==='done'),put=(name,act,cls)=>buttons.push(el('button',{type:'button',class:cls,onclick:act},name))
       if(!j.shipped){
-        if(own.selfTest&&v.mechanic){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
+        if(own.selfTest&&(v.mechanic||v.files)){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
         if(j.status==='rejected')put('Ta opp igjen',async()=>{await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to:'iteration',verdict:'reopened',clears:j.stops,comment:''});await again()})
         else{
           if(j.status==='none'&&j.steps[4].state!=='done')put(v.mechanic||v.stage!=='idea'?'Klar for manuell testing':'Har en prototype',()=>step(v,v.mechanic||v.stage!=='idea'?'testing':'prototype'))
@@ -69,7 +69,7 @@ export function approvalPanel(ws,lab,own={}){
           if(j.status==='approved'&&!j.problem)put('Gi lov til å bygge inn',()=>yes(v,'ready','Gi lov til å bygge inn','Du gir lov til at denne versjonen kan bygges inn i hovedspillet. Når endringen er ferdig bygget, signerer du for akkurat den før den når spillerne.'),'gold')
           if(j.status==='ready'){put('Bekreft at den er i spillet',()=>yes(v,'integrated','Bekreft at den er i spillet','Bekreft bare når du har sett versjonen i hovedspillet.'));buttons.push(el('a',{class:'button',href:'#eier'},'Slipp endringen inn'))}
           if(j.status!=='none'||j.problem==='waiting')put('Trekk tilbake',()=>stop(v,'withdrawn','Trekk tilbake','Godkjenningen gjelder ikke lenger.'))
-          else put('Avvis',()=>stop(v,'rejected','Avvis '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','Skriv kort hvorfor, så vi lærer av det.'))
+          else put(own.no||'Avvis',()=>stop(v,'rejected',(own.no||'Avvis')+': '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','Skriv kort hvorfor, så vi lærer av det.'))
         }
       }
       const p=j.problem&&problems[j.problem]
@@ -77,7 +77,7 @@ export function approvalPanel(ws,lab,own={}){
         el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},j.steps.map((s,i)=>el('li',{class:s.state,'aria-current':i===now?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Signert av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.text&&el('em',{},s.text),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
         p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1],j.problem==='waiting'&&[' ',el('a',{href:'#eier'},'Kopier nøkkelen til Claude')]),el('div',{class:'actions'},buttons))
     }))
-    const all=ws.all('approval',a=>a.lab===lab.id),ownKeys=new Set(owner().keys.map(k=>k.id))
+    const all=ws.all('approval',a=>a.lab===lab.id&&(!own.only||own.only({id:a.version}))),ownKeys=new Set(owner().keys.map(k=>k.id))
     fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stageName(a.from)+' → '+stageName(a.to)),el('span',{},date(a.added)+(a.statement?ownKeys.has(a.proof?.key)?' · signert':' · signert, venter på nøkkelen':'')),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
   }
   draw()

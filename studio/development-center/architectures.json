@@ -1,0 +1,18 @@
+{
+ "about": "Body architectures the project knows. Those in the game come from src/lab/bloodline/anatomy.ts, which stays the authority. The rest are names the owner has listed. Unknown facts are null, never guessed.",
+ "list": [
+  {"id": "classic", "status": "game", "limbs": 4, "wings": "To vinger på ryggen", "tail": "Hale med flamme eller finne", "source": "design/ART-DIRECTION.md"},
+  {"id": "wyvern", "status": "game", "limbs": 2, "wings": "Armene er vinger", "tail": "Hale med krok", "source": "design/ART-DIRECTION.md"},
+  {"id": "serpent", "status": "game", "limbs": 0, "wings": "Seil ved halsen", "tail": "Kveilet kropp med én flamme", "source": "design/ART-DIRECTION.md"},
+  {"id": "western", "name": "Western Dragon", "status": "listed", "source": "Studio 4.1"},
+  {"id": "eastern", "name": "Eastern Dragon", "status": "candidate", "source": "studio/development-center/records.json"},
+  {"id": "drake", "name": "Drake", "status": "candidate", "source": "studio/development-center/records.json"},
+  {"id": "amphiptere", "name": "Amphiptere", "status": "listed", "source": "Studio 4.1"},
+  {"id": "wyrm", "name": "Wyrm", "status": "listed", "source": "Studio 4.1"},
+  {"id": "titan", "name": "Titan", "status": "candidate", "source": "studio/development-center/records.json"},
+  {"id": "fairy", "name": "Fairy", "status": "candidate", "source": "studio/development-center/records.json"},
+  {"id": "aquatic", "name": "Aquatic", "status": "candidate", "source": "studio/development-center/records.json"},
+  {"id": "feathered", "name": "Feathered", "status": "candidate", "source": "studio/development-center/records.json"},
+  {"id": "hydra", "name": "Hydra", "status": "candidate", "source": "studio/development-center/records.json"}
+ ]
+}
