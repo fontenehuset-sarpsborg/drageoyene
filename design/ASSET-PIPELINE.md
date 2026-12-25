@@ -13,6 +13,15 @@ Du finner den under **Ressurser → Asset Pipeline**.
 5. **Be om endringer, eller godkjenn** med ett trykk. Valget står i [loggen](APPROVALS.md). En ny fil blir en ny versjon. Ingen versjon endres eller slettes.
 6. **Klargjør** et oppdrag til Claude, ChatGPT eller, fra Studio 4.2, Blender.
 
+## Fra Tripo til portalen
+
+1. Eieren sier ja til genereringen. Claude lager modellen, eksporterer den og legger en `delivery` i det private området.
+2. Portalen viser at modellen er klar, på forsiden og i Asset Pipeline. **Hent** laster ned filen og fyller ut navn, arkitektur og kilde. Den blir en vanlig, ikke godkjent versjon med Tripo-ID-en på.
+3. Lar ikke Tripo nettsiden lese filen, viser kortet **Last ned** og **Velg filen**. Opplysningene er fylt ut likevel.
+4. Adressen slettes fra oppføringen når modellen er hentet. Den blir liggende i historikken til det private repoet, men virker bare ett døgn.
+
+Portalen godtar bare adresser hos `data.tripo3d.com`. **Automatisk synkronisering:** Når den delte mappen er låst opp, sendes alt som lagres etter noen sekunder. Forsiden og Asset Pipeline henter det som er nytt.
+
 ## Filtyper
 
 | Type | Vises | Kontrolleres | Merknad |

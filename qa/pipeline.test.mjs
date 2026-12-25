@@ -147,3 +147,22 @@ test('legal but unusual files are read, and unusable ones are caught',async()=>{
 test('a dragon of the wrong size gets a warning with the right factor',async()=>{
   const r=await check(tri());assert.match(r.findings.find(f=>f.id==='scale').text,/6 ganger større/);assert.equal((await check(real)).findings.find(f=>f.id==='scale').level,'passed')
 })
+
+// ---- Made at Tripo, waiting for the owner ----------------------------------
+import {tripoFile} from '../docs/development-center/workspace.mjs'
+import {delivery} from '../studio/development-center/deliver.mjs'
+import {accept,looksRight,waiting,expired} from '../docs/development-center/pipeline/deliver.mjs'
+const at='https://tripo-data.rg1.data.tripo3d.com/a/b.glb?Policy=x',tid='01a2ad11-cad1-70e2-91ef-e457146d0c27',order={title:'Titan',category:'architecture',arch:'titan',by:'Claude',url:at,expires:'2026-12-26T12:00:00Z',tripo:{model:tid,x:'y'}}
+test('only files at Tripo can wait for the owner',()=>{
+  assert.equal(tripoFile(at),'glb');for(const bad of ['http://tripo-data.rg1.data.tripo3d.com/a.glb','https://data.tripo3d.com.evil.no/a.glb','https://eviltripo3d.com/a.glb','https://x@tripo-data.rg1.data.tripo3d.com/a.glb','https://a.data.tripo3d.com/a.html','javascript:1',null])assert.equal(tripoFile(bad),null,String(bad))
+  const d=delivery(order);assert.deepEqual(d.tripo,{model:tid});assert.equal(d.state,'waiting');assert.throws(()=>delivery({...order,url:'https://evil.no/a.glb'}));assert.throws(()=>delivery({...order,tripo:{model:'x'}}))
+  assert.equal(clean({...d,url:'https://evil.no/a.glb'}).url,undefined);assert.equal(expired(d,Date.parse('2026-12-26T11:00:00Z')),false);assert.equal(expired(d,Date.parse('2026-12-26T12:00:00Z')),true);assert.equal(expired({...d,url:undefined}),true)
+})
+test('a refusal page is not a model',async()=>{
+  assert.equal(await looksRight(new Blob(['<!DOCTYPE html>'+'x'.repeat(200)]),'obj'),false);assert.equal(await looksRight(new Blob([real]),'glb'),true);assert.equal(await looksRight(new Blob([real]),'fbx'),false);assert.equal(await looksRight(new Blob(['Kaydara FBX Binary  '+'x'.repeat(200)]),'fbx'),true)
+})
+test('a fetched model keeps its Tripo id, forgets the address and is not approved',async()=>{
+  const ws=await openWorkspace(memoryDriver()),d=delivery(order);await ws.receive(d,'s','x/y');assert.equal(waiting(ws).length,1)
+  const r=await accept(ws,ws.get(d.id),[Object.assign(new Blob([real]),{name:'Titan.glb'})],()=>{}),v=ws.get(r.version.id),after=ws.get(d.id)
+  assert.equal(ws.get(r.asset.id).arch,'titan');assert.deepEqual(v.tripo,{model:tid});assert.equal(v.stage,'prototype');assert.equal(waiting(ws).length,0);assert.ok(!JSON.stringify(after).includes('https'));assert.equal(after.asset,r.asset.id)
+})

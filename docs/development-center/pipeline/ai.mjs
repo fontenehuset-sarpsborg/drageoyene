@@ -16,7 +16,7 @@ export function assetData(ws,a){
     species:a.species||null,part:a.part||null,stage:a.age||null,ownerText:a.note?quote(a.note):null,
     current:last?.id||null,status:last?statusOf(ws,last):'none',
     improvements:last?advice(reportOf(ws,last)).map(t=>quote(t,300)):[],validation:last?reportData(reportOf(ws,last)):null,
-    versions:versions.slice(-12).map(v=>{const j=journeyOf(ws,v.id,assetLab);return {id:v.id,letter:v.letter,at:v.added.slice(0,10),change:quote(v.note,300),view:formatOf(v),file:fileFacts(mainFile(v)),parts:v.files.length-1,status:statusOf(ws,v),validation:reportOf(ws,v)?.status||null,approval:j?.status||'none',...(j?.by?.record?.comment?{ownerSaid:quote(j.by.record.comment)}:{}),data:recordPath(v)}}),
+    versions:versions.slice(-12).map(v=>{const j=journeyOf(ws,v.id,assetLab);return {id:v.id,letter:v.letter,at:v.added.slice(0,10),change:quote(v.note,300),view:formatOf(v),file:fileFacts(mainFile(v)),parts:v.files.length-1,...(v.tripo?{tripo:v.tripo}:{}),status:statusOf(ws,v),validation:reportOf(ws,v)?.status||null,approval:j?.status||'none',...(j?.by?.record?.comment?{ownerSaid:quote(j.by.record.comment)}:{}),data:recordPath(v)}}),
     ...(versions.length>12?{olderVersions:versions.length-12}:{}),
     evidence:evidence(ws).filter(e=>ids.has(e.version)).slice(0,8).map(evidenceData),
     references:a.refs.map(x=>ws.get(x)).filter(Boolean).slice(0,12).map(r=>({id:r.id,title:quote(r.title,80),use:r.categories,take:quote(r.take,200)||null,file:filePath(r.file),data:recordPath(r)})),

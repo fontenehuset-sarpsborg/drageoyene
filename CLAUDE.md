@@ -17,6 +17,13 @@ The main game is frozen. Development Center is where features are tried, designe
 
 Claude builds the lab infrastructure and the laboratories. ChatGPT may later review architecture, code, mechanics, usability, performance, scalability, security and long-term effects. Leave a pull request that a reviewer can follow: what changed, what was tested, what was not, open decisions and the next step.
 
+## Models made at Tripo
+
+- Credits belong to the owner. Ask before every generation, and say roughly what it costs.
+- After each generation, export at once as FBX with embedded textures, because Tripo's GLB is packed in a way the portal cannot open. Then put it in front of the owner with `studio/development-center/deliver.mjs` and push the private repository. Never leave a model only at Tripo.
+- The address to the file is a secret while it lasts, normally one day. Never print it, log it or put it in this repository. Make a new export link when it has run out.
+- Tripo's file servers refuse Claude's cloud. Do not work around that. The owner fetches the file with one tap, and it comes back through the private repository.
+
 ## References from the owner
 
 - A reference applies only to its categories. Visual Design is not a request for that game's mechanics.
