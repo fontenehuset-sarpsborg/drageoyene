@@ -1,0 +1,476 @@
+{
+  "note": "Alt vi har vurdert utenfra. Les her før du leter. Grundigere begrunnelser ligger i knowledge/research.",
+  "searches": [
+    {
+      "name": "Ferdigheter for Three.js og spill",
+      "query": "threejs skill in:name,description stars:>20",
+      "since": "2026-12-25"
+    },
+    {
+      "name": "Ferdigheter for Blender",
+      "query": "blender skill agent in:name,description stars:>20",
+      "since": "2026-12-25"
+    },
+    {
+      "name": "Automatisk rigging",
+      "query": "auto rigging in:name,description stars:>50",
+      "since": "2026-12-25"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Khronos glTF-Validator",
+      "url": "https://github.com/KhronosGroup/glTF-Validator",
+      "commit": "40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200",
+      "licence": "Apache-2.0",
+      "kind": "tool",
+      "verdict": "adopt",
+      "reason": "Den offisielle kontrollen av filformatet. Ingen avhengigheter. Låst til 2.0.0-dev.3.10.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Agent Skills-standarden",
+      "url": "https://github.com/agentskills/agentskills",
+      "commit": "83021e2be457a9b6679148719c1f6074f0ad975e",
+      "licence": "Apache-2.0, CC BY 4.0",
+      "kind": "standard",
+      "verdict": "adopt",
+      "reason": "Formatet våre ferdigheter følger. Leses av Claude Code, Codex og flere, så ingen kopier trengs.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "AGENTS.md",
+      "url": "https://github.com/agentsmd/agents.md",
+      "commit": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+      "licence": "MIT",
+      "kind": "standard",
+      "verdict": "adopt",
+      "reason": "Felles inngang for AI-er. Bare et format, ingen kode.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "Gode vaner, men krever en ferdighet ved nesten hver oppgave og legger inn tekst ved oppstart. Ingen måling funnet.",
+      "took": "Ferskt bevis før noe kalles ferdig. Avgrensede oppdrag til underagenter.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Anthropic skills",
+      "url": "https://github.com/anthropics/skills",
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "licence": "Per skill",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "Mest kontorfiler. Ideen om å prøve en ferdighet med og uten er god.",
+      "took": "Prøv en ferdighet med og uten før den beholdes.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Vercel skills",
+      "url": "https://github.com/vercel-labs/skills",
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "licence": "MIT",
+      "kind": "installer",
+      "verdict": "learn",
+      "reason": "Trengs ikke for en håndfull egne ferdigheter. Sender bruksdata som standard.",
+      "took": "Noter commit for alt vi har lest.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "OpenAI skills",
+      "url": "https://github.com/openai/skills",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "licence": "Ikke vurdert",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "Eieren sier selv at samlingen er utgått.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "OpenAI plugins, game-studio",
+      "url": "https://github.com/openai/plugins",
+      "commit": "e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3",
+      "licence": "MIT i plugin.json, ingen lisensfil",
+      "kind": "skills",
+      "verdict": "watch",
+      "reason": "Fornuftig, men generelt. Naturlig hvis Codex skal ha et standardvalg.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Context7",
+      "url": "https://github.com/upstash/context7",
+      "commit": "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8",
+      "licence": "MIT for klienten, lukket tjeneste",
+      "kind": "service",
+      "verdict": "watch",
+      "reason": "Gir ferske bruksanvisninger, men sender spørsmål ut og krever konto. Kildekoden til pakkene vi har låst, er nøyaktig og gratis.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Awesome Gamedev Agent Skills",
+      "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "licence": "Apache-2.0",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "83 ferdigheter, mest for andre motorer. Egne målinger handler om de blir valgt, ikke om spillet blir bedre.",
+      "took": "Prøving etter mønsteret før, handling, etter. Balansetabell som får en test til å feile.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Three.js Game Skills",
+      "url": "https://github.com/majidmanzarpour/threejs-game-skills",
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "Kaller betalte tjenester og legger filer i hjemmemappen.",
+      "took": "Fast kontaktpunkt for tester i spillet, og tak på effekter.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Awesome 3D Skills",
+      "url": "https://github.com/zhuyansen/awesome-3d-skills",
+      "commit": "ea0befbac6a9e4c9ea24b41d293ae71478bfa296",
+      "licence": "CC0",
+      "kind": "list",
+      "verdict": "watch",
+      "reason": "En lenkeliste, ikke ferdigheter. Merket «trygg» gjelder ikke koden.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Three.js Skills",
+      "url": "https://github.com/cloudai-x/threejs-skills",
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "Skrevet for r188. Ville gitt gale råd på vår r180.",
+      "took": "Listen over hva som er endret siden r180. Vurder på nytt når vi har oppgradert.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-01-11"
+    },
+    {
+      "name": "Three.js",
+      "url": "https://github.com/mrdoob/three.js",
+      "commit": "28833360b2db8fb30cebee1a2fc8191ef450b632",
+      "licence": "MIT",
+      "kind": "library",
+      "verdict": "watch",
+      "reason": "Vi bruker 0.180. 0.188 kom 21. desember 2026 og endrer lyset. Oppgrader i egen endring når den har fått noen uker, og før utseendet godkjennes.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-01-11"
+    },
+    {
+      "name": "Agentic gamedev skills",
+      "url": "https://github.com/abagames/agentic-gamedev-skills",
+      "commit": "85d072d6237d8b4531fcdb31ca6fe3d413d11200",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "Den beste metoden for balanse som ble funnet.",
+      "took": "Roboter med ulike vaner. Vanskelighet måles bare med roboter som har menneskelige begrensninger.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Three.js Graphics Agent Skills",
+      "url": "https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills",
+      "commit": "9384ecd3073733427b21748eb07d10b288142392",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "Grundig, men mest for landskap og WebGPU.",
+      "took": "Sjekkliste for bilder: se formen uten farge, og ett lag om gangen.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Claude Code Game Studios",
+      "url": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "licence": "MIT",
+      "kind": "framework",
+      "verdict": "reject",
+      "reason": "78 ferdigheter og mange skript som starter av seg selv. For tungt.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "3dskills",
+      "url": "https://github.com/transmit-bug/3dskills",
+      "commit": "bc642654fd9870b6beca63230f448ac35b7cdda7",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "Hovedregelen, at den som lager ikke vurderer alene, har vi alt.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Open 3D Skills",
+      "url": "https://github.com/moh4696/open-3d-skills",
+      "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "For nettsider og video, låst til gammel Three.js.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "OpenAEC Three.js",
+      "url": "https://github.com/OpenAEC-Foundation/Three.js-Claude-Skill-Package",
+      "commit": "6c190f0db95d6e4b77d7843d181c6d3325c09d0e",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "Ni måneder gammel.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Mint Three.js Skills",
+      "url": "https://github.com/mintdotgg/mint-threejs-skills",
+      "commit": "567a405bbbe2a063898ed8f199e49618639cb7b8",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "Henter kode utenfra ved bruk og binder oss til en ny tjeneste.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "WebGPU skill",
+      "url": "https://github.com/dgreenheck/webgpu-claude-skill",
+      "commit": "af2319bd01bb7cc881267a9ef42cafdaf5e9029d",
+      "licence": "Ingen lisensfil",
+      "kind": "skills",
+      "verdict": "watch",
+      "reason": "Aktuell bare hvis vi går over til WebGPU. Kan ikke kopieres uten lisens.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Three agent skills",
+      "url": "https://github.com/emalorenzo/three-agent-skills",
+      "commit": "f950f95ae3b13581546e6d6d8b2f88a08eb3e577",
+      "licence": "Ingen lisensfil",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "Gammel og uten lisens.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Blender MCP",
+      "url": "https://github.com/ahujasid/blender-mcp",
+      "commit": "ed60f22a78d1a30e57178622092dcb6bda0fa9e6",
+      "licence": "GPL-3.0",
+      "kind": "mcp",
+      "verdict": "reject",
+      "reason": "Lar en AI kjøre hvilken som helst kode på maskinen og sender bruksdata som standard. Vi styrer Blender uten skjerm fra før.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Blender Lab MCP",
+      "url": "https://www.blender.org/?p=96198",
+      "licence": "Ikke bekreftet",
+      "kind": "mcp",
+      "verdict": "watch",
+      "reason": "Offisiell, men advarer selv om at koden kjører uten vern. Aktuell bare på eierens PC. Koden kunne ikke leses.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "EL4CTEO Blender skills",
+      "url": "https://github.com/EL4CTEO/blender-skills",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "learn",
+      "reason": "Konkrete kontroller. Resten kan en sterk modell.",
+      "took": "Harde stillinger som prøve, og kontroll av skjeve vekter.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "vladmdgolam agent skills",
+      "url": "https://github.com/vladmdgolam/agent-skills",
+      "commit": "b66d157341c7c08023f6ef61324bd3ba3c1b6f85",
+      "licence": "MIT",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "Bygget rundt Blender MCP.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "kevinbadi Blender skills",
+      "url": "https://github.com/kevinbadi/blender-skills",
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "licence": "Ingen lisensfil",
+      "kind": "skills",
+      "verdict": "reject",
+      "reason": "Sender kode til en åpen port, og mangler lisens.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "glTF-Transform",
+      "url": "https://github.com/donmccurdy/glTF-Transform",
+      "commit": "c5cfdeb0d57162b4d920104d2e8c203331f2810b",
+      "licence": "MIT",
+      "kind": "tool",
+      "verdict": "watch",
+      "reason": "Trengs når filene skal pakkes mindre. Rundt 0,87 av 1,1 MB er form, ikke tekstur.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "meshoptimizer",
+      "url": "https://github.com/zeux/meshoptimizer",
+      "commit": "67a14bf4845963b35b67f857234ab3baf62260d9",
+      "licence": "MIT",
+      "kind": "tool",
+      "verdict": "watch",
+      "reason": "Gir mindre filer. Portalen kan ikke lese formatet ennå.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "KTX-Software",
+      "url": "https://github.com/KhronosGroup/KTX-Software",
+      "commit": "186a0b4a3a02f4c3606344f83c4e246033799a63",
+      "licence": "Apache-2.0 og flere",
+      "kind": "tool",
+      "verdict": "watch",
+      "reason": "Sparer grafikkminne. Seks drager bruker rundt 34 MB, så vent til telefonen er målt.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "UniRig",
+      "url": "https://github.com/VAST-AI-Research/UniRig",
+      "commit": "6793c6640ff01c8fb389f3993434124bb43d2933",
+      "licence": "MIT, med en GPL-3-del",
+      "kind": "model",
+      "verdict": "watch",
+      "reason": "Kan kanskje foreslå landemerker på PC-en. Ingen måling for drager med vinger ble funnet.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "SkinTokens",
+      "url": "https://github.com/VAST-AI-Research/SkinTokens",
+      "commit": "273b691d35989d71cd17ff2895fdc735097b92d1",
+      "licence": "MIT for koden, vekter ikke bekreftet",
+      "kind": "model",
+      "verdict": "watch",
+      "reason": "Trenger 14 GB grafikkminne. PC-en har 12.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Puppeteer",
+      "url": "https://github.com/Seed3D/Puppeteer",
+      "commit": "1c0f9fc6ad209667a0ec5ceac9b59964938a8b51",
+      "licence": "Apache-2.0 for koden",
+      "kind": "model",
+      "verdict": "watch",
+      "reason": "Ingen resultater med vinger sett.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "MagicArticulate",
+      "url": "https://github.com/Seed3D/MagicArticulate",
+      "commit": "de2172d8bc688ff838506a35e29a9d0b30edc10b",
+      "licence": "Apache-2.0 for koden",
+      "kind": "model",
+      "verdict": "reject",
+      "reason": "Avløst av Puppeteer.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "RigAnything",
+      "url": "https://github.com/Isabella98Liu/RigAnything",
+      "commit": "d03cdb21dd134fa81df6b0947522469db3f78bd2",
+      "licence": "Ikke-kommersiell",
+      "kind": "model",
+      "verdict": "reject",
+      "reason": "Kan ikke brukes i spillet.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "RigNet",
+      "url": "https://github.com/zhan-xu/RigNet",
+      "commit": "589a928b9731b2693165e80d190e343bd6d6b762",
+      "licence": "GPL-3.0",
+      "kind": "model",
+      "verdict": "reject",
+      "reason": "Gammel og tung å sette opp.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Make-It-Animatable",
+      "url": "https://github.com/jasongzy/Make-It-Animatable",
+      "commit": "edbe5b8ddda1cc4b45e54b8ccf383a264591de29",
+      "licence": "MIT for koden",
+      "kind": "model",
+      "verdict": "reject",
+      "reason": "For mennesker.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "QuadriFlow",
+      "url": "https://github.com/hjwdzh/QuadriFlow",
+      "commit": "810b7a0967c35b0dc85b4464e3835e26a756c967",
+      "licence": "BSD-lignende",
+      "kind": "tool",
+      "verdict": "watch",
+      "reason": "Penere nett, men kaster tekstur og vekter. Modellene våre klarer seg uten.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Instant Meshes",
+      "url": "https://github.com/wjakob/instant-meshes",
+      "commit": "7b3160864a2e1025af498c84cfed91cbfb613698",
+      "licence": "BSD-lignende",
+      "kind": "tool",
+      "verdict": "watch",
+      "reason": "Som QuadriFlow.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Tripo rigging og animasjon",
+      "url": "https://developers.tripo3d.ai/en/docs/animations-rig",
+      "licence": "Kommersielt",
+      "kind": "service",
+      "verdict": "reject",
+      "reason": "Har ingen type for firbent med vinger, og ett gangklipp for firbente. Vår egen er gratis og passer alle kroppene.",
+      "read": "2026-12-25"
+    },
+    {
+      "name": "Tripo oppdeling i deler",
+      "url": "https://developers.tripo3d.ai/en/pricing",
+      "licence": "Kommersielt",
+      "kind": "service",
+      "verdict": "watch",
+      "reason": "Verdt én betalt prøve når vi skal lage løse vinger og haler. Eieren må si ja til prisen.",
+      "read": "2026-12-25",
+      "reviewAfter": "2027-03-25"
+    },
+    {
+      "name": "Meshy rigging",
+      "url": "https://docs.meshy.ai/en/api/rigging",
+      "licence": "Kommersielt",
+      "kind": "service",
+      "verdict": "reject",
+      "reason": "Støtter bare mennesker.",
+      "read": "2026-12-25"
+    }
+  ]
+}

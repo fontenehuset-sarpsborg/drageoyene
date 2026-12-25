@@ -1,0 +1,26 @@
+name: Weekly look at tools and sources
+# Compares version numbers and fingerprints. No AI, nothing installed or changed.
+# Writes one locked issue. Text from outside is never copied into it.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: updates
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node production/tools/watch.ts --issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

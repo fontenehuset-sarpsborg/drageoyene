@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T20:44:04.041Z",
-  "parentCommit": "31dbcdb"
+  "at": "2026-12-25T21:35:06.807Z",
+  "parentCommit": "f4f0d71"
  },
  "schema": 3,
  "design": {
@@ -261,6 +261,7 @@
   "GAME-DESIGN.md",
   "AGENTS.md",
   "CLAUDE.md",
+  "design/PROTOTYPE-WORK.md",
   "design/ART-DIRECTION.md",
   "design/PRODUCTION-ARCHITECTURE-2.md",
   "design/DEVELOPMENT-CENTER.md",
@@ -4212,7 +4213,7 @@
   },
   {
    "path": ".github/workflows/studio-qa.yml",
-   "sha256": "a2f9fd5f57a0"
+   "sha256": "d798b9eea163"
   },
   {
    "path": "studio/development-center/records.json",

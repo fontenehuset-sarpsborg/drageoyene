@@ -1,0 +1,41 @@
+---
+name: development-center
+description: Change the Development Center portal the owner uses on his phone, without breaking it or the frozen prototype. Use when adding or changing a portal page, the office, the log, the asset pipeline or the labs, or when a portal test fails.
+metadata:
+  status: recommended
+  area: portal
+  triggers: "portal, development center, kontor, logg, side, lab, asset pipeline, dashboard, knapp, meny, page, office, dashboard"
+  docs: "docs/DEVELOPMENT_CENTER.md"
+  norsk: "Endre portalen uten å ødelegge den eller prototypen."
+  evidence: "The office and the FBX colours, 25 December 2026. The traps below were all hit once."
+  limits: "Never tried on a real phone by an AI."
+  evaluated: "2026-12-25"
+---
+
+# Changing the portal
+
+The portal is `docs/development-center/`, plain modules without a framework. It is published from `main` together with the frozen game in `docs/`. Do not touch the game. Read `design/PROTOTYPE-WORK.md` for its rules.
+
+## Do
+
+1. Pages are functions that return elements, registered in `pages` in `app.mjs`. Text goes through `el()`, never `innerHTML`.
+2. Norwegian text, touch areas of at least 44 px, exactly one `h1`, no sideways scrolling at 320 × 568.
+3. `npm run devcenter` after every change to `src/devcenter`, `studio/development-center`, or any note the portal shows, such as `AGENTS.md`. The check fails on stale files.
+4. `npm run devcenter:check`, then the browser test of the part you changed. They need `NODE_PATH` to point at Playwright:
+
+| Part | Test |
+| --- | --- |
+| Any page | `node qa/development-center-mobile.cjs` |
+| Front page, labs, sharing | `node qa/functions-lab-mobile.cjs` |
+| Models | `node qa/asset-pipeline-mobile.cjs`, `node qa/tripo-mobile.cjs` |
+| Office | `node qa/office-mobile.cjs` |
+
+5. Take a picture at 390 × 844 and look at it.
+
+## Traps
+
+- The first `.quick` on the front page must be Quick Fight. A test, and the owner's habit, depend on it.
+- The page may only talk to its own address, `api.github.com` and Tripo's files. Tests fail on any other request, and on links that leave the portal.
+- FBX files bring shiny materials. `painted()` in `src/devcenter/files.ts` makes them matt.
+- The Asset Pipeline test in WebKit has timed out once with unchanged code. Run it again once before you look for a fault, and say that you did.
+- The owner reads the first paragraph of every pull request in the log. Write it in plain Norwegian.

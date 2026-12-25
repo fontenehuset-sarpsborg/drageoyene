@@ -24,7 +24,9 @@ Alle tre kjører på en vanlig endring i portalen. Studio QA kjørte også når 
 | Integration | Endring i kjernen | Kamp, lagring og server sammen | Under 5 min | Fase 4 |
 | Nightly | Hver natt | Alt, simuleringer og ytelse | Uten grense | Fase 4 |
 
-Alle arbeidsflyter bruker hurtigbuffer, avbryter utdaterte kjøringer og starter bare når relevante filer er endret.
+Portalen, spilltestene og produksjonen avbryter utdaterte kjøringer. Portalen og produksjonen bruker hurtigbuffer og starter bare når relevante filer er endret. Alt er låst til fingeravtrykk.
+
+I tillegg kjører `updates.yml` hver mandag, se [INTELLIGENCE](INTELLIGENCE.md).
 
 ## Miljøer
 

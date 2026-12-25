@@ -36,14 +36,7 @@ De åpne sakene K01 til K14 står i `KNOWN-ISSUES.md`.
 
 ## Lærdom om modeller
 
-- Tekst alene til Tripo ga feil kropp og matte farger. Fire referansebilder ga riktig form.
-- Ord som stein og sandstein ga grå drager.
-- Tripos GLB kan ikke åpnes i portalen. Eksporter som FBX med innebygde teksturer.
-- FBX-materialer må gjøres om til matte materialer, ellers får dragen et grått slør.
-- Modellene er ett tett skall med 20 000 trekanter. Automatisk rigging virket uten håndarbeid på vektene. Klippingen mellom manke og vinge måtte rettes flere ganger.
-- Der manke og vinge har vokst sammen, følger de hverandre. Verktøyet klipper dem fra hverandre, men Titan får fortsatt litt strekk. Neste referansebilder må ha luft mellom dem.
-- Vinger klippet ut av en ferdig modell får frynsete kanter. Deler som skal byttes, må lages som egne deler.
-- Fargebytte ved å dreie kulør virker på kroppen. Buken på Classic ble farget med, så det trengs en maske for hvilke områder som er hva.
+Ligger i `knowledge/lessons.json` og i ferdighetene, så den dukker opp når den trengs. Søk med `npm run brief -- "rigge"`.
 
 ## Tester
 

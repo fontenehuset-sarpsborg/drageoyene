@@ -50,7 +50,7 @@ Yttergrenser regnes ut av bevegelsene når filen lastes, fordi vingene går lang
 | Trekanter | 25 000 | 19 600 til 20 000 | Prototypens kampmodeller hadde 25 000 til 31 000 |
 | Tegnekall | 3 | 1 | Kropp, vinger og én del til |
 | Tekstur | 1024 piksler | 1024 | Rundt 5 MB grafikkminne mot 21 MB ved 2048, regnet ut |
-| Filstørrelse | 2 MB | 1,1 MB | |
+| Filstørrelse | 2 MB | 1,1 MB | Rundt 0,87 MB er form og vekter. Bare 0,15 MB er tekstur |
 
 Tegnekall gjelder én drage uten skygge. LOD og teksturkomprimering tas inn hvis målingen viser at det trengs.
 

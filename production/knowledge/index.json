@@ -1,0 +1,60 @@
+{
+  "note": "Made by npm run skills. The portal reads this.",
+  "skills": [
+    {
+      "name": "critical-review",
+      "description": "Have finished Dragon Isles work tried by an independent critic before the owner sees it. Use after larger work such as a plan, a tool, a set of documents, a batch of dragons or a new system, or when the owner asks for a second opinion.",
+      "status": "recommended",
+      "area": "quality",
+      "norsk": "La en uavhengig kritiker prøve å felle arbeidet før eieren ser det.",
+      "evidence": "The review of the foundation found 13 weaknesses that 7 green tests had missed. One tool would have deleted the owner's approvals.",
+      "limits": "Costs about 230 000 tokens for a large review. Not worth it for a small change.",
+      "evaluated": "2026-12-25",
+      "lines": 38
+    },
+    {
+      "name": "development-center",
+      "description": "Change the Development Center portal the owner uses on his phone, without breaking it or the frozen prototype. Use when adding or changing a portal page, the office, the log, the asset pipeline or the labs, or when a portal test fails.",
+      "status": "recommended",
+      "area": "portal",
+      "norsk": "Endre portalen uten å ødelegge den eller prototypen.",
+      "evidence": "The office and the FBX colours, 25 December 2026. The traps below were all hit once.",
+      "limits": "Never tried on a real phone by an AI.",
+      "evaluated": "2026-12-25",
+      "lines": 42
+    },
+    {
+      "name": "dragon-references",
+      "description": "Make reference pictures of a Dragon Isles dragon from four sides, get the owner's yes, and turn them into a 3D model at Tripo. Use when a new or changed dragon body, head, wing or other part is to be designed, drawn, generated or fetched, or when somebody mentions the concept sheet, Tripo or credits.",
+      "status": "recommended",
+      "area": "dragons",
+      "norsk": "Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell.",
+      "evidence": "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved.",
+      "limits": "Proven on four-legged dragons with closed mouths. Open mouth and spread wings are not tried.",
+      "evaluated": "2026-12-25",
+      "lines": 50
+    },
+    {
+      "name": "dragon-rigging",
+      "description": "Give a finished Dragon Isles dragon mesh a skeleton, weights, sockets and animation clips with headless Blender, then check it and show it in the Playground. Use when rigging or re-rigging a dragon, adding or changing an animation, making landmarks for a new body, or fixing holes, stretching, sliding feet or a dragon that moves wrongly.",
+      "status": "recommended",
+      "area": "dragons",
+      "norsk": "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground.",
+      "evidence": "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files.",
+      "limits": "Only four legs and two wings are proven. No jaw, blink or folding wings yet. The owner has not approved the movements.",
+      "evaluated": "2026-12-25",
+      "lines": 53
+    },
+    {
+      "name": "evaluate-external",
+      "description": "Decide whether Dragon Isles should use something from outside, such as an agent skill, GitHub repository, MCP server, npm or Python package, GitHub Action or AI tool, and take it in safely. Use when a new tool is suggested, when the weekly update issue has news, or when a package is to be upgraded.",
+      "status": "required",
+      "area": "security",
+      "norsk": "Vurdere og eventuelt ta inn noe utenfra på en trygg måte.",
+      "evidence": "43 sources judged on 25 December 2026. One package and two open formats were adopted, and no foreign skill.",
+      "limits": "Reading does not find everything. A scan is a help, not proof.",
+      "evaluated": "2026-12-25",
+      "lines": 56
+    }
+  ]
+}

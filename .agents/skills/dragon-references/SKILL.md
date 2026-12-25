@@ -1,0 +1,49 @@
+---
+name: dragon-references
+description: Make reference pictures of a Dragon Isles dragon from four sides, get the owner's yes, and turn them into a 3D model at Tripo. Use when a new or changed dragon body, head, wing or other part is to be designed, drawn, generated or fetched, or when somebody mentions the concept sheet, Tripo or credits.
+metadata:
+  status: recommended
+  area: dragons
+  triggers: "referanse, bilde, konseptark, stil, tegn, design, tripo, meshy, kreditt, generer, ny drage, ny kropp, hode, horn, vinge, hale, reference, concept, sheet, wing, horn, generate"
+  docs: "docs/DESIGN_BIBLE.md docs/DRAGON_FACTORY.md"
+  norsk: "Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell."
+  evidence: "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved."
+  limits: "Proven on four-legged dragons with closed mouths. Open mouth and spread wings are not tried."
+  evaluated: "2026-12-25"
+---
+
+# References and models
+
+Two things need the owner's yes, and they are separate: the pictures, and the credits.
+
+## 1. Look before you draw
+
+Open `docs/lab/ember/concept.webp` and keep it beside your work all the time. The first round failed because it was drawn from a description of the sheet. Red is Classic, green is Titan, purple is Strider, blue is a dress for Strider.
+
+Write down the ten largest differences between the sheet and your picture. Fix the outline first, then head and face, then parts, then surface.
+
+## 2. What the pictures must show
+
+- Front, left, back and right. Same scale, 1024 px, plain ground, no perspective.
+- All feet flat on the ground, legs apart, tail stretched out. A serpent lies straight. The bones make the coil.
+- Wings half open and clear of the body. Air between mane, horns and wing root. On Titan and Strider they had grown together, and it cost 141 and 248 cut faces.
+- Mouth slightly open, eyes large and facing forward.
+- Even light. No painted shadows or many-coloured fades, since the same body gets other colours later.
+- Parts that will be swapped are drawn alone as well. Wings cut out of a finished dragon got ragged edges.
+
+Put your picture and the sheet side by side at the same angle. Let somebody who has not seen it made compare them. Show the owner the four views and the comparison, and wait.
+
+## 3. Generate, only after a yes to the price
+
+- Always from the four pictures. Text alone gave the first Titan the wrong body and dull colours. Words like stone and sandstone made it grey.
+- The newest HD model, 2048 texture, about 20 000 triangles. Listed at about 25 credits each. The real charge has not been confirmed, so say so.
+- Write down which Tripo plan the account has that day. Free plans give no right to commercial use.
+
+## 4. Bring it home the same day
+
+1. Export as FBX with the textures inside. The portal cannot open Tripo's GLB.
+2. Put it in front of the owner: `node studio/development-center/deliver.mjs <private clone> < order.json`, then push the private repository. The fields are listed at the top of the script.
+3. The download address is a secret for as long as it lasts, about a day. Never print, log or commit it.
+4. Tripo's file servers refuse some AI workspaces. Do not work around that. The owner fetches the file with one tap.
+
+Next: `dragon-rigging`.
