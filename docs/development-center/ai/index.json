@@ -79,6 +79,11 @@
    "read": "docs/development-center/ai/experimental.json"
   }
  ],
+ "assets": {
+  "name": "Asset Pipeline",
+  "read": "docs/development-center/ai/assets.json",
+  "private": "assets/INDEX.json"
+ },
  "assignments": [
   {
    "who": "Claude",

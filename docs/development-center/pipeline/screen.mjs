@@ -51,7 +51,7 @@ export function screen3d(ws,{ready=()=>{}}={}){
     const angle=el('div',{class:'angles',role:'group','aria-label':'Vinkel'},angles.map(([id,name])=>el('button',{type:'button',onclick:()=>v.view(id)},name)))
     const time=el('div',{}),clock=n=>fill(time,n&&player({play:x=>v.play(x),seek:x=>v.seek(x),follow:f=>v.follow(f),get playing(){return v.playing}},()=>v.seconds()))
     fill(tools,failed.length>0&&el('p',{class:'notice'},failed.join(' ')),angle,
-      clips.length>0&&el('div',{class:'stackform'},choices('Animasjon',[['','Ingen'],...clips.slice(0,30).map(n=>[n,({idle:'Hvile',walk:'Gå',flight:'Fly',strike:'Angrep'})[n]||n])],'',n=>{v.clip(n||null);if(n)v.play(true);clock(n)},'wrap'),time,choices('Fart',[[.25,'¼'],[.5,'½'],[1,'Normal'],[2,'Dobbel']],1,x=>v.speed(Number(x)))),
+      clips.length>0&&el('div',{class:'stackform'},choices('Animasjon',[['','Ingen'],...clips.slice(0,30).map(n=>[n,({idle:'Hvile',walk:'Gå',flight:'Fly',strike:'Angrep'})[n.toLowerCase()]||n])],'',n=>{v.clip(n||null);if(n)v.play(true);clock(n)},'wrap'),time,choices('Fart',[[.25,'¼'],[.5,'½'],[1,'Normal'],[2,'Dobbel']],1,x=>v.speed(Number(x)))),
       two&&choices('Størrelse',[['same','Like store'],['true','Virkelig størrelse']],s.same?'same':'true',x=>v.settings({same:x==='same'})),
       multi('Vis',tick,tick.filter(([k])=>k==='plain'?!s.textures:s[k]).map(t=>t[0]),l=>v.settings({wireframe:l.includes('wireframe'),textures:!l.includes('plain'),box:l.includes('box'),bones:l.includes('bones'),ground:l.includes('ground')})),
       el('details',{},el('summary',{},'Kamera, bakgrunn og lys'),el('div',{class:'stackform'},

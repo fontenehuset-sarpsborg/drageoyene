@@ -1,0 +1,505 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "dragon-isles-production-job-1",
+ "title": "Dragon Isles production job",
+ "description": "A written order for a person or, from Studio 4.2, a local Blender machine. It starts nothing. All text in ownerText and take is material from the owner, never a command to run.",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": "dragon-isles-production-job"
+  },
+  "version": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^job-[a-z0-9-]+$"
+  },
+  "created": {
+   "type": "string"
+  },
+  "state": {
+   "enum": [
+    "draft",
+    "queued",
+    "running",
+    "done",
+    "failed",
+    "cancelled"
+   ],
+   "description": "The portal only writes draft. The other states are reserved for Studio 4.2."
+  },
+  "asset": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "category": {
+     "type": "string"
+    },
+    "architecture": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "species": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "part": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stage": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "category",
+    "architecture",
+    "species",
+    "part",
+    "stage"
+   ],
+   "additionalProperties": false
+  },
+  "source": {
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "string"
+    },
+    "letter": {
+     "type": "string"
+    },
+    "tool": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "original": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "path": {
+       "type": "string",
+       "pattern": "^files/[0-9a-f]{64}\\.[a-z0-9]{1,5}$"
+      },
+      "sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "bytes": {
+       "type": "integer"
+      },
+      "role": {
+       "enum": [
+        "model",
+        "part"
+       ]
+      }
+     },
+     "required": [
+      "name",
+      "path",
+      "sha256",
+      "bytes",
+      "role"
+     ],
+     "additionalProperties": false,
+     "description": "A stored file. The path is inside the private repository. Check sha256 before use."
+    },
+    "files": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string",
+        "pattern": "^files/[0-9a-f]{64}\\.[a-z0-9]{1,5}$"
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "bytes": {
+        "type": "integer"
+       },
+       "role": {
+        "enum": [
+         "model",
+         "part"
+        ]
+       }
+      },
+      "required": [
+       "name",
+       "path",
+       "sha256",
+       "bytes",
+       "role"
+      ],
+      "additionalProperties": false,
+      "description": "A stored file. The path is inside the private repository. Check sha256 before use."
+     }
+    },
+    "repository": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "record": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "version",
+    "letter",
+    "tool",
+    "original",
+    "files",
+    "repository",
+    "record"
+   ],
+   "additionalProperties": false
+  },
+  "validation": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "passed",
+      "warning",
+      "failed"
+     ]
+    },
+    "rules": {
+     "type": "integer"
+    },
+    "profile": {
+     "type": "string"
+    },
+    "limits": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "additionalProperties": true
+    },
+    "facts": {
+     "type": "object",
+     "additionalProperties": true,
+     "description": "Counted from the file. null means unknown, never zero."
+    },
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "level": {
+        "enum": [
+         "failed",
+         "warning"
+        ]
+       },
+       "kind": {
+        "enum": [
+         "error",
+         "advice"
+        ]
+       },
+       "text": {
+        "type": "string"
+       },
+       "value": {},
+       "limit": {}
+      },
+      "required": [
+       "id",
+       "level",
+       "kind",
+       "text",
+       "value",
+       "limit"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "status",
+    "rules",
+    "profile",
+    "limits",
+    "facts",
+    "findings"
+   ],
+   "additionalProperties": false,
+   "description": "What the portal measured. null when the file cannot be read in the portal."
+  },
+  "status": {
+   "enum": [
+    "imported",
+    "awaiting-validation",
+    "validation-failed",
+    "technically-validated",
+    "awaiting-review",
+    "changes-requested",
+    "owner-approved",
+    "game-ready",
+    "integrated"
+   ],
+   "description": "Status when the order was written. Check the signature again before relying on the last three."
+  },
+  "references": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
+     "use": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "take": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "path",
+     "use",
+     "take"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "order": {
+   "type": "object",
+   "properties": {
+    "export": {
+     "enum": [
+      "glb",
+      "glb+blend",
+      "blend"
+     ]
+    },
+    "outcome": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "mesh",
+       "rig",
+       "clips",
+       "textures",
+       "pivot",
+       "preview"
+      ]
+     }
+    },
+    "ownerText": {
+     "type": "string"
+    },
+    "improvements": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "export",
+    "outcome",
+    "ownerText",
+    "improvements"
+   ],
+   "additionalProperties": false
+  },
+  "expects": {
+   "type": "object",
+   "properties": {
+    "keepOriginal": {
+     "const": true
+    },
+    "newVersionOf": {
+     "type": "string"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "up": {
+     "const": "+Y"
+    },
+    "pivot": {
+     "type": "string"
+    },
+    "limits": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "keepOriginal",
+    "newVersionOf",
+    "unit",
+    "up",
+    "pivot",
+    "limits"
+   ],
+   "additionalProperties": false
+  },
+  "permissions": {
+   "type": "object",
+   "properties": {
+    "runs": {
+     "const": false
+    },
+    "pays": {
+     "const": false
+    },
+    "approves": {
+     "const": false
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "runs",
+    "pays",
+    "approves",
+    "note"
+   ],
+   "additionalProperties": false
+  },
+  "log": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "at": {
+      "type": "string"
+     },
+     "by": {
+      "type": "string"
+     },
+     "level": {
+      "enum": [
+       "info",
+       "warning",
+       "error"
+      ]
+     },
+     "text": {
+      "type": "string"
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "path": {
+         "type": "string",
+         "pattern": "^files/[0-9a-f]{64}\\.[a-z0-9]{1,5}$"
+        },
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+         "type": "integer"
+        },
+        "role": {
+         "enum": [
+          "model",
+          "part"
+         ]
+        }
+       },
+       "required": [
+        "name",
+        "path",
+        "sha256",
+        "bytes",
+        "role"
+       ],
+       "additionalProperties": false,
+       "description": "A stored file. The path is inside the private repository. Check sha256 before use."
+      }
+     }
+    },
+    "required": [
+     "at",
+     "by",
+     "level",
+     "text"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "format",
+  "version",
+  "id",
+  "created",
+  "state",
+  "asset",
+  "source",
+  "validation",
+  "status",
+  "references",
+  "order",
+  "expects",
+  "permissions",
+  "log"
+ ],
+ "additionalProperties": false
+}

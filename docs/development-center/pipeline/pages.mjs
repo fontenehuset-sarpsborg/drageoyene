@@ -124,7 +124,7 @@ const mark={passed:'actual',warning:'review',failed:'blocked'}
 function reportView(r){
   const rank=['failed','warning','passed','info'],list=[...r.findings].sort((a,b)=>rank.indexOf(a.level)-rank.indexOf(b.level)),bad=list.filter(f=>['failed','warning'].includes(f.level)),ok=list.filter(f=>!bad.includes(f)),row=f=>el('li',{class:'finding '+f.level},el('strong',{},f.label),' ',levels[f.level]&&tag(mark[f.level],levels[f.level]),el('span',{},f.text))
   return [el('p',{},tag(mark[r.status],levels[r.status]),' ',r.status==='failed'?'Filen har feil og må rettes.':r.status==='warning'?'Filen er hel. Punktene under er anbefalinger, ikke feil.':'Filen er hel og innenfor målene våre.'),bad.length>0&&el('ul',{class:'findings'},bad.map(row)),el('details',{},el('summary',{},'Alle tall fra filen'),el('ul',{class:'findings'},ok.map(row)),
-    r.facts.textures?.length>0&&[el('h4',{},'Teksturer'),el('ul',{class:'files'},r.facts.textures.slice(0,40).map(t=>el('li',{},(t.name||'Tekstur')+': '+(t.width?t.width+' × '+t.height+' px':'ukjent størrelse')+(t.format?', '+t.format:'')+(t.bytes?', '+megabytes(t.bytes):''))))]),
+    r.facts.textures?.length>0&&[el('h4',{},'Teksturer'),el('ul',{class:'files'},r.facts.textures.slice(0,40).map(t=>el('li',{},(t.name||'Tekstur')+': '+(t.width?t.width+' × '+t.height+' px':'ukjent størrelse')+(t.format?', '+t.format:'')+(t.bytes?', '+megabytes(t.bytes):''))))],
     el('p',{class:'fine'},'Målt mot '+(profiles[r.profile]?.name||r.profile).toLowerCase()+'. ',el('a',{href:'#kvalitet'},'Se og endre kravene')))]
 }
 export function model(params,id){
@@ -146,9 +146,13 @@ export function model(params,id){
       else s.show(['v.'+v.id])
       draw()
     }
-    function draw(){
-      const a=ws.get(id),st=v?statusOf(ws,v):'imported'
+    function drawTop(){
+      versions=versionsFor(ws,id);v=versions.find(x=>x.id===v?.id)||v
+      const a=ws.get(id),st=v?statusOf(ws,v):'imported';if(!a)return
       fill(top,back('#pipeline','Asset Pipeline'),el('h1',{},a.title),el('p',{},statusTag(st),' ',category(a.category).name,a.source&&' · '+a.source,!isShared(ws,id)&&[' ',tag('unverified','Bare på denne enheten')]),el('p',{class:'fine'},statuses.find(x=>x[0]===st)?.[2]),picker)
+    }
+    function draw(){
+      drawTop();const a=ws.get(id)
       const report=v&&reportOf(ws,v),say=el('p',{class:'count said',role:'status'}),others=versions.filter(x=>x!==v&&formatOf(x)!=='source')
       const run=el('button',{type:'button',onclick:async()=>{run.disabled=true;say.textContent='Kontrollerer …';try{await control(ws,v,a.category);await refresh(ws);draw()}catch(e){console.warn(e);say.textContent=/[æøå ]/.test(e.message)?e.message:'Kontrollen kunne ikke fullføres.';run.disabled=false}}},report?'Kjør kontrollen på nytt':'Kjør kontrollen')
       const refs=a.refs.map(x=>ws.get(x)).filter(Boolean),feed=ws.all('feedback',f=>f.lab==='assets'&&versions.some(x=>x.id===f.version)),jobs=ws.all('job',j=>j.asset===id)
@@ -168,6 +172,8 @@ export function model(params,id){
         el('details',{},el('summary',{},a.archived?'Arkivert':'Arkiver modellen'),el('p',{},'En arkivert modell skjules fra listen. Ingen filer eller versjoner slettes.'),el('button',{type:'button',onclick:async()=>{await ws.edit(id,{archived:!a.archived});said(a.archived?'Modellen er tilbake i listen.':'Modellen er arkivert.');draw()}},a.archived?'Hent fram igjen':'Arkiver')))
     }
     if(!v)return [el('div',{class:'about'},back('#pipeline','Asset Pipeline'),el('h1',{},a0.title)),el('p',{class:'notice'},'Modellen har ingen versjon ennå. Importen ble kanskje avbrutt.'),dropZone(ws,{asset:a0,done:()=>{location.reload()}})]
+    // A verdict given further down shows at the top at once.
+    const off=ws.watch(()=>refresh(ws).then(()=>{if(top.isConnected)drawTop()}));addEventListener('hashchange',off,{once:true})
     queueMicrotask(show)
     return [el('div',{class:'studio modelstudio'},s.host,el('div',{class:'panel'},top,s.tools)),body]
   })

@@ -421,3 +421,4 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 .comparepick{display:grid;gap:12px}
 @media (min-width:900px){.goldfile{min-height:48px}.dropzone{border:2px dashed var(--line);border-radius:18px;padding:16px}.dropzone.over{border-color:var(--gold);background:var(--panel)}.modelstudio .screen,.comparestudio .screen{height:min(72svh,680px)}}
 @media (max-width:899px){.dropzone .wideonly{display:none}}
+.labbody>.modelstudio{margin-top:-24px}
