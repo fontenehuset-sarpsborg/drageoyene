@@ -42,6 +42,12 @@ Mekanikk og utseende er to atskilte deler av en versjon. En lagret versjon endre
 
 Kampen har plass til tre drager på hver side, med mulighet for tomme plasser. Strike er alltid gratis, så en drage kan aldri stå uten et lovlig trekk. Større lag, nye angrepstyper og mer enn tre fokuspoeng krever endringer i selve motoren.
 
+## Kontoret
+
+**Mer → Kontoret** viser et lite rom der hver agent er en ung drage. Gul ring er Claude, grønn ring er ChatGPT. Et trykk viser oppdraget, hvem som ba om det, siste steg og hvor lenge det har pågått. Rommet zoomes med klyp, scroll eller knappene, flyttes med fingeren når det er zoomet inn, og kan åpnes i stor visning. «Se nærmere» følger én drage.
+
+Siden viser bare det agentene selv har meldt til `agents/` i det private repoet (se [arbeidsflyten](../AGENTS.md#kontoret-meld-hva-du-gjør)). Den leser hvert halve minutt og skriver aldri. En agent som ikke har sagt fra på 20 minutter, vises som «Ingen livstegn», ikke som i arbeid. Møblene er laget i `src/devcenter/office.ts`, og dragene kommer fra spillets egen kode.
+
 ## 3D-modeller
 
 Egne modeller importeres, kontrolleres og sammenlignes i [Asset Pipeline](ASSET-PIPELINE.md).

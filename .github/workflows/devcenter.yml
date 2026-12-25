@@ -41,6 +41,10 @@ jobs:
         env:
           QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/tripo-mobile.cjs
+      - name: The office
+        env:
+          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/office-mobile.cjs
       - name: A hundred pictures
         env:
           QA_BROWSER: ${{ matrix.browser }}

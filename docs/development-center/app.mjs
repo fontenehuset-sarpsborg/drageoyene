@@ -8,6 +8,7 @@ import {logPage,logCard} from './log.mjs'
 import {storagePage,studio,syncBar} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
+import {officePage} from './office/page.mjs'
 
 // The Asset Pipeline is fetched the first time somebody opens it.
 const lazy=name=>(q,id)=>{
@@ -40,6 +41,7 @@ function home(){
     news(),
     logCard(glyph('progression')),
     el('a',{class:'quick',href:'#lab/combat/play/quick'},glyph('combat'),el('span',{},el('strong',{},'Quick Fight'),el('small',{},'Prøv kampen med ett trykk'))),
+    el('a',{class:'quick',href:'#kontor'},glyph('experimental'),el('span',{},el('strong',{},'Kontoret'),el('small',{},'Se hva agentene driver med'))),
     el('div',{class:'jump'},el('a',{href:'#functions'},glyph('functions'),el('strong',{},'Functions'),el('span',{},'Test og form én funksjon om gangen')),el('a',{href:'#inspirasjon'},glyph('inspiration'),el('strong',{},'Inspirasjon'),el('span',{},'Legg til bilder, video og 3D')),el('a',{href:'#pipeline',class:'wide'},glyph('assets'),el('strong',{},'Asset Pipeline'),el('span',{},'Importer og undersøk 3D-modeller'))),
     el('div',{class:'hero'},
       el('div',{class:'total'},el('h1',{},el('strong',{},String(data.forms.total)),' drageformer'),el('p',{},'Delmålet er omtrent '+data.goal+'.')),
@@ -74,7 +76,7 @@ function style(){
       data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-const more=[['Eieren',[['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[['Eieren',[['kontor','Kontoret: se agentene jobbe'],['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prosjekt',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
@@ -104,6 +106,7 @@ function roadmap(){
 function agents(){
   return [
     head('Agenter','Hvem som har hvilket oppdrag, og hva som er klart til overlevering. Listen føres for hånd og viser ikke aktivitet direkte.'),
+    el('p',{},el('a',{href:'#kontor'},'Se hva agentene melder akkurat nå, i Kontoret')),
     data.agents.map(a=>el('article',{class:'agent'},el('h2',{},a.name),el('p',{},tag(a.status,a.label)),
       a.assignment?facts([
         ['Oppdrag',a.source?[a.assignment,' (',source(a.source),')']:a.assignment],
@@ -158,7 +161,7 @@ function queue(){
   ]
 }
 
-const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const pages={oversikt:home,drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
 const tabs=['oversikt','functions','ressurser','inspirasjon']
 const parents={lab:'functions',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
 function show(moved){

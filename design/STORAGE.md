@@ -25,6 +25,7 @@ assets/INDEX.json    én linje per 3D-modell
 assets/<id>.json     det viktigste om én modell
 workspace/<type>/    én JSON-fil per oppføring
 files/<sha256>.<ext> filene, lagret én gang hver
+agents/<dato>-<id>.json  det en agent melder til Kontoret
 ```
 
 - Filene lastes opp i grupper på tjue. Hver gruppe er trygg når den er sendt, så en avbrutt synkronisering fortsetter der den slapp.

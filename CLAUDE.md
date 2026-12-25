@@ -17,6 +17,10 @@ The main game is frozen. Development Center is where features are tried, designe
 
 Claude builds the lab infrastructure and the laboratories. ChatGPT may later review architecture, code, mechanics, usability, performance, scalability, security and long-term effects. Leave a pull request that a reviewer can follow: what changed, what was tested, what was not, open decisions and the next step.
 
+## The office
+
+The owner watches the agents in the portal (**Mer → Kontoret**). Report with `studio/development-center/agent-status.mjs` when you start a task, move to a new kind of work, wait or finish, and do the same for each subagent you start. See [AGENTS.md](AGENTS.md#kontoret-meld-hva-du-gjør). A report that fails never stops the task.
+
 ## Models made at Tripo
 
 - Credits belong to the owner. Ask before every generation, and say roughly what it costs.
