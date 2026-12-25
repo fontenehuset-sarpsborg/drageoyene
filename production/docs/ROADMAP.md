@@ -46,7 +46,7 @@ Bare eieren kan si at en fase er ferdig.
 - [ ] Hurtigtesten er grønn på GitHub.
 - [ ] Fundamentet ligger i eget repo.
 - [ ] Et prøvemiljø finnes på egen adresse, atskilt fra dagens spill.
-- [ ] En ny AI uten forkunnskap finner fram bare fra repoet.
+- [x] En ny AI uten forkunnskap finner fram bare fra repoet. Prøvd to ganger 25. desember, med og uten mulighet til å kjøre kommandoer.
 - [ ] ChatGPT har tatt et lite oppdrag bare ut fra `AGENTS.md` og `NOW.md`.
 
 ### Fase 2

@@ -61,7 +61,7 @@ Ved visuelle endringer, prøv 320 × 568 og 568 × 320 først. Sammenlign WebGL,
 
 # Portal rules in English
 
-These came from the first `CLAUDE.md` and are kept word for word. They apply to every AI.
+From the first `CLAUDE.md`. They apply to every AI.
 
 ## Strategy since 24 December 2026
 
@@ -74,9 +74,9 @@ The main game is frozen. Development Center is where features are tried, designe
 - Every pull request is shown in the owner's log. Start the description with one short, plain paragraph in Norwegian about what changed. See [design/APPROVALS.md](APPROVALS.md).
 - Reuse the game's own code through the lab's adapters instead of copying it.
 
-## Claude's part
+## Roles
 
-Claude builds the lab infrastructure and the laboratories. ChatGPT may later review architecture, code, mechanics, usability, performance, scalability, security and long-term effects. Leave a pull request that a reviewer can follow: what changed, what was tested, what was not, open decisions and the next step.
+Any AI may build and any AI may review, but not its own work alone.
 
 ## References from the owner
 

@@ -32,7 +32,7 @@
       "evidence": "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved.",
       "limits": "Proven on four-legged dragons with closed mouths. Open mouth and spread wings are not tried.",
       "evaluated": "2026-12-25",
-      "lines": 50
+      "lines": 52
     },
     {
       "name": "dragon-rigging",
@@ -43,7 +43,7 @@
       "evidence": "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files.",
       "limits": "Only four legs and two wings are proven. No jaw, blink or folding wings yet. The owner has not approved the movements.",
       "evaluated": "2026-12-25",
-      "lines": 53
+      "lines": 57
     },
     {
       "name": "evaluate-external",

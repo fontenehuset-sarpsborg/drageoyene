@@ -327,6 +327,7 @@
  ],
  "read": {
   "rules": "AGENTS.md",
+  "newWork": "production/NOW.md",
   "style": "design/ART-DIRECTION.md#shared-design-system",
   "tokens": "studio/development-center/tokens.json",
   "approvals": "design/APPROVALS.md",
@@ -382,9 +383,9 @@
   "read": "INDEX.json"
  },
  "sources": {
-  "PROJECT-STATUS.md": "1106c5cab00b",
-  "ROADMAP.md": "71a8d04e5aa8",
-  "DECISIONS.md": "354bb3edb0a0",
+  "PROJECT-STATUS.md": "1e0e99745253",
+  "ROADMAP.md": "b47ecf745681",
+  "DECISIONS.md": "e48ef8000fc9",
   "KNOWN-ISSUES.md": "3725f9d66513",
   "studio/development-center/records.json": "4f222ad67c58"
  }

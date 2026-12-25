@@ -10,6 +10,8 @@ npm run brief                            # hvor vi er og hva som er neste
 npm run brief -- "det du skal gjøre"     # hva du bør lese til akkurat det
 ```
 
+De to trenger ingen installasjon. `npm run check` trenger `npm ci` først.
+
 Kan du ikke kjøre kommandoer, åpne [production/NOW.md](production/NOW.md) og bruk tabellen under. Les aldri hele biblioteket.
 
 | Arbeid | Les |
@@ -64,7 +66,7 @@ Aldri i det hele tatt: nøkler eller hemmelige lenker i kode, logg eller chat. F
 
 ## Kontoret: meld hva du gjør
 
-Eieren følger med på agentene i portalen (**Mer → Kontoret**). Har du tilgang til det private repoet, så meld fra når du starter et oppdrag, når du går over til noe nytt og når du er ferdig eller må vente. Det gjelder også hver underagent du starter.
+Eieren følger med på agentene i portalen (**Mer → Kontoret**). Har du tilgang til det private repoet, så meld fra når du starter et oppdrag, når du går over til noe nytt og når du er ferdig eller må vente. Det gjelder også hver underagent du starter. Kommandoen kjøres fra roten av repoet.
 
 ```
 node studio/development-center/agent-status.mjs <privat mappe> --id <navn-på-oppdraget> --who claude|gpt \

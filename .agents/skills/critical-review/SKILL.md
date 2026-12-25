@@ -34,4 +34,4 @@ Give the critic these, and nothing about how good you think it is:
 - Check the serious findings yourself before you fix them. A critic can be wrong.
 - Give every fixed fault a test that failed before the fix.
 - Tell the owner what was found, what was fixed and what remains. Never only that a review was done.
-- A fault that could come back becomes a line in `knowledge/lessons.json`.
+- A fault that could come back becomes a line in `production/knowledge/lessons.json`.

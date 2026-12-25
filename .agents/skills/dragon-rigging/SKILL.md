@@ -5,7 +5,7 @@ metadata:
   status: recommended
   area: dragons
   triggers: "rigg, skjelett, bein, animasjon, beveg, gange, klipp, blender, landemerke, vekter, munn, kjeve, blunk, baby, ungdrage, playground, rig, skeleton, bone, animat, clip, walk, jaw, blink, glb"
-  docs: "docs/ASSET_STANDARD.md docs/DRAGON_FACTORY.md"
+  docs: "production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
   limits: "Only four legs and two wings are proven. No jaw, blink or folding wings yet. The owner has not approved the movements."
@@ -14,7 +14,7 @@ metadata:
 
 # Rigging a dragon
 
-Run everything from `production/`. The originals are in `files/` in the private repository, and `source.sha256` in `rigged/*/*.report.json` says which one belongs to which dragon.
+Run everything from `production/`. The originals are in `files/` in the private repository `fontenehuset-sarpsborg/dragon-isles-references`. The file is named after its fingerprint, and `source.sha256` in `data/assets.json` says which one belongs to which dragon.
 
 ```
 pip install --require-hashes --only-binary=:all: -r requirements-blender.txt
@@ -36,6 +36,10 @@ npm run playground -- private/rigged private/playground.html
 - Feet are placed by goals. Move the goal, never the leg bones.
 - A repeating clip ends exactly where it began. A blow sets the share of the clip where it lands.
 - Try a clip on all bodies in the family, and watch it move in the Playground at slow speed. One picture hides sliding feet.
+
+## A new kind of bone
+
+A jaw, a membrane or a second neck touches five places: the points in `data/rigs/`, `skeleton()` and `weigh()` in `rig.py`, a module in `src/dragons/families.ts` so the check demands it, a clip in `motion.py`, and `production/docs/ASSET_STANDARD.md`. Make it a module of its own, so bodies without it still pass.
 
 ## When it looks wrong
 

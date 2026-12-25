@@ -19,8 +19,8 @@ Et felles kunnskapssystem for alle AI-er, og feil rettet etter fire undersøkels
 
 **Munn og blunk på Classic.** Ingen kreditter. Bruk ferdigheten `dragon-rigging`.
 
-1. Skjær munnen langs den malte linjen, gi underkjeven bein og lag en munnhule. Metoden står i [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler).
-2. Lag blunk i skyggeleggingen i Playground.
+1. Legg hengsel og fire til fem punkter langs den malte munnlinjen i `data/rigs/classic.json`. Skjær der i `rig.py`, gi underkjeven beinet `jaw` og lag en mørk munnhule. `jaw` blir en egen modul i `families.ts`. Begrunnelse og krav står i [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler).
+2. Lag blunk i skyggeleggingen i `apps/playground/herd.ts`, styrt av ett tall fra 0 til 1.
 3. Prøv de samme landemerkene på Titan og Strider.
 4. Vis eieren begge deler, og anbefal om modellene kan beholdes eller må lages på nytt med åpen munn.
 
@@ -28,14 +28,14 @@ Ferdig når eieren har sett det i Playground og valgt.
 
 ## Venter på eieren
 
-1. Ja til å slå sammen endringene som er åpne på GitHub.
+1. Ja til å slå sammen endring 17 (fundamentet) og endringen som bygger på den (kunnskapssystemet).
 2. «Mål ytelsen» i Playground på egen telefon.
 3. Hvilket Tripo-abonnement som gjaldt 25. desember 2026.
 4. Svar på de fem spørsmålene i [GAME_VISION](docs/GAME_VISION.md).
 5. Navn på arkitekturene, eller ja til forslagene i [DRAGONS_AND_BREEDING](docs/DRAGONS_AND_BREEDING.md).
 6. Lisens på repoet, se [gjennomgangen](knowledge/reviews/2026-12-25-foundation-audit.md).
 7. Et eget repo `dragon-isles`, hvis fundamentet skal flyttes ut.
-8. Hva som skal skje med endring 14 i prototypen.
+8. Hva som skal skje med endring 14, eldre notater om stil og raskere tester. Den kolliderer med nyere arbeid.
 
 ## Kjent og uferdig
 

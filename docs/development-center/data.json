@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T21:35:06.807Z",
-  "parentCommit": "f4f0d71"
+  "at": "2026-12-25T21:42:08.432Z",
+  "parentCommit": "ab32768"
  },
  "schema": 3,
  "design": {
@@ -4177,11 +4177,11 @@
  "sources": [
   {
    "path": "PROJECT-STATUS.md",
-   "sha256": "1106c5cab00b"
+   "sha256": "1e0e99745253"
   },
   {
    "path": "ROADMAP.md",
-   "sha256": "71a8d04e5aa8"
+   "sha256": "b47ecf745681"
   },
   {
    "path": "KNOWN-ISSUES.md",
@@ -4189,7 +4189,7 @@
   },
   {
    "path": "DECISIONS.md",
-   "sha256": "354bb3edb0a0"
+   "sha256": "e48ef8000fc9"
   },
   {
    "path": "design/ART-DIRECTION.md",

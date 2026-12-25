@@ -5,7 +5,7 @@ metadata:
   status: recommended
   area: dragons
   triggers: "referanse, bilde, konseptark, stil, tegn, design, tripo, meshy, kreditt, generer, ny drage, ny kropp, hode, horn, vinge, hale, reference, concept, sheet, wing, horn, generate"
-  docs: "docs/DESIGN_BIBLE.md docs/DRAGON_FACTORY.md"
+  docs: "production/docs/DESIGN_BIBLE.md production/docs/DRAGON_FACTORY.md"
   norsk: "Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell."
   evidence: "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved."
   limits: "Proven on four-legged dragons with closed mouths. Open mouth and spread wings are not tried."
@@ -17,6 +17,8 @@ metadata:
 Two things need the owner's yes, and they are separate: the pictures, and the credits.
 
 ## 1. Look before you draw
+
+All paths and commands here are from the root of the repository.
 
 Open `docs/lab/ember/concept.webp` and keep it beside your work all the time. The first round failed because it was drawn from a description of the sheet. Red is Classic, green is Titan, purple is Strider, blue is a dress for Strider.
 

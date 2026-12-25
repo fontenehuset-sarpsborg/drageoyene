@@ -5,7 +5,7 @@ metadata:
   status: recommended
   area: portal
   triggers: "portal, development center, kontor, logg, side, lab, asset pipeline, dashboard, knapp, meny, page, office, dashboard"
-  docs: "docs/DEVELOPMENT_CENTER.md"
+  docs: "design/PROTOTYPE-WORK.md production/docs/DEVELOPMENT_CENTER.md"
   norsk: "Endre portalen uten å ødelegge den eller prototypen."
   evidence: "The office and the FBX colours, 25 December 2026. The traps below were all hit once."
   limits: "Never tried on a real phone by an AI."
@@ -21,7 +21,7 @@ The portal is `docs/development-center/`, plain modules without a framework. It 
 1. Pages are functions that return elements, registered in `pages` in `app.mjs`. Text goes through `el()`, never `innerHTML`.
 2. Norwegian text, touch areas of at least 44 px, exactly one `h1`, no sideways scrolling at 320 × 568.
 3. `npm run devcenter` after every change to `src/devcenter`, `studio/development-center`, or any note the portal shows, such as `AGENTS.md`. The check fails on stale files.
-4. `npm run devcenter:check`, then the browser test of the part you changed. They need `NODE_PATH` to point at Playwright:
+4. `npm run devcenter:check`, then the browser test of the part you changed. They need Playwright, for example `NODE_PATH=$(npm root -g)`:
 
 | Part | Test |
 | --- | --- |

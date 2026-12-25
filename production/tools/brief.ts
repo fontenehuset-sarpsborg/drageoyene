@@ -13,7 +13,14 @@ const task = process.argv.slice(2).join(' ').trim()
 const skills = loadSkills()
 const lessons = loadLessons()
 if (task) {
-  const found = route(task, skills, lessons)
+  // "Go on" means the task that is written down as the next one.
+  const next =
+    readFileSync(path.join(production, 'NOW.md'), 'utf8').match(
+      /^## Neste oppgave\n([\s\S]*?)(?=^## )/m,
+    )?.[1] ?? ''
+  const goOn = /\b(neste|fortsett|continue|next)\b/i.test(task)
+  if (goOn) console.log(`The next task is:\n${next.trimEnd()}\n`)
+  const found = route(goOn ? next : task, skills, lessons)
   const docs = [...new Set(found.skills.flatMap((s) => s.docs))]
   console.log(
     found.skills.length
@@ -22,8 +29,7 @@ if (task) {
   )
   for (const s of found.skills)
     console.log(`  .agents/skills/${s.name}/SKILL.md  (${s.status}, ${s.lines} lines)`)
-  if (docs.length)
-    console.log(`\nOpen only if you need more:\n${docs.map((d) => `  production/${d}`).join('\n')}`)
+  if (docs.length) console.log(`\nOpen only if you need more:\n${docs.map((d) => `  ${d}`).join('\n')}`)
   if (found.lessons.length) {
     console.log('\nWe have learned:')
     for (const l of found.lessons) console.log(`  ${l.kind === 'worked' ? '+' : '!'} ${l.lesson}`)

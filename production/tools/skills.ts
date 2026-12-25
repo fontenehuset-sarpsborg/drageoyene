@@ -31,7 +31,7 @@ if (mode === '--check') {
     wrong.push(`.claude/skills/${n} is not a link to .agents/skills`)
   for (const s of skills) {
     for (const d of s.docs)
-      if (!globSync(d, { cwd: production }).length) wrong.push(`${s.name} points to ${d}, which is gone`)
+      if (!globSync(d, { cwd: root }).length) wrong.push(`${s.name} points to ${d}, which is gone`)
   }
   for (const l of lessons) {
     if (
