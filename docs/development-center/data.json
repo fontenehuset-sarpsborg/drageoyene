@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T09:44:52.001Z",
-  "parentCommit": "67a420e"
+  "at": "2026-12-25T10:14:08.784Z",
+  "parentCommit": "da10be4"
  },
  "schema": 3,
  "design": {
@@ -3870,7 +3870,7 @@
    "source": "design/ASSET-PIPELINE.md"
   },
   {
-   "title": "Flette inn og prøve eiernøkkelen",
+   "title": "Prøve å godta en endring med ett trykk",
    "status": "planned",
    "label": "Venter på eieren",
    "owner": "Eieren",
@@ -4069,7 +4069,7 @@
    ],
    "handoff": "ChatGPT ser gjennom pull requesten etter design/HANDOVER-CHATGPT.md. Eieren importerer sin første Tripo-drage.",
    "blockers": [
-    "Eiernøkkelen er ikke prøvd med en ekte signatur"
+    "Siden Endringer er ikke prøvd på en ekte iPhone"
    ]
   },
   {
@@ -4216,7 +4216,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "06e8cc2168da"
+   "sha256": "a72f4c850529"
   },
   {
    "path": "studio/development-center/tokens.json",

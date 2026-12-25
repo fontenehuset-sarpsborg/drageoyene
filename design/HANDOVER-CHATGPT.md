@@ -30,7 +30,7 @@ Skriv i pull requesten. Oppgi alvorlighetsgrad, fil og linje, en konkret situasj
 ## Slik er det prøvd
 
 - Regeltester og nettlesertester kjører på GitHub i Chromium og WebKit. Se resultatet i pull requesten.
-- Signering er prøvd med en virtuell sikkerhetsnøkkel i Chromium, ikke på en ekte telefon.
+- Eieren har signert endring 7 og 9 på en ekte iPhone, og låsen på GitHub godtok signaturen. Siden Endringer er bare prøvd med etterlignet Face ID og GitHub.
 - Delingen er prøvd mot det ekte private repoet med git som sending, og mot en etterlignet GitHub i nettleseren. Nettleseren har ikke sendt med eierens egen nøkkel.
 - Asset Pipeline er prøvd med Galehook fra spillet. Ingen fil fra Tripo eller Meshy er prøvd, og ingen fysisk telefon.
 
