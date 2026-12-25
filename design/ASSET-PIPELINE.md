@@ -18,7 +18,7 @@ Du finner den under **Ressurser → Asset Pipeline**.
 | Type | Vises | Kontrolleres | Merknad |
 | --- | --- | --- | --- |
 | GLB, GLTF | Ja | Lest direkte fra filen | Anbefalt. Draco-komprimering vises. Meshopt og KTX2 må eksporteres uten. |
-| FBX, OBJ, STL, PLY | Ja | Talt i 3D-visningen | Må konverteres til GLB før spillet. |
+| FBX, OBJ, STL, PLY | Ja | Talt i 3D-visningen | Må konverteres til GLB før spillet. Filvelgeren har ingen typeliste, fordi iPhone gråer ut FBX når den har det. |
 | BLEND, USDZ, 3MF, STEP, MAX, C4D, ZTL, MA, MB | Nei | Nei | Lagres og deles som arbeidsfil. |
 | ZIP | Nei | Nei | Må pakkes ut først. |
 
