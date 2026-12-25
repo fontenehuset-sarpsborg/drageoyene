@@ -29,6 +29,23 @@ async function lighten(o:Opened){
   }
   return o
 }
+// FBX describes a shiny surface from the nineties. Exporters fill it with grey, which
+// lays a veil over the colours, and it does not catch the light of the studio.
+// Give it the same matt surface as a GLB. The stored file is not touched.
+export function painted(root:T.Object3D){
+  const made=new Map<T.Material,T.Material>()
+  const turn=(m:T.Material)=>{
+    const p=m as any;if(!p.isMeshPhongMaterial&&!p.isMeshLambertMaterial)return m
+    if(!made.has(m)){
+      const n=new T.MeshStandardMaterial({name:m.name,color:p.map?0xffffff:p.color,map:p.map,normalMap:p.normalMap,aoMap:p.aoMap,alphaMap:p.alphaMap,emissiveMap:p.emissiveMap,vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,side:m.side,roughness:.8,metalness:0})
+      // White light without a picture is a default in the file, not a glow.
+      if(p.emissiveMap)n.emissive.copy(p.emissive);if(p.normalScale)n.normalScale.copy(p.normalScale)
+      made.set(m,n);m.dispose()
+    }
+    return made.get(m)!
+  }
+  root.traverse(o=>{const m=o as T.Mesh;if(m.isMesh)m.material=Array.isArray(m.material)?m.material.map(turn):turn(m.material)})
+}
 const plain=(url:string)=>{const n=url.split(/[?#]/)[0].split(/[\\/]/).pop()!;try{return decodeURIComponent(n).toLowerCase()}catch{return n.toLowerCase()}}
 const nothing='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
 // "beside" holds the files that came with the model, by lower-case name.
@@ -72,7 +89,7 @@ async function open(file:Blob,name:string,manager:T.LoadingManager,beside:Map<st
     if(mtl){const m=new MTLLoader(manager).parse(await mtl[1].text(),'');m.preload();loader.setMaterials(m)}
     return still(loader.parse(text()))
   }
-  if(ext==='fbx'){const g=new FBXLoader(manager).parse(bytes,'');return {root:g,clips:g.animations}}
+  if(ext==='fbx'){const g=new FBXLoader(manager).parse(bytes,'');painted(g);return {root:g,clips:g.animations}}
   throw Error('Unsupported format')
 }
 export {facts} from './facts'
