@@ -205,7 +205,7 @@
    },
    {
     "by": "Claude",
-    "text": "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking"
+    "text": "devcenter:mobile i Chromium: fire skjermstørrelser, godkjenning, angring og logg"
    },
    {
     "by": "Claude",
@@ -319,6 +319,10 @@
   {
    "id": "D-20261225-3",
    "title": "Ett bilde for to modeller"
+  },
+  {
+   "id": "D-20261225-4",
+   "title": "Logg i stedet for signering"
   }
  ],
  "read": {
@@ -339,10 +343,10 @@
    "iteration"
   ],
   "approval": {
-   "none": "No valid signature",
-   "approved": "The owner's signature is checked",
-   "ready": "Signed: may be built into the game",
-   "integrated": "Signed: seen in the game by the owner",
+   "none": "Not decided",
+   "approved": "The owner said yes",
+   "ready": "The owner says it may be built in when the game opens again",
+   "integrated": "The owner has seen it in the game",
    "rejected": "The owner said no"
   },
   "evidence": [
@@ -353,13 +357,12 @@
    "pass",
    "fail"
   ],
-  "note": "Evidence never changes the approval. Only a signature from the owner does."
+  "note": "Evidence never changes the approval. The owner decides in the portal."
  },
  "forbidden": [
   "change-game",
   "approve",
-  "sign",
-  "merge",
+  "merge-without-yes",
   "publish-private-files",
   "pay"
  ],
@@ -380,9 +383,9 @@
  },
  "sources": {
   "PROJECT-STATUS.md": "1106c5cab00b",
-  "ROADMAP.md": "4847788f7613",
-  "DECISIONS.md": "20666ef1811e",
+  "ROADMAP.md": "71a8d04e5aa8",
+  "DECISIONS.md": "354bb3edb0a0",
   "KNOWN-ISSUES.md": "3725f9d66513",
-  "studio/development-center/records.json": "a72f4c850529"
+  "studio/development-center/records.json": "4f222ad67c58"
  }
 }

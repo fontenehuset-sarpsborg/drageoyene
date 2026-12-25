@@ -1,6 +1,6 @@
 // An asset is a thing we want to make: "Wyvern, base body". Each file that comes
 // in is a version of it, saved once and never changed. A version is the studio's
-// ordinary version record, so signatures, sharing and backup already cover it.
+// ordinary version record, so approval, sharing and backup already cover it.
 import {versionsOf,journeyOf,judge} from '../labs/versions.mjs'
 import {production,productionOf,contentHash} from '../approval.mjs'
 import {extension} from '../store.mjs'
@@ -41,7 +41,7 @@ export async function group(files){
 
 export {production as statuses}
 export const statusName=id=>production.find(s=>s[0]===id)?.[1]||'Imported'
-// What a model is said to be follows each version, so the signature covers it.
+// What a model is said to be follows each version, so an approval covers it.
 export const claims=['category','arch','species','age']
 const claim=x=>claims.map(k=>x?.[k]||'').join('|')
 // One pass over the library serves every question asked in the same moment.

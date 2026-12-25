@@ -276,7 +276,7 @@
     "game-ready",
     "integrated"
    ],
-   "description": "Status when the order was written. Check the signature again before relying on the last three."
+   "description": "Status when the order was written. Check it again before relying on the last three."
   },
   "references": {
    "type": "array",

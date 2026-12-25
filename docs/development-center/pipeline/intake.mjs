@@ -64,11 +64,11 @@ export async function rejudge(ws,v,cat){
   const old=reportOf(ws,v);if(!old)return false
   const profile=profileFor(ws,cat);await keep(ws,ws.get(v.id)||v,{...old,...judgeFacts(old.facts,profile,old.bytes),profile:profile.id,limits:Object.fromEntries(Object.keys(old.limits).map(k=>[k,profile[k]]))});return true
 }
-// What the model is said to be follows versions the owner has not signed.
+// What the model is said to be follows versions the owner has not approved.
 export async function describe(ws,id,patch){
   const a=await ws.edit(id,patch),next=Object.fromEntries(claims.map(k=>[k,a[k]||'']))
   for(const v of versionsFor(ws,id)){
-    const j=journeyOf(ws,v.id,assetLab);if(['approved','ready','integrated'].includes(j?.status)||j?.problem==='waiting'||claims.every(k=>(v[k]||'')===next[k]))continue
+    const j=journeyOf(ws,v.id,assetLab);if(['approved','ready','integrated'].includes(j?.status)||claims.every(k=>(v[k]||'')===next[k]))continue
     await ws.edit(v.id,next);await rejudge(ws,v,a.category)
   }
   await refresh(ws);return a

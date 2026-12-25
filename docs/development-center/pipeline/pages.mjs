@@ -162,7 +162,7 @@ export function model(params,id){
     function drawTop(){
       versions=versionsFor(ws,id);v=versions.find(x=>x.id===v?.id)||v
       const a=ws.get(id),st=v?statusOf(ws,v):'imported';if(!a)return
-      fill(top,back('#pipeline','Asset Pipeline'),el('h1',{},a.title),el('p',{},statusTag(st),' ',category(a.category).name,a.source&&' · '+a.source,!isShared(ws,id)&&[' ',tag('unverified','Bare på denne enheten')]),el('p',{class:'fine'},moved(ws,v)&&st==='awaiting-review'?'Opplysningene er endret etter at du signerte. Se på modellen igjen.':statuses.find(x=>x[0]===st)?.[2]),news&&el('p',{class:'notice',role:'status'},news),picker,
+      fill(top,back('#pipeline','Asset Pipeline'),el('h1',{},a.title),el('p',{},statusTag(st),' ',category(a.category).name,a.source&&' · '+a.source,!isShared(ws,id)&&[' ',tag('unverified','Bare på denne enheten')]),el('p',{class:'fine'},moved(ws,v)&&st==='awaiting-review'?'Opplysningene er endret etter at du godkjente. Se på modellen igjen.':statuses.find(x=>x[0]===st)?.[2]),news&&el('p',{class:'notice',role:'status'},news),picker,
         el('div',{class:'jumpto'},el('a',{class:'button',href:against()},others().length?'Sammenlign med '+others().at(-1).letter:'Sammenlign'),el('button',{type:'button',onclick:()=>{const k=body.querySelector('#kontroll'),d=k.querySelector('.todo');if(d)d.open=true;jump(k)}},bad()?'Se '+bad()+(bad()===1?' funn':' funn'):'Kontroll'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#vurdering'))},'Vurder'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#kommentarer'))},'Kommenter')))
     }
     function draw(){

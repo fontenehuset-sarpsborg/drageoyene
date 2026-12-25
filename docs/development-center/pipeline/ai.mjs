@@ -2,8 +2,7 @@
 // in one go. Written to the private repository on every sync.
 import {contract,forbidden,quote,evidenceData} from '../brief.mjs'
 import {recordPath,filePath} from '../workspace.mjs'
-import {journeyOf} from '../labs/versions.mjs'
-import {evidence} from '../owner-data.mjs'
+import {journeyOf,evidence} from '../labs/versions.mjs'
 import {category} from './categories.mjs'
 import {versionsFor,statusOf,reportOf,advice,mainFile,formatOf,assetLab,refresh} from './model.mjs'
 import {fileFacts,reportData} from './job.mjs'

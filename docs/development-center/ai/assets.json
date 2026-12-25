@@ -206,17 +206,17 @@
   {
    "id": "owner-approved",
    "name": "Owner Approved",
-   "setBy": "owner signature only"
+   "setBy": "owner"
   },
   {
    "id": "game-ready",
    "name": "Game Ready",
-   "setBy": "owner signature only"
+   "setBy": "owner"
   },
   {
    "id": "integrated",
    "name": "Integrated",
-   "setBy": "owner signature only"
+   "setBy": "owner"
   }
  ],
  "architectures": [
@@ -404,8 +404,7 @@
  "forbidden": [
   "change-game",
   "approve",
-  "sign",
-  "merge",
+  "merge-without-yes",
   "publish-private-files",
   "pay"
  ],
@@ -416,6 +415,6 @@
  "hashes": {
   "studio/development-center/architectures.json": "cc0f1d6a6ae1",
   "docs/development-center/pipeline/categories.mjs": "5d060126bd80",
-  "design/schemas/production-job.schema.json": "037e72570533"
+  "design/schemas/production-job.schema.json": "4735d3e405f1"
  }
 }

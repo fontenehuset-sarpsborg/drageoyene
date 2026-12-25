@@ -95,7 +95,7 @@
    "source": "design/FUNCTIONS-LAB.md"
   },
   {
-   "title": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
+   "title": "Studio 4.0: trygg lagring, godkjenning og felles AI-grunnlag",
    "status": "actual",
    "label": "Ferdig",
    "owner": "Claude",
@@ -208,7 +208,7 @@
    "tests": [
     "npm run devcenter:check: 72 av 72",
     "qa/asset-pipeline-mobile.cjs i Chromium: Galehook fra import til oppdrag, deling og gjenoppretting, og ødelagte filer",
-    "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking",
+    "devcenter:mobile i Chromium: fire skjermstørrelser, godkjenning, angring og logg",
     "100 bilder i Chromium",
     "npm run studio: regel- og balansetester uten feil",
     "npm run foundation:check: 58 av 58",

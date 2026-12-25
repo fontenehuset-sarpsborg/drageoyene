@@ -1,7 +1,7 @@
 // One real model through the whole Asset Pipeline, the way the owner would do
 // it on a phone: the Wyvern from the game, a lighter second version, comparison,
 // reference, assignment, sharing, backup and restore. Then files that are wrong.
-// No approval is made here: only the owner can do that.
+// The approval here is made on test data only.
 const assert=require('node:assert/strict')
 const {mkdir}=require('node:fs/promises')
 const {createHash}=require('node:crypto')
@@ -75,6 +75,7 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     await page.getByRole('button',{name:'Kommenter',exact:true}).click();await page.getByLabel(/Hva vil du endre på versjon B/).fill('Vingene er for tykke');await page.getByRole('button',{name:'Kjør kontrollen på nytt'}).click();await page.getByRole('link',{name:'Sammenlign med A'}).click();await page.locator('.diffrow').nth(3).waitFor();await page.goBack();await viewed(page);assert.equal(await page.getByLabel(/Hva vil du endre på versjon B/).inputValue(),'Vingene er for tykke')
     await page.getByRole('button',{name:'Lagre kommentar'}).click();await page.getByText('Vingene er for tykke').first().waitFor()
     await page.getByRole('button',{name:'Klar for manuell testing'}).click();await page.getByText('Awaiting Visual Review').first().waitFor()
+    await page.locator('#vurdering').getByRole('button',{name:'Godkjenn',exact:true}).click();await page.getByText('Owner Approved').first().waitFor();await shot(page,'approved');await page.locator('#vurdering').getByRole('button',{name:'Angre'}).click();await page.locator('.sheetbox button.gold').click();await page.waitForSelector('.sheetbox',{state:'detached'});await page.getByText('Owner Approved').waitFor({state:'detached'})
     await page.getByRole('button',{name:'Be om endringer'}).click();await page.getByLabel('Kommentar (må fylles ut)').fill('Tynnere vinger');await page.locator('.sheetbox button.gold').click();await page.waitForSelector('.sheetbox',{state:'detached'});await page.getByText('Changes Requested').first().waitFor()
     await page.getByRole('button',{name:'Godkjenn',exact:true}).waitFor({state:'detached'});assert.equal(await page.getByText('Owner Approved').count(),0)
     await page.locator('#vurdering').getByRole('button',{name:'Lag oppdrag',exact:true}).click();assert.equal(await page.getByLabel('Hva skal lages eller forbedres?').inputValue(),'Tynnere vinger');await shot(page,'changes');await page.getByLabel('Hva skal lages eller forbedres?').fill('Gjør vingene tynnere.');await page.locator('#oppdrag').getByRole('button',{name:'Lag oppdrag',exact:true}).click();const brief=await page.getByLabel('Ferdig oppdrag').inputValue()

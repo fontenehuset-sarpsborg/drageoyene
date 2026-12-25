@@ -1,7 +1,7 @@
 {
  "generated": {
-  "at": "2026-12-25T12:10:28.949Z",
-  "parentCommit": "dfb0c08"
+  "at": "2026-12-25T12:46:04.196Z",
+  "parentCommit": "5926f4d"
  },
  "schema": 3,
  "design": {
@@ -3856,7 +3856,7 @@
    "source": "design/FUNCTIONS-LAB.md"
   },
   {
-   "title": "Studio 4.0: trygg lagring, signerte godkjenninger og felles AI-grunnlag",
+   "title": "Studio 4.0: trygg lagring, godkjenning og felles AI-grunnlag",
    "status": "actual",
    "label": "Ferdig",
    "owner": "Claude",
@@ -4061,7 +4061,7 @@
    "tests": [
     "npm run devcenter:check: 72 av 72",
     "qa/asset-pipeline-mobile.cjs i Chromium: Galehook fra import til oppdrag, deling og gjenoppretting, og ødelagte filer",
-    "devcenter:mobile i Chromium: fire skjermstørrelser, eiernøkkel, godkjenning og tilbaketrekking",
+    "devcenter:mobile i Chromium: fire skjermstørrelser, godkjenning, angring og logg",
     "100 bilder i Chromium",
     "npm run studio: regel- og balansetester uten feil",
     "npm run foundation:check: 58 av 58",
@@ -4180,7 +4180,7 @@
   },
   {
    "path": "ROADMAP.md",
-   "sha256": "4847788f7613"
+   "sha256": "71a8d04e5aa8"
   },
   {
    "path": "KNOWN-ISSUES.md",
@@ -4188,7 +4188,7 @@
   },
   {
    "path": "DECISIONS.md",
-   "sha256": "20666ef1811e"
+   "sha256": "354bb3edb0a0"
   },
   {
    "path": "design/ART-DIRECTION.md",
@@ -4216,7 +4216,7 @@
   },
   {
    "path": "studio/development-center/records.json",
-   "sha256": "a72f4c850529"
+   "sha256": "4f222ad67c58"
   },
   {
    "path": "studio/development-center/tokens.json",

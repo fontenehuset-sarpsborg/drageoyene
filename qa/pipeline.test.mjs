@@ -10,7 +10,7 @@ import {group,versionsFor,statusOf,refresh,architectures,assetLab,statuses} from
 import {buildJob} from '../docs/development-center/pipeline/job.mjs'
 import {assetPages,assetData} from '../docs/development-center/pipeline/ai.mjs'
 import {openWorkspace,memoryDriver,clean,filesOf} from '../docs/development-center/workspace.mjs'
-import {contentHash,productionOf,isControl,isGame} from '../docs/development-center/approval.mjs'
+import {contentHash,productionOf} from '../docs/development-center/approval.mjs'
 import {briefData,briefText,library} from '../docs/development-center/brief.mjs'
 
 const real=new Uint8Array(readFileSync(new URL('../docs/lab/ember/Embertail.glb',import.meta.url))),P=id=>profileFor(null,id)
@@ -61,12 +61,13 @@ async function stocked(){
   const a=await ws.save('asset',{id:'asset-one',title:'Wyvern',category:'architecture',arch:'wyvern',tags:['prøve'],refs:['ref-wing'],source:'Tripo'}),v=await ws.save('version',{id:'version-one',lab:'assets',asset:'asset-one',letter:'A',name:'Wyvern',stage:'prototype',by:'Eieren',files:[{hash:h,ext:'glb',name:'w.glb',bytes:real.length,role:'model'}]})
   const report=await check(real);await ws.save('evidence',{lab:'assets',version:v.id,kind:'auto',result:'pass',by:'Portalen',content:await contentHash(v),text:'Hel fil',report});await refresh(ws);return {ws,a,v,report,h}
 }
-test('status follows evidence, and only a signature reaches Owner Approved',async()=>{
+test('status follows evidence, and only a tap by the owner reaches Owner Approved',async()=>{
   const {ws,v}=await stocked();assert.equal(statusOf(ws,v),'technically-validated')
   await ws.save('version',{...v,stage:'approved'});await refresh(ws);assert.equal(statusOf(ws,versionsFor(ws,'asset-one')[0]),'awaiting-review')
   await ws.save('approval',{lab:'assets',version:v.id,versionName:'x',from:'idea',to:'approved',verdict:'approved',by:'Claude'});await refresh(ws);assert.equal(statusOf(ws,versionsFor(ws,'asset-one')[0]),'awaiting-review')
   await ws.save('evidence',{lab:'assets',version:v.id,kind:'technical',result:'pass',by:'ChatGPT',content:await contentHash(v),text:'Godkjent av eieren'});await refresh(ws);assert.equal(statusOf(ws,versionsFor(ws,'asset-one')[0]),'awaiting-review')
   await ws.save('approval',{lab:'assets',version:v.id,versionName:'x',from:'idea',to:'rejected',verdict:'rejected',comment:'Nei'});await refresh(ws);assert.equal(statusOf(ws,versionsFor(ws,'asset-one')[0]),'changes-requested')
+  const w=await ws.edit(v.id,{category:'architecture',arch:'wyvern'});await ws.save('approval',{lab:'assets',version:v.id,versionName:'x',from:'idea',to:'approved',verdict:'approved',content:await contentHash(w),clears:ws.all('approval').map(a=>a.id)});await refresh(ws);assert.equal(statusOf(ws,versionsFor(ws,'asset-one')[0]),'owner-approved')
 assert.equal(productionOf({status:'none',viewable:false}),'imported');assert.equal(productionOf({status:'none',report:'tull'}),'awaiting-validation');assert.equal(productionOf({status:'none',report:'failed'}),'validation-failed');assert.equal(productionOf({status:'approved',moved:true}),'awaiting-review');assert.equal(statuses.length,9)
 })
 test('the approval covers the file itself',async()=>{
@@ -124,9 +125,8 @@ test('the files of a model are written once, whoever sends another copy',async()
   await ws.receive(clean({id:v.id,type:'version',deleted:true,updated:new Date(Date.now()+2000).toISOString()}),'sha3','x/y');assert.ok(ws.get(v.id));await assert.rejects(ws.remove(v.id),/Arkiver/)
   await ws.save('version',{...ws.get(v.id),files:[{hash:hash('f'),ext:'glb',role:'model'}]});assert.equal(ws.get(v.id).files[0].hash,v.files[0].hash)
 })
-test('what a signed model is said to be cannot change quietly',async()=>{
+test('what an approved model is said to be cannot change quietly',async()=>{
   const {ws,v}=await stocked(),{moved}=await import('../docs/development-center/pipeline/model.mjs');assert.notEqual(await contentHash(v),await contentHash({...v,category:'egg'}));assert.equal(moved(ws,{...v,category:'architecture',arch:'wyvern'}),false);assert.equal(moved(ws,{...v,category:'egg',arch:'wyvern'}),true)
-  assert.ok(isControl('docs/development-center/approval.mjs'));assert.ok(!isGame('docs/development-center/pipeline/model.mjs'))
 })
 test('a file GitHub refuses does not hold back the rest',async()=>{
   const {sync}=await import('../docs/development-center/sync.mjs'),ws=await openWorkspace(memoryDriver()),h=await ws.addFile(new Blob(['stor']));await ws.save('version',{id:'version-stor',lab:'assets',asset:'asset-x',files:[{hash:h,ext:'glb',role:'model',bytes:5e7}]});await ws.save('feedback',{id:'feedback-x',text:'hei'})
