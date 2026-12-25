@@ -6,6 +6,7 @@ const server=createServer(async(q,r)=>{const f=path.join(root,decodeURIComponent
 ;(async()=>{
   await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+server.address().port+'/docs/development-center/',kind=process.env.QA_BROWSER||'chromium'
   const browser=await playwright[kind].launch({executablePath:kind==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined}),context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,acceptDownloads:true}),page=await context.newPage(),errors=[],time={}
+  await require('./portal-stage.cjs').quiet(context)
   page.on('pageerror',e=>errors.push(e.message))
   const clock=async(name,work)=>{const t=Date.now(),r=await work();time[name]=Date.now()-t;return r}
   try{

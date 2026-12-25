@@ -7,7 +7,7 @@ const {mkdir}=require('node:fs/promises')
 const {createHash}=require('node:crypto')
 const path=require('node:path')
 const playwright=require('playwright')
-const {root,server,hub}=require('./portal-stage.cjs')
+const {root,server,hub,quiet}=require('./portal-stage.cjs')
 const out=path.join(root,'qa-results'),sha=b=>createHash('sha256').update(b).digest('hex')
 const chunks=b=>{const n=b.readUInt32LE(12);return {json:JSON.parse(b.subarray(20,20+n)),bin:b.subarray(28+n)}}
 function glb(json,bin){
@@ -29,6 +29,7 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
   async function open(width,height,git){
     const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
     if(git)await context.route('https://api.github.com/**',git.serve)
+    await quiet(context)
     last=page;page.setDefaultTimeout(process.env.CI?120000:60000);page.on('pageerror',e=>closing&&/access control checks/.test(e.message)||errors.push(e.message+' | '+String(e.stack).slice(0,300)+' | '+page.url().split('#')[1]+' | '+step));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
     return {context,page}
   }

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {mkdir}=require('node:fs/promises')
 const path=require('node:path')
 const playwright=require('playwright')
-const {root,server,hub}=require('./portal-stage.cjs')
+const {root,server,hub,quiet}=require('./portal-stage.cjs')
 const out=path.join(root,'qa-results')
 ;(async()=>{
   await mkdir(out,{recursive:true});await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
@@ -14,6 +14,7 @@ const out=path.join(root,'qa-results')
   async function open(width,height,git){
     const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
     if(git)await context.route('https://api.github.com/**',git.serve)
+    await quiet(context)
     last=page;page.setDefaultTimeout(process.env.CI?90000:30000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
     return {context,page}
   }

@@ -41,7 +41,7 @@ export function tests(runs){
 export const summary=text=>String(text||'').replace(/<!--[\s\S]*?-->/g,'').split(/\n\s*\n/).map(p=>p.trim()).find(p=>p&&!/^(#|\||[-*] |\d+\. |```|🤖)/.test(p))?.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[*`]/g,'').slice(0,400)||''
 export const waiting=()=>get('/pulls?state=open&base=main&per_page=30').then(l=>l.filter(p=>!p.draft))
 async function inspect(pr){
-  for(let turn=0;;turn++)try{const [c,runs]=await Promise.all([readChange(pr.number,ask),get('/commits/'+pr.head.sha+'/check-runs?per_page=100')]);return {...c,runs:runs.check_runs}}
+  for(let turn=0;;turn++)try{const c=await readChange(pr.number,ask),runs=await get('/commits/'+c.head+'/check-runs?per_page=100');return {...c,runs:runs.check_runs}}
   catch(e){if(turn<3&&/regner fortsatt/.test(e.message)){await wait(2500);continue}throw e}
 }
 
@@ -175,5 +175,5 @@ export function changesCard(ico){
   const text=el('small',{},'Godta eller avslå med Face ID')
   if(!seen||Date.now()-seen.at>300000)seen={at:Date.now(),list:waiting().then(l=>l.length)}
   seen.list.then(n=>{text.textContent=n?n+(n===1?' endring venter på deg':' endringer venter på deg'):'Ingen endringer venter'}).catch(()=>{seen=null})
-  return el('a',{class:'quick plate',href:'#endringer'},ico,el('span',{},el('strong',{},'Endringer'),text))
+  return el('a',{class:'pending',href:'#endringer'},ico,el('span',{},el('strong',{},'Endringer'),text))
 }
