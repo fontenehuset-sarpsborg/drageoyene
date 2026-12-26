@@ -143,6 +143,11 @@ test('dragon tasks route to the production standard in both languages', () => {
     'Hvordan skal 3D-prosessen være?',
     'Ny 3D-modell',
     'Classic Evolution Concept',
+    'Lag en drage',
+    'Bygg en drage',
+    'Classic Evolution',
+    'Draw a dragon',
+    '3D model',
     'Husk stilarket',
     'Lag et dragebilde',
     'Baby',
@@ -172,6 +177,7 @@ test('the brief lists the shared standard once before optional reading and only 
   assert.ok(result.indexOf(standard) < result.indexOf('Open only if you need more'))
   for (const task of [
     'Flytt menyen i portalen',
+    'Flytt bilder av modeller i portalen',
     'Vis feil ved opplasting av bilder i portalen',
     'Legg til en knapp som deler oppdrag',
     'Juster balansen i kamp',

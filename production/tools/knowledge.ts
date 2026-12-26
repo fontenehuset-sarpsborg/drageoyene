@@ -44,6 +44,12 @@ export function dragonJournal(lessons: Lesson[]) {
     'docs/DRAGON_PRODUCTION_STANDARD.md',
     'docs/SPECIES_CREATOR.md',
     'docs/CLASSIC_GROWTH.md',
+    'docs/CLASSIC_EVOLUTION.md',
+    'docs/CLASSIC_CREATOR.md',
+    'docs/ANIMATIONS.md',
+    'docs/ANIMATION_LAYERS.md',
+    'docs/COMBAT_MOTION.md',
+    'docs/DESIGN_BIBLE.md',
   ])
   const kind = { worked: 'Virket', failed: 'Mislyktes', trap: 'Fallgruve' }
   const plain = (s: string) =>

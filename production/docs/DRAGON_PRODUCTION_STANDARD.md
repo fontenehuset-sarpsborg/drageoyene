@@ -65,7 +65,7 @@ Arkiver kilder, bilder, GLB og rapport privat etter [Smart Sync](SMART_SYNC.md).
 
 ## Slik oppdateres praksisen
 
-Ved ny erfaring fører den ansvarlige agenten dato, konkret observasjon, bevis og avgrensning i [erfaringsloggen](../knowledge/lessons.json). Bruk søkeord og feltet `lives` for relevant drageveiledning. Kjør `npm run skills -- --write` i `production` og kontroller [den oppdaterte oversikten](DRAGON_PRODUCTION_LESSONS.md). `npm run check` varsler om utdaterte oppføringer. Begge assistentene får relevante erfaringer i senere oppgaver.
+Ved ny erfaring fører den ansvarlige agenten dato, konkret observasjon, bevis og avgrensning i [erfaringsloggen](../knowledge/lessons.json). Velg søkeord for oppgaven. Sett `lives` til `dragon-references` for utforming og `dragon-rigging` for rigg og bevegelse. Bruk en dokumentsti når erfaringen hører til én konkret prøve. Kjør `npm run skills -- --write` i `production` og kontroller [den oppdaterte oversikten](DRAGON_PRODUCTION_LESSONS.md). `npm run check` varsler om utdaterte oppføringer. Begge assistentene får relevante erfaringer i senere oppgaver.
 
 Endrer funnet metoden, rett også det aktuelle trinnet og legg til en test som ville oppdaget feilen. Før beslutninger med opphav, oppdater NOW og be om ny kontroll i samme endring. En enkelt observasjon har avgrenset gyldighet. Bare eieren kan endre spillvisjon, kostnadsfullmakt og egne svar.
 

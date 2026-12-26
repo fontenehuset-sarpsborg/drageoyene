@@ -39,6 +39,9 @@ test('the journal tracks evidence even when the recommendation stays the same', 
     evidence: 'Tre prøver',
     lives: 'dragon-rigging',
   }
+  for (const lives of ['docs/CLASSIC_EVOLUTION.md', 'docs/ANIMATIONS.md', 'docs/CLASSIC_CREATOR.md']) {
+    assert(dragonJournal([{ ...next, lives }]).includes(next.lesson), lives)
+  }
   const revised = dragonJournal([...all, next])
   assert(revised.includes(next.evidence))
   assert.notEqual(revised, dragonJournal([...all, { ...next, evidence: 'Fire prøver' }]))

@@ -4,7 +4,7 @@ description: Make reference pictures of a Dragon Isles dragon from four sides, r
 metadata:
   status: experimental
   area: dragons
-  triggers: "drageproduksjon, dragon production, produksjonsstandard, stilark, concept sheet, evolution concept, species creator, dragedel, delbibliotek, lag deler, bytt deler, nye deler, dragon parts, tekstur, texture, tail tip, referanse, dragebilde, bilder av, bilde av, 3d prosess, 3d modell, aldersmodell, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, øye, øyne, blikk, eye, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
+  triggers: "drageproduksjon, dragon production, produksjonsstandard, stilark, concept sheet, evolution concept, species creator, dragedel, delbibliotek, lag deler, bytt deler, nye deler, dragon parts, tekstur, texture, tail tip, referanse, dragebilde, bilde av classic, bilder av classic, bilder av en drage, 3d prosess, 3d model, aldersmodell, lag en drage, bygg en drage, lag drager, tegn en drage, classic evolution, draw a dragon, create a dragon, build a dragon, model a dragon, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, øye, øyne, blikk, eye, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
   docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/DESIGN_BIBLE.md production/docs/DRAGON_FACTORY.md"
   norsk: "Lage referansebilder av en drage, få en uavhengig vurdering og gjøre dem om til en 3D-modell."
   evidence: "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved."
@@ -29,7 +29,7 @@ Write down the ten largest differences between the sheet and your picture. Fix t
 - Front, left, back and right. Same scale, 1024 px, plain ground, no perspective.
 - All feet flat on the ground, legs apart, tail stretched out. A serpent lies straight. The bones make the coil.
 - Wings half open and clear of the body. Air between mane, horns and wing root. On Titan and Strider they had grown together, and it cost 141 and 248 cut faces.
-- Mouth slightly open, eyes large and facing forward.
+- Keep the mouth seam readable and eyes large and facing forward. Try a small opening as a separate experiment before making it standard.
 - Even light. No painted shadows or many-coloured fades, since the same body gets other colours later.
 - Parts that will be swapped are drawn alone as well. Wings cut out of a finished dragon got ragged edges.
 

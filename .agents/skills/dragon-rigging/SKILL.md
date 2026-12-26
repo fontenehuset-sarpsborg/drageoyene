@@ -38,7 +38,7 @@ For repaired wing roots, export a separate candidate with `--collar` and run `py
 
 ## A clip
 
-- Clips live in `tools/blender/motion.py`. They are turns about world directions, measured in leg lengths. That is why one clip fits every body, so never write a number that fits one dragon.
+- Clips live in `tools/blender/motion.py`. They are turns about world directions, measured in leg lengths. Share the motion, calibrate the joints for each body and verify each transition. Keep body-specific dimensions in data.
 - Feet are placed by goals. Move the goal, never the leg bones.
 - A repeating clip ends exactly where it began. A blow sets the share of the clip where it lands.
 - Try a clip on all bodies in the family, and watch it move in the Playground at slow speed. One picture hides sliding feet.

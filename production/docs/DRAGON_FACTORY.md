@@ -79,7 +79,7 @@ Historikken her går til Classic 2.5. For senere resultater, se [bevegelser og f
 
 ## Krav til neste referansebilder
 
-Hele oppskriften står i ferdigheten `dragon-references`. Det viktigste: vingene halvt ut og fri fra kroppen, luft ved vingeroten, halen strukket ut, munnen litt åpen, store øyne framover, jevnt lys uten malte skygger, og deler som skal byttes tegnet alene.
+Hele oppskriften står i ferdigheten `dragon-references`. Det viktigste: vingene halvt ut og fri fra kroppen, luft ved vingeroten, halen strukket ut, tydelig munnlinje, store øyne framover, jevnt lys uten malte skygger, og deler som skal byttes tegnet alene.
 
 ## Slik løser vi det som mangler
 
