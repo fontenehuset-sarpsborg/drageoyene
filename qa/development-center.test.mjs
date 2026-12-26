@@ -1,3 +1,5 @@
+import './element-balance.test.mjs'
+import './element-identities.test.mjs'
 import './type-shortlist.test.mjs'
 import '../studio/development-center/smart-sync.test.mjs'
 import {test} from 'node:test'

@@ -1,6 +1,6 @@
 import { createCreatorStage } from './creatorStage.ts'
 import { type Action, actions, type Preview, start } from './living.ts'
-import { maxBytes, preset, type Recipe, readRecipe, type Theme, themes } from './recipe.ts'
+import { type Look, looks, maxBytes, preset, type Recipe, readRecipe, themes } from './recipe.ts'
 
 function el<T extends HTMLElement = HTMLElement>(id: string) {
   const e = document.getElementById(id)
@@ -26,9 +26,17 @@ const names: Record<Action, string> = {
 }
 const slots = ['coat', 'horns', 'neck', 'back', 'tail'] as const
 const values = ['size', 'intensity', 'motion', 'particles', 'strength'] as const
-const titles = { fire: 'Ild', tide: 'Vann', grove: 'Natur', bare: 'Bar', none: 'Ingen' }
+const titles = {
+  steam: 'Damp',
+  'fire-steam': 'Ild + Damp',
+  fire: 'Ild',
+  tide: 'Vann',
+  grove: 'Natur',
+  bare: 'Bar',
+  none: 'Ingen',
+}
 const airMoves = new Set<Action>(['dash', 'wingBash', 'hit', 'weak', 'defeat'])
-const storageKey = 'dragon-isles:creator:classic:8:1'
+let storageKey = 'dragon-isles:creator:classic:8:1'
 let r = preset('fire')
 const state: Preview = { ...start, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }
 let tab = 'parts',
@@ -37,12 +45,23 @@ let tab = 'parts',
 // Optional Studio host. Only the recipe crosses between the two tabs.
 let remember: ((text: string) => void) | undefined
 export function inStudio(
-  panel: 'flame' | 'parts',
+  panel: 'flame' | 'parts' | 'elements',
   draft: string | undefined,
   changed: (text: string) => void,
 ) {
-  if (draft) r = readRecipe(draft)
-  tab = panel
+  if (panel === 'elements') {
+    tab = 'parts'
+    r = draft ? readRecipe(draft) : preset('fire-steam')
+    storageKey = 'dragon-isles:creator:classic:8:elements:1'
+    el('element-switch').hidden = false
+    el('creator-heading').hidden = true
+    el('presets').hidden = true
+    el('slot-note').textContent =
+      'Lagring her er adskilt fra Deler og Effekter. Bruk JSON for å flytte utkastet.'
+  } else {
+    if (draft) r = readRecipe(draft)
+    tab = panel
+  }
   remember = changed
   show()
 }
@@ -67,13 +86,13 @@ function show() {
   mark('view', view)
   mark('tip', r.tail)
   mark('action', action)
-  mark(
-    'theme',
-    themes.find((t) => {
+  const selected =
+    looks.find((t) => {
       const f = preset(t)
       return slots.every((k) => r[k] === f[k])
-    }) ?? '',
-  )
+    }) ?? ''
+  mark('theme', selected)
+  mark('look', selected)
   for (const key of slots) select(key).value = r[key]
   select('action').value = action
   select('air').disabled = !airMoves.has(action)
@@ -84,6 +103,7 @@ function show() {
   el('pause').textContent = played()
   el<HTMLButtonElement>('reset').disabled = view === 'team'
   input('reduced').checked = state.reduced
+  const emits = r.tail === 'steam' || r.back === 'steam'
   for (const key of values) {
     const c = input(key)
     c.value = String(Math.round((key === 'strength' ? state.strength : r[key]) * 100))
@@ -91,12 +111,14 @@ function show() {
     c.disabled =
       key === 'strength'
         ? (!airMoves.has(action) && action !== 'revive') || action === 'weak'
-        : r.tail === 'bare' ||
-          (r.tail !== 'fire' && (key === 'particles' || key === 'intensity')) ||
+        : (r.tail === 'bare' && (key === 'size' || !emits)) ||
+          (!emits && r.tail !== 'fire' && (key === 'particles' || key === 'intensity')) ||
           (state.reduced && (key === 'particles' || key === 'motion'))
   }
-  el('live').textContent =
-    r.tail === 'fire'
+  el('intensity-label').textContent = emits ? 'Styrke' : 'Glød'
+  el('live').textContent = emits
+    ? 'Dampen følger pusten og øker ved angrep. Ved nederlag dør skyene ut og skallet blir igjen.'
+    : r.tail === 'fire'
       ? 'Flammen følger dragen. Ved nederlag dør den ut i glør og røyk.'
       : 'Glød og partikler hører til flammen. Finner og blad følger halen også etter et fall.'
   el('context').textContent =
@@ -132,7 +154,7 @@ function use(recipe: Recipe) {
 }
 for (const key of slots) {
   const choices = select(key)
-  for (const t of themes) choices.add(new Option(titles[t], t))
+  for (const t of key === 'coat' ? looks : themes) choices.add(new Option(titles[t], t))
   if (key === 'tail') choices.add(new Option('Bar', 'bare'))
   if (key === 'back') choices.add(new Option('Ingen', 'none'))
   choices.onchange = () => {
@@ -162,7 +184,13 @@ for (const b of buttons('tab'))
     show()
   }
 for (const b of buttons('action')) b.onclick = () => play(b.dataset.action as Action)
-for (const b of buttons('theme')) b.onclick = () => use(preset(b.dataset.theme as Theme))
+for (const b of buttons('theme')) b.onclick = () => use(preset(b.dataset.theme as Look))
+// Preserve pose, framing and playback when comparing element studies.
+for (const b of buttons('look'))
+  b.onclick = () => {
+    r = preset(b.dataset.look as Look)
+    show()
+  }
 for (const b of buttons('tip'))
   b.onclick = () => {
     r.tail = b.dataset.tip as Recipe['tail']

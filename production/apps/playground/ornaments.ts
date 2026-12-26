@@ -24,7 +24,7 @@ class Surface {
 
   // Transport an elliptical cross section along the curve. The thin seam
   // on the flattened profiles is the leaf's midrib.
-  sweep(rings: Ring[], sides = 12, depth = 1, finish: 'smooth' | 'leaf' | 'bark' = 'smooth') {
+  sweep(rings: Ring[], sides = 12, depth = 1, finish: 'smooth' | 'leaf' | 'bark' | 'vent' = 'smooth') {
     const start = this.positions.length / 3
     const axis = rings.map(([x, y, z]) => new T.Vector3(x, y, z))
     for (const [i, [, , , width, tint]] of rings.entries()) {
@@ -34,6 +34,8 @@ class Surface {
         .clone()
         .sub(axis[i - 1] ?? center)
         .normalize()
+      // Keep a consistent outward winding as the rim curls into the opening.
+      if (finish === 'vent') tangent.set(0, 1, 0)
       const up = new T.Vector3(tangent.y, -tangent.x, 0).normalize()
       const across = tangent.clone().cross(up)
       for (let j = 0; j < sides; j++) {
@@ -108,9 +110,142 @@ function leaf(s: Surface, root: Point, tip: Point, arch: number, width: number) 
   )
 }
 
+// Mineral rims have a recessed centre. Positions are authored in bind
+// space so the opening, the painted rings and the steam stay registered.
+function vent(s: Surface, x: number, y: number, size: number, height = 1) {
+  const anchor = s.positions.length / 3
+  const profile: [number, number, number, number][] =
+    height > 1
+      ? [
+          [0.02, -0.104, 0.15, 0x153449],
+          [0.01, 0.003, 0.195, 0x194757],
+          [0.004, 0.113, 0.21, 0x22687a],
+          [-0.018, 0.23, 0.198, 0x328592],
+          [-0.089, 0.333, 0.181, 0x39959d],
+          [-0.176, 0.399, 0.157, 0x67ccc4],
+          [-0.229, 0.428, 0.143, 0xffc569],
+          [-0.236, 0.445, 0.124, 0xffecaf],
+          [-0.236, 0.445, 0.097, 0xffdd89],
+          [-0.236, 0.432, 0.093, 0x183b57],
+          [-0.22, 0.414, 0.009, 0x092644],
+        ]
+      : [
+          [0, -0.13, 0.169, 0x133950],
+          [0, 0.02, 0.215, 0x215566],
+          [-0.04, 0.15, 0.212, 0x39868b],
+          [-0.075, 0.27, 0.149, 0x55968c],
+          [-0.087, 0.32, 0.137, 0x204454],
+          [-0.091, 0.35, 0.179, 0xf6b15e],
+          [-0.101, 0.41, 0.182, 0xffe3a1],
+          [-0.102, 0.443, 0.151, 0xfff4c6],
+          [-0.102, 0.443, 0.13, 0xffd998],
+          [-0.102, 0.436, 0.126, 0x193956],
+          [-0.096, 0.401, 0.009, 0x06304c],
+        ]
+  s.sweep(
+    profile.map(([dx, dy, w, c]) => [x + dx * size, y + dy * size * height, 0, w * size, c]),
+    12,
+    height === 1 ? 0.87 : 0.75,
+    'vent',
+  )
+  if (height > 1) {
+    // A swept rim, wrapped in a pair of gill-like scales. The shaded
+    // opening slopes with the crest, without rotating its steam.
+    for (let k = anchor; k < s.positions.length / 3; k++) {
+      const u = s.positions[k * 3] ?? x,
+        v = s.positions[k * 3 + 1] ?? y
+      const lift = T.MathUtils.smoothstep(v - y, 0.15 * size * height, 0.37 * size * height)
+      s.positions[k * 3 + 1] = v + 0.49 * lift * (u - x + 0.23 * size)
+    }
+    for (const d of [-1, 1]) {
+      const layers: Ring[] = [
+        [0.015, 0.043, 0.056, 0.088, 0x133950],
+        [0.029, 0.129, 0.104, 0.125, 0x174b66],
+        [0.043, 0.242, 0.137, 0.113, 0x2a788e],
+        [0.01, 0.341, 0.147, 0.109, 0x45b5b8],
+        [-0.053, 0.416, 0.13, 0.091, 0x8fe2d1],
+        [-0.149, 0.467, 0.106, 0.063, 0xc8efcd],
+        [-0.248, 0.496, 0.069, 0.037, 0xffefbe],
+        [-0.354, 0.503, 0.04, 0.004, 0xffcf7a],
+      ]
+      s.sweep(
+        layers.map(([dx, dy, dz, w, c]) => [
+          x + dx * size,
+          y + dy * size * height,
+          dz * size * d,
+          w * size,
+          c,
+        ]),
+        9,
+        0.46,
+      )
+    }
+  }
+  return anchor + (profile.length - 1) * 12
+}
+export function valve() {
+  const s = new Surface()
+  vent(s, 0, 0, 1.26)
+  // A cupped, curled shell remains on the tail even when the plume dies.
+  for (const d of [-1, 1]) {
+    s.sweep(
+      [
+        [0, -0.128, 0, 0.103, 0x175864],
+        [0.034, 0.019, 0.09 * d, 0.157, 0x22687a],
+        [0.073, 0.153, 0.158 * d, 0.18, 0x2a93a1],
+        [0.17, 0.238, 0.18 * d, 0.177, 0x4bbebd],
+        [0.298, 0.302, 0.172 * d, 0.143, 0x80e0cc],
+        [0.394, 0.398, 0.143 * d, 0.108, 0xbdebd9],
+        [0.421, 0.509, 0.134 * d, 0.076, 0xfff7cd],
+        [0.392, 0.584, 0.135 * d, 0.041, 0xffda98],
+        [0.355, 0.628, 0.149 * d, 0.005, 0xffdc8e],
+      ],
+      10,
+      0.51,
+    )
+    s.sweep(
+      [
+        [-0.034, -0.105, 0.013 * d, 0.075, 0x0f404d],
+        [-0.134, 0.012, 0.121 * d, 0.106, 0x155970],
+        [-0.224, 0.105, 0.128 * d, 0.114, 0x2b8691],
+        [-0.3, 0.155, 0.096 * d, 0.092, 0x68bcbb],
+        [-0.387, 0.217, 0.063 * d, 0.059, 0x8ce2cf],
+        [-0.426, 0.278, 0.046 * d, 0.015, 0xffedca],
+      ],
+      10,
+      0.62,
+    )
+  }
+  return s.build()
+}
+
 function horns(theme: Theme) {
   const s = new Surface()
-  if (theme === 'tide') {
+  if (theme === 'steam') {
+    // Polished mineral, swept forward at the top like a curl of steam.
+    s.sweep(
+      [
+        [2.115, 3.876, 0.334, 0.139, 0x14415a],
+        [2.03, 3.955, 0.383, 0.22, 0x175367],
+        [1.973, 4.011, 0.414, 0.234, 0x4ca3aa],
+        [1.926, 4.062, 0.436, 0.21, 0x18455a],
+        [1.89, 4.095, 0.457, 0.222, 0xdf923e],
+        [1.824, 4.145, 0.489, 0.222, 0xffde87],
+        [1.788, 4.174, 0.513, 0.208, 0xffeda1],
+        [1.738, 4.204, 0.556, 0.186, 0x568b9b],
+        [1.585, 4.292, 0.63, 0.206, 0x5bacae],
+        [1.474, 4.424, 0.689, 0.209, 0x79ccc4],
+        [1.446, 4.591, 0.709, 0.188, 0xb3e9da],
+        [1.488, 4.737, 0.714, 0.151, 0xe0f4df],
+        [1.582, 4.831, 0.706, 0.119, 0xfff3da],
+        [1.692, 4.876, 0.678, 0.081, 0xffefdb],
+        [1.791, 4.867, 0.646, 0.044, 0xffdf9c],
+        [1.835, 4.844, 0.623, 0.01, 0xffda92],
+      ],
+      14,
+      0.92,
+    )
+  } else if (theme === 'tide') {
     s.sweep([
       [2.115, 3.876, 0.334, 0.139, 0x122746],
       [2.03, 3.955, 0.383, 0.218, 0x114167],
@@ -249,7 +384,35 @@ function fin(s: Surface) {
 
 function neck(theme: Theme) {
   const s = new Surface()
-  if (theme === 'tide') fin(s)
+  if (theme === 'steam') {
+    for (const [x, y, z, tilt, k] of [
+      [1.87, 3.56, 0.515, 0.16, 1.04],
+      [1.816, 3.47, 0.501, -0.171, 0.93],
+      [1.763, 3.34, 0.466, -0.49, 0.78],
+    ] as const) {
+      const profile: Point[] = [
+        [0, 0.062, 0x154357],
+        [0.28, 0.124, 0x226383],
+        [0.49, 0.171, 0x4eacb8],
+        [0.66, 0.18, 0x7cd8d3],
+        [0.77, 0.158, 0xb6efd8],
+        [0.882, 0.109, 0xe2f7d9],
+        [0.944, 0.056, 0xfff1ce],
+        [0.96, 0.01, 0xffeca4],
+      ]
+      s.sweep(
+        profile.map(([t, r, c]) => [
+          x - t * k,
+          y + tilt * t + 0.097 * Math.sin(Math.PI * t),
+          z + 0.292 * t,
+          k * r,
+          c,
+        ]),
+        10,
+        0.52,
+      )
+    }
+  } else if (theme === 'tide') fin(s)
   else {
     leaf(s, [1.706, 3.293, 0.488], [1.074, 2.871, 0.716], 0.132, 0.16)
     leaf(s, [1.777, 3.467, 0.497], [0.916, 3.364, 0.713], 0.194, 0.196)
@@ -260,7 +423,7 @@ function neck(theme: Theme) {
 
 // Each dorsal plate borrows the four weights at its own base. The ridge
 // follows the curved waist and tail root without sliding or extra bones.
-function ridge(body: T.SkinnedMesh, theme: Theme) {
+function ridge(body: T.SkinnedMesh, theme: Theme, jets: number[]) {
   const s = new Surface()
   const index: number[] = []
   const weight: number[] = []
@@ -278,7 +441,10 @@ function ridge(body: T.SkinnedMesh, theme: Theme) {
   for (const [i, size] of bases) {
     const x = pos.getX(i),
       y = pos.getY(i)
-    if (theme === 'grove') {
+    if (theme === 'steam') {
+      if (i === 3015 || i === 1905) continue
+      jets.push(vent(s, x, y, size * 1.55, i === 3502 ? 2.01 : i === 2586 ? 1.64 : 1.5))
+    } else if (theme === 'grove') {
       leaf(s, [x + 0.09, y - 0.134, 0], [x - 0.604 * size, y + 0.435 * size, 0], 0.118 * size, 0.225 * size)
     } else {
       const [base, mid, end] =
@@ -354,6 +520,8 @@ export function createOrnaments(root: T.Object3D) {
   const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: T.DoubleSide })
   const cache = new Map<string, T.Mesh>()
   const tuck = tuckHorns(body.geometry)
+  const jets: number[] = []
+  const point = new T.Vector3()
   let current: Parts | undefined
   let frill: T.Mesh | undefined
   const attach = (slot: keyof Parts, theme: Theme) => {
@@ -361,7 +529,7 @@ export function createOrnaments(root: T.Object3D) {
     let part = cache.get(key)
     if (!part) {
       if (slot === 'back') {
-        const back = new T.SkinnedMesh(ridge(body, theme), material)
+        const back = new T.SkinnedMesh(ridge(body, theme, jets), material)
         back.bind(body.skeleton, body.bindMatrix)
         back.frustumCulled = false
         body.add(back)
@@ -390,6 +558,14 @@ export function createOrnaments(root: T.Object3D) {
       frill = neck === 'fire' ? undefined : attach('neck', neck)
       if (back !== 'none') attach('back', back)
       current = { horns, neck, back }
+    },
+    sources(visitor: (pos: T.Vector3, index: number) => void) {
+      const back = cache.get('back-steam')
+      if (!back?.visible) return
+      for (const [index, i] of jets.entries()) {
+        back.getVertexPosition(i, point).applyMatrix4(back.matrixWorld)
+        visitor(point, index)
+      }
     },
     pose(time: number) {
       if (frill) frill.rotation.z = 0.019 * Math.sin(time * 2.9)

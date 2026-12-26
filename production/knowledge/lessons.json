@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "element-coverage",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["elementer", "balanse", "typer", "angrep", "forsvar"],
+      "lesson": "Mål fordelen ved fritt angrepsvalg i tillegg til antallet svakheter. Tell begge rekkefølger for utseende og bare én i forsvaret.",
+      "evidence": "Elementer 1.0 har 171 forsvar. Tre til seks svakheter per par gir likevel 10,21 prosent høyere snittskade ved fritt angrepsvalg.",
+      "lives": "development-center"
+    },
+    {
       "id": "portal-preview",
       "date": "2026-12-26",
       "kind": "worked",

@@ -18,7 +18,7 @@ async function openClassic(file,meta,tab,draft,remember){
   else if(tab==='kamp')await import('../build/classic-battle.mjs')
   else{
     const creator=await import('../build/classic-parts.mjs')
-    creator.inStudio(tab==='effekter'?'flame':'parts',draft,remember)
+    creator.inStudio(tab==='elementer'?'elements':tab==='effekter'?'flame':'parts',draft,remember)
   }
 }
 if(window.parent!==window&&parent.location.origin===location.origin)

@@ -41,3 +41,8 @@ main[data-page=classic]{padding:6px max(8px,env(safe-area-inset-right)) 18px max
  .classic-studio.expanded .classic-top{grid-column:1/-1}
  .classic-studio.expanded .classic-tabs{flex-direction:column;overflow-y:auto}
 }
+@media(max-width:430px) and (orientation:portrait){
+ .classic-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .classic-tabs a{font-size:.83rem}
+ .classic-stage iframe{height:max(390px,calc(100dvh - 244px - env(safe-area-inset-bottom)))}
+}

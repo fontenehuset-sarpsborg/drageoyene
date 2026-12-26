@@ -8,7 +8,7 @@ const link=(href,text)=>el('a',{href},text)
 const button=(label,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},label)
 // Keep the design in memory across Studio tabs. Local save and export still
 // belong to the designer. Never attach a design to a game or approval record.
-let draft
+let draft,elementsDraft
 export function classic(q,id){
   const [mode,name,view,version,guide]=tabs.find(([tab])=>tab===id)||tabs[0]
   const source=el('div',{class:'classic-source'})
@@ -21,7 +21,7 @@ export function classic(q,id){
   expand.hidden=true
   const status=el('p',{role:'status'},'Ser etter Classic v8 på enheten …')
   const page=el('div',{class:'classic-studio'},
-    el('div',{class:'classic-top'},link('#oversikt','‹ Oversikt'),el('h1',{},'Classic ',el('span',{},version)),expand),
+    el('div',{class:'classic-top'},mode==='elementer'?link('#elementer','‹ Balanse'):link('#oversikt','‹ Oversikt'),el('h1',{},'Classic ',el('span',{},version)),expand),
     classicTabs(mode),
     stage,source,el('p',{class:'fine'},guide),
     el('div',{class:'rig-tools'},link('#typer','Velg typer ›'),link('#playground/'+model.key,'Grunnmodell og vurdering ›')))
@@ -76,7 +76,12 @@ export function classic(q,id){
           try{
             const win=frame.contentWindow
             if(win.location.href!==url.href||typeof win.openClassic!=='function')throw Error()
-            await win.openClassic(blob,m,mode,draft,text=>{if(live())draft=text})
+            const elementView=mode==='elementer'
+            await win.openClassic(blob,m,mode,elementView?elementsDraft:draft,text=>{
+              if(!live())return
+              if(elementView)elementsDraft=text
+              else draft=text
+            })
             if(!live())return
             source.hidden=true
             expand.hidden=false
