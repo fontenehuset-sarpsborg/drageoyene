@@ -4,7 +4,7 @@ description: Give a finished Dragon Isles dragon mesh a skeleton, weights, socke
 metadata:
   status: experimental
   area: dragons
-  triggers: "young, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
+  triggers: "young, juvenile, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
   docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."

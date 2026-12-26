@@ -156,6 +156,7 @@ test('dragon tasks route to the production standard in both languages', () => {
     'Lag et dragebilde',
     'Baby',
     'Young',
+    'Juvenile',
     'Adult',
     'Ny aldersmodell',
     'Classic 2.14 – Growth Foundation',

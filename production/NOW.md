@@ -10,7 +10,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
-- [Produksjonsstandard 1.0](docs/DRAGON_PRODUCTION_STANDARD.md) er koblet til oppstart og erfaringsloggen. Kontrolløren stilvakt valgte andre konseptutkast etter silhuettprøve ved 65 px. Fire vinkler og egne 3D-filer for Baby og Young gjenstår.
+- [Produksjonsstandard 1.0](docs/DRAGON_PRODUCTION_STANDARD.md) er koblet til oppstart og erfaringsloggen. Kontrolløren stilvakt valgte andre konseptutkast etter silhuettprøve ved 65 px. [Baby og Juvenile](docs/CLASSIC_EVOLUTION.md) har fire illustrerte vinkler hver i Asset Pipeline. Egne 3D-filer gjenstår.
 - [Elementer 1.0](docs/ELEMENTS.md) i [Dev Studio](docs/DEVELOPMENT_CENTER.md) er et utkast for 18 typer og 171 profiler. Utseende viser formskisser. Classic viser Ild, Damp og Ild + Damp i 3D på samme v8. De 48 kandidatene og 15 anbefalingene er fortsatt tilgjengelige. Spill og eiersvar er urørt.
 - **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Utgangspunktet var en egen prøve utenfor Studio.
 - Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
@@ -51,7 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Classic 2.14 · Vekst.** Sammenlign Baby, Young og Adult i samme bevegelse. Se særlig på hode, horn, vinger og poter. Dette er en [visningsprøve](docs/CLASSIC_GROWTH.md) på v8. Vurder også [Classic Evolution Concept](docs/CLASSIC_EVOLUTION.md) i Inspirasjon. Bruk [produksjonsstandarden](docs/DRAGON_PRODUCTION_STANDARD.md). Ingen bestilling før eieren har sett alle tre og bekreftet prisen. Egne alderskropper og nye horn venter. Balanse venter til kampfasen.
+**Classic · Baby og Juvenile.** Sjekk eiersvarene på de to private A-settene i Asset Pipeline mot nøyaktig innhold. [Arbeidsplan](docs/CLASSIC_EVOLUTION.md) og [produksjonsstandard](docs/DRAGON_PRODUCTION_STANDARD.md). Ett avtalt Tripo-forsøk på Baby først. Bare ved bestått visuell og teknisk kontroll går vi videre med Juvenile. Fullmakten gjelder oppgitt oppsett, ingen betalte omforsøk. Adult og 2.14 bevares. Nye horn og kampbalanse venter.
 
 <!-- review classic-adult-base idle 0 -->
 

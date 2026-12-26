@@ -15,6 +15,7 @@ import {take,control,describe,rejudge} from './intake.mjs'
 import {screen3d,parse,options,rows,ages} from './screen.mjs'
 import {assetData} from './ai.mjs'
 import {deliveries} from './deliver.mjs'
+import {turnaroundList,turnaroundPage} from './turnaround.mjs'
 import {buildJob,safeJob,exports_,outcomes} from './job.mjs'
 
 const kind={imported:'unverified','awaiting-validation':'unverified','validation-failed':'blocked','changes-requested':'blocked','technically-validated':'review','awaiting-review':'review'}
@@ -107,11 +108,15 @@ function fromGame(ws,done){
 // ---- The list -------------------------------------------------------------
 const view={q:'',cat:'',status:'',archived:false}
 const open=r=>{location.hash='#modell/'+r.asset.id}
-export function pipeline(){
+export function pipeline(params){
+  const views=params?.get('views')
+  if(views)return [head('Modellreferanser'),page(ws=>[back('#pipeline','Asset Pipeline'),turnaroundPage(ws,views),syncBar(ws)])]
   return [head('Asset Pipeline','Alle 3D-modeller på vei mot spillet, fra første fil til din godkjenning.'),page(ws=>{
-    const grid=el('div',{class:'mood'}),count=el('p',{class:'count',role:'status'})
+    const refs=el('div'),grid=el('div',{class:'mood'}),count=el('p',{class:'count',role:'status'})
     const done=out=>{if(out.length===1)open(out[0]);else draw()}
     function draw(){
+      const list=turnaroundList(ws)
+      refs.hidden=!list;fill(refs,list)
       const q=view.q.trim().toLowerCase(),all=ws.all('asset',a=>!!a.archived===view.archived).map(a=>{const v=newest(ws,a.id);return {a,v,s:v?statusOf(ws,v):'imported'}})
       const shown=all.filter(({a,s})=>(!view.cat||a.category===view.cat)&&(!view.status||s===view.status)&&(!q||q.split(/\s+/).every(w=>[a.title,a.source,...a.tags,category(a.category).name,a.arch?archName(ws,a.arch):'',a.note].join(' ').toLowerCase().includes(w))))
       count.textContent=all.length?shown.length+' av '+all.length+(all.length===1?' modell':' modeller'):''
@@ -120,7 +125,7 @@ export function pipeline(){
     }
     draw();const off=ws.watch(()=>{if(grid.isConnected&&!busy)refresh(ws).then(draw)});addEventListener('hashchange',off,{once:true})
     const search=el('input',{type:'search',value:view.q,placeholder:'Navn, tag eller verktøy',oninput:()=>{view.q=search.value;draw()}})
-    return [syncBar(ws),deliveries(ws,done),dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
+    return [syncBar(ws),refs,deliveries(ws,done),dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
       el('details',{open:!!(view.q||view.cat||view.status||view.archived)},el('summary',{},'Søk og filter'),el('div',{class:'stackform'},field('Søk',search),field('Kategori',select([['','Alle'],...categories.map(c=>[c.id,c.name])],view.cat,v=>{view.cat=v;draw()})),field('Status',select([['','Alle'],...statuses.map(s=>[s[0],s[1]])],view.status,v=>{view.status=v;draw()})),el('label',{class:'tick'},el('input',{type:'checkbox',checked:view.archived,onchange:e=>{view.archived=e.target.checked;draw()}}),'Vis arkiverte'))),
       count,grid,el('details',{},el('summary',{},'Hva betyr statusene?'),facts(statuses.map(s=>[s[1],s[2]])))]
   })]

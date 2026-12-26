@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Classic · Baby og Juvenile · 26. desember 2026
+
+Etter å ha sett familien sammen ba eieren om videre arbeid med begge yngre aldre. Juvenile er samme alder som Young. Vi beholder `young` i data. Eieren valgte ett forsøk med Baby først og deretter ett med Juvenile bare dersom Baby består kontrollen. Ingen betalte omforsøk. Før hver bestilling må både gjeldende eiersvar på de fire bildene i Asset Pipeline og fullmakten for selve bestillingen være på plass. Se [arbeidsplan og kontroll](CLASSIC_EVOLUTION.md).
+
 ## Arbeidsmetode og aldersark · 26. desember 2026
 
 Eieren bestilte [Dragon Production Standard 1.0](DRAGON_PRODUCTION_STANDARD.md) og [Classic Evolution Concept](CLASSIC_EVOLUTION.md). Eieren vil se Baby, Young og Adult samlet før vi bruker Tripo-kreditter. ChatGPT foreslår egne kropper til Baby og Young med felles system for bevegelser. Valg av tegning, konkrete 3D-jobber og pris er åpne. Arbeidet med nye horn venter.

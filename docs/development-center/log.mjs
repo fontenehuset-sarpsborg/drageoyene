@@ -15,7 +15,12 @@ export const fromGitHub=list=>list.filter(p=>p.merged_at||p.state==='open').map(
 const chose={approved:'Godkjent',signed:'Godkjent',ready:'Klar for spillet',integrated:'I spillet',withdrawn:'Godkjenning angret',rejected:'Endringer ønsket',reopened:'Tatt opp igjen'}
 export function fromWorkspace(ws){
   const out=[],own=new Set(labs.flatMap(l=>builtIn(l)).map(v=>v.id)),where=r=>{
-    if(r.lab==='assets'){const v=ws.get(r.version||r.id),a=v&&ws.get(v.asset);return a?{name:a.title,link:'#modell/'+a.id+'?v='+v.id}:{name:'Asset Pipeline',link:'#pipeline'}}
+    if(r.lab==='assets'){
+      const v=ws.get(r.version||r.id)
+      if(v?.kind==='turnaround'&&v.lab==='assets')return {name:v.name,link:'#pipeline?views='+v.id}
+      const a=v&&ws.get(v.asset)
+      return a?{name:a.title,link:'#modell/'+a.id+'?v='+v.id}:{name:'Asset Pipeline',link:'#pipeline'}
+    }
     const l=lab(r.lab);return l?{name:l.name,link:'#lab/'+l.id+'/versions'}:{name:'',link:null}
   }
   const add=(r,title,text='',by='')=>{const w=where(r);out.push({kind:'work',at:r.added,title:[w.name,title].filter(Boolean).join(' · '),text,by,link:w.link})}

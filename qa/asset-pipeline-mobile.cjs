@@ -128,6 +128,61 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     await page.getByRole('button',{name:'Importer',exact:true}).click();await page.getByText(/Kontrollerer|Lager bilde/).waitFor();closing=true/* a file being read when the page closes is an error in WebKit */;await page.reload();await page.locator('.tile').first().waitFor();closing=false;await page.locator('.tile').filter({hasText:'avbrutt'}).click();const st=await page.locator('.about .tag').first().innerText();if(st==='Awaiting Validation')await page.getByRole('button',{name:'Kjør kontrollen'}).click();await page.getByText('Technically Validated').first().waitFor();console.log('PASS interrupted import can be finished ('+st+')')
     // 12. Small, sideways and wide screens.
     for(const [w,h] of [[320,568],[568,320],[1280,800]]){await page.setViewportSize({width:w,height:h});for(const r of ['#pipeline','#sammenlign','#arkitekturer','#arkitektur/wyvern','#kvalitet']){await page.goto(url+r);await page.locator('h1').first().waitFor();await page.waitForTimeout(500);await wide(page);if(r==='#sammenlign')await shot(page,'compare-'+w)}}
-    await context.close();assert.deepEqual(errors,[]);console.log('PASS all screens, no page errors')
+    await context.close()
+    // 13. Four angles per age. Generated pixels and owner replies stay in an isolated test browser.
+    const {context:refContext,page:refs}=await open(320,568)
+    await refs.goto(url+'#pipeline')
+    await refs.locator('#modellfiler').waitFor({state:'attached'})
+    assert.equal(await refs.getByText('Modellreferanser',{exact:true}).count(),0)
+    await refs.evaluate(async()=>{
+      const ws=await (await import('./studio.mjs')).studio()
+      for(const age of ['baby','young']){
+        const files=[]
+        for(const view of ['front','left','back','right']){
+          const c=document.createElement('canvas');c.width=256;c.height=view==='front'||view==='back'?256:192
+          const g=c.getContext('2d');g.fillStyle=age==='baby'?'#FA9':'#FD6';g.fillRect(0,0,c.width,c.height)
+          g.fillStyle='#163042';g.font='24px sans-serif';g.fillText(view,20,80)
+          const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'))
+          files.push({role:'view',view,name:view+'.png',ext:'png',bytes:blob.size,hash:await ws.addFile(blob)})
+        }
+        await ws.save('version',{id:'version-classic-'+age+'-turn-a',lab:'assets',kind:'turnaround',arch:'classic',age,
+          name:'Classic · '+(age==='baby'?'Baby':'Juvenile'),letter:'A',stage:'testing',by:'QA',files})
+      }
+    })
+    const openSet=age=>refs.locator('a[href="#pipeline?views=version-classic-'+age+'-turn-a"]').click()
+    const approve=refs.getByRole('button',{name:'Godkjenn',exact:true}),undo=refs.getByRole('button',{name:'Angre',exact:true})
+    await openSet('baby');await approve.waitFor()
+    const angles=refs.locator('button.tile')
+    assert.deepEqual(await angles.locator('strong').allTextContents(),['Forfra','Venstre side','Bakfra','Høyre side'])
+    for(const [width,height] of [[320,568],[568,320],[390,844]]){
+      await refs.setViewportSize({width,height})
+      await refs.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))})
+      await wide(refs)
+      await shot(refs,'turnaround-'+width,true)
+      assert.ok(await angles.evaluateAll(nodes=>nodes.length===4&&nodes.every(n=>n.offsetHeight>=44&&n.querySelector('img').naturalWidth===256)))
+      assert.ok(await angles.evaluateAll(nodes=>nodes.every(n=>{
+        const label=n.querySelector('strong').getBoundingClientRect()
+        return label.height>0&&label.top>=n.querySelector('img').getBoundingClientRect().bottom-1&&label.bottom<=n.getBoundingClientRect().bottom-2
+      })),'all four captions fit below the images and inside their buttons')
+    }
+    await angles.first().click();await refs.getByRole('dialog').getByRole('img').waitFor();await wide(refs)
+    await refs.getByRole('dialog').getByRole('button',{name:'Lukk'}).click()
+    await approve.click();await undo.waitFor()
+    await refs.goto(url+'#pipeline');await openSet('young');await approve.waitFor()
+    await refs.getByRole('heading',{name:'Classic · Juvenile · A',exact:true}).waitFor()
+    await refs.goto(url+'#pipeline');await openSet('baby');await undo.click()
+    await refs.getByRole('dialog').getByRole('button',{name:'Angre'}).click();await approve.waitFor()
+    // A deep link can arrive before the set. A mismatched size prevents approval.
+    await refs.goto(url+'#pipeline?views=version-classic-baby-turn-b')
+    await refs.getByText(/Denne versjonen finnes ikke/).waitFor()
+    await refs.evaluate(async()=>{
+      const ws=await (await import('./studio.mjs')).studio(),v=ws.get('version-classic-baby-turn-a')
+      const files=v.files.map((f,i)=>i?f:{...f,bytes:f.bytes+1})
+      await ws.save('version',{...v,id:'version-classic-baby-turn-b',letter:'B',files})
+    })
+    await refs.getByText(/Kunne ikke hente og kontrollere/).waitFor()
+    assert.equal(await approve.count(),0)
+    await refContext.close();console.log('PASS four private angles, isolated ages, owner approval, withdrawal and blocked invalid bytes')
+    assert.deepEqual(errors,[]);console.log('PASS all screens, no page errors')
   }catch(e){console.log('Page errors:',errors.slice(0,5),'Said:',await last?.locator('.said').allInnerTexts().catch(()=>[]),last?.url());await last?.screenshot({path:path.join(out,'failed.png')}).catch(()=>{});throw e}finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
