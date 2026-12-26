@@ -44,7 +44,11 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 - Fargebytte på kroppen.
 - En modell som står feil vei, blir oppdaget: 40 % av beina lå inni kroppen, mot 100 % når den står riktig.
 - Resultatet åpnes i Three.js som én drage, ett materiale og ett tegnekall.
-- Classic v1 blunker i begge viserne. Blunket må kalibreres på nytt for hver ny modellfil.
+- Classic v1 og v2 blunker i begge viserne. SHA-256 i `data/eyelids.json` velger uttrykket. En ukjent fil får ikke ansiktet til en annen drage.
+- I v2 er den nedskalerte teksturen på 1024 × 1024 erstattet av originalens JPEG på 2048 × 2048. De øvrige 388 dataområdene i GLB er identiske. 1 090 012 → 1 609 132 byte. Test teksturminne på telefon før dette blir standard.
+- Viseren legger på to buede øyne med hudens egne vekter, bevegelige pupiller, blunk, smil, to små tenner og varmere materialer. Med ansiktet blir det 20 864 trekanter og tre tegnekall for selve dragen. GLB-filen alene har 19 950 trekanter. Ingen kjevebevegelse ennå.
+- Prøv «Ansikt» i Playground med v2 mot v1. Sammenlign foran, fra begge sider og under bitt. Øyne ble justert i tre runder for å få bort en knekk i pupillen og en strek ved øyekroken. Noen få små punkt i øyehviten gjenstår fra én sidevinkel.
+- Separat privat Blender-kopi uten rigg i `rigged/2026-12-26-classic-2/`. 14 256 av 19 950 trekanter er slått sammen parvis uten endring av UV-er eller opprinnelig triangulering ved kontroll i Blender 4.3.2. Det er fortsatt 5 694 trekanter igjen, og nettet trenger tilpassede kantløkker før det kan brukes til en ny ansiktsrigg.
 
 **Begrensninger**
 

@@ -2,7 +2,7 @@
 // lights and clock. Two models in one canvas means one graphics context, which
 // is what a phone can afford.
 import * as T from 'three'
-import {blinkClock,eyelids} from '../../production/apps/playground/blink'
+import {attachFace} from '../../production/apps/playground/face'
 import eyes from '../../production/data/eyelids.json'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {makeDragon} from '../lab/bloodline/dragon'
@@ -12,7 +12,7 @@ import {facts} from './facts'
 import {dispose,type Opened} from './files'
 
 export type Source=({type:'file'}&Opened)|{type:'dragon',id:string,stage:number,small?:boolean}|{type:'building',id:string,level?:number}
-type Pane={blink?:ReturnType<typeof blinkClock>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
+type Pane={blink?:ReturnType<typeof attachFace>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
 export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0,0],back:[180,0],left:[-90,0],right:[90,0],top:[0,89.9],under:[0,-60]}
 // "Fly", "Flight" and "flight_loop" are the same movement in two files.
 const moves:[string,RegExp][]=[['strike',/strike|attack|bite|angrep/i],['flight',/fl(y|ight)|glide|hover/i],['walk',/walk|gå\b/i],['idle',/idle|rest|stand|hvile/i]]
@@ -38,7 +38,7 @@ export function createInspector(){
   let room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
-  let syncPhase=false
+  let syncPhase=false,portrait=false
   const still=matchMedia('(prefers-reduced-motion: reduce)');playing=!still.matches
   let listen:(p:number,playing:boolean)=>void=()=>{}
   const scenes=[0,1].map(()=>{
@@ -47,20 +47,14 @@ export function createInspector(){
     s.add(sky,sun,sun.target,rim,floor,grid);return {s,sky,sun,rim,floor,grid}
   })
   function open(source:Source,rigHash?:string):Pane{
-    let blink:ReturnType<typeof blinkClock>|undefined
+    let blink:ReturnType<typeof attachFace>|undefined
     let root:T.Object3D,play:Pane['play']=()=>{},list:string[]=[],length=(_:string)=>1,own=false,free=()=>{}
     if(source.type==='file'){
       root=source.root;own=true;free=()=>dispose(root)
       // File panes own their freshly opened materials and dispose them on close.
       if(rigHash&&Object.hasOwn(eyes,rigHash)){
-        const shape=eyes[rigHash as keyof typeof eyes],clock=blinkClock()
-        root.traverse(o=>{
-          if(!(o instanceof T.SkinnedMesh))return
-          for(const material of [o.material].flat())if(material instanceof T.MeshStandardMaterial){
-            eyelids(material,shape,clock.amount)
-            blink=clock
-          }
-        })
+        blink=attachFace(root,eyes[rigHash as keyof typeof eyes])
+        free=()=>{blink?.dispose();dispose(root)}
       }
       const mixer=new T.AnimationMixer(root),byName=new Map<string,T.AnimationClip>()
       source.clips.forEach((c,i)=>{let n=c.name||'Animasjon '+(i+1);while(byName.has(n))n+=' ’';byName.set(n,c)})
@@ -127,9 +121,22 @@ export function createInspector(){
       const move=own(p,clip);p.play(move,move&&phase!==null?phase*p.length(move):clock)
       const ground=p.box.min.y*p.home.scale.x;S.floor.position.set(centre.x,ground,centre.z);S.floor.scale.setScalar(r*2);S.grid.position.set(0,ground+.0005*r,0)
       const step=10**Math.round(Math.log10(r/6));S.grid.scale.setScalar(step)
+      // Only the two registered Classic skins have this calibrated head centre.
+      // Follow the bone instead of keeping the original centre through a bite.
+      let frame=reach,dist=d
+      if(portrait&&p.blink){
+        p.home.updateMatrixWorld(true)
+        const skin=p.root.getObjectByProperty('isSkinnedMesh',true) as T.SkinnedMesh
+        const {bones,boneInverses}=skin.skeleton,index=bones.findIndex(x=>x.name==='head')
+        if(index>=0){
+          centre.set(2.2,3.12,0).applyMatrix4(skin.bindMatrix).applyMatrix4(boneInverses[index]).applyMatrix4(bones[index].matrixWorld)
+          frame=max(1.02,1.26/ratio)*p.home.scale.x
+          dist=frame/half+.25
+        }
+      }
       const look=centre.add(right.multiplyScalar(pan.x*r)).add(up.multiplyScalar(pan.y*r)),cam=set.projection==='ortho'?flat:eye
-      const far=set.projection==='ortho'?d*2:d/zoom;cam.position.set(sin(a)*cos(b),sin(b),cos(a)*cos(b)).multiplyScalar(far).add(look);cam.up.set(0,1,0);cam.lookAt(look);cam.near=max(r*.002,far-wide*2.5-r);cam.far=far+wide*3+r*3
-      if(cam===eye)eye.aspect=ratio;else{const y=reach/zoom;flat.top=y;flat.bottom=-y;flat.left=-y*ratio;flat.right=y*ratio}
+      const far=set.projection==='ortho'?d*2:dist/zoom;cam.position.set(sin(a)*cos(b),sin(b),cos(a)*cos(b)).multiplyScalar(far).add(look);cam.up.set(0,1,0);cam.lookAt(look);cam.near=max(r*.002,far-wide*2.5-r);cam.far=far+wide*3+r*3
+      if(cam===eye)eye.aspect=ratio;else{const y=frame/zoom;flat.top=y;flat.bottom=-y;flat.left=-y*ratio;flat.right=y*ratio}
       cam.updateProjectionMatrix()
       const c=mid[i];S.sun.position.set(sin(a-.6)*1.4,2,cos(a-.6)*1.4).multiplyScalar(r).add(c);S.sun.target.position.copy(c);S.rim.position.set(-sin(a),.5,-cos(a)).multiplyScalar(r).add(c)
       Object.assign(S.sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:r*.1,far:r*6});S.sun.shadow.normalBias=r*.004;S.sun.shadow.camera.updateProjectionMatrix()
@@ -193,7 +200,9 @@ export function createInspector(){
     blink:()=>panes.forEach(p=>p?.blink?.trigger()),
     settings(x:Partial<Settings>){set={...set,...x};el.style.background='radial-gradient(circle at 50% 35%,'+(backgrounds[set.background]||backgrounds.sky).join(',')+')';dress();return set},
     get current(){return {...set}},
-    view(name:string){[yaw,pitch]=views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
+    canFocusFace:()=>panes.some(p=>p?.blink)&&panes.every(p=>!p||p.blink),
+    view(name:string){if(name==='face'||name==='threequarter')portrait=name==='face'&&api.canFocusFace()
+      ;[yaw,pitch]=portrait&&name==='face'?[34,3]:views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
     clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>move(m)===move(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
     clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,

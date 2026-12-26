@@ -230,6 +230,15 @@
       "lesson": "Sjekk den eksporterte GLB-filen ved samme prosent av vingeslaget. Se både etter åpne kanter og trekanter som skjærer hverandre før du velger en penere søm.",
       "evidence": "Lokal Blender-prøve på Strider. Etter sammenslåing av identiske posisjoner gikk åpne kanter fra 11 til 0, men mulige skjæringer mellom trekantpar uten felles hjørner økte fra 17 til 106 i grunnposen. Prøven ble lagt bort.",
       "lives": "docs/DEVELOPMENT_CENTER.md"
+    },
+    {
+      "id": "classic-keep-texture",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["øyne", "tekstur", "classic", "fbx", "glb", "texture"],
+      "lesson": "Sjekk det innbakte bildet i kilden før ny generering. Test høyere oppløsning og et eget øyelag i samme utsnitt, hver for seg.",
+      "evidence": "Classic hadde JPEG på 2048 × 2048 i FBX og 1024 × 1024 i GLB. Vi byttet bare bildet. De andre 388 dataområdene er identiske.",
+      "lives": "docs/DRAGON_FACTORY.md"
     }
   ]
 }

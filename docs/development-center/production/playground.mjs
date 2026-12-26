@@ -106,10 +106,13 @@ export function playground(q,id){
           const titleText=el('div',{class:'rig-title'},el('strong',{},other?'Felles tidslinje':title(m)),pct)
           const controls=el('div',{class:'rig-controls'},titleText,time,clipper,
             choices('Hastighet',[[.25,'¼'],[.5,'½'],[1,'Vanlig']],1,x=>box.speed(Number(x))),
-            el('div',{class:'actions'},box.canBlink()&&button('Blunk',()=>box.blink()),button(pose?'Til funnet':'Nullstill kamera',reset),
+            el('div',{class:'actions'},box.canFocusFace()&&button('Ansikt',()=>box.view('face')),
+              box.canFocusFace()&&button('Hele dragen',()=>{box.view('threequarter');box.zoom(1.18)}),
+              box.canBlink()&&button('Blunk',()=>box.blink()),button(pose?'Til funnet':'Nullstill kamera',reset),
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
               button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
-            el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':''))
+            el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':'',
+              picks.some(x=>key(x)==='classic-adult-base@2')?' På Classic v2 legger viseren til øyne, smil og tenner. GLB-filen har originalteksturen på 2048 × 2048.':''))
           fill(panel,host,controls)
           const version=ready.get(m)
           const context=()=>title(m)+' · '+(moves[clip]||clip)+' · '+position+' %'+(other?' · mot '+title(other):'')

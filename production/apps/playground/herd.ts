@@ -2,13 +2,13 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-import { blinkClock, type Eyelids, eyelids } from './blink.ts'
+import { attachFace, type Face } from './face.ts'
 
 export type Dragon = {
   scene: T.Object3D
   clips: T.AnimationClip[]
   walkSpeed: number
-  eyes?: Eyelids | undefined
+  eyes?: Face | undefined
 }
 export type Actor = {
   root: T.Object3D
@@ -18,7 +18,7 @@ export type Actor = {
   stop(): void
 }
 
-export async function load(bytes: ArrayBuffer, walkSpeed: number, eyes?: Eyelids): Promise<Dragon> {
+export async function load(bytes: ArrayBuffer, walkSpeed: number, eyes?: Face): Promise<Dragon> {
   const gltf = await new GLTFLoader().parseAsync(bytes, '')
   gltf.scene.traverse((o) => {
     if (!(o instanceof T.SkinnedMesh)) return
@@ -39,7 +39,6 @@ export async function load(bytes: ArrayBuffer, walkSpeed: number, eyes?: Eyelids
 export function actor(dragon: Dragon, alone = false): Actor {
   const root = clone(dragon.scene)
   const own: { dispose(): void }[] = []
-  const blink = blinkClock()
   const eyes = dragon.eyes
   if (alone || eyes) {
     root.traverse((o) => {
@@ -57,11 +56,11 @@ export function actor(dragon: Dragon, alone = false): Actor {
         material.map = copy
         own.push(copy, { dispose: () => (canvas.width = 0) })
       }
-      if (eyes) eyelids(material, eyes, blink.amount)
       o.material = material
       own.push(material)
     })
   }
+  const face = eyes ? attachFace(root, eyes) : undefined
   const mixer = new T.AnimationMixer(root)
   let now: T.AnimationAction | undefined
   const play = (name: string) => {
@@ -83,12 +82,13 @@ export function actor(dragon: Dragon, alone = false): Actor {
   return {
     root,
     play,
-    blink: blink.trigger,
+    blink: () => face?.trigger(),
     update: (dt) => {
       mixer.update(dt)
-      if (eyes) blink.update(dt)
+      face?.update(dt)
     },
     stop: () => {
+      face?.dispose()
       mixer.stopAllAction()
       mixer.uncacheRoot(root)
       // Every copy has a small picture of its bones on the graphics card.
