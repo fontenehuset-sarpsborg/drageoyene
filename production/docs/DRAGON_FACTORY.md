@@ -44,7 +44,10 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 - Fargebytte på kroppen.
 - En modell som står feil vei, blir oppdaget: 40 % av beina lå inni kroppen, mot 100 % når den står riktig.
 - Resultatet åpnes i Three.js som én drage, ett materiale og ett tegnekall.
-- Classic v1 og v2 blunker i begge viserne. SHA-256 i `data/eyelids.json` velger uttrykket. En ukjent fil får ikke ansiktet til en annen drage.
+- Classic 2.1 er v3 i registeret. I første forsøk ga jevnere former nye kryss i gange og vingeslag. I andre forsøk byttet ett kryss trekant ved 35 % av vingeslaget. I tredje forsøk ble også området rundt disse trekantene låst. Sammenlignet med v2 har v3 samme kryss i alle 370 målte posisjoner, med opptil 21 i gange, 137 i bitt og 178 i vingeslag. Bevegelsene trenger fortsatt arbeid.
+- Bare posisjoner og normaler er endret i modelldataene. Gjennomsnittlig vinkel mellom naboflater gikk fra 12,00 til 10,71 grader. Volumet sank med 0,88 %. Åtte hjørnenormaler pekte inn i flater før, nå ingen. I begge visere dempes også bakte skygger under haken og feil farge ved vingefestene. Bildet i filen er urørt.
+- I Playground velger du v3 mot v2 og «Uten farger» for å se grunnformen uten øyne og tenner. «Vis farger» henter tilbake materialene i samme positur. «Blunk» gjør det samme før øynene lukkes.
+- Classic v1, v2 og v3 blunker i begge viserne. SHA-256 i `data/eyelids.json` velger uttrykket. En ukjent fil får ikke ansiktet til en annen drage.
 - I v2 er den nedskalerte teksturen på 1024 × 1024 erstattet av originalens JPEG på 2048 × 2048. De øvrige 388 dataområdene i GLB er identiske. 1 090 012 → 1 609 132 byte. Test teksturminne på telefon før dette blir standard.
 - Viseren legger på to buede øyne med hudens egne vekter, bevegelige pupiller, blunk, smil, to små tenner og varmere materialer. Med ansiktet blir det 20 864 trekanter og tre tegnekall for selve dragen. GLB-filen alene har 19 950 trekanter. Ingen kjevebevegelse ennå.
 - Prøv «Ansikt» i Playground med v2 mot v1. Sammenlign foran, fra begge sider og under bitt. Øyne ble justert i tre runder for å få bort en knekk i pupillen og en strek ved øyekroken. Noen få små punkt i øyehviten gjenstår fra én sidevinkel.

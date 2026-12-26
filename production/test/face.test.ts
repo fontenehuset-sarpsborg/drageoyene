@@ -7,7 +7,7 @@ import profiles from '../data/eyelids.json' with { type: 'json' }
 
 const profile = { profile: 'ember-v2' }
 
-test('only Classic 2 uses the new face and both skins keep the original source', () => {
+test('Classic 2.0 and 2.1 retain the original source and select distinct finishes by file', () => {
   const entries = assets.assets.filter((x) => x.id === 'classic-adult-base')
   const first = entries.find((x) => x.version === 1)
   const next = entries.find((x) => x.version === 2)
@@ -20,6 +20,17 @@ test('only Classic 2 uses the new face and both skins keep the original source',
       .filter(([, v]) => 'profile' in v && v.profile === profile.profile)
       .map(([id]) => id),
     [next.file.sha256],
+  )
+  const fair = entries.find((x) => x.version === 3)
+  assert.ok(fair)
+  assert.deepEqual(fair.source, first.source)
+  assert.deepEqual(fair.clips, first.clips)
+  assert.equal(fair.triangles, first.triangles)
+  assert.deepEqual(
+    Object.entries(profiles)
+      .filter(([, v]) => 'profile' in v && v.profile === 'ember-v21')
+      .map(([id]) => id),
+    [fair.file.sha256],
   )
   const original = profiles[first.file.sha256 as keyof typeof profiles]
   assert.ok(original && 'center' in original)
@@ -93,4 +104,29 @@ test('an unknown profile or missing head fails before attaching anything', () =>
   assert.throws(() => attachFace(mesh, profile), /does not match/)
   assert.deepEqual(mesh.children, [head])
   assert.equal(head.children.length, 0)
+})
+
+test('the new finish is reversible and shares the smile coordinates without affecting 2.0', () => {
+  const { mesh } = fixture()
+  const mat = mesh.material,
+    key = mat.customProgramCacheKey()
+  const keys = new Set([key])
+  for (const name of ['ember-v21', 'ember-v2']) {
+    const f = attachFace(mesh, { profile: name })
+    const shader = {
+      uniforms: {},
+      vertexShader: T.ShaderLib.standard.vertexShader,
+      fragmentShader: T.ShaderLib.standard.fragmentShader,
+    } as T.WebGLProgramParametersWithUniforms
+    mat.onBeforeCompile(shader, {} as T.WebGLRenderer)
+    assert.match(shader.fragmentShader, /smileFeather/)
+    assert.equal(shader.fragmentShader.includes('edgeLight'), name === 'ember-v21')
+    assert.equal(shader.fragmentShader.match(/varying vec3 vSmile/g)?.length, 1)
+    assert.equal(mat.roughness, name === 'ember-v21' ? 0.94 : 0.78)
+    keys.add(mat.customProgramCacheKey())
+    f.dispose()
+    assert.equal(mat.roughness, 1)
+    assert.equal(mat.customProgramCacheKey(), key)
+  }
+  assert.equal(keys.size, 3)
 })

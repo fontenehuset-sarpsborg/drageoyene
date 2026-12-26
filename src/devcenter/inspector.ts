@@ -85,6 +85,11 @@ export function createInspector(){
     for(const [m,mat] of p.saved)m.material=mat
     p.saved.clear()
     p.root.traverse(o=>{const m=o as T.Mesh;if(!m.isMesh)return;const list=[m.material].flat() as any[]
+      // Compare the underlying skin alone. Remove the viewer's optional facial meshes.
+      if(p.blink&&(m.name==='ClassicEyes'||m.name==='ClassicTeeth')){
+        m.visible=back||set.textures
+        if(!m.visible)return
+      }
       if(!back&&!set.textures){p.saved.set(m,m.material);m.material=clay;return}
       for(const x of list)if('wireframe' in x)x.wireframe=!back&&set.wireframe})
     clay.wireframe=!back&&set.wireframe&&!set.textures

@@ -46,6 +46,67 @@ export function finishPaint(material: T.MeshStandardMaterial) {
   }
 }
 
+// Install after attachSmile so the paint shares its undeformed position.
+// The texture and socket overlays stay untouched. All colors are linear RGB.
+function finishGlaze(material: T.MeshStandardMaterial) {
+  const before = material.onBeforeCompile
+  const key = material.customProgramCacheKey
+  const previous = key.call(material)
+  const roughness = material.roughness
+  material.roughness = 0.94
+  material.customProgramCacheKey = () => `${previous}:warm-paint-21`
+  material.onBeforeCompile = function (shader, renderer) {
+    before.call(this, shader, renderer)
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      vec3 dye=diffuseColor.rgb;
+      vec3 p=vec3(vSmile.xy,abs(vSmile.z));
+      // Paint over a few stray gold texels where the wings join the neck.
+      vec3 offset=(p-vec3(1.40,2.298,.558))*vec3(2.6,4.15,4.5);
+      offset.yz+=offset.x*vec2(.58,-.86);
+      dye=mix(dye,vec3(.409,.027,.024)+vec3(.108,.010,-.007)*offset.x,1.-smoothstep(.91,1.92,dot(offset,offset)));
+      // Lift the jaw's baked shadow. Keep the dark lip, dorsal red and gold.
+      float tone=dye.g/max(.03,dye.r);
+      float cheek=smoothstep(1.73,2.08,p.x)*smoothstep(2.39,2.68,p.y)*(1.-smoothstep(3.,3.13,p.y));
+      float ivory=smoothstep(.18,.34,tone)*smoothstep(.08,.24,dye.r);
+      float scarlet=(1.-smoothstep(.066,.14,tone))*smoothstep(.114,.287,dye.r)*(1.-smoothstep(.54,1.15,dye.b/max(.005,dye.g)));
+      vec3 cream=mix(dye,vec3(1.,.73,.399),.40*(1.-smoothstep(.21,1.,dye.r)));
+      cream=mix(cream,vec3(1.,.694,.394),.82*cheek);
+      vec3 red=mix(dye,vec3(.554,.034,.017),.49-.23*smoothstep(2.2,3.,p.y));
+      diffuseColor.rgb=mix(mix(dye,cream,ivory),red,scarlet);
+    `,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `
+      #include <emissivemap_fragment>
+      totalEmissiveRadiance+=diffuseColor.rgb*vec3(.096,.048,.024);
+    `,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+      // Warm rim from the upper left and a softer reflection below.
+      float edgeLight=1.-smoothstep(.06,.46,abs(normal.z));
+      float warmEdge=smoothstep(-.33,.9,normal.y-.51*normal.x);
+      outgoingLight+=edgeLight*warmEdge*vec3(.478,.166,.042)*smoothstep(.04,.24,dye.r);
+      outgoingLight+=diffuseColor.rgb*vec3(.178,.091,.012)*(1.-smoothstep(-.8,.1,normal.y));
+      #include <opaque_fragment>
+    `,
+      )
+  }
+  material.needsUpdate = true
+  return () => {
+    material.onBeforeCompile = before
+    material.customProgramCacheKey = key
+    material.roughness = roughness
+    material.needsUpdate = true
+  }
+}
+
 // Called once per actor, after the owning viewer has isolated its materials.
 // Gather the original skin first. New lashes and teeth must never be visited as bodies.
 export function attachFace(root: T.Object3D, shape: Face) {
@@ -57,7 +118,7 @@ export function attachFace(root: T.Object3D, shape: Face) {
   if ('profile' in shape) {
     const mesh = skins[0]
     if (
-      shape.profile !== 'ember-v2' ||
+      (shape.profile !== 'ember-v2' && shape.profile !== 'ember-v21') ||
       skins.length !== 1 ||
       !mesh ||
       !(mesh.material instanceof T.MeshStandardMaterial) ||
@@ -66,7 +127,7 @@ export function attachFace(root: T.Object3D, shape: Face) {
       throw new Error('Face profile does not match this skin')
     const eyes = attachEyes(mesh, clock.amount)
     const smile = attachSmile(mesh)
-    const restore = finishPaint(mesh.material)
+    const restore = shape.profile === 'ember-v21' ? finishGlaze(mesh.material) : finishPaint(mesh.material)
     return {
       ...clock,
       get active() {
