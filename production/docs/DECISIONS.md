@@ -2,6 +2,14 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Visuell variasjon og vekst · 26. desember 2026
+
+Eieren prioriterer det visuelle nå og flytter gjennomgangen av balanse til kampfasen. Eieren vil at vi tar hensyn til Baby og Young i planleggingen. Deler skal kunne tilpasses flere typer og kroppsformer. Eieren ønsker senere en figurbygger for testing. [Arbeidsplanen for Species Creator](SPECIES_CREATOR.md) er et forslag fra ChatGPT. Antall, rekkefølge i prøven, vekst og pynt er åpne. Elementutkastet beholdes.
+
+## Dragon Element Foundation 1.0 · 26. desember 2026
+
+Eieren valgte Ild, Vann, Natur, Lyn, Røyk, Mørke, Jord, Lys, Is, Vind, Damp, Stein, Metall, Sand, Lava, Gift, Psyke og Kaos til første gjennomgang. Eieren skal prøve balansen i Dev Studio før noe låses. ChatGPT foreslår en redigerbar matrise og lar rekkefølgen prege utseendet uten å endre forsvaret. [Elementer](ELEMENTS.md) beskriver utkastet. Ingen regel om kampskade eller arter er vedtatt.
+
 ## Utvalg av typer og Classic i Dev Studio · 26. desember 2026
 
 Eieren vil prøve Classic direkte i Dev Studio og vurdere hvilke typer som skal brukes før arbeidet med balanse og nye moduler. Én drage kan ha én eller to typer. Et angrep skal senere kunne slå ulikt ut mot ulike forsvarstyper. Valg i typevelgeren er et utkast. ChatGPT holder dem adskilt fra spilldata, visuelle varianter og godkjenninger.

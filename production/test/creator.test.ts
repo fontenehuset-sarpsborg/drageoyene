@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { actions, livingFrame, start } from '../apps/playground/living.ts'
-import { base, preset, readRecipe, themes } from '../apps/playground/recipe.ts'
+import { base, looks, preset, readRecipe, themes } from '../apps/playground/recipe.ts'
+import { createSteam } from '../apps/playground/steam.ts'
 import { createTip, reshapeTail } from '../apps/playground/tail.ts'
 import register from '../data/assets.json' with { type: 'json' }
 import eyes from '../data/eyelids.json' with { type: 'json' }
@@ -18,17 +19,33 @@ test('creator binds one calibrated revision with eyes and the expected triangle 
 })
 test('all independent anatomy and palette selections survive a JSON round trip', () => {
   const seen = new Set<string>()
-  for (const coat of themes)
+  for (const coat of looks)
     for (const horns of themes)
       for (const neck of themes)
         for (const back of [...themes, 'none'])
           for (const tail of [...themes, 'bare']) {
-            const draft = { ...preset(coat), horns, neck, back, tail }
+            const draft = { ...preset(coat), coat, horns, neck, back, tail }
             const text = JSON.stringify(draft)
             assert.deepEqual(readRecipe(text), draft)
             seen.add(text)
           }
-  assert.equal(seen.size, 432)
+  assert.equal(seen.size, 2000)
+  assert.equal([...seen].filter((text) => !text.includes('steam')).length, 432)
+})
+test('element studies reuse slots and keep palette and playing state separate', () => {
+  const solo = preset('steam')
+  const fire = preset('fire')
+  const hybrid = preset('fire-steam')
+  assert.equal(hybrid.back, solo.back)
+  assert.equal(hybrid.neck, solo.neck)
+  assert.equal(hybrid.horns, fire.horns)
+  assert.equal(hybrid.tail, fire.tail)
+  assert.notEqual(solo.tail, fire.tail)
+  assert.notEqual(hybrid.coat, fire.coat)
+  assert.notEqual(hybrid.coat, solo.coat)
+  assert.equal(readRecipe(JSON.stringify(hybrid)).coat, 'fire-steam')
+  for (const key of ['horns', 'neck', 'back', 'tail'])
+    assert.throws(() => readRecipe(JSON.stringify({ ...hybrid, [key]: 'fire-steam' })))
 })
 test('incomplete, incompatible, non-finite and stateful drafts cannot be imported', () => {
   const r = preset('fire')
@@ -170,4 +187,54 @@ test('a synthetic twelve-sided cut closes in the skin without editing the source
     edges.set(key, (edges.get(key) ?? 0) + (a < b ? 1 : -1))
   }
   for (const balance of edges.values()) assert.equal(balance, 0)
+})
+
+test('steam can come from either socket family, dies out, restores on seek and keeps a solid tail', () => {
+  const steam = createSteam()
+  const tip = createTip()
+  const frame = (action: typeof start.action, time: number, reduced = false) =>
+    livingFrame(preset('steam'), { ...start, action, time, reduced }).element
+  const standing = frame('idle', 0.42)
+  const fallen = frame('defeat', 4)
+  steam.pose(standing, false, false)
+  assert.equal(steam.mist.visible, false)
+  for (const [back, tail] of [
+    [true, false],
+    [true, true],
+    [false, true],
+  ] as const) {
+    steam.pose(standing, back, tail)
+    assert.equal(steam.mist.visible, true)
+    const u = steam.mist.material.uniforms
+    const first = u.flow?.value.clone()
+    assert.equal(first.z, Number(back))
+    assert.equal(first.w, Number(tail))
+    steam.pose(frame('dash', 0.46), back, tail)
+    assert.ok(u.pulse?.value.x > 0)
+    steam.pose(fallen, back, tail)
+    assert.equal(steam.mist.visible, false)
+    steam.pose(frame('revive', 0), back, tail)
+    assert.equal(steam.mist.visible, false)
+    steam.pose(frame('revive', 1.4), back, tail)
+    assert.equal(steam.mist.visible, true)
+    steam.pose(frame('idle', 1, true), back, tail)
+    assert.equal(u.flow?.value.x, 0)
+    steam.pose(standing, back, tail)
+    assert.deepEqual(u.flow?.value, first)
+  }
+  tip.pose('steam', fallen, 1)
+  assert.equal(tip.root.children.filter((t) => t.visible).length, 1)
+  tip.pose('fire', fallen, 1)
+  assert.equal(tip.root.children.filter((t) => t.visible).length, 0)
+  tip.pose('steam', standing, 0)
+  const a = tip.source(new T.Vector3())
+  tip.root.position.y += 0.5
+  const b = tip.source(new T.Vector3())
+  assert.ok(Math.abs(b.y - a.y - 0.5) < 1e-6)
+  let events = 0
+  steam.mist.geometry.addEventListener('dispose', () => events++)
+  steam.mist.material.addEventListener('dispose', () => events++)
+  steam.dispose()
+  assert.equal(events, 2)
+  tip.dispose()
 })

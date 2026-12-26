@@ -233,7 +233,7 @@ export function typeChooser(q=new URLSearchParams()){
     el('div',{class:'type-top'},el('a',{class:'back',href:'#oversikt'},'‹ Oversikt'),el('span',{},'DESIGNUTKAST')),
     el('h1',{},'Velg dragetyper'),
     el('p',{},'Kryss av alle typene du vil vurdere. Hver drage kan ha én eller to. Valgene endrer ingenting i spillet.'),
-    toolbar,status,reviewBox.panel,
+    toolbar,status,reviewBox.panel,el('a',{class:'ef-entry',href:'#elementer'},'Prøv balansen for de 18 typene ›'),
     el('div',{class:'type-filters'},search,group,clear),
     el('div',{class:'type-overview'},hits,suggest,rationale),sections.map(s=>s.node))
 }

@@ -1,12 +1,14 @@
 // Only author choices belong here. Camera, clip, combat state, meshes and
 // filenames are session data. The rig adapter owns the meaning of each slot.
-export const themes = ['fire', 'tide', 'grove'] as const
+export const themes = ['fire', 'tide', 'grove', 'steam'] as const
+export const looks = [...themes, 'fire-steam'] as const
+export type Look = (typeof looks)[number]
 export type Theme = (typeof themes)[number]
 export const base = 'classic-adult-base@8'
 export type Recipe = {
   version: 1
   base: typeof base
-  coat: Theme
+  coat: Look
   horns: Theme
   neck: Theme
   back: Theme | 'none'
@@ -16,7 +18,10 @@ export type Recipe = {
   motion: number
   particles: number
 }
-export function preset(theme: Theme): Recipe {
+export function preset(theme: Look): Recipe {
+  // The hybrid is a visual recipe, not an extra combat type or a new rig.
+  if (theme === 'fire-steam') return { ...preset('steam'), coat: theme, horns: 'fire', tail: 'fire' }
+
   return {
     version: 1,
     base,
@@ -56,7 +61,8 @@ export function readRecipe(text: string): Recipe {
   if (
     r.version !== 1 ||
     r.base !== base ||
-    ![r.coat, r.horns, r.neck].every((t) => themes.includes(t)) ||
+    !looks.includes(r.coat) ||
+    ![r.horns, r.neck].every((t) => themes.includes(t)) ||
     (r.back !== 'none' && !themes.includes(r.back)) ||
     (r.tail !== 'bare' && !themes.includes(r.tail)) ||
     !within(r.size, 0.55, 1.4) ||
