@@ -6,9 +6,13 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle sju Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. Ingen av pilotene har baby ennå.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. Ingen av pilotene har baby ennå.
 
 ## Sist levert
+
+- **Classic 2.8** er v8 i Playground. Fem nye klipp med felles overganger, samme 12 776 trekanter, 42 bein, fire ansiktsformer og seks bakkeklipp som v7. Private 2K- og 4K-filer kan bygges på nytt. 2K er 2 054 572 byte. Både filstørrelse og tekstur er over foreløpig mål. Ingen endringer i kamp eller spillerdata.
+- Første prøve hadde lite vingespenn. Andre åpnet vingene mer. Tredje skilte flyging fra sveving med framoverlent kropp, krenging og samordnede nøkkelbilder for fotkontakt. Se gliding litt ovenfra. Vingen går delvis i ett med kroppen fra siden.
+- Kontrolløren review28 sammenlignet med stilarket og v7. Ingen avvik i de 16 skjøtene i lufta. Ingen kryss i 2 256 positurer og 2 160 prøver av blandinger. Knappene ble større etter kontroll på 320 px. Smart Sync avviste en skadet fil og beholdt v7. Fysisk telefon og jobb-PC gjenstår.
 
 - **Classic 2.7** er v7 i Playground. Fire ansiktsformer er med i alle seks klipp i GLB-filen. Blikk og blunk legges til av viseren. 2.6 er bevart. Samme 12 776 trekanter og 42 bein. 2K-filen er 1 869 992 byte, opp 33 808. 4K og oppskrift ligger privat i `rigged/2026-12-26-classic-27/`. Se [animasjoner](docs/ANIMATIONS.md).
 - Første brynsløft strakte den malte pupillen. Andre forsøk flyttet færre punkter rundt øyet. Tredje løftet innerkanten og munnviken og fjernet ekstra utvidelse i viseren. Målt endring av proporsjoner i flaten under høyre iris ved fullt løft gikk fra 36,8 til 16,0 til 7,2 %. Det er et mål i modellen før lys og kamera.
@@ -18,7 +22,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - Tredje utgave av vingereaksjonen løfter også spissen. Ingen kryss i 1 330 poseringer og 1 800 målepunkter i overganger. Største avvik under bakken var 0,00156 enheter fra bitt til skvett. Uavhengig AI-kontroll mot konseptarket og 2.5 i Chromium er godkjent for denne prøven. Brynene er fortsatt faste. 2K er over foreløpig 1K-mål.
 
 - **Dev Studio**: Eget appnavn og ikon inspirert av Classic 2.5, automatiske oppdateringer og valgfri husket kobling. Grunnasset må ha eierens godkjenning før andre assets bygges på den. Se [Development Center](docs/DEVELOPMENT_CENTER.md).
-- **Smart Sync 1.0**: lokal modellcache og erstatningsoversikt i Dev Studio, egen skrivebeskyttet PC-bro og felles [arbeidsregler](docs/SMART_SYNC.md). Ingen endring i modellarbeidet. Fysisk telefon, Drive-speil og jobb-PC gjenstår.
+- **Smart Sync 1.0**: lokal modellcache og erstatningsoversikt i Dev Studio, egen skrivebeskyttet PC-bro og felles [arbeidsregler](docs/SMART_SYNC.md). Ingen endring i modellarbeidet. Kopier av 2.7 er kontrollert i privat Drive. Fysisk telefon og jobb-PC gjenstår.
 
 «Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
@@ -39,9 +43,9 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Se bryn og smil på Classic 2.7.** Sammenlign med v6 og velg et uttrykk. Se hvordan ett bryn leder det andre. Prøv «Uten farger» for å kontrollere formen. Vent med kamp til kamparbeidet starter. Se [animasjoner](docs/ANIMATIONS.md) for å legge til flere klipp. Før vi tar metoden i bruk på andre assets, kontroller eierens svar på nøyaktig grunnversjon. Neste uavhengige prøve er fortsatt kjeven på en egen kopi av Titan med eget godkjent grunnlag.
+**Prøv flyging med Classic 2.8.** Velg «Ta av», deretter «Fly», «Gli» og «Land». Se opptaket forfra og litt ovenfra i sakte film. Sammenlign med v7. Når v7 mangler klippet, står den i ro. Se [animasjoner](docs/ANIMATIONS.md). Neste uavhengige prøve på Classic er å skille kroppsstilling fra handling. Vent med kamp og andre drager. Sjekk eierens svar på den nøyaktige versjonen i Asset Pipeline før gjenbruk på andre assets.
 
-<!-- review classic-adult-base curious 43 -->
+<!-- review classic-adult-base idle 0 -->
 
 Test også 2K mot 1K med ti ulike drager på telefon før vi velger en felles teksturstørrelse. Ingen versjon er endelig godkjent for spillet.
 

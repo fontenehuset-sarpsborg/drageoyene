@@ -165,6 +165,68 @@ const tracks = new Map<string, Track>([
       ],
     },
   ],
+  // Airborne loops share neutral endpoints. Blink on effort and impact,
+  // not on every beat of a repeating hover.
+  [
+    'takeoff',
+    {
+      seconds: 1.6,
+      blinks: [0.18],
+      cues: [
+        [0.02, 0.13, 0, 0.49, 0],
+        [0.48, 0.58, 0.1, 0.67, 0],
+        [1.06, 1.38, 0, 0, 0],
+      ],
+    },
+  ],
+  [
+    'hover',
+    {
+      seconds: 1.6,
+      blinks: [],
+      cues: [
+        [0.08, 0.21, 0.26, 0.13, 0],
+        [0.74, 0.89, -0.2, -0.16, 0],
+        [1.26, 1.49, 0, 0, 0],
+      ],
+    },
+  ],
+  [
+    'flight',
+    {
+      seconds: 2.4,
+      blinks: [],
+      cues: [
+        [0.04, 0.24, 0, 0.24, 0],
+        [1.22, 1.38, 0, 0.1, 0],
+        [2, 2.28, 0, 0, 0],
+      ],
+    },
+  ],
+  [
+    'glide',
+    {
+      seconds: 2.4,
+      blinks: [],
+      cues: [
+        [0.2, 0.38, 0.27, -0.32, 0],
+        [1.48, 1.68, 0.15, -0.09, 0],
+        [1.98, 2.25, 0, 0, 0],
+      ],
+    },
+  ],
+  [
+    'landing',
+    {
+      seconds: 1.6,
+      blinks: [0.899],
+      cues: [
+        [0.055, 0.2, 0, -0.56, 0],
+        [0.82, 0.92, 0, -0.27, 0],
+        [1.04, 1.34, 0, 0, 0],
+      ],
+    },
+  ],
   // Fractional cues for the short locomotion and attack cycles.
   [
     'walk',

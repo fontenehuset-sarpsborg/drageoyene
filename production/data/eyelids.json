@@ -42,5 +42,14 @@
     "color": "#ce422c",
     "gaze": true,
     "browMotion": true
+  },
+  "d0807eed550cffe193ff8f6300f6dd91f99b4ba42a6e0de434c359fc00290c26": {
+    "center": [2.516, 3.488],
+    "radii": [0.286, 0.188],
+    "slope": -0.57,
+    "side": 0.13,
+    "color": "#ce422c",
+    "gaze": true,
+    "browMotion": true
   }
 }

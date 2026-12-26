@@ -232,3 +232,23 @@ test('sculpted brows retain the same gaze and blink without enlarging the painte
   }
   for (const v of [older, newer]) v.face.dispose()
 })
+
+test('eyes follow lift and touchdown and reset at every flight boundary', () => {
+  const { face, shader, blink } = paintedFace(true, true)
+  const look = shader.uniforms.eyeLook?.value
+  assert.ok(look instanceof T.Vector3)
+  for (const clip of ['takeoff', 'hover', 'flight', 'glide', 'landing']) {
+    face.pose(clip, 0.4)
+    assert.notEqual(look.length(), 0)
+    if (clip === 'takeoff') assert.ok(look.y > 0)
+    if (clip === 'landing') assert.ok(look.y < 0)
+    for (const phase of [0, 1]) {
+      face.pose('landing', 0.63)
+      assert.equal(blink.value, 1)
+      face.pose(clip, phase)
+      assert.equal(look.length(), 0)
+      assert.equal(blink.value, 0)
+    }
+  }
+  face.dispose()
+})

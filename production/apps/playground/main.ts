@@ -5,6 +5,7 @@
  */
 import * as T from 'three'
 import type { Face } from './face.ts'
+import { isAirClip } from './flight.ts'
 import { type Actor, actor, type Dragon, load } from './herd.ts'
 
 type Packed = {
@@ -123,6 +124,11 @@ const labels = new Map(
     flap: 'Slå med vingene',
     curious: 'Nysgjerrig',
     startle: 'Skvetter',
+    takeoff: 'Lett',
+    hover: 'Svev',
+    flight: 'Fly',
+    glide: 'Gli',
+    landing: 'Land',
   }),
 )
 buttons(
@@ -138,6 +144,11 @@ buttons(
   },
 )
 const motionButtons = at<HTMLElement>('#clips').querySelectorAll('button')
+const motionTitle = at<HTMLElement>('#clips legend')
+const airStatus = new Map(
+  Object.entries({ takeoff: 'Letter', hover: 'Svever', flight: 'Flyr', glide: 'Glir', landing: 'Lander' }),
+)
+motionTitle.setAttribute('aria-live', 'polite')
 buttons(
   '#counts',
   [1, 3, 6, 10].map((n) => [n, String(n)]),
@@ -198,6 +209,7 @@ const times: number[] = []
 const work: number[] = []
 let last = performance.now()
 let sharpest = 2
+let airView = 0
 function frame(now: number) {
   requestAnimationFrame(frame)
   const dt = Math.min(0.1, (now - last) / 1000)
@@ -213,17 +225,27 @@ function frame(now: number) {
   }
   const began = performance.now()
   for (const a of herd) a.update(dt * speed)
-  if (clip !== 'idle' && herd.length && herd.every((a) => a.playing === 'idle')) {
+  const playing = herd[0]?.playing
+  if (clip === 'takeoff' && playing === 'hover' && herd.every((a) => a.playing === 'hover')) {
+    clip = 'hover'
+    mark()
+  } else if (clip !== 'idle' && playing === 'idle' && herd.every((a) => a.playing === 'idle')) {
     clip = 'idle'
     mark()
   }
+  // Buttons show the request, the legend shows what the dragon is doing while it waits.
+  const status = count === 1 && playing && airStatus.get(playing)
+  const title = status ? `Bevegelse · ${status}` : 'Bevegelse'
+  if (motionTitle.textContent !== title) motionTitle.textContent = title
   // The ground moves under the dragon as fast as its feet push it back.
-  if (clip === 'walk' && count === 1 && chosen)
+  if (playing === 'walk' && count === 1 && chosen)
     ground.position.x = (ground.position.x - chosen.walkSpeed * dt * speed) % 1.5
+  // The rig supplies all lift. Ease the camera out to keep the wingtips in view.
+  airView = T.MathUtils.damp(airView, herd.some((a) => isAirClip(a.playing)) ? 1 : 0, 5, dt * speed)
   const wide = Math.ceil(Math.sqrt(count))
-  const reach = (count === 1 ? 7.4 : 5.2 * wide + 5) * Math.max(1, 1 / camera.aspect)
+  const reach = ((count === 1 ? 7.4 : 5.2 * wide + 5) + 1.1 * airView) * Math.max(1, 1 / camera.aspect)
   const far = (reach * view.far) / Math.tan((camera.fov * Math.PI) / 360) / 2
-  const middle = count === 1 ? 2 : 1
+  const middle = (count === 1 ? 2 : 1) + 0.95 * airView
   camera.position.set(
     Math.sin(view.yaw) * Math.cos(view.tilt) * far,
     middle + Math.sin(view.tilt) * far,

@@ -2,6 +2,7 @@
 // lights and clock. Two models in one canvas means one graphics context, which
 // is what a phone can afford.
 import * as T from 'three'
+import {flightRoute,isAirClip} from '../../production/apps/playground/flight'
 import {attachFace} from '../../production/apps/playground/face'
 import eyes from '../../production/data/eyelids.json'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -38,7 +39,8 @@ export function createInspector(){
   let room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
-  let syncPhase=false,portrait=false
+  let syncPhase=false,portrait=false,airspace=false
+  let atBoundary:((name:string)=>void)|undefined
   // The production timeline uses stable clip keys. Heuristics for imported
   // files would e.g. collapse "bite" and "bite-heavy" into a single move.
   const key=(n:string)=>syncPhase?n:move(n)
@@ -119,6 +121,9 @@ export function createInspector(){
   function measure(){
     const live=panes.filter(Boolean) as Pane[],box=new T.Vector3(),mid:T.Vector3[]=[]
     for(const p of panes){if(!p){mid.push(new T.Vector3());continue}const k=p.home.scale.x;box.max(p.size.clone().multiplyScalar(k));mid.push(p.centre.clone().multiplyScalar(k))}
+    // Frame the entire path once. Keep the floor and both comparison
+    // panes fixed while the dragon climbs above its resting bounds.
+    if(airspace){const lift=box.y*.42;box.y+=lift;for(const m of mid)m.y+=lift*.5}
     return {size:box,mid,live}
   }
   function draw(){
@@ -170,7 +175,14 @@ export function createInspector(){
       dirty=true
     }
     if(!moving&&!dirty)return
-    if(moving)clock+=dt*speed
+    if(moving){
+      clock+=dt*speed
+      if(clip&&atBoundary&&clock>=span()){
+        const remainder=clock%span()
+        atBoundary(clip)
+        clock=remainder
+      }
+    }
     dirty=false;draw();if(clip)listen(clock/span()%1,playing)
   }
   // In Playground the model under review sets the clock. Its reference
@@ -202,21 +214,25 @@ export function createInspector(){
   const api={el,
     // Each entry opens on its own, so one broken model leaves the other visible.
     show(list:({source:Source,name:string,rigHash?:string}|null)[],options:{syncPhase?:boolean}={}){
-      syncPhase=!!options.syncPhase
+      syncPhase=!!options.syncPhase;atBoundary=undefined
       panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
       list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source,x.rigHash)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
       names.replaceChildren(...labels.map(t=>{const s=document.createElement('span');s.textContent=panes.length>1?t:'';return s}))
       canvas.setAttribute('aria-label',labels.filter(Boolean).join(' og ')+'. Dra for å snu, knip for å zoome.')
       if(!panes.some(Boolean))note.textContent='Modellen kan ikke vises.'
+      airspace=syncPhase&&panes.some(p=>p&&flightRoute(p.names))
       w=0;api.view('threequarter');dress();return wrong
     },
+    get portrait(){return portrait},airborne:isAirClip,
+    flight:()=>syncPhase?flightRoute(panes[0]?.names||[]):undefined,
+    onBoundary(fn:typeof atBoundary){atBoundary=fn},
     canBlink:()=>panes.some(p=>p?.blink),
     blink:()=>panes.forEach(p=>p?.blink?.trigger()),
     settings(x:Partial<Settings>){set={...set,...x};el.style.background='radial-gradient(circle at 50% 35%,'+(backgrounds[set.background]||backgrounds.sky).join(',')+')';dress();return set},
     get current(){return {...set}},
     canFocusFace:()=>panes.some(p=>p?.blink)&&panes.every(p=>!p||p.blink),
     view(name:string){if(name==='face'||name==='threequarter')portrait=name==='face'&&api.canFocusFace()
-      ;[yaw,pitch]=portrait&&name==='face'?[34,3]:views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
+      ;[yaw,pitch]=portrait&&name==='face'?[34,3]:airspace&&name==='threequarter'?[42,19]:views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
     clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>key(m)===key(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
     clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,

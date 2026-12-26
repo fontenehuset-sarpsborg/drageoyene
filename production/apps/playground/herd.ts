@@ -4,6 +4,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
 import type { AssetEntry } from '../../src/assets/manifest.ts'
 import { attachFace, type Face } from './face.ts'
+import { flightRoute, isAirClip } from './flight.ts'
 
 export type Dragon = {
   scene: T.Object3D
@@ -70,15 +71,19 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
   }
   const face = eyes ? attachFace(root, eyes) : undefined
   const mixer = new T.AnimationMixer(root)
+  const flight = flightRoute(dragon.clips.map((c) => c.name))
   let now: T.AnimationAction | undefined
   let outgoing: T.AnimationAction | undefined
   let hitAt: number | undefined
-  const play = (name: string) => {
+  const start = (name: string, joined = false) => {
     const clip = dragon.clips.find((c) => c.name === name)
     if (!clip) return
     const next = mixer.clipAction(clip)
     const motion = dragon.motions?.find((m) => m.name === name)
-    const loop = motion?.loop ?? !['bite', 'curious', 'startle'].includes(name)
+    const loop =
+      flight && isAirClip(name)
+        ? name !== 'takeoff' && name !== 'landing'
+        : (motion?.loop ?? !['bite', 'curious', 'startle'].includes(name))
     hitAt = loop ? undefined : motion?.hitAt
     outgoing?.stop()
     outgoing = undefined
@@ -89,10 +94,17 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
     next.clampWhenFinished = !loop
     next.play()
     if (now && now !== next) {
-      outgoing = now
-      now.crossFadeTo(next, Math.min(0.2, clip.duration / 3), false)
+      if (joined) now.stop()
+      else {
+        outgoing = now
+        now.crossFadeTo(next, Math.min(0.2, clip.duration / 3), false)
+      }
     }
     now = next
+  }
+  const play = (name: string) => {
+    const next = flight ? flight.request(now?.getClip().name, name) : name
+    if (next) start(next)
   }
   return {
     root,
@@ -102,7 +114,19 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
     },
     blink: () => face?.trigger(),
     update: (dt) => {
-      mixer.update(dt)
+      // Split a long frame at each shared pose. Carry the spare time into
+      // the next clip so a slow device neither pauses nor skips a landing.
+      let remaining = dt
+      while (flight && now) {
+        const clip = now.getClip()
+        const next = flight.after(clip.name)
+        const left = clip.duration - now.time
+        if (!next || left > remaining + 1e-7) break
+        mixer.update(left)
+        remaining = Math.max(0, remaining - left)
+        start(next, isAirClip(next) || next === 'idle')
+      }
+      mixer.update(remaining)
       face?.update(dt)
       if (!now) return
       const clip = now.getClip()

@@ -50,6 +50,7 @@
 .rig-stage .screen{top:8px;height:min(65svh,560px);border-radius:16px;box-shadow:var(--ds-lift)}
 .rig-controls{gap:10px}
 .rig-controls .actions button{font-size:.87rem;padding:0 10px}
+.rig-controls .rig-flight button{flex:1 1 44px;min-width:44px;min-height:44px;padding:0 6px}
 .rig-controls .player{gap:8px}
 .rig-controls .player button{min-width:88px}
 .rig-answer .cards{display:block}

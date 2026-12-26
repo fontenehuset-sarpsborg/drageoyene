@@ -376,6 +376,119 @@
       }
     },
     {
+      "id": "classic-adult-base",
+      "version": 8,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "d0807eed550cffe193ff8f6300f6dd91f99b4ba42a6e0de434c359fc00290c26",
+        "bytes": 2054572
+      },
+      "source": {
+        "sha256": "27309e5792c166b3377f4e2c162e119423ddd918a6fb355b639cd9d0aa737707"
+      },
+      "origin": "Classic 2.7 from our own Tripo reference, with five local flight clips on the original rig",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 12776,
+      "walkSpeed": 0.644,
+      "expressions": [
+        {
+          "label": "Undrende",
+          "clip": "curious",
+          "at": 0.43
+        },
+        {
+          "label": "Smil",
+          "clip": "curious",
+          "at": 0.71
+        },
+        {
+          "label": "Skvett",
+          "clip": "startle",
+          "at": 0.25
+        },
+        {
+          "label": "Fokus",
+          "clip": "bite",
+          "at": 0.31
+        }
+      ],
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        },
+        {
+          "name": "curious",
+          "seconds": 3,
+          "loop": false
+        },
+        {
+          "name": "startle",
+          "seconds": 1.5,
+          "loop": false
+        },
+        {
+          "name": "takeoff",
+          "seconds": 1.6,
+          "loop": false
+        },
+        {
+          "name": "hover",
+          "seconds": 1.6,
+          "loop": true
+        },
+        {
+          "name": "landing",
+          "seconds": 1.6,
+          "loop": false
+        },
+        {
+          "name": "flight",
+          "seconds": 2.4,
+          "loop": true
+        },
+        {
+          "name": "glide",
+          "seconds": 2.4,
+          "loop": true
+        }
+      ],
+      "review": {
+        "key": "classic-adult-base@8",
+        "sha256": "d0807eed550cffe193ff8f6300f6dd91f99b4ba42a6e0de434c359fc00290c26",
+        "author": "Classic 2.8 · flyging",
+        "reviewer": "Uavhengig kontroll · review28",
+        "status": "approved",
+        "attempts": 3,
+        "technical": true,
+        "visual": true,
+        "reason": "Classic beholder uttrykket fra stilarket. Vingene løfter tydelig, kroppen lener seg fram i flukt og potene tar imot ved landing. Se gliding litt ovenfra, for en vannrett vinge kan gå i ett med kroppen fra siden.",
+        "evidence": "2K og 4K mot 2.7 i Chromium. 16 skjøter i lufta uten avvik. Seks uendrede silhuetter ved 64 px. Vingespenn 5,90 mot 4,56 i vingeslaget fra 2.7. Ingen kryss i 2 256 positurer og 2 160 blandinger. 2,05 MB og 2K overstiger foreløpige mål. Fysisk mobil gjenstår."
+      }
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",

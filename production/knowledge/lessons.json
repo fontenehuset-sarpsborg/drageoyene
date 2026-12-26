@@ -293,6 +293,15 @@
       "lesson": "Løft brynet mest langs innerkanten. Hold bevegelsen unna den malte irisen og unngå at viseren utvider øyet samtidig. Prøv skvett forfra og undring på skrå. Sammenlign før og etter med samme tid og kamera.",
       "evidence": "Classic 2.7 reduserte endringen av proporsjonene i flaten under høyre iris ved fullt løft fra 36,8 til 7,2 %. Fire former og ett ekstra spor per klipp la til 33 808 byte.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "shared-air-pose",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["flyging", "landing", "vingeslag", "avgang", "sveving", "gliding", "hover", "classic"],
+      "lesson": "Bruk første svevebilde som felles endepunkt for alle løkker i lufta. Ta med ansiktsformene. Bruk felles nøkkelbilder for rot og bein mens potene bærer vekt. Sjekk vingene litt ovenfra når dragen glir.",
+      "evidence": "Classic 2.8 hadde null målt avvik på 8 050 punkter ved alle 16 skjøter i lufta. Vingespennet økte fra 4,56 i vingeslaget på bakken til 5,90 i svev.",
+      "lives": "dragon-references"
     }
   ]
 }

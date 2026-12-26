@@ -20,6 +20,7 @@ on:
       - 'production/apps/playground/blink.ts'
       - 'production/apps/playground/face.ts'
       - 'production/apps/playground/expressive-eyes.ts'
+      - 'production/apps/playground/flight.ts'
       - 'production/apps/playground/smile.ts'
       - 'production/data/eyelids.json'
       - 'production/data/assets.json'
