@@ -139,7 +139,7 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
       for(const age of ['baby','young']){
         const files=[]
         for(const view of ['front','left','back','right']){
-          const c=document.createElement('canvas');c.width=256;c.height=192
+          const c=document.createElement('canvas');c.width=256;c.height=view==='front'||view==='back'?256:192
           const g=c.getContext('2d');g.fillStyle=age==='baby'?'#FA9':'#FD6';g.fillRect(0,0,c.width,c.height)
           g.fillStyle='#163042';g.font='24px sans-serif';g.fillText(view,20,80)
           const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'))
@@ -157,6 +157,10 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     for(const [width,height] of [[320,568],[568,320],[390,844]]){
       await refs.setViewportSize({width,height});await wide(refs)
       assert.ok(await angles.evaluateAll(nodes=>nodes.length===4&&nodes.every(n=>n.offsetHeight>=44&&n.querySelector('img').naturalWidth===256)))
+      assert.ok(await angles.evaluateAll(nodes=>nodes.every(n=>{
+        const label=n.querySelector('strong').getBoundingClientRect()
+        return label.height>0&&label.top>=n.querySelector('img').getBoundingClientRect().bottom-1&&label.bottom<=n.getBoundingClientRect().bottom-2
+      })),'all four captions fit below the images and inside their buttons')
       await shot(refs,'turnaround-'+width,true)
     }
     await angles.first().click();await refs.getByRole('dialog').getByRole('img').waitFor();await wide(refs)

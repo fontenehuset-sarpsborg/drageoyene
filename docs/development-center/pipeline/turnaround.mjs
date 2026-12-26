@@ -42,7 +42,9 @@ export function turnaroundList(ws){
 
 function picture(img,label){
   const enlarge=()=>sheet(label,()=>el('img',{src:img.src,alt:label,style:'display:block;width:100%;max-height:74svh;object-fit:contain'}),{back:true})
-  return el('button',{type:'button',class:'tile','aria-label':'Forstørr · '+label,onclick:enlarge},img,el('strong',{},label))
+  // Safari can size a grid button to the image alone, clipping the caption.
+  return el('button',{type:'button',class:'tile',style:'display:block;min-width:0;text-align:center','aria-label':'Forstørr · '+label,onclick:enlarge},
+    img,el('strong',{style:'display:block;overflow:visible'},label))
 }
 
 export function turnaroundPage(ws,id){
@@ -62,7 +64,7 @@ export function turnaroundPage(ws,id){
         const blob=await checkedView(ws,file)
         if(!current())return
         const src=URL.createObjectURL(blob);urls.push(src)
-        const img=el('img',{src,alt:title(v)+' · '+label,style:'object-fit:contain'})
+        const img=el('img',{src,alt:title(v)+' · '+label,style:'display:block;object-fit:contain;background:white'})
         await img.decode()
         if(!current())return
         grid.append(picture(img,label))
