@@ -104,6 +104,8 @@ Bare Classic, Titan og Strider er bevist. At de fire andre passer i den firbente
 
 ## Rekkefølge
 
+[Arbeidsplanen for Species Creator](SPECIES_CREATOR.md) viser hvordan vi nå foreslår å ta punktene under. Vekst og utskiftbare deler prøves tidlig på Classic. Numrene under beholdes for å kunne spore hva som gjenstår.
+
 | Nr. | Gjør | Kreditter | Hva skal avgjøres |
 | --- | --- | --- | --- |
 | 1 | **Munn og blunk på Classic.** Prøv samme punkter på Titan og Strider | 0 | Kan modellene beholdes, eller må de lages på nytt? |

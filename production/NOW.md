@@ -51,7 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Vurder 18 typer og prøv Classic.** Åpne Elementer i Dev Studio. Gå gjennom matrisen og profilene før noen regler låses. Sammenlign Ild, Damp og Ild + Damp i Classic på telefon.
+**Sammenlign delene på Classic.** [Plan for Species Creator](docs/SPECIES_CREATOR.md). Først proporsjoner og fester på Baby, Young og Adult. Så samme tre hornformer på Mørke og Lyn. Dette er planlagt. I Studio finnes fortsatt bare voksen Classic i denne prøven. Balanse venter til kampfasen.
 
 <!-- review classic-adult-base idle 0 -->
 
