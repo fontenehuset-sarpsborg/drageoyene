@@ -127,3 +127,38 @@ test('a moving head carries both ornaments and a bent back carries the ridge ind
   assert.equal(neck.rotation.z, angle)
   kit.dispose()
 })
+
+test('dorsal jets track the three openings through movement and slot changes', () => {
+  const { root, hips, kit, get } = fixture()
+  const study = { horns: 'steam', neck: 'steam', back: 'steam' } as const
+  kit.select(study)
+  const sample = () => {
+    root.updateMatrixWorld(true)
+    const tips: T.Vector3[] = []
+    kit.sources((point, i) => {
+      tips[i] = point.clone()
+    })
+    return tips
+  }
+  const initial = sample()
+  assert.equal(initial.length, 3)
+  assert.equal(new Set(initial.map((v) => v.x)).size, 3)
+  for (const k of ['horns', 'neck', 'back']) {
+    const g = get(`${k}-steam`).geometry
+    assert.ok(g.getAttribute('position').array.every(Number.isFinite))
+    assert.ok(g.getAttribute('normal').array.every(Number.isFinite))
+  }
+  hips.position.y += 0.33
+  for (const [i, v] of sample().entries()) {
+    const p = initial[i]
+    assert.ok(p)
+    assert.ok(v.distanceTo(p.setY(p.y + 0.33)) < 1e-6)
+  }
+  for (const back of ['fire', 'tide', 'grove', 'none'] as const) {
+    kit.select({ ...study, back })
+    assert.deepEqual(sample(), [])
+  }
+  kit.select(study)
+  assert.equal(sample().length, 3)
+  kit.dispose()
+})

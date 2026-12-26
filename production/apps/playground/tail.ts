@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { createEmber, type EmberFrame } from './ember.ts'
+import { valve } from './ornaments.ts'
 import type { Recipe } from './recipe.ts'
 
 // Calibrated to the v8 rest mesh. Keep both sides of each UV seam and reuse
@@ -163,14 +164,16 @@ export function createTip() {
   const ember = createEmber()
   const grove = blades(true),
     tide = blades(false)
-  root.add(ember.root, grove, tide)
+  const steam = new T.Mesh(valve(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46 }))
+  root.add(ember.root, grove, tide, steam)
   function pose(tail: Recipe['tail'], f: EmberFrame, rest: number) {
     ember.root.visible = tail === 'fire'
     grove.visible = tail === 'grove'
+    steam.visible = tail === 'steam'
     tide.visible = tail === 'tide'
     if (tail === 'fire') ember.pose(f)
     else if (tail !== 'bare') {
-      const shape = tail === 'grove' ? grove : tide
+      const shape = tail === 'grove' ? grove : tail === 'steam' ? steam : tide
       const move = f.reduced ? 0 : f.motion * (1 - rest)
       shape.rotation.set(
         0.13 * move * Math.sin(2 * f.time),
@@ -183,9 +186,12 @@ export function createTip() {
   return {
     root,
     pose,
+    source(p: T.Vector3) {
+      return steam.localToWorld(p.set(-0.13, 0.5, 0))
+    },
     dispose() {
       ember.dispose()
-      for (const m of [grove, tide]) {
+      for (const m of [grove, tide, steam]) {
         m.geometry.dispose()
         m.material.dispose()
       }

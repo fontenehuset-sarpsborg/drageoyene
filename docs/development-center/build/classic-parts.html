@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--deep:#0d213b;--ink:#122c48;--dim:#bad1e7;--gold:#ffda80;--line:#355173;--sea:#70e5da;--tap:44px;--gap:8px}
 body{margin:0;background:var(--deep);color:#fafcff;font:14px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-#notice[hidden],.panel[hidden]{display:none}
+#notice[hidden],.panel[hidden],#element-switch[hidden],#creator-heading[hidden],#presets[hidden]{display:none}
 main{max-width:1220px;min-height:100dvh;margin:auto;display:grid;grid-template-areas:"brand" "canvas" "views" "editor";grid-template-rows:auto minmax(265px,1fr) auto auto}
 header,nav,.bar,.row,.badge,.controls,.strip,button,.choice,.slider,.brand{display:flex;align-items:center}
 header{grid-area:brand;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 15px 9px;gap:5px}
@@ -44,6 +44,8 @@ aside{grid-area:editor;padding:7px max(13px,env(safe-area-inset-right)) max(13px
 .strip button[aria-pressed=true]{color:var(--gold);border-color:transparent;background:transparent;border-bottom-color:var(--gold)}
 .row{gap:var(--gap)}.row>*{flex:1;min-width:0}
 .row button{gap:7px}
+#element-switch{grid-area:brand;display:grid;min-inline-size:0;margin:0;border:0;gap:6px;grid-template-columns:1fr 1fr 1.4fr;padding:7px 9px}
+#element-switch button{font-size:13px;padding:4px 2px}
 .dot{width:14px;height:14px;display:inline-block;border-radius:55% 0 55% 55%;transform:rotate(-28deg);box-shadow:inset 0 1px 3px #fff9,0 0 0 1px #0d213b55}
 [data-theme=fire] .dot{background:linear-gradient(30deg,#af291f,#ff7936)}
 [data-theme=tide] .dot{background:linear-gradient(30deg,#0e6ea6,#5be8ee);transform:rotate(-45deg)}
@@ -61,6 +63,9 @@ p{color:var(--dim);font-size:12px;line-height:1.45}
 .choice input{position:absolute;opacity:0;width:1px;height:1px;top:1px;left:1px}
 #moves .row{margin:8px 0}#moves .grid{margin-top:0}
 #save .row{margin:12px 0}
+#presets .row+.row{margin-top:6px}
+#flame .row:first-child{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:3px}
+#flame .row:first-child button{padding-inline:0;font-size:12px}
 #message{color:var(--sea);min-height:20px}
 #summary{color:white;font-size:15px;font-weight:600}
 #live{margin-top:9px}
@@ -75,7 +80,10 @@ aside{padding:10px 0 0 19px}.strip{margin:0 0 19px}.grid{row-gap:14px;margin:16p
 </head>
 <body>
 <main>
-<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 44"><path fill="#f9cb71" d="M17 1C15 10 35 11 34 25Q33 36 21 40L18 44 14 40Q0 37 2 25L7 16Q8 22 13 21C22 17 10 12 17 1Z"/><path fill="#e65b26" d="M19 12C33 24 29 34 17 38Q6 36 7 27C17 31 24 22 19 12Z"/><path fill="#fff2c2" d="M18 37C12 34 21 29 23 25Q25 32 18 37Z"/></svg><div><small>DRAGON ISLES</small><h1>Classic</h1></div></div><div class="version">2.12 + 2.13</div></header>
+<header id="creator-heading"><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 44"><path fill="#f9cb71" d="M17 1C15 10 35 11 34 25Q33 36 21 40L18 44 14 40Q0 37 2 25L7 16Q8 22 13 21C22 17 10 12 17 1Z"/><path fill="#e65b26" d="M19 12C33 24 29 34 17 38Q6 36 7 27C17 31 24 22 19 12Z"/><path fill="#fff2c2" d="M18 37C12 34 21 29 23 25Q25 32 18 37Z"/></svg><div><small>DRAGON ISLES</small><h1>Classic</h1></div></div><div class="version">2.12 + 2.13</div></header>
+<fieldset id="element-switch" hidden aria-label="Sammenlign uttrykk på Classic">
+<button type="button" data-look="fire">Ild</button><button type="button" data-look="steam">Damp</button><button type="button" data-look="fire-steam">Ild + Damp</button>
+</fieldset>
 <section aria-label="Modellvisning">
 <svg class="sky" viewBox="0 0 720 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <path fill="#fff" opacity=".34" d="M-25 179Q7 127 61 155Q96 92 151 156Q207 137 234 174Q100 192-25 179M492 245Q520 211 576 221Q601 186 653 205Q683 140 746 164V236Q613 251 492 245M352 94Q397 62 451 84Q498 44 565 86Z"/>
@@ -94,21 +102,22 @@ aside{padding:10px 0 0 19px}.strip{margin:0 0 19px}.grid{row-gap:14px;margin:16p
 <aside>
 <fieldset class="strip" aria-label="Verktøy"><button type="button" data-tab="parts">Deler</button><button type="button" data-tab="flame">Hale</button><button type="button" data-tab="moves">Bevegelse</button><button type="button" data-tab="save">Oppskrift</button></fieldset>
 <div class="panel" id="parts">
-<div class="row"><button type="button" data-theme="fire"><i class="dot"></i>Ild</button><button type="button" data-theme="tide"><i class="dot"></i>Vann</button><button type="button" data-theme="grove"><i class="dot"></i>Natur</button></div>
+<div id="presets"><div class="row"><button type="button" data-theme="fire"><i class="dot"></i>Ild</button><button type="button" data-theme="tide"><i class="dot"></i>Vann</button><button type="button" data-theme="grove"><i class="dot"></i>Natur</button></div>
+<div class="row"><button type="button" data-theme="steam">Damp</button><button type="button" data-theme="fire-steam">Ild + Damp</button></div></div>
 <div class="grid">
 <label>Horn<select id="horns"></select></label>
 <label>Nakkekam<select id="neck"></select></label>
 <label>Ryggkam<select id="back"></select></label>
 <label>Halespiss<select id="tail"></select></label>
 </div>
-<label class="entry">Fargestudie<select id="coat"></select></label>
+<label class="entry">Overflate<select id="coat"></select></label>
 <p class="hint">Velg et utgangspunkt og bland delene. Dra på dragen for å snu den.</p>
 </div>
 <div class="panel" id="flame" hidden>
-<div class="row"><button type="button" data-tip="fire">Flamme</button><button type="button" data-tip="tide">Finne</button><button type="button" data-tip="grove">Blad</button><button type="button" data-tip="bare">Bar</button></div>
+<div class="row"><button type="button" data-tip="fire">Flamme</button><button type="button" data-tip="tide">Finne</button><button type="button" data-tip="grove">Blad</button><button type="button" data-tip="steam">Damp</button><button type="button" data-tip="bare">Bar</button></div>
 <div class="slider"><label for="size">Størrelse</label><input id="size" type="range" min="55" max="140"><output for="size"></output></div>
 <div class="slider"><label for="motion">Bevegelse</label><input id="motion" type="range"><output for="motion"></output></div>
-<div class="slider"><label for="intensity">Glød</label><input id="intensity" type="range"><output for="intensity"></output></div>
+<div class="slider"><label id="intensity-label" for="intensity">Glød</label><input id="intensity" type="range"><output for="intensity"></output></div>
 <div class="slider"><label for="particles">Partikler</label><input id="particles" type="range"><output for="particles"></output></div>
 <div class="row"><button type="button" data-action="weak">Lite liv</button><button type="button" data-action="defeat">Nederlag</button><button type="button" data-action="revive">Reis opp</button></div>
 <p id="live"></p>
@@ -129,7 +138,7 @@ aside{padding:10px 0 0 19px}.strip{margin:0 0 19px}.grid{row-gap:14px;margin:16p
 <div class="row"><button type="button" id="remember">Lagre lokalt</button><button type="button" id="restore">Hent lokalt</button></div>
 <p id="message" role="status"></p>
 <label id="advanced"><input id="reduced" type="checkbox">Reduser dekorative bevegelser</label>
-<p>En lokal plass i denne nettleseren. Bruk JSON for å flytte et utkast mellom enheter. Ingen endring i spillet.</p>
+<p id="slot-note">En lokal plass i denne nettleseren. Bruk JSON for å flytte et utkast mellom enheter. Ingen endring i spillet.</p>
 </div>
 </aside>
 </main>

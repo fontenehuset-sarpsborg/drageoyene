@@ -1,0 +1,27 @@
+.look-study,.look-recipe,.look-preview,.look-description{
+  display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;overflow-wrap:anywhere
+}
+.look-choices{display:grid;align-items:end;gap:6px;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}
+.look-choices label{display:grid;gap:5px;min-width:0;color:var(--soft);font-size:.86rem}
+.look-choices select{width:100%;min-width:0;min-height:46px;font-size:1rem;padding:0 5px}
+.look-choices button{padding:0;font-size:1.35rem;height:46px}
+.look-preview{border:1px solid var(--line);border-radius:var(--ds-round-panel);background:var(--ds-enamel);padding:12px;gap:8px}
+.look-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.look-head span{font-size:.69rem;font-weight:750;letter-spacing:.09em;color:var(--gold)}
+.look-art{background:#eff5f9;border-radius:12px;overflow:hidden}
+.look-drawing{width:100%;height:auto;max-height:276px;display:block}
+.look-art.silhouette g{filter:brightness(0)}
+.look-shadow{display:flex;align-items:center;gap:9px;min-height:44px;width:fit-content;cursor:pointer;font-size:.92rem}
+.look-shadow input{accent-color:var(--gold);height:22px;width:22px;min-height:22px;margin:0}
+.look-swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.look-swatches div{display:grid;align-content:start;gap:5px;font-size:.82rem;line-height:1.2}
+.look-swatches small{display:block;color:var(--soft);font-size:.76rem;margin-bottom:2px}
+.look-swatches i{height:18px;display:block;border:1px solid #ffffff60;border-radius:5px}
+.look-note{font-size:.88rem;color:var(--soft);line-height:1.4;margin-top:5px}
+.look-classic{min-height:44px;text-align:center}
+.look-fields{gap:0}
+.look-fields>div{display:grid;grid-template-columns:minmax(76px,30%) 1fr;gap:10px;align-items:start;border-top:1px solid var(--line);padding:9px 0;font-size:.92rem;line-height:1.4}
+.look-fields dt{color:#a3e5e8;font-size:.86rem;font-weight:650}
+@media(min-width:760px){
+  .look-recipe{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start}
+}

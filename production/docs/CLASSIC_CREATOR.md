@@ -1,4 +1,4 @@
-# Classic 2.12 og 2.13
+# Classic 2.12, 2.13 og Elementer 1.0
 
 Visningen er tilgjengelig i [Dev Studio](DEVELOPMENT_CENTER.md) under Classic. Du kan også lage en privat, frittstående prøve på Classic v8. Bygg den fra `production` med kontrollert GLB og rapport i samme mappe. Den ferdige HTML-filen inneholder hele modellen og skal holdes privat.
 
@@ -17,20 +17,24 @@ npm run playground -- <mappe> private/Classic-2.13.html --creator classic=Classi
 4. Velg **3 mot 3**. Alle seks bærer samme utkast. Den midterste til venstre følger handlingen. De andre fem hviler med forskjellig fase. Det er en lesbarhetsprøve uten spillregler og livsfelt.
 5. **Oppskrift** lagrer ett utkast lokalt. Bruk JSON for varig kopi eller flytting mellom enheter. Lokale filer kan mangle tilgang til nettleserlagring. Ugyldig fil beholder nåværende utkast.
 
+## Elementprøver
+
+I Dev Studio har Elementer egen arbeidskopi og egen lagringsplass. Prøv ren Ild med originalpalett, Damp med nye horn, ryggventiler, levende dampskyer og haleskål, eller Ild + Damp med mørke skjell, ravgule vingefelt, ildhale og damp fra ryggen. Samme private v8, rigg og animasjon. Skyene reagerer på bevegelse og treff og forsvinner ved nederlag. De er geometriske partikler i én ekstra tegneoperasjon per synlig dampdrage. Ingen ny GLB. Sammenlign med [formskissene](ELEMENTS.md) som veiledning til fremtidige arter.
+
 ## For Species Creator
 
 [Oppskriften](../apps/playground/recipe.ts) skiller designerens valg fra posering og avspilling. Én versjonert oppskrift kan senere knyttes til en navngitt art. Her lages bare utkast. Katalog, arv, spillerutstyr og godkjenning av andre arter er egne beslutninger.
 
 | Valg | Muligheter | Hva som skjer |
 | --- | --- | --- |
-| coat | fire, tide, grove | Fargestudie på den eksisterende teksturen. Masker for iris og vinger. |
-| horns | fire, tide, grove | Originale horn eller to erstatninger på hodet. Originalspissene trekkes inn under festene. |
-| neck | fire, tide, grove | Original eller kam bak de faste kinnskjellene. |
-| back | none, fire, tide, grove | Valgfri ryggkam med vekter fra ryggens hud. |
-| tail | fire, tide, grove, bare | Volumetrisk form med egen shader, finne, blad eller lukket spiss. |
-| size, motion, intensity, particles | 0,55–1,40 i størrelse, ellers 0–1 | Tallet 1 gir normal størrelse. De to siste påvirker bare ild. |
+| coat | fire, tide, grove, steam, fire-steam | Fargestudie på den eksisterende teksturen. Masker for iris og vinger. |
+| horns | fire, tide, grove, steam | Originale horn eller tre erstatninger på hodet. Originalspissene trekkes inn under festene. |
+| neck | fire, tide, grove, steam | Original eller kam bak de faste kinnskjellene. |
+| back | none, fire, tide, grove, steam | Valgfri ryggkam med vekter fra ryggens hud. |
+| tail | fire, tide, grove, steam, bare | Volumetrisk form med egen shader, finne, blad, dampskål eller lukket spiss. |
+| size, motion, intensity, particles | 0,55–1,40 i størrelse, ellers 0–1 | Tallet 1 gir normal størrelse. De to siste påvirker ild og damp. |
 
-Det gir 144 kombinasjoner av deler og 432 med palettene. Dette er designrommet for én kropp. Hvert sammenstilt uttrykk må vurderes visuelt før bruk. Fargeforhåndsvisningen erstatter ikke en egen materialjobb. Vingebytte, drakter og andre kroppsformer er utenfor prøven.
+Det gir 400 kombinasjoner av deler og 2 000 med palettene, inkludert de opprinnelige 432. Dette er designrommet for én kropp. Hvert sammenstilt uttrykk må vurderes visuelt før bruk. Fargeforhåndsvisningen erstatter ikke en egen materialjobb. Vingebytte, drakter og andre kroppsformer er utenfor prøven.
 
 ## Monteringen
 

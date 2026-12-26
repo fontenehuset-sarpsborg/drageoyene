@@ -56,3 +56,7 @@ Bygget deler Three.js med resten av Studio. Tomme visninger og kalibrering utled
 «★ Se 15 anbefalte» (`#typer?vis=anbefalte`) viser et forslag til første gjennomgang. Stjernen påvirker ingen avkrysninger. De ti typene fra prototypen pluss Metall, Gift, Insekt, Psyke og Lyd gir tre forslag per kroppsdel og 90 av 105 par med ulike plasseringer. «Fjern filter» viser alle 48.
 
 Utkastet lagres lokalt i en egen IndexedDB. Kopier listen for gjennomgang med AI. Lim den inn i typevelgeren for å legge valgene til på en annen enhet. Ingen automatisk publisering, artsoppretting eller endring i kamp. Tre visuelle utgangspunkt i Classic begrenser ikke hvilke typer man kan velge.
+
+## Elementer 1.0
+
+Åpne [Elementer](ELEMENTS.md) fra Hjem eller Mer. Matrise (`#elementer`), Profiler (`#elementer/profiler`) og Utseende (`#elementer/utseende`) er tilgjengelige uten modell. Classic (`#classic/elementer`) viser tre faktiske 3D-prøver. De 18 valgene kommer fra eierens gjennomgang av den første typevelgeren og står uavhengig av lokale avkrysninger.
