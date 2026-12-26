@@ -4,7 +4,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 ## Visuell variasjon og vekst · 26. desember 2026
 
-Eieren prioriterer det visuelle nå og flytter gjennomgangen av balanse til kampfasen. Baby og Young skal med fra starten. Deler skal kunne tilpasses flere typer og kroppsformer. Eieren ønsker senere en figurbygger for testing. [Arbeidsplanen for Species Creator](SPECIES_CREATOR.md) er et forslag fra ChatGPT. Antall, rekkefølge i prøven, vekst og pynt er åpne. Elementutkastet beholdes.
+Eieren prioriterer det visuelle nå og flytter gjennomgangen av balanse til kampfasen. Eieren vil at vi tar hensyn til Baby og Young i planleggingen. Deler skal kunne tilpasses flere typer og kroppsformer. Eieren ønsker senere en figurbygger for testing. [Arbeidsplanen for Species Creator](SPECIES_CREATOR.md) er et forslag fra ChatGPT. Antall, rekkefølge i prøven, vekst og pynt er åpne. Elementutkastet beholdes.
 
 ## Dragon Element Foundation 1.0 · 26. desember 2026
 
