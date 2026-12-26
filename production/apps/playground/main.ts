@@ -4,9 +4,10 @@
  * the owner uses it. It is a workshop tool, not the game.
  */
 import * as T from 'three'
+import type { Eyelids } from './blink.ts'
 import { type Actor, actor, type Dragon, load } from './herd.ts'
 
-type Packed = { id: string; title: string; walkSpeed: number; glb: string }
+type Packed = { id: string; title: string; walkSpeed: number; glb: string; eyes?: Eyelids }
 declare const PACKED: Packed[]
 
 const at = <E extends Element>(selector: string) => {
@@ -39,7 +40,7 @@ async function dragon(p: Packed): Promise<Dragon> {
   const known = loaded.get(p.id)
   if (known) return known
   const bytes = Uint8Array.from(atob(p.glb), (c) => c.charCodeAt(0))
-  const made = await load(bytes.buffer, p.walkSpeed)
+  const made = await load(bytes.buffer, p.walkSpeed, p.eyes)
   loaded.set(p.id, made)
   return made
 }
@@ -65,7 +66,13 @@ async function fill() {
     scene.add(a.root)
     herd.push(a)
   })
+  blink.hidden = !made.some((d) => d.eyes)
   mark()
+}
+
+const blink = at<HTMLButtonElement>('#blink')
+blink.onclick = () => {
+  if (!measuring) for (const a of herd) a.blink()
 }
 
 function buttons<V>(row: string, options: [V, string][], picked: () => V, pick: (v: V) => void) {

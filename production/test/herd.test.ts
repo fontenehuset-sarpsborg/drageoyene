@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
+import { closure } from '../apps/playground/blink.ts'
 import { actor } from '../apps/playground/herd.ts'
 
 /** One bone that stands at 1 in every clip and at 0 only in the shape it was made in. */
@@ -60,4 +61,60 @@ test('an actor that leaves gives its bones back', () => {
   })
   a.stop()
   assert.equal(freed, 1)
+})
+
+test('a blink closes both lids promptly and releases more slowly', () => {
+  assert.equal(closure(-1), 0)
+  assert.equal(closure(0), 0)
+  assert.equal(closure(0.0425), 0.5)
+  assert.equal(closure(0.085), 1)
+  assert.equal(closure(0.135), 1)
+  assert.ok(Math.abs(closure(0.1975) - 0.5) < 1e-6)
+  assert.equal(closure(0.26), 0)
+  assert.equal(closure(10), 0)
+})
+
+test('blinking follows one actor without changing the source material or the other actors', () => {
+  const p = puppet()
+  const eyes = { center: [0, 0], radii: [0.3, 0.2], slope: 0, side: 0.08, color: '#ce3c1e' }
+  const a = actor({ ...p, eyes }),
+    b = actor({ ...p, eyes }),
+    plain = actor(p)
+  const mesh = (root: T.Object3D) =>
+    root.children[0] as T.SkinnedMesh<T.BufferGeometry, T.MeshStandardMaterial>
+  const read = (m: T.MeshStandardMaterial) => {
+    const shader = {
+      uniforms: {},
+      vertexShader: T.ShaderLib.standard.vertexShader,
+      fragmentShader: T.ShaderLib.standard.fragmentShader,
+    } as T.WebGLProgramParametersWithUniforms
+    m.onBeforeCompile(shader, {} as T.WebGLRenderer)
+    assert.ok(shader.fragmentShader.includes('float cover'))
+    assert.ok(shader.vertexShader.includes('vLid ='))
+    return shader.uniforms.blinkAmount
+  }
+  const mat = mesh(a.root).material
+  assert.equal(mesh(plain.root).material, mesh(p.scene).material)
+  assert.notEqual(mat, mesh(p.scene).material)
+  assert.notEqual(mat, mesh(b.root).material)
+  const u = read(mat),
+    v = read(mesh(b.root).material)
+  assert.ok(u && v)
+  a.blink()
+  a.update(0.1)
+  b.update(0.1)
+  assert.equal(u.value, 1)
+  assert.equal(v.value, 0)
+  a.update(0.2)
+  b.update(2.6)
+  assert.equal(u.value, 0)
+  assert.equal(v.value, 1)
+  let disposed = false
+  mat.addEventListener('dispose', () => {
+    disposed = true
+  })
+  a.stop()
+  assert.ok(disposed)
+  b.stop()
+  plain.stop()
 })

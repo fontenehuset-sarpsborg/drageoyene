@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { build } from 'esbuild'
+import eyes from '../data/eyelids.json' with { type: 'json' }
 import { checkDragon, type RigReport, rigIdentity } from '../src/assets/check.ts'
 import { assetId } from '../src/assets/manifest.ts'
 import { architectures } from '../src/dragons/architectures.ts'
@@ -37,7 +38,13 @@ const packed = wanted.map((key) => {
   const { entry, findings } = checkDragon(bytes, sha, item.report, architectures)
   const errors = findings.filter((f) => f.level === 'error')
   if (errors.length) throw new Error(`${id}: ${errors.map((e) => e.text).join(', ')}`)
-  return { id, title: title[key] ?? id, walkSpeed: entry.walkSpeed, glb: bytes.toString('base64') }
+  return {
+    id,
+    eyes: Object.hasOwn(eyes, sha) ? eyes[sha as keyof typeof eyes] : undefined,
+    title: title[key] ?? id,
+    walkSpeed: entry.walkSpeed,
+    glb: bytes.toString('base64'),
+  }
 })
 const made = await build({
   entryPoints: ['apps/playground/main.ts'],

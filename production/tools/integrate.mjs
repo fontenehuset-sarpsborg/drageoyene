@@ -71,7 +71,11 @@ export function ready(pr, repo, files, runs, reviews) {
     files.some((f) =>
       [f.filename, f.previous_filename].some(
         (p) =>
-          p && (!p.startsWith('production/') || /^production\/data\/(assets|architectures)\.json$/.test(p)),
+          p &&
+          (!p.startsWith('production/') ||
+            /^production\/(?:data\/(assets|architectures|eyelids)\.json|apps\/playground\/blink\.ts)$/.test(
+              p,
+            )),
       ),
     )
   )

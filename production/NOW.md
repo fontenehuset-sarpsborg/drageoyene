@@ -6,31 +6,29 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. De har ikke munn, blunk eller baby.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Classic v1 kan blunke i viseren. Ingen av pilotene har ennå ferdig munn eller baby.
 
 ## Sist levert
 
-Game Dev 2.1 er slått sammen i endring 20. Game Dev 2.2 innfører eierens fullmakt til selvstendig vurdering og integrasjon. [Portalen](docs/DEVELOPMENT_CENTER.md) åpner på produksjon. Samme drage kan sammenlignes med tidligere utgaver. AI-vedtak og eierens egne svar holdes adskilt. Norske startbeskjeder finner oppgaven under. Se [testnivåene](docs/TESTING.md).
+Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
-- Prøvd i Chromium med mobilbredde, blant annet Strider og en lokal sammenligningsfil. Testkommentar med versjon, bevegelse og prosent kom fram i en simulert privat mappe.
-- Ingen modell er endret eller godkjent. Ekte iPhone og deling med eierens innlogging gjenstår.
+- Strider v2 er en privat prøve etter tre forsøk. Det taggete vingefestet ble bedre i samme utsnitt. Åpne kanter 11 → 0. Mulige trekantkryss i hvile 17 → 0 og halvveis i vingeslaget 14 → 4. Kjør `tools/blender/rig.py` med `--collar` og sammenlign de to ferdige GLB-filene med `tools/blender/compare_collar.py`. Målt med Blender 4.3.2 i 20 posisjoner. Ny eksport med prosjektets 5.3.1 gjenstår.
+- **Parkert etter 3 av 3 forsøk.** Strider er ikke godkjent i bevegelse. Vingene krysser nakken på toppen av vingeslaget og under bitt. Neste forsøk krever en annen løsning. Juster vingebevegelse og vekter, behold det lukkede festet og sammenlign topposisjon og bitt ved 25 %. Ikke fortsett med flere varianter av samme lapping.
+- Classic v1 har felles blunk i begge visere. Kalibrering gjelder kun den kontrollerte filen. Blunket ligger i visningen og er ikke bakt inn i GLB-en. Hengsel og fem punkter ligger i `data/rigs/classic.json`. Prøvene på ekte kjeve ligger privat, uten endring i originalen.
 
 ## Neste oppgave
 
-**Kontroller vingefestet på Strider.** Åpne Playground i portalen. Velg Strider, vingeslag og halvveis i klippet. Se etter taggete felt mellom vingen og nakken. Test i samme vinkel etter en endring. På den ferdige GLB-filen må du også sjekke åpne kanter og flater som skjærer hverandre. Bruk `dragon-rigging` og vis sammenligningen før godkjenning.
+**Gi Classic en dypere munnhule og et naturlig bitt.** To av tre forsøk på hakeformen er brukt. I den første private Blender-prøven (`jaw-probe.py`) virker hengselet mellom 0 og 30 grader. Mørkere flate og jevnere vekter i andre forsøk var ikke nok. Munnhulen er for flat og haken blir for tynn ved stort utslag. Start rundt 15–20 grader. Se [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler) og bruk `dragon-rigging`.
 
-<!-- review strider-adult-base flap 50 -->
+<!-- review classic-adult-base bite 50 -->
 
-Etter den uavhengige vurderingen av Strider er neste modelloppgave munn og blunk på Classic. Ingen kreditter.
-
-1. Legg hengsel og fire til fem punkter langs den malte munnlinjen i `data/rigs/classic.json`. Skjær der i `rig.py`, gi underkjeven beinet `jaw` og lag en mørk munnhule. `jaw` blir en egen modul i `families.ts`. Begrunnelse og krav står i [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler).
-2. Lag blunk i skyggeleggingen i `apps/playground/herd.ts`, styrt av ett tall fra 0 til 1.
-3. Prøv de samme landemerkene på Titan og Strider.
-4. Vis begge i Playground og vurder uavhengig om modellene kan beholdes eller må lages på nytt med åpen munn.
-
-Ferdig når arbeidet er prøvd i Playground og uavhengig vurdert. Etter tre mislykkede forsøk, parker oppgaven og gå videre med neste uavhengige arbeid.
+1. Gi munnen dybde. Bevar den malte munnlinjen når kjeven er lukket. Vis front og begge sider i samme lys. Kontroller åpne kanter og kryss i eksporten.
+2. Først ved vellykket prøve, legg `jaw` inn som egen modul i `families.ts` og koble den til bittet i riggen. Sjekk også blunk på den nye filen.
+3. Sammenlign i Playground og få en uavhengig vurdering. Prøv så landemerkene på Titan og Strider. Ingen eksterne kreditter.
 
 ## Venter på eieren
+
+Dette er åpne spørsmål som ikke stanser modellarbeidet.
 
 1. «Mål ytelsen» i Playground på egen telefon.
 2. Hvilket Tripo-abonnement som gjaldt 25. desember 2026.
@@ -43,8 +41,8 @@ Ferdig når arbeidet er prøvd i Playground og uavhengig vurdert. Etter tre misl
 ## Kjent og uferdig
 
 - Kontoret-testen i Chromium gikk ut på tid to ganger på GitHub da den tok et bilde. Tegningen får nå pauser i testen. Skjer det igjen, er årsaken en annen.
-- Bevegelsene er en prøve. Eieren har ikke godkjent dem.
+- Bevegelsene er foreløpige. Ingen av modellene er godkjent for spillet.
 - `tools/blender/swap.py` er en prøve. Filene den lager, kan ikke inn i manifestet.
 - Three.js er på 0.180. Vurder 0.188 etter 11. januar 2027, i en egen endring.
-- Private filer: originaler i `files/`, riggede prøver i `rigged/2026-12-25-pilot/` og skulpturer i `sculpts/`, alt i `fontenehuset-sarpsborg/dragon-isles-references`.
+- Private filer: originaler i `files/`, riggede prøver i `rigged/2026-12-25-pilot/` og bilder fra de siste forsøkene i `rigged/2026-12-26-review/`, skulpturer i `sculpts/`, alt i `fontenehuset-sarpsborg/dragon-isles-references`.
 - Prototypen har rundt 50 grener. Ingen av dem har nytt modellarbeid.

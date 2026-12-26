@@ -17,6 +17,8 @@ on:
       - 'docs/species.mjs'
       - 'src/lab/bloodline/**'
       - 'docs/**/*.glb'
+      - 'production/apps/playground/blink.ts'
+      - 'production/data/eyelids.json'
       - 'production/data/assets.json'
       - 'production/data/architectures.json'
       - 'package*.json'
