@@ -133,7 +133,7 @@ export function typeChooser(q=new URLSearchParams()){
   toolbar.append(el('span',{'aria-live':'polite'},count,' av '+candidates.length),mine,toggle)
   const search=el('input',{id:'type-search',type:'search','aria-label':'Søk i typene',placeholder:'Søk etter type eller del',oninput:filter})
   const group=el('select',{id:'type-group','aria-label':'Gruppe',onchange:filter},option('','Alle grupper'),
-    option('recommended','★ Anbefalte ('+recommendedCount+')'),
+    option('recommended','★ Anbefalte'),
     groups.map(([id,label])=>option(id,label)))
   if(q.get('vis')==='anbefalte')group.value='recommended'
   const clear=button('type-reset','Fjern filter',()=>{only=false;reset()})
