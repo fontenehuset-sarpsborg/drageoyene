@@ -209,7 +209,9 @@ export function mountHeaderSync(ws,box){
   const names={synced:'Synced',syncing:'Syncing','not-synced':'Not synced'}
   const label=box.querySelector('#header-sync-time')
   function draw(){
-    const c=connection(),now=Date.now(),at=auto.at
+    // The header only observes the restored session. connection() migrates
+    // (and removes) legacy storage, so it must not run in a visibility timer.
+    const c=session,now=Date.now(),at=auto.at
     const next=headerSyncState({connected:!!c,online:navigator.onLine!==false,state:auto.state,at,
       pending:!!(c&&ws.pending(c.repo)),busy:syncInProgress(),now})
     const minutes=at?Math.max(0,Math.floor((now-at)/60000)):null

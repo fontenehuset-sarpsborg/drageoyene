@@ -181,3 +181,29 @@ test('keep the exact timestamp spelling used by an external writer',async()=>{
   assert.equal(queue(hub.files()).pending[0].updated,updated)
   verify(hub.files())
 })
+
+// Header observation must not migrate a legacy credential in the disappearing
+// document during reload; only the new document's connection startup may do so.
+test('header visibility update is read-only with respect to legacy storage',async()=>{
+  const {mountHeaderSync}=await import('../docs/development-center/studio.mjs')
+  const storage=new Map(),handlers=new Map(),key='dragon-isles-reference-shelf'
+  const saved=Object.fromEntries(['sessionStorage','localStorage','document','addEventListener','removeEventListener'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]))
+  const mock={getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)}
+  let stop
+  try{
+    Object.assign(globalThis,{sessionStorage:mock,localStorage:mock,
+      document:{addEventListener:(k,f)=>handlers.set(k,f),removeEventListener:k=>handlers.delete(k)},
+      addEventListener:()=>{},removeEventListener:()=>{}})
+    const label={textContent:''},box={dataset:{},querySelector:()=>label,setAttribute:()=>{}}
+    stop=mountHeaderSync({pending:()=>0,watch:()=>()=>{}},box)
+    // The legacy entry is inserted immediately before reload, as in the Office test.
+    const fixture=JSON.stringify({repo:'test/refs',key:'fixture'})
+    storage.set(key,fixture)
+    handlers.get('visibilitychange')()
+    assert.equal(storage.get(key),fixture)
+    assert.equal(box.dataset.sync,'not-synced')
+  }finally{
+    stop?.()
+    for(const [k,d] of Object.entries(saved))if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]
+  }
+})

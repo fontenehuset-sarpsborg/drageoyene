@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102540">
+<title>Classic 2.12 + 2.13 · Dragon Isles</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--deep:#0d213b;--ink:#122c48;--dim:#bad1e7;--gold:#ffda80;--line:#355173;--sea:#70e5da;--tap:44px;--gap:8px}
+body{margin:0;background:var(--deep);color:#fafcff;font:14px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#notice[hidden],.panel[hidden]{display:none}
+main{max-width:1220px;min-height:100dvh;margin:auto;display:grid;grid-template-areas:"brand" "canvas" "views" "editor";grid-template-rows:auto minmax(265px,1fr) auto auto}
+header,nav,.bar,.row,.badge,.controls,.strip,button,.choice,.slider,.brand{display:flex;align-items:center}
+header{grid-area:brand;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 15px 9px;gap:5px}
+.brand{gap:10px}.brand svg{width:31px;height:39px}
+h1,small,p{margin:0}h1{font:bold 22px/1.1 Georgia,serif;letter-spacing:.02em}
+small{display:block;font-size:9px;font-weight:800;letter-spacing:.23em;color:var(--gold);margin-bottom:2px}
+.version{font-size:12px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:24px;padding:6px 11px;white-space:nowrap}
+section{grid-area:canvas;position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 64% 36%,#fff9d740,transparent 52%),linear-gradient(177deg,#8ad5f8,#dff6ff 55%,#eef9fa 76%,#a9d5e9);color:var(--ink)}
+.sky,canvas{position:absolute;inset:0;width:100%;height:100%}
+canvas{height:calc(100% - 54px);display:block;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+#notice{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90%,28rem);padding:14px;color:white;text-align:center;background:var(--ink);border-radius:14px}
+.bar{position:absolute;bottom:8px;left:10px;right:10px;justify-content:space-between;gap:8px;pointer-events:none}
+.badge{gap:6px;font-size:11px;font-weight:750;background:#f1fbffdb;padding:5px 10px;border-radius:20px;max-width:57%;line-height:1.2}
+.badge:before{content:"";border-radius:6px;width:7px;height:7px;background:#107681}
+.controls{pointer-events:auto;gap:5px}
+button,.choice,select{font:inherit;color:inherit;font-weight:650;background:#1b3959;border:1px solid var(--line);border-radius:11px;cursor:pointer;min-height:var(--tap);justify-content:center;padding:6px 10px;line-height:1.17;text-align:center;touch-action:manipulation}
+nav button,.strip button{background:transparent;border-color:transparent;flex:1;padding:4px 1px;font-size:13px}
+.choice{font-size:13px;color:white;position:relative;overflow:hidden}
+.controls button{background:#102d49dd;color:white;font-size:12px;border-radius:23px;border:1px solid #ffffff66;min-width:44px}
+.controls svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible,.choice:focus-within{outline:3px solid var(--sea);outline-offset:2px}
+button:active{filter:brightness(.86)}
+button[aria-pressed=true],.primary{background:linear-gradient(#ffe49b,#ffca63);color:var(--deep);border-color:var(--gold)}
+button:disabled, input:disabled{opacity:.53;cursor:default}
+nav{grid-area:views;gap:4px;justify-content:space-evenly;padding:4px 9px;background:#d5ebf6;color:#24435c}
+nav button[aria-pressed=true]{color:white;background:#123454;border-color:transparent}
+aside{grid-area:editor;padding:7px max(13px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left));min-width:0}
+.strip{padding:0;border:0;min-inline-size:0;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.strip button{border-radius:0;color:var(--dim);font-size:13px;min-height:46px;border-bottom-width:3px}
+.strip button[aria-pressed=true]{color:var(--gold);border-color:transparent;background:transparent;border-bottom-color:var(--gold)}
+.row{gap:var(--gap)}.row>*{flex:1;min-width:0}
+.row button{gap:7px}
+.dot{width:14px;height:14px;display:inline-block;border-radius:55% 0 55% 55%;transform:rotate(-28deg);box-shadow:inset 0 1px 3px #fff9,0 0 0 1px #0d213b55}
+[data-theme=fire] .dot{background:linear-gradient(30deg,#af291f,#ff7936)}
+[data-theme=tide] .dot{background:linear-gradient(30deg,#0e6ea6,#5be8ee);transform:rotate(-45deg)}
+[data-theme=grove] .dot{background:linear-gradient(30deg,#298044,#b4d849);border-radius:95% 0;transform:rotate(8deg)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap) 12px;margin:10px 0}
+label,.label{font-size:12px;font-weight:650;color:var(--dim)}
+select{width:100%;padding:5px 8px;margin-top:4px;color:white;text-align:left;font-size:16px}
+.panel{min-height:246px}
+.slider{gap:10px;min-height:45px}
+.slider label{width:83px}.slider output{text-align:right;min-width:48px;font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--gold);min-width:0;width:100%;flex:1;margin:0;height:44px}
+input[type=checkbox]{accent-color:var(--gold);width:19px;height:19px;margin:0 8px 0 0}
+p{color:var(--dim);font-size:12px;line-height:1.45}
+.hint,.entry,.note{margin-top:10px}.entry{display:block}
+.choice input{position:absolute;opacity:0;width:1px;height:1px;top:1px;left:1px}
+#moves .row{margin:8px 0}#moves .grid{margin-top:0}
+#save .row{margin:12px 0}
+#message{color:var(--sea);min-height:20px}
+#summary{color:white;font-size:15px;font-weight:600}
+#live{margin-top:9px}
+#advanced{display:flex;align-items:center;min-height:44px}
+@media(max-width:359px){:root{--gap:5px}aside{padding-inline:9px}nav button,.strip button{font-size:12px}.row button{padding-inline:6px;gap:4px}.bar{left:6px;right:6px}.badge{max-width:47%}}
+@media(min-width:740px) and (min-aspect-ratio:1/1){
+main{grid-template-columns:minmax(0,1fr) minmax(320px,35%);grid-template-areas:"brand brand" "canvas editor" "views editor";grid-template-rows:auto minmax(370px,1fr) auto;padding:0 20px 18px}
+header{padding:17px 0}h1{font-size:27px}section{border-radius:20px 20px 0 0}nav{border-radius:0 0 20px 20px;padding:8px}
+aside{padding:10px 0 0 19px}.strip{margin:0 0 19px}.grid{row-gap:14px;margin:16px 0}.slider{min-height:57px}p{font-size:13px}.bar{bottom:9px;left:18px;right:18px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 44"><path fill="#f9cb71" d="M17 1C15 10 35 11 34 25Q33 36 21 40L18 44 14 40Q0 37 2 25L7 16Q8 22 13 21C22 17 10 12 17 1Z"/><path fill="#e65b26" d="M19 12C33 24 29 34 17 38Q6 36 7 27C17 31 24 22 19 12Z"/><path fill="#fff2c2" d="M18 37C12 34 21 29 23 25Q25 32 18 37Z"/></svg><div><small>DRAGON ISLES</small><h1>Classic</h1></div></div><div class="version">2.12 + 2.13</div></header>
+<section aria-label="Modellvisning">
+<svg class="sky" viewBox="0 0 720 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path fill="#fff" opacity=".34" d="M-25 179Q7 127 61 155Q96 92 151 156Q207 137 234 174Q100 192-25 179M492 245Q520 211 576 221Q601 186 653 205Q683 140 746 164V236Q613 251 492 245M352 94Q397 62 451 84Q498 44 565 86Z"/>
+<path fill="#94cbdd" opacity=".27" d="M0 406L73 349 99 367 136 327 247 411 332 386 397 422 501 387 532 396 595 337 669 358 720 310V443H0Z"/>
+<path fill="#fff" opacity=".45" d="M0 409Q182 435 349 419Q572 401 720 424V466Q396 431 0 468M110 536Q180 532 219 539Q187 543 110 536M455 571Q570 560 623 571Q524 576 455 571"/>
+</svg>
+<canvas id="dragon" tabindex="0" aria-label="Dra for å rotere. Du kan også bruke venstre og høyre pil."></canvas>
+<div class="bar"><span class="badge" id="badge">Hvile</span><div class="controls">
+<button type="button" id="reset" title="Rett opp kameraet" aria-label="Rett opp kameraet"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2 5M4 6v6h6"/></svg></button>
+<button type="button" id="pause">Pause</button>
+<button type="button" id="replay" aria-label="Spill bevegelse på nytt" title="Spill på nytt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14M10 5l10 7-10 7z"/></svg></button>
+</div></div>
+<div id="notice" role="status">Laster Classic …</div>
+</section>
+<nav aria-label="Kamera"><button type="button" data-view="body">Hel figur</button><button type="button" data-view="head">Hode</button><button type="button" data-view="back">Rygg</button><button type="button" data-view="tail">Hale</button><button type="button" data-view="team">3 mot 3</button></nav>
+<aside>
+<fieldset class="strip" aria-label="Verktøy"><button type="button" data-tab="parts">Deler</button><button type="button" data-tab="flame">Hale</button><button type="button" data-tab="moves">Bevegelse</button><button type="button" data-tab="save">Oppskrift</button></fieldset>
+<div class="panel" id="parts">
+<div class="row"><button type="button" data-theme="fire"><i class="dot"></i>Ild</button><button type="button" data-theme="tide"><i class="dot"></i>Vann</button><button type="button" data-theme="grove"><i class="dot"></i>Natur</button></div>
+<div class="grid">
+<label>Horn<select id="horns"></select></label>
+<label>Nakkekam<select id="neck"></select></label>
+<label>Ryggkam<select id="back"></select></label>
+<label>Halespiss<select id="tail"></select></label>
+</div>
+<label class="entry">Fargestudie<select id="coat"></select></label>
+<p class="hint">Velg et utgangspunkt og bland delene. Dra på dragen for å snu den.</p>
+</div>
+<div class="panel" id="flame" hidden>
+<div class="row"><button type="button" data-tip="fire">Flamme</button><button type="button" data-tip="tide">Finne</button><button type="button" data-tip="grove">Blad</button><button type="button" data-tip="bare">Bar</button></div>
+<div class="slider"><label for="size">Størrelse</label><input id="size" type="range" min="55" max="140"><output for="size"></output></div>
+<div class="slider"><label for="motion">Bevegelse</label><input id="motion" type="range"><output for="motion"></output></div>
+<div class="slider"><label for="intensity">Glød</label><input id="intensity" type="range"><output for="intensity"></output></div>
+<div class="slider"><label for="particles">Partikler</label><input id="particles" type="range"><output for="particles"></output></div>
+<div class="row"><button type="button" data-action="weak">Lite liv</button><button type="button" data-action="defeat">Nederlag</button><button type="button" data-action="revive">Reis opp</button></div>
+<p id="live"></p>
+</div>
+<div class="panel" id="moves" hidden>
+<div class="grid"><label>Bevegelse<select id="action"></select></label><label>Utgangspunkt<select id="air"><option value="floor">På bakken</option><option value="air">I lufta</option></select></label></div>
+<div class="row"><button type="button" data-action="dash">Dash</button><button type="button" data-action="wingBash">Vingeslag</button><button type="button" data-action="hit">Skade</button></div>
+<div class="row"><button type="button" data-action="idle">Hvile</button><button type="button" data-action="defeat">Nederlag</button><button type="button" data-action="revive">Reis opp</button></div>
+<div class="slider"><label for="strength">Kraft</label><input id="strength" type="range"><output for="strength"></output></div>
+<div class="slider"><label for="time">Tid</label><input id="time" type="range" min="0" max="600" step="1"><output for="time"></output></div>
+<p id="context"></p>
+</div>
+<div class="panel" id="save" hidden>
+<small>SPECIES CREATOR · UTKAST</small>
+<p class="entry" id="summary"></p>
+<p class="hint">Oppskriften inneholder de valgte delene, fargene og innstillingene for halen. Den krever Classic v8.</p>
+<div class="row"><button type="button" id="export" class="primary">Eksporter JSON</button><label class="choice">Åpne JSON<input id="import" type="file" accept=".json,application/json"></label></div>
+<div class="row"><button type="button" id="remember">Lagre lokalt</button><button type="button" id="restore">Hent lokalt</button></div>
+<p id="message" role="status"></p>
+<label id="advanced"><input id="reduced" type="checkbox">Reduser dekorative bevegelser</label>
+<p>En lokal plass i denne nettleseren. Bruk JSON for å flytte et utkast mellom enheter. Ingen endring i spillet.</p>
+</div>
+</aside>
+</main>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>

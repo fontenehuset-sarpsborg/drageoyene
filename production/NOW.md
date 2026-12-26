@@ -10,18 +10,17 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
+- **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Ingen endring i portalen eller eiersvar.
 - Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
-- [Skyvarsler](docs/STUDIO_PUSH.md): Sender registrert. Privat PR #2 rettet mismatch i abonnements-ID (40 tegn mot 20); regressjonstestene og Actions er grønne. Fysisk iPhone-mottak gjenstår.
+- [Skyvarsler](docs/STUDIO_PUSH.md): Sender registrert. Privat PR #2 rettet mismatch i abonnements-ID (40 tegn mot 20); regressjonstestene og Actions er grønne, og én reell varsellevering ble bekreftet av senderen. Fysisk iPhone-mottak gjenstår.
 - Studio har [kommentarer](docs/STUDIO_NOTES.md), milepæler og [valgfrie varsler](docs/STUDIO_PUSH.md). Les privat design/QUEUE.json når eieren ber om gjennomgang. Kun merkede kommentarer. Ingen spillproduksjon.
-- Studio: Kompakt neste oppgave, synkroniseringsikon og siste sjekk i header med fem minutters toleranse, samt aktivitetsbar for arbeid uten estimat. 8/8 statusgrenser kontrollert lokalt; mobilkontroll i GitHub Actions gjenstår.
+- Studio: Kompakt neste oppgave, synkroniseringsikon og siste sjekk kun i header med fem minutters toleranse, samt aktivitetsbar for arbeid uten estimat. Uavhengig 12/12 grensekontroll, og regresjonstest på ikke-destruktiv header ved ny innlasting. Mobilkontroll i GitHub Actions før sammenslåing.
 - **Classic 2.11c** i [lagkamp](docs/COMBAT_MOTION.md) beholder alle utslåtte drager og skyggene deres. Bare livsfeltet forsvinner. Én felles bevegelse for bakken og lufta. Kun bossen får lengre fall, støv og lett zoom. I 2.11b kom fast kamera og felles start for trefflys, livstap og rekyl.
 - **Classic 2.11** viser [treff, unnvikelse, blokkering og kritisk treff](docs/COMBAT_MOTION.md) med samme v8. Angriperen tar imot vekten på bøyde bein etter Dash. Begge puster eller svever videre etter et overlevd angrep. Skjoldet fikk ny vinkel etter måling av kontakt med haka. Ingen trekantkryss i 3 940 prøver av angrep og 1 444 av forsvar.
 - **Classic 2.10** gir [Dash, Wing Bash, skade og dødsfall](docs/COMBAT_MOTION.md) i en egen kampviser med v8. Nivå bestemmer kraften. Skade i prosent av maks liv bestemmer reaksjonen. Startliv avgjør om målet blir liggende.
 - Snudde vingeslaget, justerte kameraet og senket hodet i fallet. Kontrolløren critic210 fant at en liten reaksjon ga for rask vingebevegelse. Rettet og målt ved åtte styrker. Ingen trekantkryss i 4 444 målte stillinger. Fysisk telefon, ulike kroppstyper og ulik flyhøyde gjenstår. Ingen nye kampregler eller filer i modellregisteret.
-
 - **Classic 2.8** er v8 i Playground. Fem nye klipp med felles overganger, samme 12 776 trekanter, 42 bein, fire ansiktsformer og seks bakkeklipp som v7. Private 2K- og 4K-filer kan bygges på nytt. 2K er 2 054 572 byte. Både filstørrelse og tekstur er over foreløpig mål. Ingen endringer i kamp eller spillerdata. Første prøve hadde lite vingespenn. Andre åpnet vingene mer. Tredje skilte flyging fra sveving med framoverlent kropp, krenging og samordnede nøkkelbilder for fotkontakt. Se gliding litt ovenfra. Vingen går delvis i ett med kroppen fra siden.
 - Kontrolløren review28 sammenlignet med stilarket og v7. Ingen avvik i de 16 skjøtene i lufta. Ingen kryss i 2 256 positurer og 2 160 prøver av blandinger. Knappene ble større etter kontroll på 320 px. Smart Sync avviste en skadet fil og beholdt v7. Fysisk telefon og jobb-PC gjenstår.
-
 - **Classic 2.9** legger [holdning, uttrykk, nikk og rop](docs/ANIMATION_LAYERS.md) på v8 i separat Playground. Ingen ny modellfil eller endring i Dev Studio. Kontrolløren review29 prøvde v8 og to eldre versjoner. Rettet strekk i halsen, overgang til bitt og uttrykk som hang igjen på eldre klipp.
 - Ingen kryss i 6 324 prøver. Største lokale kantlengde var 198,14 % av hvilelengden. Smilet er svakt i helfigur. Fysisk telefon gjenstår.
 
@@ -51,7 +50,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Prøv Classic 2.11c i den separate kampviseren.** Velg «One-shot» på bakken og i lufta. Sjekk at kroppen blir liggende mens laget fortsatt beveger seg. Sammenlign «Boss». Prøv i vanlig fart på fysisk telefon. Portalen viser fortsatt 2.8 med [flyging](docs/ANIMATIONS.md). Sjekk eierens svar på riktig versjon i Asset Pipeline før gjenbruk på andre assets.
+**Prøv Classic 2.12 og 2.13 på telefon.** Velg «Hale», «Nederlag», «Reis opp» og «3 mot 3». Kontroller fester og lesbarhet før neste prøve med vinger. Portalen viser fortsatt 2.8 med [flyging](docs/ANIMATIONS.md). Sjekk riktig versjon i Asset Pipeline før gjenbruk på andre assets.
 
 <!-- review classic-adult-base idle 0 -->
 
