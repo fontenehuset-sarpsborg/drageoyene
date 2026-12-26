@@ -6,6 +6,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 | Dato | Beslutning |
 | --- | --- |
+| 26.12.2026 | Eieren ønsker Classic 2.8 med avgang, sveving og landing. Bevegelsene skal kunne gjenbrukes når vi starter med kamp. Vi bevarer Smart Sync og tidligere utgaver. |
 | 26.12.2026 | Eieren har bestilt Classic 2.7 med bevegelige øyenbryn og mer nyanserte ansiktsuttrykk, med stilarket som referanse og egen kontroll underveis. |
 | 26.12.2026 | Eieren har godkjent Classic 2.5 som utgangspunkt. Neste versjon skal få personlighet og kroppsspråk, og det skal være enkelt å legge til nye animasjoner når vi starter med kamp. |
 | 26.12.2026 | Eieren ønsker automatisk oppdatert Dragon Isles Dev Studio, med et Classic 2.5-inspirert ikon og valgfri tilkobling uten Face ID. Eieren godkjenner den konkrete assetversjonen før den gjenbrukes til andre assets. AI kan fortsatt utvikle og kvalitetssikre samme asset og håndtere rutinearbeid. |
