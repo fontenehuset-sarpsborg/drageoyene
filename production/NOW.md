@@ -6,21 +6,25 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Classic v1 kan blunke i viseren. Ingen av pilotene har ennå ferdig munn eller baby.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Classic v1 og v2 kan blunke i viseren. Ingen av pilotene har ennå ferdig munn eller baby.
 
 ## Sist levert
 
 «Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
+- **Classic 2.0** er en prøve. Sammenlign v2 med v1 i Playground og trykk «Ansikt». GLB-en har det originale bildet på 2048 × 2048 med samme skjelett og bevegelser. Begge visere legger til øyne med blikk og blunk, et lite smil og to tenner. Utenfor viserne er øynene som før. Kjeven er fremdeles lukket.
+- Privat i `rigged/2026-12-26-classic-2/` ligger oppskriften og en separat arbeidskopi uten rigg. 7 128 firkanter, 5 694 trekanter og samme UV-er. Se [Dragon Factory](docs/DRAGON_FACTORY.md).
 - Strider v2 er en privat prøve etter tre forsøk. Det taggete vingefestet ble bedre i samme utsnitt. Åpne kanter 11 → 0. Mulige trekantkryss i hvile 17 → 0 og halvveis i vingeslaget 14 → 4. Kjør `tools/blender/rig.py` med `--collar` og sammenlign de to ferdige GLB-filene med `tools/blender/compare_collar.py`. Målt med Blender 4.3.2 i 20 posisjoner. Ny eksport med prosjektets 5.3.1 gjenstår.
 - **Parkert etter 3 av 3 forsøk.** Strider er ikke godkjent i bevegelse. Vingene krysser nakken på toppen av vingeslaget og under bitt. Neste forsøk krever en annen løsning. Juster vingebevegelse og vekter, behold det lukkede festet og sammenlign topposisjon og bitt ved 25 %. Ikke fortsett med flere varianter av samme lapping.
 - Classic v1 har felles blunk i begge visere. Kalibrering gjelder kun den kontrollerte filen. Blunket ligger i visningen og er ikke bakt inn i GLB-en. Hengsel og fem punkter ligger i `data/rigs/classic.json`. Prøvene på ekte kjeve ligger privat, uten endring i originalen.
 
 ## Neste oppgave
 
-**Gi Classic en dypere munnhule og et naturlig bitt.** To av tre forsøk på hakeformen er brukt. I den første private Blender-prøven (`jaw-probe.py`) virker hengselet mellom 0 og 30 grader. Mørkere flate og jevnere vekter i andre forsøk var ikke nok. Munnhulen er for flat og haken blir for tynn ved stort utslag. Start rundt 15–20 grader. Se [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler) og bruk `dragon-rigging`.
+**Sammenlign Classic v2 og v1 i nærbilde og i spillstørrelse.** Sjekk spesielt de myke kantene ved bryn og snute, og om ansiktet virker vennlig forfra. Små punkt i øyehviten fra en bestemt sidevinkel gjenstår etter tre forsøk. Ved behov må vi undersøke dybde og kantutjevning før flere endringer i øyeformen. Hold de andre modellene i ro. Ingen nye genereringer.
 
-<!-- review classic-adult-base bite 50 -->
+Når vi tar opp kjeven igjen, behold forsøkene fra den første prøven. To av tre forsøk på hakeformen er brukt. I den første private Blender-prøven (`jaw-probe.py`) virker hengselet mellom 0 og 30 grader. Mørkere flate og jevnere vekter i andre forsøk var ikke nok. Munnhulen er for flat og haken blir for tynn ved stort utslag. Start rundt 15–20 grader. Se [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler) og bruk `dragon-rigging`.
+
+<!-- review classic-adult-base idle 50 -->
 
 1. Gi munnen dybde. Bevar den malte munnlinjen når kjeven er lukket. Vis front og begge sider i samme lys. Kontroller åpne kanter og kryss i eksporten.
 2. Først ved vellykket prøve, legg `jaw` inn som egen modul i `families.ts` og koble den til bittet i riggen. Sjekk også blunk på den nye filen.

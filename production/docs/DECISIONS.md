@@ -6,6 +6,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 | Dato | Beslutning |
 | --- | --- |
+| 26.12.2026 | Classic 2.0 først. Forbedre uttrykk og tekstur fra originalmodellen med konseptarket som fasit før vi bruker nye Tripo-kreditter. |
 | 26.12.2026 | Game Dev 2.2 gir Claude, ChatGPT og Codex fast fullmakt til å godkjenne rutinearbeid, modeller, design og faser etter tester og uavhengig kontroll. Den omfatter sammenslåing av endring 20 og senere godkjente endringer. Eieren kan omgjøre AI-avgjørelser. Etter tre mislykkede forsøk parkeres problemet og arbeidet fortsetter. Se [fullmakten](../../AGENTS.md#fast-fullmakt-fra-eieren--game-dev-22). |
 | 25.12.2026 | GitHub er prosjektets hukommelse. En ny chat med Claude, ChatGPT eller Codex skal kunne fortsette uten forklaring. |
 | 25.12.2026 | AI-ene sier fra når en enklere modell sparer mye, eller når en sterkere anbefales, med grunn. |

@@ -4,10 +4,10 @@
  * the owner uses it. It is a workshop tool, not the game.
  */
 import * as T from 'three'
-import type { Eyelids } from './blink.ts'
+import type { Face } from './face.ts'
 import { type Actor, actor, type Dragon, load } from './herd.ts'
 
-type Packed = { id: string; title: string; walkSpeed: number; glb: string; eyes?: Eyelids }
+type Packed = { id: string; title: string; walkSpeed: number; glb: string; eyes?: Face }
 declare const PACKED: Packed[]
 
 const at = <E extends Element>(selector: string) => {

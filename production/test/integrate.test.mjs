@@ -94,6 +94,9 @@ test('matching CI only, with portal checks on registry updates', () => {
     'production/data/assets.json',
     'production/data/eyelids.json',
     'production/apps/playground/blink.ts',
+    'production/apps/playground/face.ts',
+    'production/apps/playground/expressive-eyes.ts',
+    'production/apps/playground/smile.ts',
   ]) {
     const registry = [{ filename }]
     assert.equal(ready(pr, repo, registry, [run], [approved]), false)
