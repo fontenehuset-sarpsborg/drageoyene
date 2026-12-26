@@ -311,6 +311,15 @@
       "lesson": "Ta av midlertidige lag før Three binder et nytt klipp og før hver oppdatering. Ellers kan et smil bli lagret som hvileuttrykk på modeller med ufullstendige spor. Ved overgang midt i et bilde skal uttoningen bare bruke tiden etter skiftet.",
       "evidence": "Classic 2.9 fikk to regresjonstester. Et sparsomt klipp gikk tilbake til hvile uten rest, og 96 overganger fra landing til bitt med aktiv handling bestod.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "separate-force-and-defeat",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["kamp", "angrep", "dash", "wing bash", "skade", "kraft", "fall", "død", "classic"],
+      "lesson": "Gi angriperen visuell kraft og forsvareren en andel av maksimalt liv. Bruk et eget signal for dødsfall. Sammenlign samme angrep med ulik skade og samme skade på to nivåer. La et lett treff i lufta vare nær ett normalt vingeslag. Ellers kan vingenes tempo få det letteste treffet til å se kraftigst ut.",
+      "evidence": "Classic 2.10 bruker samme tidspunkt for treff på alle 50 nivåer. Ved 5 % skade på 5 % startliv faller dragen med svak rekyl. Ved 100 % startliv blir den stående med 95 % igjen.",
+      "lives": "dragon-references"
     }
   ]
 }

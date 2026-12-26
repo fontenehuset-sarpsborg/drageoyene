@@ -1,0 +1,250 @@
+import { createArena } from './arena.ts'
+import { type CombatSettings, combatFrame } from './combat.ts'
+
+const get = <E extends Element = HTMLElement>(selector: string) => {
+  const element = document.querySelector<E>(selector)
+  if (!element) throw Error(`Missing duel control ${selector}`)
+  return element
+}
+const pressed = (el: Element, active: boolean) => el.setAttribute('aria-pressed', String(active))
+const shots: [CombatSettings, ...CombatSettings[]] = [
+  { attack: 'dash', air: false, level: 3, damage: 5, health: 100 },
+  { attack: 'dash', air: false, level: 50, damage: 5, health: 100 },
+  { attack: 'wingBash', air: true, level: 50, damage: 65, health: 100 },
+  { attack: 'wingBash', air: true, level: 50, damage: 100, health: 100 },
+]
+
+async function start() {
+  const canvas = get<HTMLCanvasElement>('canvas')
+  const arena = await createArena(canvas)
+  const demo = get('#demo')
+  const demoLabel = get('#demo span')
+  const toggle = get('#toggle')
+  const toggleIcon = get('#toggle path')
+  const speed = get('#speed')
+  const cursor = get<HTMLInputElement>('#cursor')
+  const tick = get('#tick')
+  const hp = get('#hp')
+  const bar = get('#bar')
+  const life = get('#life')
+  const vitals = get('#vitals')
+  const replay = get('#replay')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-air],[data-view],[data-attack]')]
+  const sliders = (['level', 'damage', 'health'] as const).map((key) => ({
+    key,
+    input: get<HTMLInputElement>(`#${key}`),
+    output: get<HTMLOutputElement>(`output[for=${key}]`),
+  }))
+  const settings = { ...shots[0] }
+  let clip = combatFrame(settings, 0)
+  let view: 'both' | 'attacker' | 'target' = 'both'
+  let showing = reduced ? -1 : 0
+  let delay = 0.55
+  let rate = 1
+  let state: 'playing' | 'paused' | 'ended' = reduced ? 'paused' : 'playing'
+  let last = 0
+  let scheduled = false
+
+  function mark() {
+    for (const b of buttons) {
+      const { air, attack, view: camera } = b.dataset
+      pressed(
+        b,
+        camera ? camera === view : attack ? attack === settings.attack : air === String(settings.air),
+      )
+    }
+    for (const { input, output, key } of sliders) {
+      const value = settings[key]
+      input.value = String(value)
+      input.style.setProperty(
+        '--amount',
+        `${(100 * (value - Number(input.min))) / (Number(input.max) - Number(input.min))}%`,
+      )
+      output.value = key === 'level' ? String(value) : `${value} %`
+      input.setAttribute('aria-valuetext', output.value)
+    }
+    get('#move').textContent = settings.attack === 'dash' ? 'Dash' : 'Wing Bash'
+    get('#levelTag').textContent = `Nivå ${settings.level}`
+    const progress = clip.hitAt / clip.duration
+    tick.style.left = `calc(${100 * progress}% + ${7.5 - 15 * progress}px)`
+    pressed(demo, showing !== -1)
+    demoLabel.textContent = showing === -1 ? 'Vis demo' : `Demo ${showing + 1}/${shots.length}`
+    demo.title = showing === -1 ? 'Sammenlign nivå 3 og 50, og prøv to treff i lufta' : 'Avslutt demoen'
+    const label = state === 'playing' ? 'Pause' : clip.end ? 'Spill på nytt' : 'Spill av'
+    toggle.setAttribute('aria-label', label)
+    toggle.title = label
+    toggleIcon.setAttribute('d', state === 'playing' ? 'M5 4h5v16H5ZM14 4h5v16h-5Z' : 'M6 3L21 12L6 21Z')
+    speed.textContent = rate === 1 ? '1×' : rate === 0.5 ? '½×' : '¼×'
+    speed.setAttribute('aria-label', `Endre fart, nå ${String(rate).replace('.', ',')}×`)
+    speed.title = 'Endre fart'
+    meters()
+    schedule()
+  }
+
+  function meters() {
+    cursor.value = String(Math.round(1000 * clip.progress))
+    cursor.style.setProperty('--amount', `${clip.progress * 100}%`)
+    cursor.setAttribute('aria-valuetext', `${clip.time.toFixed(2).replace('.', ',')} sekunder`)
+    const text = clip.health === 0 ? 'Utslått' : `${clip.health} % liv`
+    if (hp.textContent !== text) {
+      hp.textContent = text
+      vitals.dataset.ko = String(clip.health === 0)
+    }
+    // Match the meter to the instant shown, including while seeking backwards.
+    const loss = clip.startHealth - clip.health
+    const trail = reduced ? 0 : (1 - Math.min(1, Math.max(0, clip.sinceHit) / 0.23)) ** 2
+    bar.style.transform = `scaleX(${clip.health / 100})`
+    life.style.setProperty('--loss', `${clip.health + loss * trail}%`)
+  }
+  function schedule() {
+    if (!scheduled) {
+      requestAnimationFrame(advance)
+      scheduled = true
+    }
+  }
+  function begin() {
+    delay = showing === -1 ? 0 : 0.45
+    state = 'playing'
+    clip = combatFrame(settings, 0)
+    last = 0
+    mark()
+  }
+  function advance(now: number) {
+    scheduled = false
+    if (document.hidden) return
+    if (state === 'playing') {
+      const dt = last === 0 ? 0 : Math.min(0.1, (now - last) * 0.001)
+      last = now
+      if (delay > 0) delay -= dt
+      else clip = combatFrame(settings, clip.time + dt * rate)
+      if (clip.end) {
+        const next = showing >= 0 ? shots[showing + 1] : undefined
+        if (next) {
+          showing++
+          Object.assign(settings, next)
+          begin()
+        } else {
+          // The tour and every manual hit stop on the last pose.
+          showing = -1
+          state = 'ended'
+          mark()
+        }
+      }
+      if (state === 'playing') {
+        meters()
+        schedule()
+      }
+    }
+    arena.render(clip, view)
+  }
+  function playPause() {
+    showing = -1
+    delay = last = 0
+    if (clip.end) return begin()
+    state = state === 'playing' ? 'paused' : 'playing'
+    mark()
+  }
+  function switchMove() {
+    showing = -1
+    if (state !== 'paused') return begin()
+    clip = combatFrame(settings, clip.end ? Number.MAX_VALUE : clip.time)
+    mark()
+  }
+  for (const b of buttons) {
+    b.onclick = () => {
+      const { attack, air, view: camera } = b.dataset
+      if (camera === 'attacker' || camera === 'target' || camera === 'both') {
+        view = camera
+        mark()
+        return
+      }
+      if (attack === 'dash' || attack === 'wingBash') settings.attack = attack
+      if (air) settings.air = air === 'true'
+      switchMove()
+    }
+  }
+  for (const { input, key } of sliders) {
+    let preview = false
+    input.oninput = () => {
+      settings[key] = input.valueAsNumber
+      showing = -1
+      // When explicitly paused keep the timestamp, including the final pose.
+      // While playing show the most informative instant as the thumb moves.
+      if (state !== 'paused' || preview) {
+        preview = true
+        state = 'paused'
+        clip = combatFrame(settings, key === 'level' ? clip.hitAt : clip.hitAt + clip.hold + 0.16)
+      } else clip = combatFrame(settings, clip.end ? Number.MAX_VALUE : clip.time)
+      mark()
+    }
+    input.onchange = () => {
+      if (preview) begin()
+      preview = false
+    }
+  }
+  function seek(seconds: number) {
+    state = 'paused'
+    showing = -1
+    clip = combatFrame(settings, seconds)
+    mark()
+  }
+  cursor.oninput = () => seek((cursor.valueAsNumber / 1000) * clip.duration)
+  speed.onclick = () => {
+    rate = rate === 1 ? 0.5 : rate === 0.5 ? 0.25 : 1
+    mark()
+  }
+  demo.onclick = () => {
+    if (showing >= 0) {
+      showing = -1
+      state = 'paused'
+      mark()
+    } else {
+      view = 'both'
+      showing = 0
+      Object.assign(settings, shots[0])
+      begin()
+    }
+  }
+  replay.onclick = () => {
+    showing = -1
+    begin()
+  }
+  get('#one').onclick = () => {
+    showing = -1
+    settings.health = settings.damage = 100
+    begin()
+  }
+  toggle.onclick = playPause
+  document.addEventListener('keydown', (e) => {
+    if (
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLButtonElement
+    )
+      return
+    if (e.key === ' ') playPause()
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      seek(clip.time + (e.key === 'ArrowLeft' ? -1 : 1) / 30)
+    else return
+    e.preventDefault()
+  })
+  document.addEventListener('visibilitychange', () => {
+    last = 0
+    if (!document.hidden) schedule()
+  })
+  new ResizeObserver(schedule).observe(canvas)
+  arena.render(clip, view)
+  mark()
+  get('#status').hidden = true
+}
+
+start().catch(() => {
+  const status = get('#status')
+  status.hidden = false
+  status.textContent =
+    'Fikk ikke startet 3D-visningen. Åpne hele HTML-filen i en nettleser som støtter WebGL 2.'
+  for (const el of document.querySelectorAll('button,input')) el.setAttribute('disabled', '')
+})

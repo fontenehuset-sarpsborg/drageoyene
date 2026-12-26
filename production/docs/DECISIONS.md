@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Skyvarsler · 26. desember 2026
+
+Eieren valgte GitHub Actions uten påslått PC. ChatGPT valgte hendelsesstyrt kjøring, fast tekst på låseskjermen og en engangsnøkkel som eieren selv legger inn i GitHub Secrets.
+
 ## Studio · 26. desember 2026
 
 Eieren ønsker kontekstbaserte notater med valgfri AI-tolkning. ChatGPT valgte delt privat arbeidsområde, planleggingskort fra emnestier, rapporterte milepæler og valgfri lokal pushsender. Se [arbeidsflyt](STUDIO_NOTES.md).
@@ -28,6 +32,8 @@ Eieren ønsker kontekstbaserte notater med valgfri AI-tolkning. ChatGPT valgte d
 | 24.12.2026 | Hovedspillet er fryst. |
 
 ## Tekniske valg tatt av Codex, kan gjøres om
+
+26.12.2026 ba eieren om angrep som gjenspeiler styrke og reaksjoner som gjenspeiler skade. Codex valgte [en separat prøve](COMBAT_MOTION.md) med nivå 1–50, skade i prosent av maks liv og eget startliv. Et lite avgjørende treff gir mindre rekyl enn et slag som tar alt liv. Skalaen og tidspunktet for treff er foreløpige valg for visningen.
 
 26.12.2026 valgte Codex å prøve [animasjonslag](ANIMATION_LAYERS.md) i den separate Playground-viseren. Ett nikk og ett rop kan brukes på bakken og i lufta. Classic beholder v8, samme private filer og samme godkjenningsstatus. Ingen kobling til portalen, lagring eller kamp i denne prøven.
 

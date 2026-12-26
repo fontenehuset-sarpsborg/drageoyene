@@ -2,6 +2,8 @@
 
 Prøven bruker de elleve [klippene i Classic 2.8](ANIMATIONS.md) uendret. Den samme dragen kan nikke mens den går, letter eller svever. Prøv «Leken» og «Undrende», velg «Nikk» og gjenta med «Stolt» og «Fokusert». Se «Rop» fra siden. Velg «Nullstill lag» under flyging for å se grunnbevegelsen fortsette.
 
+Se også [kampbevegelsene i 2.10](COMBAT_MOTION.md) for angrep som flytter kroppen og reaksjoner på treff.
+
 ## Kjør lokalt
 
 Legg den private GLB-filen og rapporten med samme grunnnavn i en privat mappe. Kjør fra production med de låste pakkene installert.
