@@ -1,5 +1,5 @@
 // Exact version in the browser; only mock GitHub key and synthetic repo.
-const {chromium}=require('playwright')
+const playwright=require('playwright')
 const assert=require('node:assert/strict')
 const {mkdir}=require('node:fs/promises')
 const {server,hub,quiet}=require('./portal-stage.cjs')
@@ -7,7 +7,8 @@ const {server,hub,quiet}=require('./portal-stage.cjs')
   await mkdir('qa-results',{recursive:true})
   await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
   const url='http://127.0.0.1:'+server.address().port+'/docs/development-center/'
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+  const kind=process.env.QA_BROWSER||'chromium'
+  const browser=await playwright[kind].launch({executablePath:kind==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined,args:kind==='chromium'?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[]})
   const git=hub()
   const open=async(opts={})=>{
     const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,...opts})
@@ -15,13 +16,17 @@ const {server,hub,quiet}=require('./portal-stage.cjs')
     const p=await ctx.newPage();p.setDefaultTimeout(30000);return {ctx,p}
   }
   try{
-    const {ctx,p}=await open()
+    const shell=await open()
+    await shell.p.goto(url);await shell.p.waitForSelector('.rig-hero')
+    assert.equal(await shell.p.title(),'Dragon Isles Dev Studio')
+    await shell.p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active)
+    const scopes=await shell.p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope))
+    assert.deepEqual(scopes,[url]);await shell.p.screenshot({path:'qa-results/dev-studio-home.png'})
+    await shell.ctx.close()
+    // Playwright's WebKit request mocks do not intercept service-worker-controlled pages.
+    // Test the real worker above, then private API fixtures with service workers blocked.
+    const {ctx,p}=await open({serviceWorkers:'block'})
     await p.clock.install()
-    await p.goto(url);await p.waitForSelector('.rig-hero')
-    assert.equal(await p.title(),'Dragon Isles Dev Studio')
-    await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active)
-    const scopes=await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope))
-    assert.deepEqual(scopes,[url]);await p.screenshot({path:'qa-results/dev-studio-home.png'})
     await p.goto(url+'#lagring')
     await p.getByText('Del med Claude, ChatGPT og andre enheter').click()
     await p.getByLabel('Navn på mappen').fill('test/refs')

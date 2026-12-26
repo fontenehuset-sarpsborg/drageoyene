@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict')
 const {mkdir}=require('node:fs/promises')
 const path=require('node:path')
+// Mocked API tests bypass service workers; the real scoped worker is tested in dev-studio-live-mobile.
 const playwright=require('playwright')
 const {root,server,hub,quiet}=require('./portal-stage.cjs')
 const out=path.join(root,'qa-results')
@@ -12,7 +13,7 @@ const out=path.join(root,'qa-results')
   const browser=await playwright[process.env.QA_BROWSER||'chromium'].launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.QA_BROWSER?[]:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
   const errors=[];let last
   async function open(width,height,git){
-    const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
+    const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
     if(git)await context.route('https://api.github.com/**',git.serve)
     await quiet(context)
     last=page;page.setDefaultTimeout(process.env.CI?90000:30000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))

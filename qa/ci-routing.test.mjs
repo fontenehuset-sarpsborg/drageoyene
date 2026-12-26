@@ -62,10 +62,9 @@ test('pipeline changes cover model import, sharing and the new review', () => {
 
 test('shared code covers both engines, and the manual run adds the long layout sweep', () => {
   const jobs = portalMatrix(['docs/development-center/app.mjs', 'qa/office-mobile.cjs'])
-  for (const name of ['functions-lab-mobile', 'asset-pipeline-mobile', 'office-mobile', 'tripo-mobile', 'inspiration-scale']) {
+  for (const name of ['functions-lab-mobile', 'asset-pipeline-mobile', 'office-mobile', 'tripo-mobile', 'inspiration-scale', 'dev-studio-live-mobile']) {
     assert.deepEqual(jobs.filter(job => job.flow === name).map(job => job.browser), ['chromium', 'webkit'])
   }
-  assert.deepEqual(jobs.filter(job=>job.flow==='dev-studio-live-mobile').map(job=>job.browser),['chromium'])
-  assert.equal(jobs.length, 12)
-  assert.equal(portalMatrix(null).length, 13)
+  assert.equal(jobs.length, 13)
+  assert.equal(portalMatrix(null).length, 14)
 })

@@ -6,6 +6,7 @@ const assert=require('node:assert/strict')
 const {mkdir}=require('node:fs/promises')
 const {createHash}=require('node:crypto')
 const path=require('node:path')
+// Mocked API tests bypass service workers; the real scoped worker is tested in dev-studio-live-mobile.
 const playwright=require('playwright')
 const {root,server,hub,quiet}=require('./portal-stage.cjs')
 const out=path.join(root,'qa-results'),sha=b=>createHash('sha256').update(b).digest('hex')
@@ -27,7 +28,7 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
   // Where the test was when something went wrong in the page.
   const errors=[];let last,closing=false,step='start';const say=console.log;console.log=(...x)=>{step='after '+x.join(' ').slice(0,60);say(...x)}
   async function open(width,height,git){
-    const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
+    const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
     if(git)await context.route('https://api.github.com/**',git.serve)
     await quiet(context)
     last=page;page.setDefaultTimeout(process.env.CI?120000:60000);page.on('pageerror',e=>closing&&/access control checks/.test(e.message)||errors.push(e.message+' | '+String(e.stack).slice(0,300)+' | '+page.url().split('#')[1]+' | '+step));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
