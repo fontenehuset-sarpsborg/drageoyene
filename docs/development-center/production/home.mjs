@@ -20,6 +20,7 @@ function hero(c,m){
   return el('div',{class:'rig-hero'},
     el('div',{class:'rig-description'},
       el('p',{class:'rig-kicker'},'GAME DEV 2.2   /   NESTE OPPGAVE'),
+      c.cached&&el('p',{class:'fine',role:'status'},'Lokal oversikt · sjekker etter nyere versjoner.'),
       el('h1',{},c.heading.replace(/\.$/,'')),
       m&&el('p',{},m.label+' · v'+m.version+' · '+m.clips.length+' bevegelser'),
       m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
@@ -50,11 +51,14 @@ function queue(c,d,q){
     items.length?el('div',{class:'rig-list'},items.map(m=>[item(m,d),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
     el('a',{href:'#logg'},'Se tidligere vurderinger i loggen')]
 }
+let firstOverview=true
 export function productionPage(mode,q){
   const box=el('div',{class:'rig-hub'},el('h1',{},'Dragon Factory'),el('p',{role:'status'},'Henter drager …'))
   const load=async()=>{
     try{
-      let [c,ws]=await Promise.all([readCatalogue(),studio()])
+      const localFirst=mode==='overview'&&firstOverview
+      if(mode==='overview')firstOverview=false
+      let [c,ws]=await Promise.all([readCatalogue({localFirst,fallback:mode==='overview'}),studio()])
       if(!box.isConnected)return
       let turn=0
       const draw=async()=>{
@@ -66,10 +70,11 @@ export function productionPage(mode,q){
       const off=ws.watch(()=>{if(box.isConnected)draw().catch(()=>off())})
       const live=foreground(async()=>{
         if(!box.isConnected)return
-        const next=await readCatalogue()
-        if(JSON.stringify(next.all)===JSON.stringify(c.all)&&next.heading===c.heading&&JSON.stringify([...next.bodies])===JSON.stringify([...c.bodies])&&JSON.stringify(next.pose)===JSON.stringify(c.pose))return
+        const next=await readCatalogue({fallback:false})
+        if(!c.cached&&JSON.stringify(next.all)===JSON.stringify(c.all)&&next.heading===c.heading&&JSON.stringify([...next.bodies])===JSON.stringify([...c.bodies])&&JSON.stringify(next.pose)===JSON.stringify(c.pose))return
         c=next;await draw()
       },{interval:45000})
+      void live.tick(true).catch(()=>{})
       addEventListener('hashchange',()=>{off();live.stop()},{once:true})
     }catch{
       fill(box,el('h1',{},'Dragon Factory'),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),

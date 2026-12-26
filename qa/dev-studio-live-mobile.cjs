@@ -77,4 +77,6 @@ const {server,hub,quiet}=require('./portal-stage.cjs')
     await pub.ctx.close()
     console.log('PASS app identity, scoped freshness worker, trusted device, reload, automatic private pull, disconnect, public catalogue and update deferral')
   }finally{await browser.close();server.close()}
-})().catch(e=>{console.error(e);process.exitCode=1})
+})().then(()=>{
+  if(!process.env.QA_BROWSER)require('node:child_process').execFileSync(process.execPath,['studio/development-center/smart-sync-mobile.cjs'],{stdio:'inherit'})
+}).catch(e=>{console.error(e);process.exitCode=1})

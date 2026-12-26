@@ -36,13 +36,31 @@ export function catalogue(manifest,plans,note){
     ?{clip:mark[2],position:Number(mark[3])/100}:null
   return {all,current,bodies,focus,heading,pose}
 }
-export async function readCatalogue(){
-  const get=async file=>{
-    const r=await fetch('../../production/'+file,{cache:'no-store'})
-    if(!r.ok)throw Error('Kan ikke lese registeret')
-    return file.endsWith('.json')?r.json():r.text()
-  }
-  return catalogue(...await Promise.all(['data/assets.json','data/architectures.json','NOW.md'].map(get)))
+// The published catalogue contains no private choices. A small local snapshot
+// opens the dashboard quickly; online refresh still checks the current release.
+const catalogueCache='dragon-isles-studio-catalogue-v1'
+const catalogueKey=new URL('./catalogue-snapshot.json',import.meta.url)
+const cache=async()=>{try{return await globalThis.caches?.open(catalogueCache)}catch{return null}}
+const cached=async()=>{try{const r=await (await cache())?.match(catalogueKey);return {...catalogue(...await r.json()),cached:true}}catch{return null}}
+let inFlight
+function freshCatalogue(){
+  return inFlight??=(async()=>{
+    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),15000)
+    const get=async file=>{
+      const r=await fetch('../../production/'+file,{cache:'no-store',signal:abort.signal})
+      if(!r.ok)throw Error('Kan ikke lese registeret')
+      return file.endsWith('.json')?r.json():r.text()
+    }
+    try{
+      const raw=await Promise.all(['data/assets.json','data/architectures.json','NOW.md'].map(get)),c=catalogue(...raw)
+      try{await (await cache())?.put(catalogueKey,new Response(JSON.stringify(raw),{headers:{'Content-Type':'application/json'}}))}catch{}
+      return c
+    }finally{clearTimeout(timer);abort.abort()}
+  })().finally(()=>{inFlight=null})
+}
+export async function readCatalogue({localFirst=false,fallback=false}={}){
+  if(localFirst){const saved=await cached();if(saved)return saved}
+  try{return await freshCatalogue()}catch(e){const saved=fallback&&await cached();if(saved)return saved;throw e}
 }
 // Stable ids allow a second device to replay the same decision after syncing.
 // Match both the manifest identity and the full file digest, never just a title.

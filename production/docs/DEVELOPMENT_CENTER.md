@@ -31,6 +31,10 @@ Arkiv åpner prototypen og de eldre laboratoriene. For lokal gjennomgang og test
 
 Legg adressen for portalen til på hjemskjermen fra Safari. Den har eget ikon inspirert av Classic 2.5 og stabilt navn «Dev Studio». Fjern den gamle snarveien hvis iOS har beholdt navnet «142 drageformer». Publiserte oppdateringer sjekkes i forgrunnen hvert minutt, og forsiden henter nye modeller rundt hvert 45. sekund. Under redigering og i Playground vises et oppdateringsvalg i stedet for å avbryte arbeidet. Det private arbeidsområdet synkroniseres automatisk når koblingen er åpen. Face ID er kun en valgfri måte å beskytte GitHub-nøkkelen på.
 
+## Smart Sync
+
+Se [Smart Sync 1.0](SMART_SYNC.md) for lokal modellcache, felles kontrakt for Claude og ChatGPT og den skrivebeskyttede broen til Mac og jobb-PC.
+
 ## Neste i portalen
 
 - Mål på en fysisk telefon og sjekk at store filer og sammenligninger fungerer der.

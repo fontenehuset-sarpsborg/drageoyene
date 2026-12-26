@@ -52,6 +52,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | 25.12.2026 | Streng typesjekk, lint og regler for hva som kan bruke hva fra første linje. | Prototypen mangler alle tre, og det er hovedårsaken til at den er tung å endre. | |
 | 25.12.2026 | Modellfiler ligger ikke i det offentlige repoet. Der ligger bare fingeravtrykk og fakta. | De er eierens, og de gjør repoet tungt. | |
 
+| 26.12.2026 | Smart Sync beholder GitHub-register og eiersvar; lokal modellcache og privat Drive-bibliotek er adskilt. Eier bestilte flyten, AI valgte teknisk løsning. | Unngår konkurrerende register og overskriving. | Faktisk Drive-speil, maskintest og produksjonskø: se [Smart Sync](SMART_SYNC.md). |
+
 ## Historikk fra prototypen
 
 | Dato | Hva | Gjelder fortsatt? |
