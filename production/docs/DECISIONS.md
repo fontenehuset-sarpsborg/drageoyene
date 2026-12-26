@@ -33,6 +33,8 @@ Eieren ønsker kontekstbaserte notater med valgfri AI-tolkning. ChatGPT valgte d
 
 ## Tekniske valg tatt av Codex, kan gjøres om
 
+26.12.2026 ba eieren om angrep som gjenspeiler styrke og reaksjoner som gjenspeiler skade. Codex valgte [en separat prøve](COMBAT_MOTION.md) med nivå 1–50, skade i prosent av maks liv og eget startliv. Et lite avgjørende treff gir mindre rekyl enn et slag som tar alt liv. Skalaen og tidspunktet for treff er foreløpige valg for visningen.
+
 26.12.2026 valgte Codex å prøve [animasjonslag](ANIMATION_LAYERS.md) i den separate Playground-viseren. Ett nikk og ett rop kan brukes på bakken og i lufta. Classic beholder v8, samme private filer og samme godkjenningsstatus. Ingen kobling til portalen, lagring eller kamp i denne prøven.
 
 26.12.2026 valgte Codex en egen nettverksbasert portal-worker og synkronisering ved oppstart, når appen blir aktiv, og hvert 45. sekund mens appen er åpen. Apputgaven sjekkes hvert minutt. Den private GitHub-nøkkelen kan huskes lokalt på en uttrykkelig betrodd enhet; det er svakere enn passkey. Ingen ny infrastruktur eller endring av spillets worker.

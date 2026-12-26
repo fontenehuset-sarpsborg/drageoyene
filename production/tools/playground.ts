@@ -8,13 +8,16 @@ import { createHash } from 'node:crypto'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { build } from 'esbuild'
+import { requireDuelClips } from '../apps/playground/combat.ts'
 import eyes from '../data/eyelids.json' with { type: 'json' }
 import { checkDragon, type RigReport, rigIdentity } from '../src/assets/check.ts'
 import { assetId } from '../src/assets/manifest.ts'
 import { architectures } from '../src/dragons/architectures.ts'
 import { mayWrite } from './private.ts'
 
-const [folder, out, ...titles] = process.argv.slice(2)
+const [folder, out, ...options] = process.argv.slice(2)
+const duel = options.includes('--duel')
+const titles = options.filter((arg) => arg !== '--duel')
 if (!folder || !out) throw new Error('Give a folder and a file to write')
 mayWrite(out)
 const title = Object.fromEntries(titles.map((t) => t.split('=') as [string, string]))
@@ -38,6 +41,7 @@ const packed = wanted.map((key) => {
   const { entry, findings } = checkDragon(bytes, sha, item.report, architectures)
   const errors = findings.filter((f) => f.level === 'error')
   if (errors.length) throw new Error(`${id}: ${errors.map((e) => e.text).join(', ')}`)
+  if (duel) requireDuelClips(entry.clips.map((clip) => clip.name))
   return {
     id,
     eyes: Object.hasOwn(eyes, sha) ? eyes[sha as keyof typeof eyes] : undefined,
@@ -47,8 +51,9 @@ const packed = wanted.map((key) => {
     glb: bytes.toString('base64'),
   }
 })
+if (duel && packed.length !== 1) throw Error('Select one rig for both sides of the motion preview')
 const made = await build({
-  entryPoints: ['apps/playground/main.ts'],
+  entryPoints: [duel ? 'apps/playground/duel.ts' : 'apps/playground/main.ts'],
   bundle: true,
   minify: true,
   write: false,
@@ -60,6 +65,9 @@ const made = await build({
 const code = made.outputFiles[0]?.text.replaceAll('</script', '<\\/script') ?? ''
 writeFileSync(
   out,
-  readFileSync('apps/playground/index.html', 'utf8').replace('/*SCRIPT*/', () => code),
+  readFileSync(duel ? 'apps/playground/duel.html' : 'apps/playground/index.html', 'utf8').replace(
+    '/*SCRIPT*/',
+    () => code,
+  ),
 )
 console.log(`${out}: ${packed.length} dragons, ${(code.length / 1e6).toFixed(1)} MB`)
