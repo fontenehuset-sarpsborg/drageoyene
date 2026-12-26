@@ -6,12 +6,15 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle fire Classic-versjonene kan blunke i viseren. Ingen av pilotene har ennå ferdig munn eller baby.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle fem Classic-versjonene kan blunke i viseren. Classic 2.5 har bevegelig underkjeve. Ingen av pilotene har baby ennå.
 
 ## Sist levert
 
 «Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
+- **Classic 2.5** er v5 i Playground. Sammenlign med v4 og velg «Ansikt». Bittet åpner kjeven 19 grader ved 31 % og lukker ved treff på 46 %. Gane, tunge og underkjeve er del av modellen. Øyne og vingespiler er malt tydeligere. Viseren legger til blunk. 12 776 trekanter, 42 bein i skjelettet, ett materiale. Mobilutgaven har 2K. Oppskriften og 4K ligger privat i `rigged/2026-12-26-classic-25/`.
+- De to tidlige forsøkene med flat munnhule er bevart. Tredje forsøk på hakeformen bruker en buet munnhule og fyldigere hake. Første eksport strakk huden bak haka og delte den malte tannen. Andre eksport beholdt nakkens vekter, la tannen på overleppa og dempet tunga. Ingen kryss eller kanter utenfor 20–200 % i 608 målepunkter og 720 prøver i overganger. En svak kant under leppa ses på nært hold.
+- Fotkontakt i andre forsøk er kontrollert på v5. Ved avbrudd fra bitt til gange gikk største avvik under bakken fra 0,02026 til 0,00143 enheter i den uavhengige testen. Alle fire klipp er foreløpige. Se [Dragon Factory](docs/DRAGON_FACTORY.md).
 - **Classic 2.4** er v4 i registeret og bygger på 2.3. Begge vingene er hele. Kropp og bein er jevnet ut, de malte høylysene er dempet, og øynene og smilet er bevart. 12 360 trekanter, 41 bein i skjelettet. Viseren bruker 2K og legger til blunk. 4K-utgaven og oppskriften ligger privat i `rigged/2026-12-26-classic-24/`.
 - Tredje justering av vektene i v4 ga ingen kryss eller kanter utenfor 20–200 % av hvilelengden i 608 ulike målepunkter for hvile og de fire klippene. Testet med Three.js og Blender 4.3.2. Ekstrem vridning og sammenfolding utenfor klippene strekker fortsatt 16 og 13 kanter. Kjeven står i ro under bittet. La angrepet gå ferdig før gange. Ved avbrudd kan en fot synke 0,02 enheter under bakken. En svak fargeovergang er synlig på vingeduken i nærbilde.
 - **Classic 2.3** er en egen prøve fra Tripo med Smart Mesh, Game Mode og 4K-tekstur. Den har 11 660 trekanter, tydelige øyne og et lite smil. Begge vingedukene mangler et stykke. Originalen er lagret privat og skal bevares.
@@ -26,15 +29,11 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Sammenlign Classic 2.4 og 2.1 i Playground.** Prioriter v4. Sammenlign øyne, smil og vingefeste ved 45 % av vingeslaget og 30 % av bittet. Test 2K mot 1K med ti drager på telefon. Vent med å velge felles teksturstørrelse. Hold andre modeller i ro. Ingen nye genereringer.
+**Sammenlign Classic 2.5 og 2.4 i Playground.** Start med «Ansikt» ved 31 % av bittet. Prøv den nye kjevemetoden på én annen hodeform før den blir felles. Behold Classic som referanse og ikke flytt kutt eller leddmål direkte mellom modellene. Start med en separat kopi av Titan. Undersøk smil, tenner og hake i hvile og ved treff. Ingen nye genereringer.
 
-Når vi tar opp kjeven igjen, behold forsøkene fra den første prøven. To av tre forsøk på hakeformen er brukt. I den første private Blender-prøven (`jaw-probe.py`) virker hengselet mellom 0 og 30 grader. Mørkere flate og jevnere vekter i andre forsøk var ikke nok. Munnhulen er for flat og haken blir for tynn ved stort utslag. Start rundt 15–20 grader. Se [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler) og bruk `dragon-rigging`.
+<!-- review classic-adult-base bite 31 -->
 
-<!-- review classic-adult-base flap 45 -->
-
-1. Gi munnen dybde. Bevar den malte munnlinjen når kjeven er lukket. Vis front og begge sider i samme lys. Kontroller åpne kanter og kryss i eksporten.
-2. Først ved vellykket prøve, legg `jaw` inn som egen modul i `families.ts` og koble den til bittet i riggen. Sjekk også blunk på den nye filen.
-3. Sammenlign i Playground og få en uavhengig vurdering. Prøv så landemerkene på Titan og Strider. Ingen eksterne kreditter.
+Test også 2K mot 1K med ti ulike drager på telefon før vi velger en felles teksturstørrelse. Ingen versjon er endelig godkjent for spillet.
 
 ## Venter på eieren
 

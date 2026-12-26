@@ -1,0 +1,13 @@
+{
+  "format": "dragon-jaw-landmarks",
+  "version": 1,
+  "space": "Blender: +X snout, +Z up, +Y left, length 6",
+  "jaw": {
+    "hinge": [2.345, -0.00147, 3.10],
+    "tip": [2.815, -0.00147, 2.922],
+    "axis": [0, 1, 0],
+    "maxDegrees": 19,
+    "openAt": 0.31,
+    "hitAt": 0.46
+  }
+}

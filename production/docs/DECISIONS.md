@@ -21,6 +21,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 ## Tekniske valg tatt av Codex, kan gjøres om
 
+26.12.2026 gjorde Codex `jaw` til en valgfri modul på Classic 2.5. Modellen må ha et kjeveledd under hodet med vekter og faktisk rotasjon i bittet. Tidligere versjoner beholdes med fast kjeve. Kutt, innsiden av munnen og plasseringen av tennene følger den enkelte modellen.
+
 26.12.2026 valgte Codex Classic 2.4 som grunnlag for 2.5. Arbeidsfilen har 4K-tekstur, og Playground bruker 2K. I et portrett på 400 piksler var gjennomsnittlig avvik i øyepartiet fra 4K på 0,61 av 255 for 2K og 1,75 for 1K. Vi venter med en felles grense til flere drager er målt på telefon.
 
 26.12.2026 beholdt Codex originalriggen til Classic 2.1 og behandlet ujevnhetene lokalt. En separat prøve med firkanter skal vurderes for videre redigering. GLB bruker trekanter. Ingen modell eller produksjonsfase er endelig godkjent.

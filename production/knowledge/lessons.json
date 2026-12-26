@@ -266,6 +266,15 @@
       "lesson": "Se på begge vinger i profil uten tekstur og mål størrelsen på hver åpning. Selv få åpne kanter kan bety at en synlig del av vingeduken mangler.",
       "evidence": "Classic 2.3 hadde bare 12 åpne kanter etter sammenslåing av sømmer. De dannet to store hull, ett i hver vinge.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "jaw-neck-and-fangs",
+      "date": "2026-12-26",
+      "kind": "trap",
+      "words": ["jaw", "kjeve", "bite", "bitt", "nakke", "vekter", "tenner", "munnhule", "smil", "classic"],
+      "lesson": "Behold nakkens vekter under haka og del hodets andel med kjeven. Se etter tenner som er malt på begge sider av kuttet. Prøv bittet sammen med nakken og ved avbrudd til gange.",
+      "evidence": "På Classic 2.5 strakk én kant seg til 220 % i bittet selv om kjeven virket alene. Etter retting var største strekk i bittet 179 %. Tannen følger overleppa.",
+      "lives": "dragon-references"
     }
   ]
 }
