@@ -13,6 +13,8 @@ import {officePage} from './office/page.mjs'
 import {knowledgePage} from './knowledge.mjs'
 import {foreground,newestRelease,safePage,appName,registerFreshShell} from './live.mjs'
 
+import {mountNotes,planning,dashboard,hasDrafts} from './thoughts.mjs'
+
 // The Asset Pipeline is fetched the first time somebody opens it.
 const lazy=name=>(q,id)=>{
   const box=el('div',{class:'lazy'},el('p',{},'Åpner …'))
@@ -40,7 +42,7 @@ function news(){
 }
 const quickFight=()=>el('a',{class:'quick archive-fight',href:'#lab/combat/play/quick'},glyph('combat'),'Quick Fight · prototype')
 function home(){
-  return [productionPage('overview'),quickFight(),news(),logCard(glyph('progression'))]
+  return [dashboard(),productionPage('overview'),quickFight(),news(),logCard(glyph('progression'))]
 }
 function archive(){
   return [head('Arkiv','Hovedspillet er fryst. Tallene her gjelder den gamle prototypen.'),quickFight(),
@@ -74,7 +76,7 @@ function style(){
       data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-const more=[['Produksjon',[['factory','Dragon Factory'],['playground','Playground'],['vurdering','Vurdering'],['kunnskap','Kunnskap'],['pipeline','Asset Pipeline'],['inspirasjon','Inspirasjon'],['arkiv','Arkiv og Functions Lab'],['ressurser','Prototypens ressurser']]],['Eieren',[['kontor','Kontoret: se agentene jobbe'],['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prototype',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[['Spilldesign',[['ideer','Kommentarer og planer'],['ideer/gameplay','Gameplay']]],['Produksjon',[['factory','Dragon Factory'],['playground','Playground'],['vurdering','Vurdering'],['kunnskap','Kunnskap'],['pipeline','Asset Pipeline'],['inspirasjon','Inspirasjon'],['arkiv','Arkiv og Functions Lab'],['ressurser','Prototypens ressurser']]],['Eieren',[['kontor','Kontoret: se agentene jobbe'],['logg','Logg over endringer'],['lagring','Lagring og sikkerhetskopi']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prototype',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
@@ -159,7 +161,7 @@ function queue(){
   ]
 }
 
-const pages={oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const pages={ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
 const tabs=['oversikt','factory','playground','vurdering']
 const parents={lab:'mer',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
 function show(moved){
@@ -170,6 +172,7 @@ function show(moved){
   leave();closeFight(true)
   main.replaceChildren(...pages[name](new URLSearchParams(query),rest.join('/')).flat(3).filter(Boolean))
   main.dataset.page=name
+  if(name!=='ideer')mountNotes(main,name)
   const tab=tabs.includes(name)?name:parents[name]||'mer'
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+name)a.setAttribute('aria-current','page')
@@ -204,7 +207,7 @@ try{
   }
   function offer(){
     if(!waiting)return
-    const safe=!syncInProgress()&&safePage(main.dataset.page)&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')
+    const safe=!hasDrafts()&&!syncInProgress()&&safePage(main.dataset.page)&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')
     const url=new URL(location.href)
     if(safe&&url.searchParams.get('studio')!==waiting){update();return}
     if(!notice){
