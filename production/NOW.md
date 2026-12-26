@@ -10,7 +10,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
-Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
+«Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
 - Strider v2 er en privat prøve etter tre forsøk. Det taggete vingefestet ble bedre i samme utsnitt. Åpne kanter 11 → 0. Mulige trekantkryss i hvile 17 → 0 og halvveis i vingeslaget 14 → 4. Kjør `tools/blender/rig.py` med `--collar` og sammenlign de to ferdige GLB-filene med `tools/blender/compare_collar.py`. Målt med Blender 4.3.2 i 20 posisjoner. Ny eksport med prosjektets 5.3.1 gjenstår.
 - **Parkert etter 3 av 3 forsøk.** Strider er ikke godkjent i bevegelse. Vingene krysser nakken på toppen av vingeslaget og under bitt. Neste forsøk krever en annen løsning. Juster vingebevegelse og vekter, behold det lukkede festet og sammenlign topposisjon og bitt ved 25 %. Ikke fortsett med flere varianter av samme lapping.

@@ -47,8 +47,9 @@ export function route(
 
 // Match the whole request. An added constraint, name or different version must
 // go to the router as written, even if the first words are "kjør på".
-const project = /^(?:dragon isles|prosjektet|arbeidet|game ?dev ?2(?: [01])?|2 1)(?: planen)?$/
-const nextStep = /^(?:neste(?: (?:oppgave|steg|trinn))?|planen|det du anbefaler|din anbefaling)$/
+const project = /^(?:dragon isles|prosjektet|arbeidet|game ?dev ?2(?: [012])?|2 [12])(?: planen)?$/
+const nextStep =
+  /^(?:neste(?: (?:oppgave|steg|trinn))?|planen|det du anbefaler|det vi egentlig skulle|din anbefaling)$/
 const action =
   /^(?:fortsett(?:e)?(?: videre)?|gå videre|kjør(?:e)?(?: på| videre)?|start(?:e)?(?: opp)?|sett i gang)(?: (?:med )?(.+))?$/
 const english =

@@ -44,13 +44,15 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 - Fargebytte på kroppen.
 - En modell som står feil vei, blir oppdaget: 40 % av beina lå inni kroppen, mot 100 % når den står riktig.
 - Resultatet åpnes i Three.js som én drage, ett materiale og ett tegnekall.
+- Classic v1 blunker i begge viserne. Blunket må kalibreres på nytt for hver ny modellfil.
 
-**Virker ikke ennå:**
+**Begrensninger**
 
 - Vinger klippet fra én modell til en annen får frynsete kanter.
 - Titan strekker seg litt mellom manke og vinge når den bøyer hodet.
 - Vinger foldes ikke pent. Membranen trenger egne bein eller en egen form.
-- Munnen kan ikke åpnes, og øynene kan ikke blunke.
+- Classic kan åpne munnen i en privat Blender-prøve. Haken blir for tynn ved 30 grader og munnhulen mangler dybde. Kjeven er ennå ikke del av bittet.
+- Strider v2 har lukket vingefeste. Vingene treffer fortsatt nakken på toppen av slaget og under bitt.
 - Bittet er kort og litt stivt. Det er en prøve, ikke ferdig animasjon.
 
 **Beviser ikke ennå:**
