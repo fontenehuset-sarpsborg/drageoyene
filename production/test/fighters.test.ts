@@ -51,7 +51,9 @@ test('rest adds life only after a surviving take, with reversible gaze, blink an
       assert.deepEqual(pose(settings, 10, Number.NaN), end)
       assert.deepEqual(pose(settings, 10, 0.36), idle)
       const down = { ...settings, damage: 100, outcome: 'critical' as const }
-      assert.deepEqual(pose(down), pose(down, 10, 7))
+      assert.deepEqual(pose(down)[1], pose(down, 10, 7)[1])
+      assert.notDeepEqual(pose(down)[0], pose(down, 10, 0.19)[0])
+      assert.deepEqual(pose({ ...down, boss: true }), pose({ ...down, boss: true }, 10, 7))
       assert.equal(pose(down)[1]?.at(-1), 1)
       assert.deepEqual(pose(settings, 0), pose({ ...settings, damage: 0 }, 0))
     }
@@ -84,5 +86,24 @@ test('both stances resume blinking without relying on an impact blink', () => {
     assert.ok(peak > 0)
     assert.equal(pose(s, 10, peak)[0]?.at(-1), 1)
     assert.equal(pose(s, 10, peak + 0.3)[0]?.at(-1), 0)
+  }
+})
+
+test('only a boss rolls onto its side, including a small finishing hit in the air', () => {
+  const pose = scene()
+  for (const air of [false, true]) {
+    for (const attack of ['dash', 'wingBash'] as const) {
+      for (const damage of [1, 100]) {
+        const rotation = (boss: boolean) => {
+          const s = { ...base, attack, air, boss, damage, health: damage }
+          const f = combatFrame(s, 0)
+          const right = pose(s, f.hitAt + f.hold + f.recoverySeconds * 0.5)[1]
+          assert.ok(right)
+          return new T.Quaternion().fromArray(right, 3).angleTo(new T.Quaternion())
+        }
+        assert.ok(rotation(true) > Math.PI / 3)
+        assert.equal(rotation(false), 0)
+      }
+    }
   }
 })

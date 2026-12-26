@@ -4,6 +4,9 @@ import * as T from 'three'
 import { type CombatSettings, combatFrame, type Outcome } from '../apps/playground/combat.ts'
 import { createEffects } from '../apps/playground/effects.ts'
 import { createGuard } from '../apps/playground/impact.ts'
+import { fallContact } from '../apps/playground/reaction.ts'
+import { bossScale } from '../apps/playground/stage.ts'
+import { releaseAt } from '../apps/playground/strike.ts'
 
 function stage() {
   const scene = new T.Scene()
@@ -76,13 +79,78 @@ test('the shield clears the lowered chin as it opens and the Dash snout at conta
   const { hitAt } = combatFrame(settings, 0)
   // Support points measured on the six-unit rig, in arena coordinates.
   const side = (time: number, point: T.Vector3) => {
-    guard(combatFrame(settings, hitAt + time), 3.22)
+    guard(combatFrame(settings, hitAt + time), 3.25)
     const plane = parent.children[0]
     assert.ok(plane?.visible)
     const local = plane.worldToLocal(point)
     assert.ok(local.x ** 2 + local.y ** 2 < 1)
     return local.z
   }
-  assert.ok(side(-58 / 240, new T.Vector3(1.8454, 2.9188, 0.2754)) < 0)
-  assert.ok(side(0, new T.Vector3(1.6775, 3.2488, -0.2506)) > 0)
+  assert.ok(side(-52 / 240, new T.Vector3(2.219, 2.9026, 0.28065)) < 0)
+  assert.ok(side(0, new T.Vector3(0.06754, 3.0388, -0.25061)) > 0)
+})
+
+test('the first flash, burst and health loss share a single instant', () => {
+  const show = stage()
+  for (const attack of ['dash', 'wingBash'] as const)
+    for (const air of [false, true]) {
+      const props = { attack, air, level: 1 }
+      for (const outcome of ['hit', 'critical', 'block'] as const) {
+        const before = show(outcome, -1e-6, false, props)
+        assert.equal(before.light, 0)
+        assert.equal(before.count, 0)
+        const contact = show(outcome, 0, false, props)
+        assert.ok(contact.light > 0)
+        assert.ok(contact.count > 0)
+        assert.equal(show(outcome, 0.3, false, props).light, 0)
+      }
+    }
+})
+
+test('a stroke follows the release, arrives at the flash, and continues past a dodge', () => {
+  const { group, update } = createEffects(new T.Scene())
+  const left = new T.Group(),
+    right = new T.Group()
+  const flash = group.getObjectByProperty('type', 'PointLight')
+  assert.ok(flash)
+  for (const attack of ['dash', 'wingBash'] as const)
+    for (const air of [false, true])
+      for (const boss of [false, true]) {
+        const stroke = group.getObjectByName(attack)
+        assert.ok(stroke)
+        const settings = { attack, air, boss, level: 50, damage: 30, health: 100 }
+        const { hitAt, actionSeconds } = combatFrame(settings, 0)
+        const release = releaseAt * actionSeconds
+        update(combatFrame(settings, release - 0.001), left, right, false)
+        assert.equal(stroke.visible, false)
+        let previous = -Infinity
+        for (let i = 1; i <= 8; i++) {
+          update(combatFrame(settings, release + ((hitAt - release) * i) / 8), left, right, false)
+          assert.ok(stroke.visible)
+          assert.ok(stroke.position.x > previous)
+          previous = stroke.position.x
+        }
+        assert.ok(Math.abs(stroke.position.x - flash.position.x) < 1e-6)
+        const height = (air ? 4.6 : 3.25) * (boss ? bossScale : 1)
+        assert.ok(Math.abs(stroke.position.y - height) < 1e-6)
+        update(combatFrame({ ...settings, outcome: 'dodge' }, hitAt + 0.05), left, right, false)
+        assert.ok(stroke.position.x > previous)
+        update(combatFrame({ ...settings, outcome: 'block' }, hitAt), left, right, false)
+        assert.ok(stroke.position.x < previous)
+        assert.ok(Math.abs(stroke.position.x - flash.position.x) < 1e-6)
+      }
+})
+
+test('only a boss landing gets a ground ring', () => {
+  const show = stage()
+  for (const boss of [false, true])
+    for (const air of [false, true]) {
+      const settings: CombatSettings = { air, boss, attack: 'dash', damage: 100, health: 100, level: 50 }
+      const { hold, recoverySeconds } = combatFrame(settings, 0)
+      const landing = hold + recoverySeconds * fallContact
+      const ring = (t: number) => show('hit', t, false, settings).shapes.includes('RingGeometry')
+      assert.equal(ring(landing - 0.005), false)
+      assert.equal(ring(landing + 0.005), boss)
+      assert.equal(ring(10), false)
+    }
 })

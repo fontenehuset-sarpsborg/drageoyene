@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import * as T from 'three'
 import { type CombatSettings, combatFrame } from '../apps/playground/combat.ts'
+import { footing, framing, reserves } from '../apps/playground/stage.ts'
 import { releaseAt, strikeAt } from '../apps/playground/strike.ts'
 
 const base: CombatSettings = { attack: 'dash', air: false, damage: 100, health: 100, level: 50 }
@@ -38,4 +40,29 @@ test('normal knockout clears its own position within half a second, only bosses 
         assert.equal(combatFrame({ ...s, ...keep }, 10).visibility, 1)
       }
     }
+})
+
+test('team and duel keep the frame still during every fall, including reduced motion', () => {
+  for (const ratio of [0.56, 0.95, 1.2, 2]) {
+    for (const view of ['team', 'duel', 'boss'] as const)
+      for (const reduced of [false, true]) {
+        const initial = framing(view, ratio, 0, reduced)
+        const end = framing(view, ratio, 1, reduced)
+        if (view === 'boss' && !reduced) assert.ok(end.span < initial.span)
+        else assert.deepEqual(initial, end)
+      }
+  }
+  assert.equal(reserves.length, 4)
+  for (const side of [-1, 1]) {
+    const group = new T.Group()
+    group.rotation.y = side > 0 ? Math.PI : 0
+    const shadow = footing(group, side > 0 ? 'target' : 'ally')
+    shadow(0)
+    const disk = group.children[0]
+    assert.ok(disk instanceof T.Mesh)
+    group.updateMatrixWorld(true)
+    assert.ok(disk.getWorldDirection(new T.Vector3()).z > 0.99)
+    assert.ok(disk.getWorldPosition(new T.Vector3()).z < -3)
+    assert.equal(reserves.filter((a) => Math.sign(a.x) === side).length, 2)
+  }
 })

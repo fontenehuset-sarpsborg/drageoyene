@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import type { Outcome } from '../apps/playground/combat.ts'
-import { type Attack, createStrike, landAt, strikeAt } from '../apps/playground/strike.ts'
+import { type Attack, createStrike, landAt, releaseAt, strikeAt } from '../apps/playground/strike.ts'
 
 const attacks: Attack[] = ['dash', 'wingBash']
 
@@ -68,10 +68,10 @@ test('power changes the preparation and follow-through, without moving the dash 
     const contact = root.position.clone()
     capture('dash', air, 1, strikeAt)
     assert.ok(contact.distanceTo(root.position) < 0.00001)
-    assert.ok(contact.x > 2.5)
+    assert.ok(contact.x >= 1.4 && contact.x <= 1.7)
     assert.ok(Math.abs(root.rotation.y) < 0.00001)
     capture('wingBash', air, 1, strikeAt)
-    assert.ok(root.rotation.y < -1)
+    assert.ok(root.rotation.y < -0.1 && root.rotation.y > -0.36)
   }
   strike.dispose()
 })
@@ -157,5 +157,30 @@ test('ground dash settles with the legs after the feet stop travelling', () => {
   assert.ok(wing.position.y > 0.1)
   strike.sample('dash', false, 1, 0.999)
   assert.ok(wing.position.length() < 0.001)
+  strike.dispose()
+})
+
+test('both moves release from the wind-up, leave space for the strike and stay in profile', () => {
+  const { root, strike } = fighter()
+  assert.ok(releaseAt > 0.24 && releaseAt < strikeAt - 0.08)
+  for (const air of [false, true])
+    for (const name of attacks)
+      for (const power of [0, 0.5, 1]) {
+        const center = (t: number, outcome?: Outcome) => {
+          strike.sample(name, air, power, t, outcome)
+          return root.localToWorld(new T.Vector3(0, air ? 3.5 : 2, 0))
+        }
+        const ready = center(releaseAt)
+        const hit = center(strikeAt)
+        assert.ok(hit.x >= 1.35 && hit.x <= 1.7)
+        assert.ok(hit.x - ready.x > 0.9)
+        assert.ok(center(0.38).x - ready.x > 0.55)
+        for (const outcome of ['hit', 'block', 'critical', 'dodge'] as const)
+          for (let frame = 0; frame <= 100; frame++) {
+            const body = center(frame / 100, outcome)
+            assert.ok(body.x < 2.2)
+            assert.ok(Math.abs(root.rotation.y) < 0.4)
+          }
+      }
   strike.dispose()
 })

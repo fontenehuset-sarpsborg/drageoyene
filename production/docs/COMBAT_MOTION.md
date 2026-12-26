@@ -1,16 +1,16 @@
-# Classic 2.11 · Kampbevegelser
+# Classic 2.11b · Lagkamp
 
-Eieren ønsker å se forskjell på en ny og en erfaren angriper, også når begge gjør like lite skade. Vi bruker to kopier av samme Classic v8 på en egen scene. De deler modell og klipp. Hver har sitt eget skjelett, blikk og uttrykk. [Animasjonslagene](ANIMATION_LAYERS.md) fra 2.9 og vanlig Playground kan fortsatt kjøres separat.
+I «3 mot 3» bruker vi seks kopier av Classic v8 med egne skjeletter og midlertidige farger. Den røde og den blå dragen i midten gjør trekket. De fire andre blunker og puster i ulik takt. Se etter om du kan følge angrepet i vanlig fart uten å miste oversikten over lagene. Dette er en prøve av uttrykket før valg av mål og samtidige handlinger. [Animasjonslagene](ANIMATION_LAYERS.md) fra 2.9 og vanlig Playground kan fortsatt kjøres separat.
 
 ## Prøv selv
 
 Kjør fra production med de låste pakkene installert. Legg v8 og tilhørende rapport med samme grunnnavn i den private mappen. Velg én modell. Filen som bygges, inneholder den private modellen og skal bli i en privat mappe.
 
 ```sh
-npm run playground -- private/rigged private/Classic-2.11.html --duel classic=Classic
+npm run playground -- private/rigged private/Classic-2.11b.html --duel classic=Classic
 ```
 
-Åpne HTML-filen i en nettleser med WebGL 2. Demoen viser Dash på to nivåer, en unnvikelse og tre Wing Bash i lufta. Den stanser på siste fall. Ved redusert bevegelse starter visningen på pause. Diamanten på tidslinjen markerer øyeblikket angrepet når fram. Sett på pause her og bytt utfall. Du kan også bruke piltastene utenfor kontrollene for å gå 1/30 sekund om gangen. Velg «Begge» for å se avstanden, «Angriper» for satsen eller «Forsvarer» for fallet.
+Åpne HTML-filen i en nettleser med WebGL 2. «Vis demo» viser Dash, blokkering av Wing Bash, unnvikelse, kritisk vingeslag i lufta og et siste Dash. Et eget sjette klipp viser et bossfall. Det er klipp mellom bakke og luft og ved byttet til boss. Ved redusert bevegelse starter visningen på pause. Diamanten på tidslinjen markerer øyeblikket angrepet når fram. Sett på pause her og bytt utfall. Du kan også bruke piltastene utenfor kontrollene for å gå 1/30 sekund om gangen. Velg «Duell» for å skjule de fire på sidelinjen. Velg «Boss» for å sammenligne med en større motstander som kan få et langt fall.
 
 | Prøve | Nivå | Skade | Startliv | Se etter |
 | --- | ---: | ---: | ---: | --- |
@@ -18,8 +18,8 @@ npm run playground -- private/rigged private/Classic-2.11.html --duel classic=Cl
 | Wing Bash i lufta | 36 | 4 og 75 % | 100 % | Samme vingeslag og trykkbølge. Den sterke reaksjonen varer lenger. |
 | Unnvik og Blokk | 50 | 0 % | 5 % | Dragen hopper eller viker til siden i lufta. Ved blokkering tar skjoldet imot. Begge beholder 5 % liv. |
 | Treff og Kritisk | 50 | 45 % | 100 % | Lengre stopp, gullstjerne og tydeligere rekyl ved kritisk treff. Begge etterlater 55 % liv. |
-| Siste lille treff | 50 | 5 % | 5 % | Forsvareren faller med liten innledende rekyl. |
-| One-shot | 3 eller 50 | 100 % | 100 % | Kraftig reaksjon, fall til bakken og lukket blikk. «Spill angrep» starter på nytt. |
+| Siste lille treff | 50 | 5 % | 5 % | Liten rekyl. Hodet senkes og dragen tones ut på sin plass. |
+| One-shot | 3 eller 50 | 100 % | 100 % | Sammenlign det korte nederlaget i lagkamp med fall, støv og lukket blikk i «Boss». |
 
 Ved Unnvik og Blokk står skaden på null. Forrige verdi kommer tilbake når du velger Treff eller Kritisk. «One-shot» setter startliv og skade til 100 %. Den beholder Kritisk hvis valgt og bruker ellers Treff. Etter et overlevd angrep fortsetter blikk, pust eller svev. Pause fryser også denne bevegelsen. «Spill angrep» starter fra begynnelsen.
 
@@ -28,17 +28,24 @@ Skade og startliv har maksimalt liv som grunnlag. 5 % skade er like kraftig ente
 ## Hvordan bevegelsene henger sammen
 
 - [combat.ts](../apps/playground/combat.ts) beregner ett bilde fra innstillingene og absolutt tid. Skyveknappen fra 1 til 50 gir visuell kraft mellom 0 og 1 med en svak utflating på høyere nivåer. Dette er en skala for prøven. Et framtidig kampsystem kan sende normalisert styrke direkte til bevegelsen, uavhengig av utfallet.
-- [strike.ts](../apps/playground/strike.ts) bruker én tidslinje per angrep. Dash kombinerer bitt eller framoverflyging med sprang. Wing Bash bruker vingene i avgang og landing eller et slag i svev. Dragen vender siden til og sender en trykkbølge mot målet. Kraften endrer bevegelsen og sporene. Berøring mellom modellene er unødvendig.
-- Treffet kommer ved 44 % av selve angrepet, etter 0,6336 s for Dash og 0,792 s for Wing Bash. Vanlige treff har en pause på henholdsvis 78 og 98 ms. Blokk har 115 ms, kritisk treff 140 ms og unnvikelse ingen pause. Eventuelt livstap vises med en gang. Farten i viseren gjelder hele forløpet.
+- [strike.ts](../apps/playground/strike.ts) bruker én tidslinje per angrep. Angriperen holder profilen og går en kort vei fram. Et varmt fartsspor i Dash eller en blå bue i Wing Bash dekker avstanden til målet. Kraften endrer bevegelsen og sporene. Berøring mellom modellene er unødvendig.
+- Treffet kommer ved 44 % av selve angrepet, etter 0,462 s for Dash og 0,5456 s for Wing Bash. Trefflys, første rekyl og livstap leser samme tidspunkt. Vanlige treff har en pause på henholdsvis 42 og 55 ms. Blokk har 68 ms, kritisk treff 85 ms og unnvikelse ingen pause. Farten i viseren gjelder hele forløpet.
+- [stage.ts](../apps/playground/stage.ts) holder et fast utsnitt med parallelle synslinjer og en tegnet bakgrunn. Kun et dødelig treff i «Boss» kan gi en lett innzooming.
 - [defense.ts](../apps/playground/defense.ts) får sekunder i forhold til kontakt. Negative tider gir plass til å bøye beina eller reise skjoldet. Under pausen holdes tiden ved null. Angriperen fortsetter forbi ved bom og spretter tidligere tilbake ved blokk. Ved landing etter Dash er føttene plantet mens beina retter seg ut.
 - [impact.ts](../apps/playground/impact.ts) skiller mellom skjold, vanlige gnister og stjernedryss. En bom får et luftspor uten trefflys. Et kritisk treff med skadeandel `s` gir reaksjonsstyrke `s + 0,42 × s × (1 − s)`. Skaden endres ikke. Selv maksimal rekyl forblir innenfor den testede bevegelsen.
 - [fighters.ts](../apps/playground/fighters.ts) gir hver drage sin egen avspilling. Ved slutten av et angrep som målet overlever, kan viseren fortsette å telle sekunder for hvile. Tidslinjen og livet forblir i ro. Ved redusert bevegelse starter ingen avspillinger automatisk, kameraet slutter å zoome og trefflyset slås av.
-- [reaction.ts](../apps/playground/reaction.ts) får treffets styrke og et eget valg for dødelig treff. Vanlige treff gir rekyl og tilbakegang til hvile eller svev. Ved dødsfall følger kroppen en bue ned til beregnet bakkekontakt. Beina folder seg, haka synker, halen følger etter og øynene forblir lukket. Ingen automatisk oppreisning.
+- [reaction.ts](../apps/playground/reaction.ts) får treffets styrke og et eget valg for dødelig treff. Vanlige treff gir rekyl og tilbakegang til hvile eller svev. Vanlige tap gir et kort nikk og uttoning på 0,36 s på bakken eller 0,41 s i lufta etter treffpausen. Ved bossfall følger kroppen en bue ned til beregnet bakkekontakt. Hele fallet varer 1,78 s på bakken eller 2,04 s i lufta. Beina folder seg, haka synker, halen følger etter og øynene forblir lukket. Ingen automatisk oppreisning.
 - [pose.ts](../apps/playground/pose.ts) gjenoppretter hvileverdiene før hver avlesning. Det gjør det mulig å spole fram og tilbake uten at en vridning blir med til neste bilde. Effektene leser samme klokke. Ingen tilfeldige utfall, skadehendelser eller treffsignaler sendes til det gamle spillet.
 
 ## Kontroll og grenser
 
 Kjør `npm run check` for de faste testene. I tillegg målte vi private prøver med modellen i Three.js og Blender 4.3.2.
+
+### Classic 2.11b
+
+- Sammenlignet med 2.11 dreier Wing Bash kroppen 17 grader ved treff på nivå 50, tidligere 73,5. Vi målte ingen selvkryss i 3 940 angrepsstillinger. I 10 084 målinger av drager i lagkamp, duell og bosskamp var modellene innenfor utsnittet. Minste målte avstand mellom de to kroppene langs angrepsretningen var over to modellenheter.
+- Trefflyset startet tidligere rundt 34 ms før livstap. Testene skiller nå sporet før treffet fra selve treffet. En vanlig drage forsvinner etter 402–495 ms inkludert pausen. Bare bossen ruller over på siden og blir liggende.
+- Prøvd med lokal modell i Chromium i sju vindusstørrelser, med 24 kombinasjoner av visning, angrep og utfall og en gjennomgang av alle seks klipp. 390 × 844 viser hele kontrollpanelet. 320 × 568 krever rulling. Faktisk bildefrekvens og lesbarhet på fysisk telefon gjenstår.
 
 ### Classic 2.11
 

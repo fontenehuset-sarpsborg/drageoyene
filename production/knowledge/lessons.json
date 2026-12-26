@@ -329,6 +329,15 @@
       "lesson": "La forsvar starte før treffet. Hold begge kropper ved samme tidspunkt mens effektene fortsetter. Mål klaring til skjoldet også mens det reises og sjekk i nærbilde at øynene fortsatt er synlige.",
       "evidence": "I Classic 2.11 passerte haka gjennom det første skjoldet omtrent et kvart sekund før kontakt. Ny vinkel og plassering ga minst 0,017 enhet klaring i prøvene med Dash på bakken og i lufta.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "stage-for-a-team",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["lagkamp", "kamera", "effekt", "treff", "boss", "fall", "classic"],
+      "lesson": "Vurder angrep med begge lag i bildet i vanlig fart. La sporet dekke avstanden og start trefflys, livstap og rekyl på samme bilde. Sjekk selve livsmåleren i filmen i tillegg til tallet. La bare bossens fall flytte kameraet.",
+      "evidence": "I Classic 2.11b forsvant vanlige motstandere i løpet av 402–495 ms etter treff. 10 084 målte plasseringer med seks eller to drager var innenfor utsnittet.",
+      "lives": "dragon-references"
     }
   ]
 }
