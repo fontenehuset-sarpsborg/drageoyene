@@ -7,7 +7,14 @@ import * as T from 'three'
 import type { Face } from './face.ts'
 import { type Actor, actor, type Dragon, load } from './herd.ts'
 
-type Packed = { id: string; title: string; walkSpeed: number; glb: string; eyes?: Face }
+type Packed = {
+  id: string
+  title: string
+  walkSpeed: number
+  glb: string
+  motions: NonNullable<Dragon['motions']>
+  eyes?: Face
+}
 declare const PACKED: Packed[]
 
 const at = <E extends Element>(selector: string) => {
@@ -40,7 +47,7 @@ async function dragon(p: Packed): Promise<Dragon> {
   const known = loaded.get(p.id)
   if (known) return known
   const bytes = Uint8Array.from(atob(p.glb), (c) => c.charCodeAt(0))
-  const made = await load(bytes.buffer, p.walkSpeed, p.eyes)
+  const made = await load(bytes.buffer, p.walkSpeed, p.eyes, p.motions)
   loaded.set(p.id, made)
   return made
 }
@@ -48,6 +55,9 @@ async function dragon(p: Packed): Promise<Dragon> {
 async function fill() {
   const wanted = count === 1 ? [chosen] : Array.from({ length: count }, (_, i) => PACKED[i % PACKED.length])
   const made = await Promise.all(wanted.filter((p) => p !== undefined).map(dragon))
+  const common = made[0]?.clips.filter((c) => made.every((d) => d.clips.some((k) => k.name === c.name))) ?? []
+  if (!common.some((c) => c.name === clip)) clip = 'idle'
+  for (const b of motionButtons) b.hidden = !common.some((c) => c.name === b.value)
   for (const a of herd.splice(0)) {
     a.stop()
     scene.remove(a.root)
@@ -62,7 +72,7 @@ async function fill() {
     )
     a.play(clip)
     // Out of step, so the work is spread the way it is in a real scene.
-    a.update(i * 0.37)
+    if (d.motions?.find((m) => m.name === clip)?.loop) a.update(i * 0.37)
     scene.add(a.root)
     herd.push(a)
   })
@@ -80,6 +90,7 @@ function buttons<V>(row: string, options: [V, string][], picked: () => V, pick: 
   for (const [value, label] of options) {
     const b = document.createElement('button')
     b.type = 'button'
+    b.value = String(value)
     b.textContent = label
     b.onclick = () => {
       if (measuring) return
@@ -104,21 +115,29 @@ buttons(
     void fill()
   },
 )
+const labels = new Map(
+  Object.entries({
+    idle: 'Hvile',
+    walk: 'Gå',
+    bite: 'Bite',
+    flap: 'Slå med vingene',
+    curious: 'Nysgjerrig',
+    startle: 'Skvetter',
+  }),
+)
 buttons(
   '#clips',
-  [
-    ['idle', 'Hvile'],
-    ['walk', 'Gå'],
-    ['bite', 'Bite'],
-    ['flap', 'Slå med vingene'],
-  ],
+  [...new Set(PACKED.flatMap((p) => p.motions.map((m) => m.name)))].map((name) => [
+    name,
+    labels.get(name) ?? name,
+  ]),
   () => clip,
   (c) => {
     clip = c
     for (const a of herd) a.play(c)
-    if (c === 'bite') clip = 'idle'
   },
 )
+const motionButtons = at<HTMLElement>('#clips').querySelectorAll('button')
 buttons(
   '#counts',
   [1, 3, 6, 10].map((n) => [n, String(n)]),
@@ -194,6 +213,10 @@ function frame(now: number) {
   }
   const began = performance.now()
   for (const a of herd) a.update(dt * speed)
+  if (clip !== 'idle' && herd.length && herd.every((a) => a.playing === 'idle')) {
+    clip = 'idle'
+    mark()
+  }
   // The ground moves under the dragon as fast as its feet push it back.
   if (clip === 'walk' && count === 1 && chosen)
     ground.position.x = (ground.position.x - chosen.walkSpeed * dt * speed) % 1.5

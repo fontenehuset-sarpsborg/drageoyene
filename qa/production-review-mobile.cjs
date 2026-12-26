@@ -6,12 +6,13 @@ const {createHash}=require('node:crypto')
 const {mkdir,readFile}=require('node:fs/promises')
 const {server,quiet}=require('./portal-stage.cjs')
 
-// Two test revisions of a public model, using the four production clip names.
+// Two test revisions of a public model, with one new movement in v2.
 function example(bytes,revision){
   const end=20+bytes.readUInt32LE(12)
   const info=JSON.parse(bytes.subarray(20,end))
   info.asset.generator='Visual review test '+revision
   for(const clip of info.animations)clip.name=({Flight:'flap',Strike:'bite'})[clip.name]||clip.name.toLowerCase()
+  if(revision===2)info.animations.push({...info.animations.find(c=>c.name==='bite'),name:'bite-heavy'})
   info.materials[0].pbrMetallicRoughness.baseColorFactor=revision===1?[1,.8,.6,1]:[.8,.95,1,1]
   const raw=Buffer.from(JSON.stringify(info))
   const data=Buffer.concat([raw,Buffer.alloc((4-raw.length%4)%4,32)])
@@ -50,6 +51,7 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     }
     await go('arkiv');await p.waitForSelector('.formmap')
     const older=meta(a,1),latest=meta(b,2)
+    latest.clips.push({name:'bite-heavy'})
     const checks={author:'Byggeren',reviewer:'Kontrolløren',technical:true,evidence:'Kontroll av vingeslaget fra begge sider.'}
     older.review={...checks,status:'parked',key:older.id+'@1',sha256:older.file.sha256,attempts:3,visual:false,reason:'Åpning ved vingen.'}
     latest.review={...checks,status:'approved',key:latest.id+'@2',sha256:latest.file.sha256,attempts:2,visual:true,reason:'Sømmen holder ved fullt utslag.'}
@@ -72,6 +74,13 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await p.waitForFunction(()=>document.querySelector('.rig-percent')?.textContent==='50 %')
     assert.equal(await p.locator('.panes span').count(),2)
     await noScroll();await shot('compare')
+    // A new attack must be reachable beside an older model with only a normal bite.
+    await p.locator('.rig-controls input[value="bite-heavy"]').check()
+    await p.getByText(/v1 mangler denne bevegelsen/).waitFor()
+    await noScroll()
+    await hit('Til funnet')
+    await p.waitForFunction(()=>document.querySelector('.rig-percent')?.textContent==='50 %')
+    assert.equal(await p.getByText(/mangler denne bevegelsen/).isVisible(),false)
     assert.equal(await p.getByRole('button',{name:'Godkjenn'}).count(),0)
     await p.getByText('Overstyr vurderingen').click()
     await hit('Be om endringer')

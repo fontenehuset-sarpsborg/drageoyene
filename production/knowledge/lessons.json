@@ -275,6 +275,15 @@
       "lesson": "Behold nakkens vekter under haka og del hodets andel med kjeven. Se etter tenner som er malt på begge sider av kuttet. Prøv bittet sammen med nakken og ved avbrudd til gange.",
       "evidence": "På Classic 2.5 strakk én kant seg til 220 % i bittet selv om kjeven virket alene. Etter retting var største strekk i bittet 179 %. Tannen følger overleppa.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "motion-compare-tips",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["klipp", "kamp", "combat", "animation", "animasjon", "vinge", "blikk", "reaksjon", "classic"],
+      "lesson": "Se på ytterste vingespiss i profil. Den kan synke selv når vingefestet stiger. La blikket starte før hodet. Bruk navngitte klipp på samme skjelett og mål overgangene på nytt.",
+      "evidence": "Classic 2.6 løftet vingespissen 0,53 enheter i skvettet. 1 800 prøver i overganger uten trekantkryss. Gjentatt innlesing av de tre klippene ga byteidentiske 2K- og 4K-filer.",
+      "lives": "dragon-references"
     }
   ]
 }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
+import type { AssetEntry } from '../../src/assets/manifest.ts'
 import { attachFace, type Face } from './face.ts'
 
 export type Dragon = {
@@ -9,16 +10,23 @@ export type Dragon = {
   clips: T.AnimationClip[]
   walkSpeed: number
   eyes?: Face | undefined
+  motions?: AssetEntry['clips'] | undefined
 }
 export type Actor = {
   root: T.Object3D
+  readonly playing: string | undefined
   blink(): void
   play(clip: string): void
   update(dt: number): void
   stop(): void
 }
 
-export async function load(bytes: ArrayBuffer, walkSpeed: number, eyes?: Face): Promise<Dragon> {
+export async function load(
+  bytes: ArrayBuffer,
+  walkSpeed: number,
+  eyes?: Face,
+  motions?: AssetEntry['clips'],
+): Promise<Dragon> {
   const gltf = await new GLTFLoader().parseAsync(bytes, '')
   gltf.scene.traverse((o) => {
     if (!(o instanceof T.SkinnedMesh)) return
@@ -28,7 +36,7 @@ export async function load(bytes: ArrayBuffer, walkSpeed: number, eyes?: Face): 
     m.metalness = 0
     m.roughness = 0.8
   })
-  return { scene: gltf.scene, clips: gltf.animations, walkSpeed, eyes }
+  return { scene: gltf.scene, clips: gltf.animations, walkSpeed, eyes, motions }
 }
 
 /**
@@ -36,7 +44,7 @@ export async function load(bytes: ArrayBuffer, walkSpeed: number, eyes?: Face): 
  * With "alone" it also gets its own copy of the picture, the way ten different
  * dragons would have, so a measurement does not look better than the game will.
  */
-export function actor(dragon: Dragon, alone = false): Actor {
+export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) => void): Actor {
   const root = clone(dragon.scene)
   const own: { dispose(): void }[] = []
   const eyes = dragon.eyes
@@ -63,29 +71,49 @@ export function actor(dragon: Dragon, alone = false): Actor {
   const face = eyes ? attachFace(root, eyes) : undefined
   const mixer = new T.AnimationMixer(root)
   let now: T.AnimationAction | undefined
+  let outgoing: T.AnimationAction | undefined
+  let hitAt: number | undefined
   const play = (name: string) => {
     const clip = dragon.clips.find((c) => c.name === name)
     if (!clip) return
     const next = mixer.clipAction(clip)
-    const once = name === 'bite'
-    next.reset().setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Number.POSITIVE_INFINITY)
-    // Holds the last pose, or the next clip would fade in from the shape the mesh was made in.
-    next.clampWhenFinished = once
+    const motion = dragon.motions?.find((m) => m.name === name)
+    const loop = motion?.loop ?? !['bite', 'curious', 'startle'].includes(name)
+    hitAt = loop ? undefined : motion?.hitAt
+    outgoing?.stop()
+    outgoing = undefined
+    next
+      .reset()
+      .setEffectiveWeight(1)
+      .setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1)
+    next.clampWhenFinished = !loop
     next.play()
-    if (now && now !== next) now.crossFadeTo(next, 0.2, false)
+    if (now && now !== next) {
+      outgoing = now
+      now.crossFadeTo(next, Math.min(0.2, clip.duration / 3), false)
+    }
     now = next
   }
-  // Something else may have been chosen while the bite was fading out.
-  mixer.addEventListener('finished', (e) => {
-    if (e.action === now) play('idle')
-  })
   return {
     root,
     play,
+    get playing() {
+      return now?.getClip().name
+    },
     blink: () => face?.trigger(),
     update: (dt) => {
       mixer.update(dt)
       face?.update(dt)
+      if (!now) return
+      const clip = now.getClip()
+      const phase = now.time / clip.duration
+      face?.pose(clip.name, phase)
+      // Finish outside the mixer callback. Only the current swing can fire,
+      // even if a frame passes both the hit and the end of the clip.
+      const impact = hitAt !== undefined && phase >= hitAt
+      if (impact) hitAt = undefined
+      if (now.paused && now.clampWhenFinished) play('idle')
+      if (impact) onImpact?.(clip.name)
     },
     stop: () => {
       face?.dispose()

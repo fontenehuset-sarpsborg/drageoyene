@@ -299,3 +299,20 @@ test('a jaw is optional on old files and enforced on every export that requests 
   ] as const)
     assert.deepEqual(errors(hinged(fault)), [expected], fault)
 })
+
+test('a clip needs a loop flag and only a one-shot may carry a normalized impact', () => {
+  const { bite, idle } = report.clips
+  assert.ok(bite && idle)
+  const check = (clips: RigReport['clips']) =>
+    checkDragon(
+      makeGlb(),
+      report.file.sha256,
+      { ...report, clips: { ...report.clips, ...clips } },
+      architectures,
+    ).findings.map((f) => f.id)
+  for (const hitAt of [0, -1, NaN, 1.01])
+    assert.deepEqual(check({ bite: { ...bite, hitAt } }), ['report-hit'])
+  assert.deepEqual(check({ idle: { ...idle, hitAt: 0.46 } }), ['report-hit'])
+  assert.deepEqual(check({ idle: { ...idle, loop: false } }), ['report-loop'])
+  assert.deepEqual(check({ bite: { ...bite, hitAt: 1 } }), [])
+})

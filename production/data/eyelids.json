@@ -25,5 +25,13 @@
     "slope": -0.57,
     "side": 0.13,
     "color": "#ce422c"
+  },
+  "85039dd81206aefbbc7f7e5d99d246c07a5287b70509a569b57c359a54486e36": {
+    "center": [2.516, 3.488],
+    "radii": [0.286, 0.188],
+    "slope": -0.57,
+    "side": 0.13,
+    "color": "#ce422c",
+    "gaze": true
   }
 }

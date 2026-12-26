@@ -118,3 +118,35 @@ test('blinking follows one actor without changing the source material or the oth
   b.stop()
   plain.stop()
 })
+
+test('an added one-shot fires once, can be interrupted or replayed and returns to idle', () => {
+  const p = puppet()
+  const name = 'tail-swipe'
+  p.clips.push(
+    new T.AnimationClip(name, 2, [new T.VectorKeyframeTrack('hips.position', [0, 2], [0, 2, 0, 0, 2, 0])]),
+  )
+  const hits: string[] = []
+  const a = actor({ ...p, motions: [{ name, seconds: 2, loop: false, hitAt: 0.46 }] }, false, (n) =>
+    hits.push(n),
+  )
+  a.play(name)
+  a.update(0.91)
+  a.play('idle')
+  a.update(0.15)
+  assert.equal(hits.length, 0)
+  a.play(name)
+  a.update(0.91)
+  assert.equal(hits.length, 0)
+  a.update(0.02)
+  assert.deepEqual(hits, [name])
+  a.update(0.8)
+  assert.equal(a.playing, name)
+  a.update(0.4)
+  assert.equal(a.playing, 'idle')
+  a.play(name)
+  a.update(2.1)
+  a.update(5)
+  assert.deepEqual(hits, [name, name])
+  assert.equal(a.playing, 'idle')
+  a.stop()
+})

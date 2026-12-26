@@ -6,9 +6,12 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle fem Classic-versjonene kan blunke i viseren. Classic 2.5 har bevegelig underkjeve. Ingen av pilotene har baby ennå.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle seks Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. Ingen av pilotene har baby ennå.
 
 ## Sist levert
+
+- **Classic 2.6** er v6 i Playground. Ny pust, «Nysgjerrig» og «Skvetter» på skjelettet til 2.5. Blikk og blunk følger klippene i viserne. 12 776 trekanter, 42 bein, ett materiale. 2K-utgaven er 1,84 MB. 4K og oppskrift ligger privat i `rigged/2026-12-26-classic-26/`. Se [animasjoner](docs/ANIMATIONS.md) for å legge til klipp og tidfeste treff.
+- Tredje utgave av vingereaksjonen løfter også spissen. Ingen kryss i 1 330 poseringer og 1 800 målepunkter i overganger. Største avvik under bakken var 0,00156 enheter fra bitt til skvett. Uavhengig AI-kontroll mot konseptarket og 2.5 i Chromium er godkjent for denne prøven. Brynene er fortsatt faste. 2K er over foreløpig 1K-mål.
 
 - **Dev Studio**: Eget appnavn og ikon inspirert av Classic 2.5, automatiske oppdateringer og valgfri husket kobling. Grunnasset må ha eierens godkjenning før andre assets bygges på den. Se [Development Center](docs/DEVELOPMENT_CENTER.md).
 
@@ -31,9 +34,9 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Sammenlign Classic 2.5 og 2.4 i Playground.** Start med «Ansikt» ved 31 % av bittet. Prøv den nye kjevemetoden på én annen hodeform før den blir felles. Behold Classic som referanse og ikke flytt kutt eller leddmål direkte mellom modellene. Start med en separat kopi av Titan. Undersøk smil, tenner og hake i hvile og ved treff. Ingen nye genereringer.
+**Se hvordan Classic 2.6 reagerer.** Se blikket før hodet snur. Sammenlign hvile med v5 og prøv «Skvetter». Vent med kamp til kamparbeidet starter. Se [animasjoner](docs/ANIMATIONS.md) for å legge til flere klipp. Før vi tar metoden i bruk på andre assets, kontroller eierens svar på nøyaktig grunnversjon. Neste uavhengige prøve er fortsatt kjeven på en egen kopi av Titan med eget godkjent grunnlag.
 
-<!-- review classic-adult-base bite 31 -->
+<!-- review classic-adult-base curious 43 -->
 
 Test også 2K mot 1K med ti ulike drager på telefon før vi velger en felles teksturstørrelse. Ingen versjon er endelig godkjent for spillet.
 
