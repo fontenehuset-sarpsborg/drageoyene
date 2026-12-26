@@ -9,6 +9,8 @@ import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { build } from 'esbuild'
 import { requireDuelClips } from '../apps/playground/combat.ts'
+import { base } from '../apps/playground/recipe.ts'
+import register from '../data/assets.json' with { type: 'json' }
 import eyes from '../data/eyelids.json' with { type: 'json' }
 import { checkDragon, type RigReport, rigIdentity } from '../src/assets/check.ts'
 import { assetId } from '../src/assets/manifest.ts'
@@ -17,7 +19,9 @@ import { mayWrite } from './private.ts'
 
 const [folder, out, ...options] = process.argv.slice(2)
 const duel = options.includes('--duel')
-const titles = options.filter((arg) => arg !== '--duel')
+const creator = options.includes('--creator')
+if (creator && duel) throw Error('Choose either --duel or --creator')
+const titles = options.filter((arg) => arg !== '--duel' && arg !== '--creator')
 if (!folder || !out) throw new Error('Give a folder and a file to write')
 mayWrite(out)
 const title = Object.fromEntries(titles.map((t) => t.split('=') as [string, string]))
@@ -41,7 +45,12 @@ const packed = wanted.map((key) => {
   const { entry, findings } = checkDragon(bytes, sha, item.report, architectures)
   const errors = findings.filter((f) => f.level === 'error')
   if (errors.length) throw new Error(`${id}: ${errors.map((e) => e.text).join(', ')}`)
-  if (duel) requireDuelClips(entry.clips.map((clip) => clip.name))
+  if (
+    creator &&
+    register.assets.find((a) => a.id === id && `${a.id}@${a.version}` === base)?.file.sha256 !== sha
+  )
+    throw Error(`Use the calibrated rig for ${base}`)
+  if (duel || creator) requireDuelClips(entry.clips.map((clip) => clip.name))
   return {
     id,
     eyes: Object.hasOwn(eyes, sha) ? eyes[sha as keyof typeof eyes] : undefined,
@@ -51,9 +60,12 @@ const packed = wanted.map((key) => {
     glb: bytes.toString('base64'),
   }
 })
-if (duel && packed.length !== 1) throw Error('Select one rig for both sides of the motion preview')
+if ((creator || duel) && packed.length !== 1)
+  throw Error('Select one rig for both sides of the motion preview')
 const made = await build({
-  entryPoints: [duel ? 'apps/playground/duel.ts' : 'apps/playground/main.ts'],
+  entryPoints: [
+    creator ? 'apps/playground/creator.ts' : duel ? 'apps/playground/duel.ts' : 'apps/playground/main.ts',
+  ],
   bundle: true,
   minify: true,
   write: false,
@@ -65,9 +77,13 @@ const made = await build({
 const code = made.outputFiles[0]?.text.replaceAll('</script', '<\\/script') ?? ''
 writeFileSync(
   out,
-  readFileSync(duel ? 'apps/playground/duel.html' : 'apps/playground/index.html', 'utf8').replace(
-    '/*SCRIPT*/',
-    () => code,
-  ),
+  readFileSync(
+    creator
+      ? 'apps/playground/creator.html'
+      : duel
+        ? 'apps/playground/duel.html'
+        : 'apps/playground/index.html',
+    'utf8',
+  ).replace('/*SCRIPT*/', () => code),
 )
 console.log(`${out}: ${packed.length} dragons, ${(code.length / 1e6).toFixed(1)} MB`)

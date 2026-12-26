@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Classic 2.12 og 2.13 · 26. desember 2026
+
+Eieren ba om utskiftbare deler og levende effekter i samme økt med Species Creator i tankene. ChatGPT valgte [en egen visning](CLASSIC_CREATOR.md) med versjonerte JSON-utkast på én v8-kropp. Oppskriften inneholder utseende. Bevegelse og tilstand kommer fra en separat tidslinje. Ingen nye arter i registeret.
+
 ## Studio og eiersvar · 26. desember 2026
 
 Eieren har bestilt forbedringer fra mobiltesten. ChatGPT skiller lokal merking fra bekreftet deling av samme versjon. Avklaringer og modellgodkjenning har egne lister. Et svar på en kommentar endrer aldri produksjonsstatus. En separat prøve skal ikke presenteres som tilgjengelig i vanlig Playground.
