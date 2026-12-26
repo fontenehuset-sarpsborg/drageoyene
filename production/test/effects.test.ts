@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
+import { chestContact } from '../apps/playground/collapse.ts'
 import { type CombatSettings, combatFrame, type Outcome } from '../apps/playground/combat.ts'
 import { createEffects } from '../apps/playground/effects.ts'
 import { createGuard } from '../apps/playground/impact.ts'
-import { fallContact } from '../apps/playground/reaction.ts'
 import { bossScale } from '../apps/playground/stage.ts'
 import { releaseAt } from '../apps/playground/strike.ts'
 
@@ -147,7 +147,7 @@ test('only a boss landing gets a ground ring', () => {
     for (const air of [false, true]) {
       const settings: CombatSettings = { air, boss, attack: 'dash', damage: 100, health: 100, level: 50 }
       const { hold, recoverySeconds } = combatFrame(settings, 0)
-      const landing = hold + recoverySeconds * fallContact
+      const landing = hold + recoverySeconds * chestContact(air)
       const ring = (t: number) => show('hit', t, false, settings).shapes.includes('RingGeometry')
       assert.equal(ring(landing - 0.005), false)
       assert.equal(ring(landing + 0.005), boss)

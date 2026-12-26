@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { eyelids } from './blink.ts'
+import { fallContact } from './collapse.ts'
 import { type CombatFrame, requireDuelClips } from './combat.ts'
 import { createEffects } from './effects.ts'
 import type { Face } from './face.ts'
@@ -51,11 +52,9 @@ export async function createArena(canvas: HTMLCanvasElement) {
     color: number,
     reserve = false,
   ) {
-    const materials: T.MeshStandardMaterial[] = []
     root.traverse((o) => {
       if (!(o instanceof T.SkinnedMesh)) return
       const mat = (o.material as T.MeshStandardMaterial).clone()
-      materials.push(mat)
       o.material = mat
       if (file?.eyes && 'center' in file.eyes) eyelids(mat, file.eyes, eyes.blink, eyes.look)
       const faceShader = mat.onBeforeCompile
@@ -90,10 +89,9 @@ export async function createArena(canvas: HTMLCanvasElement) {
             )
       }
     })
-    return materials
   }
   face(left.root, fighters.left, 0)
-  const receiver = face(right.root, fighters.right, 0x1986de)
+  face(right.root, fighters.right, 0x1986de)
   const colors = [0xe78b23, 0x8950cf, 0xe23670, 0x139991]
   const wingmates = reserves.map(({ x, y, size, phase }, i) => {
     const actor = player(x, y, size, 'reserve')
@@ -117,20 +115,8 @@ export async function createArena(canvas: HTMLCanvasElement) {
     right.parent.scale.setScalar(boss ? bossScale : 1)
     right.parent.position.x = boss ? bossX : centerX
     fighters.pose(f, restSeconds)
-    right.root.visible = f.visibility > 0
-    for (const material of receiver) {
-      const dim = f.visibility < 1
-      if (dim !== material.transparent) {
-        material.transparent = dim
-        material.needsUpdate = true
-      }
-      material.opacity = f.visibility
-    }
     left.shadow(f.air ? 1 : 0)
-    right.shadow(
-      f.air ? 1 - (boss && f.lethal ? T.MathUtils.smoothstep(f.reaction, 0.23, 0.57) : 0) : 0,
-      f.visibility,
-    )
+    right.shadow(f.air ? 1 - (f.lethal ? T.MathUtils.smoothstep(f.reaction, 0, fallContact) : 0) : 0)
     const time = priorSeconds + f.time + restSeconds
     for (const { parent, idle } of wingmates) {
       parent.visible = view === 'team' && !boss

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { createReaction, fallContact } from '../apps/playground/reaction.ts'
+import { fallContact } from '../apps/playground/collapse.ts'
+import { createReaction } from '../apps/playground/reaction.ts'
 
 function fixture(turned = false) {
   const stage = new T.Group(),
@@ -84,38 +85,42 @@ test('light and heavy hits scale retreat and flinch before returning to the exac
   }
 })
 
-test('a small finishing hit and a knockout both settle with closed eyes but different launch heights', () => {
-  const { reaction, root, floor, pose, foot, tail } = fixture(true)
+test('a larger finishing hit increases recoil without throwing a grounded body into the air', () => {
   for (const air of [false, true]) {
+    const { reaction, root, floor, pose, foot, tail, head } = fixture(true)
     reaction.sample(air, 0.01, true, 0.2)
-    const low = floor()
+    const light = root.position.x
     reaction.sample(air, 1, true, 0.2)
-    assert.ok(floor() > low + 0.1)
+    assert.ok(root.position.x < light - 0.1)
+    if (!air) assert.ok(Math.abs(floor()) < 1e-6)
+    reaction.sample(air, 1, true, 0.55)
+    const earlier = tail.quaternion.clone()
     assert.equal(reaction.sample(air, 1, true, 1), 1)
     const held = pose()
-    assert.ok(Math.abs(root.rotation.x) > 1.4)
-    assert.ok(foot.quaternion.x > 0.05)
-    assert.ok(tail.quaternion.x > 0.04)
+    assert.ok(Math.abs(root.rotation.x) < 0.25)
+    assert.ok(foot.quaternion.angleTo(new T.Quaternion()) > 0.2)
+    assert.ok(head.quaternion.angleTo(new T.Quaternion()) > 0.2)
+    assert.ok(tail.quaternion.angleTo(earlier) > 0.1)
     assert.ok(Math.abs(floor()) < 1e-6)
     for (const t of [0.97, 1.3, 10]) {
       assert.equal(reaction.sample(air, 1, true, t), 1)
       assert.deepEqual(pose(), held)
     }
+    reaction.dispose()
   }
-  reaction.dispose()
 })
 
-test('the airborne fall accelerates into a timed first contact and a smaller bounce', () => {
+test('the airborne fall accelerates into a timed contact and keeps its weight on the ground', () => {
   const { reaction, floor } = fixture(true)
   const height = (t: number) => {
     reaction.sample(true, 1, true, t)
     return floor()
   }
   assert.ok(Math.abs(height(0) - 1.7) < 1e-6)
-  assert.ok(height(0.15) - height(0.3) < height(0.3) - height(0.45))
+  assert.ok(height(0.08) - height(0.16) < height(0.16) - height(0.24))
   assert.ok(height(fallContact - 0.01) > 0)
   assert.ok(Math.abs(height(fallContact)) < 1e-6)
-  assert.ok(height(fallContact + 0.07) > 0.1 && height(fallContact + 0.07) < 0.3)
+  for (let i = 0; i <= 60; i++) assert.ok(Math.abs(height(fallContact + i / 60)) < 1e-6)
   for (let i = 0; i <= 100; i++) assert.ok(height(i / 100) > -1e-6)
   reaction.dispose()
 })

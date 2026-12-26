@@ -50,8 +50,6 @@ export function createFighters(attacker: T.Object3D, target: T.Object3D, clips: 
       // Defense continues through the same loop, including the release.
       r = reaction.defend(outcome, air, f.defenseTime + extra)
       b = f.defenseTime + extra
-    } else if (f.hit && f.lethal && !f.boss) {
-      r = reaction.yieldPose(air, f.impactStrength, f.reaction)
     } else if (f.landed && (f.lethal || f.reaction < 1)) {
       r = reaction.sample(air, f.impactStrength, f.lethal, f.reaction)
     } else reaction.rest(air, phase(b))

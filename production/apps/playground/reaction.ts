@@ -1,8 +1,8 @@
 import * as T from 'three'
+import { createCollapse, fallContact } from './collapse.ts'
 import { createDefense } from './defense.ts'
 import { createSampler } from './pose.ts'
 
-export const fallContact = 0.57
 const { smoothstep: step, DEG2RAD: rad } = T.MathUtils
 const unit = (x: number) => (Number.isFinite(x) ? T.MathUtils.clamp(x, 0, 1) : 0)
 const pulse = (t: number, start: number, top: number, end: number) => step(t, start, top) - step(t, top, end)
@@ -12,7 +12,7 @@ function bounce(t: number, a: number, b: number) {
 }
 
 // Bind a small set of contact points once. Find the lowest paw or wing
-// again on the animated mesh as its weight shifts during the roll.
+// again as the elbows fold and the weight moves onto the chest.
 function support(root: T.Object3D) {
   const probes: Array<{ mesh: T.SkinnedMesh; ids: Set<number>; frame: T.Matrix4 }> = []
   const p = new T.Vector3(),
@@ -27,7 +27,7 @@ function support(root: T.Object3D) {
     const ids = new Set<number>()
     for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++)
       points.push(mesh.getVertexPosition(i, new T.Vector3()).applyMatrix4(frame))
-    for (let roll = 0; roll <= 100; roll += 10)
+    for (let roll = 0; roll <= 10; roll += 10)
       for (const pitch of [-15, -8, -3, 0, 3, 8, 15]) {
         up.set(Math.sin(pitch * rad), Math.cos(roll * rad), -Math.sin(roll * rad))
         let height = Infinity
@@ -35,6 +35,10 @@ function support(root: T.Object3D) {
         for (let i = 0; i < points.length; i++)
           if ((points[i]?.dot(up) ?? Infinity) < height + 0.035) ids.add(i)
       }
+    // Include pads that can touch down between the original low points.
+    let bottom = Infinity
+    for (const point of points) bottom = Math.min(bottom, point.y)
+    for (const [i, p] of points.entries()) if (p.y < bottom + 0.12) ids.add(i)
     if (points.length) probes.push({ mesh, ids, frame })
   })
   return () => {
@@ -74,19 +78,11 @@ export function createReaction(root: T.Object3D, clips: T.AnimationClip[]) {
     }
   }
   const defend = createDefense(root, sampler, clips, joint)
-  const throat = joint('neck1'),
-    paw = joint('handR')
+  const collapse = createCollapse(root, sampler, joint)
   const neck = joint('neck2'),
     head = joint('head'),
     jaw = joint('jaw')
-  const near = joint('upperarmL'),
-    far = joint('upperarmR')
-  const tucked = joint('forearmR')
-  const nearLeg = joint('thighL'),
-    farLeg = joint('thighR')
-  const trail = joint('tail2')
-  const baseTail = joint('tail3'),
-    tail = joint('tail4'),
+  const tail = joint('tail4'),
     tip = joint('tail5')
   sampler.pose('idle', 0)
   const floor = support(root)
@@ -107,84 +103,43 @@ export function createReaction(root: T.Object3D, clips: T.AnimationClip[]) {
       return 0
     }
 
-    // A weak finishing hit still causes a collapse, but gets no extra launch.
+    if (lethal) {
+      const closed = collapse(elevated, s, t)
+      const drop = unit(t / fallContact)
+      const clearance = elevated ? altitude * (1 - drop * drop) : 0
+      const slide = step(t, 0, elevated ? fallContact : 0.27)
+      root.position.set(-0.55 * s * slide, floor() - ground + clearance, 0)
+      return closed
+    }
     const force = s ** 0.85
-    const hit = pulse(t, 0, lethal ? 0.12 : 0.18, lethal ? 0.38 : 0.49) * force
-    const lag = pulse(t, 0.08, lethal ? 0.23 : 0.33, lethal ? 0.44 : 0.68) * force
-    const sag = lethal ? step(t, 0.24, fallContact) : force * pulse(t, 0.23, 0.51, 0.9)
-    const roll = lethal ? step(t, 0.17, fallContact) : 0
-    const settle = lethal ? pulse(t, fallContact, 0.65, 0.81) : 0
+    const hit = pulse(t, 0, 0.18, 0.49) * force
+    const lag = pulse(t, 0.08, 0.33, 0.68) * force
+    const sag = force * pulse(t, 0.23, 0.51, 0.9)
     if (elevated) {
-      if (lethal) sampler.pose('hover', 0.64 * t, 'idle', 0, step(t, 0.23, 0.47))
-      // One wingbeat. Correct the small left/right asymmetry of half a
-      // hover cycle at the exact pose shared by glide and hover.
-      else if (gliding) sampler.pose('hover', t * 0.5, 'glide', 1, step(t, 0.965, 1))
+      // Correct the small left/right asymmetry at the end of one wingbeat.
+      if (gliding) sampler.pose('hover', t * 0.5, 'glide', 1, step(t, 0.965, 1))
       else sampler.pose('hover', t)
     } else {
       sampler.pose('idle', 0, startled ? 'startle' : undefined, 0.2 + 0.19 * step(t, 0.06, 0.43), 0.82 * lag)
     }
-    throat?.(0, -6 * roll, 5 * roll)
-    neck?.(3 * hit - 3 * sag, -5 * roll, 9 * roll)
-    head?.(9 * hit - 8 * sag + 4 * settle, -12 * roll, 5 * lag - 7 * roll)
-    // Fold the weight-bearing legs farther than the upper pair.
-    const curl = lethal ? step(t, 0.18, fallContact) - 0.17 * settle : 0
-    near?.(-14 * curl, 0, -14 * curl)
-    far?.(5 * curl, 0, 10 * curl)
-    tucked?.(6 * curl, 0, 8 * curl)
-    paw?.(8 * curl, 0, 12 * curl)
-    nearLeg?.(9 * curl, 0, -13 * curl)
-    farLeg?.(-6 * curl, 0, 8 * curl)
+    neck?.(3 * hit - 3 * sag)
+    head?.(9 * hit - 8 * sag, 0, 5 * lag)
     jaw?.(-10 * hit - 2 * lag)
-    // The tail tip drags behind, bounces once and comes to rest last.
-    const fall = lethal ? 0.9 * step(t, 0.41, 0.69) - 0.18 * pulse(t, 0.69, 0.76, 0.95) : 0
-    trail?.(7 * fall, 0, 0)
-    baseTail?.(7 * fall, 0, 6 * fall)
-    tail?.(4 * lag - 3 * sag + 11 * fall, 0, 6 * hit + 16 * fall)
-    tip?.(6 * lag - 4 * sag + 10 * fall, 0, 7 * lag + 11 * fall)
-
-    const retreat = lethal
-      ? step(t, 0, 0.44) + 0.13 * step(t, 0.44, 0.73)
-      : step(t, 0, 0.3) - step(t, 0.4, 0.85)
-    const pitch = 14 * hit - 3 * sag - 5 * roll + 1.2 * settle
-    const yaw = 6 * lag + 37 * roll
-    const bank = lethal ? 91 * roll - 5 * settle + 2 * pulse(t, 0.68, 0.76, 0.88) : elevated ? -10 * lag : 0
-    root.rotation.set(bank * rad, yaw * rad, pitch * rad, 'YZX')
-    const lift = elevated && !lethal ? 0 : floor() - ground
-    const hop = lethal
-      ? force * (elevated ? 0.17 : 0.54) * bounce(t, 0, fallContact) + 0.16 * bounce(t, fallContact, 0.71)
-      : force * force * (0.33 * bounce(t, 0, 0.45) + 0.14 * bounce(t, 0.45, 0.85))
-    // Accelerate from the actual hover height to the common floor.
-    const clearance = elevated && lethal ? altitude * (1 - unit(t / fallContact) ** 2) : 0
-    const offset = elevated && !lethal ? 0.53 * hit - 0.56 * lag : lift + hop + clearance
-    // Rotate about the torso horizontally, using ground probes for height.
+    tail?.(4 * lag - 3 * sag, 0, 6 * hit)
+    tip?.(6 * lag - 4 * sag, 0, 7 * lag)
+    const retreat = step(t, 0, 0.3) - step(t, 0.4, 0.85)
+    root.rotation.set(elevated ? -10 * lag * rad : 0, 6 * lag * rad, (14 * hit - 3 * sag) * rad, 'YZX')
+    const hop = force * force * (0.33 * bounce(t, 0, 0.45) + 0.14 * bounce(t, 0.45, 0.85))
+    const offset = elevated ? 0.53 * hit - 0.56 * lag : floor() - ground + hop
     root.position.set(0, -1.87, 0).applyQuaternion(root.quaternion)
     root.position.x -= 1.04 * force * retreat
     root.position.y = offset
-    if (lethal) return step(t, 0, 0.065)
     return Math.min(1, 3.4 * force) * pulse(t, 0, 0.1, 0.52)
-  }
-  // An ordinary unit yields in place. Keep the wings moving at their
-  // usual cadence while the head drops. Never roll into another lane.
-  function yieldPose(air: boolean, strength: number, phase: number) {
-    const t = unit(phase),
-      s = unit(strength)
-    const push = pulse(t, 0, 0.19, 0.64) * s
-    const fold = step(t, 0.13, 0.92)
-    root.rotation.set(0, 0, 0)
-    root.position.set(-0.5 * s * step(t, 0, 0.36), air ? -0.88 * fold : 0, 0)
-    if (air && flying) sampler.pose('hover', 0.25 * t)
-    else sampler.pose('idle', 0, clips.some((c) => c.name === 'takeoff') ? 'takeoff' : undefined, 0.18, fold)
-    throat?.(2 * push - 6 * fold)
-    neck?.(5 * push - 9 * fold)
-    head?.(8 * push - 15 * fold)
-    jaw?.(-7 * push)
-    tail?.(6 * push - 4 * fold)
-    return step(t, 0, 0.19)
   }
   function rest(air: boolean, phase: number) {
     root.position.set(0, 0, 0)
     root.rotation.set(0, 0, 0)
     sampler.pose(air && flying ? 'hover' : 'idle', unit(phase))
   }
-  return { defend, rest, sample, yieldPose, dispose: sampler.dispose }
+  return { defend, rest, sample, dispose: sampler.dispose }
 }

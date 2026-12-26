@@ -347,6 +347,15 @@
       "lesson": "Vurder angrep med begge lag i bildet i vanlig fart. La sporet dekke avstanden og start trefflys, livstap og rekyl på samme bilde. Sjekk selve livsmåleren i filmen i tillegg til tallet. La bare bossens fall flytte kameraet.",
       "evidence": "I Classic 2.11b forsvant vanlige motstandere i løpet av 402–495 ms etter treff. 10 084 målte plasseringer med seks eller to drager var innenfor utsnittet.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "keep-weight-after-defeat",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["lagkamp", "tyngde", "død", "fall", "boss", "kropp", "navneplate", "classic"],
+      "lesson": "La potene ta imot før brystet synker. Nakke, vinger og hale følger etter. Mål laveste punkt på den bevegelige modellen og kontroller at kroppen blir liggende i profil. Behold skyggen og la bare navneplaten forsvinne. Prøv spoling og gjenavspilling.",
+      "evidence": "I 2.11b forsvant en flygende drage over bakken og bossen rullet rundt. I Classic 2.11c gir alle bein etter. Ingen kryss mellom trekanter uten felles hjørne i 1 288 målte stillinger.",
+      "lives": "dragon-references"
     }
   ]
 }

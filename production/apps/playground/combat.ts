@@ -58,7 +58,7 @@ export function combatFrame(settings: CombatSettings, seconds: number) {
   // One stroke of the 1.6 s hover loop takes 0.8 s. A shorter flinch would
   // accelerate both wings, making the smallest hit look more violent.
   const flinch = air ? 0.8 + 0.16 * severity : 0.33 + 0.5 * Math.sqrt(severity)
-  const fall = boss ? (air ? 2.04 : 1.78) : air ? 0.41 : 0.36
+  const fall = boss ? (air ? 1.48 : 1.26) : air ? 0.83 : 0.69
   const recoverySeconds = defended ? 0.92 : lethal ? fall : flinch
   const duration =
     Math.max(actionSeconds, hitAt + recoverySeconds) + hold + (lethal ? (boss ? 0.38 : 0.12) : 0.34)
@@ -68,9 +68,10 @@ export function combatFrame(settings: CombatSettings, seconds: number) {
   const elapsed = Math.max(0, sinceHit - hold)
   const strike = hit ? Math.min(1, strikeAt + elapsed / actionSeconds) : time / actionSeconds
   const reaction = unit(elapsed / recoverySeconds)
-  const fade = lethal && !boss ? unit((reaction - 0.36) / 0.64) : 0
+  // The body and its shadow remain. Only the HUD follows this envelope.
+  const fade = lethal ? unit((reaction - 0.74) / 0.26) : 0
   return {
-    visibility: 1 - fade * fade * (3 - 2 * fade),
+    plateOpacity: 1 - fade * fade * (3 - 2 * fade),
     boss,
     actionSeconds,
     attack,

@@ -37,6 +37,8 @@ Eieren ønsker kontekstbaserte notater med valgfri AI-tolkning. ChatGPT valgte d
 
 ## Tekniske valg tatt av Codex, kan gjøres om
 
+26.12.2026 valgte eieren å la alle utslåtte drager bli liggende. Bare navneplaten skal forsvinne. I [Classic 2.11c](COMBAT_MOTION.md) er dette livsfeltet til forsvareren. Codex valgte samme bevegelse for alle. Bossen bruker lengre tid på å falle enn en vanlig drage. Vi reduserte innzoomingen ved bossfall fra 12 til 8 %. Denne avgjørelsen gjelder visningen. Spillregler, effekter og kampoppsett er fortsatt åpne.
+
 26.12.2026 ba eieren om tydelig timing i lagkamp, mindre vekt på fysisk kontakt og egne fall for bosser. Codex valgte [3 mot 3 med fast kamera](COMBAT_MOTION.md) som visuell prøve i Classic 2.11b. De to i midten gjør trekket. De fire andre viser hvordan det leses med begge lag på skjermen. Alle deler samme v8 med midlertidige farger. Valg av mål og samtidige angrep er åpne spørsmål.
 
 26.12.2026 valgte Codex fire manuelle utfall for [Classic 2.11](COMBAT_MOTION.md). I prøven tar blokk og unnvikelse bort hele skaden. Ved kritisk treff velger brukeren fortsatt endelig skade. Det gjør det mulig å sammenligne samme angrep med og uten ekstra trykk i treffet. Sannsynligheter og skaderegler for spillet er åpne.
