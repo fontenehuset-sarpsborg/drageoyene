@@ -137,3 +137,15 @@ test('sync moves all four files and round-trips an owner response between device
   await sync(phone,api);await sync(studio,api);await refresh(studio)
   assert.equal(journeyOf(studio,v.id,assetLab).status,'approved')
 })
+
+test('the same version letter can point to two different age reviews in the log',async()=>{
+  const ws=await openWorkspace(memoryDriver())
+  for(const age of ['baby','young']){
+    const r=await ws.save('version',await fixture(ws,age))
+    await ws.save('approval',{lab:'assets',version:r.id,to:'approved',verdict:'approved',content:await contentHash(r)})
+    const entries=fromWorkspace(ws).filter(a=>a.link==='#pipeline?views='+r.id)
+    assert.equal(entries.length,2)
+    assert(entries.every(a=>a.title.startsWith(r.name+' · ')))
+    assert(entries.some(a=>a.title.includes('Godkjent')))
+  }
+})
