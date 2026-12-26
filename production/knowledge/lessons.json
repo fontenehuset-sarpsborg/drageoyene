@@ -284,6 +284,15 @@
       "lesson": "Se på ytterste vingespiss i profil. Den kan synke selv når vingefestet stiger. La blikket starte før hodet. Bruk navngitte klipp på samme skjelett og mål overgangene på nytt.",
       "evidence": "Classic 2.6 løftet vingespissen 0,53 enheter i skvettet. 1 800 prøver i overganger uten trekantkryss. Gjentatt innlesing av de tre klippene ga byteidentiske 2K- og 4K-filer.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "brow-lift-iris",
+      "date": "2026-12-26",
+      "kind": "trap",
+      "words": ["øyenbryn", "ansikt", "mimikk", "iris", "øye", "morph", "brow", "smil", "classic"],
+      "lesson": "Løft brynet mest langs innerkanten. Hold bevegelsen unna den malte irisen og unngå at viseren utvider øyet samtidig. Prøv skvett forfra og undring på skrå. Sammenlign før og etter med samme tid og kamera.",
+      "evidence": "Classic 2.7 reduserte endringen av proporsjonene i flaten under høyre iris ved fullt løft fra 36,8 til 7,2 %. Fire former og ett ekstra spor per klipp la til 33 808 byte.",
+      "lives": "dragon-references"
     }
   ]
 }

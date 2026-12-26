@@ -131,7 +131,7 @@ test('the new finish is reversible and shares the smile coordinates without affe
   assert.equal(keys.size, 3)
 })
 
-function paintedFace(gaze?: boolean) {
+function paintedFace(gaze?: boolean, browMotion = false) {
   const { mesh } = fixture()
   const material = mesh.material
   const original = material.onBeforeCompile
@@ -142,6 +142,7 @@ function paintedFace(gaze?: boolean) {
     side: 0.13,
     color: '#ce422c',
     ...(gaze === undefined ? {} : { gaze }),
+    browMotion,
   })
   const shader = {
     uniforms: {},
@@ -216,4 +217,18 @@ test('scrubbing sets the full expression and a manual blink still runs on a paus
     }
   }
   face.dispose()
+})
+
+test('sculpted brows retain the same gaze and blink without enlarging the painted iris', () => {
+  const older = paintedFace(true)
+  const newer = paintedFace(true, true)
+  for (const t of [0.08, 0.25, 0.46, 0.72]) {
+    for (const v of [older, newer]) v.face.pose('startle', t)
+    const a = older.shader.uniforms.eyeLook?.value
+    const b = newer.shader.uniforms.eyeLook?.value
+    assert.ok(a instanceof T.Vector3 && b instanceof T.Vector3)
+    assert.deepEqual([b.x, b.y, b.z, newer.blink.value], [a.x, a.y, 0, older.blink.value])
+    if (t === 0.25) assert.equal(a.z, 1)
+  }
+  for (const v of [older, newer]) v.face.dispose()
 })

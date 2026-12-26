@@ -110,7 +110,7 @@ function finishGlaze(material: T.MeshStandardMaterial) {
 // Called once per actor, after the owning viewer has isolated its materials.
 // Gather the original skin first. New lashes and teeth must never be visited as bodies.
 export function attachFace(root: T.Object3D, shape: Face) {
-  const clock = blinkClock('gaze' in shape && shape.gaze)
+  const clock = blinkClock('gaze' in shape && shape.gaze, 'browMotion' in shape && shape.browMotion)
   const skins: T.SkinnedMesh[] = []
   root.traverse((o) => {
     if (o instanceof T.SkinnedMesh) skins.push(o)

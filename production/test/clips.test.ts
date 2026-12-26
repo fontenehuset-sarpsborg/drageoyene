@@ -57,6 +57,10 @@ function model(donor = false, change = '') {
     ],
     buffers: [{ byteLength: body.length }],
   }
+  return pack(doc, body)
+}
+
+function pack(doc: object, body: Buffer) {
   const json = JSON.stringify(doc)
   const size = Math.ceil(json.length / 4) * 4
   const header = Buffer.alloc(28 + size, 32)
@@ -141,4 +145,105 @@ test('CLI refuses to overwrite its input', () => {
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
+})
+
+// A different mesh node index in each file. Two sparse targets on one triangle
+// share their index view. The donor has a different sculpt and a weight track.
+function withFace(donor = false, change = '') {
+  const original = model(donor)
+  const end = 20 + original.readUInt32LE(12)
+  const doc = JSON.parse(original.toString('utf8', 20, end))
+  const chunks: Buffer[] = [original.subarray(end + 8)]
+  function view(bytes: Buffer) {
+    const byteOffset = doc.buffers[0].byteLength
+    doc.buffers[0].byteLength += bytes.length
+    chunks.push(bytes)
+    return doc.bufferViews.push({ buffer: 0, byteOffset, byteLength: bytes.length }) - 1
+  }
+  const floats = (values: number[]) => view(Buffer.from(new Float32Array(values).buffer))
+  const positions = { componentType: 5126, type: 'VEC3', count: 3 }
+  const indices = { bufferView: view(Buffer.from([1, 0, 0, 0])), componentType: 5123 }
+  const delta = (x: number, normal = false) =>
+    doc.accessors.push({
+      ...positions,
+      ...(normal ? {} : { min: [0, 0, 0], max: [x, 0, 0] }),
+      sparse: { count: 1, indices, values: { bufferView: floats(normal ? [0, 1, -1] : [x, 0, 0]) } },
+    }) - 1
+  const mesh = doc.meshes[0],
+    p = mesh.primitives[0]
+  mesh.name = change === 'mesh' ? 'other' : 'body'
+  p.attributes.NORMAL =
+    doc.accessors.push({ ...positions, bufferView: floats([0, 0, 1, 0, 0, 1, 0, 0, 1]) }) - 1
+  p.targets = [1, 2].map((n) => ({ POSITION: delta(n * (donor ? 0.5 : 0.125)), NORMAL: delta(0, true) }))
+  mesh.weights = [0, 0.25]
+  const targetNames = ['left', 'right']
+  if (change === 'order') targetNames.reverse()
+  if (change === 'missing') targetNames.pop()
+  if (change === 'duplicate') targetNames[1] = 'left'
+  if (change !== 'unnamed') mesh.extras = { targetNames }
+  if (donor) {
+    doc.nodes.splice(3, 0, { name: 'extra' })
+    doc.scenes[0].nodes[1] = 4
+    if (change === 'node') doc.nodes[4].name = 'wrong'
+    const strike = doc.animations[1]
+    const output =
+      doc.accessors.push({
+        componentType: 5126,
+        type: 'SCALAR',
+        count: 4,
+        bufferView: floats([0, 0, 1, 0.25]),
+      }) - 1
+    strike.samplers.push({ input: 0, output })
+    strike.channels.push({ sampler: 1, target: { node: 4, path: 'weights' } })
+    if (change === 'transform') strike.channels.push({ sampler: 0, target: { node: 4, path: 'translation' } })
+  }
+  return pack(doc, Buffer.concat(chunks))
+}
+
+test('a facial clip maps the mesh by name, keeps sparse base deltas and does not accumulate views', async () => {
+  const donor = withFace(true)
+  const result = await installClips(withFace(), donor, ['strike'])
+  assert.deepEqual(await checkFormat(result), [])
+  const end = 20 + result.readUInt32LE(12)
+  const doc = JSON.parse(result.toString('utf8', 20, end))
+  const mesh = doc.meshes[0],
+    targets = mesh.primitives[0].targets
+  assert.deepEqual(mesh.extras.targetNames, ['left', 'right'])
+  assert.deepEqual(mesh.weights, [0, 0.25])
+  const start = (i: number) => end + 8 + doc.bufferViews[i].byteOffset
+  const shared = doc.accessors[targets[0].POSITION].sparse.indices.bufferView
+  assert.equal(result.readUInt16LE(start(shared)), 1)
+  for (const [i, t] of targets.entries()) {
+    const delta = doc.accessors[t.POSITION],
+      normal = doc.accessors[t.NORMAL]
+    assert.equal(delta.bufferView, undefined)
+    assert.equal(delta.sparse.indices.bufferView, shared)
+    assert.equal(normal.sparse.indices.bufferView, shared)
+    assert.equal(result.readFloatLE(start(delta.sparse.values.bufferView)), (i + 1) * 0.125)
+    assert.equal(result.readFloatLE(start(normal.sparse.values.bufferView) + 8), -1)
+  }
+  const strike = doc.animations.at(-1)
+  assert.deepEqual(strike.channels[1].target, { node: 3, path: 'weights' })
+  const accessor = doc.accessors[strike.samplers[1].output]
+  assert.deepEqual(
+    Array.from({ length: accessor.count }, (_, k) => result.readFloatLE(start(accessor.bufferView) + k * 4)),
+    [0, 0, 1, 0.25],
+  )
+  assert.deepEqual(await installClips(result, donor, ['strike']), result)
+})
+
+test('a face accepts a plain skeletal donor, while a mismatched weight channel fails closed', async () => {
+  const base = withFace()
+  assert.deepEqual(await checkFormat(await installClips(base, model(true), ['strike'])), [])
+  await assert.rejects(installClips(model(), withFace(true), ['strike']), /morph target/)
+  for (const [change, error] of [
+    ['mesh', /morph mesh/],
+    ['node', /rig node/],
+    ['order', /ordered target names/],
+    ['missing', /unique name/],
+    ['unnamed', /unique name/],
+    ['duplicate', /unique name/],
+    ['transform', /rig transform/],
+  ] as const)
+    await assert.rejects(installClips(base, withFace(true, change), ['strike']), error)
 })

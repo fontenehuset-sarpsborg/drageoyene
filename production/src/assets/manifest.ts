@@ -22,6 +22,8 @@ export type AssetEntry = {
   status: 'draft' | 'approved' | 'retired'
   triangles: number
   walkSpeed: number
+  /** Named expression poses in the viewer, at a fraction of the clip. */
+  expressions?: { label: string; clip: string; at: number }[]
   clips: { name: string; seconds: number; loop: boolean; hitAt?: number }[]
 }
 

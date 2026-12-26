@@ -316,3 +316,20 @@ test('a clip needs a loop flag and only a one-shot may carry a normalized impact
   assert.deepEqual(check({ idle: { ...idle, loop: false } }), ['report-loop'])
   assert.deepEqual(check({ bite: { ...bite, hitAt: 1 } }), [])
 })
+
+test('expression shortcuts select an actual frame on the exact revision', () => {
+  const pose = { clip: 'bite', label: 'Fokus', at: 0.31 }
+  const check = (expressions: NonNullable<RigReport['expressions']>) =>
+    checkDragon(makeGlb(), report.file.sha256, { ...report, expressions }, architectures)
+  assert.deepEqual(check([pose]).entry.expressions, [pose])
+  for (const bad of [
+    [pose, pose],
+    [{ ...pose, label: ' ' }],
+    [{ ...pose, clip: 'missing' }],
+    ...[-1, 1, NaN].map((at) => [{ ...pose, at }]),
+  ]) {
+    const result = check(bad)
+    assert.ok(result.findings.some((f) => f.id === 'report-expression'))
+    assert.equal(result.entry.expressions, undefined)
+  }
+})

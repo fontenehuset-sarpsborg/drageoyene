@@ -12,6 +12,19 @@ Classic 2.5 er det godkjente utgangspunktet. 2.6 er en egen prøve. Kropp, tekst
 
 Playground i Dev Studio gjentar alle klipp for inspeksjon. Ved sammenligning følger begge samme andel av bevegelsen. Modellen som mangler klippet, står i ro. Den separate avspilleren i `apps/playground` følger registerets `loop` og går tilbake til `idle` etter en enkeltreaksjon.
 
+## Ansiktsuttrykk fra Classic 2.7
+
+2.7 bruker de samme seks kroppsanimasjonene som 2.6. De fire ansiktsformene ligger i selve GLB-filen som morph targets med små endringer av posisjoner og normaler. Hvert klipp har ett ekstra spor med fire vekter. Brynene og smilet virker derfor også uten Dev Studio i en avspiller med støtte for disse sporene. Bevegelig blikk og blunk krever fortsatt viseren.
+
+| Snarvei | Klipp og andel | Se etter |
+| --- | --- | --- |
+| Undrende | `curious` ved 43 % | Nærmeste bryn i standardvinkelen er hevet helt, det andre 7 %. |
+| Smil | `curious` ved 71 % | Munnvik og kinn løftes etter at hodet vippes. |
+| Skvett | `startle` ved 25 % | Begge bryn løftes etter blunket. |
+| Fokus | `bite` ved 31 % | Brynene senkes før treffet ved 46 %. |
+
+I Playground vises snarveiene fra feltet `expressions` i rapporten og registeret. Hver snarvei angir `label`, `clip` og `at` fra og med 0 til under 1. Eksempelvis går `{"label":"Smil","clip":"curious","at":0.71}` til 2,13 sekunder i et klipp på tre sekunder. Knappene stopper avspillingen. Når to modeller vises, får bare bevegelser begge har slike snarveier. Selve bevegelseslisten viser fremdeles alle klippene.
+
 ## Slik gjorde vi det
 
 Arbeid i `production`. Private filer blir i `private/` eller utenfor repoet. Kjør på en ny utmappe. Gjenbruk til en annen asset krever eierens gjeldende svar for nøyaktig grunnversjon i Asset Pipeline.
@@ -23,11 +36,12 @@ npm run clips -- private/base.glb private/bevegelser.glb private/neste/classic-a
 
 Siste argumenter er klippnavn. For et nytt haleangrep kan listen være bare `tail-swipe`. Verktøyet legger til nye navn og erstatter bare valgte eksisterende navn. Det overskriver aldri utfilen. Bruk samme kommando med 4K-grunnfilen i en egen mappe for arbeidsutgaven.
 
-1. Bak animasjonen til vanlige lokale transformasjoner på navngitte ledd. Bruk samme bein, foreldre og hvileposisjon. Verktøyet avviser andre skjeletter. Det leser selvstendige GLB-filer med ett skjelett uten utvidelser eller spredte datafelt. Første bilde starter ved null. Hold potene i ro når de bærer vekt.
-2. Mål den nye filen og overgangene. Lag en ny `.report.json` med riktig fingeravtrykk, varighet, bakkekontakt og avstand mellom start og slutt for løkker. Se den private oppskriften i `rigged/2026-12-26-classic-26/`. For et tenkt engangsangrep på 0,9 s med treff etter 0,54 s brukes `loop: false` og `hitAt: 0.6`. Trefftidspunktet er en andel av klippet.
-3. Kjør `npm run assets -- private/neste` før `npm run assets -- private/neste --manifest data/assets.json`. En ny fil får en ny versjon. Behold tidligere filer og avgjørelser. Kjør `npm run playground -- private/neste private/prove.html`. Nye navn vises automatisk i begge visere. I en flokk vises bare felles klipp.
-4. Kontroller blikket fra begge sider. Øynene er malt på modellen. Bevegelse og blunk legges på i viserne. Behold kalibreringen i `data/eyelids.json` for den gamle filen og legg til ny SHA etter kontroll av form og UV. Nye klipp får nøytralt blikk hvis de mangler egne tider i `apps/playground/blink.ts`.
-5. Sammenlign med konseptarket og grunnversjonen. Se nærbilder, hele silhuetten, kontakt med bakken og avbrutte klipp. Følg [gjennomgangen](AUTOMATION.md) før levering.
+1. Bak animasjonen til vanlige lokale transformasjoner på navngitte ledd. Bruk samme bein, foreldre og hvileposisjon. Verktøyet avviser andre skjeletter. Det leser selvstendige GLB-filer med ett skjelett uten utvidelser. Vanlige animasjonsspor skal ha tettpakkede data. Formene kan bruke spredte posisjons- og normaldata med null som utgangspunkt. Første bilde starter ved null. Hold potene i ro når de bærer vekt.
+2. For klipp med mimikk må modellnoden og masken ha samme navn som i grunnfilen. Behold navn og rekkefølge i `mesh.extras.targetNames`. På 2.7 er de `BrowLift_R`, `BrowLift_L`, `BrowFocus` og `CheekSmile`. Selve formene hentes fra grunnfilen. Et klipp som bare beveger skjelettet kan legges til på samme rigg. Erstatter du et klipp på den måten, må du legge inn vektsporet hvis klippet fortsatt skal ha mimikk.
+3. Mål den nye filen og overgangene. Lag en ny `.report.json` med riktig fingeravtrykk, varighet, bakkekontakt og avstand mellom start og slutt for løkker. Se den private oppskriften i `rigged/2026-12-26-classic-27/`. For et tenkt engangsangrep på 0,9 s med treff etter 0,54 s brukes `loop: false` og `hitAt: 0.6`. Trefftidspunktet er en andel av klippet.
+4. Kjør `npm run assets -- private/neste` før `npm run assets -- private/neste --manifest data/assets.json`. En ny fil får en ny versjon. Behold tidligere filer og avgjørelser. Kjør `npm run playground -- private/neste private/prove.html`. Nye navn vises automatisk i begge visere. I en flokk vises bare felles klipp.
+5. Kontroller blikket fra begge sider. Øynene er malt på modellen. Bevegelse og blunk legges på i viserne. Behold kalibreringen i `data/eyelids.json` for den gamle filen og legg til ny SHA etter kontroll av form og UV. Ved formstyrte bryn fjerner `browMotion: true` den ekstra utvidelsen av øyet som ellers strekte den malte pupillen. Nye klipp får nøytralt blikk hvis de mangler egne tider i `apps/playground/blink.ts`.
+6. Sammenlign med konseptarket og grunnversjonen. Se nærbilder, hele silhuetten, kontakt med bakken og avbrutte klipp. Følg [gjennomgangen](AUTOMATION.md) før levering.
 
 ## Kobling til kamp senere
 
