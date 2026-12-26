@@ -1,8 +1,8 @@
-// Reuse the three private Playground entry points. Only the empty documents,
+// Reuse the private Playground entry points. Only the empty documents,
 // reviewed program and calibration are public. The GLB stays in the user's workspace.
 const fs=require('node:fs')
 const root='production/apps/playground/'
-const screens={motion:['index','main'],battle:['duel','duel'],parts:['creator','creator']}
+const screens={motion:['index','main'],battle:['duel','duel'],parts:['creator','creator'],growth:['growth','growth']}
 const entries=Object.fromEntries(Object.entries(screens).map(([id,[,script]])=>['classic-'+id,root+script+'.ts']))
 
 function shells(out){

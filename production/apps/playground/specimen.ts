@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import type { Stage } from '../../src/assets/manifest.ts'
 import { blinkClock, eyelids } from './blink.ts'
 import { fallContact } from './collapse.ts'
 import type { Dragon } from './herd.ts'
@@ -108,7 +109,12 @@ function coat(mat: T.MeshStandardMaterial) {
   }
   return { ink, flame, warmth, mineral, heat }
 }
-export function createSpecimen(dragon: Dragon) {
+/** The age study is a view of one specimen, never part of the saved recipe. */
+export type Study = {
+  stage: Stage
+  shape: (root: T.Object3D, stage: Study['stage']) => () => void
+}
+export function createSpecimen(dragon: Dragon, study?: Study) {
   const root = clone(dragon.scene)
   const parent = new T.Group()
   parent.add(root)
@@ -140,6 +146,7 @@ export function createSpecimen(dragon: Dragon) {
   eyelids(mat, dragon.eyes, eyes.amount, eyes.look)
   const tint = coat(mat)
   const roughness = mat.roughness
+  const grow = study?.shape(root, study.stage)
   const ornaments = createOrnaments(root)
   const sampler = createSampler(root, dragon.clips)
   const strike = createStrike(root, dragon.clips)
@@ -170,7 +177,7 @@ export function createSpecimen(dragon: Dragon) {
   parent.add(shade)
   const lengths = new Map(dragon.clips.map((c) => [c.name, c.duration]))
   const focus = new T.Vector3()
-  const pose = (r: Recipe, p: Preview) => {
+  const pose = (r: Recipe, p: Preview, motion?: 'walk' | 'bite', solid = false) => {
     const {
       t,
       air,
@@ -191,7 +198,7 @@ export function createSpecimen(dragon: Dragon) {
     tint.mineral.value = r.coat === 'steam' ? 1 : r.coat === 'fire-steam' ? 2 : 0
     tint.heat.value = element.life * (0.33 + 0.64 * element.power)
     mat.roughness = tint.mineral.value === 1 ? 0.47 : roughness
-    const clip = air ? 'hover' : 'idle'
+    const clip = motion ?? (air ? 'hover' : 'idle')
     let seconds = t,
       close = 0
     if (moving) seconds -= transition
@@ -203,7 +210,11 @@ export function createSpecimen(dragon: Dragon) {
       1,
     )
     eyes.pose(clip, cycle)
-    if (moving && t < transition) {
+    if (motion) {
+      root.rotation.set(0, 0, 0)
+      root.position.set(0, 0, 0)
+      sampler.pose(motion, cycle)
+    } else if (moving && t < transition) {
       root.rotation.set(0, 0, 0)
       root.position.set(0, 0, 0)
       sampler.pose(action === 'land' ? 'landing' : 'takeoff', t / transition)
@@ -217,6 +228,7 @@ export function createSpecimen(dragon: Dragon) {
     eyes.look?.value.multiplyScalar(1 - close)
     const settled = fall ? T.MathUtils.smoothstep(phase, 0, 1) : 0
     ornaments.pose(p.reduced ? 0 : fall ? Math.min(t, 2) * (1 - settled) : t)
+    grow?.()
     parent.updateMatrixWorld(true)
     // The cap moves with the joint, the fire grows upward even on a rolled tail.
     tip.root.position.copy(socket).applyMatrix4(bone.matrixWorld)
@@ -233,6 +245,9 @@ export function createSpecimen(dragon: Dragon) {
     const weight = shade.material.uniforms.weight
     if (weight)
       weight.value = 1 - 0.61 * (air && fall ? 1 - T.MathUtils.smoothstep(phase, 0, fallContact) : lift)
+    shade.visible = !solid
+    tip.root.visible = !((solid || (study && p.view === 'head')) && r.tail === 'fire')
+    if (solid || (study && p.view === 'head')) steam.mist.visible = false
     shade.position.x = root.position.x
     if (p.view === 'tail') focus.copy(tint.flame.value).y += 0.73
     else head.getWorldPosition(focus)

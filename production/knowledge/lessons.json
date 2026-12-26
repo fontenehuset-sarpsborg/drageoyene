@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-growth-ground",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["baby", "young", "vekst", "landing", "bein", "avgang"],
+      "lesson": "Tilpass hvor langt dragen bøyer seg ned til lengden på beina. Behold løftet i lufta. Prøv også spoling bakover.",
+      "evidence": "Classic 2.14. Etter justering var laveste punkt under 0,000002 enheter under bakken i 161 prøver per overgang. Se docs/CLASSIC_GROWTH.md.",
+      "lives": "development-center"
+    },
+    {
       "id": "element-coverage",
       "date": "2026-12-26",
       "kind": "worked",

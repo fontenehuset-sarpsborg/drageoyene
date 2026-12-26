@@ -1,3 +1,4 @@
+import {glyph,names as iconNames} from './icons.mjs'
 import {el,fill,head,state} from './ui.mjs'
 import {auto,shareInfo,studio,connection} from './studio.mjs'
 import {github} from './sync.mjs'
@@ -16,6 +17,47 @@ const replies=r=>['question','review'].includes(r.state)
 const isTopic=s=>typeof s==='string'&&/^gameplay(?:\/[a-z0-9-]{1,60}){0,6}$/.test(s)
 const topics=r=>[r.context,...(Array.isArray(r.topics)?r.topics:[])].filter(isTopic)
 const crumb=s=>s.split('/').map(title).join(' / ')
+// Starter categories are navigation only, never approved game rules.
+export const gameplayStarters=Object.freeze([
+  ['breeding','Breeding','breeding','Parring, egg og klekking',['Hvordan velges foreldre?','Hvordan bestemmes utfallet?']],
+  ['resources','Resources','assets','Valuta, materialer og økonomi',['Hvor kommer ressursene fra?','Hva brukes de til?']],
+  ['farming','Farming','farming','Mat, dyrking og høsting',['Hvordan dyrker og høster spilleren?','Hvordan henger mat sammen med progresjon?']],
+  ['combat','Combat','combat','Kampflyt, regler og balanse',['Hvordan foregår en kamp?','Hva gir spilleren meningsfulle valg?']],
+  ['moves','Moves','abilities','Angrep, evner og effekter',['Hvordan velges og utføres angrep?','Hvordan virker effekter og samspill?']],
+  ['minigames','Minigames','minigames','Små spill og utfordringer',['Hva er kjernen i minispillet?','Hvordan belønnes ferdighet?']],
+  ['events','Events','events','Arrangementer og utfordringer',['Hva utløser et arrangement?','Hva kan spilleren få ut av det?']],
+  ['island-building','Island Building','island','Øya, bygging og plassering',['Hvordan bygger og flytter spilleren?','Hvilke begrensninger trenger øya?']]
+])
+// Earlier AI notes used gameplay/mechanics/<topic>. Keep the stored source,
+ // but group established starter topics under their new, shorter navigation.
+export function canonicalTopic(path){
+  const match=/^gameplay\/mechanics\/([^/]+)(.*)$/.exec(path)
+  return match&&gameplayStarters.some(([slug])=>slug===match[1])?'gameplay/'+match[1]+match[2]:path
+}
+const assignedTopics=r=>topics(r).map(canonicalTopic)
+export function gameplayCatalog(records,notes){
+  const result=new Map(gameplayStarters.map(([slug,name,icon,text,prompts])=>['gameplay/'+slug,{path:'gameplay/'+slug,name,icon,text,prompts}]))
+  const ensure=path=>{
+    const parts=path.split('/')
+    for(let i=2;i<=parts.length;i++){
+      const key=parts.slice(0,i).join('/')
+      if(!result.has(key))result.set(key,{path:key,name:title(parts[i-1]),icon:iconNames.includes(parts[i-1])?parts[i-1]:'minigames',text:'',prompts:[]})
+    }
+  }
+  for(const r of records)if(isTopic(r.context)&&r.context!=='gameplay'){
+    ensure(r.context)
+    const old=result.get(r.context)
+    result.set(r.context,{...old,name:r.name||old.name,icon:iconNames.includes(r.icon)?r.icon:old.icon,text:r.text||old.text,prompts:r.prompts?.length?r.prompts:old.prompts,record:r})
+  }
+  for(const r of notes)for(const t of assignedTopics(r))ensure(t)
+  return [...result.values()]
+}
+const descendants=(r,path)=>assignedTopics(r).some(t=>t===path||t.startsWith(path+'/'))
+const topicCounts=(notes,path)=>{
+  const selected=notes.filter(r=>descendants(r,path))
+  return {total:selected.length,queued:selected.filter(r=>r.state==='queued').length,replies:selected.filter(replies).length,confirmed:selected.filter(r=>r.state==='confirmed').length}
+}
+const topicSlug=name=>name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/æ/g,'ae').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,'')
 const drafts=new Map()
 export const hasDrafts=()=>drafts.size>0
 function bind(box,start){
@@ -89,7 +131,7 @@ function editor(ws,context,name,old,show,close){
   const action=old?.state==='question'?'Svar':'Korriger'
   const input=el('textarea',{rows:3,maxlength:reply?4000:60000,'aria-label':(reply?action:'Din tanke')+' · '+name,placeholder:reply?(action==='Svar'?'Skriv svaret ditt …':'Hva skal AI forstå annerledes?'):'Skriv en tanke …'})
   input.value=saved?.text??(reply?'':old?.text||'')
-  const check=el('input',{type:'checkbox','aria-label':'Be AI tolke · '+name})
+  const check=el('input',{type:'checkbox','aria-label':(isTopic(context)?'Klar for gjennomgang':'Be AI tolke')+' · '+name})
   check.checked=saved?.queued??false
   const status=el('small',{role:'alert'})
   const remember=()=>{input.value?drafts.set(key,{text:input.value,queued:check.checked}):drafts.delete(key)}
@@ -113,14 +155,14 @@ function editor(ws,context,name,old,show,close){
   const commit=button(old?'Lagre endring':'Lagre',()=>save(check.checked)())
   commit.setAttribute('aria-label',commit.textContent+' · '+name)
   const box=el('div',{class:'idea-edit'},el('strong',{},name),input,
-    reply?row(button(action+' og be om ny tolkning',save(true)),button('Lagre som notat',save(false))):row(el('label',{},check,'Be AI tolke'),commit),
+    reply?row(button(action+' og be om ny tolkning',save(true)),button('Lagre som notat',save(false))):row(el('label',{},check,isTopic(context)?'Klar for gjennomgang':'Be AI tolke'),commit),
     old&&button('Avbryt',()=>{drafts.delete(key);close()}),status)
   return box
 }
 function card(ws,r,show){
   const wrapper=el('article',{'data-thought':r.id,tabindex:-1}),actions=row(),error=el('small',{role:'alert'})
   const change=state=>async()=>{try{show(await ws.save('thought',{...r,state}))}catch(e){error.textContent=e.message}}
-  if(r.state==='note')actions.append(button('Be AI tolke',change('queued')))
+  if(r.state==='note')actions.append(button(isTopic(r.context)?'Klar for gjennomgang':'Be AI tolke',change('queued')))
   if(r.state==='queued')actions.append(button('Ta ut av køen',change('note')))
   if(r.state==='review')actions.append(button('Riktig forstått',change('confirmed')))
   const edit=()=>{
@@ -129,7 +171,7 @@ function card(ws,r,show){
   }
   actions.append(button(r.state==='question'?'Svar på spørsmål':r.state==='review'?'Korriger tolkning':'Rediger',edit))
   const url=sourcePath(r),level=new URLSearchParams(url.split('?')[1]).get('niva')
-  fill(wrapper,row(fine((r.title||r.context)+(level&&r.context.startsWith('bygg/')?' · Nivå '+level:'')),fine(labels[r.state])),el('p',{},r.text),
+  fill(wrapper,row(fine((r.title||r.context)+(level&&r.context.startsWith('bygg/')?' · Nivå '+level:'')),fine(r.state==='queued'&&isTopic(r.context)?'Klar for gjennomgang':labels[r.state])),el('p',{},r.text),
     r.take&&el('blockquote',{},el('strong',{},r.state==='question'?'Spørsmål fra AI':'AI-ens forståelse'),el('p',{},r.take)),
     topics(r).filter(t=>t!==r.context).map(t=>link('ideer/'+t,crumb(t))),actions,error,shareLine(ws,r),link(targetLink(url,r.id),'Vis original'),
     r.history.length>0&&el('details',{},el('summary',{},'Tidligere versjoner'),[...r.history].reverse().map(x=>el('p',{},x.text,x.take?' · '+x.take:''))))
@@ -140,7 +182,7 @@ function thread(ws,context,name){
   fill(box,editor(ws,context,name,null,notice.show),notice,list)
   box.refresh=()=>{
     notice.refresh()
-    if(!list.querySelector('textarea'))fill(list,ws.all('thought',r=>r.context===context||topics(r).includes(context)).map(r=>card(ws,r,notice.show)))
+    if(!list.querySelector('textarea'))fill(list,ws.all('thought',r=>r.context===context||assignedTopics(r).includes(context)).map(r=>card(ws,r,notice.show)))
   }
   box.refresh();return box
 }
@@ -189,19 +231,61 @@ export function mountNotes(main,page){
     return ()=>{off();removeEventListener('studio-context',draw);document.removeEventListener('click',remember,true)}
   })
 }
+function gameplayCards(catalog,notes,parent){
+  return el('div',{class:'gameplay-grid'},catalog.filter(t=>t.path.split('/').slice(0,-1).join('/')===parent).map(t=>{
+    const counts=topicCounts(notes,t.path)
+    return el('a',{class:'gameplay-card',href:'#ideer/'+t.path},glyph(t.icon),
+      el('strong',{},t.name),t.text&&fine(t.text),
+      el('div',{class:'gameplay-counts'},fine(counts.total===1?'1 notat':counts.total+' notater'),
+        counts.queued>0&&el('span',{class:'gameplay-ready'},counts.queued+' klar'),
+        counts.replies>0&&el('span',{class:'gameplay-answer'},counts.replies+' AI-svar'),
+        counts.confirmed>0&&fine(counts.confirmed+' bekreftet')))
+  }))
+}
+function addTopic(ws){
+  const name=el('input',{type:'text',maxlength:80,placeholder:'Navn på funksjon','aria-label':'Navn på ny spillfunksjon'})
+  const desc=el('textarea',{rows:2,maxlength:500,placeholder:'Hva handler funksjonen om? (valgfritt)','aria-label':'Beskrivelse av ny spillfunksjon'})
+  const status=el('small',{role:'status'}),draftKey='gameplay-new-topic'
+  const saved=drafts.get(draftKey)
+  name.value=saved?.text||'';desc.value=saved?.description||''
+  const remember=()=>{if(name.value||desc.value)drafts.set(draftKey,{text:name.value,description:desc.value});else drafts.delete(draftKey)}
+  name.oninput=desc.oninput=remember
+  const identities=()=>gameplayCatalog(ws.all('gameplaytopic'),ws.all('thought'))
+  const save=button('Opprett emne',async()=>{
+    const label=name.value.trim(),slug=topicSlug(label),context='gameplay/'+slug
+    if(!label||!slug){status.textContent='Skriv et navn med minst én bokstav eller ett tall.';return}
+    if(identities().some(t=>t.path===context||t.name.toLowerCase()===label.toLowerCase())){status.textContent='Det finnes allerede et emne med dette navnet.';return}
+    if(ws.driver==='memory'){status.textContent='Lagring er blokkert.';return}
+    save.disabled=true
+    try{
+      await ws.save('gameplaytopic',{id:'gameplaytopic-'+slug,context,name:label,text:desc.value.trim(),icon:'minigames',prompts:[]})
+      drafts.delete(draftKey);name.value='';desc.value='';location.hash='ideer/'+context
+    }catch(e){status.textContent=e.message}finally{save.disabled=false}
+  })
+  return el('details',{class:'gameplay-add',open:!!saved},el('summary',{},'＋ Ny spillfunksjon'),el('div',{class:'gameplay-add-fields'},name,desc,save,status))
+}
 export function planning(q,id){
-  const topic=isTopic(id)?id:'',box=el('div',{class:'ideas'}),list=el('div'),areas=el('div'),settings=el('div'),status=el('div')
+  const topic=isTopic(id)?canonicalTopic(id):'',box=el('div',{class:'ideas'}),list=el('div'),areas=el('div'),settings=el('div'),status=el('div'),meta=el('div')
   const filter=Object.hasOwn(filters,q.get('vis'))?q.get('vis'):'alle'
+  const heading=head(topic?crumb(topic):'Kommentarer og planer',topic?'':'Bare merkede kommentarer tas med når du ber AI gå gjennom køen.')
+  if(topic)heading.querySelector('p')?.remove()
   bind(box,ws=>{
     const current=topic&&thread(ws,topic,crumb(topic)),notice=receipt(ws)
     function draw(){
-      const all=ws.all('thought'),paths=new Set(['gameplay'])
-      for(const r of all)for(const t of topics(r)){
-        const parts=t.split('/')
-        for(let i=1;i<=parts.length;i++)paths.add(parts.slice(0,i).join('/'))
+      const all=ws.all('thought'),catalog=gameplayCatalog(ws.all('gameplaytopic'),all)
+      if(topic){
+        const selected=catalog.find(t=>t.path===topic),counts=topicCounts(all,topic)
+        heading.querySelector('h1').textContent=selected?.name||crumb(topic)
+        fill(status,shareLine(ws))
+        fill(meta,selected?[
+          el('div',{class:'gameplay-detail'},glyph(selected.icon),el('div',{},selected.text&&el('p',{},selected.text),fine(counts.total+' notater inkl. underemner · '+counts.queued+' klar · '+counts.replies+' AI-svar · '+counts.confirmed+' bekreftet'))),
+          selected.prompts.length>0&&el('details',{class:'gameplay-prompts'},el('summary',{},'Forslag til hva vi kan planlegge'),el('ul',{},selected.prompts.map(p=>el('li',{},p))))
+        ]:el('p',{},'Samle tanker om spillet. Merk bare notater du ønsker at AI skal tolke.'))
+        fill(areas,gameplayCards(catalog,all,topic))
+        current.refresh()
+        return
       }
-      fill(areas,row(!topic&&link('bygg','Bygg ›'),[...paths].filter(t=>t.split('/').slice(0,-1).join('/')===topic).map(t=>link('ideer/'+t,title(t.split('/').at(-1))+' ›'))))
-      if(current)return current.refresh()
+      fill(areas,row(link('bygg','Bygg ›'),link('ideer/gameplay','Gameplay ›')))
       const rows=all.filter(r=>inFilter(ws,r,filter)),info=shareInfo(ws)
       fill(status,shareLine(ws),!info.known&&fine('Kan ikke sjekke delt status akkurat nå.'))
       notice.refresh()
@@ -209,11 +293,12 @@ export function planning(q,id){
     }
     const tabs=el('div',{class:'idea-filters'},Object.entries(filters).map(([f,text])=>el('a',{href:'#'+toFilter(f),'aria-current':f===filter?'page':null},text)))
     fill(box,topic?link('ideer'+(topic.includes('/')?'/'+topic.slice(0,topic.lastIndexOf('/')):''),'‹ Tilbake'):tabs,
-      status,areas,notice,topic?current:list,settings)
+      status,meta,areas,topic==='gameplay'&&addTopic(ws),notice,
+      topic?el('div',{class:'gameplay-notes'},el('h2',{},topic==='gameplay'?'Generelle gameplay-notater':'Notater og AI-forståelse'),fine('Notat er en løs tanke. Klar for gjennomgang ber AI tolke. Riktig forstått bekrefter tolkningen, ikke bygging.'),current):list,settings)
     if(!topic)import('./notify.mjs').then(m=>fill(settings,m.notificationPanel(ws))).catch(()=>fill(settings,'Varselinnstillinger er utilgjengelige.'))
     draw();focusThought(box,q.get('tanke'));return watchNotes(ws,draw)
   })
-  return [head(topic?crumb(topic):'Kommentarer og planer',topic?'Kun planlegging':'Bare merkede kommentarer tas med når du ber AI gå gjennom køen.'),box]
+  return [heading,box]
 }
 export function dashboard(){
   const box=el('div',{class:'ideas idea-focus'}),jobs=el('div'),counts=row(),status=el('div',{class:'flow-status'})
