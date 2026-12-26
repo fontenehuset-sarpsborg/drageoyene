@@ -44,3 +44,13 @@ Se [Smart Sync 1.0](SMART_SYNC.md) for lokal modellcache, felles kontrakt for Cl
 
 - Portalen og spillet deler nettadresse. Portalen bør få sin egen, se [INFRASTRUCTURE](INFRASTRUCTURE.md).
 - Synkronisering med det private repoet er laget for noen hundre oppføringer, ikke for 3000 former. Oversikter må være én fil per tema.
+
+## Classic og typer
+
+Fra Oversikt, Dragon Factory eller Mer åpner **Classic** (`#classic`) de samme visningene som i de private prøvene. Velg Modell for den vanlige vurderingen, Animasjon for 2.9, Kamp for 2.10 og 2.11c, Deler for 2.12 eller Effekter for 2.13. Velg Fullskjerm for mer plass. Animasjon og Kamp viser grunnmodellen. Under Deler og Effekter følger gjeldende oppskrift med mellom fanene i samme Studio-økt. Der kan du prøve den levende flammen med angrep, skade og nederlag, også i lagvisning.
+
+Bygget deler Three.js med resten av Studio. Tomme visninger og kalibrering utledes fra produksjonskoden under `npm run devcenter`. Den private filen lastes bare i Studio, først fra enhetens lager og deretter gjennom eksisterende privat kobling eller filvalg. Størrelse og SHA-256 må stemme med den aktive, kalibrerte revisjonen før visning. Koden skriver ingen nye vurderinger. Ved ny grunnmodell må festene kontrolleres før kalibreringen flyttes.
+
+**Typer** (`#typer`) åpner et separat designutkast uten krav om en modell. Kryss av kandidater. Under Vurder kan du kombinere én angrepstype med én eller to forskjellige forsvarstyper. Hver pil viser et åpent spørsmål. Typeparet teller én gang uansett rekkefølge. For n typer får vi n(n−1)/2 par og n² retningsbestemte vurderinger før samspillet mellom to typer bestemmes.
+
+Utkastet lagres lokalt i en egen IndexedDB. Kopier listen for gjennomgang med AI. Lim den inn i typevelgeren for å legge valgene til på en annen enhet. Ingen automatisk publisering, artsoppretting eller endring i kamp. Tre visuelle utgangspunkt i Classic begrenser ikke hvilke typer man kan velge.

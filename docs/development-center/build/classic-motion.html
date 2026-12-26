@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data: blob:; connect-src blob: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dragon Playground</title>
+<meta name="claude:search" content="A 3D viewer for the animated dragons of Dragon Isles. Pick a dragon and a movement, turn and zoom it, show up to ten at once and measure how smoothly this device draws them. Dark blue page in Norwegian with gold buttons. Also: dragon model viewer, animation test, performance test.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#071f40;color:#fff;font:16px/1.45 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:14px 14px 40px;display:grid;gap:14px}
+h1{font:700 1.6rem/1.1 Georgia,serif;margin:0}
+canvas{display:block;width:100%;height:min(100vw,56svh);touch-action:none;border-radius:18px;background:radial-gradient(circle at 50% 35%,#5d9cc4,#17406a 75%)}
+fieldset{min-width:0;border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+legend{padding:0 0 6px;color:#bbdbef;font-size:.9rem}
+button{font:inherit;font-weight:700;min-width:44px;min-height:44px;padding:0 14px;color:#fff;background:#15395a;border:1.5px solid #4f7fa5;border-radius:14px}
+button[aria-pressed=true]{border-color:#ffdf8b;color:#ffdf8b;box-shadow:inset 0 0 0 1px #ffdf8b}
+button.gold{background:linear-gradient(#fff6bd,#ffdf79 35%,#ffae32 82%,#f39326);color:#4b2409;border-color:#ffec96}
+button:disabled{opacity:.5}
+#note{margin:0;color:#bbdbef}
+#result{margin:0;white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,monospace}
+[hidden]{display:none!important}
+#layers{display:grid;gap:12px;background:#102e50;padding:12px;border:1px solid #385574;border-radius:16px}
+#layers fieldset button{flex:1 0 auto;padding:0 8px;font-size:.92rem}
+#layers label{display:flex;align-items:center;gap:8px;color:#bbdbef;font-size:.9rem}
+#layers input{flex:1;min-width:44px;height:44px;margin:0;accent-color:#ffce60}
+#layers output{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#layers [role=status]:empty{display:none}
+@media(max-width:760px){
+  canvas{position:sticky;top:0;z-index:1;height:min(84vw,42svh)}
+  html{scroll-padding-top:min(84vw,42svh)}
+  button{font-size:.95rem;padding:0 10px}
+  #layers fieldset[data-group=expression] button{flex:1 0 40%}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Dragon Playground</h1>
+<canvas role="img" aria-label="Drager i bevegelse"></canvas>
+<p id="note" role="status">Henter dragene …</p>
+<fieldset id="dragons"><legend>Drage</legend></fieldset>
+<fieldset id="clips"><legend>Bevegelse</legend></fieldset>
+<section id="layers" aria-label="Animasjonslag" hidden>
+<fieldset data-group="style"><legend>Holdning</legend></fieldset>
+<fieldset data-group="expression"><legend>Uttrykk</legend></fieldset>
+<label>Styrke <input type="range" min="0" max="100" value="100"><output>100 %</output></label>
+<fieldset><legend>Handling</legend>
+<button type="button" value="nod">Nikk</button>
+<button type="button" value="call">Rop</button>
+<button type="button" data-reset>Nullstill lag</button>
+</fieldset>
+<span role="status"></span>
+</section>
+<button type="button" id="blink" hidden>Blunk</button>
+<fieldset id="speeds"><legend>Fart</legend></fieldset>
+<fieldset id="counts"><legend>Antall samtidig</legend></fieldset>
+<div><button type="button" id="measure" class="gold">Mål ytelsen på denne enheten (halvannet minutt)</button></div>
+<pre id="result"></pre>
+</main>
+<script type="module" src="../production/preview.mjs"></script>
+</body>
+</html>

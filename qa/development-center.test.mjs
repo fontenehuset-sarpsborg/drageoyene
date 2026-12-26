@@ -1,3 +1,4 @@
+import './type-shortlist.test.mjs'
 import '../studio/development-center/smart-sync.test.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'

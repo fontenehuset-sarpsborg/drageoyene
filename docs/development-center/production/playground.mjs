@@ -1,3 +1,4 @@
+import {isClassic,classicTabs} from './classic-tabs.mjs'
 import {el,fill,field,choices,player,tag} from '../ui.mjs'
 import {studio,connection,lockedConnection,openConnection,syncBar} from '../studio.mjs'
 import {github} from '../sync.mjs'
@@ -50,6 +51,7 @@ export function playground(q,id){
     const picks=other?[m,other]:[m]
     const slots=picks.map(()=>el('div',{class:'rig-source'})),ready=new Map()
     fill(page,el('div',{class:'rig-title'},el('h1',{},'Playground'),el('a',{href:'#vurdering'},'Vurdering ›')),
+      isClassic(m)&&!other&&classicTabs('modell'),
       el('div',{class:'rig-chooser'},pick('Modell',versions,m,x=>{location.hash=route(x,x===other?null:other)}),
         pick('Sammenlign med',alternatives,other,x=>{location.hash=route(m,x)},'Vis alene')),
       !other&&previous&&el('a',{class:'button',href:route(m,previous)},'Sammenlign med v'+previous.version),

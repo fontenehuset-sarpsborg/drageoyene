@@ -51,7 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Gå gjennom typene i Dev Studio.** Velg «Typer» på forsiden og merk kandidater. Hver drage kan ha én eller to forskjellige typer. Ingen styrker, svakheter eller nye moduler bestemmes før gjennomgangen. «Classic» åpner de fire visningene med samme private v8 som Playground. Kontroller også på fysisk telefon.
+**Prøv Classic og velg typer i Dev Studio.** Velg «Typer» på forsiden og merk kandidater. Hver drage kan ha én eller to forskjellige typer. Ingen styrker, svakheter eller nye moduler bestemmes før gjennomgangen. «Classic» åpner de fire visningene med samme private v8 som Playground. Kontroller også på fysisk telefon.
 
 <!-- review classic-adult-base idle 0 -->
 

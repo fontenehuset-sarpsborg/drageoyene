@@ -3,30 +3,33 @@
 const fs=require('node:fs'),path=require('node:path')
 const {createHash}=require('node:crypto')
 const {build}=require('esbuild')
+const classic=require('./classic.cjs')
 const {engine,fight}=require('./combat-engine.cjs')
 process.chdir(path.resolve(__dirname,'../..'))
 const out='docs/development-center/build',draco='node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.js'
 async function main(){
   const check=process.argv.includes('--check')
   // Resolve Three from the root even when production has its own node_modules.
-  const made=await build({alias:{three:'three'},entryPoints:{viewer:'src/devcenter/viewer.ts',office:'src/devcenter/office.ts'},outdir:out,bundle:true,minify:true,splitting:true,format:'esm',target:'es2020',write:false,
+  const made=await build({alias:{three:'three'},entryPoints:{viewer:'src/devcenter/viewer.ts',office:'src/devcenter/office.ts',...classic.entries},outdir:out,bundle:true,minify:true,splitting:true,format:'esm',target:'es2020',write:false,
     outExtension:{'.js':'.mjs'},chunkNames:'[name]-[hash]',legalComments:'none'})
   // The combat lab: the game's rules as a factory, and the arena around them.
   const root=process.cwd(),screen=await fight(root)
   const combat=[['build/rules.mjs',await engine(root)],['combat/fight.mjs',screen.code],['combat/index.html',screen.html]].map(([f,text])=>['docs/development-center/'+f,text])
-  const names=[...made.outputFiles.map(f=>path.basename(f.path)),'rules.mjs'].sort()
+  const frames=classic.shells(out)
+  const names=[...made.outputFiles.map(f=>path.basename(f.path)),'rules.mjs','classic-model.mjs'].sort()
   if(check){
     const have=fs.readdirSync(out).filter(f=>f.endsWith('.mjs')).sort()
     if(names.join()!==have.join()||made.outputFiles.some(f=>!fs.readFileSync(f.path).equals(f.contents)))throw Error('Stale viewer. Run npm run devcenter.')
     if(!fs.existsSync(out+'/draco/draco_decoder.js')||!fs.readFileSync(out+'/draco/draco_decoder.js').equals(fs.readFileSync(draco)))throw Error('Stale model decoder. Run npm run devcenter.')
     for(const [f,text] of combat)if(fs.readFileSync(f,'utf8')!==text)throw Error('Stale combat lab. Run npm run devcenter.')
+    for(const [file,text] of frames)if(fs.readFileSync(file,'utf8')!==text)throw Error('Stale Classic views. Run npm run devcenter.')
     release(true)
     return
   }
   fs.mkdirSync(out+'/draco',{recursive:true});fs.copyFileSync(draco,out+'/draco/draco_decoder.js')
   for(const f of fs.readdirSync(out))if(f.endsWith('.mjs'))fs.unlinkSync(path.join(out,f))
   for(const f of made.outputFiles)fs.writeFileSync(f.path,f.contents)
-  for(const [f,text] of combat)fs.writeFileSync(f,text)
+  for(const [f,text] of [...combat,...frames])fs.writeFileSync(f,text)
   if(process.argv.includes('--thumbs'))await thumbs()
   release(false)
 }

@@ -14,6 +14,81 @@ async function until(label,check){
   }
   throw Error('Timed out: '+label)
 }
+
+// A separate, disconnected profile must be able to draft types without
+// access to a dragon. An incorrect model must never unlock a preview.
+async function classicAndTypes(p,base,shot){
+  const home=async()=>{
+    await p.locator('main a[href="#oversikt"]').first().click()
+    await p.waitForSelector('main[data-page="oversikt"] .rig-hero')
+  }
+  const capture=async name=>{
+    assert.equal(await p.locator('main h1').count(),1)
+    await shot(p,name)
+  }
+  await p.goto(base+'#oversikt')
+  await p.waitForSelector('.rig-hero')
+  await p.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
+  await p.locator('main a[href="#typer"]').first().click()
+  const checks=p.locator('.type-card input[type=checkbox]')
+  await p.waitForSelector('.type-card input[type=checkbox]:enabled')
+  assert.ok(await checks.count()>=30)
+  assert.equal(await p.locator('.type-card input:checked').count(),0)
+  await capture('type-candidates')
+  for(const key of ['fire','water']){
+    await p.locator('.type-card input[value="'+key+'"]').check()
+    await p.locator('#type-save').filter({hasText:'Lagret på denne enheten.'}).waitFor()
+  }
+  await p.reload()
+  await p.waitForSelector('.type-card input[type=checkbox]:enabled')
+  assert.deepEqual(await p.locator('.type-card input:checked').evaluateAll(nodes=>nodes.map(c=>c.value).sort()),['fire','water'])
+  await p.locator('#type-selected').click()
+  assert.equal(await p.locator('.type-card:visible').count(),2)
+  await p.locator('#type-review').click()
+  await capture('type-review')
+  await p.locator('#type-attack').selectOption('water')
+  await p.locator('#type-first').selectOption('fire')
+  assert.ok(await p.locator('#type-second option[value="fire"]').isDisabled())
+  await p.locator('#type-second').selectOption('water')
+  assert.deepEqual(await p.locator('.type-result small').allTextContents(),['Åpent','Åpent'])
+  await p.locator('#type-second').selectOption({value:''})
+  assert.equal(await p.locator('.type-result small').count(),1)
+  await home()
+  await p.locator('main a[href="#classic"]').first().click()
+  const classic=p.locator('.classic-studio')
+  const tab=id=>classic.locator('.classic-tabs a[href="#classic/'+id+'"]')
+  const active=async id=>{
+    await classic.locator('.classic-tabs a[href="#classic/'+id+'"][aria-current=page]').waitFor()
+    await classic.locator('.classic-source a[href="#lagring"]').waitFor()
+  }
+  await active('deler')
+  const file=classic.locator('input[type=file][accept=".glb"]')
+  await capture('classic-local')
+  await classic.locator('.classic-tabs a[href="#playground/classic-adult-base@8"]').click()
+  const modelTabs=p.locator('.rig-play .classic-tabs')
+  await modelTabs.locator('a[href="#playground/classic-adult-base@8"][aria-current=page]').waitFor()
+  await capture('classic-model')
+  await modelTabs.locator('a[href="#classic/animasjon"]').click()
+  await active('animasjon')
+  for(const id of ['effekter','kamp']){
+    await tab(id).click()
+    await active(id)
+  }
+  // A matching filename and byte count do not establish identity.
+  const model=require('../production/data/assets.json').assets.find(m=>m.id==='classic-adult-base'&&m.version===8)
+  await file.setInputFiles({name:'classic-adult-base.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(model.file.bytes)})
+  await classic.locator('.classic-source [role=status]').filter({hasText:'Filen stemmer ikke'}).waitFor()
+  assert.equal(await classic.locator('iframe').count(),0)
+  await capture('classic-mismatch')
+  await home()
+  assert.equal(await p.evaluate(()=>localStorage.getItem('vindfarerne-save-1')),'untouched')
+  assert.deepEqual(await p.evaluate(async hash=>{
+    const ws=await (await import('./studio.mjs')).studio()
+    const records=ws.rows().map(x=>x.record.type).filter(t=>['approval','decision','asset','version'].includes(t))
+    return {records,cached:!!(await ws.file(hash))}
+  },model.file.sha256),{records:[],cached:false})
+  await p.context().close()
+}
 async function run(browser,base,width,height){
   const git=hub(),errors=[],contexts=[]
   const stamp=new Date().toISOString().slice(0,10).replaceAll('-','')
@@ -59,6 +134,7 @@ async function run(browser,base,width,height){
   const btn=(where,name)=>where.getByRole('button',{name,exact:true})
   const scope=(p,name)=>body(p).locator('.idea-scope button').filter({hasText:name})
   try{
+    await classicAndTypes(await open(false),base,shot)
     const p=await open(false)
     await p.goto(base)
     await p.waitForSelector('.rig-hero')

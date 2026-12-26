@@ -1,3 +1,4 @@
+import {isClassic} from './classic-tabs.mjs'
 import {el,fill,tag} from '../ui.mjs'
 import {glyph} from '../icons.mjs'
 import {studio,auto,shareInfo} from '../studio.mjs'
@@ -22,15 +23,18 @@ function hero(c,m){
       el('p',{class:'rig-kicker'},'NESTE OPPGAVE'),
       c.cached&&el('p',{class:'fine',role:'status'},'Lokal oversikt · sjekker etter nyere versjoner.'),
       el('h1',{},c.heading.replace(/\.$/,'')),
-      c.separate?el('p',{},'Åpne den lokale testfilen. Denne prøven finnes ikke i Studio.'):
+      isClassic(m)&&!c.unmatched&&!c.separate?el('p',{class:'fine'},'Åpne Classic for å prøve bevegelse, kamp, deler og effekter.'):c.separate?el('p',{},'Åpne den lokale testfilen. Denne prøven finnes ikke i Studio.'):
         c.unmatched?el('p',{},'Ingen test er koblet til oppgaven.'):m&&el('p',{},m.label+' · modell v'+m.version+' · '+m.clips.length+' bevegelser'),
       c.unmatched?el('a',{href:'#factory'},'Se alle modeller ›'):c.separate?(m&&el('a',{class:'rig-alternative',href:route(m)},'Se grunnmodellen i Playground ›')):
-      m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
+      isClassic(m)?action('#classic','Åpne Classic'):m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
     m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept',title:'Stilreferanse'},portrait(m)))
 }
 function overview(c,d,ws){
   const metrics=['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
   return [hero(c,c.focus),
+    el('div',{class:'classic-quick'},
+      tile('classic','Classic 2.9–2.13','assets','Prøv i 3D'),
+      tile('typer','Typer','star','Velg kandidater')),
     el('p',{class:'fine'},shareInfo(ws).known?'Modellstatus':'Modellstatus · private svar er ikke verifisert'),
     el('div',{class:'rig-stats'},metrics.map(([link,n,name])=>el('a',{href:'#'+link},el('strong',{},n),el('span',{},name)))),
     el('div',{class:'rig-title'},el('h2',{},'Dragon Factory'),el('a',{href:'#factory'},'Vis alle ('+c.current.length+') ›')),
@@ -43,7 +47,7 @@ function factory(c,d){
     el('p',{class:'fine'},groups.filter(g=>g.items.length).length+' av '+groups.length+' kroppstyper har riggede modeller. Hver rad viser siste aktive versjon.'),
     el('div',{class:'rig-list'},c.current.map(m=>item(m,d))),
     el('details',{},el('summary',{},'Uten registrert rigg'),el('p',{},groups.filter(g=>!g.items.length).map(g=>g.name).join(', ')||'Alle har en rigg.')),
-    el('div',{class:'rig-links'},tile('pipeline','Asset Pipeline','assets','Importer modeller og se historikk'),tile('stil','Style DNA','inspiration','Åpne konseptarket'))]
+    el('div',{class:'rig-links'},tile('classic','Classic','assets','Alle visningene'),tile('typer','Typer','star','Velg kandidater'),tile('pipeline','Asset Pipeline','assets','Importer modeller og se historikk'),tile('stil','Style DNA','inspiration','Åpne konseptarket'))]
 }
 function queue(c,d,q,ws){
   const filter=q.get('vis')

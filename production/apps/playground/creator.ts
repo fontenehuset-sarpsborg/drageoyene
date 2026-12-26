@@ -34,6 +34,18 @@ const state: Preview = { ...start, reduced: matchMedia('(prefers-reduced-motion:
 let tab = 'parts',
   paused = state.reduced,
   dirty = true
+// Optional Studio host. Only the recipe crosses between the two tabs.
+let remember: ((text: string) => void) | undefined
+export function inStudio(
+  panel: 'flame' | 'parts',
+  draft: string | undefined,
+  changed: (text: string) => void,
+) {
+  if (draft) r = readRecipe(draft)
+  tab = panel
+  remember = changed
+  show()
+}
 const played = () => (paused ? 'Spill' : 'Pause')
 function clock() {
   const sec = Math.min(6, state.time)
@@ -45,6 +57,7 @@ function output(id: string, value: string) {
   if (target && target.textContent !== value) target.textContent = value
 }
 function show() {
+  remember?.(JSON.stringify(r))
   const { view, action } = state
   for (const item of document.querySelectorAll<HTMLElement>('.panel')) item.hidden = item.id !== tab
   const mark = (group: string, key: string) => {

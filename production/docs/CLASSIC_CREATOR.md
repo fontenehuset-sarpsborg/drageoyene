@@ -1,6 +1,6 @@
 # Classic 2.12 og 2.13
 
-Dette er en privat, interaktiv prøve på Classic v8. Bygg den fra `production` med kontrollert GLB og rapport i samme mappe. Den ferdige HTML-filen inneholder hele modellen og skal holdes privat.
+Visningen er tilgjengelig i [Dev Studio](DEVELOPMENT_CENTER.md) under Classic. Du kan også lage en privat, frittstående prøve på Classic v8. Bygg den fra `production` med kontrollert GLB og rapport i samme mappe. Den ferdige HTML-filen inneholder hele modellen og skal holdes privat.
 
 ```sh
 npm run assets -- <mappe>
