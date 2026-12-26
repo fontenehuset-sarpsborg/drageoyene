@@ -123,3 +123,12 @@ test('full mode missing entries cannot starve the end of the library',async()=>{
   },{maxAttempts:12})
   assert.equal(tried.size,50)
 })
+
+import {modelFromTree} from '../../docs/development-center/smart-sync.mjs'
+test('a missing private model is deferred without a network request; available bytes use immutable Git blob SHA',async()=>{
+  const a=await model('classic',1),sha='a'.repeat(40)
+  await assert.rejects(modelFromTree({blob:()=>assert.fail('missing file requested')},{files:new Map()},a.m),{status:404})
+  const files=new Map([['files/'+a.m.file.sha256+'.glb',sha]])
+  const blob=await modelFromTree({blob:s=>{assert.equal(s,sha);return a.blob}},{files},a.m)
+  assert.equal(await digest(blob),a.m.file.sha256)
+})

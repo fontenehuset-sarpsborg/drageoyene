@@ -104,13 +104,14 @@ export async function verify(m,blob){
   if(!blob||blob.size!==m.file.bytes||await digest(blob)!==m.file.sha256)
     throw Error('Filen stemmer ikke med '+title(m)+'. Velg riktig GLB-fil.')
 }
+export const privatePaths=m=>[...(pilot(m)?['rigged/2026-12-25-pilot/'+m.architecture+'.glb']:[]),'files/'+m.file.sha256+'.glb']
 export async function privateFile(hub,m){
   await hub.inspect()
-  const path=pilot(m)?'rigged/2026-12-25-pilot/'+m.architecture+'.glb':'files/'+m.file.sha256+'.glb'
+  const [path,fallback]=privatePaths(m)
   try{return await hub.call('/contents/'+path,'GET',null,true)}
   catch(e){
-    if(!pilot(m)||e.status!==404)throw e
-    return hub.call('/contents/files/'+m.file.sha256+'.glb','GET',null,true)
+    if(!fallback||e.status!==404)throw e
+    return hub.call('/contents/'+fallback,'GET',null,true)
   }
 }
 export async function register(ws,m,blob){

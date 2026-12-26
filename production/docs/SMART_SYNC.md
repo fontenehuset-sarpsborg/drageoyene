@@ -12,7 +12,7 @@ Beslutning 26. desember 2026 (eierens bestilling, konkret utforming ved ChatGPT)
 
 ## Nettappen
 
-Dashboard kan bruke en lokal kopi av det publiserte, ikke-private modellregisteret på første åpning. Nettversjonen sjekkes straks i forgrunnen. Automatisk modellnedlasting starter når den private koblingen er åpen, og sjekker igjen når appen er i bruk. Den er adskilt fra opplasting av notater og godkjenninger. Det som allerede finnes i IndexedDB hopper over nedlasting. Bare riktig filstørrelse og SHA-256 lagres. Fullt lager eller feil stopper aldri visning av eksisterende filer. Versjoner og refusjoner logges ikke som eiersvar.
+Dashboard kan bruke en lokal kopi av det publiserte, ikke-private modellregisteret på første åpning. Nettversjonen sjekkes straks i forgrunnen. Automatisk modellnedlasting starter når den private koblingen er åpen, og sjekker igjen når appen er i bruk. Den er adskilt fra opplasting av notater og godkjenninger. Det som allerede finnes i IndexedDB hopper over nedlasting. Smart Sync leser først den private filoversikten og henter derfra eksakt Git-blob; manglende originaler står som ventende uten filforespørsel. Bare riktig filstørrelse og SHA-256 lagres. Fullt lager eller feil stopper aldri visning av eksisterende filer. Versjoner og refusjoner logges ikke som eiersvar.
 
 Innstilling under Lagring og sikkerhetskopi:
 - Smart (standard): fokus, forrige fokusversjon og et utvalg aktive modeller, høyst åtte unike filer og totalt 32 MiB planlagt.

@@ -1,6 +1,7 @@
 // Read-only, version-aware model warming. The workspace remains the source of
 // owner decisions; this module never creates a record, uploads or changes a model.
 import {digest} from './workspace.mjs'
+import {privatePaths} from './production/registry.mjs'
 const mib=1048576,setting='dragon-isles-studio-cache-mode',snapshot='dragon-isles-studio-cache-snapshot'
 export const modes=['smart','full','minimal']
 const hashOk=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
@@ -8,6 +9,16 @@ const valid=m=>m&&typeof m.id==='string'&&/^[a-z0-9-]{1,64}$/.test(m.id)&&Number
 let transient='smart',override=false
 export function readSetting(storage){if(override)return transient;try{const m=storage.getItem(setting);return modes.includes(m)?m:transient}catch{return transient}}
 export function writeSetting(mode,storage){if(!modes.includes(mode))throw Error('Ukjent lagringsmodus.');transient=mode;try{storage.setItem(setting,mode);override=false}catch{override=true}}
+// The authenticated tree is a snapshot: use the immutable Git blob SHA and
+// never request a missing file. Avoids 404 storms if catalogue publication
+// precedes the private file upload. The caller must inspect a private repo.
+export async function modelFromTree(hub,head,m){
+  for(const path of privatePaths(m).reverse()){
+    const sha=head?.files?.get(path)
+    if(typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha))return hub.blob(sha)
+  }
+  throw Object.assign(Error('Modellfilen er ikke publisert i den private mappen ennå.'),{status:404,pending:true})
+}
 export const modelSnapshot=c=>Object.fromEntries(c.current.filter(valid).map(m=>[m.id,{version:m.version,hash:m.file.sha256}]))
 export function changes(before,next){
   const out={added:[],replaced:[],removed:[]}
@@ -89,7 +100,7 @@ export async function cacheModels(ws,models,load,{
       await ws.keepFile(m.file.sha256,blob)
       verified.add(m.file.sha256);result.ready++;result.downloaded++;result.bytes+=blob.size
     }catch(e){
-      result.failed++;onFailure(m,e)
+      if(e.pending)result.deferred++;else result.failed++;onFailure(m,e)
       // Don't hammer a refused connection or a full device.
       if([401,403,429].includes(e.status)||e.wait||/quota/i.test(e.name+' '+e.message))halted=true
     }

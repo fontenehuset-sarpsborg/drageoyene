@@ -15,12 +15,13 @@ const fixture=n=>{const blob=Buffer.from('synthetic only, version '+n);return {b
   const headers={'access-control-allow-origin':'*'}
   try{
     await ctx.route('https://api.github.com/**',git.serve);await quiet(ctx)
-    await ctx.route('https://api.github.com/repos/test/refs/contents/files/**',r=>{
-      if(r.request().method()!=='GET')return r.fallback()
-      const hash=r.request().url().split('/').at(-1).split('.')[0]
-      requests.push(hash)
-      const f=[a,b,c].find(x=>x.entry.file.sha256===hash)
-      return f?r.fulfill({status:200,headers,body:f.blob}):r.fulfill({status:404,headers})
+    const ids=new Map()
+    const seed=f=>ids.set(git.seedFile('files/'+f.entry.file.sha256+'.glb',f.blob),f.entry.file.sha256)
+    seed(a)
+    await ctx.route('https://api.github.com/repos/test/refs/git/blobs/**',r=>{
+      const hash=ids.get(r.request().url().split('/').at(-1))
+      if(r.request().method()==='GET'&&hash)requests.push(hash)
+      return r.fallback()
     })
     await ctx.route('**/production/data/assets.json',r=>r.fulfill({json:{version:1,assets:[previous?.entry,latest.entry].filter(Boolean)}}))
     await ctx.route('**/production/NOW.md',r=>r.fulfill({body:'## Neste oppgave\n**Classic**\n'}))
@@ -41,7 +42,7 @@ const fixture=n=>{const blob=Buffer.from('synthetic only, version '+n);return {b
     await p.reload()
     await p.getByText('3D-filer: 1 av 1 lagret lokalt',{exact:true}).waitFor()
     assert.equal(requests.filter(h=>h===a.entry.file.sha256).length,first)
-    latest=b;previous=a
+    seed(b);latest=b;previous=a
     await p.getByRole('button',{name:'Hent 3D-filer nå'}).click()
     await has(b.entry.file.sha256)
     await p.getByText(/Siste registerendring: 1 erstattet/).waitFor()
@@ -49,7 +50,7 @@ const fixture=n=>{const blob=Buffer.from('synthetic only, version '+n);return {b
     const records=await p.evaluate(async()=>{const w=await (await import('./studio.mjs')).studio();return [w.all('version').length,w.all('approval').length]})
     assert.deepEqual(records,[0,0])
     await p.getByLabel('Lagring på denne enheten').selectOption('minimal')
-    latest=c;previous=b
+    seed(c);latest=c;previous=b
     await p.getByRole('button',{name:'Sjekk modellregisteret nå'}).click()
     await p.getByText('3D-filer: ved behov',{exact:true}).waitFor()
     assert.equal(requests.includes(c.entry.file.sha256),false)

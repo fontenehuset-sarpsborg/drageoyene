@@ -7,8 +7,8 @@ import {drafts} from './store.mjs'
 import {canLock,createKey,lock,unlock} from './passkey.mjs'
 import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
 import {foreground} from './live.mjs'
-import {readCatalogue,privateFile} from './production/registry.mjs'
-import {readSetting,writeSetting,readSnapshot,writeSnapshot,retainedHashes,modelSnapshot,changes,planDownloads,cacheModels,predecessor,rotated} from './smart-sync.mjs'
+import {readCatalogue} from './production/registry.mjs'
+import {readSetting,writeSetting,readSnapshot,writeSnapshot,retainedHashes,modelSnapshot,changes,planDownloads,cacheModels,predecessor,rotated,modelFromTree} from './smart-sync.mjs'
 
 // The approval page is gone, and so is the GitHub key it kept on the phone.
 try{localStorage.removeItem('dragon-isles-approve')}catch{}
@@ -133,15 +133,15 @@ function automatic(ws){
 // a new model even if the private workspace commit has not changed.
 const cacheSettings=()=>{try{return localStorage}catch{return null}}
 const smartState={state:'idle',ready:0,total:0,downloaded:0,failed:0,delta:null,model:''}
-let warming=null,warmContext=null,rerun=false,fullCursor=0,previousMode=null
+let warming=null,warmContext=null,rerun=false,fullCursor=0,previousMode=null,coldHead=null
 const cold=new Map(),verifiedCache=new Set()
 const smartReport=x=>{Object.assign(smartState,x);report({})}
 const active=()=>document.visibilityState!=='hidden'&&navigator.onLine!==false
 export function warmModels(ws){
   if(ws.driver!=='browser'||!active())return Promise.resolve()
-  const c=connection(),mode=readSetting(cacheSettings())
-  if(warming){if(warmContext?.c!==c||warmContext?.mode!==mode)rerun=true;return warming}
-  warmContext={c,mode}
+  const c=connection(),mode=readSetting(cacheSettings()),ready=!!c&&remote?.name===c.repo
+  if(warming){if(warmContext?.c!==c||warmContext?.mode!==mode||warmContext?.ready!==ready)rerun=true;return warming}
+  warmContext={c,mode,ready}
   // Capture the exact connection and mode: a logout or setting change must
   // stop requests before the next private file, not continue with stale keys.
   const current=()=>active()&&connection()===c&&readSetting(cacheSettings())===mode
@@ -164,12 +164,12 @@ export function warmModels(ws){
       if(Number.isFinite(estimate?.quota)&&Number.isFinite(estimate?.usage))
         available=Math.max(0,Math.floor((estimate.quota-estimate.usage)*.8)-16*1048576)
     }catch{}
-    const raw=c&&github(c.repo,c.key)
-    let checked
-    const hub=raw&&{inspect:()=>{if(!current())throw Error('Koblingen er endret.');return checked??=raw.inspect()},call:(...args)=>{if(!current())throw Error('Koblingen er endret.');return raw.call(...args)}}
+    if(ready&&remote.sha!==coldHead){cold.clear();coldHead=remote.sha}
+    const hub=ready&&github(c.repo,c.key,(...args)=>{if(!current())throw Error('Koblingen er endret.');return fetch(...args)})
+    let tree
     for(const [h,until] of cold)if(until<=Date.now())cold.delete(h)
-    const result=await cacheModels(ws,order,m=>{if(mode==='full')fullCursor=(positions.get(m.file.sha256)+1)%models.length;return privateFile(hub,m)},{
-      available,current,verified:verifiedCache,skip:m=>!c||(cold.get(m.file.sha256)||0)>Date.now(),
+    const result=await cacheModels(ws,order,m=>{if(mode==='full')fullCursor=(positions.get(m.file.sha256)+1)%models.length;return (tree??=hub.inspect().then(repo=>hub.head(repo.default_branch||'main'))).then(head=>modelFromTree(hub,head,m))},{
+      available,current,verified:verifiedCache,skip:m=>!ready||(cold.get(m.file.sha256)||0)>Date.now(),
       progress:r=>smartReport({ready:r.ready,model:r.model}),
       onFailure:(m,e)=>cold.set(m.file.sha256,Date.now()+Math.max(120000,(e.wait||0)*1000))
     })
