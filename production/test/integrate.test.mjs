@@ -96,6 +96,7 @@ test('matching CI only, with portal checks on registry updates', () => {
     'production/apps/playground/blink.ts',
     'production/apps/playground/face.ts',
     'production/apps/playground/expressive-eyes.ts',
+    'production/apps/playground/flight.ts',
     'production/apps/playground/smile.ts',
   ]) {
     const registry = [{ filename }]

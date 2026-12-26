@@ -6,13 +6,14 @@ const {createHash}=require('node:crypto')
 const {mkdir,readFile}=require('node:fs/promises')
 const {server,quiet}=require('./portal-stage.cjs')
 
-// Two test revisions of a public model, with one new movement in v2.
+// Reuse public animation data for routing tests. Private meshes stay private.
+const additions=['bite-heavy','takeoff','hover','flight','glide','landing']
 function example(bytes,revision){
   const end=20+bytes.readUInt32LE(12)
   const info=JSON.parse(bytes.subarray(20,end))
   info.asset.generator='Visual review test '+revision
   for(const clip of info.animations)clip.name=({Flight:'flap',Strike:'bite'})[clip.name]||clip.name.toLowerCase()
-  if(revision===2)info.animations.push({...info.animations.find(c=>c.name==='bite'),name:'bite-heavy'})
+  if(revision===2)for(const name of additions)info.animations.push({...info.animations.find(c=>c.name==='bite'),name})
   info.materials[0].pbrMetallicRoughness.baseColorFactor=revision===1?[1,.8,.6,1]:[.8,.95,1,1]
   const raw=Buffer.from(JSON.stringify(info))
   const data=Buffer.concat([raw,Buffer.alloc((4-raw.length%4)%4,32)])
@@ -51,7 +52,7 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     }
     await go('arkiv');await p.waitForSelector('.formmap')
     const older=meta(a,1),latest=meta(b,2)
-    latest.clips.push({name:'bite-heavy'})
+    latest.clips.push(...additions.map(name=>({name})))
     latest.expressions=[{label:'Fokus',clip:'bite',at:.31},{label:'Ekstra',clip:'bite-heavy',at:.18}]
     const checks={author:'Byggeren',reviewer:'Kontrolløren',technical:true,evidence:'Kontroll av vingeslaget fra begge sider.'}
     older.review={...checks,status:'parked',key:older.id+'@1',sha256:older.file.sha256,attempts:3,visual:false,reason:'Åpning ved vingen.'}
@@ -79,6 +80,26 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await p.waitForFunction(()=>document.querySelector('.rig-percent')?.textContent==='31 %')
     assert.equal(await p.locator('.rig-controls input[value="bite"]').isChecked(),true)
     assert.equal(await p.getByRole('button',{name:'Ekstra',exact:true}).count(),0)
+    await hit('Til funnet')
+    const active=name=>p.waitForFunction(n=>document.querySelector('.rig-controls input[value="'+n+'"]')?.checked,name)
+    await p.setViewportSize({width:320,height:568})
+    await noScroll()
+    const sizes=await p.locator('.rig-flight button').evaluateAll(nodes=>nodes.map(b=>[b.offsetWidth,b.offsetHeight]))
+    assert.equal(sizes.length,4)
+    assert.ok(sizes.every(([width,height])=>width>=44&&height>=44))
+    await p.setViewportSize({width:390,height:844})
+    await hit('Ta av')
+    await active('takeoff')
+    await active('hover')
+    await p.getByText(/v1 mangler denne bevegelsen/).waitFor()
+    await hit('Fly')
+    await active('flight')
+    await hit('Gli')
+    await active('glide')
+    await hit('Land')
+    await active('landing')
+    await active('idle')
+    await noScroll()
     await hit('Til funnet')
     // A new attack must be reachable beside an older model with only a normal bite.
     await p.locator('.rig-controls input[value="bite-heavy"]').check()

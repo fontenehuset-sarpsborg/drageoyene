@@ -7,7 +7,7 @@ import {approvalPanel} from '../labs/approval-panel.mjs'
 import {validReview} from './review.mjs'
 import {readCatalogue,route,key,title,register,privateFile,matches,matchesAsset} from './registry.mjs'
 
-const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',flight:'Flukt',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
+const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',takeoff:'Avgang',hover:'Sveving',flight:'Flyging',glide:'Gliding',landing:'Landing',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
 const labelFor=n=>Object.hasOwn(moves,n)?moves[n]:n
 const button=(label,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},label)
 const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>choose(list.find(m=>key(m)===e.target.value))},
@@ -95,29 +95,58 @@ export function playground(q,id){
           const clipper=el('div'),time=el('div'),pct=el('span',{class:'rig-percent'})
           let clip='',position=0
           const available=box.clips(),missing=el('p',{class:'fine',role:'status'})
-          function select(n,pos){
+          const flight=box.flight()
+          const body=()=>{box.view('threequarter');box.zoom(flight?1.12:1.18)}
+          const message=el('span',{class:'fine',role:'status'})
+          const destinations=[['hover','Svev'],['flight','Fly'],['glide','Gli'],['idle','Land']].filter(([name])=>available.includes(name))
+          const fly=flight&&el('div',{class:'actions rig-flight',role:'group','aria-label':'Flystyring'},destinations.map(([name,label])=>
+            button(label,reveal(()=>{
+              if(box.portrait)body()
+              const next=flight.request(clip,name)
+              if(next&&next!==clip)select(next,undefined,true)
+              else{box.play(true);status()}
+            }))))
+          function status(){
+            if(!flight)return
+            const target=flight.target
+            message.textContent=labelFor(clip)+(clip===target?'':' → '+labelFor(target))
+            destinations.forEach(([name],i)=>{
+              const b=fly.children[i]
+              b.setAttribute('aria-pressed',String(target===name))
+              if(name==='hover')b.textContent=box.airborne(clip)?'Svev':'Ta av'
+              if(name==='idle')b.disabled=!box.airborne(clip)
+            })
+          }
+          const slider=player({play:v=>box.play(v),seek:x=>box.seek(x),follow:f=>box.follow((x,on)=>{
+            position=Math.round(100*x);pct.textContent=position+' %';f(x,on)
+          }),get playing(){return box.playing}},()=>box.seconds())
+          fill(time,slider)
+          // The flight buttons respect the next shared pose. The individual
+          // clips below remain directly accessible for frame inspection.
+          function select(n,pos,liveFlight=false){
             clip=n;box.clip(n)
+            if(!liveFlight)flight?.reset(n)
             const absent=box.lacks(n)
             missing.hidden=!absent.length
             missing.textContent=absent.length?absent.join(', ')+' mangler denne bevegelsen og står i ro.':''
             if(pos!=null)box.seek(pos)
-            else box.play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-            const slider=player({play:v=>box.play(v),seek:x=>box.seek(x),follow:f=>box.follow((x,on)=>{
-              position=Math.round(100*x);pct.textContent=position+' %';f(x,on)
-            }),get playing(){return box.playing}},()=>box.seconds())
-            position=Math.round((pos||0)*100);pct.textContent=position+' %'
-            if(pos!=null)box.seek(pos)
-            fill(time,slider)
-            fill(clipper,choices('Bevegelse',available.map(x=>[x,labelFor(x)]),n,x=>reveal(()=>select(x))(),'wrap'))
+            else box.play(liveFlight||!matchMedia('(prefers-reduced-motion: reduce)').matches)
+            for(const input of clipper.querySelectorAll('input'))input.checked=input.value===n
+            status()
           }
+          if(flight)box.onBoundary(n=>{
+            const next=flight.after(n)
+            if(next)select(next,undefined,true)
+          })
+          fill(clipper,choices(flight?'Enkeltklipp':'Bevegelse',available.map(x=>[x,labelFor(x)]),'',x=>reveal(()=>select(x))(),'wrap'))
           const pose=target&&available.includes(target.clip)?target:null
           // A comparison uses the same camera and phase for the two faces.
           const marks=picks.find(p=>p.expressions?.length)?.expressions||[]
           const expressions=marks.filter(x=>available.includes(x.clip)&&!box.lacks(x.clip).length)
           const portrait=()=>{box.view('face');box.zoom(.94)}
           const reset=()=>{
-            if(expressions.length&&box.canFocusFace())portrait()
-            else{box.view('threequarter');box.zoom(1.18)}
+            if(!flight&&expressions.length&&box.canFocusFace())portrait()
+            else body()
             if(pose)select(pose.clip,pose.position)
           }
           if(!available.length)throw Error('Modellen har ingen bevegelser.')
@@ -134,15 +163,16 @@ export function playground(q,id){
               if(box.canFocusFace())portrait()
               select(x.clip,x.at)
             }))))
-          const controls=el('div',{class:'rig-controls'},titleText,missing,time,moments,clipper,
+          const controls=el('div',{class:'rig-controls'},titleText,fly,flight&&message,missing,time,moments,clipper,
             choices('Hastighet',[[.25,'¼'],[.5,'½'],[1,'Vanlig']],1,x=>box.speed(Number(x))),
             el('div',{class:'actions'},box.canFocusFace()&&button('Ansikt',reveal(()=>box.view('face'))),
-              box.canFocusFace()&&button('Hele dragen',reveal(()=>{box.view('threequarter');box.zoom(1.18)})),
+              box.canFocusFace()&&button('Hele dragen',reveal(body)),
               box.canBlink()&&button('Blunk',reveal(()=>{if(!box.current.textures)showPaint(true);box.blink()})),
               box.canBlink()&&material,button(pose?'Til funnet':'Nullstill kamera',reset),
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
               button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
             el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':'',
+              flight?' Bruk flystyringen for å skifte etter et helt vingeslag. Enkeltklipp viser bevegelsen direkte. Velg et uttrykk for å studere ansiktet.':
               expressions.length?' Velg et uttrykk for å stoppe på riktig tidspunkt. «Uten farger» viser formen på bryn og kinn. Trykk «Spill av» for å se hele bevegelsen.':
               picks.some(x=>key(x)==='classic-adult-base@6')?' Classic 2.6 er v6. Prøv «Nysgjerrig» og «Skvetter». Velg «Ansikt» for å se blikket. Her gjentas klippene så du kan studere dem.':
               picks.some(x=>key(x)==='classic-adult-base@5')?' Classic 2.5 er v5. Velg «Ansikt» og «Bitt». Kjeven er åpen ved 31 % og lukker ved 46 %. Blunk legges til i viseren.'+(picks.some(x=>key(x)==='classic-adult-base@4')?' Classic 2.4 er v4 og har fast kjeve.':''):

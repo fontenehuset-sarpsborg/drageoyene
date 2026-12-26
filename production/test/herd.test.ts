@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { closure } from '../apps/playground/blink.ts'
+import { flightRoute } from '../apps/playground/flight.ts'
 import { actor } from '../apps/playground/herd.ts'
 
 /** One bone that stands at 1 in every clip and at 0 only in the shape it was made in. */
@@ -149,4 +150,124 @@ test('an added one-shot fires once, can be interrupted or replayed and returns t
   assert.deepEqual(hits, [name, name])
   assert.equal(a.playing, 'idle')
   a.stop()
+})
+
+/** A one-second beat. Every air clip meets at 4, both ground clips at 1. */
+function flyer(hits: string[] = []) {
+  const p = puppet()
+  const motion = (name: string, low: number, mid: number, end: number) =>
+    new T.AnimationClip(name, 1, [
+      new T.VectorKeyframeTrack('hips.position', [0, 0.5, 1], [0, low, 0, 0, mid, 0, 0, end, 0]),
+    ])
+  p.clips.push(
+    motion('takeoff', 1, 2.5, 4),
+    motion('hover', 4, 5, 4),
+    motion('flight', 4, 6, 4),
+    motion('glide', 4, 3, 4),
+    motion('landing', 4, 2.5, 1),
+  )
+  const a = actor({ ...p, motions: [{ name: 'bite', seconds: 1, loop: false, hitAt: 0.5 }] }, false, (n) =>
+    hits.push(n),
+  )
+  return { a, height: () => a.root.getObjectByName('hips')?.position.y }
+}
+
+test('lift, hover and land keep the same height at each join without moving the actor root', () => {
+  const { a, height } = flyer()
+  a.play('idle')
+  a.update(0.1)
+  a.play('takeoff')
+  a.update(0.5)
+  assert.equal(height(), 2.5)
+  a.update(0.5)
+  assert.equal(a.playing, 'hover')
+  assert.equal(height(), 4)
+  a.update(2.5)
+  assert.equal(height(), 5)
+  assert.equal(a.root.position.y, 0)
+  a.play('landing')
+  a.update(0.25)
+  assert.equal(a.playing, 'hover')
+  assert.equal(height(), 4.5)
+  a.update(0.25)
+  assert.equal(a.playing, 'landing')
+  assert.equal(height(), 4)
+  a.update(1)
+  assert.equal(a.playing, 'idle')
+  assert.equal(height(), 1)
+  a.stop()
+})
+
+test('the last valid request wins at a shared pose, without restarting takeoff or an air loop', () => {
+  const { a, height } = flyer()
+  a.play('hover')
+  a.update(0.5)
+  assert.equal(a.playing, 'takeoff')
+  a.play('bite')
+  a.play('flight')
+  a.play('missing')
+  a.update(0.75)
+  assert.equal(a.playing, 'flight')
+  assert.equal(height(), 5)
+  a.play('landing')
+  a.play('flight')
+  a.update(0.25)
+  assert.equal(height(), 6)
+  a.play('glide')
+  a.update(1)
+  assert.equal(a.playing, 'glide')
+  assert.equal(height(), 3)
+  a.play('idle')
+  a.update(1)
+  assert.equal(a.playing, 'landing')
+  assert.equal(height(), 2.5)
+  a.play('hover')
+  a.update(1)
+  assert.equal(a.playing, 'takeoff')
+  assert.equal(height(), 2.5)
+  a.stop()
+})
+
+test('a ground attack waits for touchdown, including a frame that crosses several boundaries', () => {
+  const hits: string[] = []
+  const { a } = flyer(hits)
+  a.play('bite')
+  a.update(0.25)
+  a.play('glide')
+  a.update(1.25)
+  a.play('bite')
+  a.update(2.24)
+  assert.equal(a.playing, 'bite')
+  assert.deepEqual(hits, [])
+  a.update(1)
+  assert.equal(a.playing, 'idle')
+  assert.deepEqual(hits, ['bite'])
+  a.play('hover')
+  a.update(0.5)
+  a.play('bite')
+  a.update(3)
+  assert.deepEqual(hits, ['bite', 'bite'])
+  assert.equal(a.playing, 'idle')
+  a.stop()
+})
+
+test('a partial set keeps direct playback and a manually posed air clip can resume', () => {
+  const p = puppet()
+  p.clips.push(new T.AnimationClip('hover', 1, []))
+  assert.equal(flightRoute(p.clips.map((c) => c.name)), undefined)
+  const a = actor(p)
+  a.play('hover')
+  a.update(2)
+  assert.equal(a.playing, 'hover')
+  a.play('bite')
+  assert.equal(a.playing, 'bite')
+  a.stop()
+  const route = flightRoute(['idle', 'hover', 'takeoff', 'landing'])
+  assert.ok(route)
+  route.reset('takeoff')
+  assert.equal(route.target, 'hover')
+  assert.equal(route.request('takeoff', 'flight'), undefined)
+  assert.equal(route.after('takeoff'), 'hover')
+  route.reset('landing')
+  assert.equal(route.after('landing'), 'idle')
 })

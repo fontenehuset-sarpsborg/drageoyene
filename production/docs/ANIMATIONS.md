@@ -10,7 +10,7 @@ Classic 2.5 er det godkjente utgangspunktet. 2.6 er en egen prøve. Kropp, tekst
 | `walk`, `flap` | Gjenta | Kontroller fotkontakt og vingeutslag. |
 | `bite` | Én gang | Kjeven er åpen ved 31 %. Treffet ligger ved 46 %. |
 
-Playground i Dev Studio gjentar alle klipp for inspeksjon. Ved sammenligning følger begge samme andel av bevegelsen. Modellen som mangler klippet, står i ro. Den separate avspilleren i `apps/playground` følger registerets `loop` og går tilbake til `idle` etter en enkeltreaksjon.
+Playground i Dev Studio gjentar bakkeklipp for inspeksjon. Ved sammenligning følger begge samme andel av bevegelsen. Modellen som mangler klippet, står i ro. Den separate avspilleren i `apps/playground` følger registerets `loop` og går tilbake til `idle` etter en enkeltreaksjon.
 
 ## Ansiktsuttrykk fra Classic 2.7
 
@@ -24,6 +24,27 @@ Playground i Dev Studio gjentar alle klipp for inspeksjon. Ved sammenligning fø
 | Fokus | `bite` ved 31 % | Brynene senkes før treffet ved 46 %. |
 
 I Playground vises snarveiene fra feltet `expressions` i rapporten og registeret. Hver snarvei angir `label`, `clip` og `at` fra og med 0 til under 1. Eksempelvis går `{"label":"Smil","clip":"curious","at":0.71}` til 2,13 sekunder i et klipp på tre sekunder. Knappene stopper avspillingen. Når to modeller vises, får bare bevegelser begge har slike snarveier. Selve bevegelseslisten viser fremdeles alle klippene.
+
+## Flyging i Classic 2.8
+
+I **Playground** åpnes v8 på bakken. Velg «Ta av» for å sveve. «Fly» eller «Gli» på bakken tar også med avgangen. Velg «Land» for å gå tilbake til hvile. Knappen viser siste ønske, teksten viser gjeldende klipp og mål. I **Enkeltklipp** kan man hoppe direkte til en bevegelse for å granske den. Bruk tidslinjen for å stoppe på en positur. Sammenlign med v7 fra samme vinkel. Under flyging blir v7 stående på bakken.
+
+| Klipp | Varighet | Neste bevegelse |
+| --- | --- | --- |
+| `takeoff` | 1,6 s | Fra hvile via sats til en felles stilling i lufta |
+| `hover` | 1,6 s | To vingeslag. Gjentas til neste valg |
+| `flight` | 2,4 s | Framoverlent kropp og raskere vingeslag |
+| `glide` | 2,4 s | Vingene holdes ute og kroppen krenger svakt |
+| `landing` | 1,6 s | Fra samme stilling i lufta til fotkontakt og hvile |
+
+### Slik gjenbruker vi styringen
+
+`flightRoute` i `apps/playground/flight.ts` styrer én drage per instans. Den krever `idle`, `takeoff`, `hover` og `landing`. Flyging og gliding er valgfrie. Eldre modeller beholder vanlig avspilling. Nye drager må ha kontrollert skjelett og kontakt med bakken. Delte navn alene beviser ikke at samme bevegelse passer på et annet skjelett.
+
+- I produksjonsviseren kan `unit.play('flight')` starte fra bakken. `unit.play('walk')` i lufta gir landing før gange. En ny bestilling erstatter forrige mål. Avgang og landing går ferdig selv når målet endres underveis. Klippene i lufta bytter ved neste felles endepunkt, etter høyst 2,4 sekunder ved normal hastighet. Et nytt valg under landing kan kreve en ny avgang.
+- Avgang starter i første bilde av hvile. Alle løkker i lufta starter og slutter i første bilde av sveving. Landing ender i første bilde av hvile. Ta med bryn og smil i begge ender. Samordne nøkkelbildene på kropp og bein mens potene er i bakken.
+- Høyden er animert i GLB-filen. Bevegelsen skjer på stedet. En framtidig kampscene må styre avstand og retning. Tidspunkt for treff og avbrudd krever egne regler. Flyvende angrep er ikke laget.
+- I v8 bruker begge viserne samme blikkspor. Classic ser opp før satsen og ned før landing. Blunk følger sats og fotkontakt. Se [Smart Sync](SMART_SYNC.md) for henting. Nye filer får egne navn etter innhold. Privat oppskrift og 4K ligger i `rigged/2026-12-26-classic-28/`.
 
 ## Slik gjorde vi det
 
@@ -53,4 +74,4 @@ unit.play('bite')
 unit.update(dt)
 ```
 
-`actor` blander bevegelser i opptil 0,2 s. Et engangsklipp med `hitAt` gir ett signal når avspillingen passerer tidspunktet, også ved et langt bilde. Et avbrudd før treffet fjerner signalet. Et nytt kall til `play` starter klippet på nytt. Bruk signalet til å samordne bilde og effekt. Kampreglene skal selv avgjøre skade og utfall, uavhengig av bildefrekvens. Flere treff per klipp, bevegelse mot et mål og angrepsregler er fortsatt åpne valg.
+`actor` blander bevegelser i opptil 0,2 s. Et engangsklipp med `hitAt` gir ett signal når avspillingen passerer tidspunktet, også ved et langt bilde. Et avbrudd før treffet fjerner signalet. På bakken starter et nytt kall til `play` klippet på nytt. I lufta skifter dragen ved et felles endepunkt. Bruk signalet til å samordne bilde og effekt. Kampreglene skal selv avgjøre skade og utfall, uavhengig av bildefrekvens. Flere treff per klipp, bevegelse mot et mål og angrepsregler er fortsatt åpne valg.

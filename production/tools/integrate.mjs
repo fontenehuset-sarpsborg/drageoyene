@@ -73,7 +73,7 @@ export function ready(pr, repo, files, runs, reviews) {
         (p) =>
           p &&
           (!p.startsWith('production/') ||
-            /^production\/(?:data\/(assets|architectures|eyelids)\.json|apps\/playground\/(?:blink|face|expressive-eyes|smile)\.ts)$/.test(
+            /^production\/(?:data\/(assets|architectures|eyelids)\.json|apps\/playground\/(?:blink|face|expressive-eyes|flight|smile)\.ts)$/.test(
               p,
             )),
       ),
