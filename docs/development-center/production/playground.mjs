@@ -121,7 +121,7 @@ export function playground(q,id){
             el('div',{class:'actions'},box.canFocusFace()&&button('Ansikt',reveal(()=>box.view('face'))),
               box.canFocusFace()&&button('Hele dragen',reveal(()=>{box.view('threequarter');box.zoom(1.18)})),
               box.canBlink()&&button('Blunk',reveal(()=>{if(!box.current.textures)showPaint(true);box.blink()})),
-              box.canFocusFace()&&material,button(pose?'Til funnet':'Nullstill kamera',reset),
+              box.canBlink()&&material,button(pose?'Til funnet':'Nullstill kamera',reset),
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
               button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
             el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':'',
