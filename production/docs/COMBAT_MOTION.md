@@ -47,7 +47,7 @@ Kjør `npm run check` for de faste testene. I tillegg målte vi private prøver 
 
 - I 2.11b begynte den flygende dragen å forsvinne mens den fremdeles var over bakken. Bossen rullet over på ryggen. Nå lander begge i profil. En prøve med mer senkede vinger ga kryss ved låret. Vi reduserte vinkelen og kontrollerte hele fallet på nytt.
 - Vi målte 161 tidspunkter ved fire styrker på bakken og i lufta. De 1 288 stillingene ga ingen kryss mellom trekanter uten felles hjørne. Største målte kantlengde var 196,11 % av hvilelengden. Laveste punkt lå mindre enn 0,000002 modellenheter under bakken.
-- Kontrolløren sammenlignet med 2.11b og konseptarket. 3 024 stillinger etter overlevde treff var uendret. 4 032 baklengs prøver ga samme resultat. Vi prøvde den pakkede viseren med Three.js, Mesa og simulerte nettleserkontroller. Vanlig nettleser og fysisk mobil gjenstår for 2.11c.
+- Kontrolløren sammenlignet med 2.11b og konseptarket. 3 024 prøver av bevegelser der forsvareren overlever var uendret. 4 032 baklengs prøver ga samme resultat. Vi prøvde den pakkede viseren med Three.js, Mesa og simulerte nettleserkontroller. Vanlig nettleser og fysisk mobil gjenstår for 2.11c.
 
 ### Classic 2.11b
 
