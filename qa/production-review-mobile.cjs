@@ -68,7 +68,12 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await p.locator('dialog textarea').fill('Sjekk vingen mot nakken når den er nede.')
     await p.locator('dialog button[type=submit]').click()
     await p.getByText('Ta opp igjen',{exact:true}).waitFor()
+    // The phone's Back gesture closes the sheet. Its history.back() must
+    // complete before a reload, even if the new verdict is already visible.
+    await p.waitForFunction(()=>!document.querySelector('dialog.sheetbox')&&!history.state?.sheet)
+    const comparison=p.url()
     await p.reload()
+    assert.equal(p.url(),comparison)
     await p.getByText('Ta opp igjen',{exact:true}).waitFor()
     await go('vurdering?vis=changes')
     await p.locator('.rig-comment').filter({hasText:/Sjekk vingen/}).waitFor()
