@@ -10,6 +10,7 @@ Hver ting står ett sted. Er to dokumenter uenige, gjelder det som står øverst
 | [ROADMAP](ROADMAP.md) | Rekkefølgen, hva som må være oppfylt, og hvor vi er |
 | [ARCHITECTURE](ARCHITECTURE.md) | Hvordan koden er delt, og hvordan kamp, server og lagring skal henge sammen |
 | [DRAGON_FACTORY](DRAGON_FACTORY.md) | Hvordan én drage blir til 1000 |
+| [SPECIES_CREATOR](SPECIES_CREATOR.md) | Visuell variasjon fra Baby til Adult, delbibliotek og oppdragsliste |
 | [ASSET_STANDARD](ASSET_STANDARD.md) | Hva en modellfil må oppfylle |
 | [ASSET_INVENTORY](ASSET_INVENTORY.md) | Modellene vi har |
 | [DESIGN_BIBLE](DESIGN_BIBLE.md) | Hvordan drager og grensesnitt skal se ut |
