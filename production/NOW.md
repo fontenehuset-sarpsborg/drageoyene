@@ -20,7 +20,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Sammenlign Classic v2 og v1 i nærbilde og i spillstørrelse.** Sjekk spesielt de myke kantene ved bryn og snute, og om ansiktet virker vennlig forfra. Små punkt i øyehviten fra en bestemt sidevinkel gjenstår etter tre forsøk. Ved behov må vi undersøke dybde og kantutjevning før flere endringer i øyeformen. Hold de andre modellene i ro. Ingen nye genereringer.
+**Prøv jevnere overflate på Classic før neste modell.** Se på både grå overflate og malt modell, og sammenlign mot v2 i bevegelse. Sjekk spesielt de myke kantene ved bryn og snute, og om ansiktet virker vennlig forfra. Små punkt i øyehviten fra en bestemt sidevinkel gjenstår etter tre forsøk. Ved behov må vi undersøke dybde og kantutjevning før flere endringer i øyeformen. Hold de andre modellene i ro. Ingen nye genereringer.
 
 Når vi tar opp kjeven igjen, behold forsøkene fra den første prøven. To av tre forsøk på hakeformen er brukt. I den første private Blender-prøven (`jaw-probe.py`) virker hengselet mellom 0 og 30 grader. Mørkere flate og jevnere vekter i andre forsøk var ikke nok. Munnhulen er for flat og haken blir for tynn ved stort utslag. Start rundt 15–20 grader. Se [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler) og bruk `dragon-rigging`.
 
