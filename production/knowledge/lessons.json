@@ -248,6 +248,15 @@
       "lesson": "Se på modellen uten farger. Lås områdene med kryss og sterk strekk før utjevning. Sammenlign hvilke trekanter som møtes, også mellom hele animasjonsbilder.",
       "evidence": "Classic 2.1 hadde uendret antall kryss i andre forsøk, men ett kryss byttet trekant ved 35 % av vingeslaget. I tredje forsøk var alle par like ved 370 målepunkter.",
       "lives": "docs/DRAGON_FACTORY.md"
+    },
+    {
+      "id": "smart-mesh-quad-check",
+      "date": "2026-12-26",
+      "kind": "trap",
+      "words": ["tripo", "smart mesh", "p2", "quad", "quads", "firkanter", "classic", "topologi"],
+      "lesson": "Tell firkanter og trekanter i FBX før konvertering til GLB. Sjekk åpne kanter og om deler av vingen ligger løst oppå hverandre før rigging.",
+      "evidence": "Classic med Smart Mesh P2 og firkanter valgt ga 10 092 firkanter og 1 557 trekanter. Seks av sju deler var vingeduk og spiler. Målt i Blender 4.3.2 på den private prøven fra 26. desember.",
+      "lives": "dragon-references"
     }
   ]
 }
