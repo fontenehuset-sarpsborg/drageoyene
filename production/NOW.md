@@ -10,7 +10,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
-Game Dev 2.1 i endring 20. [Portalen](docs/DEVELOPMENT_CENTER.md) åpner på produksjon. Samme drage kan sammenlignes med tidligere utgaver. Bare eieren velger. Norske startbeskjeder finner oppgaven under. Se [testnivåene](docs/TESTING.md).
+Game Dev 2.1 er slått sammen i endring 20. Game Dev 2.2 innfører eierens fullmakt til selvstendig vurdering og integrasjon. [Portalen](docs/DEVELOPMENT_CENTER.md) åpner på produksjon. Samme drage kan sammenlignes med tidligere utgaver. AI-vedtak og eierens egne svar holdes adskilt. Norske startbeskjeder finner oppgaven under. Se [testnivåene](docs/TESTING.md).
 
 - Prøvd i Chromium med mobilbredde, blant annet Strider og en lokal sammenligningsfil. Testkommentar med versjon, bevegelse og prosent kom fram i en simulert privat mappe.
 - Ingen modell er endret eller godkjent. Ekte iPhone og deling med eierens innlogging gjenstår.
@@ -21,14 +21,14 @@ Game Dev 2.1 i endring 20. [Portalen](docs/DEVELOPMENT_CENTER.md) åpner på pro
 
 <!-- review strider-adult-base flap 50 -->
 
-Etter at eieren har sett sammenligningen, er neste modelloppgave munn og blunk på Classic. Ingen kreditter.
+Etter den uavhengige vurderingen av Strider er neste modelloppgave munn og blunk på Classic. Ingen kreditter.
 
 1. Legg hengsel og fire til fem punkter langs den malte munnlinjen i `data/rigs/classic.json`. Skjær der i `rig.py`, gi underkjeven beinet `jaw` og lag en mørk munnhule. `jaw` blir en egen modul i `families.ts`. Begrunnelse og krav står i [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler).
 2. Lag blunk i skyggeleggingen i `apps/playground/herd.ts`, styrt av ett tall fra 0 til 1.
 3. Prøv de samme landemerkene på Titan og Strider.
-4. Vis eieren begge deler, og anbefal om modellene kan beholdes eller må lages på nytt med åpen munn.
+4. Vis begge i Playground og vurder uavhengig om modellene kan beholdes eller må lages på nytt med åpen munn.
 
-Ferdig når eieren har sett det i Playground og valgt.
+Ferdig når arbeidet er prøvd i Playground og uavhengig vurdert. Etter tre mislykkede forsøk, parker oppgaven og gå videre med neste uavhengige arbeid.
 
 ## Venter på eieren
 
