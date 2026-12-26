@@ -25,7 +25,7 @@ test('the production standard preserves all nine stages, including model selecti
     [1, 2, 3, 4, 5, 6, 7, 8, 9],
   )
   for (const stage of stages) assert.match(stage, /^[^\n]+\n\n\S/)
-  assert.match(stages[2], /Smart Mesh, Game Mode og 4K/)
+  assert.match(stages[2] ?? '', /Smart Mesh, Game Mode og 4K/)
 })
 
 test('the journal tracks evidence even when the recommendation stays the same', () => {
