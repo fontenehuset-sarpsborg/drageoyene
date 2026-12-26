@@ -125,6 +125,7 @@ export function playground(q,id){
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
               button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
             el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':'',
+              picks.some(x=>key(x)==='classic-adult-base@5')?' Classic 2.5 er v5. Velg «Ansikt» og «Bitt». Kjeven er åpen ved 31 % og lukker ved 46 %. Blunk legges til i viseren.'+(picks.some(x=>key(x)==='classic-adult-base@4')?' Classic 2.4 er v4 og har fast kjeve.':''):
               picks.some(x=>key(x)==='classic-adult-base@4')?' Classic 2.4 er v4. Velg «Uten farger» for å se vingefestet. Øyne og smil er malt på modellen. Viseren legger til blunk.'+(picks.some(x=>key(x)==='classic-adult-base@3')?' Classic 2.1 er v3.':''):
               picks.some(x=>key(x)==='classic-adult-base@3')?' Classic 2.1 er v3. Velg «Uten farger» for å se formen. Blunk viser fargene igjen. Øyne, smil, tenner og fargejusteringer ligger i viseren.':
               picks.some(x=>key(x)==='classic-adult-base@2')?' På Classic v2 legger viseren til øyne, smil og tenner. GLB-filen har originalteksturen på 2048 × 2048.':''))

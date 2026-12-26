@@ -22,6 +22,16 @@ glTF anbefaler +Z framover. Vi bruker +X fordi alle eksisterende modeller, skulp
 - En familie består av moduler. En arkitektur uten vinger skriver `"without": ["wings"]`, og kontrollen krever da verken vingebein eller vingeslag.
 - Ny riggfamilie: legg den til som `planned`, bevis den på én ekte modell, og sett den så til `proven`. Kontrollen avviser familier som ikke er bevist.
 
+### Bevegelig underkjeve
+
+En riggrapport med `"modules": ["jaw"]` ber om en ekstra kontroll. Eldre filer kan fremdeles ha fast kjeve. Listen kan bare inneholde kjente, valgfrie moduler, hver én gang.
+
+- Skjelettet må ha ett bein kalt `jaw` rett under `head`. Minst ett punkt på overflaten skal ha positiv vekt på dette beinet.
+- `bite` må ha et rotasjonsspor på selve kjevebeinet. Minst to nøkkelbilder skal vise forskjellig orientering. To fortegn for samme rotasjon teller som én orientering.
+- Bruk innebygde, tette data for ledd, vekter og rotasjoner. Kontrollen leser ledd og vekter fra `JOINTS_0` og `WEIGHTS_0`, og rotasjoner som flyttall. Sjekk i tillegg at munnen faktisk åpner seg og lukkes ved treff. Inspiser haken, leppene og munnhulen fra begge sider og forfra.
+
+`data/rigs/classic-25.json` har egne mål for kjeveleddet i Blender. De brukes på en modell med delt munnlinje og ferdig munnhule, etter at den vanlige kroppsriggen er laget. Bruk kroppens opprinnelige landemerkefil til `rig.py`.
+
 ## Festepunkter
 
 | Navn | Bruk |

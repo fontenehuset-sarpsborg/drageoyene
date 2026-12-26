@@ -16,7 +16,7 @@ export type RigMeasures = {
   loopGap: Record<string, number>
 }
 
-export type Expected = { family: Family; without?: string[]; length: number }
+export type Expected = { family: Family; without?: string[]; modules?: string[]; length: number }
 
 /** Measured: 1.00 for the three pilot dragons, 0.40 for one that was turned around. */
 export const minBonesInside = 0.85
@@ -31,7 +31,17 @@ export function validateDragon(facts: GlbFacts, expected: Expected, rig: RigMeas
   const warning = (id: string, text: string) => found.push({ level: 'warning', id, text })
   const missing = (wanted: string[], have: string[]) => wanted.filter((n) => !have.includes(n))
   const { family, length: wanted } = expected
-  const needs = required(family, expected.without)
+  const { modules = [] } = expected
+  const valid =
+    Array.isArray(modules) &&
+    new Set(modules).size === modules.length &&
+    modules.every(
+      (name) =>
+        typeof name === 'string' && family.modules[name]?.optional && !expected.without?.includes(name),
+    )
+  if (!valid) error('modules', 'Invalid optional rig modules')
+  const enabled = valid ? modules : []
+  const needs = required(family, expected.without, enabled)
 
   if (family.state !== 'proven') error('family', `The rig family ${family.id} has not been proven yet`)
   if (facts.external) error('external', 'Pictures must be packed in the file')
@@ -42,6 +52,11 @@ export function validateDragon(facts: GlbFacts, expected: Expected, rig: RigMeas
 
   const bones = missing(needs.bones, facts.skinned)
   if (bones.length) error('bones', `Missing bones: ${bones.join(', ')}`)
+  if (enabled.includes('jaw') && facts.skinned.includes('jaw')) {
+    if (!facts.jaw?.underHead) error('jaw-parent', 'The jaw must be a direct child of the head')
+    if (!facts.jaw?.weighted) error('jaw-weights', 'No points follow the jaw')
+    if (!facts.jaw?.bites) error('jaw-bite', 'The bite must rotate the jaw')
+  }
   const fasteners = missing(sockets, facts.nodes)
   if (fasteners.length) error('sockets', `Missing sockets: ${fasteners.join(', ')}`)
   const clips = missing(

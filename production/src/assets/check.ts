@@ -6,6 +6,8 @@ import { type Finding, validateDragon } from './validate.ts'
 
 /** What tools/blender/rig.py writes beside every dragon. */
 export type RigReport = {
+  /** Additional modules enabled on this export, independent of older versions of the body. */
+  modules?: string[]
   architecture: string
   stage: string
   variant: string
@@ -46,7 +48,12 @@ export function checkDragon(
   const clips = Object.entries(report.clips ?? {})
   const findings = validateDragon(
     facts,
-    { family, without: architecture.without, length: report.length },
+    {
+      family,
+      without: architecture.without,
+      length: report.length,
+      modules: report.modules === undefined ? [] : report.modules,
+    },
     {
       openEdges: report.weights.open_edges,
       pointsWithoutBone: report.weights.points_without_bone,

@@ -222,3 +222,80 @@ test('the manifest in the repository holds together', () => {
     assert.match(a.file.sha256, /^[0-9a-f]{64}$/)
   }
 })
+
+// Two joints with different indices in the skin and the scene. Use real interleaved
+// joint ids and weights, then a pair of quaternion keys in the same BIN chunk.
+function hinged(fault = '') {
+  const payload = Buffer.alloc(60)
+  payload[0] = fault === 'wrong-joint' ? 1 : 0
+  payload[1] = 1
+  payload.writeFloatLE(fault === 'unweighted' ? 0 : 1, 4)
+  payload.writeFloatLE(fault === 'unweighted' ? 1 : 0, 8)
+  payload.writeFloatLE(1, 20 + 12)
+  payload.writeFloatLE(fault === 'constant' ? 0 : 0.6, 36 + 8)
+  payload.writeFloatLE(fault === 'constant' ? -1 : 0.8, 36 + 12)
+  payload.writeFloatLE(1.5, 56)
+  const file = makeGlb((g) => {
+    const head = g.nodes.findIndex((n) => n.name === 'head')
+    const jaw = g.nodes.push({ name: 'jaw' }) - 1
+    Object.assign(g.nodes[fault === 'parent' ? 0 : head] ?? {}, { children: [jaw] })
+    const skin = (g.skins as { joints: number[] }[])[0]
+    assert.ok(skin)
+    skin.joints.unshift(jaw)
+    g.bufferViews = [
+      { buffer: 0, byteOffset: 0, byteLength: 20, byteStride: 20 },
+      { buffer: 0, byteOffset: 20, byteLength: 32 },
+      { buffer: 0, byteOffset: 52, byteLength: 8 },
+    ]
+    g.buffers = [{ byteLength: payload.length }]
+    const access = g.accessors as unknown[]
+    access.push(
+      { bufferView: 0, count: 1, type: 'VEC4', componentType: 5121 },
+      { bufferView: 0, byteOffset: 4, count: 1, type: 'VEC4', componentType: 5126 },
+      { bufferView: 1, count: 2, type: 'VEC4', componentType: 5126 },
+      { bufferView: 2, count: 2, type: 'SCALAR', componentType: 5126, min: [0], max: [1.5] },
+    )
+    g.meshes = [
+      { primitives: [{ attributes: { POSITION: 0, WEIGHTS_0: 5, JOINTS_0: 4 }, indices: 1, material: 0 }] },
+    ]
+    const bite = (g.animations as { name: string }[]).find((c) => c.name === 'bite')
+    assert.ok(bite)
+    Object.assign(bite, {
+      samplers: [{ input: 7, output: 6 }],
+      channels: [
+        {
+          sampler: 0,
+          target: {
+            path: fault === 'translation' ? 'translation' : 'rotation',
+            node: fault === 'wrong-target' ? head : jaw,
+          },
+        },
+      ],
+    })
+  })
+  const header = Buffer.alloc(8)
+  header.writeUInt32LE(payload.length)
+  header.writeUInt32LE(0x004e4942, 4)
+  const out = Buffer.concat([file, header, payload])
+  out.writeUInt32LE(out.length, 8)
+  return out
+}
+
+test('a jaw is optional on old files and enforced on every export that requests it', () => {
+  const errors = (file: Uint8Array, modules = ['jaw']) =>
+    checkDragon(file, report.file.sha256, { ...report, modules }, architectures).findings.map((x) => x.id)
+  assert.deepEqual(errors(makeGlb(), []), [])
+  assert.deepEqual(errors(makeGlb()), ['bones'])
+  assert.deepEqual(errors(hinged()), [])
+  assert.deepEqual(errors(hinged(), ['jwa']), ['modules'])
+  assert.deepEqual(errors(hinged(), ['jaw', 'jaw']), ['modules'])
+  for (const [fault, expected] of [
+    ['parent', 'jaw-parent'],
+    ['wrong-joint', 'jaw-weights'],
+    ['unweighted', 'jaw-weights'],
+    ['wrong-target', 'jaw-bite'],
+    ['translation', 'jaw-bite'],
+    ['constant', 'jaw-bite'],
+  ] as const)
+    assert.deepEqual(errors(hinged(fault)), [expected], fault)
+})

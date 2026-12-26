@@ -8,7 +8,7 @@ const numbered = (name: string, count: number) => Array.from({ length: count }, 
 
 export const sockets = ['mouth', 'crown', 'hit', 'back', 'tailtip'].map((s) => `socket.${s}`)
 
-export type Module = { bones: string[]; clips: string[] }
+export type Module = { bones: string[]; clips: string[]; optional?: boolean }
 export type Family = {
   id: string
   /** proven: a real mesh has been rigged and moved. planned: only an idea. */
@@ -35,6 +35,7 @@ export const families: Record<string, Family> = {
         ],
         clips: ['idle', 'walk', 'bite'],
       },
+      jaw: { bones: ['jaw'], clips: [], optional: true },
       wings: { bones: sides('wingarm', 'wingfore', ...numbered('wingfinger', 3)), clips: ['flap'] },
     },
   },
@@ -42,9 +43,11 @@ export const families: Record<string, Family> = {
   chain: { id: 'chain', state: 'planned', modules: {} },
 }
 
-/** What a body must have, after leaving out the modules it goes without. */
-export function required(family: Family, without: string[] = []): Module {
-  const kept = Object.entries(family.modules).filter(([name]) => !without.includes(name))
+/** An architecture can leave out wings. Individual exports can add a hinged jaw. */
+export function required(family: Family, without: string[] = [], enabled: string[] = []): Module {
+  const kept = Object.entries(family.modules).filter(
+    ([name, part]) => !without.includes(name) && (!part.optional || enabled.includes(name)),
+  )
   return { bones: kept.flatMap(([, m]) => m.bones), clips: kept.flatMap(([, m]) => m.clips) }
 }
 

@@ -44,10 +44,12 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 - Fargebytte på kroppen.
 - En modell som står feil vei, blir oppdaget: 40 % av beina lå inni kroppen, mot 100 % når den står riktig.
 - Resultatet åpnes i Three.js som én drage, ett materiale og ett tegnekall.
+- Classic 2.5 er v5. Velg v5 og v4 i Playground. I v5 følger en buet munnhule den delte munnlinjen. Et eget bein under hodet åpner kjeven 19 grader ved 31 % av bittet. Ved 46 % er munnen lukket. Se i profil, forfra og underfra. Bruk «Uten farger» for å kontrollere at formen beveger seg. Tennene er malt på overleppa.
+- Classic 2.4 er v4. Begge vingene er reparert, og øynene og smilet finnes i selve filen. Kjeven er fast. Begge utgavene har samme fire klippnavn og kan vises samtidig.
 - Classic 2.1 er v3 i registeret. I første forsøk ga jevnere former nye kryss i gange og vingeslag. I andre forsøk byttet ett kryss trekant ved 35 % av vingeslaget. I tredje forsøk ble også området rundt disse trekantene låst. Sammenlignet med v2 har v3 samme kryss i alle 370 målte posisjoner, med opptil 21 i gange, 137 i bitt og 178 i vingeslag. Bevegelsene trenger fortsatt arbeid.
 - Bare posisjoner og normaler er endret i modelldataene. Gjennomsnittlig vinkel mellom naboflater gikk fra 12,00 til 10,71 grader. Volumet sank med 0,88 %. Åtte hjørnenormaler pekte inn i flater før, nå ingen. I begge visere dempes også bakte skygger under haken og feil farge ved vingefestene. Bildet i filen er urørt.
 - I Playground velger du v3 mot v2 og «Uten farger» for å se grunnformen uten øyne og tenner. «Vis farger» henter tilbake materialene i samme positur. «Blunk» gjør det samme før øynene lukkes.
-- Classic v1, v2 og v3 blunker i begge viserne. SHA-256 i `data/eyelids.json` velger uttrykket. En ukjent fil får ikke ansiktet til en annen drage.
+- Classic v1 til v5 blunker i begge viserne. SHA-256 i `data/eyelids.json` velger uttrykket. En ukjent fil får ikke ansiktet til en annen drage.
 - I v2 er den nedskalerte teksturen på 1024 × 1024 erstattet av originalens JPEG på 2048 × 2048. De øvrige 388 dataområdene i GLB er identiske. 1 090 012 → 1 609 132 byte. Test teksturminne på telefon før dette blir standard.
 - Viseren legger på to buede øyne med hudens egne vekter, bevegelige pupiller, blunk, smil, to små tenner og varmere materialer. Med ansiktet blir det 20 864 trekanter og tre tegnekall for selve dragen. GLB-filen alene har 19 950 trekanter. Ingen kjevebevegelse ennå.
 - Prøv «Ansikt» i Playground med v2 mot v1. Sammenlign foran, fra begge sider og under bitt. Øyne ble justert i tre runder for å få bort en knekk i pupillen og en strek ved øyekroken. Noen få små punkt i øyehviten gjenstår fra én sidevinkel.
@@ -58,7 +60,7 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 - Vinger klippet fra én modell til en annen får frynsete kanter.
 - Titan strekker seg litt mellom manke og vinge når den bøyer hodet.
 - Vinger foldes ikke pent. Membranen trenger egne bein eller en egen form.
-- Classic kan åpne munnen i en privat Blender-prøve. Haken blir for tynn ved 30 grader og munnhulen mangler dybde. Kjeven er ennå ikke del av bittet.
+- Kjeven på Classic 2.5 virker i bittet. Underleppa er litt kantet i nærbilde. Andre hodeformer trenger egne mål. De tidlige forsøkene med flat munnhule ga for tynn hake ved 30 grader.
 - Strider v2 har lukket vingefeste. Vingene treffer fortsatt nakken på toppen av slaget og under bitt.
 - Bittet er kort og litt stivt. Det er en prøve, ikke ferdig animasjon.
 
@@ -75,7 +77,7 @@ Hele oppskriften står i ferdigheten `dragon-references`. Det viktigste: vingene
 
 ## Slik løser vi det som mangler
 
-Vi har prøvd blunk på Classic i begge viserne og en bevegelig underkjeve i Blender. Arbeidet kan fortsette uten eksterne kreditter. Detaljene står i [undersøkelsen](../knowledge/research/2026-12-25-blender-rigging-3d.md).
+Classic 2.5 har blunk i viserne og en bevegelig underkjeve i GLB-filen. Arbeidet kan fortsette uten eksterne kreditter. Detaljene står i [undersøkelsen](../knowledge/research/2026-12-25-blender-rigging-3d.md).
 
 | Mangler | Metode | Bestått når |
 | --- | --- | --- |
