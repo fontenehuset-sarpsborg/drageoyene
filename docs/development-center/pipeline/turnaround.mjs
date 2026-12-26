@@ -42,8 +42,8 @@ export function turnaroundList(ws){
 
 function picture(img,label){
   const enlarge=()=>sheet(label,()=>el('img',{src:img.src,alt:label,style:'display:block;width:100%;max-height:74svh;object-fit:contain'}),{back:true})
-  // Safari can size a grid button to the image alone, clipping the caption.
-  return el('button',{type:'button',class:'tile',style:'display:block;min-width:0;text-align:center','aria-label':'Forstørr · '+label,onclick:enlarge},
+  // Reserve a caption row independently of the source ratio, also on rotation in Safari.
+  return el('button',{type:'button',class:'tile',style:'display:block;min-width:0;min-height:calc(var(--preview) + 2.6rem);text-align:center','aria-label':'Forstørr · '+label,onclick:enlarge},
     img,el('strong',{style:'display:block;overflow:visible'},label))
 }
 
@@ -54,7 +54,7 @@ export function turnaroundPage(ws,id){
   const stamp=()=>{const v=ws.get(id);return candidate(v)?canonical(content(v)):null}
   async function load(v){
     const current=()=>box.isConnected&&!stale&&shown===stamp()
-    const grid=el('div',{class:'mood',style:'grid-template-columns:repeat(2,minmax(0,1fr))'}),progress=el('p',{role:'status'})
+    const grid=el('div',{class:'mood',style:'grid-template-columns:repeat(2,minmax(0,1fr));--preview:clamp(132px,min(43vw,44svh),300px)'}),progress=el('p',{role:'status'})
     fill(box,el('h2',{},title(v)),v.note&&el('p',{},v.note),grid,progress)
     // Give Safari one full-size file at a time. No decision until all four decode.
     try{
@@ -64,7 +64,7 @@ export function turnaroundPage(ws,id){
         const blob=await checkedView(ws,file)
         if(!current())return
         const src=URL.createObjectURL(blob);urls.push(src)
-        const img=el('img',{src,alt:title(v)+' · '+label,style:'display:block;object-fit:contain;background:white'})
+        const img=el('img',{src,alt:title(v)+' · '+label,style:'display:block;height:var(--preview);aspect-ratio:auto;object-fit:contain;background:white'})
         await img.decode()
         if(!current())return
         grid.append(picture(img,label))

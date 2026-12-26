@@ -155,13 +155,15 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     const angles=refs.locator('button.tile')
     assert.deepEqual(await angles.locator('strong').allTextContents(),['Forfra','Venstre side','Bakfra','Høyre side'])
     for(const [width,height] of [[320,568],[568,320],[390,844]]){
-      await refs.setViewportSize({width,height});await wide(refs)
+      await refs.setViewportSize({width,height})
+      await refs.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))})
+      await wide(refs)
+      await shot(refs,'turnaround-'+width,true)
       assert.ok(await angles.evaluateAll(nodes=>nodes.length===4&&nodes.every(n=>n.offsetHeight>=44&&n.querySelector('img').naturalWidth===256)))
       assert.ok(await angles.evaluateAll(nodes=>nodes.every(n=>{
         const label=n.querySelector('strong').getBoundingClientRect()
         return label.height>0&&label.top>=n.querySelector('img').getBoundingClientRect().bottom-1&&label.bottom<=n.getBoundingClientRect().bottom-2
       })),'all four captions fit below the images and inside their buttons')
-      await shot(refs,'turnaround-'+width,true)
     }
     await angles.first().click();await refs.getByRole('dialog').getByRole('img').waitFor();await wide(refs)
     await refs.getByRole('dialog').getByRole('button',{name:'Lukk'}).click()
