@@ -111,3 +111,15 @@ test('logout while reading local storage prevents a network request',async()=>{
   const ws={file:async()=>{connected=false;return null},keepFile:()=>assert.fail()}
   assert.equal((await cacheModels(ws,[a.m],()=>assert.fail(),{current:()=>connected})).cancelled,true)
 })
+
+import {rotated} from '../../docs/development-center/smart-sync.mjs'
+test('full mode missing entries cannot starve the end of the library',async()=>{
+  const list=(await Promise.all(Array.from({length:50},(_,i)=>model('dragon-'+i,1)))).map(x=>x.m)
+  const ws=await openWorkspace(memoryDriver()),tried=new Set(),positions=new Map(list.map((m,i)=>[m.file.sha256,i]))
+  let cursor=0
+  for(let pass=0;pass<5;pass++)await cacheModels(ws,rotated(list,cursor),async m=>{
+    tried.add(m.file.sha256);cursor=(positions.get(m.file.sha256)+1)%list.length
+    throw Object.assign(Error('missing'),{status:404})
+  },{maxAttempts:12})
+  assert.equal(tried.size,50)
+})

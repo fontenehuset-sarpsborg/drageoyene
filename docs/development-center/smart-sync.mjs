@@ -49,6 +49,13 @@ export function planDownloads(c,mode,{limitBytes=32*mib,limitCount=8}={}){
   }
   return out
 }
+// Advance a full-mode cursor past the last attempted file. Endless 404s at
+// the front must not starve later models as their cooldown expires.
+export function rotated(models,cursor){
+  if(!models.length)return models
+  const n=((cursor%models.length)+models.length)%models.length
+  return [...models.slice(n),...models.slice(0,n)]
+}
 // Single-file requests, capped work per pass. Every newly received byte goes
 // through the same SHA check as an ordinary file import. Nothing is removed.
 export async function cacheModels(ws,models,load,{

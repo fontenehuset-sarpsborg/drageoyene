@@ -16,7 +16,7 @@ Dashboard kan bruke en lokal kopi av det publiserte, ikke-private modellregister
 
 Innstilling under Lagring og sikkerhetskopi:
 - Smart (standard): fokus, forrige fokusversjon og et utvalg aktive modeller, høyst åtte unike filer og totalt 32 MiB planlagt.
-- Alle aktive 3D-modeller: alle siste ikke-arkiverte revisjoner. Én fil om gangen, høyst 12 nedlastingsforsøk per runde, begrenset mengde per runde og etter ledig plass. Dette er **ikke** et løfte om å kunne lagre hele biblioteket på enhver telefon.
+- Alle aktive 3D-modeller: alle siste ikke-arkiverte revisjoner. Én fil om gangen, høyst 12 nedlastingsforsøk per runde, rullerende rekkefølge så manglende filer ikke holder resten tilbake, begrenset mengde per runde og etter ledig plass. Dette er **ikke** et løfte om å kunne lagre hele biblioteket på enhver telefon.
 - Kun ved behov: ingen automatisk nedlasting. Ordinær henting beholdes.
 
 Lokal cache har ingen originaler som eneste kopi, og telefonen kan fjerne den. Den eksisterende oppryddingen kan fjerne urefererte eldre cachefiler; nåværende utvalg og en mulig verifisert forgjenger til en ufullstendig erstatning er beskyttet. Modellhistorikken forblir i GitHub. Å koble fra GitHub fjerner ikke filer som allerede er lagret på enheten; bruk derfor bare en egen låst enhet. Åpnet app kan lese lokale filer uten nytt modellsøk, men nettleserarbeidere kjører ikke garantert når telefonen er lukket. En fullstendig offline oppstart av hele appen er **ikke** innført; portalen har fremdeles sin nettverksbaserte app-skal.

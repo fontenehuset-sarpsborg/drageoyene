@@ -8,7 +8,7 @@ import {canLock,createKey,lock,unlock} from './passkey.mjs'
 import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
 import {foreground} from './live.mjs'
 import {readCatalogue,privateFile} from './production/registry.mjs'
-import {readSetting,writeSetting,readSnapshot,writeSnapshot,retainedHashes,modelSnapshot,changes,planDownloads,cacheModels,predecessor} from './smart-sync.mjs'
+import {readSetting,writeSetting,readSnapshot,writeSnapshot,retainedHashes,modelSnapshot,changes,planDownloads,cacheModels,predecessor,rotated} from './smart-sync.mjs'
 
 // The approval page is gone, and so is the GitHub key it kept on the phone.
 try{localStorage.removeItem('dragon-isles-approve')}catch{}
@@ -133,7 +133,7 @@ function automatic(ws){
 // a new model even if the private workspace commit has not changed.
 const cacheSettings=()=>{try{return localStorage}catch{return null}}
 const smartState={state:'idle',ready:0,total:0,downloaded:0,failed:0,delta:null,model:''}
-let warming=null,warmContext=null,rerun=false
+let warming=null,warmContext=null,rerun=false,fullCursor=0,previousMode=null
 const cold=new Map(),verifiedCache=new Set()
 const smartReport=x=>{Object.assign(smartState,x);report({})}
 const active=()=>document.visibilityState!=='hidden'&&navigator.onLine!==false
@@ -153,6 +153,10 @@ export function warmModels(ws){
     const changed=delta.added.length+delta.replaced.length+delta.removed.length
     const last=changed?delta:before?.delta||null
     const models=planDownloads(catalog,mode)
+    if(changed||previousMode!==mode)fullCursor=0
+    previousMode=mode
+    const order=mode==='full'?rotated(models,fullCursor):models
+    const positions=new Map(models.map((m,i)=>[m.file.sha256,i]))
     smartReport({state:'busy',total:models.length,ready:0,failed:0,model:'',delta:last})
     let available=96*1048576
     try{
@@ -164,7 +168,7 @@ export function warmModels(ws){
     let checked
     const hub=raw&&{inspect:()=>{if(!current())throw Error('Koblingen er endret.');return checked??=raw.inspect()},call:(...args)=>{if(!current())throw Error('Koblingen er endret.');return raw.call(...args)}}
     for(const [h,until] of cold)if(until<=Date.now())cold.delete(h)
-    const result=await cacheModels(ws,models,m=>privateFile(hub,m),{
+    const result=await cacheModels(ws,order,m=>{if(mode==='full')fullCursor=(positions.get(m.file.sha256)+1)%models.length;return privateFile(hub,m)},{
       available,current,verified:verifiedCache,skip:m=>!c||(cold.get(m.file.sha256)||0)>Date.now(),
       progress:r=>smartReport({ready:r.ready,model:r.model}),
       onFailure:(m,e)=>cold.set(m.file.sha256,Date.now()+Math.max(120000,(e.wait||0)*1000))
@@ -176,7 +180,7 @@ export function warmModels(ws){
     // records are never managed by this cache.
     const fallbacks={}
     for(const m of models){
-      if(await ws.hasFile(m.file.sha256))continue
+      if(verifiedCache.has(m.file.sha256))continue
       const hash=await predecessor(ws,before,m)
       if(hash){pins.add(hash);fallbacks[m.id]=hash}
     }
