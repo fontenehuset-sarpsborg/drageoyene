@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { createDefense } from './defense.ts'
 import { createSampler } from './pose.ts'
 
 export const fallContact = 0.57
@@ -72,6 +73,7 @@ export function createReaction(root: T.Object3D, clips: T.AnimationClip[]) {
       bone.quaternion.multiply(delta).normalize()
     }
   }
+  const defend = createDefense(root, sampler, clips, joint)
   const throat = joint('neck1'),
     paw = joint('handR')
   const neck = joint('neck2'),
@@ -166,5 +168,5 @@ export function createReaction(root: T.Object3D, clips: T.AnimationClip[]) {
     root.rotation.set(0, 0, 0)
     sampler.pose(air && flying ? 'hover' : 'idle', unit(phase))
   }
-  return { rest, sample, dispose: sampler.dispose }
+  return { defend, rest, sample, dispose: sampler.dispose }
 }

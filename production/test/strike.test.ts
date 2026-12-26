@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { type Attack, createStrike, strikeAt } from '../apps/playground/strike.ts'
+import type { Outcome } from '../apps/playground/combat.ts'
+import { type Attack, createStrike, landAt, strikeAt } from '../apps/playground/strike.ts'
 
 const attacks: Attack[] = ['dash', 'wingBash']
 
@@ -19,8 +20,8 @@ function fighter() {
       new T.AnimationClip(name, 1, [new T.VectorKeyframeTrack('wing.position', [0, 1], [i, 0, 0, i, 1, 0])]),
   )
   const strike = createStrike(root, clips)
-  function capture(attack: Attack, air: boolean, power: number, t: number) {
-    const blink = strike.sample(attack, air, power, t)
+  function capture(attack: Attack, air: boolean, power: number, t: number, outcome?: Outcome) {
+    const blink = strike.sample(attack, air, power, t, outcome)
     assert.ok(blink >= 0 && blink <= 1)
     assert.equal(face.morphTargetInfluences?.[1], 0.17)
     return [
@@ -116,5 +117,45 @@ test('Dash uses the forward flight track in midair and the bite on the ground', 
   assert.equal(wing.position.y, 0.5)
   strike.sample('dash', false, 0.8, strikeAt)
   assert.equal(wing.position.x, 4)
+  strike.dispose()
+})
+
+test('defense and critical change only the follow-through and never the resting pose', () => {
+  const { capture, root, strike } = fighter()
+  for (const air of [false, true]) {
+    for (const name of attacks) {
+      for (const power of [0, 1]) {
+        function body(t: number, outcome?: Outcome) {
+          capture(name, air, power, t, outcome)
+          return root.localToWorld(new T.Vector3(0, air ? 3.5 : 2, 0))
+        }
+        const contact = body(strikeAt)
+        const hit = body(0.55)
+        assert.ok(body(0.55, 'block').x < hit.x - 0.5)
+        assert.ok(body(0.51, 'dodge').x > contact.x + 0.1)
+        assert.ok(body(0.58, 'critical').y > body(0.58).y + 0.1)
+        for (const outcome of ['hit', 'block', 'critical', 'dodge'] as const) {
+          for (const t of [0, 0.29, strikeAt, 1]) {
+            assert.deepEqual(capture(name, air, power, t, outcome), capture(name, air, power, t))
+          }
+          const pose = capture(name, air, power, 0.58, outcome)
+          capture(name, !air, 1 - power, 0.22)
+          assert.deepEqual(capture(name, air, power, 0.58, outcome), pose)
+        }
+      }
+    }
+  }
+  strike.dispose()
+})
+
+test('ground dash settles with the legs after the feet stop travelling', () => {
+  const { root, wing, strike } = fighter()
+  strike.sample('dash', false, 1, landAt)
+  assert.equal(root.position.length(), 0)
+  assert.equal(root.quaternion.angleTo(new T.Quaternion()), 0)
+  assert.equal(wing.position.x, 2)
+  assert.ok(wing.position.y > 0.1)
+  strike.sample('dash', false, 1, 0.999)
+  assert.ok(wing.position.length() < 0.001)
   strike.dispose()
 })

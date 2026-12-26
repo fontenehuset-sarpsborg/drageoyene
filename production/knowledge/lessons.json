@@ -320,6 +320,15 @@
       "lesson": "Gi angriperen visuell kraft og forsvareren en andel av maksimalt liv. Bruk et eget signal for dødsfall. Sammenlign samme angrep med ulik skade og samme skade på to nivåer. La et lett treff i lufta vare nær ett normalt vingeslag. Ellers kan vingenes tempo få det letteste treffet til å se kraftigst ut.",
       "evidence": "Classic 2.10 bruker samme tidspunkt for treff på alle 50 nivåer. Ved 5 % skade på 5 % startliv faller dragen med svak rekyl. Ved 100 % startliv blir den stående med 95 % igjen.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "read-defense-from-contact",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["kamp", "forsvar", "blokk", "skjold", "unnvikelse", "treff", "classic"],
+      "lesson": "La forsvar starte før treffet. Hold begge kropper ved samme tidspunkt mens effektene fortsetter. Mål klaring til skjoldet også mens det reises og sjekk i nærbilde at øynene fortsatt er synlige.",
+      "evidence": "I Classic 2.11 passerte haka gjennom det første skjoldet omtrent et kvart sekund før kontakt. Ny vinkel og plassering ga minst 0,017 enhet klaring i prøvene med Dash på bakken og i lufta.",
+      "lives": "dragon-references"
     }
   ]
 }

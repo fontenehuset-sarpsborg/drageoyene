@@ -1,7 +1,8 @@
 import * as T from 'three'
 import type { CombatFrame } from './combat.ts'
+import { burst, createGuard } from './impact.ts'
 import { fallContact } from './reaction.ts'
-import { strikeAt } from './strike.ts'
+import { landAt, strikeAt } from './strike.ts'
 
 const { smoothstep: step, clamp } = T.MathUtils
 const unit = (t: number) => clamp(t, 0, 1)
@@ -56,6 +57,9 @@ export function createEffects(scene: T.Scene) {
   scene.add(group)
   const contactLight = new T.PointLight(0xffca66, 0, 3.7)
   group.add(contactLight)
+  const guard = createGuard(group)
+  const slip = ribbon(group)
+  const wakeLine = ribbon(group)
   const arcs = Array.from({ length: 4 }, () => ribbon(group))
   const shards = new T.InstancedMesh(new T.OctahedronGeometry(1), new T.MeshBasicMaterial(), 72)
   shards.frustumCulled = false
@@ -87,10 +91,22 @@ export function createEffects(scene: T.Scene) {
     const pale = wing ? 0x54f8ff : 0xffc831
     const scale = reduced ? 0.52 : 1
     const contact = f.air ? 4.57 : 3.22
+    const dodge = f.outcome === 'dodge'
+    const block = f.outcome === 'block'
+    const critical = f.outcome === 'critical' && f.landed
+    guard(f, contact)
+    const dodgeWake = dodge ? pulse(f.sinceHit, -0.19, 0, 0.36) * scale : 0
+    const drift = step(f.sinceHit, -0.19, 0.36)
+    const y = contact + (f.air ? -0.35 : 0.26)
+    slip(3.42 + 0.73 * drift, y, 0.2, 1.72, 1.12, 2.96, 4.99, 0.14, 0xfcffff, dodgeWake)
+    wakeLine(3.24 + 0.78 * drift, y, -0.12, 1.78, 1.34, 3.32, 5.14, 0.075, 0x57e6ff, dodgeWake)
     // Local reflected light lasts only around contact. Never flash the entire view.
     contactLight.position.set(1.78, contact, 0.84)
-    contactLight.color.setHex(wing ? 0xb5fcff : 0xffcb77)
-    contactLight.intensity = reduced ? 0 : (1.2 + 6 * f.severity) * pulse(f.sinceHit, -0.034, 0.035, 0.21)
+    contactLight.color.setHex(block || (wing && !critical) ? 0xb5fcff : 0xffcb77)
+    contactLight.intensity =
+      reduced || dodge
+        ? 0
+        : (block ? 4 : (critical ? 3.6 : 1.2) + 6 * f.impactStrength) * pulse(f.sinceHit, -0.034, 0.035, 0.21)
     const charge = pulse(t, 0.08, 0.26, 0.388)
     const release = step(t, 0.24, strikeAt)
     const wake = step(t, 0.215, 0.39) * (1 - step(f.sinceHit, 0, 0.21))
@@ -102,7 +118,7 @@ export function createEffects(scene: T.Scene) {
       const alpha = wake * extra * (i === 0 ? 0.89 : 0.97) * scale
       const color = i === 0 ? warm : i === 1 ? 0xffffed : pale
       if (wing) {
-        const apex = -1.63 + 3.49 * release - 0.21 * i
+        const apex = -1.63 + 3.49 * release - 0.21 * i + (dodge ? 0.67 * step(f.sinceHit, 0, 0.24) : 0)
         const radius = 2.58 + 0.57 * p
         const sweep = (1 - release) * 0.75 + step(f.sinceHit, 0.02, 0.225) * -0.82
         arc(
@@ -169,31 +185,24 @@ export function createEffects(scene: T.Scene) {
         i % 2 ? pale : warm,
       )
     }
-    if (f.hit && f.sinceHit < 0.43) {
-      const u = unit(f.sinceHit / 0.43),
-        s = f.severity ** 0.6
-      const factor = (0.38 + 0.75 * s) * scale
-      const radius = (0.25 + 1.83 * (1 - (1 - u) ** 3)) * factor
-      const pop = (1 - step(u, 0.1, 0.8)) * factor
-      const x = 1.78,
-        y = contact
-      for (let i = 0; i < 7 + 18 * s; i++) {
-        const a = i * 2.4 + 0.37
-        const r = radius * (1 + 0.27 * Math.sin(i * 71))
-        const size = pop * (0.6 + 0.4 * Math.cos(i * 5))
+    burst(f, scale, contact, spark)
+    // A compact puff at the planted feet, separate from the fall ring.
+    if (!f.air && t >= landAt && t < landAt + 0.16) {
+      const u = (t - landAt) / 0.16
+      for (let i = 0; i < 12; i++) {
+        const a = i * 2.4
+        const d = 0.76 + 0.97 * Math.sqrt(u)
+        const r = (1 - u) * (0.048 + 0.04 * p) * scale
         spark(
-          x + Math.cos(a) * r,
-          y + Math.sin(a) * r - 0.65 * u * u,
-          0.36 + Math.cos(i) * 0.34,
-          a,
-          0.48 * size,
-          0.082 * size,
-          i % 3 === 0 ? 0xfffdf4 : i % 3 === 1 ? pale : warm,
+          fly + 0.3 + Math.cos(a) * d,
+          0.06 + (0.5 + 0.27 * (i % 3)) * u * (1 - u),
+          Math.sin(a) * d * 0.56,
+          0,
+          1.45 * r,
+          r,
+          0xfff1ca,
         )
       }
-      // A tiny contact star survives even when the target takes no damage.
-      spark(x, y, 0.57, 0.3, pop * 0.7, pop * 0.17, 0xfffae8)
-      spark(x, y, 0.57, 1.9, pop * 0.83, pop * 0.17, 0xfffae8)
     }
     const spent = f.reaction - fallContact
     dust.visible = f.lethal && spent >= 0 && spent < 0.29

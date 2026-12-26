@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b233f">
-<title>Classic 2.10 · Kampbevegelser · Dragon Isles</title>
+<title>Classic 2.11 · Angrep og forsvar · Dragon Isles</title>
 <style>
 *{box-sizing:border-box}
 fieldset{margin:0;min-inline-size:0;padding:0;border:none}
@@ -37,7 +37,7 @@ button:active{transform:translateY(1px)}
 #demo[aria-pressed=true]{color:var(--mint);border-color:#7bdec9;background:linear-gradient(170deg,#175365,#103e50);box-shadow:inset 0 -2px #4dc2a7,0 2px #071a2d}
 #stage{grid-area:stage;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto minmax(112px,1fr) auto;gap:0;background:radial-gradient(ellipse at 52% 85%,#fff0bb 0%,#ecfbff 24%,#addff6 58%,#599bd2)}
 .panorama{position:absolute;z-index:-1;inset:0;width:100%;height:100%}
-.hud{align-self:start;gap:10px;color:#fff;padding:var(--edge) var(--right) 0 var(--left);z-index:1}
+.hud{align-self:start;gap:6px;color:#fff;padding:var(--edge) var(--right) 0 var(--left);z-index:1;white-space:nowrap}
 .hud>div{font-weight:740;gap:8px;font-variant-numeric:tabular-nums;background:linear-gradient(140deg,#103b5cef,#0e2948f2);padding:8px 12px;border-radius:14px;border:1px solid #ffffffbd;box-shadow:0 2px 4px #07355725;line-height:1.15}
 .hud svg{width:24px;height:24px;color:var(--gold)}
 .hud small{display:block;font-size:11px;font-weight:650;color:var(--gold);margin-top:3px}
@@ -45,9 +45,11 @@ button:active{transform:translateY(1px)}
 #vitals{color:var(--mint)}
 #vitals svg{color:inherit;fill:currentColor;width:18px;height:18px}
 #vitals[data-ko=true]{color:#ffb39c}
-#life{height:7px;border-radius:10px;background:linear-gradient(to right,#ffab80 var(--loss,0%),#061c32 var(--loss,0%));display:block;width:92px;overflow:hidden;margin-top:4px}
+#life{height:7px;border-radius:10px;background:linear-gradient(to right,#ffab80 var(--loss,0%),#061c32 var(--loss,0%));display:block;min-width:92px;overflow:hidden;margin-top:4px}
 #bar{display:block;height:100%;background:linear-gradient(#e2fff9,#7dedc6 40%,#29bf97);border-radius:inherit;transform-origin:left center}
-#hp{display:block;text-align:right;color:white}
+#result{color:var(--gold);font-size:12px}
+#result:empty,#vitals:where(:has(#result:not(:empty))) svg{display:none}
+#hp{display:block;color:white;text-align:right}
 #field{position:relative;min-height:0}
 canvas{display:block;position:absolute;width:100%;height:100%;inset:0}
 #status{position:absolute;inset:0 6%;display:grid;place-items:center;text-align:center;color:#102947;font-weight:720;text-wrap:balance}
@@ -72,11 +74,18 @@ aside>*{width:min(100%,660px);margin-inline:auto}
 #moves button{padding-inline:2px;flex:auto}
 #moves .line{gap:4px}
 #moves svg{width:22px}
-#moves .line:last-child svg{width:18px}
+#outcomes svg,#moves .line:last-child svg{width:18px}
+#outcomes{gap:5px}
+#outcomes button{padding-inline:2px;gap:4px}
+#outcomes button[aria-pressed=true]{background:linear-gradient(#ddfff6,#80f1d5 60%,#46cdae);color:#0a3f42;border-color:#d9fff1;box-shadow:inset 0 2px #edfffa,0 2px #14675b}
 #toggle,#replay,#moves button[aria-pressed=true]{background:linear-gradient(#fff3bc,#ffdc7d 48%,#ffb73e 92%);border-color:#ffeb9f;box-shadow:inset 0 2px #fff7cf,0 2px #995125;color:#492908}
 .adjust{color:var(--accent);font-weight:690;gap:12px}
 .adjust label{min-width:87px;gap:7px;color:#f3faff}
 .adjust output{text-align:right;font-variant-numeric:tabular-nums;min-width:47px}
+.damage{--accent:var(--pink)}
+.adjust:has(:disabled){--accent:var(--ice)}
+.damage:has(:disabled) .bolt,.damage:has(:enabled) .lock{display:none}
+input:disabled{opacity:.55;cursor:default}
 input::-webkit-slider-runnable-track{background:var(--track);height:6px;border-radius:20px}
 input::-moz-range-track{background:var(--track);height:6px;border-radius:20px}
 input::-webkit-slider-thumb{appearance:none;background:#fffdf2;border:2px solid var(--accent,var(--gold));box-shadow:0 1px 4px #0008;width:21px;height:21px;margin-top:-7.5px;border-radius:50%}
@@ -98,10 +107,12 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
 @media(max-width:365px){
  :root{--edge:8px;--gap:5px}
  .brand{gap:5px}.brand svg{width:26px}h1{font-size:23px}#demo{padding-inline:8px}
- #moves .line svg{display:none}
+ .hud>div:first-child svg{display:none}
+ #outcomes svg,#moves .line svg{display:none}
  button{font-size:12px}
  nav button{padding-inline:9px}
  .hud>div{padding:7px 9px;font-size:13px}
+ #result{font-size:11px}
 }
 @media(min-width:930px),(orientation:landscape) and (min-width:480px){
  :root{--edge:20px}
@@ -111,20 +122,25 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
  #moves .line button{flex:1}
  #moves .line:last-child svg{display:block}
  .hud,.transport,nav{padding-right:var(--edge)}
- aside{padding-left:var(--edge);border-left:1px solid var(--gold);border-top:0;justify-content:center;gap:23px}
+ aside{padding-left:var(--edge);border-left:1px solid var(--gold);border-top:0;justify-content:center;gap:18px}
  .intro{display:block}
  .intro p{margin-top:9px;color:#cde7fb;text-wrap:pretty;line-height:1.5}
  .note{font-size:13px;text-align:left}
 }
-@media(max-height:715px){
+@media(orientation:landscape) and (max-width:1060px),(min-width:930px) and (max-width:1060px){
+ #outcomes svg{display:none}
+ #outcomes button{font-size:13px}
+}
+@media(max-height:715px),(orientation:portrait) and (max-height:745px){
  :root{--edge:10px;--top:max(6px,env(safe-area-inset-top))}
  aside{gap:7px}
  .intro,.note{display:none}
  .transport{padding-block:6px}
  header{padding-bottom:6px}
 }
-@media(max-height:620px) and (orientation:portrait){
+@media(max-height:690px) and (orientation:portrait){
  :root{--edge:6px}
+ main{grid-template-rows:auto minmax(178px,1fr) auto auto}
  .hud>div{padding:5px 8px}.hud svg{width:19px}
  .hud small{margin-top:1px}
  #field{margin-block:-6px}
@@ -132,19 +148,29 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
  .hud>div>div{display:flex;align-items:center;gap:6px}
  #vitals>div{flex-direction:column;gap:0}
  #vitals svg{width:16px;height:16px}
- #life{height:5px;margin-top:2px;width:76px}
+ #life{height:5px;margin-top:2px;min-width:76px}
  #levelTag{font-size:11px}
  #moves{gap:7px}
  .transport{padding-block:3px}
  aside{gap:5px}
  #stage{grid-template-rows:auto minmax(90px,1fr) auto}
 }
-@media(max-height:555px) and (orientation:portrait){
+@media(max-height:620px) and (orientation:portrait){
  :root{--tap:40px}
- main{grid-template-rows:auto minmax(178px,1fr) auto auto}
+ header{padding-block:max(4px,env(safe-area-inset-top)) 4px}
+}
+@media(max-height:555px) and (orientation:portrait){
+ :root{--edge:5px}
+ main{grid-template-rows:auto minmax(150px,1fr) auto auto}
  #field{margin-block:-11px}
  .brand svg{width:24px}h1{font-size:21px}
  aside{gap:3px}
+}
+@media(min-width:480px) and (max-height:555px) and (orientation:portrait){
+ #mix{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+ .adjust:first-child{grid-column:span 2}
+ .adjust label{min-width:58px}
+ .adjust svg{display:none}
 }
 @media(orientation:landscape) and (max-height:685px) and (min-width:480px){
  :root{--edge:9px;--gap:6px}
@@ -155,9 +181,12 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
  header{padding-right:var(--edge)}
  button{font-size:12px}
  nav button{padding-inline:8px}
+ #outcomes svg{display:none}
  #moves .line svg{width:18px}
+ #outcomes button{font-size:12px}
+ #result{font-size:11px}
 }
-@media(orientation:landscape) and (max-height:445px) and (min-width:480px){
+@media(orientation:landscape) and (max-height:445px) and (min-width:480px),(orientation:landscape) and (480px <= width <= 600px){
  :root{--edge:6px;--gap:4px}
  aside{gap:7px}
  #moves{gap:6px}
@@ -168,15 +197,17 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
  .hud>div{padding:4px 8px;font-size:12px;gap:5px;border-radius:9px}
  .hud svg,#vitals svg{width:15px;height:15px}
  .hud small{font-size:10px;margin-top:1px}
- #life{height:5px;margin-top:2px;width:72px}
+ #life{height:5px;margin-top:2px;min-width:72px}
  .intro,.note{display:none}
  #stage{grid-template-rows:auto minmax(86px,1fr) auto}
  #replay svg,#one svg{width:16px}
  #moves .line svg,#moves .line:last-child svg{display:none}
  #demo{padding-inline:7px}
 }
-@media(orientation:landscape) and (max-height:345px) and (min-width:480px){
+@media(orientation:landscape) and (max-height:370px) and (min-width:480px){
  :root{--tap:40px}
+ aside{gap:4px}
+ #moves{gap:4px}
  .hud>div{flex-direction:row-reverse;min-height:29px}
  .hud #move,.hud #life{display:none}
  .hud small{font-size:12px}
@@ -193,7 +224,7 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
       <path fill="#c84f29" d="M20 20C17 30 7 30 12 40Q20 51 29 40C34 32 22 29 20 20"/>
       <path fill="#fff0a7" d="M21 31Q9 43 21 46Q32 43 21 31"/>
     </svg>
-    <div><b>Dragon Isles</b><h1>Classic <span>2.10</span></h1></div>
+    <div><b>Dragon Isles</b><h1>Classic <span>2.11</span></h1></div>
   </div>
   <button type="button" id="demo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m-5-1 5 1 1-5M20 14a8 8 0 0 1-14 3l-2-3m5 1-5-1-1 5"/></svg><span>Vis demo</span></button>
 </header>
@@ -241,13 +272,14 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16L18 3H22L21 7L10 19M4 14L12 21M3 21L7 17M2 20L4 22"/></svg>
       <div><span id="move"></span><small id="levelTag"></small></div>
     </div>
-    <div id="vitals">
+    <div id="vitals" role="status" aria-atomic="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3 12C-3 4 7-1 12 6C17-1 27 4 21 12Z"/></svg>
-      <div><span id="hp" role="status"></span><span id="life"><span id="bar"></span></span></div>
+      <span id="result"></span>
+      <div><span id="hp"></span><span id="life"><span id="bar"></span></span></div>
     </div>
   </div>
   <div id="field">
-    <canvas role="img" aria-label="To drager demonstrerer angrep og skadereaksjoner"></canvas>
+    <canvas role="img" aria-label="To drager demonstrerer angrep, forsvar og skadereaksjoner"></canvas>
     <div id="status" role="status">Henter fram dragene …</div>
   </div>
   <nav aria-label="Kamerautsnitt">
@@ -258,15 +290,15 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
 <fieldset class="transport" aria-label="Avspilling">
   <button type="button" id="toggle" aria-label="Spill av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button>
   <div id="seek">
-    <input type="range" id="cursor" min="0" max="1000" value="0" aria-label="Tid i angrep" title="Dra for å spole. Diamanten markerer treffet.">
+    <input type="range" id="cursor" min="0" max="1000" value="0" aria-label="Tid i angrep" title="Dra for å spole. Diamanten markerer øyeblikket angrepet når fram.">
     <span id="tick" aria-hidden="true"></span>
   </div>
   <button type="button" id="speed" aria-label="Endre fart, nå normal fart">1×</button>
 </fieldset>
 <aside aria-label="Kampbevegelser">
   <div class="intro">
-    <h2>Kampbevegelser</h2>
-    <p>Se hvordan samme angrep endrer seg fra nivå 3 til 50. Dra i tidslinjen for å se treffet bilde for bilde.</p>
+    <h2>Angrep og forsvar</h2>
+    <p>Spol til diamanten på tidslinjen. Bytt mellom de fire utfallene for å sammenligne samme øyeblikk.</p>
   </div>
   <div id="moves">
     <fieldset class="line" aria-label="Angrep">
@@ -278,14 +310,20 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
       <button type="button" data-air="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5A3 3 0 1 1 20 10H3M9 5A2 2 0 1 1 10 7H4M2 14H17C22 14 20 21 16 19M6 17H10"/></svg>Luft</button>
     </fieldset>
   </div>
+  <fieldset class="line" id="outcomes" aria-label="Utfall">
+    <button type="button" data-outcome="hit" title="Vanlig treff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M2 12H5M19 12H22M12 2V5M12 19V22"/></svg>Treff</button>
+    <button type="button" data-outcome="dodge" title="Unnvik angrepet uten å ta skade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18Q10 18 11 10Q12 5 21 5M17 2L21 5L17 9M4 13H6M2 8H7"/></svg>Unnvik</button>
+    <button type="button" data-outcome="block" title="Blokker all skade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L21 6C21 14 19 18 12 22C5 18 3 14 3 6ZM12 6V17"/></svg>Blokk</button>
+    <button type="button" data-outcome="critical" title="Kritisk treff gir kraftigere reaksjon med samme skade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L15 8L21 5L18 11L23 14L16 15L17 21L12 17L7 22L8 15L2 16L6 11L2 6L9 8Z"/></svg>Kritisk</button>
+  </fieldset>
   <div id="mix">
     <div class="adjust" style="--accent:var(--gold)">
       <label for="level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L12 5L20 12M4 19L12 12L20 19"/></svg>Nivå</label>
       <input type="range" id="level" min="1" max="50" value="3" aria-label="Angriperens nivå"><output for="level"></output>
     </div>
-    <div class="adjust" style="--accent:var(--pink)">
-      <label for="damage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14L12 13L10 22L20 9L13 10Z"/></svg>Skade</label>
-      <input type="range" id="damage" min="0" max="100" value="5" aria-label="Skade i prosent av maksimalt liv"><output for="damage"></output>
+    <div class="adjust damage">
+      <label for="damage"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bolt" d="M13 2L4 14L12 13L10 22L20 9L13 10Z"/><path class="lock" d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Skade</label>
+      <input type="range" id="damage" min="0" max="100" value="5" aria-label="Skade etter forsvar i prosent av maksimalt liv"><output for="damage"></output>
     </div>
     <div class="adjust" style="--accent:var(--mint)">
       <label for="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3 12C-3 4 7-1 12 6C17-1 27 4 21 12Z"/></svg>Startliv</label>
@@ -296,7 +334,7 @@ input::-moz-range-thumb{background:#fffdf2;border:2px solid var(--accent,var(--g
     <button type="button" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10A8 8 0 1 1 6 18M4 4V10H10"/></svg>Spill angrep</button>
     <button type="button" id="one" title="100 % startliv og 100 % skade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H8M16 12H20M12 4V8M12 16V20"/><circle cx="12" cy="12" r="7"/></svg>One-shot</button>
   </div>
-  <p class="note">Nivå styrer angrepet. Skade måles i prosent av maks liv og styrer reaksjonen.</p>
+  <p class="note">Nivå styrer angrepet. Skade måles etter forsvar, i prosent av maks liv.</p>
 </aside>
 </main>
 <script type="module">/*SCRIPT*/</script>
