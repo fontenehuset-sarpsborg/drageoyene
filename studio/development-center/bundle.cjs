@@ -1,6 +1,7 @@
 // Bundle the portal's 3D views. --thumbs also renders the part and building
 // pictures and needs Playwright. --check fails when a bundle is stale.
 const fs=require('node:fs'),path=require('node:path')
+const {createHash}=require('node:crypto')
 const {build}=require('esbuild')
 const {engine,fight}=require('./combat-engine.cjs')
 process.chdir(path.resolve(__dirname,'../..'))
@@ -19,6 +20,7 @@ async function main(){
     if(names.join()!==have.join()||made.outputFiles.some(f=>!fs.readFileSync(f.path).equals(f.contents)))throw Error('Stale viewer. Run npm run devcenter.')
     if(!fs.existsSync(out+'/draco/draco_decoder.js')||!fs.readFileSync(out+'/draco/draco_decoder.js').equals(fs.readFileSync(draco)))throw Error('Stale model decoder. Run npm run devcenter.')
     for(const [f,text] of combat)if(fs.readFileSync(f,'utf8')!==text)throw Error('Stale combat lab. Run npm run devcenter.')
+    release(true)
     return
   }
   fs.mkdirSync(out+'/draco',{recursive:true});fs.copyFileSync(draco,out+'/draco/draco_decoder.js')
@@ -26,6 +28,22 @@ async function main(){
   for(const f of made.outputFiles)fs.writeFileSync(f.path,f.contents)
   for(const [f,text] of combat)fs.writeFileSync(f,text)
   if(process.argv.includes('--thumbs'))await thumbs()
+  release(false)
+}
+// A published shell fingerprint, not a GitHub commit: Pages can lag main.
+// The index and the marker agree on the exact content, without recursive hashing.
+function release(check){
+  const root='docs/development-center',page=root+'/index.html',marker=root+'/release.json'
+  const files=fs.readdirSync(root,{recursive:true}).map(String).filter(f=>/\.(mjs|js|css|html|json|webmanifest|png|webp)$/.test(f)&&f!=='release.json'&&fs.statSync(path.join(root,f)).isFile()).sort()
+  const hash=createHash('sha256')
+  const stamp=/<meta name="studio-release" content="[a-f0-9]{16}">/
+  const html=fs.readFileSync(page,'utf8')
+  if(!stamp.test(html))throw Error('Missing studio release meta')
+  for(const f of files)hash.update(f+'\0').update(f==='index.html'?html.replace(stamp,'<meta name="studio-release" content="0000000000000000">'):fs.readFileSync(path.join(root,f))).update('\0')
+  const version=hash.digest('hex').slice(0,16),next=JSON.stringify({release:version})+'\n',index=html.replace(stamp,'<meta name="studio-release" content="'+version+'">')
+  if(check){
+    if(!fs.existsSync(marker)||fs.readFileSync(marker,'utf8')!==next||html!==index)throw Error('Stale studio release. Run npm run devcenter.')
+  }else{fs.writeFileSync(marker,next);fs.writeFileSync(page,index)}
 }
 async function thumbs(){
   const data=JSON.parse(fs.readFileSync('docs/development-center/data.json'))

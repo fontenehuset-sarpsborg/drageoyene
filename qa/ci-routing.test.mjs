@@ -65,6 +65,7 @@ test('shared code covers both engines, and the manual run adds the long layout s
   for (const name of ['functions-lab-mobile', 'asset-pipeline-mobile', 'office-mobile', 'tripo-mobile', 'inspiration-scale']) {
     assert.deepEqual(jobs.filter(job => job.flow === name).map(job => job.browser), ['chromium', 'webkit'])
   }
-  assert.equal(jobs.length, 11)
-  assert.equal(portalMatrix(null).length, 12)
+  assert.deepEqual(jobs.filter(job=>job.flow==='dev-studio-live-mobile').map(job=>job.browser),['chromium'])
+  assert.equal(jobs.length, 12)
+  assert.equal(portalMatrix(null).length, 13)
 })

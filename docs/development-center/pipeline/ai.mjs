@@ -15,6 +15,7 @@ export function assetData(ws,a){
     architecture:a.arch?{id:a.arch,...(ws.get('arch-'+a.arch)?{data:'workspace/architecture/arch-'+a.arch+'.json'}:{read:'docs/development-center/ai/assets.json'}),...(base?{baseModel:base.id}:{})}:null,
     species:a.species||null,part:a.part||null,stage:a.age||null,ownerText:a.note?quote(a.note):null,
     current:last?.id||null,status:last?statusOf(ws,last):'none',
+    reuseApproved:!!last&&['owner-approved','game-ready','integrated'].includes(statusOf(ws,last)),
     improvements:last?advice(reportOf(ws,last)).map(t=>quote(t,300)):[],validation:last?reportData(reportOf(ws,last)):null,
     versions:versions.slice(-12).map(v=>{const j=journeyOf(ws,v.id,assetLab);return {id:v.id,letter:v.letter,...(v.productionKey?{productionKey:quote(v.productionKey,140)}:{}),...(j?.by?.record?.context?{reviewPose:quote(j.by.record.context,260)}:{}),at:v.added.slice(0,10),change:quote(v.note,300),view:formatOf(v),file:fileFacts(mainFile(v)),parts:v.files.length-1,...(v.tripo?{tripo:v.tripo}:{}),status:statusOf(ws,v),validation:reportOf(ws,v)?.status||null,approval:j?.status||'none',...(j?.by?.record?.comment?{ownerSaid:quote(j.by.record.comment)}:{}),data:recordPath(v)}}),
     ...(versions.length>12?{olderVersions:versions.length-12}:{}),
@@ -30,7 +31,7 @@ export async function assetPages(ws){
   await refresh(ws)
   const all=ws.all('asset'),out={}
   if(!all.length&&!ws.all('architecture').length)return out
-  const index=all.flatMap(a=>{try{const d=assetData(ws,a);out['assets/'+a.id+'.json']=JSON.stringify(d,null,1)+'\n';return {id:a.id,title:d.title,category:d.category,architecture:a.arch||null,versions:versionsFor(ws,a.id).length,status:d.status,open:d.improvements.length,...(a.archived?{archived:true}:{}),read:'assets/'+a.id+'.json'}}catch(e){console.warn(a.id,e);return [{id:a.id,title:quote(a.title,120),status:'unreadable'}]}})
+  const index=all.flatMap(a=>{try{const d=assetData(ws,a);out['assets/'+a.id+'.json']=JSON.stringify(d,null,1)+'\n';return {id:a.id,title:d.title,category:d.category,architecture:a.arch||null,versions:versionsFor(ws,a.id).length,status:d.status,reuseApproved:d.reuseApproved,open:d.improvements.length,...(a.archived?{archived:true}:{}),read:'assets/'+a.id+'.json'}}catch(e){console.warn(a.id,e);return [{id:a.id,title:quote(a.title,120),status:'unreadable'}]}})
   out['assets/INDEX.json']=JSON.stringify({contract,kind:'dragon-isles-assets',about:'Find the model here, then open only its own file. Bytes are in files/. A new model file becomes a new version, made by the owner in the portal.',public:'fontenehuset-sarpsborg/drageoyene: docs/development-center/ai/assets.json',forbidden,assets:index,
     architectures:ws.all('architecture').map(r=>({id:r.id.replace(/^arch-/,''),name:quote(r.name,60),data:recordPath(r)}))},null,1)+'\n'
   return out

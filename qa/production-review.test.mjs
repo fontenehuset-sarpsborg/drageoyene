@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {openWorkspace,memoryDriver,digest} from '../docs/development-center/workspace.mjs'
-import {catalogue,register,decisions,status,key,privateFile,verify} from '../docs/development-center/production/registry.mjs'
+import {catalogue,register,decisions,status,key,privateFile,verify,reuseGate} from '../docs/development-center/production/registry.mjs'
 import {contentHash} from '../docs/development-center/approval.mjs'
 import {assetPages} from '../docs/development-center/pipeline/ai.mjs'
 
@@ -87,6 +87,16 @@ test('a public flag alone cannot grant approval or carry it to new bytes',async(
   assert.equal(status(claimed,await decisions(ws,[claimed])),'approved')
   const changed={...claimed,file:(await sample('different')).m.file}
   assert.equal(status(changed,await decisions(ws,[changed])),'pending')
+})
+
+test('a claimed built-in asset cannot impersonate an owner decision',async()=>{
+  const {m,blob}=await sample(),a=await workspace(),b=await workspace(),v=await register(a,m,blob)
+  await b.save('asset',a.get(v.asset))
+  await b.save('version',{...v,by:'Spillet',builtIn:true})
+  const d=await decisions(b,[m])
+  assert.equal(status(m,d),'pending')
+  assert.equal(reuseGate(m,d),false)
+  assert.equal(JSON.parse((await assetPages(b))['assets/'+v.asset+'.json']).reuseApproved,false)
 })
 
 const reviewed=(m,fields={})=>({...m,review:{

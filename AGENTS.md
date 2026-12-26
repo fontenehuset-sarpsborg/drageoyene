@@ -49,6 +49,8 @@ Fra 26. desember 2026 gjelder dette for Claude, ChatGPT og Codex i alle økter. 
 
 1. Kjør relevante [tester](production/docs/TESTING.md) og få en uavhengig kontroll av samme versjon. Grønne tester er ikke godkjenning. For modeller, bilder, teksturer og animasjoner må en annen agent også vurdere resultatet mot konseptarket. Sammenlign med forrige utgave når den finnes.
 2. AI kan godkjenne modeller, design og faser når kravene er oppfylt. Logg versjon, kontrollør, grunn og bevis som en AI-vurdering. Aldri registrer et eiersvar på vegne av eieren. Eieren kan omgjøre avgjørelsen når som helst. Eierens avgjørelse har forrang ved uenighet.
+**Eierens avgrensing 26. desember:** AI kan validere og iterere på samme asset, men en grunnmodell, designreferanse, tekstur eller annen asset må ha et faktisk eiersvar for den nøyaktige versjonen i Asset Pipeline før den brukes som grunnlag for andre assets. AI-godkjenning er ikke dette svaret. Arbeid videre med en uavhengig oppgave mens du venter.
+
 3. Slå sammen godkjente pull requests til `main` uten å spørre på nytt, også for portalen. Sjekk omfang, siste commit, påkrevde kontroller og uavhengig vurdering før sammenslåing. Ny kode må kontrolleres på nytt. Respekter beskyttede grener og tilgangsgrenser.
 4. Fortsett med neste oppgave uten å vente på et klikk. Ved feil, rett og test igjen. Etter tre mislykkede forsøk på samme problem, parker det med årsak og hva som skal til for å fortsette. Før antall forsøk i overleveringen på tvers av økter og gå videre med neste uavhengige oppgave.
 

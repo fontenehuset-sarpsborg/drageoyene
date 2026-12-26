@@ -5,7 +5,7 @@ const {readFile}=require('node:fs/promises')
 const path=require('node:path')
 const {createHash}=require('node:crypto')
 const root=path.resolve(__dirname,'..')
-const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png'}
+const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.webmanifest':'application/manifest+json','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png'}
 const server=createServer(async(q,r)=>{
   const file=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'))
   try{if(!file.startsWith(root+path.sep))throw 0;const body=await readFile(file);r.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});r.end(body)}catch{r.writeHead(404);r.end()}

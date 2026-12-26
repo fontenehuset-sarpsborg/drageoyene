@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const review = 'production-review-mobile'
 const overview = 'development-center-mobile'
 const both = ['functions-lab-mobile', 'asset-pipeline-mobile', 'tripo-mobile', 'office-mobile', 'inspiration-scale']
-const shared = [review, ...both]
+const shared = [review, 'dev-studio-live-mobile', ...both]
 const full = [...shared, overview]
 
 // First match per file. A change to several areas gets the union, never just the first area.

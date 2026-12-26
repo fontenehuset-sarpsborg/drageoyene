@@ -19,6 +19,7 @@ function automatic(m,buttons){
   return [
     el('p',{},r?tag(parked?'blocked':'actual',parked?'Parkert etter tre forsøk':'AI-godkjent'):tag('review','Til AI-kontroll')),
     r&&el('p',{},r.reason),
+    el('p',{class:'fine'},'Ditt ja til denne versjonen er nødvendig før den brukes som grunnlag for andre assets.'),
     r&&el('p',{class:'fine'},'Vurdert av ',r.reviewer,' · Forsøk ',r.attempts,' av 3'),
     r&&el('details',{},el('summary',{},'Grunnlag for vurderingen'),el('p',{},r.evidence)),
     el('details',{class:'rig-override'},el('summary',{},r?'Overstyr vurderingen':'Gi en egen vurdering'),

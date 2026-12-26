@@ -11,7 +11,7 @@ Du finner den under **Ressurser → Asset Pipeline**.
 3. **Se på den.** Vinkler, lys, bakgrunn, trådmodell, uten teksturer, ytre mål, skjelett og animasjoner.
 4. **Sammenlign** med en tidligere versjon, en drage fra spillet eller en bygning. Kamera og lys er felles.
 5. **Be om endringer, eller godkjenn** med ett trykk. Valget står i [loggen](APPROVALS.md). En ny fil blir en ny versjon. Ingen versjon endres eller slettes.
-6. **Klargjør** et oppdrag til Claude, ChatGPT eller, fra Studio 4.2, Blender.
+6. **Klargjør** et oppdrag til Claude, ChatGPT eller, fra Studio 4.2, Blender. AI kan forbedre samme asset før godkjenning, men andre assets kan ikke bruke den som grunnlag før eieren har godkjent den konkrete versjonen. Bruk gjeldende eierstatus, ikke AI-vurderingen. Ny versjon må vurderes på nytt.
 
 ## Fra Tripo til portalen
 

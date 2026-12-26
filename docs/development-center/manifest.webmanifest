@@ -1,0 +1,15 @@
+{
+ "id": "./",
+ "name": "Dragon Isles Dev Studio",
+ "short_name": "Dev Studio",
+ "start_url": "./#oversikt",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#071f40",
+ "theme_color": "#071f40",
+ "lang": "nb",
+ "icons": [
+  {"src":"icons/studio-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"icons/studio-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+ ]
+}

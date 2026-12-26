@@ -6,8 +6,14 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://*.data.tripo3d.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#071f40">
-<title>Dragon Isles Development Center</title>
-<link rel="icon" href="../icon-192.png">
+<title>Dragon Isles Dev Studio</title>
+<meta name="studio-release" content="4ecd0f2d7df9fe6b">
+<meta name="application-name" content="Dragon Isles Dev Studio">
+<meta name="apple-mobile-web-app-title" content="Dev Studio">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/studio-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/studio-192.png">
 <link rel="stylesheet" href="system/tokens.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="production/studio.css">
@@ -26,6 +32,8 @@
 <link rel="modulepreload" href="approval.mjs">
 <link rel="modulepreload" href="store.mjs">
 <link rel="modulepreload" href="passkey.mjs">
+<link rel="modulepreload" href="trusted.mjs">
+<link rel="modulepreload" href="live.mjs">
 <link rel="modulepreload" href="production/registry.mjs">
 <link rel="modulepreload" href="production/review.mjs">
 <link rel="modulepreload" href="queue.mjs">
@@ -47,7 +55,7 @@
 <body>
 <a class="skip" href="#main">Hopp til innholdet</a>
 <header>
-  <a class="brand" href="#oversikt">Dragon Isles <span>Development Center</span></a>
+  <a class="brand" href="#oversikt">Dragon Isles <span>Dev Studio</span></a>
 </header>
 <nav aria-label="Hoveddeler">
   <a href="#oversikt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hjem</span></a>

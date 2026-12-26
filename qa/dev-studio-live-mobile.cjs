@@ -1,0 +1,75 @@
+// Exact version in the browser; only mock GitHub key and synthetic repo.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {mkdir}=require('node:fs/promises')
+const {server,hub,quiet}=require('./portal-stage.cjs')
+;(async()=>{
+  await mkdir('qa-results',{recursive:true})
+  await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+  const url='http://127.0.0.1:'+server.address().port+'/docs/development-center/'
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+  const git=hub()
+  const open=async(opts={})=>{
+    const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,...opts})
+    await ctx.route('https://api.github.com/**',git.serve);await quiet(ctx)
+    const p=await ctx.newPage();p.setDefaultTimeout(30000);return {ctx,p}
+  }
+  try{
+    const {ctx,p}=await open()
+    await p.clock.install()
+    await p.goto(url);await p.waitForSelector('.rig-hero')
+    assert.equal(await p.title(),'Dragon Isles Dev Studio')
+    await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active)
+    const scopes=await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope))
+    assert.deepEqual(scopes,[url]);await p.screenshot({path:'qa-results/dev-studio-home.png'})
+    await p.goto(url+'#lagring')
+    await p.getByText('Del med Claude, ChatGPT og andre enheter').click()
+    await p.getByLabel('Navn på mappen').fill('test/refs')
+    await p.getByLabel('Nøkkel',{exact:true}).fill('test-key-only-fake')
+    await p.getByRole('button',{name:'Koble til',exact:true}).click()
+    await p.getByText('Automatisk på denne enheten uten Face ID').click()
+    await p.getByRole('button',{name:'Husk uten Face ID'}).click()
+    await p.getByText('Husket uten Face ID. Oppdateres automatisk når appen er åpen.').waitFor()
+    const record=await p.evaluate(async()=>{
+      const r=indexedDB.open('dragon-isles-dev-studio-connection')
+      const db=await new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+      const got=db.transaction('connection').objectStore('connection').get('trusted')
+      const c=await new Promise(ok=>{got.onsuccess=()=>ok(got.result)});db.close()
+      return {extractable:c.seal.extractable,plain:JSON.stringify(c).includes('test-key-only-fake'),data:c.data.byteLength,copies:JSON.stringify([{...localStorage},{...sessionStorage}]).includes('test-key-only-fake')}
+    })
+    assert.equal(record.extractable,false);assert.equal(record.plain,false);assert.equal(record.copies,false);assert.ok(record.data>0)
+    await p.reload();await p.getByText(/Husket uten Face ID\./).first().waitFor()
+    assert.equal(await p.getByRole('button',{name:'Lås opp og synkroniser'}).count(),0)
+    // Upload a synthetic feedback record from a different client.
+    await p.waitForFunction(async()=>{const s=await import('./studio.mjs');return s.auto.state==='done'})
+    const other=await open({serviceWorkers:'block'})
+    await other.p.goto(url+'#lagring')
+    await other.p.getByText('Del med Claude, ChatGPT og andre enheter').click()
+    await other.p.getByLabel('Navn på mappen').fill('test/refs');await other.p.getByLabel('Nøkkel',{exact:true}).fill('test-key-only-fake')
+    await other.p.getByRole('button',{name:'Koble til',exact:true}).click()
+    await other.p.evaluate(async()=>{const s=await import('./studio.mjs'),w=await s.studio();await w.save('feedback',{id:'feedback-live-test',lab:'assets',version:'version-live-test',kind:'Erfaring',text:'Automatisk hentet',state:'Åpen'});await s.syncNow(w)})
+    await p.bringToFront();await p.clock.fastForward(46000)
+    await p.waitForFunction(async()=>{const s=await import('./studio.mjs'),w=await s.studio();return !!w.get('feedback-live-test')})
+    await other.ctx.close()
+    console.log('PASS persistent key, no Face ID, automatic private pull')
+    await p.getByRole('button',{name:'Koble fra'}).click();await p.getByText('Koblingen er fjernet fra denne enheten.').waitFor()
+    await p.reload();await p.getByText('Del med Claude, ChatGPT og andre enheter').waitFor()
+    assert.equal(await p.getByRole('button',{name:'Synkroniser nå'}).count(),0)
+    await ctx.close()
+    // Public catalogue and update release do not require a private connection.
+    const pub=await open({serviceWorkers:'block'});let next=false
+    const {p:q}=pub
+    await q.clock.install()
+    await q.route('**/production/NOW.md',r=>r.fulfill({body:'## Neste oppgave\n**'+(next?'Ny modelloppgave':'Første oppgave')+'**\n'}))
+    await q.goto(url);await q.getByRole('heading',{name:'Første oppgave'}).waitFor()
+    next=true;await q.clock.fastForward(46000)
+    await q.getByRole('heading',{name:'Ny modelloppgave'}).waitFor()
+    console.log('PASS public live catalogue')
+    await q.goto(url+'#pipeline');await q.getByRole('heading',{name:'Asset Pipeline'}).waitFor()
+    await q.route('**/release.json',r=>r.fulfill({json:{release:'aaaaaaaaaaaaaaaa'}}))
+    await q.clock.fastForward(61000);await q.getByText('Ny utgave av Dev Studio er klar.').waitFor()
+    assert.match(q.url(),/#pipeline$/);assert.equal(await q.title(),'Dragon Isles Dev Studio')
+    await pub.ctx.close()
+    console.log('PASS app identity, scoped freshness worker, trusted device, reload, automatic private pull, disconnect, public catalogue and update deferral')
+  }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -10,6 +10,8 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
+- **Dev Studio**: Eget appnavn og ikon inspirert av Classic 2.5, automatiske oppdateringer og valgfri husket kobling. Grunnasset må ha eierens godkjenning før andre assets bygges på den. Se [Development Center](docs/DEVELOPMENT_CENTER.md).
+
 «Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
 - **Classic 2.5** er v5 i Playground. Sammenlign med v4 og velg «Ansikt». Bittet åpner kjeven 19 grader ved 31 % og lukker ved treff på 46 %. Gane, tunge og underkjeve er del av modellen. Øyne og vingespiler er malt tydeligere. Viseren legger til blunk. 12 776 trekanter, 42 bein i skjelettet, ett materiale. Mobilutgaven har 2K. Oppskriften og 4K ligger privat i `rigged/2026-12-26-classic-25/`.

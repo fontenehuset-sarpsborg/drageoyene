@@ -6,16 +6,17 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storagePage,studio,syncBar} from './studio.mjs'
+import {storagePage,studio,syncBar,syncInProgress} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 import {officePage} from './office/page.mjs'
 import {knowledgePage} from './knowledge.mjs'
+import {foreground,newestRelease,safePage,appName,registerFreshShell} from './live.mjs'
 
 // The Asset Pipeline is fetched the first time somebody opens it.
 const lazy=name=>(q,id)=>{
   const box=el('div',{class:'lazy'},el('p',{},'Åpner …'))
-  ;(name==='playground'?import('./production/playground.mjs'):import('./pipeline/pages.mjs')).then(m=>{if(!box.isConnected)return;box.replaceChildren(...m[name](q,id).flat(3).filter(Boolean));const t=box.querySelector('h1')?.textContent;if(t)document.title=t+' · Dragon Isles Development Center'}).catch(e=>{console.warn(e);box.replaceChildren(el('p',{class:'notice'},'Siden kunne ikke hentes. Sjekk nettet og last på nytt.'))})
+  ;(name==='playground'?import('./production/playground.mjs'):import('./pipeline/pages.mjs')).then(m=>{if(!box.isConnected)return;box.replaceChildren(...m[name](q,id).flat(3).filter(Boolean))}).catch(e=>{console.warn(e);box.replaceChildren(el('p',{class:'notice'},'Siden kunne ikke hentes. Sjekk nettet og last på nytt.'))})
   return [box]
 }
 
@@ -175,20 +176,45 @@ function show(moved){
     else if(a.hash==='#'+tab)a.setAttribute('aria-current','true')
     else a.removeAttribute('aria-current')
   }
-  document.title=(main.querySelector('h1')?.textContent||'Notat')+' · Dragon Isles Development Center'
+  document.title=appName
   if(moved){scrollTo(0,0);main.focus({preventScroll:true})}
 }
 // Another page on the same address must not dress up as the portal.
 if(top!==self){main.replaceChildren(el('p',{class:'notice'},'Åpne Development Center direkte.'));await new Promise(()=>{})}
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()})
 try{
-  const response=await fetch('data.json',{cache:'no-cache'})
+  const response=await fetch('data.json',{cache:'no-store'})
   if(!response.ok)throw Error(response.status)
   data=state.data=await response.json()
   addEventListener('hashchange',()=>show(true))
   // A save that failed must never look like it worked.
   addEventListener('unhandledrejection',e=>{if(!e.reason?.save)return;e.preventDefault();document.querySelector('.alarm')?.remove();const box=el('div',{class:'alarm',role:'alert'},el('p',{},e.reason.message),el('button',{type:'button',onclick:()=>box.remove()},'Lukk'));(document.querySelector('dialog[open]')||document.body).append(box)})
   show(false)
+  // Keep the shortcut name stable and start the shared workspace on every route.
+  studio().catch(e=>console.warn(e))
+  registerFreshShell().catch(e=>console.warn('Dev Studio freshness worker unavailable',e))
+  const loaded=document.querySelector('meta[name="studio-release"]')?.content
+  let waiting=null,notice=null
+  function update(){
+    if(!waiting||syncInProgress())return
+    const url=new URL(location.href)
+    if(url.searchParams.get('studio')===waiting)return
+    url.searchParams.set('studio',waiting)
+    location.replace(url.href)
+  }
+  function offer(){
+    if(!waiting)return
+    const safe=!syncInProgress()&&safePage(main.dataset.page)&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')
+    const url=new URL(location.href)
+    if(safe&&url.searchParams.get('studio')!==waiting){update();return}
+    if(!notice){
+      notice=el('div',{class:'studio-update',role:'status'},el('span',{},'Ny utgave av Dev Studio er klar.'),el('button',{type:'button',onclick:()=>{if(syncInProgress()){notice.querySelector('span').textContent='Synkroniserer … Oppdater når den er ferdig.';return}if(new URL(location.href).searchParams.get('studio')===waiting)location.reload();else update()}},'Oppdater'))
+      document.querySelector('header').after(notice)
+    }
+  }
+  const release=foreground(async()=>{const next=await newestRelease();if(next&&next!==loaded){waiting=next;offer()}},{interval:60000})
+  addEventListener('hashchange',offer)
+  void release.tick(true).catch(()=>{})
 }catch(e){
   console.warn(e)
   main.replaceChildren(el('p',{class:'notice'},'Prosjektdataene kunne ikke hentes. Sjekk nettet og last siden på nytt.'))
