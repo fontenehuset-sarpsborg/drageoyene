@@ -37,6 +37,7 @@ test('the journal tracks evidence even when the recommendation stays the same', 
     'check-wing-web',
     'classic-growth-ground',
     'classic-evolution-readability',
+    'classic-views-align',
   ]) {
     const l = all.find((v) => v.id === id)
     assert(l && current.includes(l.lesson), id)

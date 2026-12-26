@@ -27,7 +27,7 @@ Vis også like brede, svarte silhuetter ved 65 piksler i blandet rekkefølge. Be
 
 Etter avklart retning lager vi fire samsvarende bilder **per ny kropp**. Forfra, venstre, bakfra og høyre. Samme målestokk, nøytral positur, parallell projeksjon og jevnt lys. Skill beina, strekk ut halen og gi luft mellom nakke, horn og halvåpne vinger. Vis munnlinje og øyne. En lett åpnet munn må prøves før den blir fast praksis.
 
-Tegn utskiftbare deler for seg med festet synlig. Vis også den bare halespissen uten flamme. Kontroller antall tær, vingefeste, farger og landemerker på tvers av vinklene. La en uavhengig kontrollør sammenligne mot originalarket i samme vinkel. Et familieportrett har bare én synsvinkel og kan ikke sendes direkte som fire referanser.
+Tegn utskiftbare deler for seg med festet synlig. Vis også den bare halespissen uten flamme. Kontroller antall tær, vingefeste, farger og landemerker på tvers av vinklene. Se etter hæler bakfra, sjekk hvilke forbein som skal synes mellom bakbeina og sammenlign halens høyde med profilene. Match fotlinje og høyde uten å strekke bildet. Lagre fire kontrollerte filer samlet som én versjon per alder i Asset Pipeline. La en uavhengig kontrollør sammenligne mot originalarket i samme vinkel. Et familieportrett har bare én synsvinkel og kan ikke sendes direkte som fire referanser.
 
 ### 3. Velg råmodell
 

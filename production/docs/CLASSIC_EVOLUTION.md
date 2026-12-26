@@ -16,12 +16,19 @@ Vi tar utgangspunkt i den røde dragen øverst til venstre på [stilarket](../..
 
 Den første tegningen ga Young en liten vingespiss foran brystet som kunne leses som en ekstra kroppsdel. Andre utkast ryddet brystlinjen og ga beina mer fylde. Kontrolløren stilvakt sammenlignet begge utkastene med stilarket og den tidligere 3D-prøven. Ved 65 piksler i bredden per svart figur var forskjellene i hode, bein og bryst synlige. Dette er en visuell vurdering av ett bilde per stadium. Positurene hjelper lesbarheten.
 
-Før videre arbeid bør vi også se alle tre i samme nøytrale positur, ved lik høyde og uten ild. Vis Babys skjulte bakpote og rydd den lille utveksten ved Youngs fremstrakte forpote. Kontroller vingeroten fra begge sider. Bekreft med eieren at Young oppleves som en yngre Classic, og at aldersforskjellen er passe stor.
+## Fire sider av Baby og Juvenile
 
-## Videre arbeid etter gjennomgangen
+Åpne Ressurser → Asset Pipeline → Modellreferanser. Velg én alder og trykk på et bilde for å se det større. Juvenile er mellomstadiet Young. Det interne navnet forblir `young`. Begge A-settene har fire separate PNG-filer på 1024 × 1024 i rekkefølgen forfra, venstre profil, bakfra og høyre profil. Dette er utsnitt fra illustrasjoner, tilpasset lik høyde per alder. Sammenlign størrelsene på familiearket. Halen er bar fordi flammen senere skal bevege seg og slukke uavhengig av kroppen.
 
-1. Bruk [produksjonsstandarden](DRAGON_PRODUCTION_STANDARD.md) for versjon, eiersvar og pris. Referansen under Inspirasjon er et diskusjonsgrunnlag. Kommentarer og status der er ingen godkjenning for gjenbruk eller bestilling.
-2. Foreslå fire egne modellvinkler av Baby først. Skill fysisk haletipp fra den levende effekten. Gjenta for Young når vi har sett hva som fungerte. Adult er sammenligningsgrunnlag gjennom hele prosessen.
-3. Sammenlign senere egne alderskropper med 2.14 på samme kamera og tidslinje. Hold én artsoppskrift, og tilpass mål, fester, vekter og rytme per alder. Test felles hornformer på alle tre etterpå.
+- **Første tegning** hadde nesten ingen luft mellom Babys bakhode og vingene. På Juvenile vendte bakklørne feil vei sett bakfra. Halene så hengende ut selv om de var strukket ut i profil.
+- **Andre tegning** økte åpningen ved Babys vinger fra 2–3 til 18–19 bildepunkter i profilene. Hæler og haler så riktigere ut. Begge forbeina forsvant likevel sett bakfra.
+- **Tredje tegning** viser nå deler av forbeina. Kontrolløren stilvakt sammenlignet alle åtte leverte filer og silhuettene ved 65 pikslers bredde. Fotlinjene varierer med høyst ett bildepunkt per alder. Avstanden mellom føttene avviker fortsatt noe fra forside til bakside. Bruk front og profiler til å kontrollere plasseringen.
 
-Ingen firevinkelsett, betalte bestillinger, aldersfiler eller spillregler er opprettet som del av dette konseptet.
+Versjonene finnes bare i den private mappen. Godkjenning gjelder ett helt sett, inkludert alder, hver fil og rekkefølgen. Nye bilder må få ny versjon. Kontroller gjeldende eiersvar fra den delte mappen før bruk. En kommentar på familiearket eller en teknisk vurdering kan ikke erstatte svaret.
+
+## Første prøve med egen kropp
+
+1. Start med Baby etter at eierens valg av bilder er bekreftet. Bevar originaler. Følg [produksjonsstandarden](DRAGON_PRODUCTION_STANDARD.md). Ett forsøk med Smart Mesh P2, quads og 4K. I gjeldende tilkobling finnes ikke et eget valg for Game Mode. Logg faktiske innstillinger og kontroller topologien i kildefilen.
+2. Sammenlign i samme kamera som bildene og [vekstprøven](CLASSIC_GROWTH.md), med og uten tekstur. Se etter fire frie poter, ubrutt hale, åpen spalte ved hodet og hele vingeduker. Undersøk blikk, munnlinje og kjeve. Kontroller at små horn og øyne tåler spillstørrelse. En uavhengig kontrollør må bekrefte at kroppen egner seg til rigging før forsøket med Juvenile. Ved feil, dokumenter og stopp neste bestilling.
+3. Ved bestått kontroll og eget svar på Juvenile, gjør samme prøve for Juvenile. Se særlig på de lange beina, brystbredden, knevinkelen og vingefestet. Ingen betalt ny runde er avtalt.
+4. Etter godkjent grunnlag følger egne mål, vekting, øyne og kjeve. Prøv samme bevegelser med tilpasset tempo og bakkekontakt, én oppskrift og ulike fester for horn og hale. Sammenlign med Adult og 2.14. Behold de tidligere modellene.

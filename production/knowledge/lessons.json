@@ -385,6 +385,15 @@
       "lives": "dragon-references"
     },
     {
+      "id": "classic-views-align",
+      "date": "2026-12-26",
+      "kind": "trap",
+      "words": ["baby", "young", "juvenile", "classic", "referanse", "vinkler", "poter", "hale", "tripo"],
+      "lesson": "Sammenlign potene forfra og bakfra ved samme høyde. Baksiden må vise hæler og de delene av forbeina som er synlige mellom bakbeina. En rett hale er kort sett rett bakfra. Sjekk luft mellom bakhodet og vingen i begge profiler.",
+      "evidence": "Første Juvenile viste klør mot kameraet bakfra. Andre skjulte forbeina. I tredje sett er de delvis synlige for begge aldre. Sjekk likevel beinavstanden på modellen.",
+      "lives": "docs/CLASSIC_EVOLUTION.md"
+    },
+    {
       "id": "stage-for-a-team",
       "date": "2026-12-26",
       "kind": "worked",

@@ -80,6 +80,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 </details>
 
 <details>
+<summary>2026-12-26 · Fallgruve · Sammenlign potene forfra og bakfra ved samme høyde. Baksiden må vise hæler og de delene av forbeina som er synlige mellom bakbeina. En rett hale er kort sett rett bakfra. Sjekk luft mellom bakhodet og vingen i begge profiler.</summary>
+<p>Første Juvenile viste klør mot kameraet bakfra. Andre skjulte forbeina. I tredje sett er de delvis synlige for begge aldre. Sjekk likevel beinavstanden på modellen.</p>
+</details>
+
+<details>
 <summary>2026-12-26 · Virket · Vurder angrep med begge lag i bildet i vanlig fart. La sporet dekke avstanden og start trefflys, livstap og rekyl på samme bilde. Sjekk selve livsmåleren i filmen i tillegg til tallet. La bare bossens fall flytte kameraet.</summary>
 <p>I Classic 2.11b forsvant vanlige motstandere i løpet av 402–495 ms etter treff. 10 084 målte plasseringer med seks eller to drager var innenfor utsnittet.</p>
 </details>

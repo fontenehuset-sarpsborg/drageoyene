@@ -3,7 +3,13 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {verdict,journey,contentHash,canonical} from '../docs/development-center/approval.mjs'
 import {summary,fromGitHub,fromWorkspace} from '../docs/development-center/log.mjs'
-import {openWorkspace,memoryDriver} from '../docs/development-center/workspace.mjs'
+import {clean,filePath,filesOf,openWorkspace,memoryDriver,recordPath} from '../docs/development-center/workspace.mjs'
+import {github,sync} from '../docs/development-center/sync.mjs'
+import {hub} from './portal-stage.cjs'
+import {journeyOf} from '../docs/development-center/labs/versions.mjs'
+import {assetLab,mainFile,refresh} from '../docs/development-center/pipeline/model.mjs'
+import {checkedView,turnaroundList,validTurnaround} from '../docs/development-center/pipeline/turnaround.mjs'
+
 const v={id:'combat-b',lab:'combat',letter:'B',name:'B',note:'x',scope:'both',mechanic:{a:1},design:{b:2},stage:'prototype'}
 const now=await contentHash(v),yes=(to,id,more={})=>({type:'approval',id,lab:'combat',version:v.id,to,verdict:to,content:now,clears:[],...more}),stop=(id,verdict='withdrawn',more={})=>({type:'approval',id,lab:'combat',version:v.id,to:verdict==='rejected'?'rejected':'iteration',verdict,...more})
 const status=async(...r)=>(await verdict(v,r)).status
@@ -43,4 +49,91 @@ test('The log tells what happened to a model',async()=>{
   const ws=await openWorkspace(memoryDriver());await ws.save('asset',{id:'asset-one',title:'Titan',category:'architecture'});await ws.save('version',{id:'version-one',lab:'assets',asset:'asset-one',letter:'A',name:'Titan',by:'Eieren',files:[]})
   await ws.save('approval',{lab:'assets',version:'version-one',versionName:'A · Titan',to:'rejected',verdict:'rejected',comment:'Tynnere bein'});await ws.save('approval',{lab:'game',version:'pr-7',versionName:'Endring 7',to:'release',verdict:'signed'});await ws.save('version',{id:'combat-b',lab:'combat',stage:'testing'})
   const l=fromWorkspace(ws),t=l.map(x=>x.title);assert.ok(t.includes('Titan · Versjon A lagt til'));assert.ok(t.includes('Titan · Versjon A: Endringer ønsket'));assert.ok(t.includes('Endring 7 signert'));assert.equal(l.length,3);assert.equal(l.find(x=>x.text==='Tynnere bein').link,'#modell/asset-one?v=version-one')
+})
+
+// One owner decision per set of four model references. Use synthetic files only.
+async function fixture(ws,age='baby',letter='A'){
+  const files=[],date='2026-01-01T12:00:00.000Z'
+  for(const view of ['front','left','back','right']){
+    const blob=new Blob([age+view]),hash=await ws.addFile(blob)
+    files.push({role:'view',view,hash,bytes:blob.size,ext:'png',name:view+'.png'})
+  }
+  return clean({type:'version',id:'version-classic-'+age+'-turn-'+letter.toLowerCase(),lab:'assets',kind:'turnaround',arch:'classic',age,
+    name:'Classic · '+(age==='baby'?'Baby':'Juvenile'),letter,stage:'testing',by:'ChatGPT',added:date,updated:date,files})
+}
+
+test('two private view sets survive clean and use the normal file store without model assets',async()=>{
+  const ws=await openWorkspace(memoryDriver())
+  assert.equal(turnaroundList(ws),null)
+  for(const age of ['baby','young']){
+    const v=await fixture(ws,age)
+    assert.equal(recordPath(v),'workspace/version/version-classic-'+age+'-turn-a.json')
+    await ws.save('version',v)
+    const stored=ws.get(v.id)
+    assert.equal(validTurnaround(stored),true)
+    assert.equal(mainFile(stored),undefined)
+    assert.deepEqual(filesOf(stored),v.files)
+    for(const f of v.files){
+      assert.equal(filePath(f),'files/'+f.hash+'.png')
+      const b=await checkedView(ws,f)
+      assert.equal(b.type,'image/png')
+      assert.equal(await b.text(),age+f.view)
+    }
+  }
+  assert.equal(ws.all('asset').length,0)
+  assert.equal(ws.all('approval').length,0)
+})
+
+test('no approval on the wrong age, version, type, file order, or duplicate views',async()=>{
+  const v=await fixture(await openWorkspace(memoryDriver())),[a,b,c,d]=v.files
+  for(const patch of [{age:'young'},{age:'juvenile'},{kind:'model'},{lab:'other'},{arch:'wyvern'},{letter:'B'},{name:'Classic · Juvenile'},{asset:'other'},
+    {files:[a,b,c]},{files:[b,a,c,d]},{files:[a,b,c,d,a]},...[{hash:a.hash},{hash:'broken'},{role:'model'},{view:'left'},{bytes:0},{ext:'svg'}].map(change=>({files:[a,b,c,{...d,...change}]}))])
+    assert.equal(validTurnaround({...v,...patch}),false,JSON.stringify(patch))
+})
+
+test('cached bytes are checked against both size and hash before display',async()=>{
+  const ws=await openWorkspace(memoryDriver()),v=await fixture(ws),[f]=v.files
+  await assert.rejects(checkedView(ws,{...f,bytes:f.bytes+1}),/stemmer ikke/)
+  await assert.rejects(checkedView({file:async()=>new Blob(['x'.repeat(f.bytes)])},f),/stemmer ikke/)
+})
+
+test('the ordinary owner ledger covers one exact set and supports withdrawal',async()=>{
+  const ws=await openWorkspace(memoryDriver()),a=await fixture(ws),b=await fixture(ws,'baby','B'),y=await fixture(ws,'young')
+  for(const v of [a,b,y])await ws.save('version',v)
+  const decision={lab:'assets',version:a.id,from:'testing',to:'approved',verdict:'approved',content:await contentHash(a)}
+  await ws.save('approval',decision)
+  await refresh(ws)
+  const status=v=>journeyOf(ws,v.id,assetLab).status
+  assert.deepEqual([a,b,y].map(status),['approved','none','none'])
+  for(const patch of [{age:'young'},{files:a.files.toReversed()},{files:[y.files[0],...a.files.slice(1)]}]){
+    const result=await verdict({...a,...patch},ws.all('approval'))
+    assert.equal(result.status,'none')
+    assert.equal(result.problem,'changed')
+  }
+  await ws.save('approval',{lab:'assets',version:a.id,from:'approved',to:'iteration',verdict:'withdrawn'})
+  await refresh(ws)
+  assert.equal(status(a),'none')
+})
+
+test('sync moves all four files and round-trips an owner response between devices',async()=>{
+  const remote=hub(),api=github('test/refs','fake',async(url,{method,body})=>{
+    let response
+    await remote.serve({request:()=>({url:()=>url,method:()=>method,postData:()=>body}),
+      fulfill:r=>{response=new Response(r.body,{status:r.status})}})
+    return response
+  })
+  const studio=await openWorkspace(memoryDriver()),phone=await openWorkspace(memoryDriver())
+  const v=await studio.save('version',await fixture(studio,'young'))
+  assert.equal((await sync(studio,api)).files,4)
+  await sync(phone,api)
+  const copy=phone.get(v.id)
+  assert.ok(validTurnaround(copy))
+  for(const f of copy.files){
+    assert.equal(await phone.hasFile(f.hash),false)
+    await phone.keepFile(f.hash,await api.call('/contents/'+filePath(f),'GET',null,true))
+    assert.equal(await (await checkedView(phone,f)).text(),'young'+f.view)
+  }
+  await phone.save('approval',{lab:'assets',version:copy.id,to:'approved',verdict:'approved',content:await contentHash(copy)})
+  await sync(phone,api);await sync(studio,api);await refresh(studio)
+  assert.equal(journeyOf(studio,v.id,assetLab).status,'approved')
 })
