@@ -130,3 +130,90 @@ test('the new finish is reversible and shares the smile coordinates without affe
   }
   assert.equal(keys.size, 3)
 })
+
+function paintedFace(gaze?: boolean) {
+  const { mesh } = fixture()
+  const material = mesh.material
+  const original = material.onBeforeCompile
+  const face = attachFace(mesh, {
+    center: [2.516, 3.488],
+    radii: [0.286, 0.188],
+    slope: -0.57,
+    side: 0.13,
+    color: '#ce422c',
+    ...(gaze === undefined ? {} : { gaze }),
+  })
+  const shader = {
+    uniforms: {},
+    vertexShader: T.ShaderLib.standard.vertexShader,
+    fragmentShader: T.ShaderLib.standard.fragmentShader,
+  } as T.WebGLProgramParametersWithUniforms
+  material.onBeforeCompile(shader, {} as T.WebGLRenderer)
+  const blink = shader.uniforms.blinkAmount
+  assert.ok(blink)
+  return { mesh, face, shader, material, original, blink }
+}
+
+test('painted gaze is isolated by profile and actor, uses the existing map and restores the material', () => {
+  const legacy = paintedFace()
+  const modern = paintedFace(true)
+  const second = paintedFace(true)
+  assert.equal(legacy.shader.uniforms.eyeLook, undefined)
+  assert.doesNotMatch(legacy.shader.fragmentShader, /irisUV/)
+  assert.notEqual(modern.material.customProgramCacheKey(), legacy.material.customProgramCacheKey())
+  assert.equal(modern.mesh.children.length, 1)
+  assert.match(
+    modern.shader.fragmentShader,
+    /#define vMapUv irisUV\s+#include <map_fragment>\s+#undef vMapUv/,
+  )
+  assert.match(T.ShaderChunk.map_fragment, /texture2D\( map, vMapUv \)/)
+  modern.face.pose('curious', 0.1)
+  assert.ok(modern.shader.uniforms.eyeLook?.value.x > 0)
+  assert.equal(second.shader.uniforms.eyeLook?.value.x, 0)
+  legacy.face.pose('startle', 0.08)
+  assert.equal(legacy.blink.value, 0)
+  legacy.face.update(2.7)
+  assert.equal(legacy.blink.value, 1)
+  for (const { face, material, original } of [legacy, modern, second]) {
+    face.dispose()
+    assert.equal(material.onBeforeCompile, original)
+  }
+})
+
+test('scrubbing sets the full expression and a manual blink still runs on a paused frame', () => {
+  const { face, shader, blink } = paintedFace(true)
+  const look = shader.uniforms.eyeLook?.value
+  assert.ok(look instanceof T.Vector3)
+  face.pose('startle', 0.12 / 1.5)
+  assert.equal(blink.value, 1)
+  face.pose('startle', 0.38 / 1.5)
+  assert.equal(blink.value, 0)
+  assert.equal(look.z, 1)
+  face.pose('idle', 0.2)
+  const fixed = look.clone()
+  assert.ok(fixed.x < 0)
+  face.trigger()
+  face.update(0.1)
+  face.pose('idle', 0.2)
+  assert.equal(blink.value, 1)
+  face.update(0.2)
+  assert.equal(blink.value, 0)
+  assert.equal(face.active, false)
+  assert.deepEqual(look, fixed)
+  face.pose('idle', 1.95 / 6)
+  assert.equal(blink.value, 1)
+  face.update(0.6)
+  assert.equal(blink.value, 1)
+  face.pose('idle', 0.2)
+  assert.equal(blink.value, 0)
+  assert.deepEqual(look, fixed)
+  for (const clip of ['idle', 'walk', 'bite', 'flap', 'curious', 'startle', 'any-future-clip']) {
+    for (const phase of [0, 1]) {
+      face.pose('curious', 0.1)
+      face.pose(clip, phase)
+      assert.equal(blink.value, 0)
+      assert.equal(look.length(), 0)
+    }
+  }
+  face.dispose()
+})

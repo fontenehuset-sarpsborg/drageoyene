@@ -43,6 +43,7 @@ const packed = wanted.map((key) => {
     eyes: Object.hasOwn(eyes, sha) ? eyes[sha as keyof typeof eyes] : undefined,
     title: title[key] ?? id,
     walkSpeed: entry.walkSpeed,
+    motions: entry.clips,
     glb: bytes.toString('base64'),
   }
 })

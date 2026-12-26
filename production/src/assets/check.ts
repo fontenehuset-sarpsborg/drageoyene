@@ -83,6 +83,10 @@ export function checkDragon(
     // Blender reports in milliseconds, while the GLB retains fractions of a frame.
     else if (!Number.isFinite(c.seconds) || c.seconds <= 0 || Math.abs(c.seconds - seconds) > 0.001)
       findings.push({ level: 'error', id: 'report-duration', text: `Wrong duration for clip: ${name}` })
+    if (c && (typeof c.loop !== 'boolean' || (name === 'idle' && !c.loop)))
+      findings.push({ level: 'error', id: 'report-loop', text: `Invalid loop flag: ${name}` })
+    if (c && c.hitAt !== undefined && (c.loop || !Number.isFinite(c.hitAt) || c.hitAt <= 0 || c.hitAt > 1))
+      findings.push({ level: 'error', id: 'report-hit', text: `Expected a single impact at (0, 1]: ${name}` })
   }
   for (const name of reported.keys()) {
     if (!seen.has(name))

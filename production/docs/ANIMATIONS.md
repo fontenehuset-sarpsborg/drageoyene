@@ -1,0 +1,42 @@
+# Legg til en bevegelse på samme skjelett
+
+Classic 2.5 er det godkjente utgangspunktet. 2.6 er en egen prøve. Kropp, tekstur, skjelett, vekter og de tre tidligere klippene for gange, bitt og vingeslag er bevart i både mobilfilen og 4K-utgaven.
+
+| Klipp i 2.6 | Spill av | Se etter |
+| --- | --- | --- |
+| `idle` | Gjenta i 6 s per runde | To ulike åndedrag. Brystet løfter seg, en liten snusing følger, og halen kommer litt etter. |
+| `curious` | Én gang i 3 s | Øynene snur først. Hodet tipper, kjeven åpner seg litt og hodet retter seg opp. Prøv 43 %. |
+| `startle` | Én gang i 1,5 s | Dyret blunker ved 8 %, trekker hodet tilbake og løfter vingespissene ved 25 %. |
+| `walk`, `flap` | Gjenta | Kontroller fotkontakt og vingeutslag. |
+| `bite` | Én gang | Kjeven er åpen ved 31 %. Treffet ligger ved 46 %. |
+
+Playground i Dev Studio gjentar alle klipp for inspeksjon. Ved sammenligning følger begge samme andel av bevegelsen. Modellen som mangler klippet, står i ro. Den separate avspilleren i `apps/playground` følger registerets `loop` og går tilbake til `idle` etter en enkeltreaksjon.
+
+## Slik gjorde vi det
+
+Arbeid i `production`. Private filer blir i `private/` eller utenfor repoet. Kjør på en ny utmappe. Gjenbruk til en annen asset krever eierens gjeldende svar for nøyaktig grunnversjon i Asset Pipeline.
+
+```sh
+mkdir -p private/neste
+npm run clips -- private/base.glb private/bevegelser.glb private/neste/classic-adult-base.glb idle curious startle
+```
+
+Siste argumenter er klippnavn. For et nytt haleangrep kan listen være bare `tail-swipe`. Verktøyet legger til nye navn og erstatter bare valgte eksisterende navn. Det overskriver aldri utfilen. Bruk samme kommando med 4K-grunnfilen i en egen mappe for arbeidsutgaven.
+
+1. Bak animasjonen til vanlige lokale transformasjoner på navngitte ledd. Bruk samme bein, foreldre og hvileposisjon. Verktøyet avviser andre skjeletter. Det leser selvstendige GLB-filer med ett skjelett uten utvidelser eller spredte datafelt. Første bilde starter ved null. Hold potene i ro når de bærer vekt.
+2. Mål den nye filen og overgangene. Lag en ny `.report.json` med riktig fingeravtrykk, varighet, bakkekontakt og avstand mellom start og slutt for løkker. Se den private oppskriften i `rigged/2026-12-26-classic-26/`. For et tenkt engangsangrep på 0,9 s med treff etter 0,54 s brukes `loop: false` og `hitAt: 0.6`. Trefftidspunktet er en andel av klippet.
+3. Kjør `npm run assets -- private/neste` før `npm run assets -- private/neste --manifest data/assets.json`. En ny fil får en ny versjon. Behold tidligere filer og avgjørelser. Kjør `npm run playground -- private/neste private/prove.html`. Nye navn vises automatisk i begge visere. I en flokk vises bare felles klipp.
+4. Kontroller blikket fra begge sider. Øynene er malt på modellen. Bevegelse og blunk legges på i viserne. Behold kalibreringen i `data/eyelids.json` for den gamle filen og legg til ny SHA etter kontroll av form og UV. Nye klipp får nøytralt blikk hvis de mangler egne tider i `apps/playground/gaze.ts`.
+5. Sammenlign med konseptarket og grunnversjonen. Se nærbilder, hele silhuetten, kontakt med bakken og avbrutte klipp. Følg [gjennomgangen](AUTOMATION.md) før levering.
+
+## Kobling til kamp senere
+
+```ts
+const dragon = await load(bytes, entry.walkSpeed, eyes, entry.clips)
+const unit = actor(dragon, false, (clip) => showImpact(clip))
+unit.play('bite')
+// Kall én gang per bilde med tiden siden sist, i sekunder.
+unit.update(dt)
+```
+
+`actor` blander bevegelser i opptil 0,2 s. Et engangsklipp med `hitAt` gir ett signal når avspillingen passerer tidspunktet, også ved et langt bilde. Et avbrudd før treffet fjerner signalet. Et nytt kall til `play` starter klippet på nytt. Bruk signalet til å samordne bilde og effekt. Kampreglene skal selv avgjøre skade og utfall, uavhengig av bildefrekvens. Flere treff per klipp, bevegelse mot et mål og angrepsregler er fortsatt åpne valg.

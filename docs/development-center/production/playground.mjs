@@ -7,7 +7,8 @@ import {approvalPanel} from '../labs/approval-panel.mjs'
 import {validReview} from './review.mjs'
 import {readCatalogue,route,key,title,register,privateFile,matches,matchesAsset} from './registry.mjs'
 
-const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',flight:'Flukt',strike:'Angrep'}
+const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',flight:'Flukt',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
+const labelFor=n=>Object.hasOwn(moves,n)?moves[n]:n
 const button=(label,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},label)
 const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>choose(list.find(m=>key(m)===e.target.value))},
   blank&&el('option',{value:''},blank),list.map(m=>el('option',{value:key(m),selected:m===value},"v"+m.version+" · "+m.label))))
@@ -45,14 +46,14 @@ export function playground(q,id){
     const alternatives=versions.filter(x=>x!==m).sort((a,b)=>Number(b.id===m.id)-Number(a.id===m.id))
     const previous=alternatives.find(x=>x.id===m.id&&x.version<m.version)
     const panel=el('div',{class:'rig-stage'}),answer=el('div',{class:'rig-answer'})
-    const target=m.id===focus?.id?catalog.pose:null
+    const target=m.id===focus?.id&&m.clips.some(c=>c.name===catalog.pose?.clip)?catalog.pose:null
     const picks=other?[m,other]:[m]
     const slots=picks.map(()=>el('div',{class:'rig-source'})),ready=new Map()
     fill(page,el('div',{class:'rig-title'},el('h1',{},'Playground'),el('a',{href:'#vurdering'},'Vurdering ›')),
       el('div',{class:'rig-chooser'},pick('Modell',versions,m,x=>{location.hash=route(x,x===other?null:other)}),
         pick('Sammenlign med',alternatives,other,x=>{location.hash=route(m,x)},'Vis alene')),
       !other&&previous&&el('a',{class:'button',href:route(m,previous)},'Sammenlign med v'+previous.version),
-      target&&el('p',{class:'rig-task'},catalog.heading,' ',moves[target.clip]||target.clip,' ved ',Math.round(target.position*100),' %.'),
+      target&&el('p',{class:'rig-task'},catalog.heading,' ',labelFor(target.clip),' ved ',Math.round(target.position*100),' %.'),
       el('div',{class:'rig-sources'},slots),panel,answer,
       el('div',{class:'rig-tools'},el('a',{href:'#factory'},'Dragon Factory'),el('a',{href:'#pipeline'},'Asset Pipeline'),el('a',{href:'#logg'},'Logg')),
       syncBar(ws))
@@ -93,9 +94,12 @@ export function playground(q,id){
           }
           const clipper=el('div'),time=el('div'),pct=el('span',{class:'rig-percent'})
           let clip='',position=0
-          const common=box.clips().filter(n=>!box.lacks(n).length)
+          const available=box.clips(),missing=el('p',{class:'fine',role:'status'})
           function select(n,pos){
             clip=n;box.clip(n)
+            const absent=box.lacks(n)
+            missing.hidden=!absent.length
+            missing.textContent=absent.length?absent.join(', ')+' mangler denne bevegelsen og står i ro.':''
             if(pos!=null)box.seek(pos)
             else box.play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
             const slider=player({play:v=>box.play(v),seek:x=>box.seek(x),follow:f=>box.follow((x,on)=>{
@@ -104,20 +108,20 @@ export function playground(q,id){
             position=Math.round((pos||0)*100);pct.textContent=position+' %'
             if(pos!=null)box.seek(pos)
             fill(time,slider)
-            fill(clipper,choices('Bevegelse',common.map(x=>[x,moves[x]||x]),n,x=>select(x),'wrap'))
+            fill(clipper,choices('Bevegelse',available.map(x=>[x,labelFor(x)]),n,x=>reveal(()=>select(x))(),'wrap'))
           }
-          const pose=target&&common.includes(target.clip)?target:null
+          const pose=target&&available.includes(target.clip)?target:null
           const reset=()=>{box.view('threequarter');box.zoom(1.18);if(pose)select(pose.clip,pose.position)}
-          if(!common.length)throw Error('Ingen felles bevegelser. Velg en annen sammenligning.')
+          if(!available.length)throw Error('Modellen har ingen bevegelser.')
           reset()
-          if(!pose)select(common[0])
+          if(!pose)select(available[0])
           const titleText=el('div',{class:'rig-title'},el('strong',{},other?'Felles tidslinje':title(m)),pct)
           const showPaint=textures=>{
             box.settings({textures})
             material.textContent=textures?'Uten farger':'Vis farger'
           }
           const material=button('Uten farger',reveal(()=>showPaint(!box.current.textures)))
-          const controls=el('div',{class:'rig-controls'},titleText,time,clipper,
+          const controls=el('div',{class:'rig-controls'},titleText,missing,time,clipper,
             choices('Hastighet',[[.25,'¼'],[.5,'½'],[1,'Vanlig']],1,x=>box.speed(Number(x))),
             el('div',{class:'actions'},box.canFocusFace()&&button('Ansikt',reveal(()=>box.view('face'))),
               box.canFocusFace()&&button('Hele dragen',reveal(()=>{box.view('threequarter');box.zoom(1.18)})),
@@ -126,13 +130,14 @@ export function playground(q,id){
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
               button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
             el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':'',
+              picks.some(x=>key(x)==='classic-adult-base@6')?' Classic 2.6 er v6. Prøv «Nysgjerrig» og «Skvetter». Velg «Ansikt» for å se blikket. Her gjentas klippene så du kan studere dem.':
               picks.some(x=>key(x)==='classic-adult-base@5')?' Classic 2.5 er v5. Velg «Ansikt» og «Bitt». Kjeven er åpen ved 31 % og lukker ved 46 %. Blunk legges til i viseren.'+(picks.some(x=>key(x)==='classic-adult-base@4')?' Classic 2.4 er v4 og har fast kjeve.':''):
               picks.some(x=>key(x)==='classic-adult-base@4')?' Classic 2.4 er v4. Velg «Uten farger» for å se vingefestet. Øyne og smil er malt på modellen. Viseren legger til blunk.'+(picks.some(x=>key(x)==='classic-adult-base@3')?' Classic 2.1 er v3.':''):
               picks.some(x=>key(x)==='classic-adult-base@3')?' Classic 2.1 er v3. Velg «Uten farger» for å se formen. Blunk viser fargene igjen. Øyne, smil, tenner og fargejusteringer ligger i viseren.':
               picks.some(x=>key(x)==='classic-adult-base@2')?' På Classic v2 legger viseren til øyne, smil og tenner. GLB-filen har originalteksturen på 2048 × 2048.':''))
           fill(panel,host,controls)
           const version=ready.get(m)
-          const context=()=>title(m)+' · '+(moves[clip]||clip)+' · '+position+' %'+(other?' · mot '+title(other):'')
+          const context=()=>title(m)+' · '+labelFor(clip)+' · '+position+' %'+(other?' · mot '+title(other):'')
           await refresh(ws)
           if(!live())return
           const guard=()=>live()&&picks.every(model=>{

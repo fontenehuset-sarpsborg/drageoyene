@@ -35,6 +35,10 @@ Følg [fullmakten](../../AGENTS.md) for hver versjon. En annen agent kontrollere
 
 Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok noen minutter per drage og kan trolig foreslås automatisk senere.
 
+## Nye bevegelser
+
+[Oppskriften for animasjoner](ANIMATIONS.md) viser hvordan man legger inn klipp på et eksisterende skjelett, tar vare på teksturene og kobler treff til avspillingen. Classic 2.6 er første prøve.
+
 ## Status etter prøvene 25. og 26. desember
 
 **Virker:**

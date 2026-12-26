@@ -5,8 +5,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 ## Eieren
 
 | Dato | Beslutning |
-| 26.12.2026 | Eieren har godkjent Classic 2.5 som utgangspunkt. Neste versjon skal få personlighet og kroppsspråk, og det skal være enkelt å legge til nye animasjoner når vi starter med kamp. |
 | --- | --- |
+| 26.12.2026 | Eieren har godkjent Classic 2.5 som utgangspunkt. Neste versjon skal få personlighet og kroppsspråk, og det skal være enkelt å legge til nye animasjoner når vi starter med kamp. |
 | 26.12.2026 | Eieren ønsker automatisk oppdatert Dragon Isles Dev Studio, med et Classic 2.5-inspirert ikon og valgfri tilkobling uten Face ID. Eieren godkjenner den konkrete assetversjonen før den gjenbrukes til andre assets. AI kan fortsatt utvikle og kvalitetssikre samme asset og håndtere rutinearbeid. |
 | 26.12.2026 | Classic skal ha en jevn overflate. Prioriter kvalitet og et nett som fungerer i bevegelse. Tripo med firkanter er aktuelt hvis vi trenger en ny modell. |
 | 26.12.2026 | Classic 2.0 først. Forbedre uttrykk og tekstur fra originalmodellen med konseptarket som fasit før vi bruker nye Tripo-kreditter. |

@@ -17,7 +17,7 @@ export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0
 // "Fly", "Flight" and "flight_loop" are the same movement in two files.
 const moves:[string,RegExp][]=[['strike',/strike|attack|bite|angrep/i],['flight',/fl(y|ight)|glide|hover/i],['walk',/walk|gå\b/i],['idle',/idle|rest|stand|hvile/i]]
 const move=(n:string)=>moves.find(m=>m[1].test(n))?.[0]??n.toLowerCase()
-const own=(p:Pane,n:string|null)=>n==null?null:p.names.includes(n)?n:p.names.find(x=>move(x)===move(n))??null
+
 const {PI,sin,cos,max,min,hypot}=Math,deg=PI/180
 export const defaults={projection:'perspective',background:'sky',light:'studio',wireframe:false,textures:true,box:false,bones:false,ground:true,same:true}
 export type Settings=typeof defaults
@@ -39,6 +39,10 @@ export function createInspector(){
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
   let syncPhase=false,portrait=false
+  // The production timeline uses stable clip keys. Heuristics for imported
+  // files would e.g. collapse "bite" and "bite-heavy" into a single move.
+  const key=(n:string)=>syncPhase?n:move(n)
+  const own=(p:Pane,n:string|null)=>n==null?null:p.names.includes(n)?n:p.names.find(x=>key(x)===key(n))??null
   const still=matchMedia('(prefers-reduced-motion: reduce)');playing=!still.matches
   let listen:(p:number,playing:boolean)=>void=()=>{}
   const scenes=[0,1].map(()=>{
@@ -64,7 +68,7 @@ export function createInspector(){
       source.clips.forEach((c,i)=>{let n=c.name||'Animasjon '+(i+1);while(byName.has(n))n+=' ’';byName.set(n,c)})
       list=[...byName.keys()];length=n=>byName.get(n)?.duration||1
       let now:T.AnimationAction|null=null,name:string|null=null
-      play=(n,t)=>{const c=n!=null?byName.get(n):undefined;if((c?n:null)!==name){mixer.stopAllAction();now=c?mixer.clipAction(c):null;now?.play();name=c?n:null}if(now){now.time=t%(now.getClip().duration||1);mixer.update(0)}}
+      play=(n,t)=>{const c=n!=null?byName.get(n):undefined;if((c?n:null)!==name){mixer.stopAllAction();now=c?mixer.clipAction(c):null;now?.play();name=c?n:null}if(now){const d=now.getClip().duration||1;now.time=t%d;mixer.update(0);blink?.pose(name||'',now.time/d)}else blink?.pose('',0)}
     }else if(source.type==='dragon'){
       const rig=makeDragon(source.id,!!source.small,source.stage);root=rig.root;list=source.stage===2?Object.keys(DURATION):['idle'];length=n=>(DURATION as any)[n]||3
       play=(n,t)=>{const c=(n&&list.includes(n)?n:'idle') as keyof typeof DURATION,d=(DURATION as any)[c]||3;rig.pose(c,t%d,t%d/d)}
@@ -127,7 +131,9 @@ export function createInspector(){
     panes.forEach((p,i)=>{
       if(!p)return
       const S=scenes[i],centre=mid[i].clone(),right=new T.Vector3(cos(a),0,-sin(a)),up=new T.Vector3(-sin(b)*sin(a),cos(b),-sin(b)*cos(a))
-      const move=own(p,clip);p.play(move,move&&phase!==null?phase*p.length(move):clock)
+      const selected=own(p,clip)
+      if(syncPhase&&clip&&!selected)p.play(own(p,'idle'),0)
+      else p.play(selected,selected&&phase!==null?phase*p.length(selected):clock)
       const ground=p.box.min.y*p.home.scale.x;S.floor.position.set(centre.x,ground,centre.z);S.floor.scale.setScalar(r*2);S.grid.position.set(0,ground+.0005*r,0)
       const step=10**Math.round(Math.log10(r/6));S.grid.scale.setScalar(step)
       // Follow the bone instead of keeping the original centre through a bite.
@@ -211,7 +217,7 @@ export function createInspector(){
     canFocusFace:()=>panes.some(p=>p?.blink)&&panes.every(p=>!p||p.blink),
     view(name:string){if(name==='face'||name==='threequarter')portrait=name==='face'&&api.canFocusFace()
       ;[yaw,pitch]=portrait&&name==='face'?[34,3]:views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
-    clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>move(m)===move(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
+    clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>key(m)===key(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
     clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,
     size:(i=0)=>panes[i]?.size.toArray()??null,

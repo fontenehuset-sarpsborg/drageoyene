@@ -222,6 +222,72 @@
       ]
     },
     {
+      "id": "classic-adult-base",
+      "version": 6,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "85039dd81206aefbbc7f7e5d99d246c07a5287b70509a569b57c359a54486e36",
+        "bytes": 1836184
+      },
+      "source": {
+        "sha256": "27309e5792c166b3377f4e2c162e119423ddd918a6fb355b639cd9d0aa737707"
+      },
+      "origin": "Classic 2.5 from our own Tripo reference, with local motion on the original rig",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 12776,
+      "walkSpeed": 0.644,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        },
+        {
+          "name": "curious",
+          "seconds": 3,
+          "loop": false
+        },
+        {
+          "name": "startle",
+          "seconds": 1.5,
+          "loop": false
+        }
+      ],
+      "review": {
+        "key": "classic-adult-base@6",
+        "sha256": "85039dd81206aefbbc7f7e5d99d246c07a5287b70509a569b57c359a54486e36",
+        "author": "Classic 2.6 · animasjon og blikk",
+        "reviewer": "Uavhengig kontroll · review26",
+        "status": "approved",
+        "attempts": 3,
+        "technical": true,
+        "visual": true,
+        "reason": "Blikket leder hodet og vingene løfter seg når dragen skvetter. Uttrykket er tydelig mot v5 og konseptarket. De faste brynene er fortsatt bestemte forfra. Gjelder denne animasjonsprøven.",
+        "evidence": "Samme utsnitt og seks klipp i Chromium. Hodets vinkelutslag i hvile gikk fra 1,54° til 9,67°. Samme form, vekter og tekstur. Ingen kryss i 1 330 poseringer og 1 800 prøver i overganger. 2K gir varsel. Fysisk telefon gjenstår."
+      }
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",

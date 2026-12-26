@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { gazeMap, sampleGaze } from './gaze.ts'
 
 // Measurements in model space, before bones move the head. Only the calibrated
 // file receives this shader. Each eye crosses texture seams in different places.
@@ -8,6 +9,7 @@ export type Eyelids = {
   slope: number
   side: number
   color: string
+  gaze?: boolean
 }
 
 const uniform = <V>(value: V): T.IUniform<V> => ({ value })
@@ -18,11 +20,20 @@ export function closure(t: number) {
 }
 
 // The standalone playground and the portal use the same timing and uniform.
-export function blinkClock() {
+export function blinkClock(expressive = false) {
   const amount = uniform(0)
-  let timer = -2.6
+  const look = expressive ? uniform(new T.Vector3()) : undefined
+  const rest = expressive ? Number.NEGATIVE_INFINITY : -2.6
+  let timer = rest
+  let automatic = 0
   return {
     amount,
+    look,
+    pose(clip: string, phase: number) {
+      if (!look) return
+      automatic = closure(sampleGaze(clip, phase, look.value))
+      amount.value = Math.max(closure(timer), automatic)
+    },
     get active() {
       return timer >= 0
     },
@@ -31,15 +42,24 @@ export function blinkClock() {
     },
     update(dt: number) {
       timer += dt
-      if (timer > 0.26) timer -= 4.37
-      amount.value = closure(timer)
+      if (timer > 0.26) timer = expressive ? rest : timer - 4.37
+      amount.value = Math.max(closure(timer), automatic)
     },
   }
 }
 
-export function eyelids(material: T.MeshStandardMaterial, shape: Eyelids, amount: T.IUniform<number>) {
+export function eyelids(
+  material: T.MeshStandardMaterial,
+  shape: Eyelids,
+  amount: T.IUniform<number>,
+  look?: T.IUniform<T.Vector3>,
+) {
+  const before = material.onBeforeCompile
+  const key = material.customProgramCacheKey
+  if (look) material.customProgramCacheKey = () => 'painted-iris-v1'
   material.onBeforeCompile = (shader) => {
     shader.uniforms.blinkAmount = amount
+    if (look) shader.uniforms.eyeLook = look
     shader.uniforms.lidColor = uniform(new T.Color(shape.color))
     const c = Math.cos(shape.slope),
       s = Math.sin(shape.slope)
@@ -62,6 +82,7 @@ export function eyelids(material: T.MeshStandardMaterial, shape: Eyelids, amount
       )
     shader.fragmentShader =
       `
+       ${look ? 'uniform vec3 eyeLook;' : ''}
        uniform float blinkAmount;
        uniform vec3 lidColor, eyeOrigin;
        varying vec3 vLid;
@@ -69,7 +90,7 @@ export function eyelids(material: T.MeshStandardMaterial, shape: Eyelids, amount
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
-       #include <map_fragment>
+       ${look ? gazeMap : '#include <map_fragment>'}
        if (blinkAmount > 0.0 && abs(vLid.z) > eyeOrigin.z && dot(vLid.xy,vLid.xy) < 1.0) {
           float x = vLid.x, y = vLid.y;
           float mask = 1.0 - smoothstep(0.72,1.0,length(vLid.xy));
@@ -86,5 +107,11 @@ export function eyelids(material: T.MeshStandardMaterial, shape: Eyelids, amount
        }
      `,
       )
+  }
+  material.needsUpdate = true
+  return () => {
+    material.onBeforeCompile = before
+    material.customProgramCacheKey = key
+    material.needsUpdate = true
   }
 }
