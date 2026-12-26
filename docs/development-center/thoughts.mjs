@@ -227,11 +227,11 @@ export function dashboard(){
       const shared=marked.filter(r=>shareInfo(ws,r).shared).length
       const pending=all.filter(r=>inFilter(ws,r,'ko')&&!shareInfo(ws,r).shared&&(ws.row(r.id)?.dirty||!ws.row(r.id)?.sha||shareInfo(ws,r).previousQueued)).length
       const answers=all.filter(replies).length
-      const label=info.label+(pending?' · '+pending+' venter på deling':'')
+      const label=pending?pending+' venter på deling':!c?'Bare på denne enheten':info.known?'':auto.state==='busy'?'':auto.state==='failed'?'Synkronisering feilet':auto.state==='partial'?'Delvis synkronisert':''
       const key=[label,info.known,shared,answers,!!c,auto.state].join('|')
       if(last===key)return
       last=key
-      fill(status,fine(label),link(!c?'lagring?koble':'lagring',!c?'Koble til':info.known?'Lagring':'Sjekk kobling'))
+      fill(status,label?fine(label):null,label&&link(!c?'lagring?koble':'lagring',!c?'Koble til':'Sjekk kobling'))
       fill(counts,link('ideer','Kommentarer'),link('ideer?vis=ko','AI-kø · '+(info.known&&!pending&&shared===marked.length?shared:'–')),
         link('ideer?vis=svar','AI-svar · '+(info.known?answers:answers?answers+' lokalt':'–')))
     }
@@ -248,6 +248,8 @@ export function dashboard(){
         const tasks=[...room,...history.filter(a=>a.shown==='failed'||a.shown==='waiting')]
           .filter(a=>a.shown!=='done').sort((a,b)=>priority[a.shown]-priority[b.shown])
         const top=tasks.slice(0,3)
+        // Keep at least one active job visible even when multiple jobs need attention.
+        if(!top.some(a=>a.shown==='working')){const active=tasks.find(a=>a.shown==='working');if(active)top[top.length-1]=active}
         fill(jobs,top.map(a=>{
           const m=/^\[(\d+)\/(\d+)\]\s*/.exec(a.step)
           const pct=m&&+m[2]>0&&+m[1]<=+m[2]?Math.round(100*m[1]/m[2]):null
@@ -256,7 +258,7 @@ export function dashboard(){
           return el('a',{class:'idea-job '+a.shown,href:'#kontor?oppdrag='+encodeURIComponent(a.id)},
             el('strong',{},a.task),fine(stateName[a.shown]+' · '+(old?'eldre melding · ':'')+time),
             a.step&&el('span',{},a.step.slice(m?.[0].length||0)),
-            pct!==null&&a.shown==='working'&&row(el('progress',{max:100,value:pct,'aria-label':'Rapportert fremdrift'}),fine(pct+' % · anslag')))
+            a.shown==='working'&&row(el('progress',{max:100,value:pct,'aria-label':pct===null?'Arbeid pågår, fremdrift ikke rapportert':'Rapportert fremdrift'}),fine(pct===null?'Jobber …':pct+' % · anslag')))
         }),tasks.length>top.length&&link('kontor','Vis alle ('+tasks.length+')'))
       }catch{if(connection()===c)fill(jobs,fine('Kunne ikke hente oppdrag nå.'))}
     },{interval:60000})

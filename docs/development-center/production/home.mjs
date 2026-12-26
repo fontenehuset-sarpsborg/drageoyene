@@ -26,7 +26,7 @@ function hero(c,m){
         c.unmatched?el('p',{},'Ingen test er koblet til oppgaven.'):m&&el('p',{},m.label+' · modell v'+m.version+' · '+m.clips.length+' bevegelser'),
       c.unmatched?el('a',{href:'#factory'},'Se alle modeller ›'):c.separate?(m&&el('a',{class:'rig-alternative',href:route(m)},'Se grunnmodellen i Playground ›')):
       m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
-    m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept'},portrait(m),el('span',{},'Stilreferanse')))
+    m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept',title:'Stilreferanse'},portrait(m)))
 }
 function overview(c,d,ws){
   const metrics=['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])

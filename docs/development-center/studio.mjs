@@ -94,8 +94,7 @@ export function shareInfo(ws,record){
   const shared=known&&matches
   let label=!c?(lockedConnection()?'Privat mappe låst':'Bare på denne enheten'):
     !online?'Uten nett':auto.state==='failed'?'Synkronisering feilet':auto.state==='partial'?'Delvis synkronisert':
-    known?'Sjekket '+time:'Sjekker deling …'
-  if(!known&&time)label+=' · sist sjekket '+time
+    known?'Delt mappe synkronisert':'Sjekker deling …'
   if(record){
     if(shared)label=record.state==='queued'?'Delt · klar for AI':'Delt'
     else if(matches)label='Sist delt '+time+' · kan ikke bekrefte nå'
@@ -122,7 +121,10 @@ export function syncNow(ws,progress){
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
   const work=()=>{if(connection()!==c)throw Error('Koblingen er endret.');return sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress,onHead:h=>{if(connection()===c)remote={...h,checked:Date.now(),versions:new Map(h.thoughts.map(r=>[r.id,r]))}}})}
   // One tab at a time.
-  return running??=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
+  if(running)return running
+  running=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
+  report({state:'busy',text:''})
+  return running
 }
 // Once the folder is open, everything saved goes out by itself a moment later.
 // The same picture is never sent twice, so a refusal cannot turn into a loop.
@@ -193,6 +195,38 @@ function automatic(ws){
   }
   ws.watch(schedule)
   void live.tick(true).catch(()=>{})
+}
+// Five-minute freshness window belongs to the header, not to the evidence
+// that a particular comment revision was shared. Offline/errors are explicit.
+export function headerSyncState({connected,online,state,at,pending=false,busy=false,now=Date.now()}){
+  if(!connected||!online)return 'not-synced'
+  if(busy||state==='busy')return 'syncing'
+  if(state!=='done'||pending||!Number.isFinite(at)||at<=0||now-at>300000)return 'not-synced'
+  return 'synced'
+}
+export function mountHeaderSync(ws,box){
+  if(!box)return
+  const names={synced:'Synced',syncing:'Syncing','not-synced':'Not synced'}
+  const label=box.querySelector('#header-sync-time')
+  function draw(){
+    // The header only observes the restored session. connection() migrates
+    // (and removes) legacy storage, so it must not run in a visibility timer.
+    const c=session,now=Date.now(),at=auto.at
+    const next=headerSyncState({connected:!!c,online:navigator.onLine!==false,state:auto.state,at,
+      pending:!!(c&&ws.pending(c.repo)),busy:syncInProgress(),now})
+    const minutes=at?Math.max(0,Math.floor((now-at)/60000)):null
+    const time=minutes===null?'–':minutes<1?'Nå':minutes<60?minutes+' min siden':minutes<1440?Math.floor(minutes/60)+' t siden':Math.floor(minutes/1440)+' d siden'
+    const description=names[next]+' · '+(at?'Sist sjekket '+time:'Ingen sjekk ennå')
+    box.dataset.sync=next
+    label.textContent=time
+    box.title=description;box.setAttribute('aria-label',description)
+    box.setAttribute('href',c?'#lagring':'#lagring?koble')
+  }
+  auto.watch.add(draw);const off=ws.watch(draw)
+  const timer=setInterval(draw,5000)
+  addEventListener('online',draw);addEventListener('offline',draw);document.addEventListener('visibilitychange',draw)
+  draw()
+  return ()=>{clearInterval(timer);off();auto.watch.delete(draw);removeEventListener('online',draw);removeEventListener('offline',draw);document.removeEventListener('visibilitychange',draw)}
 }
 // The model cache is independent of the metadata sync. A release may contain
 // a new model even if the private workspace commit has not changed.
@@ -307,11 +341,10 @@ function smartPanel(ws){
 // One line that says whether Claude has the latest, and gets what is new.
 export function syncBar(ws){
   const box=el('div',{class:'syncbar'})
-  const clock=t=>new Date(t).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
   function draw(){
     const open=connection(),shut=lockedConnection(),failed=auto.state==='failed'||auto.state==='partial',pending=open&&ws.pending(open.repo)
     const go=el('button',{type:'button',class:shut?'gold':null,disabled:auto.state==='busy',onclick:async()=>{go.disabled=true;try{if(!connection())await openConnection()}catch(e){said(e.message);go.disabled=false;return}quietSync(ws)}},shut?'Lås opp og hent nytt':'Hent nytt')
-    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Privat mappe er låst · appen oppdateres likevel':pending?pending+(pending===1?' endring venter':' endringer venter'):auto.at?'Automatisk · synkronisert kl. '+clock(auto.at):'Automatisk synkronisering'),go]:[el('span',{},'Modeller og kommentarer'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
+    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Privat mappe er låst · appen oppdateres likevel':pending?pending+(pending===1?' endring venter':' endringer venter'):'Automatisk synkronisering'),go]:[el('span',{},'Modeller og kommentarer'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
   }
   const mine=()=>{if(box.isConnected)draw()},off=ws.watch(mine);auto.watch.add(mine);addEventListener('hashchange',()=>{off();auto.watch.delete(mine)},{once:true})
   draw();if(connection()&&auto.state!=='busy'&&Date.now()>=auto.retryAt&&Date.now()-auto.at>120000)queueMicrotask(()=>quietSync(ws))

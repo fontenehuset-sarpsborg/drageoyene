@@ -6,7 +6,7 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storagePage,studio,syncBar,syncInProgress} from './studio.mjs'
+import {storagePage,studio,syncBar,syncInProgress,mountHeaderSync} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 import {officePage} from './office/page.mjs'
@@ -194,7 +194,7 @@ try{
   addEventListener('unhandledrejection',e=>{if(!e.reason?.save)return;e.preventDefault();document.querySelector('.alarm')?.remove();const box=el('div',{class:'alarm',role:'alert'},el('p',{},e.reason.message),el('button',{type:'button',onclick:()=>box.remove()},'Lukk'));(document.querySelector('dialog[open]')||document.body).append(box)})
   show(false)
   // Keep the shortcut name stable and start the shared workspace on every route.
-  studio().catch(e=>console.warn(e))
+  studio().then(ws=>mountHeaderSync(ws,document.querySelector('.header-sync'))).catch(e=>console.warn(e))
   registerFreshShell().catch(e=>console.warn('Dev Studio freshness worker unavailable',e))
   const loaded=document.querySelector('meta[name="studio-release"]')?.content
   let waiting=null,notice=null

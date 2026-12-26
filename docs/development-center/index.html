@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://*.data.tripo3d.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#071f40">
 <title>Dragon Isles Dev Studio</title>
-<meta name="studio-release" content="f91d9723b77cf489">
+<meta name="studio-release" content="1dba3ba50d41f600">
 <meta name="application-name" content="Dragon Isles Dev Studio">
 <meta name="apple-mobile-web-app-title" content="Dev Studio">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,7 +58,15 @@
 <body>
 <a class="skip" href="#main">Hopp til innholdet</a>
 <header>
-  <a class="brand" href="#oversikt">Dragon Isles <span>Dev Studio</span></a>
+  <a class="brand" href="#oversikt"><img src="icons/studio-192.png" width="36" height="36" alt=""><span class="brand-name"><span>Dragon Isles</span><strong>Dev Studio</strong></span></a>
+  <a class="header-sync" href="#lagring" data-sync="not-synced" aria-label="Not synced · ingen sjekk ennå">
+    <span class="sync-copy"><small>Sist sjekket</small><span id="header-sync-time">–</span></span>
+    <span class="sync-symbol" aria-hidden="true">
+      <svg class="sync-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+      <svg class="sync-busy" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>
+      <svg class="sync-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01"/></svg>
+    </span>
+  </a>
 </header>
 <nav aria-label="Hoveddeler">
   <a href="#oversikt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hjem</span></a>

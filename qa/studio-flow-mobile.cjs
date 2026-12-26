@@ -121,11 +121,31 @@ async function run(browser,base,width,height){
     assert.deepEqual(await focus.locator('.idea-job strong').allTextContents(),['Lagring feilet','Avventer valg','Tester blikk'])
     assert.equal(await focus.locator('progress').getAttribute('value'),'40')
     await focus.getByText('AI-kø · 0',{exact:true}).waitFor()
+    await a.waitForSelector('.header-sync[data-sync="synced"]')
+    assert.equal(await focus.locator('.flow-status').innerText(),'')
+    assert.doesNotMatch(await a.locator('main .syncbar').first().innerText(),/sist sjekket|synkronisert kl\./i)
+    assert.equal(await a.locator('.rig-concept').evaluate(e=>e.offsetWidth),56)
+    const states=await a.evaluate(async()=>{
+      const {headerSyncState}=await import('./studio.mjs')
+      const now=1000000,base={connected:true,online:true,state:'done',now,at:now-300000}
+      return [headerSyncState(base),headerSyncState({...base,at:now-300001}),headerSyncState({...base,state:'busy'}),headerSyncState({...base,online:false}),headerSyncState({...base,state:'failed'}),headerSyncState({...base,pending:true}),headerSyncState({...base,connected:false}),headerSyncState({...base,at:0})]
+    })
+    assert.deepEqual(states,['synced','not-synced','syncing','not-synced','not-synced','not-synced','not-synced','not-synced'])
     await shot(a,'jobs')
+    // Active work without a reported numerical milestone still gets a bar.
+    const firstJob=files[0],agentPath='agents/'+firstJob.name
+    firstJob.sha=git.seedFile(agentPath,Buffer.from(JSON.stringify({...read(agentPath),step:'Tester uten estimat'})))
+    await goto(a,'mer')
+    await a.waitForSelector('main[data-page="mer"]')
+    await goto(a,'oversikt')
+    await focus.locator('.idea-job.working progress:not([value])').waitFor()
+    assert.equal(await focus.locator('.idea-job.waiting progress').count(),0)
+    await shot(a,'jobs-indeterminate')
     await a.waitForFunction(async()=>(await import('./studio.mjs')).auto.state==='done')
     await goto(a,'bygg?modell=mill&niva=1')
     await body(a).locator('summary').first().click()
     await a.context().setOffline(true)
+    await a.waitForSelector('.header-sync[data-sync="not-synced"]')
     const save=async(text,queueIt)=>{
       await compose(a).locator('textarea').fill(text)
       if(queueIt)await compose(a).locator('input[type=checkbox]').check()
