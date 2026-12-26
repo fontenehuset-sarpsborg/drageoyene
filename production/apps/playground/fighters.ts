@@ -35,7 +35,8 @@ export function createFighters(attacker: T.Object3D, target: T.Object3D, clips: 
     const { air, outcome } = f
     const cycle = lengths.get(air ? 'hover' : 'idle') || 1
     const phase = (s: number) => euclideanModulo(s / cycle, 1)
-    const extra = f.end && !f.lethal && Number.isFinite(restSeconds) ? Math.max(0, restSeconds) : 0
+    const extra =
+      f.end && !(f.lethal && f.boss) && Number.isFinite(restSeconds) ? Math.max(0, restSeconds) : 0
     const a = f.attackerRest + extra
     let l = 0
     if (a > 0) strike.rest(air, phase(a))
@@ -43,15 +44,21 @@ export function createFighters(attacker: T.Object3D, target: T.Object3D, clips: 
     const focus = step(f.strike, 0.08, 0.36) - step(f.strike, 0.52, 0.94)
     left.pose(air, phase(a), a, l, 0.12 * focus, -0.08 * focus)
 
-    let b = f.targetRest + extra
+    let b = f.targetRest + (f.lethal ? 0 : extra)
     let r = 0
     if (outcome === 'dodge' || outcome === 'block') {
       // Defense continues through the same loop, including the release.
       r = reaction.defend(outcome, air, f.defenseTime + extra)
       b = f.defenseTime + extra
+    } else if (f.hit && f.lethal && !f.boss) {
+      r = reaction.yieldPose(air, f.impactStrength, f.reaction)
     } else if (f.landed && (f.lethal || f.reaction < 1)) {
       r = reaction.sample(air, f.impactStrength, f.lethal, f.reaction)
     } else reaction.rest(air, phase(b))
+    // The first few pixels of recoil coincide with the hit spark while
+    // the legs and wings hold. Settle into the authored reaction.
+    if (f.landed && f.sinceHit < 0.18)
+      target.position.x -= 0.15 * f.impactStrength * (1 - step(f.sinceHit, f.hold, 0.18))
     const recoil = f.landed ? Math.sin(Math.PI * step(f.reaction, 0, 0.48)) * f.impactStrength : 0
     right.pose(air, phase(b), b, r, 0.11 * focus, 0.18 * recoil)
   }

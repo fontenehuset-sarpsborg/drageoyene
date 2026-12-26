@@ -15,6 +15,8 @@ export type CombatSettings = {
   air: boolean
   /** Select a visual result in this preview. No random rolls or damage multipliers. */
   outcome?: Outcome
+  /** Only an explicitly chosen boss gets the extended fall. */
+  boss?: boolean
   /** Visual rank in this preview only. */
   level: number
   /** Both numbers use max HP, never remaining HP, as their denominator. */
@@ -39,30 +41,38 @@ export function combatFrame(settings: CombatSettings, seconds: number) {
   // A critical can accent the recoil without counting damage twice.
   const impactStrength = outcome === 'critical' ? severity + 0.42 * severity * (1 - severity) : severity
   const lethal = damage >= startHealth
-  const actionSeconds = attack === 'dash' ? 1.44 : 1.8
+  const boss = settings.boss === true
+  const actionSeconds = attack === 'dash' ? 1.05 : 1.24
   const hitAt = strikeAt * actionSeconds
   // Contact is fixed for each move. Damage cannot change the attacker's clock.
   const hold =
     outcome === 'dodge'
       ? 0
       : outcome === 'block'
-        ? 0.115
+        ? 0.068
         : outcome === 'critical'
-          ? 0.14
+          ? 0.085
           : attack === 'dash'
-            ? 0.078
-            : 0.098
+            ? 0.042
+            : 0.055
   // One stroke of the 1.6 s hover loop takes 0.8 s. A shorter flinch would
   // accelerate both wings, making the smallest hit look more violent.
-  const flinch = air ? 0.8 + 0.46 * severity : 0.46 + 0.8 * Math.sqrt(severity)
-  const recoverySeconds = defended ? 0.92 : lethal ? (air ? 2.04 : 1.78) : flinch
-  const duration = Math.max(actionSeconds, hitAt + recoverySeconds) + hold + (lethal ? 0.38 : 0.54)
+  const flinch = air ? 0.8 + 0.16 * severity : 0.33 + 0.5 * Math.sqrt(severity)
+  const fall = boss ? (air ? 2.04 : 1.78) : air ? 0.41 : 0.36
+  const recoverySeconds = defended ? 0.92 : lethal ? fall : flinch
+  const duration =
+    Math.max(actionSeconds, hitAt + recoverySeconds) + hold + (lethal ? (boss ? 0.38 : 0.12) : 0.34)
   const time = limit(seconds, 0, duration)
   const hit = time >= hitAt
   const sinceHit = time - hitAt
   const elapsed = Math.max(0, sinceHit - hold)
   const strike = hit ? Math.min(1, strikeAt + elapsed / actionSeconds) : time / actionSeconds
+  const reaction = unit(elapsed / recoverySeconds)
+  const fade = lethal && !boss ? unit((reaction - 0.36) / 0.64) : 0
   return {
+    visibility: 1 - fade * fade * (3 - 2 * fade),
+    boss,
+    actionSeconds,
     attack,
     air,
     outcome,
@@ -85,7 +95,7 @@ export function combatFrame(settings: CombatSettings, seconds: number) {
     progress: time / duration,
     end: time === duration,
     strike,
-    reaction: unit(elapsed / recoverySeconds),
+    reaction,
     recoverySeconds,
     attackerRest: Math.max(0, time - hold - actionSeconds),
     targetRest: !hit ? sinceHit : damage === 0 ? elapsed : Math.max(0, elapsed - recoverySeconds),
