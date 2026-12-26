@@ -5,6 +5,7 @@ import { createSampler } from './pose.ts'
 export type Attack = 'dash' | 'wingBash'
 export const strikeAt = 0.44
 export const landAt = 0.81
+export const releaseAt = 0.315
 const { smoothstep: ease, DEG2RAD } = T.MathUtils
 const unit = (x: number) => (Number.isFinite(x) ? T.MathUtils.clamp(x, 0, 1) : 0)
 const beat = (t: number, a: number, b: number, c: number) => ease(t, a, b) - ease(t, b, c)
