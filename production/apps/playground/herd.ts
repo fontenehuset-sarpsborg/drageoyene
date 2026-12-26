@@ -5,6 +5,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { AssetEntry } from '../../src/assets/manifest.ts'
 import { attachFace, type Face } from './face.ts'
 import { flightRoute, isAirClip } from './flight.ts'
+import { createLayers, type Layers } from './layers.ts'
 
 export type Dragon = {
   scene: T.Object3D
@@ -15,6 +16,7 @@ export type Dragon = {
 }
 export type Actor = {
   root: T.Object3D
+  readonly layers: Layers
   readonly playing: string | undefined
   blink(): void
   play(clip: string): void
@@ -70,6 +72,7 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
     })
   }
   const face = eyes ? attachFace(root, eyes) : undefined
+  const layers = createLayers(root)
   const mixer = new T.AnimationMixer(root)
   const flight = flightRoute(dragon.clips.map((c) => c.name))
   let now: T.AnimationAction | undefined
@@ -78,6 +81,9 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
   const start = (name: string, joined = false) => {
     const clip = dragon.clips.find((c) => c.name === name)
     if (!clip) return
+    // Three captures the current value on first binding. Keep authored
+    // values, even if the previous clip skipped the head or face tracks.
+    const reapply = layers.restore()
     const next = mixer.clipAction(clip)
     const motion = dragon.motions?.find((m) => m.name === name)
     const loop =
@@ -101,6 +107,8 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
       }
     }
     now = next
+    layers.begin(clip.name)
+    if (reapply) layers.apply(0)
   }
   const play = (name: string) => {
     const next = flight ? flight.request(now?.getClip().name, name) : name
@@ -108,12 +116,16 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
   }
   return {
     root,
+    layers: layers.controls,
     play,
     get playing() {
       return now?.getClip().name
     },
     blink: () => face?.trigger(),
     update: (dt) => {
+      if (!Number.isFinite(dt) || dt < 0) return
+      // Remove last frame’s overlays before Three reads or reuses any track.
+      layers.restore()
       // Split a long frame at each shared pose. Carry the spare time into
       // the next clip so a slow device neither pauses nor skips a landing.
       let remaining = dt
@@ -132,6 +144,7 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
       const clip = now.getClip()
       const phase = now.time / clip.duration
       face?.pose(clip.name, phase)
+      layers.apply(dt, remaining)
       // Finish outside the mixer callback. Only the current swing can fire,
       // even if a frame passes both the hit and the end of the clip.
       const impact = hitAt !== undefined && phase >= hitAt
@@ -140,6 +153,7 @@ export function actor(dragon: Dragon, alone = false, onImpact?: (clip: string) =
       if (impact) onImpact?.(clip.name)
     },
     stop: () => {
+      layers.controls.reset()
       face?.dispose()
       mixer.stopAllAction()
       mixer.uncacheRoot(root)

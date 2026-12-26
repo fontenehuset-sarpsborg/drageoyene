@@ -25,6 +25,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 ## Tekniske valg tatt av Codex, kan gjøres om
 
+26.12.2026 valgte Codex å prøve [animasjonslag](ANIMATION_LAYERS.md) i den separate Playground-viseren. Ett nikk og ett rop kan brukes på bakken og i lufta. Classic beholder v8, samme private filer og samme godkjenningsstatus. Ingen kobling til portalen, lagring eller kamp i denne prøven.
+
 26.12.2026 valgte Codex en egen nettverksbasert portal-worker og synkronisering ved oppstart, når appen blir aktiv, og hvert 45. sekund mens appen er åpen. Apputgaven sjekkes hvert minutt. Den private GitHub-nøkkelen kan huskes lokalt på en uttrykkelig betrodd enhet; det er svakere enn passkey. Ingen ny infrastruktur eller endring av spillets worker.
 
 26.12.2026 gjorde Codex `jaw` til en valgfri modul på Classic 2.5. Modellen må ha et kjeveledd under hodet med vekter og faktisk rotasjon i bittet. Tidligere versjoner beholdes med fast kjeve. Kutt, innsiden av munnen og plasseringen av tennene følger den enkelte modellen.

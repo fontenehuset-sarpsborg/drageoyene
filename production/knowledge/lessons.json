@@ -302,6 +302,15 @@
       "lesson": "Bruk første svevebilde som felles endepunkt for alle løkker i lufta. Ta med ansiktsformene. Bruk felles nøkkelbilder for rot og bein mens potene bærer vekt. Sjekk vingene litt ovenfra når dragen glir.",
       "evidence": "Classic 2.8 hadde null målt avvik på 8 050 punkter ved alle 16 skjøter i lufta. Vingespennet økte fra 4,56 i vingeslaget på bakken til 5,90 i svev.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "restore-before-binding",
+      "date": "2026-12-26",
+      "kind": "trap",
+      "words": ["animasjonslag", "mimikk", "nikk", "rop", "landing", "bitt", "mixer", "classic"],
+      "lesson": "Ta av midlertidige lag før Three binder et nytt klipp og før hver oppdatering. Ellers kan et smil bli lagret som hvileuttrykk på modeller med ufullstendige spor. Ved overgang midt i et bilde skal uttoningen bare bruke tiden etter skiftet.",
+      "evidence": "Classic 2.9 fikk to regresjonstester. Et sparsomt klipp gikk tilbake til hvile uten rest, og 96 overganger fra landing til bitt med aktiv handling bestod.",
+      "lives": "dragon-references"
     }
   ]
 }
