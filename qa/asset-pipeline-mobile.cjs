@@ -97,7 +97,13 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     await page.goto(url+'#kvalitet');await page.getByText('Drage',{exact:true}).click();await page.getByLabel('Trekanter').first().fill('10000');await page.getByRole('button',{name:'Lagre'}).first().click();await page.getByText('er vurdert på nytt').waitFor();await shot(page,'limits')
     await page.goto(url+'#pipeline');await page.locator('.tile').first().click();await page.getByText(/Målet er høyst 10\s000/).waitFor();console.log('PASS architectures and own limits')
     // 10. Files that are wrong.
-    await page.goto(url+'#pipeline');const add=async(files,button='Importer')=>{await page.locator('#modellfiler').waitFor({state:'attached'});await pick(page,files);await page.getByRole('button',{name:button,exact:true}).click();await page.waitForSelector('.sheetbox',{state:'detached'})}
+    await page.goto(url+'#pipeline')
+    const submit=async(files,button)=>{
+      await page.locator('#modellfiler').waitFor({state:'attached'})
+      await pick(page,files)
+      await page.getByRole('button',{name:button,exact:true}).click()
+    }
+    const add=async files=>{await submit(files,'Importer');await page.waitForSelector('.sheetbox',{state:'detached'})}
     await add(file('avkuttet.glb',first.bytes.subarray(0,400000)));await page.waitForURL(/#modell/);await page.getByText('Validation Failed').first().waitFor();await shot(page,'broken',true)
     await page.goto(url+'#pipeline');await add(file('hud.gltf',textured()));await page.waitForURL(/#modell/);await page.getByText('Validation Failed').first().waitFor();await page.getByText(/skin\.png/).first().waitFor()
     await page.goto(url+'#pipeline');step='picture beside';await add([file('hud.gltf',textured()),{name:'skin.png',mimeType:'image/png',buffer:png}]);await page.waitForURL(/#modell/);await page.getByText('Technically Validated').first().waitFor()
@@ -109,7 +115,13 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     await page.goto(url+'#pipeline');const bent=chunks(first.bytes);bent.json.meshes[0].primitives[0].attributes.TEXCOORD_0=bent.json.accessors.push({bufferView:0,componentType:5126,count:9e6,type:'VEC2'})-1;step='cannot open';await add(file('utenfor.glb',glb(bent.json,bent.bin)));await page.waitForURL(/#modell/);await page.getByText('Validation Failed').first().waitFor()
     await page.goto(url+'#pipeline');await add(file('arbeid.blend',Buffer.from('BLENDER-v400')));await page.waitForURL(/#modell/);await page.getByText(/er en arbeidsfil/).waitFor();await page.getByText('Imported',{exact:true}).first().waitFor()
     await page.goto(url+'#pipeline');await page.locator('#modellfiler').waitFor({state:'attached'});assert.equal(await page.locator('#modellfiler').getAttribute('accept'),null,'an iPhone must be able to choose FBX');await pick(page,file('alt.zip',Buffer.from('PK')));await page.getByText('Pakk ut ZIP-filen først').waitFor();await page.keyboard.press('Escape')
-    step='several';await add([file('boks.obj',Buffer.from('o boks\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\nf 1 3 4\nf 1 2 4\nf 2 3 4\n')),file('tull.glb',Buffer.from('ikke en modell')),file('tom.glb',Buffer.alloc(0))],'Importer alle').catch(()=>{});await page.getByText(/tom\.glb/).first().waitFor();await page.keyboard.press('Escape');await page.locator('.tile').filter({hasText:'boks'}).click();await page.getByText('Må konverteres').first().waitFor();await page.waitForTimeout(500);assert.ok(await drawn(page)>4);console.log('PASS broken, incomplete, foreign and empty files')
+    // A partial import replaces the form with an error summary. Waiting for
+    // every dialog to disappear can consume the entire two-minute timeout.
+    step='several'
+    await submit([file('boks.obj',Buffer.from('o boks\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\nf 1 3 4\nf 1 2 4\nf 2 3 4\n')),file('tull.glb',Buffer.from('ikke en modell')),file('tom.glb',Buffer.alloc(0))],'Importer alle')
+    await page.getByRole('dialog',{name:'Ikke alt gikk bra'}).getByText(/tom\.glb/).first().waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('.tile').filter({hasText:'boks'}).click();await page.getByText('Må konverteres').first().waitFor();await page.waitForTimeout(500);assert.ok(await drawn(page)>4);console.log('PASS broken, incomplete, foreign and empty files')
     // 11. The page closes in the middle of an import.
     await page.goto(url+'#pipeline');await page.locator('#modellfiler').waitFor({state:'attached'});const big=chunks(first.bytes);big.json.asset.extras={n:2};await pick(page,file('avbrutt.glb',glb(big.json,big.bin)));page.on('dialog',d=>d.accept())
     await page.getByRole('button',{name:'Importer',exact:true}).click();await page.getByText(/Kontrollerer|Lager bilde/).waitFor();closing=true/* a file being read when the page closes is an error in WebKit */;await page.reload();await page.locator('.tile').first().waitFor();closing=false;await page.locator('.tile').filter({hasText:'avbrutt'}).click();const st=await page.locator('.about .tag').first().innerText();if(st==='Awaiting Validation')await page.getByRole('button',{name:'Kjør kontrollen'}).click();await page.getByText('Technically Validated').first().waitFor();console.log('PASS interrupted import can be finished ('+st+')')

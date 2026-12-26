@@ -2,10 +2,41 @@ name: Dragon Isles Studio QA
 on:
   push:
     branches: [main]
-    # The new foundation cannot change this game and has its own quick check.
-    paths-ignore: ['production/**', '.github/workflows/production.yml']
+    # Only known non-game paths. A mixed change or a new game path runs everything.
+    paths-ignore: &standalone
+      - 'production/**'
+      - '.agents/**'
+      - '.claude/**'
+      - '**/*.md'
+      - 'approvals/**'
+      - 'design/schemas/production-job.schema.json'
+      - 'development-center/**'
+      - 'docs/development-center/**'
+      - 'src/devcenter/**'
+      - 'studio/development-center/**'
+      - 'qa/development-center-mobile.cjs'
+      - 'qa/functions-lab-mobile.cjs'
+      - 'qa/asset-pipeline-mobile.cjs'
+      - 'qa/production-review-mobile.cjs'
+      - 'qa/tripo-mobile.cjs'
+      - 'qa/office-mobile.cjs'
+      - 'qa/inspiration-scale.cjs'
+      - 'qa/portal-stage.cjs'
+      - 'qa/ai.test.mjs'
+      - 'qa/approval.test.mjs'
+      - 'qa/pipeline.test.mjs'
+      - 'qa/production-review.test.mjs'
+      - 'qa/functions-lab.test.mjs'
+      - 'qa/development-center.test.mjs'
+      - 'qa/office.test.mjs'
+      - 'qa/ci-routing.mjs'
+      - 'qa/ci-routing.test.mjs'
+      - '.github/workflows/production.yml'
+      - '.github/workflows/devcenter.yml'
+      - '.github/workflows/studio-qa.yml'
+      - '.github/workflows/updates.yml'
   pull_request:
-    paths-ignore: ['production/**', '.github/workflows/production.yml']
+    paths-ignore: *standalone
   workflow_dispatch:
 
 permissions:

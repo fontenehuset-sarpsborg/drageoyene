@@ -10,16 +10,25 @@ import { isGoingOn, route } from '../src/knowledge/route.ts'
 import { loadLessons, loadSkills, production } from './knowledge.ts'
 
 const task = process.argv.slice(2).join(' ').trim()
-const skills = loadSkills()
-const lessons = loadLessons()
 if (task) {
-  const next =
-    readFileSync(path.join(production, 'NOW.md'), 'utf8').match(
-      /^## Neste oppgave\n([\s\S]*?)(?=^## )/m,
-    )?.[1] ?? ''
-  const goOn = isGoingOn(task)
-  if (goOn) console.log(`The next task is:\n${next.trimEnd()}\n`)
-  const found = route(goOn ? next : task, skills, lessons)
+  const skills = loadSkills()
+  const lessons = loadLessons()
+  let focus = task
+  let primary: ReturnType<typeof route> | undefined
+  if (isGoingOn(task)) {
+    const now = readFileSync(path.join(production, 'NOW.md'), 'utf8').replaceAll('\r\n', '\n')
+    const next = now
+      .split(/^## Neste oppgave\n/m)[1]
+      ?.split(/^## /m)[0]
+      ?.trim()
+    if (!next) throw new Error('Missing next task in production/NOW.md')
+    // The rest of the section can describe a different, later task.
+    focus = next.split(/\n\s*\n/)[0] ?? next
+    const title = focus.match(/^\*\*([^*\n]+)\*\*/)?.[1]
+    if (title) primary = route(title, skills, lessons)
+    console.log(`The next task is:\n${focus}\n\nFull instructions: production/NOW.md → Neste oppgave\n`)
+  }
+  const found = primary?.skills.length ? primary : route(focus, skills, lessons)
   const docs = [...new Set(found.skills.flatMap((s) => s.docs))]
   console.log(
     found.skills.length

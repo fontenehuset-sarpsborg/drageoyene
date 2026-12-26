@@ -1,21 +1,65 @@
 name: Development Center
-# The portal in Chromium and in WebKit, the engine behind Safari. No secrets.
+# Changes to notes also need the stale snapshot check. They rarely need a browser.
 on:
   pull_request:
-    paths: ['docs/development-center/**','src/devcenter/**','studio/development-center/**','qa/**','docs/lab/arena/**','src/lab/arena/**','.github/workflows/devcenter.yml']
+    paths:
+      - '*.md'
+      - 'design/**'
+      - 'approvals/**'
+      - 'development-center/**'
+      - 'docs/development-center/**'
+      - 'src/devcenter/**'
+      - 'studio/development-center/**'
+      - 'studio/README.md'
+      - 'qa/**'
+      - 'docs/lab/arena/**'
+      - 'src/lab/arena/**'
+      - 'docs/species.mjs'
+      - 'src/lab/bloodline/**'
+      - 'docs/**/*.glb'
+      - 'production/data/assets.json'
+      - 'production/data/architectures.json'
+      - 'package*.json'
+      - '.github/workflows/devcenter.yml'
+      - '.github/workflows/studio-qa.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: devcenter-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  portal:
+  quick:
+    name: Portal data and rules
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run devcenter:check
+      - run: node --test qa/ci-routing.test.mjs qa/production-review.test.mjs
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node qa/ci-routing.mjs "$BASE" >> "$GITHUB_OUTPUT"
+  portal:
+    needs: quick
+    if: needs.quick.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include: ${{ fromJSON(needs.quick.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,36 +69,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run devcenter:check
       - name: Install the browser separately from game dependencies
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps "$BROWSER"
-      - name: The laboratories, sharing, approval and the log
+      - name: Run the selected mobile test
         env:
           QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/functions-lab-mobile.cjs
-      - name: A dragon through the Asset Pipeline
-        env:
-          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/asset-pipeline-mobile.cjs
-      - name: Models from Tripo
-        env:
-          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/tripo-mobile.cjs
-      - name: The office
-        env:
-          QA_BROWSER: ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/office-mobile.cjs
-      - name: A hundred pictures
-        env:
-          QA_BROWSER: ${{ matrix.browser }}
-        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/inspiration-scale.cjs 100
+          FLOW: ${{ matrix.flow }}
+        run: |
+          if [ "$FLOW" = inspiration-scale ]; then set -- 100; fi
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "qa/$FLOW.cjs" "$@"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: screens-${{ matrix.browser }}
+          name: screens-${{ matrix.browser }}-${{ matrix.flow }}-${{ github.run_attempt }}
           path: qa-results
+          if-no-files-found: ignore
           retention-days: 7

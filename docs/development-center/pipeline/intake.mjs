@@ -41,6 +41,7 @@ function inWorker(job){
 export async function control(ws,v,cat,use){
   const format=formatOf(v);if(format==='source')return null
   const {main,model,beside}=await filesFor(ws,v),profile=profileFor(ws,cat),ext=main.ext
+  if(v.productionKey)profile.animations=['idle','walk','bite','flap']
   const job=async()=>({ext,profile:JSON.parse(JSON.stringify(profile)),bytes:new Uint8Array(await model.arrayBuffer()),files:new Map(await Promise.all([...beside].map(async([n,b])=>[n,new Uint8Array(await b.arrayBuffer())])))})
   let report
   if(format==='direct')try{report=await inWorker(await job())}catch(e){if(e.message!=='worker')throw e;report=await validate(await job())}

@@ -7,7 +7,7 @@ const n=x=>Number(x).toLocaleString('nb-NO',{maximumFractionDigits:2}),MB=104857
 // Uncompressed size on the graphics chip: four bytes a pixel and a third more
 // for the smaller copies. A calculation from the file, not a measurement.
 export const textureBytes=t=>t.width&&t.height&&t.format!=='KTX2'?Math.round(t.width*t.height*4*4/3):0
-const wanted={idle:/idle|rest|stand|hvile/i,walk:/walk|gå\b/i,flight:/fl(y|ight)|glide|hover/i,strike:/strike|attack|bite|angrep/i}
+const wanted={idle:/idle|rest|stand|hvile/i,walk:/walk|gå\b/i,flight:/fl(y|ight)|glide|hover/i,flap:/^flap$/i,bite:/^bite$/i,strike:/strike|attack|bite|angrep/i}
 export function judgeFacts(facts,profile,bytes){
   const out=[],add=(id,level,kind,label,text,value=null,limit=null)=>out.push({id,level,kind,label,text,value,limit})
   for(const p of facts.problems)add(p.id,'failed','error','Feil i filen',p.text)

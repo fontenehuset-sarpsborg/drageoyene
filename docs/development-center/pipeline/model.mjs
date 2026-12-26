@@ -44,12 +44,35 @@ export const statusName=id=>production.find(s=>s[0]===id)?.[1]||'Imported'
 // What a model is said to be follows each version, so an approval covers it.
 export const claims=['category','arch','species','age']
 const claim=x=>claims.map(k=>x?.[k]||'').join('|')
+function edition(v){
+  const m=typeof v.productionKey==='string'&&v.productionKey.match(/^([a-z0-9][a-z0-9-]*)@([1-9]\d*)$/)
+  return m&&Number.isSafeInteger(Number(m[2]))?{id:m[1],number:Number(m[2])}:null
+}
+export const playgroundLink=v=>edition(v)?'#playground/'+v.productionKey:null
+// Opening the previous model for comparison must not make it the newest.
+// Keep ordinary imports in their date slots, even in a mixed collection.
+function sortVersions(list){
+  list.sort((a,b)=>a.added.localeCompare(b.added)||a.id.localeCompare(b.id))
+  if(list.length<2)return
+  const groups=new Map()
+  list.forEach((v,i)=>{
+    const e=edition(v)
+    if(!e)return
+    if(!groups.has(e.id))groups.set(e.id,[])
+    groups.get(e.id).push({v,i,number:e.number})
+  })
+  for(const group of groups.values()){
+    const slots=group.map(x=>x.i)
+    group.sort((a,b)=>a.number-b.number).forEach(({v},i)=>{list[slots[i]]=v})
+  }
+}
 // One pass over the library serves every question asked in the same moment.
 const index=new WeakMap()
 function shelf(ws){
   let m=index.get(ws)
   if(!m){m=new Map();for(const v of versionsOf(ws,assetLab))if(v.asset&&mainFile(v)){if(!m.has(v.asset))m.set(v.asset,[]);m.get(v.asset).push(v)}
-    for(const l of m.values())l.sort((a,b)=>a.added.localeCompare(b.added)||a.id.localeCompare(b.id));index.set(ws,m);setTimeout(()=>{if(index.get(ws)===m)index.delete(ws)},0)}
+    for(const l of m.values())sortVersions(l)
+    index.set(ws,m);setTimeout(()=>{if(index.get(ws)===m)index.delete(ws)},0)}
   return m
 }
 export const versionsFor=(ws,id)=>shelf(ws).get(id)||[]

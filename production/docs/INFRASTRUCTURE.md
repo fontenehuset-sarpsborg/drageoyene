@@ -10,9 +10,7 @@ Hentet av Claude fra GitHub 25. desember 2026, fra siste grønne kjøring av hve
 | Development Center, Chromium | 566 s | Asset Pipeline 246 s, Kontoret 136 s |
 | Development Center, WebKit | 495 s | Asset Pipeline 195 s, Kontoret 95 s |
 
-Alle tre kjører på en vanlig endring i portalen. Studio QA kjørte også når bare et dokument var endret. Nå hopper den over endringer som bare gjelder `production/`.
-
-**Endring 14** retter mye av dette, men kolliderer nå med hovedversjonen og mangler testen av Kontoret. **Forslag:** hent testoppsettet derfra i en ny, liten endring.
+Dette er målinger før 2.1. Nå velges tester etter berørte filer. Se [TESTING](TESTING.md). Endring 14 har fortsatt eldre forslag som må vurderes separat.
 
 ## Testnivåer i produksjon
 

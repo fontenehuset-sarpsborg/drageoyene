@@ -1,3 +1,4 @@
+import bodies from '../../data/architectures.json' with { type: 'json' }
 import type { Lesson } from './lessons.ts'
 import type { Skill } from './skills.ts'
 
@@ -15,6 +16,11 @@ const score = (task: string, words: string[]) => {
     .reduce((sum, w) => sum + Math.min(w.length, 8), 0)
 }
 
+// An architecture name alone says little about a specific fix. Keep those
+// lessons when someone asks about the body itself, e.g. "What do we know about X?".
+const bodyNames = new Set(bodies.list.map((b) => b.id))
+const generic = new Set(['test', 'kontroll', 'check', 'ferdig'])
+
 /** More than three skills at once helps less than two or three, so three is the most. */
 export function route(
   task: string,
@@ -29,23 +35,34 @@ export function route(
       .slice(0, most)
   const found = best(skills, (s) => s.triggers, 3)
   const top = found[0]?.points ?? 0
-  return {
-    // Something that barely matches beside a clear match is noise.
-    skills: found.filter((x) => x.points >= top / 3).map((x) => x.item),
-    lessons: best(lessons, (l) => l.words, 5).map((x) => x.item),
+  const chosen = found.filter((x) => x.points >= top / 3).map((x) => x.item)
+  const cues = (l: Lesson) => {
+    if (!chosen.length) return l.words
+    // "Kontroller vingen" should not bring up every testing lesson in the project.
+    const related = chosen.some((s) => s.name === l.lives)
+    return l.words.filter((w) => !bodyNames.has(w) && (related || !generic.has(w)))
   }
+  return { skills: chosen, lessons: best(lessons, cues, 5).map((x) => x.item) }
 }
 
-const goingOn =
-  /^(ok|ja|kan|du|så|og|now|please|gå|go|on|keep|going|fortsett|fortsette|continue|videre|neste|next|hva|what|nå|er|is|s|det|the|oppgave|oppgaven|task|steg|step|med|with|på|prosjektet|project|arbeidet|work|dragon|isles|start|\s)+$/
-/** "Go on" means the task that is written down as the next one. Anything more is a task of its own. */
+// Match the whole request. An added constraint, name or different version must
+// go to the router as written, even if the first words are "kjør på".
+const project = /^(?:dragon isles|prosjektet|arbeidet|game ?dev ?2(?: [01])?|2 1)(?: planen)?$/
+const nextStep = /^(?:neste(?: (?:oppgave|steg|trinn))?|planen|det du anbefaler|din anbefaling)$/
+const action =
+  /^(?:fortsett(?:e)?(?: videre)?|gå videre|kjør(?:e)?(?: på| videre)?|start(?:e)?(?: opp)?|sett i gang)(?: (?:med )?(.+))?$/
+const english =
+  /^(?:go on|keep going|continue)(?: (?:with )?(?:the )?(?:next )?(?:task|step|project|work|dragon isles|now))?$/
 export function isGoingOn(task: string): boolean {
   const plain = task
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
-  return (
-    goingOn.test(plain) &&
-    /\b(fortsett|fortsette|continue|videre|neste|next|on|nå|now|start)\b/u.test(plain.replace('nå', 'now'))
-  )
+    .replace(/^(?:(?:ok|okei|ja|kan du|jeg stoler på (?:deg|dine anbefalinger|din anbefaling)|please) )+/, '')
+  if (/^(?:hva nå|nå|videre|now|gjør(?: det| som| det som) du anbefaler)$/.test(plain)) return true
+  if (/^(?:hva (?:er )?)?neste(?: oppgave| steg| trinn)?$/.test(plain)) return true
+  if (english.test(plain) || /^(?:what(?: is| s)? next|next)(?: task| step)?$/.test(plain)) return true
+  const start = action.exec(plain.replace(/ nå$/, ''))
+  if (!start) return false
+  return !start[1] || nextStep.test(start[1]) || project.test(start[1])
 }

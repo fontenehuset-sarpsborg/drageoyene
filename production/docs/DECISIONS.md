@@ -16,13 +16,17 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | 25.12.2026 | Godkjenning er ett trykk i portalen. Ingen AI godkjenner for eieren. |
 | 24.12.2026 | Hovedspillet er fryst. |
 
+## Tekniske valg tatt av Codex, kan gjøres om
+
+26.12.2026 valgte Codex å bygge 2.1 i dagens portal. Modellregisteret bestemmer versjonsrekkefølgen. Private valg følger den konkrete filen i Asset Pipeline. Vurdering skjer i Playground med samme prosent av hvert klipp. Ved portalendringer velger GitHub tester etter berørte filer. Full test er tilgjengelig manuelt. Se [TESTING](TESTING.md).
+
 ## Tekniske valg tatt av Claude, kan gjøres om
 
 | Dato | Valg | Hvorfor | Hva som ville endret det |
 | --- | --- | --- | --- |
 | 25.12.2026 | Ingen fremmede ferdigheter er tatt inn. Fem egne, skrevet fra erfaring. | 43 kilder vurdert. Ingen hadde bevist nytte for oss, og flere kjører egen kode eller sender ut data. | En kilde med målt nytte. |
 | 25.12.2026 | Ferdighetene ligger i `.agents/skills`, med lenker fra `.claude/skills`. | Leses av Codex, Claude og flere uten kopier. | Windows uten støtte for lenker. |
-| 25.12.2026 | Ukentlig oppdateringssjekk uten AI, i én låst sak. **Venter på eierens ja**, som gis ved å slå sammen endringen. | Gratis, lite støy, og tekst utenfra når aldri en AI. | |
+| 25.12.2026 | Ukentlig oppdateringssjekk uten AI, i én låst sak. Ligger i hovedgrenen. | Gratis, lite støy, og tekst utenfra når aldri en AI. | |
 | 25.12.2026 | Pakken `gltf-validator` fra Khronos brukes i kontrollen av dragefiler. **Venter på eierens ja** på samme måte. Den er ikke med i spillet. | Den offisielle kontrollen av formatet. Gratis og åpen, Apache 2.0. | |
 | 25.12.2026 | Fundamentet ligger i `production/` i prototypens repo til et eget repo finnes. | Claude kan ikke opprette repoer herfra. Mappen er selvstendig og kan flyttes hel. | Eieren oppretter `dragon-isles`. |
 | 25.12.2026 | Genererte modeller er formen. Vår kode eier skjelett, bevegelse, festepunkter og kontroll. | De genererte ligger tydelig nærmest stilarket, og prøven viste at de lar seg rigge automatisk. | Nye modeller som ikke lar seg rigge. |

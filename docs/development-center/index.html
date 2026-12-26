@@ -10,24 +10,27 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="system/tokens.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="production/studio.css">
 <!-- modules -->
-<link rel="modulepreload" href="queue.mjs">
+<link rel="modulepreload" href="production/home.mjs">
 <link rel="modulepreload" href="ui.mjs">
-<link rel="modulepreload" href="assets.mjs">
-<link rel="modulepreload" href="labs/lab.mjs">
 <link rel="modulepreload" href="icons.mjs">
+<link rel="modulepreload" href="studio.mjs">
+<link rel="modulepreload" href="workspace.mjs">
+<link rel="modulepreload" href="sync.mjs">
+<link rel="modulepreload" href="brief.mjs">
+<link rel="modulepreload" href="labs/versions.mjs">
 <link rel="modulepreload" href="labs/registry.mjs">
 <link rel="modulepreload" href="combat/config.mjs">
 <link rel="modulepreload" href="combat/engine-id.mjs">
-<link rel="modulepreload" href="labs/versions.mjs">
 <link rel="modulepreload" href="approval.mjs">
-<link rel="modulepreload" href="labs/approval-panel.mjs">
-<link rel="modulepreload" href="brief.mjs">
-<link rel="modulepreload" href="workspace.mjs">
-<link rel="modulepreload" href="studio.mjs">
-<link rel="modulepreload" href="sync.mjs">
 <link rel="modulepreload" href="store.mjs">
 <link rel="modulepreload" href="passkey.mjs">
+<link rel="modulepreload" href="production/registry.mjs">
+<link rel="modulepreload" href="queue.mjs">
+<link rel="modulepreload" href="assets.mjs">
+<link rel="modulepreload" href="labs/lab.mjs">
+<link rel="modulepreload" href="labs/approval-panel.mjs">
 <link rel="modulepreload" href="inspiration.mjs">
 <link rel="modulepreload" href="picked.mjs">
 <link rel="modulepreload" href="labs/brief-panel.mjs">
@@ -47,27 +50,20 @@
 </header>
 <nav aria-label="Hoveddeler">
   <a href="#oversikt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hjem</span></a>
-  <a href="#functions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg><span>Functions</span></a>
-  <a href="#ressurser"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>Ressurser</span></a>
-  <a href="#pipeline" class="wideonly"><span>Asset Pipeline</span></a>
-  <a href="#drager" class="wideonly"><span>Drager</span></a>
-  <a href="#deler" class="wideonly"><span>Deler</span></a>
-  <a href="#egg" class="wideonly"><span>Egg</span></a>
-  <a href="#bygg" class="wideonly"><span>Bygg</span></a>
-  <a href="#animasjoner" class="wideonly"><span>Animasjoner</span></a>
-  <a href="#effekter" class="wideonly"><span>Effekter</span></a>
-  <a href="#inspirasjon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01"/></svg><span>Inspirasjon</span></a>
+  <a href="#factory"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg><span>Drager</span></a>
+  <a href="#playground"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>Playground</span></a>
+  <a href="#vurdering"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01"/></svg><span>Vurder</span></a>
   <a href="#mer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Mer</span></a>
-  <a href="#system" class="wideonly"><span>Designsystem</span></a>
+  <a href="#pipeline" class="wideonly"><span>Asset Pipeline</span></a>
+  <a href="#inspirasjon" class="wideonly"><span>Inspirasjon</span></a>
   <a href="#stil" class="wideonly"><span>Style DNA</span></a>
   <a href="#kontor" class="wideonly"><span>Kontoret</span></a>
   <a href="#kunnskap" class="wideonly"><span>Kunnskap</span></a>
-  <a href="#prosjekt" class="wideonly"><span>Status</span></a>
-  <a href="#veikart" class="wideonly"><span>Veikart</span></a>
-  <a href="#agenter" class="wideonly"><span>Agenter</span></a>
-  <a href="#verktoy" class="wideonly"><span>Verktøy</span></a>
-  <a href="#ko" class="wideonly"><span>Kø</span></a>
-  <a href="#notater" class="wideonly"><span>Notater</span></a>
+  <a href="#logg" class="wideonly"><span>Logg</span></a>
+  <a href="#lagring" class="wideonly"><span>Lagring</span></a>
+  <a href="#arkiv" class="wideonly"><span>Arkiv</span></a>
+  <a href="#functions" class="wideonly"><span>Functions Lab</span></a>
+  <a href="#ressurser" class="wideonly"><span>Ressurser</span></a>
 </nav>
 <main id="main" tabindex="-1"><p>Henter prosjektdata …</p></main>
 <noscript><p class="notice">Siden trenger JavaScript. De samme opplysningene finnes i PROJECT-STATUS.md og ROADMAP.md.</p></noscript>
