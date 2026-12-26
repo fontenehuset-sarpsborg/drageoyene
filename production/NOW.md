@@ -6,7 +6,7 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. Ingen av pilotene har baby ennå.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. Ingen av pilotene har egen babyfil ennå.
 
 ## Sist levert
 
@@ -51,7 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Sammenlign delene på Classic.** [Plan for Species Creator](docs/SPECIES_CREATOR.md). Først proporsjoner og fester på Baby, Young og Adult. Så samme tre hornformer på Mørke og Lyn. Dette er planlagt. I Studio finnes fortsatt bare voksen Classic i denne prøven. Balanse venter til kampfasen.
+**Classic 2.14 · Vekst.** Sammenlign Baby, Young og Adult i samme bevegelse. Se særlig på hode, horn, vinger og poter. Dette er en [visningsprøve](docs/CLASSIC_GROWTH.md) på v8. Neste forslag i [Species Creator](docs/SPECIES_CREATOR.md) er tre hornformer med Mørke og Lyn. Balanse venter til kampfasen.
 
 <!-- review classic-adult-base idle 0 -->
 
