@@ -88,3 +88,55 @@ test('a public flag alone cannot grant approval or carry it to new bytes',async(
   const changed={...claimed,file:(await sample('different')).m.file}
   assert.equal(status(changed,await decisions(ws,[changed])),'pending')
 })
+
+const reviewed=(m,fields={})=>({...m,review:{
+  key:key(m),sha256:m.file.sha256,author:'Byggeren',reviewer:'Kontrolløren',
+  status:'approved',technical:true,visual:true,attempts:1,reason:'Sømmen ser hel ut.',
+  evidence:'Vingeslag ved 50 % og 100 %.',...fields,
+}})
+test('an independent AI decision follows the registered version without creating an owner record',async()=>{
+  const {m,blob}=await sample(),ws=await workspace(),model=reviewed(m)
+  const result=await decisions(ws,[model])
+  assert.equal(status(model,result),'approved')
+  assert.equal(result.get(key(model)).source,'ai')
+  assert.equal(result.get(key(model)).comment,model.review.reason)
+  assert.equal(ws.rows().length,0)
+  await register(ws,model,blob)
+  assert.equal(status(model,await decisions(ws,[model])),'approved')
+  assert.equal(ws.all('approval').length,0)
+  const next={...model,version:2},other={...model,id:'strider-baby-base',stage:'baby'}
+  for(const entry of [next,other,{...model,file:(await sample('B')).m.file}]){
+    assert.equal(status(entry,await decisions(ws,[entry])),'pending')
+  }
+})
+test('incomplete reviews, self-reviews and failed checks cannot grant approval',async()=>{
+  const {m}=await sample(),ws=await workspace()
+  for(const fields of [
+    {status:'unknown'},{technical:false},{visual:false},{technical:'yes'},{visual:1},{attempts:0},
+    {attempts:4},{attempts:1.5},{author:'  '},{reviewer:'   bYGGEren '},{reviewer:'a'.repeat(61)},
+    {reason:' '},{evidence:null},{reason:'x'.repeat(301)},{evidence:'x'.repeat(301)},
+    {key:undefined},{sha256:undefined},{status:'parked',attempts:3},{status:'parked',visual:false,attempts:2},
+  ]){
+    const model=reviewed(m,fields)
+    assert.equal(status(model,await decisions(ws,[model])),'pending',JSON.stringify(fields))
+  }
+})
+test('parking takes three tries and either kind of failed check, private choices always win',async()=>{
+  const {m,blob}=await sample()
+  for(const changes of [{technical:false},{visual:false}]){
+    const ws=await workspace(),parked=reviewed(m,{status:'parked',attempts:3,...changes})
+    assert.equal(status(parked,await decisions(ws,[parked])),'parked')
+    const v=await register(ws,parked,blob)
+    await ws.save('approval',{lab:'assets',version:v.id,to:'approved',verdict:'approved',content:await contentHash(v)})
+    const own=await decisions(ws,[parked])
+    assert.equal(status(parked,own),'approved')
+    assert.notEqual(own.get(key(parked)).source,'ai')
+    const approved=reviewed(m)
+    await ws.save('approval',{lab:'assets',version:v.id,to:'iteration',verdict:'withdrawn'})
+    assert.equal(status(approved,await decisions(ws,[approved])),'pending')
+    await ws.save('approval',{lab:'assets',version:v.id,to:'rejected',verdict:'rejected',comment:'Se på nytt.'})
+    const after=await decisions(ws,[approved])
+    assert.equal(status(approved,after),'changes')
+    assert.equal(after.get(key(approved)).comment,'Se på nytt.')
+  }
+})

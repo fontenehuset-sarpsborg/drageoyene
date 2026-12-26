@@ -35,6 +35,7 @@ on:
       - '.github/workflows/devcenter.yml'
       - '.github/workflows/studio-qa.yml'
       - '.github/workflows/updates.yml'
+      - '.github/workflows/approved.yml'
   pull_request:
     paths-ignore: *standalone
   workflow_dispatch:

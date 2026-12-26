@@ -68,7 +68,7 @@ Tegnekall gjelder én drage uten skygge. LOD og teksturkomprimering tas inn hvis
 - Playground leser gangfarten fra rapporten ved siden av hver modell. Den kan fortsatt lese eldre filpar som `classic.glb` og `classic.report.json`. Velg bestemte former med `npm run playground -- private/rigged private/playground.html classic-adult-base=Voksen classic-baby-base=Baby`.
 - I arkivet heter filen fingeravtrykket sitt. Verktøyet legger til nye versjoner i manifestet og rører aldri en linje som finnes.
 - Manifestet peker på modellen den er laget av, hvor den kom fra og hvilke rettigheter som gjelder.
-- Verktøy skriver alltid `draft`. Bare eieren kan gjøre den til `approved`.
+- En ny eksport starter som `draft`. Et statusfelt alene gir ingen godkjenning. En AI-vurdering gjelder bare den kontrollerte versjonen og filens fingeravtrykk. Eierens private vurdering har forrang. Se `AUTOMATION.md`.
 
 ## Strekk
 

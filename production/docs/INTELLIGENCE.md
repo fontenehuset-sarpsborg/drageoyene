@@ -35,7 +35,7 @@ Planlagte ferdigheter lages **ikke** før vilkåret er oppfylt:
 
 | Ferdighet | Lages når |
 | --- | --- |
-| Baby, ungdrage og voksen | Classic har alle tre, godkjent av eieren |
+| Baby, ungdrage og voksen | Classic har alle tre med godkjent teknisk og visuell kontroll |
 | Drakter og teksturer | Masken virker på to kropper |
 | Ytelse på mobil | Vi har målt på minst én ekte telefon |
 | Kampdesign og balanse | Motoren i fase 4 finnes |

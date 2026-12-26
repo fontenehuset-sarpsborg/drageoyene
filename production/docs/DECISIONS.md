@@ -6,6 +6,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 | Dato | Beslutning |
 | --- | --- |
+| 26.12.2026 | Game Dev 2.2 gir Claude, ChatGPT og Codex fast fullmakt til å godkjenne rutinearbeid, modeller, design og faser etter tester og uavhengig kontroll. Den omfatter sammenslåing av endring 20 og senere godkjente endringer. Eieren kan omgjøre AI-avgjørelser. Etter tre mislykkede forsøk parkeres problemet og arbeidet fortsetter. Se [fullmakten](../../AGENTS.md#fast-fullmakt-fra-eieren--game-dev-22). |
 | 25.12.2026 | GitHub er prosjektets hukommelse. En ny chat med Claude, ChatGPT eller Codex skal kunne fortsette uten forklaring. |
 | 25.12.2026 | AI-ene sier fra når en enklere modell sparer mye, eller når en sterkere anbefales, med grunn. |
 | 25.12.2026 | Prototypen er en vellykket preproduksjon. En ny produksjonsfase starter med erfaringene, ikke med koden. |
@@ -13,7 +14,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | 25.12.2026 | Arkitekturene er Classic, Titan, Strider, Wyvern, Serpent, Sprite, Mech, Hydra, Drake og Cockatrice. Eastern er ute. Alle skal få egne navn. |
 | 25.12.2026 | Et arkitekturnavn peker aldri på et element. Alle kropper skal kunne få alle elementer. |
 | 25.12.2026 | Konseptarket er fasit for stilen. Eieren ser referansebilder før kreditter brukes. |
-| 25.12.2026 | Godkjenning er ett trykk i portalen. Ingen AI godkjenner for eieren. |
+| 25.12.2026 | Eieren godkjenner med ett trykk i portalen. Fra 26. desember er dette valgfritt. AI-avgjørelser føres separat. |
 | 24.12.2026 | Hovedspillet er fryst. |
 
 ## Tekniske valg tatt av Codex, kan gjøres om
@@ -27,7 +28,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | 25.12.2026 | Ingen fremmede ferdigheter er tatt inn. Fem egne, skrevet fra erfaring. | 43 kilder vurdert. Ingen hadde bevist nytte for oss, og flere kjører egen kode eller sender ut data. | En kilde med målt nytte. |
 | 25.12.2026 | Ferdighetene ligger i `.agents/skills`, med lenker fra `.claude/skills`. | Leses av Codex, Claude og flere uten kopier. | Windows uten støtte for lenker. |
 | 25.12.2026 | Ukentlig oppdateringssjekk uten AI, i én låst sak. Ligger i hovedgrenen. | Gratis, lite støy, og tekst utenfra når aldri en AI. | |
-| 25.12.2026 | Pakken `gltf-validator` fra Khronos brukes i kontrollen av dragefiler. **Venter på eierens ja** på samme måte. Den er ikke med i spillet. | Den offisielle kontrollen av formatet. Gratis og åpen, Apache 2.0. | |
+| 25.12.2026 | Pakken `gltf-validator` fra Khronos brukes i kontrollen av dragefiler. Ligger i hovedgrenen. Den er ikke med i spillet. | Den offisielle kontrollen av formatet. Gratis og åpen, Apache 2.0. | |
 | 25.12.2026 | Fundamentet ligger i `production/` i prototypens repo til et eget repo finnes. | Claude kan ikke opprette repoer herfra. Mappen er selvstendig og kan flyttes hel. | Eieren oppretter `dragon-isles`. |
 | 25.12.2026 | Genererte modeller er formen. Vår kode eier skjelett, bevegelse, festepunkter og kontroll. | De genererte ligger tydelig nærmest stilarket, og prøven viste at de lar seg rigge automatisk. | Nye modeller som ikke lar seg rigge. |
 | 25.12.2026 | Tre riggfamilier i stedet for ett felles skjelett eller ti ulike. | **Antatt:** sju av ti kan dele bein og bevegelser. Bevist på tre med lik kroppsplan. Wyvern og Serpent har en annen kroppsplan og får egne familier. En familie er delt i moduler, så en kropp kan være uten vinger. | Prøven av Wyvern, Serpent, Mech eller Hydra. |
