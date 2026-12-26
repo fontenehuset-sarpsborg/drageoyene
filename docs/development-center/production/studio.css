@@ -39,9 +39,9 @@
 .rig-filters .button{font-size:.9rem;padding:0 12px}
 .rig-filters [aria-current]{border-color:var(--gold);color:var(--gold)}
 .rig-source,.rig-answer{padding:16px;gap:10px}
-.rig-source .filebutton{position:relative;overflow:hidden}
-.rig-source .filebutton:focus-within{outline:3px solid #fff}
-.rig-source input[type=file]{display:block;position:absolute;inset:0;opacity:0;cursor:pointer}
+:is(.classic-source,.rig-source) .filebutton{position:relative;overflow:hidden}
+:is(.classic-source,.rig-source) .filebutton:focus-within{outline:3px solid #fff}
+:is(.classic-source,.rig-source) input[type=file]{display:block;position:absolute;inset:0;opacity:0;cursor:pointer}
 .rig-source .actions[hidden],.rig-source [hidden]{display:none}
 .rig-chooser label,.rig-percent{font-size:.88rem;color:var(--soft)}
 .rig-chooser select{min-width:0;max-width:100%;text-overflow:ellipsis;padding:0 8px}
@@ -78,6 +78,7 @@
  .rig-hub{gap:12px}
  .rig-task{font-size:.92rem}
  nav a{font-size:clamp(.64rem,2.93vw,.8rem)}
+ nav a[href="#playground"] span{white-space:nowrap;letter-spacing:-.025em}
 }
 @media(max-width:560px){
  .rig-hero{grid-template-columns:1fr}

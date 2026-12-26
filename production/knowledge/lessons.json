@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "portal-preview",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["playground", "classic", "studio", "privat", "visning"],
+      "lesson": "Koble nye prøver til Studio når de bygges. Last inn en kontrollert modell i en tom visning. En frittstående HTML med privat modell kan ikke legges åpent ut.",
+      "evidence": "Samme v8 i tre visninger. 147 bilder i Mesa samsvarte med de tidligere frittstående prøvene. Ugyldig fil med riktig lengde ble avvist.",
+      "lives": "development-center"
+    },
+    {
       "id": "tail-seam",
       "date": "2026-12-26",
       "kind": "worked",

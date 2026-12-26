@@ -14,6 +14,121 @@ async function until(label,check){
   }
   throw Error('Timed out: '+label)
 }
+
+// A separate, disconnected profile must be able to draft types without
+// access to a dragon. An incorrect model must never unlock a preview.
+async function classicAndTypes(p,base,shot){
+  const home=async()=>{
+    await p.locator('main a[href="#oversikt"]').first().click()
+    await p.waitForSelector('main[data-page="oversikt"] .rig-hero')
+  }
+  const capture=async name=>{
+    assert.equal(await p.locator('main h1').count(),1)
+    await shot(p,name)
+  }
+  await p.goto(base+'#oversikt')
+  await p.waitForSelector('.rig-hero')
+  await p.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
+  await p.locator('main a[href="#typer"]').first().click()
+  const checks=p.locator('.type-card input[type=checkbox]')
+  await p.waitForSelector('.type-card input[type=checkbox]:enabled')
+  const total=await checks.count()
+  assert.ok(total>=30)
+  const selected=()=>p.locator('.type-card input:checked').evaluateAll(nodes=>nodes.map(c=>c.value).sort())
+  const visible=p.locator('.type-card:visible')
+  const recommendations=async expected=>{
+    assert.deepEqual(await selected(),expected)
+    const marked=await visible.filter({has:p.locator('.type-recommended:visible')}).count()
+    if(!expected.length)await p.locator('#type-suggest').click()
+    else await p.locator('#type-group').selectOption('recommended')
+    assert.equal(await p.locator('#type-group').inputValue(),'recommended')
+    const count=await visible.count()
+    assert.equal(count,15)
+    assert.equal(count,marked)
+    assert.equal(await visible.filter({has:p.locator('.type-recommended:visible',{hasText:'Anbefalt'})}).count(),count)
+    assert.deepEqual(await selected(),expected)
+    if(!expected.length){
+      await p.locator('#type-group').evaluate(e=>e.scrollIntoView({block:'start'}))
+      await capture('type-recommended')
+      await p.locator('.type-why summary').click()
+      assert.match(await p.locator('.type-why').innerText(),/90 av 105/)
+      await p.locator('.type-why summary').click()
+    }
+    await p.locator('#type-reset').click()
+    assert.equal(await visible.count(),total)
+    assert.deepEqual(await selected(),expected)
+  }
+  await capture('type-candidates')
+  await recommendations([])
+  for(const key of ['fire','water']){
+    await p.locator('.type-card input[value="'+key+'"]').check()
+    await p.locator('#type-save').filter({hasText:'Lagret på denne enheten.'}).waitFor()
+  }
+  await p.reload()
+  await p.waitForSelector('.type-card input[type=checkbox]:enabled')
+  await recommendations(['fire','water'])
+  await p.locator('#type-selected').click()
+  assert.equal(await p.locator('.type-card:visible').count(),2)
+  await p.locator('#type-review').click()
+  await capture('type-review')
+  await p.locator('#type-attack').selectOption('water')
+  await p.locator('#type-first').selectOption('fire')
+  // isDisabled() follows the wrapping label to its select. Inspect the
+  // actual disabled options and verify swapping a type clears a duplicate.
+  const blocked=()=>p.locator('#type-second option:disabled').evaluateAll(opts=>opts.map(o=>o.value))
+  assert.deepEqual(await blocked(),['fire'])
+  await p.locator('#type-second').selectOption('water')
+  assert.deepEqual(await p.locator('.type-result small').allTextContents(),['Åpent','Åpent'])
+  assert.match(await p.locator('.type-concept strong').innerText(),/samme del/)
+  await p.locator('#type-first').selectOption('water')
+  assert.deepEqual(await blocked(),['water'])
+  assert.equal(await p.locator('#type-second').inputValue(),'')
+  assert.equal(await p.locator('.type-result small').count(),1)
+  await p.locator('#type-second').selectOption('fire')
+  assert.deepEqual(await p.locator('.type-result strong').allTextContents(),['Vann → Vann','Vann → Ild'])
+  await p.locator('#type-second').selectOption({value:''})
+  assert.equal(await p.locator('.type-result small').count(),1)
+  await p.goto(base+'#typer?vis=anbefalte')
+  await p.waitForSelector('#type-group option[value="recommended"]:checked',{state:'attached'})
+  await p.waitForSelector('.type-card input[type=checkbox]:enabled')
+  assert.equal(await visible.count(),15)
+  assert.deepEqual(await selected(),['fire','water'])
+  await home()
+  await p.locator('main a[href="#classic"]').first().click()
+  const classic=p.locator('.classic-studio')
+  const tab=id=>classic.locator('.classic-tabs a[href="#classic/'+id+'"]')
+  const active=async id=>{
+    await classic.locator('.classic-tabs a[href="#classic/'+id+'"][aria-current=page]').waitFor()
+    await classic.locator('.classic-source a[href="#lagring"]').waitFor()
+  }
+  await active('deler')
+  const file=classic.locator('input[type=file][accept=".glb"]')
+  await capture('classic-local')
+  await classic.locator('.classic-tabs a[href="#playground/classic-adult-base@8"]').click()
+  const modelTabs=p.locator('.rig-play .classic-tabs')
+  await modelTabs.locator('a[href="#playground/classic-adult-base@8"][aria-current=page]').waitFor()
+  await capture('classic-model')
+  await modelTabs.locator('a[href="#classic/animasjon"]').click()
+  await active('animasjon')
+  for(const id of ['effekter','kamp']){
+    await tab(id).click()
+    await active(id)
+  }
+  // A matching filename and byte count do not establish identity.
+  const model=require('../production/data/assets.json').assets.find(m=>m.id==='classic-adult-base'&&m.version===8)
+  await file.setInputFiles({name:'classic-adult-base.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(model.file.bytes)})
+  await classic.locator('.classic-source [role=status]').filter({hasText:'Filen stemmer ikke'}).waitFor()
+  assert.equal(await classic.locator('iframe').count(),0)
+  await capture('classic-mismatch')
+  await home()
+  assert.equal(await p.evaluate(()=>localStorage.getItem('vindfarerne-save-1')),'untouched')
+  assert.deepEqual(await p.evaluate(async hash=>{
+    const ws=await (await import('./studio.mjs')).studio()
+    const records=ws.rows().map(x=>x.record.type).filter(t=>['approval','decision','asset','version'].includes(t))
+    return {records,cached:!!(await ws.file(hash))}
+  },model.file.sha256),{records:[],cached:false})
+  await p.context().close()
+}
 async function run(browser,base,width,height){
   const git=hub(),errors=[],contexts=[]
   const stamp=new Date().toISOString().slice(0,10).replaceAll('-','')
@@ -59,6 +174,7 @@ async function run(browser,base,width,height){
   const btn=(where,name)=>where.getByRole('button',{name,exact:true})
   const scope=(p,name)=>body(p).locator('.idea-scope button').filter({hasText:name})
   try{
+    await classicAndTypes(await open(false),base,shot)
     const p=await open(false)
     await p.goto(base)
     await p.waitForSelector('.rig-hero')
