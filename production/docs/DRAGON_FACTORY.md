@@ -19,12 +19,12 @@ Byggeklossene gir langt flere kombinasjoner enn vi trenger. Artene velges for h�
 
 ## Produksjonslinjen
 
-Følg [fullmakten](../../AGENTS.md) for hver versjon. En annen agent kontrollerer utseendet og bevegelsene. Eieren kan omgjøre avgjørelsen. Kostnader må fortsatt avklares på forhånd.
+Følg [Dragon Production Standard](DRAGON_PRODUCTION_STANDARD.md) og [fullmakten](../../AGENTS.md) for hver versjon. Start med de tre aldrene samlet. Tabellen oppsummerer verktøyene i produksjonen.
 
 | Steg | Verktøy | Stopp og se | Koster kreditter |
 | --- | --- | --- | --- |
 | 1. Referanse fra fire sider | Skulptur i kode eller bilde | Uavhengig vurdering mot konseptarket | Nei |
-| 2. Modell | Tripo, fra bildene. Noter abonnementet, for det avgjør rettighetene | **Eieren sier ja til prisen først** | Ca. 25 oppgitt, ikke bekreftet |
+| 2. Modell | Tripo, fra bildene. Noter abonnementet, for det avgjør rettighetene | **Eieren sier ja til prisen først** | Avklar dagens totalpris |
 | 3. Inn i portalen | Asset Pipeline | Filen stemmer med registeret | Nei |
 | 4. Landemerker | Én liten fil per arkitektur | | Nei |
 | 5. Skjelett, vekter og bevegelser | `tools/blender/rig.py` | Bilder av harde bøyninger | Nei |
@@ -39,7 +39,9 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 
 [Oppskriften for animasjoner](ANIMATIONS.md) viser hvordan man legger inn klipp på et eksisterende skjelett, tar vare på teksturene og kobler treff til avspillingen. Classic 2.6 er første prøve.
 
-## Status etter prøvene 25. og 26. desember
+## Tidlige forsøk 25. og 26. desember
+
+Historikken her går til Classic 2.5. For senere resultater, se [bevegelser og flyging](ANIMATIONS.md), [utskiftbare deler](CLASSIC_CREATOR.md) og [aldersstudien](CLASSIC_GROWTH.md).
 
 **Virker:**
 
@@ -77,7 +79,7 @@ Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok n
 
 ## Krav til neste referansebilder
 
-Hele oppskriften står i ferdigheten `dragon-references`. Det viktigste: vingene halvt ut og fri fra kroppen, luft ved vingeroten, halen strukket ut, munnen litt åpen, store øyne framover, jevnt lys uten malte skygger, og deler som skal byttes tegnet alene.
+Hele oppskriften står i ferdigheten `dragon-references`. Det viktigste: vingene halvt ut og fri fra kroppen, luft ved vingeroten, halen strukket ut, tydelig munnlinje, store øyne framover, jevnt lys uten malte skygger, og deler som skal byttes tegnet alene.
 
 ## Slik løser vi det som mangler
 
@@ -90,7 +92,7 @@ Classic 2.5 har blunk i viserne og en bevegelig underkjeve i GLB-filen. Arbeidet
 | Vingefolding | Ett eller to ekstra bein i hver membran, mellom fingrene | Foldet vinge uten sammenklemte flater |
 | Drakter | Gråtoner, en maske med fire områder og en liten fargestripe per drakt | Buk, klør og øyne beholder fargen |
 | Byttbare deler | Fast feste per arkitektur. Delen går inn i kroppen med en krage eller skjell over skjøten | To kropper, ingen synlig skjøt |
-| Baby og ungdrage | Større hode og øyne, kortere bein og små vinger på samme skjelett, pluss litt rundere form | Alder skal kunne skilles ved samme bildestørrelse |
+| Baby og ungdrage | Vurder egne kropper mot [2.14](CLASSIC_GROWTH.md). Del funksjoner og tilpass leddmål og vekt per alder | Alder og familie skal være synlig ved samme bildestørrelse |
 
 ## Riggfamilier
 
@@ -120,7 +122,7 @@ Bare Classic, Titan og Strider er bevist. At de fire andre passer i den firbente
 
 Punkt 1 kommer først fordi svaret avgjør hva alle senere referansebilder må vise, og om vi bruker kreditter på nytt. Ingen masseproduksjon før fase 2 er godkjent.
 
-**Tripo og Meshy:** Bruk Tripo til form fra bilder. Ikke kjøp rigging eller bevegelser. Tripo har ingen type for firbent med vinger, og Meshy rigger bare mennesker. Tripos oppdeling i deler kan være verdt én betalt prøve i punkt 7.
+Bruk egen rigg og egne bevegelser. En betalt prøve på oppdeling i deler krever egen avklaring av pris og omfang.
 
 ## Effekter
 

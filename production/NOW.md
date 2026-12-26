@@ -10,6 +10,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
+- [Produksjonsstandard 1.0](docs/DRAGON_PRODUCTION_STANDARD.md) er koblet til oppstart og erfaringsloggen. Kontrolløren stilvakt valgte andre konseptutkast etter silhuettprøve ved 65 px. Fire vinkler og egne 3D-filer for Baby og Young gjenstår.
 - [Elementer 1.0](docs/ELEMENTS.md) i [Dev Studio](docs/DEVELOPMENT_CENTER.md) er et utkast for 18 typer og 171 profiler. Utseende viser formskisser. Classic viser Ild, Damp og Ild + Damp i 3D på samme v8. De 48 kandidatene og 15 anbefalingene er fortsatt tilgjengelige. Spill og eiersvar er urørt.
 - **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Utgangspunktet var en egen prøve utenfor Studio.
 - Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
@@ -47,11 +48,10 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - Privat i `rigged/2026-12-26-classic-2/` ligger oppskriften og en separat arbeidskopi uten rigg. 7 128 firkanter, 5 694 trekanter og samme UV-er. Se [Dragon Factory](docs/DRAGON_FACTORY.md).
 - Strider v2 er en privat prøve etter tre forsøk. Det taggete vingefestet ble bedre i samme utsnitt. Åpne kanter 11 → 0. Mulige trekantkryss i hvile 17 → 0 og halvveis i vingeslaget 14 → 4. Kjør `tools/blender/rig.py` med `--collar` og sammenlign de to ferdige GLB-filene med `tools/blender/compare_collar.py`. Målt med Blender 4.3.2 i 20 posisjoner. Ny eksport med prosjektets 5.3.1 gjenstår.
 - **Parkert etter 3 av 3 forsøk.** Strider er ikke godkjent i bevegelse. Vingene krysser nakken på toppen av vingeslaget og under bitt. Neste forsøk krever en annen løsning. Juster vingebevegelse og vekter, behold det lukkede festet og sammenlign topposisjon og bitt ved 25 %. Ikke fortsett med flere varianter av samme lapping.
-- Classic v1 har felles blunk i begge visere. Kalibrering gjelder kun den kontrollerte filen. Blunket ligger i visningen og er ikke bakt inn i GLB-en. Hengsel og fem punkter ligger i `data/rigs/classic.json`. Prøvene på ekte kjeve ligger privat, uten endring i originalen.
 
 ## Neste oppgave
 
-**Classic 2.14 · Vekst.** Sammenlign Baby, Young og Adult i samme bevegelse. Se særlig på hode, horn, vinger og poter. Dette er en [visningsprøve](docs/CLASSIC_GROWTH.md) på v8. Neste forslag i [Species Creator](docs/SPECIES_CREATOR.md) er tre hornformer med Mørke og Lyn. Balanse venter til kampfasen.
+**Classic 2.14 · Vekst.** Sammenlign Baby, Young og Adult i samme bevegelse. Se særlig på hode, horn, vinger og poter. Dette er en [visningsprøve](docs/CLASSIC_GROWTH.md) på v8. Vurder også [Classic Evolution Concept](docs/CLASSIC_EVOLUTION.md) i Inspirasjon. Bruk [produksjonsstandarden](docs/DRAGON_PRODUCTION_STANDARD.md). Ingen bestilling før eieren har sett alle tre og bekreftet prisen. Egne alderskropper og nye horn venter. Balanse venter til kampfasen.
 
 <!-- review classic-adult-base idle 0 -->
 

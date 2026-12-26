@@ -124,14 +124,70 @@ test('only a bare "go on" means the next task', () => {
     assert.ok(!isGoingOn(t), t)
 })
 
+const brief = (text: string) =>
+  execFileSync(process.execPath, ['tools/brief.ts', text], { cwd: production, encoding: 'utf8' })
+
 test('the brief follows NOW only for a bare continuation', () => {
-  const brief = (text: string) =>
-    execFileSync(process.execPath, ['tools/brief.ts', text], { cwd: production, encoding: 'utf8' })
   assert.match(brief('Kjør på!'), /The next task is:\n.+[\s\S]+production\/NOW\.md/)
   assert.equal(brief('Fortsett med Game Dev 2.2'), brief('Kjør på!'))
   const direct = brief('Kjør på med å endre øynene på Classic')
   assert.doesNotMatch(direct, /The next task is/)
   assert.match(direct, /dragon-references\/SKILL\.md/)
+})
+
+const standard = 'production/docs/DRAGON_PRODUCTION_STANDARD.md'
+test('dragon tasks route to the production standard in both languages', () => {
+  for (const task of [
+    'Dragon Production Standard 1.0',
+    'Drageproduksjon',
+    'Hvordan skal 3D-prosessen være?',
+    'Ny 3D-modell',
+    'Classic Evolution Concept',
+    'Lag en drage',
+    'Lag et bilde av en drage',
+    'Bilde av drage',
+    'Make a dragon',
+    'Design a dragon',
+    'Bygg en drage',
+    'Classic Evolution',
+    'Draw a dragon',
+    '3D model',
+    'Husk stilarket',
+    'Lag et dragebilde',
+    'Baby',
+    'Young',
+    'Adult',
+    'Ny aldersmodell',
+    'Classic 2.14 – Growth Foundation',
+    'Tripo',
+    'Rigging',
+    'Animasjon',
+    'Species Creator',
+    'Nye dragedeler',
+    'Bytt deler',
+    'Lag nye horn',
+  ]) {
+    const docs = route(task, skills, lessons).skills.flatMap((s) => s.docs)
+    assert.ok(docs.includes(standard), task)
+  }
+})
+
+test('the brief lists the shared standard once before optional reading and only for dragon work', () => {
+  const result = brief('Lag referansebilder og rigg Classic')
+  assert.match(result, /dragon-references\/SKILL\.md/)
+  assert.match(result, /dragon-rigging\/SKILL\.md/)
+  assert.equal(result.split(standard).length, 2)
+  assert.ok(result.includes(`Follow ${standard}`))
+  assert.ok(result.indexOf(standard) < result.indexOf('Open only if you need more'))
+  for (const task of [
+    'Flytt menyen i portalen',
+    'Flytt bilder av modeller i portalen',
+    'Vis feil ved opplasting av bilder i portalen',
+    'Legg til en knapp som deler oppdrag',
+    'Juster balansen i kamp',
+  ]) {
+    assert.ok(!brief(task).includes(standard), task)
+  }
 })
 
 // This check also runs when the only changed file is the handover note.

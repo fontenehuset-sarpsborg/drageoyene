@@ -2,13 +2,22 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-evolution-readability",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["classic evolution", "baby", "young", "adult", "aldersmodell", "silhuett", "vekst"],
+      "lesson": "Vis tre aldre på samme grunnlinje. Skill dem også ved lik bredde gjennom hode, bryst, bein og holdning. Ved tvil om en ekstra kroppsdel, se på vingen bak brystet.",
+      "evidence": "Classic Evolution Concept, andre utkast. I en sammenligning av svarte silhuetter ved 65 px var Young fortsatt langbeint etter at brystlinjen og potene ble ryddet. Vurderingen gjelder illustrasjonen.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "classic-growth-ground",
       "date": "2026-12-26",
       "kind": "worked",
       "words": ["baby", "young", "vekst", "landing", "bein", "avgang"],
       "lesson": "Tilpass hvor langt dragen bøyer seg ned til lengden på beina. Behold løftet i lufta. Prøv også spoling bakover.",
       "evidence": "Classic 2.14. Etter justering var laveste punkt under 0,000002 enheter under bakken i 161 prøver per overgang. Se docs/CLASSIC_GROWTH.md.",
-      "lives": "development-center"
+      "lives": "dragon-rigging"
     },
     {
       "id": "element-coverage",
@@ -79,7 +88,7 @@
       "date": "2026-12-25",
       "kind": "trap",
       "words": ["tripo", "eksport", "glb", "fbx", "portal", "hent", "export"],
-      "lesson": "Eksporter fra Tripo som FBX med teksturene inni. Portalen kan ikke åpne GLB-filene derfra.",
+      "lesson": "Bruk helst FBX med innebygde teksturer for kildekontroll. Tripo-filen fra første levering lot seg ikke åpne direkte i portalen. Test hver ny eksport.",
       "evidence": "Levering 25. desember",
       "lives": "dragon-references"
     },
@@ -106,7 +115,7 @@
       "date": "2026-12-25",
       "kind": "worked",
       "words": ["animasjon", "klipp", "gange", "beveg", "rigg", "bein", "clip", "animat"],
-      "lesson": "Skriv bevegelser som vendinger i verdensretninger, målt i beinlengder. Da passer ett klipp til alle kropper i familien.",
+      "lesson": "Skriv bevegelser som vendinger i verdensretninger, målt i beinlengder. Prøv klippet på hver kropp før du regner med at det passer.",
       "evidence": "Fire klipp på Classic, Titan og Strider",
       "gain": "10 til 15 sekunder per drage og ingen håndarbeid på klippene",
       "lives": "dragon-rigging"
@@ -143,7 +152,7 @@
       "date": "2026-12-25",
       "kind": "trap",
       "words": ["fil", "størrelse", "ytelse", "mobil", "komprim", "tekstur", "size"],
-      "lesson": "En drage på 1,1 MB er mest form. Teksturen er bare rundt 150 KB, så mindre tekstur gir ikke mindre fil av betydning.",
+      "lesson": "Mål plass til form og tekstur hver for seg før komprimering. I de første filene på omtrent 1,1 MB var mesteparten form.",
       "evidence": "Målt på tre filer: 140 til 165 KB tekstur, rundt 69 KB bevegelser",
       "lives": "docs/ASSET_STANDARD.md"
     },
@@ -274,7 +283,7 @@
       "words": ["vingefeste", "vingerot", "søm", "triangulering", "mesh", "strider"],
       "lesson": "Sjekk den eksporterte GLB-filen ved samme prosent av vingeslaget. Se både etter åpne kanter og trekanter som skjærer hverandre før du velger en penere søm.",
       "evidence": "Lokal Blender-prøve på Strider. Etter sammenslåing av identiske posisjoner gikk åpne kanter fra 11 til 0, men mulige skjæringer mellom trekantpar uten felles hjørner økte fra 17 til 106 i grunnposen. Prøven ble lagt bort.",
-      "lives": "docs/DEVELOPMENT_CENTER.md"
+      "lives": "dragon-rigging"
     },
     {
       "id": "classic-keep-texture",

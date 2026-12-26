@@ -4,8 +4,8 @@ description: Make reference pictures of a Dragon Isles dragon from four sides, r
 metadata:
   status: experimental
   area: dragons
-  triggers: "referanse, bilde, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, øye, øyne, blikk, eye, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
-  docs: "production/docs/DESIGN_BIBLE.md production/docs/DRAGON_FACTORY.md"
+  triggers: "drageproduksjon, dragon production, produksjonsstandard, stilark, concept sheet, evolution concept, species creator, dragedel, delbibliotek, lag deler, bytt deler, nye deler, dragon parts, tekstur, texture, tail tip, referanse, dragebilde, bilde av classic, bilder av classic, bilder av en drage, bilde av en drage, bilde av drage, 3d prosess, 3d model, aldersmodell, lag en drage, bygg en drage, lag drager, tegn en drage, classic evolution, draw a dragon, make a dragon, design a dragon, dragon design, create a dragon, build a dragon, model a dragon, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, øye, øyne, blikk, eye, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
+  docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/DESIGN_BIBLE.md production/docs/DRAGON_FACTORY.md"
   norsk: "Lage referansebilder av en drage, få en uavhengig vurdering og gjøre dem om til en 3D-modell."
   evidence: "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved."
   limits: "Proven on four-legged dragons with closed mouths. Open mouth and spread wings are not tried."
@@ -14,7 +14,7 @@ metadata:
 
 # References and models
 
-An independent agent can approve the reference set within the agreed style. Only the owner can authorize spending credits.
+Follow [Dragon Production Standard](../../../production/docs/DRAGON_PRODUCTION_STANDARD.md) at the start of dragon work. Compare Baby, Young and Adult together before preparing individual views. An independent review is an AI assessment. Before another asset can build on this one, check the current owner decision for the exact version and content in Asset Pipeline. Confirm any paid scope and price with the owner separately.
 
 ## 1. Look before you draw
 
@@ -29,7 +29,7 @@ Write down the ten largest differences between the sheet and your picture. Fix t
 - Front, left, back and right. Same scale, 1024 px, plain ground, no perspective.
 - All feet flat on the ground, legs apart, tail stretched out. A serpent lies straight. The bones make the coil.
 - Wings half open and clear of the body. Air between mane, horns and wing root. On Titan and Strider they had grown together, and it cost 141 and 248 cut faces.
-- Mouth slightly open, eyes large and facing forward.
+- Keep the mouth seam readable and eyes large and facing forward. Try a small opening as a separate experiment before making it standard.
 - Even light. No painted shadows or many-coloured fades, since the same body gets other colours later.
 - Parts that will be swapped are drawn alone as well. Wings cut out of a finished dragon got ragged edges.
 
@@ -38,12 +38,12 @@ Put your picture and the sheet side by side at the same angle. Let somebody who 
 ## 3. Generate, only after a yes to the price
 
 - Always from the four pictures. Text alone gave the first Titan the wrong body and dull colours. Words like stone and sandstone made it grey.
-- The newest HD model, 2048 texture, about 20 000 triangles. Listed at about 25 credits each. The real charge has not been confirmed, so say so.
-- Write down which Tripo plan the account has that day. Free plans give no right to commercial use.
+- Use Classic 2.3 as a starting point for a new Classic candidate. Smart Mesh, Game Mode and a 4K texture master. Verify available combinations, export format, plan terms and quoted total for the actual job. No charge is authorized by a reference review.
+- Count actual quads and triangles in the source before conversion. Inspect both bare wing membranes for holes and check the fit at the shoulder. Compare against the previous version at the same size and angle with and without paint.
 
 ## 4. Bring it home the same day
 
-1. Export as FBX with the textures inside. The portal cannot open Tripo's GLB.
+1. Prefer FBX with embedded textures for inspection. Keep the original private. Test a separate GLB in the actual viewer.
 2. Put it in front of the owner: `node studio/development-center/deliver.mjs <private clone> < order.json`, then push the private repository. The fields are listed at the top of the script.
 3. The download address is a secret for as long as it lasts, about a day. Never print, log or commit it.
 4. Tripo's file servers refuse some AI workspaces. Do not work around that. The owner fetches the file with one tap.
