@@ -123,6 +123,7 @@ async function run(browser,base,width,height){
     await focus.getByText('AI-kø · 0',{exact:true}).waitFor()
     await a.waitForSelector('.header-sync[data-sync="synced"]')
     assert.equal(await focus.locator('.flow-status').innerText(),'')
+    assert.doesNotMatch(await a.locator('main .syncbar').first().innerText(),/sist sjekket|synkronisert kl\./i)
     assert.equal(await a.locator('.rig-concept').evaluate(e=>e.offsetWidth),56)
     const states=await a.evaluate(async()=>{
       const {headerSyncState}=await import('./studio.mjs')
