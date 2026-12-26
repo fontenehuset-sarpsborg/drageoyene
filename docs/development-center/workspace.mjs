@@ -2,7 +2,7 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
+export const types=Object.freeze(['thought','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -42,6 +42,11 @@ export function clean(raw){
   for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
   for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
   for(const [k,v] of Object.entries(r))if(typeof v==='string'&&k!=='thumb')r[k]=text(v,k==='text'?60000:4000)
+  if(r.type==='thought'){
+    if(!r.text?.trim()||!r.context||!['note','queued','review','question','confirmed'].includes(r.state))return null
+    r.history=Array.isArray(r.history)?r.history.filter(x=>typeof x?.text==='string'):[]
+    if(['review','confirmed','question'].includes(r.state)&&!r.take?.trim())return null
+  }
   if(r.type==='ref'){
     const f=r.file
     if(!f||!validHash(f.hash)||!/^[a-z0-9]{1,5}$/.test(f.ext||''))return null
@@ -91,6 +96,8 @@ export function merge(mine,theirs){
 }
 // With the last shared copy at hand, edits to different fields can both stay.
 export function mergeFields(base,mine,theirs,stamp){
+  // A response and its source must travel as one revision.
+  if(mine.type==='thought')return merge(mine,theirs)
   const out={...theirs};let kept=false,clash=false
   for(const k of new Set([...Object.keys(base),...Object.keys(mine),...Object.keys(theirs)])){
     if(['updated','schema','thumb'].includes(k)||same(mine[k],base[k])||same(mine[k],theirs[k]))continue
@@ -184,6 +191,7 @@ export async function openWorkspace(driver){
     async save(type,record){
       const id=record.id||newId(type),base=live.get(id)?.record
       const row=await change(id,disk=>{
+        if(type==='thought'&&disk&&disk.record.updated!==record.updated)throw Object.assign(Error('Endret på en annen enhet. Les siste versjon først.'),{plain:true})
         if(disk&&foreign(disk.record))throw Object.assign(Error('Oppføringen er laget med en nyere utgave. Last siden på nytt.'),{plain:true})
         const there=disk&&clean(disk.record),lost=losers(disk);let next=record
         if(there&&!there.deleted&&there.updated!==base?.updated){

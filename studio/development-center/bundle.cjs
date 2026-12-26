@@ -42,7 +42,7 @@ function release(check){
   for(const f of files)hash.update(f+'\0').update(f==='index.html'?html.replace(stamp,'<meta name="studio-release" content="0000000000000000">'):fs.readFileSync(path.join(root,f))).update('\0')
   const version=hash.digest('hex').slice(0,16),next=JSON.stringify({release:version})+'\n',index=html.replace(stamp,'<meta name="studio-release" content="'+version+'">')
   if(check){
-    if(!fs.existsSync(marker)||fs.readFileSync(marker,'utf8')!==next||html!==index)throw Error('Stale studio release. Run npm run devcenter.')
+    if(!fs.existsSync(marker)||fs.readFileSync(marker,'utf8')!==next||html!==index)throw Error('Stale studio release. Expected '+version+'. Run npm run devcenter.')
   }else{fs.writeFileSync(marker,next);fs.writeFileSync(page,index)}
 }
 async function thumbs(){

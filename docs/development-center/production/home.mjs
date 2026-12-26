@@ -2,7 +2,7 @@ import {el,fill,tag} from '../ui.mjs'
 import {glyph} from '../icons.mjs'
 import {studio} from '../studio.mjs'
 import {foreground} from '../live.mjs'
-import {readCatalogue,decisions,key,route,reviewStatus} from './registry.mjs'
+import {onCatalogue,readCatalogue,decisions,key,route,reviewStatus} from './registry.mjs'
 
 const labels={pending:['review','AI-kontroll'],ownerwait:['review','Venter på deg'],parked:['blocked','Parkert'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
 const ref=m=>({classic:'ember',strider:'storm',titan:'nature'})[m.architecture]
@@ -68,14 +68,15 @@ export function productionPage(mode,q){
       }
       await draw()
       const off=ws.watch(()=>{if(box.isConnected)draw().catch(()=>off())})
-      const live=foreground(async()=>{
+      const unsubscribe=onCatalogue(next=>{
         if(!box.isConnected)return
-        const next=await readCatalogue({fallback:false})
         if(!c.cached&&JSON.stringify(next.all)===JSON.stringify(c.all)&&next.heading===c.heading&&JSON.stringify([...next.bodies])===JSON.stringify([...c.bodies])&&JSON.stringify(next.pose)===JSON.stringify(c.pose))return
-        c=next;await draw()
-      },{interval:45000})
-      void live.tick(true).catch(()=>{})
-      addEventListener('hashchange',()=>{off();live.stop()},{once:true})
+        c=next;draw().catch(()=>{})
+      })
+      const live=foreground(()=>readCatalogue({fallback:false}),{interval:45000})
+      // A second immediate fetch can occupy the first scheduled refresh.
+      if(c.cached)void live.tick(true).catch(()=>{})
+      addEventListener('hashchange',()=>{off();live.stop();unsubscribe()},{once:true})
     }catch{
       fill(box,el('h1',{},'Dragon Factory'),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
         el('div',{class:'actions'},el('button',{onclick:load},'Prøv igjen'),el('a',{href:'#arkiv'},'Åpne arkivet')))

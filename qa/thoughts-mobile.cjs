@@ -1,0 +1,72 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {createServer}=require('node:http')
+const fs=require('node:fs')
+const root='docs/development-center/'
+const server=createServer((req,res)=>{
+  const f=req.url.slice(1)
+  if(!/^[a-z0-9/-]+\.(mjs|css)$/.test(f)){res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="system/tokens.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="thoughts.css"><main></main>');return}
+  res.setHeader('content-type',f.endsWith('.css')?'text/css':'text/javascript')
+  fs.createReadStream(root+f).on('error',()=>{res.statusCode=404;res.end()}).pipe(res)
+})
+;(async()=>{
+  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined})
+  await new Promise(r=>server.listen(0,'127.0.0.1',r))
+  try{
+    const p=await b.newPage({viewport:{width:390,height:844}})
+    p.setDefaultTimeout(5000)
+    p.on('pageerror',console.error)
+    await p.goto('http://127.0.0.1:'+server.address().port+'/#bygg?modell=mill')
+    await p.evaluate(async()=>{
+      const {mountNotes,planning}=await import('./thoughts.mjs')
+      const {state,fill}=await import('./ui.mjs')
+      state.data={buildings:[{name:'Mølle',id:'mill'}]}
+      window.ws=await (await import('./studio.mjs')).studio()
+      const main=document.querySelector('main')
+      mountNotes(main,'bygg')
+      window.plan=id=>fill(main,...planning(new URLSearchParams(),id))
+    })
+    await p.locator('summary').first().click()
+    const t=p.locator('.idea-thread')
+    await t.last().locator('textarea').fill('Privat notat')
+    await t.last().getByText('Lagre',{exact:true}).click()
+    await t.first().locator('textarea').fill('RTS-inspirert produksjon')
+    await t.first().locator('input').check()
+    await t.first().getByText('Lagre',{exact:true}).click()
+    await p.getByText('I kø for tolkning').waitFor()
+    await p.evaluate(async()=>{
+      const {library}=await import('./brief.mjs')
+      const queue=JSON.parse(library(ws,{labs:[]})['design/QUEUE.json'])
+      const [r]=ws.all('thought',r=>r.state==='queued')
+      if(queue.pending.length!==1||!queue.pending[0].path.includes(r.id))throw Error('queue')
+      await ws.edit(r.id,{take:'Du vil planlegge produksjonen av ressurser.',topics:['gameplay/mechanics/resources'],state:'review'})
+    })
+    await p.getByText('Riktig forstått').waitFor()
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT,fullPage:true})
+    await p.getByText('Korriger').click()
+    await p.locator('article textarea').fill('Ny vurdering')
+    await p.locator('article input').check()
+    await p.getByText('Lagre endring').click()
+    await p.getByText('I kø for tolkning').waitFor()
+    await p.evaluate(async()=>{const [r]=ws.all('thought',r=>r.state==='queued');if(!r.history[0].take||r.take)throw Error('history');await ws.edit(r.id,{take:'Nytt svar',state:'review'});plan('gameplay/mechanics/resources')})
+    await p.getByText('Riktig forstått').click()
+    await p.getByText('Forståelse bekreftet').waitFor()
+    await p.setViewportSize({width:320,height:568})
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&ws.all('thought').length===2))
+    await p.evaluate(async()=>{
+      const {dashboard}=await import('./thoughts.mjs')
+      sessionStorage.setItem('dragon-isles-reference-shelf',JSON.stringify({repo:'test/refs',key:'fixture'}))
+      const updated=new Date().toISOString()
+      const agent={id:'design',who:'gpt',station:'code',state:'working',task:'Animasjoner',step:'[2/5] Sjekker vinger',updated}
+      const file={type:'file',name:updated.slice(0,10).replaceAll('-','')+'-design.json',sha:'fixture'}
+      const orig=window.fetch
+      window.fetch=(url,...rest)=>String(url).startsWith('https://api.github.com/')?Promise.resolve(Response.json(url.endsWith('/agents')?[file]:agent)):orig(url,...rest)
+      document.querySelector('main').replaceChildren(dashboard())
+    })
+    await p.getByText('40 % · anslag').waitFor()
+    assert.equal(await p.locator('progress').getAttribute('value'),'40')
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'.dashboard.png'})
+    console.log('Context, queue, reply, correction, topic, confirmation OK')
+  }finally{await b.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

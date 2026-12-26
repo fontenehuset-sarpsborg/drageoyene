@@ -10,6 +10,9 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
+- Studio har [kommentarer](docs/STUDIO_NOTES.md), milepæler og [valgfrie varsler](docs/STUDIO_PUSH.md). Les privat design/QUEUE.json når eieren ber om gjennomgang. Kun merkede kommentarer. Ingen spillproduksjon.
+- Mobilvisning og simulert synkronisering ved nettbrudd er prøvd. Neste steg er å registrere sender på betrodd maskin og kontrollere fysisk iPhone. Ingen reell push sendt.
+
 - **Classic 2.8** er v8 i Playground. Fem nye klipp med felles overganger, samme 12 776 trekanter, 42 bein, fire ansiktsformer og seks bakkeklipp som v7. Private 2K- og 4K-filer kan bygges på nytt. 2K er 2 054 572 byte. Både filstørrelse og tekstur er over foreløpig mål. Ingen endringer i kamp eller spillerdata.
 - Første prøve hadde lite vingespenn. Andre åpnet vingene mer. Tredje skilte flyging fra sveving med framoverlent kropp, krenging og samordnede nøkkelbilder for fotkontakt. Se gliding litt ovenfra. Vingen går delvis i ett med kroppen fra siden.
 - Kontrolløren review28 sammenlignet med stilarket og v7. Ingen avvik i de 16 skjøtene i lufta. Ingen kryss i 2 256 positurer og 2 160 prøver av blandinger. Knappene ble større etter kontroll på 320 px. Smart Sync avviste en skadet fil og beholdt v7. Fysisk telefon og jobb-PC gjenstår.

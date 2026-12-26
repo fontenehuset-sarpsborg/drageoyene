@@ -158,6 +158,12 @@ function labText(d){
 }
 export function library(ws,{labs,repo,extra={}}){
   const all=ws.all('ref'),out={...extra},index=[]
+  const thoughts=ws.all('thought')
+  if(thoughts.length)out['design/QUEUE.json']=JSON.stringify({
+    guide:'production/docs/STUDIO_NOTES.md',
+    pending:thoughts.filter(r=>r.state==='queued').map(r=>({path:recordPath(r),updated:r.updated})).sort((a,b)=>a.path.localeCompare(b.path)),
+    confirmed:thoughts.filter(r=>r.state==='confirmed').map(recordPath).sort()
+  },null,1)+'\n'
   for(const lab of labs){
     const d=labData(ws,lab)
     if(!d.referencesTotal&&!d.versions.length&&!d.feedbackTotal&&!d.decisions.length&&!d.assignments.length)continue

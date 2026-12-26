@@ -24,7 +24,7 @@ export const view3d=studio3d
 export const loadEngine=async()=>engine??=await import('./build/viewer.mjs')
 const elements=d=>d.elements.length>2?d.elements.slice(0,-1).join(', ')+' og '+d.elements.at(-1):d.elements.join(' og ')
 const screen=()=>el('div',{class:'screen'},el('p',{class:'viewnote'},'Henter 3D-visningen …'))
-const address=(path,query)=>history.replaceState(null,'','#'+path+(query?'?'+new URLSearchParams(query):''))
+const address=(path,query)=>{history.replaceState(null,'','#'+path+(query?'?'+new URLSearchParams(query):''));window.dispatchEvent(new Event('studio-context'))}
 const back=(href,label)=>el('a',{class:'back',href},'‹ '+label)
 const thumb=index=>el('span',{class:'thumb','aria-hidden':'true',style:'--x:'+index%10+';--y:'+Math.floor(index/10)+';--rows:'+Math.ceil((state.data.parts.length+state.data.buildings.length)/10)})
 const buildingThumb=i=>thumb(state.data.parts.length+i)

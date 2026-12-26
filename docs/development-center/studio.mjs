@@ -101,12 +101,30 @@ export function syncNow(ws,progress){
 // The same picture is never sent twice, so a refusal cannot turn into a loop.
 export const auto={state:'idle',at:0,text:'',retryAt:0,watch:new Set()}
 const report=x=>{Object.assign(auto,x);for(const w of [...auto.watch])w()}
+const modelRetryAt=new WeakMap()
+const failedSync=(e,c)=>{
+  if(connection()!==c)return
+  const retryAt=e.status===401||e.status===404?Infinity:Date.now()+Math.max(60,e.wait||0)*1000
+  // Upload-only failures must not stop independent model reads.
+  if([401,403,404,429].includes(e.status)||e.wait)modelRetryAt.set(c,retryAt)
+  report({state:'failed',text:e.message,retryAt})
+}
 export async function quietSync(ws){
   const c=connection();if(!c)return null
+  if(navigator.onLine===false){report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'});return null}
   if(running)return running.catch(()=>null)
   report({state:'busy',text:''})
-  try{const r=await syncNow(ws);if(connection()===c){report({state:'done',at:Date.now(),retryAt:0});void warmModels(ws)}return r}
-  catch(e){console.warn(e);if(connection()===c)report({state:'failed',text:e.message,retryAt:e.status===401||e.status===404?Infinity:Date.now()+Math.max(60,e.wait||0)*1000});return null}
+  try{
+    const r=await syncNow(ws)
+    if(connection()===c){
+      modelRetryAt.delete(c)
+      const incomplete=r.unreadable+r.refused+r.missing
+      report({state:incomplete?'partial':'done',at:Date.now(),retryAt:0,text:incomplete?'Delvis synkronisert · kontroller Lagring og sikkerhetskopi.':''})
+      void warmModels(ws)
+    }
+    return r
+  }
+  catch(e){console.warn(e);failedSync(e,c);return null}
 }
 function automatic(ws){
   let timer,tried=''
@@ -122,11 +140,26 @@ function automatic(ws){
         if(r.object?.sha===remote?.sha){if(auto.state==='failed')report({state:'done',at:Date.now(),retryAt:0,text:''});return}
       }
       if(connection()===c)await quietSync(ws)
-    }catch(e){if(connection()===c)report({state:'failed',text:e.message,retryAt:e.status===401||e.status===404?Infinity:Date.now()+Math.max(60,e.wait||0)*1000})}
+    }catch(e){failedSync(e,c)}
   }
   const live=foreground(poll,{interval:45000})
   // A BFCache return needs its timer again; don't destroy it on suspension.
-  ws.watch(()=>{clearTimeout(timer);timer=setTimeout(()=>{const c=connection(),now=c&&!running&&ws.pending(c.repo)?picture():'';if(!now||now===tried||Date.now()<auto.retryAt)return;tried=now;quietSync(ws)},4000)})
+  const schedule=()=>{
+    clearTimeout(timer)
+    timer=setTimeout(async()=>{
+      const c=connection()
+      if(!c||!active()||Date.now()<auto.retryAt)return
+      // A note can be saved during the previous upload. Recheck once it
+      // finishes, even if the save happened after its snapshot was taken.
+      if(running)await running.catch(()=>{})
+      if(connection()!==c||!active()||Date.now()<auto.retryAt||!ws.pending(c.repo))return
+      const now=picture()
+      if(!now||now===tried)return
+      tried=now
+      await quietSync(ws)
+    },1200)
+  }
+  ws.watch(schedule)
   void live.tick(true).catch(()=>{})
 }
 // The model cache is independent of the metadata sync. A release may contain
@@ -139,7 +172,9 @@ const smartReport=x=>{Object.assign(smartState,x);report({})}
 const active=()=>document.visibilityState!=='hidden'&&navigator.onLine!==false
 export function warmModels(ws){
   if(ws.driver!=='browser'||!active())return Promise.resolve()
-  const c=connection(),mode=readSetting(cacheSettings()),ready=!!c&&remote?.name===c.repo
+  // The read-only model pass inspects the private repo for itself. Waiting
+  // for onHead here also waited for every upload, including failed uploads.
+  const c=connection(),mode=readSetting(cacheSettings()),ready=!!c&&Date.now()>=(modelRetryAt.get(c)||0)
   if(warming){if(warmContext?.c!==c||warmContext?.mode!==mode||warmContext?.ready!==ready)rerun=true;return warming}
   warmContext={c,mode,ready}
   // Capture the exact connection and mode: a logout or setting change must
@@ -164,7 +199,8 @@ export function warmModels(ws){
       if(Number.isFinite(estimate?.quota)&&Number.isFinite(estimate?.usage))
         available=Math.max(0,Math.floor((estimate.quota-estimate.usage)*.8)-16*1048576)
     }catch{}
-    if(ready&&remote.sha!==coldHead){cold.clear();coldHead=remote.sha}
+    const headKey=ready&&remote?.name===c.repo?remote.sha:null
+    if(headKey!==coldHead){cold.clear();coldHead=headKey}
     const hub=ready&&github(c.repo,c.key,(...args)=>{if(!current())throw Error('Koblingen er endret.');return fetch(...args)})
     let tree
     for(const [h,until] of cold)if(until<=Date.now())cold.delete(h)
@@ -233,11 +269,11 @@ export function syncBar(ws){
   const box=el('div',{class:'syncbar'})
   const clock=t=>new Date(t).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
   function draw(){
-    const open=connection(),shut=lockedConnection(),failed=auto.state==='failed'
+    const open=connection(),shut=lockedConnection(),failed=auto.state==='failed'||auto.state==='partial',pending=open&&ws.pending(open.repo)
     const go=el('button',{type:'button',class:shut?'gold':null,disabled:auto.state==='busy',onclick:async()=>{go.disabled=true;try{if(!connection())await openConnection()}catch(e){said(e.message);go.disabled=false;return}quietSync(ws)}},shut?'Lås opp og hent nytt':'Hent nytt')
-    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Privat mappe er låst · appen oppdateres likevel':auto.at?'Automatisk · synkronisert kl. '+clock(auto.at):'Automatisk synkronisering'),go]:[el('span',{},'Bare på denne enheten'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
+    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Privat mappe er låst · appen oppdateres likevel':pending?pending+(pending===1?' endring venter':' endringer venter'):auto.at?'Automatisk · synkronisert kl. '+clock(auto.at):'Automatisk synkronisering'),go]:[el('span',{},'Bare på denne enheten'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
   }
-  const mine=()=>{if(box.isConnected)draw()};auto.watch.add(mine);addEventListener('hashchange',()=>auto.watch.delete(mine),{once:true})
+  const mine=()=>{if(box.isConnected)draw()},off=ws.watch(mine);auto.watch.add(mine);addEventListener('hashchange',()=>{off();auto.watch.delete(mine)},{once:true})
   draw();if(connection()&&auto.state!=='busy'&&Date.now()>=auto.retryAt&&Date.now()-auto.at>120000)queueMicrotask(()=>quietSync(ws))
   const info=el('p',{class:'fine',role:'status'},smartLine()),update=()=>{if(info.isConnected)info.textContent=smartLine()}
   auto.watch.add(update);addEventListener('hashchange',()=>auto.watch.delete(update),{once:true})
@@ -296,7 +332,7 @@ export function sharing(ws){
       c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',mode==='trusted'?'Husket uten Face ID. ':'',waiting?waiting+(waiting===1?' endring venter':' endringer venter')+' på å bli delt.':'Alt på denne enheten er delt.'):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
       shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:async()=>{try{await forget();draw()}catch(e){say.textContent=e.message}}},'Glem koblingen')),
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
-      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
+      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='thought'?{updated:r.record.updated}:{}),...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       c&&mode!=='trusted'&&el('details',{class:'setup'},el('summary',{},'Automatisk på denne enheten uten Face ID'),
         el('p',{class:'notice'},'Velg bare på din egen låste telefon. Nøkkelen er kryptert i nettleseren, men kode eller andre som får tilgang til den åpne enheten kan bruke den. Face ID er sikrere. Bruk en utløpende nøkkel som bare gjelder den private ressursmappen.'),
         el('button',{type:'button',onclick:async()=>{try{await trustConnection();say.textContent='Husket uten Face ID. Oppdateres automatisk når appen er åpen.';draw();quietSync(ws)}catch(e){say.textContent=e.message}}},'Husk uten Face ID')),

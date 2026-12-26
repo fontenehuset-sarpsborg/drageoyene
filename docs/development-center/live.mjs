@@ -7,10 +7,10 @@ export function foreground(work,{interval=60000,now=()=>Date.now(),doc=document,
     busy=true;last=now()
     try{await work()}finally{busy=false}
   }
-  const wake=()=>{if(now()-last>=5000)void tick(true).catch(()=>{})}
+  const wake=e=>{if(e?.type==='online'||e?.persisted||now()-last>=5000)void tick(true).catch(()=>{})}
   const timer=win.setInterval(()=>void tick().catch(()=>{}),interval)
-  doc.addEventListener('visibilitychange',wake);win.addEventListener('focus',wake);win.addEventListener('online',wake)
-  return {tick,stop(){stopped=true;win.clearInterval(timer);doc.removeEventListener('visibilitychange',wake);win.removeEventListener('focus',wake);win.removeEventListener('online',wake)}}
+  doc.addEventListener('visibilitychange',wake);win.addEventListener('focus',wake);win.addEventListener('online',wake);win.addEventListener('pageshow',wake)
+  return {tick,stop(){stopped=true;win.clearInterval(timer);doc.removeEventListener('visibilitychange',wake);win.removeEventListener('focus',wake);win.removeEventListener('online',wake);win.removeEventListener('pageshow',wake)}}
 }
 export const appName='Dragon Isles Dev Studio'
 export const safePage=page=>['oversikt','factory','vurdering'].includes(page)

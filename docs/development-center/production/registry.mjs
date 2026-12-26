@@ -42,8 +42,17 @@ const catalogueCache='dragon-isles-studio-catalogue-v1'
 const catalogueKey=new URL('./catalogue-snapshot.json',import.meta.url)
 const cache=async()=>{try{return await globalThis.caches?.open(catalogueCache)}catch{return null}}
 const cached=async()=>{try{const r=await (await cache())?.match(catalogueKey);return {...catalogue(...await r.json()),cached:true}}catch{return null}}
-let inFlight
-function freshCatalogue(){
+// Dashboard and model cache can wake in either order. Share fresh results
+// even when one of them was busy when the foreground timer fired.
+const listeners=new Set()
+export function onCatalogue(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
+let inFlight,started=0
+async function freshCatalogue(){
+  if(inFlight&&Date.now()-started>=44000){
+    await inFlight.catch(()=>{})
+    return freshCatalogue()
+  }
+  if(!inFlight)started=Date.now()
   return inFlight??=(async()=>{
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),15000)
     const get=async file=>{
@@ -54,6 +63,7 @@ function freshCatalogue(){
     try{
       const raw=await Promise.all(['data/assets.json','data/architectures.json','NOW.md'].map(get)),c=catalogue(...raw)
       try{await (await cache())?.put(catalogueKey,new Response(JSON.stringify(raw),{headers:{'Content-Type':'application/json'}}))}catch{}
+      for(const fn of listeners)fn(c)
       return c
     }finally{clearTimeout(timer);abort.abort()}
   })().finally(()=>{inFlight=null})
