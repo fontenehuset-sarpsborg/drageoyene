@@ -39,7 +39,7 @@ function overview(c,d,ws){
     el('div',{class:'rig-stats'},metrics.map(([link,n,name])=>el('a',{href:'#'+link},el('strong',{},n),el('span',{},name)))),
     el('div',{class:'rig-title'},el('h2',{},'Dragon Factory'),el('a',{href:'#factory'},'Vis alle ('+c.current.length+') ›')),
     el('div',{class:'rig-list'},[c.focus,...c.current.filter(m=>m!==c.focus)].filter(Boolean).slice(0,3).map(m=>item(m,d))),
-    el('div',{class:'rig-links'},tile('vurdering','Vurdering','star','Se AI-ens vurderinger'),tile('pipeline','Asset Pipeline','assets','Importer og sjekk filer'),tile('stil','Style DNA','inspiration','Åpne konseptarket'),tile('kunnskap','Kunnskap','adventure','Erfaringer og metoder'),tile('kontor','Kontoret','experimental','Følg arbeidet'),tile('arkiv','Arkiv','island','Prototypen og laboratoriene'))]
+    el('div',{class:'rig-links'},tile('vurdering','Vurdering','star','Se AI-ens vurderinger'),tile('pipeline','Asset Pipeline','assets','Importer og sjekk filer'),tile('stil','Style DNA','inspiration','Åpne konseptarket'),tile('kunnskap','Kunnskap','adventure','Erfaringer og metoder'),tile('ideer/gameplay','Gameplay','minigames','Planlegg spillfunksjoner'),tile('arkiv','Arkiv','island','Prototypen og laboratoriene'))]
 }
 function factory(c,d){
   const groups=Array.from(c.bodies,([id,name])=>({id,name,items:c.current.filter(m=>m.architecture===id)}))

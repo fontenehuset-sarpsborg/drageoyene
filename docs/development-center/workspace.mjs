@@ -2,7 +2,7 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['thought','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
+export const types=Object.freeze(['thought','gameplaytopic','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -46,6 +46,12 @@ export function clean(raw){
     if(!r.text?.trim()||!r.context||!['note','queued','review','question','confirmed'].includes(r.state))return null
     r.history=Array.isArray(r.history)?r.history.filter(x=>typeof x?.text==='string'):[]
     if(['review','confirmed','question'].includes(r.state)&&!r.take?.trim())return null
+  }
+  if(r.type==='gameplaytopic'){
+    if(typeof r.context!=='string'||!/^gameplay\/[a-z0-9-]{1,48}$/.test(r.context)||r.id!=='gameplaytopic-'+r.context.slice(9)||!r.name?.trim())return null
+    r.name=text(r.name.trim(),80);r.text=text(r.text,500)
+    r.icon=typeof r.icon==='string'&&/^[a-z][a-z0-9-]{0,24}$/.test(r.icon)?r.icon:'minigames'
+    r.prompts=(Array.isArray(r.prompts)?r.prompts:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,6).map(x=>text(x.trim(),150))
   }
   if(r.type==='ref'){
     const f=r.file
