@@ -12,7 +12,7 @@ import {facts} from './facts'
 import {dispose,type Opened} from './files'
 
 export type Source=({type:'file'}&Opened)|{type:'dragon',id:string,stage:number,small?:boolean}|{type:'building',id:string,level?:number}
-type Pane={blink?:ReturnType<typeof attachFace>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
+type Pane={portraitY:number,blink?:ReturnType<typeof attachFace>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
 export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0,0],back:[180,0],left:[-90,0],right:[90,0],top:[0,89.9],under:[0,-60]}
 // "Fly", "Flight" and "flight_loop" are the same movement in two files.
 const moves:[string,RegExp][]=[['strike',/strike|attack|bite|angrep/i],['flight',/fl(y|ight)|glide|hover/i],['walk',/walk|gå\b/i],['idle',/idle|rest|stand|hvile/i]]
@@ -47,13 +47,17 @@ export function createInspector(){
     s.add(sky,sun,sun.target,rim,floor,grid);return {s,sky,sun,rim,floor,grid}
   })
   function open(source:Source,rigHash?:string):Pane{
+    let portraitY=3.12
     let blink:ReturnType<typeof attachFace>|undefined
     let root:T.Object3D,play:Pane['play']=()=>{},list:string[]=[],length=(_:string)=>1,own=false,free=()=>{}
     if(source.type==='file'){
       root=source.root;own=true;free=()=>dispose(root)
       // File panes own their freshly opened materials and dispose them on close.
       if(rigHash&&Object.hasOwn(eyes,rigHash)){
-        blink=attachFace(root,eyes[rigHash as keyof typeof eyes])
+        const profile=eyes[rigHash as keyof typeof eyes]
+        // Leave room for the lower jaw, measured from the painted eyes in the bind pose.
+        if('center' in profile)portraitY=profile.center[1]-.105
+        blink=attachFace(root,profile)
         free=()=>{blink?.dispose();dispose(root)}
       }
       const mixer=new T.AnimationMixer(root),byName=new Map<string,T.AnimationClip>()
@@ -77,7 +81,7 @@ export function createInspector(){
     // Inside the same group, so they grow with the model.
     home.add(...helpers)
     if(bones){const k=new T.SkeletonHelper(root);k.name='bones';(k.material as T.LineBasicMaterial).depthTest=false;helpers.push(k)}
-    return {blink,root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
+    return {portraitY,blink,root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
   }
   function drop(i:number){const p=panes[i];if(!p)return;look(p,true);scenes[i].s.remove(p.home,...p.helpers);for(const x of p.helpers)(x as any).dispose?.();p.free();panes[i]=null}
   // Swap materials for the wire and clay views, and always hand the own ones back.
@@ -126,7 +130,6 @@ export function createInspector(){
       const move=own(p,clip);p.play(move,move&&phase!==null?phase*p.length(move):clock)
       const ground=p.box.min.y*p.home.scale.x;S.floor.position.set(centre.x,ground,centre.z);S.floor.scale.setScalar(r*2);S.grid.position.set(0,ground+.0005*r,0)
       const step=10**Math.round(Math.log10(r/6));S.grid.scale.setScalar(step)
-      // Only the two registered Classic skins have this calibrated head centre.
       // Follow the bone instead of keeping the original centre through a bite.
       let frame=reach,dist=d
       if(portrait&&p.blink){
@@ -134,7 +137,7 @@ export function createInspector(){
         const skin=p.root.getObjectByProperty('isSkinnedMesh',true) as T.SkinnedMesh
         const {bones,boneInverses}=skin.skeleton,index=bones.findIndex(x=>x.name==='head')
         if(index>=0){
-          centre.set(2.2,3.12,0).applyMatrix4(skin.bindMatrix).applyMatrix4(boneInverses[index]).applyMatrix4(bones[index].matrixWorld)
+          centre.set(2.2,p.portraitY,0).applyMatrix4(skin.bindMatrix).applyMatrix4(boneInverses[index]).applyMatrix4(bones[index].matrixWorld)
           frame=max(1.02,1.26/ratio)*p.home.scale.x
           dist=frame/half+.25
         }

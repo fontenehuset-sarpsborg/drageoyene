@@ -6,12 +6,14 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle tre Classic-versjonene kan blunke i viseren. Ingen av pilotene har ennå ferdig munn eller baby.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle fire Classic-versjonene kan blunke i viseren. Ingen av pilotene har ennå ferdig munn eller baby.
 
 ## Sist levert
 
 «Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
+- **Classic 2.4** er v4 i registeret og bygger på 2.3. Begge vingene er hele. Kropp og bein er jevnet ut, de malte høylysene er dempet, og øynene og smilet er bevart. 12 360 trekanter, 41 bein i skjelettet. Viseren bruker 2K og legger til blunk. 4K-utgaven og oppskriften ligger privat i `rigged/2026-12-26-classic-24/`.
+- Tredje justering av vektene i v4 ga ingen kryss eller kanter utenfor 20–200 % av hvilelengden i 608 ulike målepunkter for hvile og de fire klippene. Testet med Three.js og Blender 4.3.2. Ekstrem vridning og sammenfolding utenfor klippene strekker fortsatt 16 og 13 kanter. Kjeven står i ro under bittet. La angrepet gå ferdig før gange. Ved avbrudd kan en fot synke 0,02 enheter under bakken. En svak fargeovergang er synlig på vingeduken i nærbilde.
 - **Classic 2.3** er en egen prøve fra Tripo med Smart Mesh, Game Mode og 4K-tekstur. Den har 11 660 trekanter, tydelige øyne og et lite smil. Begge vingedukene mangler et stykke. Originalen er lagret privat og skal bevares.
 - **Classic · Smart Mesh P2** er en egen prøve i Asset Pipeline. Vi sammenlignet de tre modellene i hvile med samme kamera, lys og høyde. Prøven bruker de fire opprinnelige bildene og 2K-tekstur. Vingespilene er tydeligere, men skulderen og baklåret har fortsatt bulker. To kontrollører anbefaler å fortsette med 2.1. Prøven mangler rigg og har fem små åpninger ved frambeina. Se `sculpts/2026-12-26-classic-smart-mesh/` privat.
 - **Classic 2.1** er v3 i registeret. Sammenlign med v2 og velg «Uten farger» i Playground for å se formen. Tredje forsøk justerer 8 626 av 9 977 punkter og gjør lys og skygge jevnere. Samme 19 950 trekanter, tekstur, rigg og klipp. Oppskrift og målinger ligger privat i `rigged/2026-12-26-classic-21/`.
@@ -24,7 +26,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Undersøk vinger og nakke på Classic 2.1.** Start ved 45 % av vingeslaget, se også på bitt ved 30 %. Juster bevegelse og vekter før flere endringer av selve formen. Sammenlign med v3. Sjekk deretter uttrykket forfra og overgangen under kjeven. Små punkt i øyehviten fra en bestemt sidevinkel gjenstår etter tre forsøk. Ved behov må vi undersøke dybde og kantutjevning før flere endringer i øyeformen. Hold de andre modellene i ro. Ingen nye genereringer.
+**Sammenlign Classic 2.4 og 2.1 i Playground.** Prioriter v4. Sammenlign øyne, smil og vingefeste ved 45 % av vingeslaget og 30 % av bittet. Test 2K mot 1K med ti drager på telefon. Vent med å velge felles teksturstørrelse. Hold andre modeller i ro. Ingen nye genereringer.
 
 Når vi tar opp kjeven igjen, behold forsøkene fra den første prøven. To av tre forsøk på hakeformen er brukt. I den første private Blender-prøven (`jaw-probe.py`) virker hengselet mellom 0 og 30 grader. Mørkere flate og jevnere vekter i andre forsøk var ikke nok. Munnhulen er for flat og haken blir for tynn ved stort utslag. Start rundt 15–20 grader. Se [Dragon Factory](docs/DRAGON_FACTORY.md#slik-løser-vi-det-som-mangler) og bruk `dragon-rigging`.
 

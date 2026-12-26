@@ -134,6 +134,50 @@
       ]
     },
     {
+      "id": "classic-adult-base",
+      "version": 4,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "d7e34f8fc77a694fe1ffdd238a6c083d50d628292d6353bbff8ee1fd29a8235c",
+        "bytes": 1557316
+      },
+      "source": {
+        "sha256": "27309e5792c166b3377f4e2c162e119423ddd918a6fb355b639cd9d0aa737707"
+      },
+      "origin": "Tripo Smart Mesh, Game Mode export with a 4K texture. Local wing repair, shaping, rigging and 2K texture.",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 12360,
+      "walkSpeed": 0.644,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 3,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",

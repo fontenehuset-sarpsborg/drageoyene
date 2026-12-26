@@ -11,5 +11,12 @@
   },
   "f9f2bf18bb8ad61ef767eb22482691f69ddb75c69368a298c32d6d8744ee0afd": {
     "profile": "ember-v21"
+  },
+  "d7e34f8fc77a694fe1ffdd238a6c083d50d628292d6353bbff8ee1fd29a8235c": {
+    "center": [2.516, 3.488],
+    "radii": [0.286, 0.188],
+    "slope": -0.57,
+    "side": 0.13,
+    "color": "#ce422c"
   }
 }
