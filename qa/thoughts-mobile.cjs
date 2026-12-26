@@ -72,9 +72,13 @@ const server=createServer((req,res)=>{
     await p.getByText('Kanskje turbasert?',{exact:true}).waitFor()
     assert.equal(await p.evaluate(()=>ws.all('thought',r=>r.context==='gameplay/combat')[0].state),'note')
     await p.locator('article').getByRole('button',{name:'Klar for gjennomgang',exact:true}).click()
+    // Wait for the asynchronous owner action to persist before simulating an AI review.
+    await p.waitForFunction(()=>ws.all('thought',r=>r.context==='gameplay/combat')[0]?.state==='queued')
     await p.locator('article').getByText('Klar for gjennomgang',{exact:true}).waitFor()
     await p.evaluate(async()=>{
       const [r]=ws.all('thought',r=>r.context==='gameplay/combat')
+      assertReviewable(r)
+      function assertReviewable(r){if(r?.state!=='queued')throw Error('Notatet må være lagret i køen først')}
       await ws.edit(r.id,{state:'review',take:'Turbasert kamp er en idé, ikke en beslutning.'})
     })
     await p.getByRole('button',{name:'Riktig forstått',exact:true}).click()
