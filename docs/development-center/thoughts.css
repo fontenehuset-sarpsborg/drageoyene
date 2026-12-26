@@ -50,3 +50,20 @@
 
 .flow-status:empty{display:none}
 .idea-job progress:not([value]){accent-color:var(--serpent)}
+
+/* Gameplay uses the same enamel panels and gold line icons as the dashboard. */
+.gameplay-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.ideas .gameplay-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:14px 12px;border:1px solid var(--rim);background:var(--panel);border-radius:14px;color:var(--text);line-height:1.3}
+.gameplay-card .ico,.gameplay-detail .ico{width:28px;height:28px;color:var(--gold);flex:none}
+.gameplay-card strong{font-size:1rem;color:var(--text)}
+.gameplay-counts{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:auto}
+.gameplay-ready,.gameplay-answer{font-size:.78rem;color:var(--gold)}
+.gameplay-answer{color:var(--serpent)}
+.gameplay-detail{display:flex;align-items:center;gap:12px;padding:14px 0}
+.gameplay-add,.gameplay-prompts{border:1px solid var(--rim);border-radius:12px;padding:0 12px;margin:12px 0}
+.gameplay-add-fields{display:grid;gap:8px;padding-bottom:12px}
+.ideas .gameplay-add input{width:100%;min-height:44px;border:1px solid var(--rim);border-radius:10px;background:#071f40;color:white;font:inherit;padding:10px}
+.gameplay-notes{border-top:1px solid var(--rim);padding-top:12px;margin-top:12px}
+.gameplay-notes h2{font-size:1.1rem;margin:0 0 6px}
+.gameplay-prompts ul{padding-left:20px;color:var(--soft);font-size:.9rem}
+@media(max-width:350px){.ideas .gameplay-card{padding:10px 8px}.gameplay-grid{gap:7px}}

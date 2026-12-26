@@ -207,3 +207,32 @@ test('header visibility update is read-only with respect to legacy storage',asyn
     for(const [k,d] of Object.entries(saved))if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]
   }
 })
+
+test('gameplay topic metadata syncs separately from the AI review queue',async()=>{
+  const hub=fixture(),a=await openWorkspace(memoryDriver()),b=await openWorkspace(memoryDriver())
+  const profile=await a.save('gameplaytopic',{id:'gameplaytopic-trading',context:'gameplay/trading',name:'Trading',icon:'assets',text:'Planlegg bytte',prompts:['Hva skal kunne byttes?']})
+  const draft=await a.save('thought',{context:'gameplay/trading',title:'Trading',text:'Kanskje bytte egg?',state:'note'})
+  await sync(a,hub);await sync(b,hub)
+  assert.deepEqual(b.get(profile.id),profile)
+  assert.equal(b.get(draft.id).state,'note')
+  assert.deepEqual(queue(hub.files()).pending,[])
+  await b.edit(profile.id,{icon:'adventure',prompts:['Hvordan skjer et bytte?']})
+  await b.edit(draft.id,{state:'queued'})
+  await sync(b,hub);await sync(a,hub)
+  assert.equal(a.get(profile.id).icon,'adventure')
+  assert.deepEqual(queue(hub.files()).pending.map(x=>x.path),[recordPath(draft)])
+  assert.equal(a.all('approval').length,0)
+  await assert.rejects(a.save('gameplaytopic',{id:'gameplaytopic-wrong',context:'gameplay/trading',name:'Wrong'}),/Ugyldig/)
+})
+
+test('Gameplay always has eight starters and groups legacy and new paths without duplicate cards',async()=>{
+  const {gameplayCatalog,canonicalTopic}=await import('../docs/development-center/thoughts.mjs')
+  assert.equal(gameplayCatalog([],[]).length,8)
+  const old={context:'gameplay/mechanics/resources',topics:['gameplay/resources']}
+  const catalog=gameplayCatalog([{context:'gameplay/combat',name:'Combat',text:'Custom',icon:'combat',prompts:['What?']}],[old,{context:'gameplay/trading/auctions'}])
+  assert.equal(canonicalTopic(old.context),'gameplay/resources')
+  assert.equal(catalog.filter(x=>x.path==='gameplay/resources').length,1)
+  assert.ok(!catalog.some(x=>x.path==='gameplay/mechanics'))
+  assert.equal(catalog.find(x=>x.path==='gameplay/combat').text,'Custom')
+  assert.ok(catalog.find(x=>x.path==='gameplay/trading/auctions'))
+})
