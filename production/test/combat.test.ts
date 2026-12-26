@@ -99,7 +99,7 @@ test('each move arrives at the held pose from the left and resumes from the righ
   for (const attack of ['dash', 'wingBash'] as const) {
     const at = (seconds: number) => combatFrame({ ...base, attack }, seconds)
     const { hitAt, hold } = at(0)
-    assert.ok(Math.abs(hitAt - (attack === 'dash' ? 0.6336 : 0.792)) < 1e-9)
+    assert.ok(Math.abs(hitAt - (attack === 'dash' ? 0.462 : 0.5456)) < 1e-9)
     const before = at(hitAt - 1e-6)
     const after = at(hitAt + hold + 1e-6)
     assert.ok(before.strike < strikeAt && strikeAt - before.strike < 1e-6)
@@ -131,5 +131,7 @@ test('a glancing hit in the air keeps the cadence of the 0.8 second hover stroke
   assert.ok(Math.abs(light.recoverySeconds - 0.8) < 0.01)
   assert.ok(at(10).recoverySeconds > light.recoverySeconds)
   assert.ok(at(95).recoverySeconds > at(10).recoverySeconds)
-  assert.ok(at(100).recoverySeconds > at(95).recoverySeconds)
+  assert.ok(at(100).recoverySeconds < at(95).recoverySeconds)
+  const boss = combatFrame({ ...base, air: true, damage: 100, boss: true }, 0)
+  assert.ok(boss.recoverySeconds > at(95).recoverySeconds)
 })

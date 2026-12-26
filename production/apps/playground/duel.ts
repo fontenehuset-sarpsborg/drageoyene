@@ -1,4 +1,4 @@
-import { createArena } from './arena.ts'
+import { createArena, type View } from './arena.ts'
 import { type CombatSettings, combatFrame, type Outcome } from './combat.ts'
 
 const get = <E extends Element = HTMLElement>(selector: string) => {
@@ -14,12 +14,12 @@ const outcomes: Record<Outcome, string> = {
   critical: 'Kritisk',
 }
 const shots: [CombatSettings, ...CombatSettings[]] = [
-  { attack: 'dash', air: false, outcome: 'hit', level: 3, damage: 5, health: 100 },
-  { attack: 'dash', air: false, outcome: 'hit', level: 50, damage: 5, health: 100 },
-  { attack: 'dash', air: false, outcome: 'dodge', level: 50, damage: 5, health: 100 },
-  { attack: 'wingBash', air: true, outcome: 'block', level: 50, damage: 45, health: 100 },
-  { attack: 'wingBash', air: true, outcome: 'critical', level: 50, damage: 45, health: 100 },
-  { attack: 'wingBash', air: true, outcome: 'hit', level: 50, damage: 100, health: 100 },
+  { attack: 'dash', air: false, outcome: 'hit', level: 38, damage: 22, health: 100 },
+  { attack: 'wingBash', air: false, outcome: 'block', level: 41, damage: 35, health: 78 },
+  { attack: 'dash', air: false, outcome: 'dodge', level: 34, damage: 37, health: 78 },
+  { attack: 'wingBash', air: true, outcome: 'critical', level: 50, damage: 42, health: 78 },
+  { attack: 'dash', air: true, outcome: 'hit', level: 50, damage: 36, health: 36 },
+  { attack: 'wingBash', air: true, outcome: 'critical', level: 50, damage: 100, health: 100, boss: true },
 ]
 
 async function start() {
@@ -49,7 +49,8 @@ async function start() {
   }))
   const settings = { ...shots[0] }
   let clip = combatFrame(settings, 0)
-  let view: 'both' | 'attacker' | 'target' = 'both'
+  let view: View = 'team'
+  let elapsed = 0
   let showing = reduced.matches ? -1 : 0
   let delay = 0.55
   let rate = 1
@@ -84,7 +85,7 @@ async function start() {
     tick.style.left = `calc(${100 * progress}% + ${7.5 - 15 * progress}px)`
     pressed(demo, showing !== -1)
     demoLabel.textContent = showing === -1 ? 'Vis demo' : `Demo ${showing + 1}/${shots.length}`
-    demo.title = showing === -1 ? 'Sammenlign nivå, forsvar og kritiske treff' : 'Avslutt demoen'
+    demo.title = showing === -1 ? 'Se en lagkamp og et bossfall' : 'Avslutt demoen'
     demo.setAttribute(
       'aria-label',
       showing === -1 ? 'Vis demo' : `Avslutt demo, angrep ${showing + 1} av ${shots.length}`,
@@ -124,7 +125,7 @@ async function start() {
     }
   }
   function begin() {
-    delay = showing === -1 ? 0 : 0.45
+    delay = showing === -1 ? 0 : 0.24
     state = 'playing'
     clip = combatFrame(settings, 0)
     rest = last = 0
@@ -147,18 +148,20 @@ async function start() {
           const next = showing >= 0 ? shots[showing + 1] : undefined
           if (next) {
             showing++
-            Object.assign(settings, next)
+            elapsed += clip.time
+            view = next.boss ? 'boss' : 'team'
+            Object.assign(settings, next, { boss: !!next.boss })
             begin()
           } else {
             showing = -1
-            if (clip.lethal || reduced.matches) state = 'ended'
+            if ((clip.lethal && clip.boss) || reduced.matches) state = 'ended'
             mark()
           }
         }
       }
       if (state === 'playing') schedule()
     }
-    arena.render(clip, view, rest)
+    arena.render(clip, view, rest, elapsed)
   }
   function playPause() {
     showing = -1
@@ -182,9 +185,12 @@ async function start() {
   for (const b of buttons) {
     b.onclick = () => {
       const { attack, air, view: camera, outcome } = b.dataset
-      if (camera === 'attacker' || camera === 'target' || camera === 'both') {
+      if (camera === 'team' || camera === 'duel' || camera === 'boss') {
         view = camera
-        mark()
+        showing = -1
+        settings.boss = camera === 'boss'
+        if (state === 'paused') switchMove()
+        else begin()
         return
       }
       if (attack === 'dash' || attack === 'wingBash') settings.attack = attack
@@ -237,7 +243,9 @@ async function start() {
       state = 'paused'
       mark()
     } else {
-      view = 'both'
+      view = 'team'
+      elapsed = 0
+      settings.boss = false
       showing = 0
       Object.assign(settings, shots[0])
       begin()

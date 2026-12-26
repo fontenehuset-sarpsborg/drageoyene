@@ -163,10 +163,28 @@ export function createReaction(root: T.Object3D, clips: T.AnimationClip[]) {
     if (lethal) return step(t, 0, 0.065)
     return Math.min(1, 3.4 * force) * pulse(t, 0, 0.1, 0.52)
   }
+  // An ordinary unit yields in place. Keep the wings moving at their
+  // usual cadence while the head drops. Never roll into another lane.
+  function yieldPose(air: boolean, strength: number, phase: number) {
+    const t = unit(phase),
+      s = unit(strength)
+    const push = pulse(t, 0, 0.19, 0.64) * s
+    const fold = step(t, 0.13, 0.92)
+    root.rotation.set(0, 0, 0)
+    root.position.set(-0.5 * s * step(t, 0, 0.36), air ? -0.88 * fold : 0, 0)
+    if (air && flying) sampler.pose('hover', 0.25 * t)
+    else sampler.pose('idle', 0, clips.some((c) => c.name === 'takeoff') ? 'takeoff' : undefined, 0.18, fold)
+    throat?.(2 * push - 6 * fold)
+    neck?.(5 * push - 9 * fold)
+    head?.(8 * push - 15 * fold)
+    jaw?.(-7 * push)
+    tail?.(6 * push - 4 * fold)
+    return step(t, 0, 0.19)
+  }
   function rest(air: boolean, phase: number) {
     root.position.set(0, 0, 0)
     root.rotation.set(0, 0, 0)
     sampler.pose(air && flying ? 'hover' : 'idle', unit(phase))
   }
-  return { defend, rest, sample, dispose: sampler.dispose }
+  return { defend, rest, sample, yieldPose, dispose: sampler.dispose }
 }
