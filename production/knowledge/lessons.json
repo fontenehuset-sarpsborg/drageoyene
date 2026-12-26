@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "tail-seam",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["hale", "haleflamme", "effekt", "creator", "feste"],
+      "lesson": "Finn overgangen mellom hud og effekt i hvileposisjonen. Lukk huden med de samme kantpunktene før du monterer en levende del. Sjekk både bar spiss og slukket flamme.",
+      "evidence": "Classic v8 hadde festet nær toppen av den gamle flammen. Nytt feste ved den smale ringen holdt i 1 474 poseringer, og slukket hale samsvarte med bar spiss i sluttbildet.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "studio-sync-snapshot",
       "date": "2026-12-26",
       "kind": "worked",
