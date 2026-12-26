@@ -10,7 +10,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
-- [Dev Studio](docs/DEVELOPMENT_CENTER.md) samler Classic 2.9 til 2.13 og en egen typevelger. Ingen endring av spillregler, privat modell eller eiersvar.
+- [Dev Studio](docs/DEVELOPMENT_CENTER.md) samler Classic 2.9 til 2.13 og en egen typevelger med 48 kandidater. Stjernen markerer 15 anbefalinger uten å endre avkrysninger, spillregler, privat modell eller eiersvar.
 - **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Utgangspunktet var en egen prøve utenfor Studio.
 - Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
 - [Skyvarsler](docs/STUDIO_PUSH.md): Sender registrert. Privat PR #2 rettet mismatch i abonnements-ID (40 tegn mot 20); regressjonstestene og Actions er grønne, og én reell varsellevering ble bekreftet av senderen. Fysisk iPhone-mottak gjenstår.

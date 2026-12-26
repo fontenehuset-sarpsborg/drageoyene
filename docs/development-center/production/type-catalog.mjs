@@ -71,8 +71,16 @@ const rows={
   ['divine','Guddom','Rygg','Brutte glorier over ryggkammen']
  ]
 }
+// A design suggestion only. Never use this set to seed or migrate a draft.
+const suggested=new Set([
+  'fire','water','poison',
+  'nature','storm','sound',
+  'electric','light','psychic',
+  'smoke','earth','ice',
+  'dark','metal','insect'
+])
 export const candidates=groups.flatMap(([group])=>rows[group].map(([id,name,part,idea])=>({
-  id,name,part,idea,group,english:id[0].toUpperCase()+id.slice(1)
+  id,name,part,idea,group,english:id[0].toUpperCase()+id.slice(1),recommended:suggested.has(id)
 })))
 
 const byId=new Map(candidates.map(t=>[t.id,t]))

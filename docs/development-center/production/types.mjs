@@ -9,6 +9,7 @@ const driver=()=>storage??=browserDriver('dragon-isles-type-shortlist').catch(e=
 const button=(id,text,click,cls='')=>el('button',{id,type:'button',class:cls,onclick:click},text)
 const option=(value,name)=>el('option',{value},name)
 const parts=[...new Set(candidates.map(t=>t.part))]
+const recommendedCount=candidates.filter(t=>t.recommended).length
 const saved='Lagret på denne enheten.'
 const unsaved='Utkastet kan ikke lagres her. Kopier valgene før du går ut.'
 
@@ -109,7 +110,7 @@ function review(add){
   return {panel,load,update}
 }
 
-export function typeChooser(){
+export function typeChooser(q=new URLSearchParams()){
   let db,selected=new Set(),only=false,revision=0
   const count=el('strong',{'data-type-count':true},'0')
   const status=el('p',{id:'type-save',role:'status'},'Åpner lokalt utkast …')
@@ -132,16 +133,31 @@ export function typeChooser(){
   toolbar.append(el('span',{'aria-live':'polite'},count,' av '+candidates.length),mine,toggle)
   const search=el('input',{id:'type-search',type:'search','aria-label':'Søk i typene',placeholder:'Søk etter type eller del',oninput:filter})
   const group=el('select',{id:'type-group','aria-label':'Gruppe',onchange:filter},option('','Alle grupper'),
+    option('recommended','★ Anbefalte ('+recommendedCount+')'),
     groups.map(([id,label])=>option(id,label)))
+  if(q.get('vis')==='anbefalte')group.value='recommended'
   const clear=button('type-reset','Fjern filter',()=>{only=false;reset()})
   const hits=el('p',{class:'type-hits','aria-live':'polite'})
+  const suggest=button('type-suggest','★ Se '+recommendedCount+' anbefalte',()=>{
+    only=false
+    search.value=''
+    group.value='recommended'
+    filter()
+    group.focus({preventScroll:true})
+    group.scrollIntoView({block:'start'})
+  })
+  const rationale=el('details',{class:'type-why'},el('summary',{},'Hvorfor disse '+recommendedCount+'?'),
+    el('p',{},'De ti fra prototypen får følge av Metall, Gift, Insekt, Psyke og Lyd. Det gir tre ideer til hver av de fem kroppsdelene. I 90 av 105 typepar kan begge vises på hver sin del.'),
+    el('p',{},'Prøv for eksempel Ild og Metall med flamme på halen og metallvinger. Ild og Vann trenger en annen løsning, som flamme på halen og gjeller på halsen.'),
+    el('p',{},'Dette er et forslag til første gjennomgang. Bare avkrysningene dine teller.'))
   const cards=new Map()
   const sections=groups.map(([id,name,icon])=>{
     const rows=candidates.filter(t=>t.group===id).map(t=>{
       const input=el('input',{type:'checkbox',name:'types',value:t.id,disabled:true,
         onchange:e=>change([t.id],e.target.checked)})
       const card=el('label',{class:'type-card'},input,
-        el('span',{},el('span',{class:'type-name'},el('strong',{},t.name),el('small',{},t.english)),
+        el('span',{},el('span',{class:'type-name'},el('strong',{},t.name),el('small',{},t.english),
+          t.recommended&&el('span',{class:'type-recommended'},el('span',{'aria-hidden':'true'},'★ '),'Anbefalt')),
           el('span',{class:'type-idea'},el('b',{},t.part),' · '+t.idea)))
       cards.set(t.id,{input,card})
       return card
@@ -156,11 +172,15 @@ export function typeChooser(){
   function filter(){
     mine.setAttribute('aria-pressed',String(only))
     mine.textContent=only?'Vis alle':'Bare valgte'
+    const suggested=group.value==='recommended'
+    suggest.hidden=suggested||only||!!group.value||!!search.value
+    rationale.hidden=!suggested
     const visible=new Set()
     let total=0
     for(const t of candidates){
       const {card}=cards.get(t.id)
-      card.hidden=(only&&!selected.has(t.id))||(group.value!==''&&group.value!==t.group)||!matches(t,search.value)
+      const inGroup=suggested?t.recommended:!group.value||group.value===t.group
+      card.hidden=(only&&!selected.has(t.id))||!inGroup||!matches(t,search.value)
       if(!card.hidden){visible.add(t.group);total++}
     }
     for(const section of sections)section.node.hidden=!visible.has(section.id)
@@ -214,5 +234,6 @@ export function typeChooser(){
     el('h1',{},'Velg dragetyper'),
     el('p',{},'Kryss av alle typene du vil vurdere. Hver drage kan ha én eller to. Valgene endrer ingenting i spillet.'),
     toolbar,status,reviewBox.panel,
-    el('div',{class:'type-filters'},search,group,clear),hits,sections.map(s=>s.node))
+    el('div',{class:'type-filters'},search,group,clear),
+    el('div',{class:'type-overview'},hits,suggest,rationale),sections.map(s=>s.node))
 }

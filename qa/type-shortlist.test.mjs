@@ -19,6 +19,21 @@ test('every candidate has a distinct module idea, and the prototype elements rem
     new Set(prototype.species.flatMap(t=>t.elements)))
 })
 
+test('recommendations cover five parts equally without writing or preselecting anything',async()=>{
+  const picks=candidates.filter(t=>t.recommended)
+  assert.equal(picks.length,15)
+  assert.ok(candidates.filter(t=>t.group==='legacy').every(t=>t.recommended))
+  for(const part of ['Hale','Nakke','Horn','Rygg','Vinger'])
+    assert.equal(picks.filter(t=>t.part===part).length,3)
+  assert.equal(picks.flatMap((t,i)=>picks.slice(i+1).filter(u=>u.part!==t.part)).length,90)
+  assert.deepEqual(counts(picks.length),{single:15,pairs:105,relations:225,targets:1800})
+  const db=memoryDriver()
+  assert.deepEqual(chosen(await loadDraft(db)),[])
+  await changeDraft(db,['wind'],true)
+  assert.deepEqual(chosen(await loadDraft(db)).map(t=>t.id),['wind'])
+  assert.equal(chosen(await loadDraft(db))[0].recommended,false)
+})
+
 test('a blank type draft starts empty, editing merges changes across tabs, no changes to player or approvals',async()=>{
   const db=memoryDriver()
   assert.equal((await loadDraft(db)).size,0)

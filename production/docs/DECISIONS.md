@@ -6,6 +6,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 Eieren vil prøve Classic direkte i Dev Studio og vurdere hvilke typer som skal brukes før arbeidet med balanse og nye moduler. Én drage kan ha én eller to typer. Et angrep skal senere kunne slå ulikt ut mot ulike forsvarstyper. Valg i typevelgeren er et utkast. ChatGPT holder dem adskilt fra spilldata, visuelle varianter og godkjenninger.
 
+Eieren ba om synlige anbefalinger. ChatGPT foreslår 15 av 48 typer for gjennomgang, med tre ideer for hver av fem kroppsdeler. Bare eieren velger hva som skal tas videre.
+
 ## Classic 2.12 og 2.13 · 26. desember 2026
 
 Eieren ba om utskiftbare deler og levende effekter i samme økt med Species Creator i tankene. ChatGPT valgte [en egen visning](CLASSIC_CREATOR.md) med versjonerte JSON-utkast på én v8-kropp. Oppskriften inneholder utseende. Bevegelse og tilstand kommer fra en separat tidslinje. Ingen nye arter i registeret.

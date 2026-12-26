@@ -53,4 +53,6 @@ Bygget deler Three.js med resten av Studio. Tomme visninger og kalibrering utled
 
 **Typer** (`#typer`) åpner et separat designutkast uten krav om en modell. Kryss av kandidater. Under Vurder kan du kombinere én angrepstype med én eller to forskjellige forsvarstyper. Hver pil viser et åpent spørsmål. Typeparet teller én gang uansett rekkefølge. For n typer får vi n(n−1)/2 par og n² retningsbestemte vurderinger før samspillet mellom to typer bestemmes.
 
+«★ Se 15 anbefalte» (`#typer?vis=anbefalte`) viser et forslag til første gjennomgang. Stjernen påvirker ingen avkrysninger. De ti typene fra prototypen pluss Metall, Gift, Insekt, Psyke og Lyd gir tre forslag per kroppsdel og 90 av 105 par med ulike plasseringer. «Fjern filter» viser alle 48.
+
 Utkastet lagres lokalt i en egen IndexedDB. Kopier listen for gjennomgang med AI. Lim den inn i typevelgeren for å legge valgene til på en annen enhet. Ingen automatisk publisering, artsoppretting eller endring i kamp. Tre visuelle utgangspunkt i Classic begrenser ikke hvilke typer man kan velge.
