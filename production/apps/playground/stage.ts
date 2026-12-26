@@ -15,7 +15,7 @@ export function framing(view: View, aspect: number, fall: number, reduced: boole
   const focus = view === 'boss' && !reduced ? T.MathUtils.smoothstep(fall, 0.22, 0.86) : 0
   const width = team ? 21.6 : view === 'boss' ? 24.6 : 21.5
   const height = team ? 18.65 : view === 'boss' ? 12.6 : 10.4
-  const span = Math.max(width, height * aspect) * (1 - 0.12 * focus)
+  const span = Math.max(width, height * aspect) * (1 - 0.08 * focus)
   return {
     x: view === 'boss' ? 1.27 + 0.32 * focus : 0,
     y: team ? 3.53 : view === 'boss' ? 4.05 - 1 * focus : 3.35,
@@ -43,12 +43,11 @@ export function footing(parent: T.Object3D, role: 'ally' | 'target' | 'reserve')
       uniforms: {
         mark: { value: role === 'ally' ? 1 : active ? -1 : 0 },
         weight: { value: 1 },
-        alpha: { value: 1 },
       },
       vertexShader: `varying vec2 p;
    void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `varying vec2 p;
-   uniform float mark,weight,alpha;
+   uniform float mark,weight;
    void main(){
      float d=length(p);
      float a=.64*weight*(1.-smoothstep(.13,.91,d));
@@ -63,21 +62,19 @@ export function footing(parent: T.Object3D, role: 'ally' | 'target' | 'reserve')
        c=mix(c,ink,line);
        a=max(a,line);
      }
-     gl_FragColor=vec4(c,a*alpha);
+     gl_FragColor=vec4(c,a);
    }`,
     }),
   )
-  // Draw below all six actors even during a fade.
+  // Keep the contact shadow under the fallen body.
   disk.rotation.y = -parent.rotation.y
   disk.position.set(0, -0.41, -3.4 * Math.cos(parent.rotation.y))
   disk.renderOrder = -2
   parent.add(disk)
-  return (lift: number, alpha = 1) => {
+  return (lift: number) => {
     const material = disk.material
-    const w = material.uniforms.weight,
-      opacity = material.uniforms.alpha
+    const w = material.uniforms.weight
     if (w) w.value = 1 - 0.56 * lift
-    if (opacity) opacity.value = alpha
   }
 }
 

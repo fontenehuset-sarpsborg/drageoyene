@@ -1,4 +1,4 @@
-# Classic 2.11b · Lagkamp
+# Classic 2.11c · Fall i lagkamp
 
 I «3 mot 3» bruker vi seks kopier av Classic v8 med egne skjeletter og midlertidige farger. Den røde og den blå dragen i midten gjør trekket. De fire andre blunker og puster i ulik takt. Se etter om du kan følge angrepet i vanlig fart uten å miste oversikten over lagene. Dette er en prøve av uttrykket før valg av mål og samtidige handlinger. [Animasjonslagene](ANIMATION_LAYERS.md) fra 2.9 og vanlig Playground kan fortsatt kjøres separat.
 
@@ -7,7 +7,7 @@ I «3 mot 3» bruker vi seks kopier av Classic v8 med egne skjeletter og midlert
 Kjør fra production med de låste pakkene installert. Legg v8 og tilhørende rapport med samme grunnnavn i den private mappen. Velg én modell. Filen som bygges, inneholder den private modellen og skal bli i en privat mappe.
 
 ```sh
-npm run playground -- private/rigged private/Classic-2.11b.html --duel classic=Classic
+npm run playground -- private/rigged private/Classic-2.11c.html --duel classic=Classic
 ```
 
 Åpne HTML-filen i en nettleser med WebGL 2. «Vis demo» viser Dash, blokkering av Wing Bash, unnvikelse, kritisk vingeslag i lufta og et siste Dash. Et eget sjette klipp viser et bossfall. Det er klipp mellom bakke og luft og ved byttet til boss. Ved redusert bevegelse starter visningen på pause. Diamanten på tidslinjen markerer øyeblikket angrepet når fram. Sett på pause her og bytt utfall. Du kan også bruke piltastene utenfor kontrollene for å gå 1/30 sekund om gangen. Velg «Duell» for å skjule de fire på sidelinjen. Velg «Boss» for å sammenligne med en større motstander som kan få et langt fall.
@@ -18,8 +18,8 @@ npm run playground -- private/rigged private/Classic-2.11b.html --duel classic=C
 | Wing Bash i lufta | 36 | 4 og 75 % | 100 % | Samme vingeslag og trykkbølge. Den sterke reaksjonen varer lenger. |
 | Unnvik og Blokk | 50 | 0 % | 5 % | Dragen hopper eller viker til siden i lufta. Ved blokkering tar skjoldet imot. Begge beholder 5 % liv. |
 | Treff og Kritisk | 50 | 45 % | 100 % | Lengre stopp, gullstjerne og tydeligere rekyl ved kritisk treff. Begge etterlater 55 % liv. |
-| Siste lille treff | 50 | 5 % | 5 % | Liten rekyl. Hodet senkes og dragen tones ut på sin plass. |
-| One-shot | 3 eller 50 | 100 % | 100 % | Sammenlign det korte nederlaget i lagkamp med fall, støv og lukket blikk i «Boss». |
+| Siste lille treff | 50 | 5 % | 5 % | Liten rekyl. Dragen senker hodet og blir liggende mens livsfeltet forsvinner. |
+| One-shot | 3 eller 50 | 100 % | 100 % | Se når potene tar imot. Sammenlign kort fall i lagkamp med lengre fall og støv i «Boss». |
 
 Ved Unnvik og Blokk står skaden på null. Forrige verdi kommer tilbake når du velger Treff eller Kritisk. «One-shot» setter startliv og skade til 100 %. Den beholder Kritisk hvis valgt og bruker ellers Treff. Etter et overlevd angrep fortsetter blikk, pust eller svev. Pause fryser også denne bevegelsen. «Spill angrep» starter fra begynnelsen.
 
@@ -34,12 +34,20 @@ Skade og startliv har maksimalt liv som grunnlag. 5 % skade er like kraftig ente
 - [defense.ts](../apps/playground/defense.ts) får sekunder i forhold til kontakt. Negative tider gir plass til å bøye beina eller reise skjoldet. Under pausen holdes tiden ved null. Angriperen fortsetter forbi ved bom og spretter tidligere tilbake ved blokk. Ved landing etter Dash er føttene plantet mens beina retter seg ut.
 - [impact.ts](../apps/playground/impact.ts) skiller mellom skjold, vanlige gnister og stjernedryss. En bom får et luftspor uten trefflys. Et kritisk treff med skadeandel `s` gir reaksjonsstyrke `s + 0,42 × s × (1 − s)`. Skaden endres ikke. Selv maksimal rekyl forblir innenfor den testede bevegelsen.
 - [fighters.ts](../apps/playground/fighters.ts) gir hver drage sin egen avspilling. Ved slutten av et angrep som målet overlever, kan viseren fortsette å telle sekunder for hvile. Tidslinjen og livet forblir i ro. Ved redusert bevegelse starter ingen avspillinger automatisk, kameraet slutter å zoome og trefflyset slås av.
-- [reaction.ts](../apps/playground/reaction.ts) får treffets styrke og et eget valg for dødelig treff. Vanlige treff gir rekyl og tilbakegang til hvile eller svev. Vanlige tap gir et kort nikk og uttoning på 0,36 s på bakken eller 0,41 s i lufta etter treffpausen. Ved bossfall følger kroppen en bue ned til beregnet bakkekontakt. Hele fallet varer 1,78 s på bakken eller 2,04 s i lufta. Beina folder seg, haka synker, halen følger etter og øynene forblir lukket. Ingen automatisk oppreisning.
+- [reaction.ts](../apps/playground/reaction.ts) bruker skade til å bestemme rekylen. En overlevende går tilbake til hvile eller svev. Ved tap bruker både vanlig drage og boss [samme bevegelse](../apps/playground/collapse.ts). I lufta mister vingene løft, og potene tar imot etter 36 % av fallet. På bakken har dragen støtte fra starten. Beina gir etter, brystet synker og hodet hviler ved potene. Halen faller til ro sist.
+- Etter treffpausen varer et vanlig fall 0,69 s på bakken eller 0,83 s fra lufta. Et bossfall varer henholdsvis 1,26 og 1,48 s. Bare bossen får støv ved brystkontakt og inntil 8 % smalere kamerautsnitt. Ved redusert bevegelse står kameraet stille.
+- Bare forsvarerens livsfelt tones ut i siste del av fallet. Ved spoling tilbake kommer feltet tilbake med riktig liv. Kropp, skygge og markering forblir synlige. I egen avspilling kan du la den utslåtte dragen ligge. Laget fortsetter å bevege seg. Den automatiske demoen går videre til en separat bossprøve.
 - [pose.ts](../apps/playground/pose.ts) gjenoppretter hvileverdiene før hver avlesning. Det gjør det mulig å spole fram og tilbake uten at en vridning blir med til neste bilde. Effektene leser samme klokke. Ingen tilfeldige utfall, skadehendelser eller treffsignaler sendes til det gamle spillet.
 
 ## Kontroll og grenser
 
 Kjør `npm run check` for de faste testene. I tillegg målte vi private prøver med modellen i Three.js og Blender 4.3.2.
+
+### Classic 2.11c
+
+- I 2.11b begynte den flygende dragen å forsvinne mens den fremdeles var over bakken. Bossen rullet over på ryggen. Nå lander begge i profil. En prøve med mer senkede vinger ga kryss ved låret. Vi reduserte vinkelen og kontrollerte hele fallet på nytt.
+- Vi målte 161 tidspunkter ved fire styrker på bakken og i lufta. De 1 288 stillingene ga ingen kryss mellom trekanter uten felles hjørne. Største målte kantlengde var 196,11 % av hvilelengden. Laveste punkt lå mindre enn 0,000002 modellenheter under bakken.
+- Kontrolløren sammenlignet med 2.11b og konseptarket. 3 024 stillinger etter overlevde treff var uendret. 4 032 baklengs prøver ga samme resultat. Vi prøvde den pakkede viseren med Three.js, Mesa og simulerte nettleserkontroller. Vanlig nettleser og fysisk mobil gjenstår for 2.11c.
 
 ### Classic 2.11b
 

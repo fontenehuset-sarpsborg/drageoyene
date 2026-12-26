@@ -14,7 +14,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - [Skyvarsler](docs/STUDIO_PUSH.md) via privat GitHub Actions. Nøkkel og iPhone-tillatelse gjenstår. Lokal test med prøvedata. Neste kontroll er mottak på fysisk telefon.
 - Studio har [kommentarer](docs/STUDIO_NOTES.md), milepæler og [valgfrie varsler](docs/STUDIO_PUSH.md). Les privat design/QUEUE.json når eieren ber om gjennomgang. Kun merkede kommentarer. Ingen spillproduksjon.
 - Mobilvisning og simulert synkronisering ved nettbrudd er prøvd. Neste steg er å registrere sender på betrodd maskin og kontrollere fysisk iPhone. Ingen reell push sendt.
-- **Classic 2.11b** viser [lagkamp](docs/COMBAT_MOTION.md) med fast kamera. To av seks drager gjør trekket. Trefflys, livstap og rekyl starter sammen. Vanlige tap tar under et halvt sekund. Bare bosser får fullt fall og innzooming.
+- **Classic 2.11c** i [lagkamp](docs/COMBAT_MOTION.md) beholder alle utslåtte drager og skyggene deres. Bare livsfeltet forsvinner. Én felles bevegelse for bakken og lufta. Kun bossen får lengre fall, støv og lett zoom. I 2.11b kom fast kamera og felles start for trefflys, livstap og rekyl.
 - **Classic 2.11** viser [treff, unnvikelse, blokkering og kritisk treff](docs/COMBAT_MOTION.md) med samme v8. Angriperen tar imot vekten på bøyde bein etter Dash. Begge puster eller svever videre etter et overlevd angrep. Skjoldet fikk ny vinkel etter måling av kontakt med haka. Ingen trekantkryss i 3 940 prøver av angrep og 1 444 av forsvar.
 - **Classic 2.10** gir [Dash, Wing Bash, skade og dødsfall](docs/COMBAT_MOTION.md) i en egen kampviser med v8. Nivå bestemmer kraften. Skade i prosent av maks liv bestemmer reaksjonen. Startliv avgjør om målet blir liggende.
 - Snudde vingeslaget, justerte kameraet og senket hodet i fallet. Kontrolløren critic210 fant at en liten reaksjon ga for rask vingebevegelse. Rettet og målt ved åtte styrker. Ingen trekantkryss i 4 444 målte stillinger. Fysisk telefon, ulike kroppstyper og ulik flyhøyde gjenstår. Ingen nye kampregler eller filer i modellregisteret.
@@ -51,7 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Prøv Classic 2.11b i den separate kampviseren.** Se de første fem trekkene i 3 mot 3 og sammenlign siste treff med bossfallet. Sjekk om retning, treff og neste tur er lette å lese i vanlig fart på telefon. Portalen viser fortsatt 2.8 med [flyging](docs/ANIMATIONS.md). Sjekk eierens svar på riktig versjon i Asset Pipeline før gjenbruk på andre assets.
+**Prøv Classic 2.11c i den separate kampviseren.** Velg «One-shot» på bakken og i lufta. Sjekk at kroppen blir liggende mens laget fortsatt beveger seg. Sammenlign «Boss». Prøv i vanlig fart på fysisk telefon. Portalen viser fortsatt 2.8 med [flyging](docs/ANIMATIONS.md). Sjekk eierens svar på riktig versjon i Asset Pipeline før gjenbruk på andre assets.
 
 <!-- review classic-adult-base idle 0 -->
 

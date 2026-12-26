@@ -1,7 +1,7 @@
 import * as T from 'three'
+import { chestContact } from './collapse.ts'
 import type { CombatFrame } from './combat.ts'
 import { burst, contactX, createGuard } from './impact.ts'
-import { fallContact } from './reaction.ts'
 import { bossScale, bossX, centerX } from './stage.ts'
 import { landAt, releaseAt, strikeAt } from './strike.ts'
 
@@ -217,7 +217,7 @@ export function createEffects(scene: T.Scene) {
         )
       }
     }
-    const spent = f.reaction - fallContact
+    const spent = f.reaction - chestContact(f.air)
     dust.visible = f.boss && f.lethal && spent >= 0 && spent < 0.25
     if (dust.visible) {
       const u = spent / 0.25

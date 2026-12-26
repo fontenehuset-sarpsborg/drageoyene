@@ -16,28 +16,33 @@ test('the same short strike lands on the HP frame for every stance, rank and ene
           assert.ok(releaseAt < strikeAt && hitAt - releaseAt * actionSeconds > 0.11)
           assert.ok(hitAt < 0.55 && hold < 0.06)
           const before = at(hitAt - 1e-7)
-          assert.ok(!before.hit && !before.landed && before.health === 100 && before.visibility === 1)
+          assert.ok(!before.hit && !before.landed && before.health === 100 && before.plateOpacity === 1)
           const hit = at(hitAt)
-          assert.ok(hit.hit && hit.landed && hit.health === 0 && hit.visibility === 1)
+          assert.ok(hit.hit && hit.landed && hit.health === 0 && hit.plateOpacity === 1)
           assert.equal(hit.strike, strikeAt)
           assert.equal(hit.boss, boss)
         }
 })
-test('normal knockout clears its own position within half a second, only bosses get the full fall', () => {
+test('only the defeated nameplate fades for both normal and boss falls, even when seeking', () => {
   for (const air of [false, true])
     for (const outcome of ['hit', 'critical'] as const) {
       const s = { ...base, air, outcome }
       const { hitAt, duration } = combatFrame(s, 0)
       const at = (time: number) => combatFrame(s, hitAt + time)
       const boss = combatFrame({ ...s, boss: true }, 10)
-      assert.ok(at(0.3).visibility > 0 && at(0.3).visibility < 1)
-      assert.equal(at(0.5).visibility, 0)
-      assert.equal(at(0.1).visibility, 1)
-      assert.equal(at(10).visibility, 0)
+      const { hold, recoverySeconds } = at(0)
+      assert.equal(at(hold + recoverySeconds * 0.72).plateOpacity, 1)
+      const fading = at(hold + recoverySeconds * 0.88)
+      assert.ok(fading.plateOpacity > 0 && fading.plateOpacity < 1)
+      assert.equal(at(1).plateOpacity, 0)
+      assert.equal(at(0.1).plateOpacity, 1)
+      assert.equal(at(10).plateOpacity, 0)
       assert.ok(duration < 1.6 && boss.duration > 2)
-      assert.equal(boss.visibility, 1)
+      assert.equal(boss.plateOpacity, 0)
+      assert.equal(combatFrame({ ...s, boss: true }, boss.hitAt).plateOpacity, 1)
+      assert.equal(at(0).plateOpacity, 1)
       for (const keep of [{ damage: 99 }, { outcome: 'dodge' as const }, { outcome: 'block' as const }]) {
-        assert.equal(combatFrame({ ...s, ...keep }, 10).visibility, 1)
+        assert.equal(combatFrame({ ...s, ...keep }, 10).plateOpacity, 1)
       }
     }
 })

@@ -89,21 +89,20 @@ test('both stances resume blinking without relying on an impact blink', () => {
   }
 })
 
-test('only a boss rolls onto its side, including a small finishing hit in the air', () => {
+test('ordinary dragons and bosses settle in profile on the same reversible rig', () => {
   const pose = scene()
-  for (const air of [false, true]) {
-    for (const attack of ['dash', 'wingBash'] as const) {
+  for (const air of [false, true])
+    for (const boss of [false, true])
       for (const damage of [1, 100]) {
-        const rotation = (boss: boolean) => {
-          const s = { ...base, attack, air, boss, damage, health: damage }
-          const f = combatFrame(s, 0)
-          const right = pose(s, f.hitAt + f.hold + f.recoverySeconds * 0.5)[1]
+        const s = { ...base, air, boss, damage, health: damage }
+        const f = combatFrame(s, 0)
+        const snapshots = [0, 0.2, 0.5, 0.77, 1].map((t) => {
+          const at = f.hitAt + f.hold + t * f.recoverySeconds
+          const right = pose(s, at)[1]
           assert.ok(right)
-          return new T.Quaternion().fromArray(right, 3).angleTo(new T.Quaternion())
-        }
-        assert.ok(rotation(true) > Math.PI / 3)
-        assert.equal(rotation(false), 0)
+          assert.ok(new T.Quaternion().fromArray(right, 3).angleTo(new T.Quaternion()) < Math.PI / 8)
+          return { at, right }
+        })
+        for (const { at, right } of snapshots.reverse()) assert.deepEqual(pose(s, at)[1], right)
       }
-    }
-  }
 })

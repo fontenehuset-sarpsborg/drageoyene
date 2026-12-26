@@ -105,6 +105,8 @@ async function start() {
     cursor.value = String(Math.round(1000 * clip.progress))
     cursor.style.setProperty('--amount', `${clip.progress * 100}%`)
     cursor.setAttribute('aria-valuetext', `${clip.time.toFixed(2).replace('.', ',')} sekunder`)
+    // Keep its layout and accessible status even after the plate is gone.
+    vitals.style.opacity = String(clip.plateOpacity)
     const text = clip.health === 0 ? 'Utslått' : `${clip.health} % liv`
     const badge = clip.hit && clip.defenseTime < 0.86 ? outcomes[clip.outcome] : ''
     if (result.textContent !== badge) result.textContent = badge
@@ -144,19 +146,21 @@ async function start() {
       else {
         clip = combatFrame(settings, clip.time + dt * rate)
         meters()
-        if (clip.end) {
-          const next = showing >= 0 ? shots[showing + 1] : undefined
-          if (next) {
-            showing++
-            elapsed += clip.time
-            view = next.boss ? 'boss' : 'team'
-            Object.assign(settings, next, { boss: !!next.boss })
-            begin()
-          } else {
-            showing = -1
-            if ((clip.lethal && clip.boss) || reduced.matches) state = 'ended'
-            mark()
-          }
+      }
+      if (clip.end) {
+        const next = showing >= 0 ? shots[showing + 1] : undefined
+        // Leave the whole team on screen briefly before the separate boss shot.
+        // Free play has no cut. The other dragons keep breathing indefinitely.
+        if (next && (!clip.lethal || rest >= 0.55)) {
+          showing++
+          elapsed += clip.time + rest
+          view = next.boss ? 'boss' : 'team'
+          Object.assign(settings, next, { boss: !!next.boss })
+          begin()
+        } else if (!next && (showing >= 0 || reduced.matches || (clip.lethal && clip.boss))) {
+          showing = -1
+          if ((clip.lethal && clip.boss) || reduced.matches) state = 'ended'
+          mark()
         }
       }
       if (state === 'playing') schedule()
