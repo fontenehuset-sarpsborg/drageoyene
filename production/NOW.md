@@ -12,6 +12,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 «Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 
+- **Classic 2.3** er en egen prøve fra Tripo med Smart Mesh, Game Mode og 4K-tekstur. Den har 11 660 trekanter, tydelige øyne og et lite smil. Begge vingedukene mangler et stykke. Originalen er lagret privat og skal bevares.
 - **Classic · Smart Mesh P2** er en egen prøve i Asset Pipeline. Vi sammenlignet de tre modellene i hvile med samme kamera, lys og høyde. Prøven bruker de fire opprinnelige bildene og 2K-tekstur. Vingespilene er tydeligere, men skulderen og baklåret har fortsatt bulker. To kontrollører anbefaler å fortsette med 2.1. Prøven mangler rigg og har fem små åpninger ved frambeina. Se `sculpts/2026-12-26-classic-smart-mesh/` privat.
 - **Classic 2.1** er v3 i registeret. Sammenlign med v2 og velg «Uten farger» i Playground for å se formen. Tredje forsøk justerer 8 626 av 9 977 punkter og gjør lys og skygge jevnere. Samme 19 950 trekanter, tekstur, rigg og klipp. Oppskrift og målinger ligger privat i `rigged/2026-12-26-classic-21/`.
 - Uavhengig kontroll av v3 fant samme mulige kryss som i v2 på 370 målepunkter. Ingen i hvile. Minste overlapp mellom silhuettene i 54 utsnitt var 98,26 %. Dette er en visuell prøve. Overgangen fra kinn til buk er fortsatt skarp, og brynene er lave forfra.

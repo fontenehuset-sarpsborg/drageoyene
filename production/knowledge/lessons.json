@@ -257,6 +257,15 @@
       "lesson": "Tell firkanter og trekanter i FBX før konvertering til GLB. Sjekk åpne kanter og om deler av vingen ligger løst oppå hverandre før rigging.",
       "evidence": "Classic med Smart Mesh P2 og firkanter valgt ga 10 092 firkanter og 1 557 trekanter. Seks av sju deler var vingeduk og spiler. Målt i Blender 4.3.2 på den private prøven fra 26. desember.",
       "lives": "dragon-references"
+    },
+    {
+      "id": "check-wing-web",
+      "date": "2026-12-26",
+      "kind": "trap",
+      "words": ["tripo", "skall", "game mode", "smart mesh", "vingeduk", "4k", "classic", "tekstur"],
+      "lesson": "Se på begge vinger i profil uten tekstur og mål størrelsen på hver åpning. Selv få åpne kanter kan bety at en synlig del av vingeduken mangler.",
+      "evidence": "Classic 2.3 hadde bare 12 åpne kanter etter sammenslåing av sømmer. De dannet to store hull, ett i hver vinge.",
+      "lives": "dragon-references"
     }
   ]
 }
