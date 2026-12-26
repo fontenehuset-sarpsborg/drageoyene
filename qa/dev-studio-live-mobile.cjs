@@ -52,6 +52,8 @@ const {server,hub,quiet}=require('./portal-stage.cjs')
     await other.p.getByText('Del med Claude, ChatGPT og andre enheter').click()
     await other.p.getByLabel('Navn på mappen').fill('test/refs');await other.p.getByLabel('Nøkkel',{exact:true}).fill('test-key-only-fake')
     await other.p.getByRole('button',{name:'Koble til',exact:true}).click()
+    // The connect click starts an asynchronous GitHub inspection. Wait for its completion.
+    await other.p.waitForFunction(async()=>{const s=await import('./studio.mjs');return s.connection()?.repo==='test/refs'})
     await other.p.evaluate(async()=>{const s=await import('./studio.mjs'),w=await s.studio();await w.save('feedback',{id:'feedback-live-test',lab:'assets',version:'version-live-test',kind:'Erfaring',text:'Automatisk hentet',state:'Åpen'});await s.syncNow(w)})
     await p.bringToFront();await p.clock.fastForward(46000)
     await p.waitForFunction(async()=>{const s=await import('./studio.mjs'),w=await s.studio();return !!w.get('feedback-live-test')})
