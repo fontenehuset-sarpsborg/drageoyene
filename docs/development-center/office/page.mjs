@@ -32,7 +32,8 @@ function open(a,closer){
     a.log.length>0&&el('ol',{class:'agentlog'},[...a.log].reverse().map(l=>el('li',{},el('time',{},clockText(l.at)),' '+l.text)))))
 }
 
-export function officePage(){
+export function officePage(q=new URLSearchParams()){
+  let requested=q.get('oppdrag')
   const canvas=el('canvas',{role:'img','aria-label':'Kontoret med arbeidsplasser og drager'}),layer=el('div',{class:'officelayer'}),note=el('p',{class:'viewnote'},'Henter kontoret …')
   const tool=(label,sign,run)=>el('button',{type:'button',class:'round','aria-label':label,title:label,onclick:run},sign)
   const big=tool('Stor visning','⤢',()=>expand(!stage.classList.contains('big')))
@@ -105,6 +106,13 @@ export function officePage(){
     try{records=await fetchAgents(github(c.repo,c.key));problem='';checked=new Date().toISOString()}
     catch(e){console.warn(e);problem=e.message}
     busy=false;draw()
+    if(requested&&!gone&&!demo&&connection()===c&&!problem){
+      const {room,history}=view(records)
+      const a=[...room,...history].find(x=>x.id===requested)
+      requested=null
+      if(a)open({...a,dragon:dragonFor(a)})
+      else list.prepend(el('p',{role:'status'},'Oppdraget er ikke lenger i oversikten.'))
+    }
   }
   const timer=setInterval(()=>{if(stage.isConnected&&!demo)look()},30000)
   let gone=false

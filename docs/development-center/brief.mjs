@@ -156,14 +156,17 @@ function labText(d){
     ...sec('Tester og tekniske vurderinger',d.evidence.map(e=>e.at+' `'+e.version+'` '+(e.result==='pass'?'bestått':'ikke bestått')+', oppgitt av '+e.by+': '+e.text)),
     ...sec('Åpne tilbakemeldinger',d.feedback.map(feedbackText)),...sec('Beslutninger',d.decisions.map(x=>'`'+x.id+'` **'+x.title+'** «'+x.ownerText+'»')),...sec('Oppdrag',d.assignments.map(x=>x.at+' **'+x.title+'** [Data](../'+x.data+')'))].join('\n')
 }
-export function library(ws,{labs,repo,extra={}}){
-  const all=ws.all('ref'),out={...extra},index=[]
-  const thoughts=ws.all('thought')
-  if(thoughts.length)out['design/QUEUE.json']=JSON.stringify({
+export const queuePath='design/QUEUE.json'
+export function thoughtQueue(thoughts){
+  return JSON.stringify({
     guide:'production/docs/STUDIO_NOTES.md',
     pending:thoughts.filter(r=>r.state==='queued').map(r=>({path:recordPath(r),updated:r.updated})).sort((a,b)=>a.path.localeCompare(b.path)),
     confirmed:thoughts.filter(r=>r.state==='confirmed').map(recordPath).sort()
   },null,1)+'\n'
+}
+export function library(ws,{labs,repo,extra={},thoughts=ws.all('thought')}){
+  const all=ws.all('ref'),out={...extra},index=[]
+  if(thoughts.length)out[queuePath]=thoughtQueue(thoughts)
   for(const lab of labs){
     const d=labData(ws,lab)
     if(!d.referencesTotal&&!d.versions.length&&!d.feedbackTotal&&!d.decisions.length&&!d.assignments.length)continue

@@ -19,3 +19,31 @@
 .idea-job{border-bottom:1px solid var(--line);padding-bottom:8px}
 .idea-job>a{font-size:1.05rem;color:white}
 .idea-job progress{flex:1;min-width:60px;accent-color:var(--serpent)}
+.ideas .idea-scope,.ideas .idea-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ideas .idea-filters a,.ideas .idea-scope button{justify-content:center;text-align:center;border-radius:10px;min-height:44px;padding:5px 6px;border:1px solid var(--rim);line-height:1.25}
+.ideas .idea-filters [aria-current],.ideas .idea-scope [aria-pressed=true]{background:var(--ds-plate);color:var(--ds-ink);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.ideas .idea-edit strong{display:block;margin-bottom:6px}
+.ideas .idea-edit button,.ideas article button{max-width:100%;white-space:normal}
+.ideas .idea-receipt:not(:empty){padding:10px 12px;border-radius:10px;background:var(--ds-enamel-low);margin:8px 0}
+.ideas article:focus{outline:2px solid var(--gold);outline-offset:4px}
+.ideas .idea-receipt .idea-row,.ideas article .idea-row{margin-block:6px}
+.ideas.idea-focus{padding:0 14px;background:linear-gradient(115deg,#113755,#0f2e4a)}
+.flow-status{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+.flow-status small{font-size:.86rem}
+.flow-status a{flex:none}
+.idea-focus .idea-row{gap:4px}
+.ideas.idea-focus .idea-job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:start;border-top:1px solid var(--line);border-bottom:0;padding:10px 0;color:var(--text)}
+.idea-job>small{font-size:.8rem;text-align:right;max-width:126px}
+.idea-job.failed>small,.idea-job.waiting>small{font-weight:700;color:var(--gold)}
+.idea-job>span,.idea-job>.idea-row{grid-column:1/-1;color:var(--soft);font-weight:400}
+.idea-job>span:empty{display:none}
+.idea-job progress{height:8px;margin-right:10px}
+.rig-description .rig-alternative{display:flex;align-items:center;min-height:44px;text-decoration:none;line-height:1.35;font-weight:650}
+.rig-hub .rig-stats{padding:0 0 12px}
+.rig-hub .rig-stats a:first-child{color:var(--gold)}
+@media(max-width:380px){
+  .ideas.idea-focus{padding:0 10px}
+  .idea-focus a{font-size:.81rem}
+  .rig-hero .rig-description{padding:14px}
+  .rig-description .rig-alternative{font-size:.9rem}
+}

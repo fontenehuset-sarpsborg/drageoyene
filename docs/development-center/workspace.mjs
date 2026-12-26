@@ -205,7 +205,7 @@ export async function openWorkspace(driver){
         if(model(there))next={...next,...fixed(there)}
         const at=after(there?.updated),made=clean({...next,type,id,added:next.added||at,updated:at})
         if(!made)throw Object.assign(Error('Ugyldig oppføring'),{plain:true})
-        return withLost({id,record:made,base:disk?.base,sha:disk?.sha,repo:disk?.repo,dirty:true},lost)
+        return withLost({id,record:made,base:disk?.base,...(type==='thought'?{gitUpdated:disk?.gitUpdated}:{}),sha:disk?.sha,repo:disk?.repo,dirty:true},lost)
       })
       tell();return row.record
     },
@@ -215,11 +215,11 @@ export async function openWorkspace(driver){
     async remove(id){
       if(live.get(id)?.record.type==='approval')throw Error('En vurdering kan ikke slettes. Trekk den tilbake i stedet.')
       if(model(live.get(id)?.record))throw Error('En modell kan ikke slettes. Arkiver den i stedet.')
-      await change(id,disk=>disk&&{id,record:{id,type:disk.record.type,added:disk.record.added,updated:after(disk.record.updated),deleted:true},sha:disk.sha,repo:disk.repo,dirty:true});tell()
+      await change(id,disk=>disk&&{id,record:{id,type:disk.record.type,added:disk.record.added,updated:after(disk.record.updated),deleted:true},...(disk.record.type==='thought'?{base:disk.base,gitUpdated:disk.gitUpdated}:{}),sha:disk.sha,repo:disk.repo,dirty:true});tell()
     },
     // Something arrived from the shared repository.
-    receive:(theirs,sha,repo)=>change(theirs.id,disk=>{
-      const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,base:light(theirs),sha,repo,dirty},[...lost,...extra])
+    receive:(theirs,sha,repo,gitUpdated=theirs.updated)=>change(theirs.id,disk=>{
+      const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,base:light(theirs),sha,repo,dirty,...(theirs.type==='thought'?{gitUpdated}:{})},[...lost,...extra])
       if(local(theirs.type))return
       if(mine&&mine.type!==theirs.type)return
       // A verdict is written once. If two copies differ, every device must pick
@@ -239,7 +239,7 @@ export async function openWorkspace(driver){
     sent:(record,sha,repo)=>change(record.id,disk=>{
       if(!disk)return
       const {restored,...row}=disk
-      return {...row,sha,repo,base:light(record),dirty:!same(clean(disk.record),clean(record))}
+      return {...row,sha,repo,base:light(record),...(record.type==='thought'?{gitUpdated:record.updated}:{}),dirty:!same(clean(disk.record),clean(record))}
     }),
     // From a backup: the original date decides, so old copies never win.
     async restore(raw){

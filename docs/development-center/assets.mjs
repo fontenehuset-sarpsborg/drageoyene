@@ -24,7 +24,13 @@ export const view3d=studio3d
 export const loadEngine=async()=>engine??=await import('./build/viewer.mjs')
 const elements=d=>d.elements.length>2?d.elements.slice(0,-1).join(', ')+' og '+d.elements.at(-1):d.elements.join(' og ')
 const screen=()=>el('div',{class:'screen'},el('p',{class:'viewnote'},'Henter 3D-visningen …'))
-const address=(path,query)=>{history.replaceState(null,'','#'+path+(query?'?'+new URLSearchParams(query):''));window.dispatchEvent(new Event('studio-context'))}
+const address=(path,query)=>{
+  const q=new URLSearchParams(query||{}),from=new URLSearchParams(location.hash.split('?')[1])
+  // Preserve a direct link through the first paint, never across object changes.
+  if(from.has('tanke')&&['modell','art','del','alder','angrep','niva'].every(k=>!from.has(k)||q.get(k)===from.get(k)))q.set('tanke',from.get('tanke'))
+  history.replaceState(history.state,'','#'+path+(q.size?'?'+q:''))
+  window.dispatchEvent(new Event('studio-context'))
+}
 const back=(href,label)=>el('a',{class:'back',href},'‹ '+label)
 const thumb=index=>el('span',{class:'thumb','aria-hidden':'true',style:'--x:'+index%10+';--y:'+Math.floor(index/10)+';--rows:'+Math.ceil((state.data.parts.length+state.data.buildings.length)/10)})
 const buildingThumb=i=>thumb(state.data.parts.length+i)
@@ -142,11 +148,12 @@ export function parts(params){
 
 export function buildings(params){
   const {data}=state
-  let b=data.buildings.find(x=>x.id===params.get('modell'))||data.buildings[0],level=b.levels
+  let b=data.buildings.find(x=>x.id===params.get('modell'))||data.buildings[0],level=Number(params.get('niva'))
+  if(!Number.isInteger(level)||level<1||level>b.levels)level=b.levels
   const host=screen(),body=el('div',{class:'about'})
   const rail=strip('Modeller',data.buildings.map((x,i)=>({id:x.id,text:x.name,art:buildingThumb(i)})),b.id,id=>{b=data.buildings.find(x=>x.id===id);level=b.levels;paint()})
   function paint(){
-    address('bygg',{modell:b.id})
+    address('bygg',{modell:b.id,...(b.levels>1?{niva:level}:{})})
     const f3=el('dd',{})
     fill(body,el('h2',{},b.name),el('p',{},b.place),
       b.levels>1&&choices('Nivå',Array.from({length:b.levels},(_,i)=>[i+1,'Nivå '+(i+1)]),level,v=>{level=Number(v);paint()}),
