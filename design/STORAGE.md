@@ -14,7 +14,7 @@ Hva slags lager vi bruker, avgjør ikke hvem som kan godkjenne. Alle med skrivet
 
 ## Slik lagres det
 
-Alt lagres først i nettleseren, deretter i det private repoet når eieren synkroniserer.
+Alt lagres først i nettleseren, deretter i det private repoet når koblingen er åpen. Portalen henter og deler automatisk ved oppstart, når den kommer tilbake i forgrunnen og omtrent hvert 45. sekund mens den er åpen. En lukket/suspendert app kan ikke synkronisere. Den offentlige appen og modelloversikten krever ikke en nøkkel.
 
 ```
 INDEX.json           inngangen for en AI
@@ -39,13 +39,13 @@ agents/<dato>-<id>.json  det en agent melder til Kontoret
 
 | Risiko | Tiltak | Det som gjenstår |
 | --- | --- | --- |
-| Noen leser GitHub-nøkkelen fra telefonen | Nøkkelen ligger bare i minnet. Skal den huskes, låses den med ansikt, fingeravtrykk eller skjermlås. | Kode som kjører i portalen mens den er åpen, kan lese den. |
+| Noen leser GitHub-nøkkelen fra telefonen | Som standard ligger nøkkelen i minnet eller låses med ansikt, fingeravtrykk eller skjermlås. Eieren kan aktivt velge å huske den uten Face ID på en egen, låst enhet; da lagres kryptert nøkkel og ikke-eksporterbar krypteringsnøkkel i nettleserens IndexedDB. | Kode på samme nettadresse kan bruke en ulåst nøkkel, også en husket nøkkel uten Face ID. Sistnevnte er mindre sikkert enn passkey. Bruk bare en avgrenset nøkkel med utløpsdato. |
 | En AI later som eieren har godkjent | Reglene for AI-er, loggen og historikken i Git. | Ingen teknisk sperre. Valgt bort av eieren 25. desember. |
 | Private bilder havner i det offentlige repoet | Portalen nekter å dele til et offentlig repo. De offentlige AI-filene lages bare av prosjektets egne kilder. | En AI som henter bilder, må selv la være å legge dem ut. |
 | En ødelagt eller falsk modelloppføring fra det delte repoet | Rapporter og felter må ha kjent form. Filene i en modell kan ikke byttes ut. En feil i oversikten stopper aldri delingen. | Tekniske rapporter kan skrives av alle med tilgang. De gir aldri godkjenning. |
 | Notater brukt som instruksjoner | Eierens tekst står alltid på én linje i «anførselstegn». | En AI kan fortsatt misforstå. Rammene gjentas i hvert oppdrag. |
 | Andre nettsider på samme adresse leser lagringen | Portalen nekter å åpnes inne i en annen side. | Nettleseren skiller ikke mellom sider på samme adresse. En egen adresse løser det. |
-| Spillets hurtigbuffer (`docs/sw.js`) leverer en gammel eller falsk portal | Ingen. Filen hører til det fryste spillet. | Bør rettes når eieren åpner for det. |
+| Spillets hurtigbuffer (`docs/sw.js`) leverer en gammel portal | Dev Studio har en egen nettverksscope som bare henter portalens egne ressurser uten hurtigbuffer. Spillets worker er urørt. | Første åpning kan kreve en ny innlasting. |
 
 Portalen har aldri tilgang til spillerdata, og testene sjekker at spillets lagring er urørt.
 

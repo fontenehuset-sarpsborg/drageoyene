@@ -459,3 +459,7 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 .compact .pin span{font-size:0;width:24px;height:24px;border-radius:50%;padding:0;display:grid;place-items:center}
 .compact .pin::after{content:attr(data-short);position:absolute;bottom:5px;font-size:.62rem;font-weight:800;color:#3a1d07;pointer-events:none}
 .compact .pin{position:absolute}
+
+/* An update is offered instead of interrupting an open editor or viewer. */
+.studio-update{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px;background:#152f4b;color:#fff;flex-wrap:wrap}
+.studio-update button{min-height:44px;flex-shrink:0}

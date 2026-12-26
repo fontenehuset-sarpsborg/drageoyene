@@ -1,6 +1,6 @@
 # Development Center 2.2
 
-Dagens portal fortsetter å være stedet eieren bruker. Den får nye deler etter hvert som de trengs. En ny portal bygges ikke ved siden av.
+**Dragon Isles Dev Studio** er appnavnet. Dagens portal fortsetter å være stedet eieren bruker. Den får nye deler etter hvert som de trengs. En ny portal bygges ikke ved siden av.
 
 ## Prinsipp
 
@@ -26,6 +26,10 @@ Et laboratorium er spillets egne deler med ekstra knapper. Playground bruker sam
 6. Se svaret under Vurdering. Uten tilkobling ligger svar lokalt i nettleseren. Kontroller at synkroniseringen er ferdig før du fortsetter på en annen enhet. I den private mappen får neste AI opplysningene under `assets/` sammen med historikken. Ta med allmenne erfaringer i kunnskapsbasen uten å gjengi private kommentarer.
 
 Arkiv åpner prototypen og de eldre laboratoriene. For lokal gjennomgang og testnivåer, se [TESTING](TESTING.md).
+
+## App og oppdatering
+
+Legg adressen for portalen til på hjemskjermen fra Safari. Den har eget ikon inspirert av Classic 2.5 og stabilt navn «Dev Studio». Fjern den gamle snarveien hvis iOS har beholdt navnet «142 drageformer». Publiserte oppdateringer sjekkes i forgrunnen hvert minutt, og forsiden henter nye modeller rundt hvert 45. sekund. Under redigering og i Playground vises et oppdateringsvalg i stedet for å avbryte arbeidet. Det private arbeidsområdet synkroniseres automatisk når koblingen er åpen. Face ID er kun en valgfri måte å beskytte GitHub-nøkkelen på.
 
 ## Neste i portalen
 

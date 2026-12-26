@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const review = 'production-review-mobile'
 const overview = 'development-center-mobile'
-const both = ['functions-lab-mobile', 'asset-pipeline-mobile', 'tripo-mobile', 'office-mobile', 'inspiration-scale']
+const both = ['functions-lab-mobile', 'asset-pipeline-mobile', 'tripo-mobile', 'office-mobile', 'inspiration-scale', 'dev-studio-live-mobile']
 const shared = [review, ...both]
 const full = [...shared, overview]
 

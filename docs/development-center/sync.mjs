@@ -59,10 +59,10 @@ export function github(repo,key,request=(...a)=>fetch(...a),{sleep=pause,patienc
 }
 
 const each=async(list,width,work)=>{const queue=[...list];await Promise.all(Array.from({length:width},async()=>{while(queue.length)await work(queue.shift())}))}
-export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{}}={}){
+export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead=()=>{}}={}){
   const repo=await hub.inspect(),branch=repo.default_branch||'main',name=repo.full_name
   await ws.refresh()
-  let received=0,sent=0,shared=0,total=0
+  let received=0,sent=0,shared=0,total=0,lastWrite=null
   const refused=new Set()
   for(let attempt=0;;){
     progress(total?'Laster opp fil '+shared+' av '+total+' …':'Leser det som er delt …')
@@ -98,7 +98,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{}}={}){
       let next
       try{next=await hub.call('/git/trees','POST',{base_tree:head.tree,tree})}catch(e){if(e.status===422)uploaded.clear();throw e}
       const commit=await hub.call('/git/commits','POST',{message,tree:next.sha,parents:[head.commit]})
-      try{await hub.call('/git/refs/heads/'+encodeURIComponent(branch),'PATCH',{sha:commit.sha,force:false});return true}
+      try{await hub.call('/git/refs/heads/'+encodeURIComponent(branch),'PATCH',{sha:commit.sha,force:false});lastWrite=commit.sha;return true}
       catch(e){if((e.status===422||e.status===409)&&attempt++<3)return false;throw e}
     }
     if(files.size){
@@ -137,11 +137,11 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{}}={}){
     for(const [path,content] of Object.entries(pages))if(head.files.get(path)!==await gitSha(content))tree.push({path,mode:'100644',type:'blob',content})
     for(const path of head.files.keys())if(/^(labs\/[a-z]+\.(md|json)|assets\/asset-[a-z0-9-]+\.json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
     const result={received,sent:sent+dirty.length,files:shared,missing,unreadable,refused:refused.size}
-    if(!tree.length){ws.changed();return result}
+    if(!tree.length){onHead({name,branch,sha:head.commit});ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
     if(!await save(tree,'Update the studio workspace ('+dirty.length+' records)'))continue
     for(const [record,sha] of own)await ws.sent(record,sha,name)
-    ws.changed()
+    onHead({name,branch,sha:lastWrite});ws.changed()
     return result
   }
 }

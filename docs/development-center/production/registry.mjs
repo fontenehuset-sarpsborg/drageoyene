@@ -38,7 +38,7 @@ export function catalogue(manifest,plans,note){
 }
 export async function readCatalogue(){
   const get=async file=>{
-    const r=await fetch('../../production/'+file,{cache:'no-cache'})
+    const r=await fetch('../../production/'+file,{cache:'no-store'})
     if(!r.ok)throw Error('Kan ikke lese registeret')
     return file.endsWith('.json')?r.json():r.text()
   }
@@ -73,12 +73,15 @@ export async function decisions(ws,models){
       continue
     }
     const j=await verdict(v,records)
-    const status=j.status==='rejected'?'changes':j.status!=='none'?'approved':j.stops.length||j.problem?'pending':null
+    const status=j.status==='rejected'?'changes':j.status!=='none'&&j.by?.record?'approved':j.stops?.length||j.problem?'pending':null
     if(status)out.set(key(m),{source:'owner',status,comment:j.by?.record.comment||''})
   }
   return out
 }
 export const status=(m,d)=>d.get(key(m))?.status||'pending'
+// An independent AI review is not authorization to derive other assets.
+export const reuseGate=(m,d)=>d.get(key(m))?.source==='owner'&&status(m,d)==='approved'
+export const reviewStatus=(m,d)=>status(m,d)==='approved'&&!reuseGate(m,d)?'ownerwait':status(m,d)
 export async function verify(m,blob){
   if(!blob||blob.size!==m.file.bytes||await digest(blob)!==m.file.sha256)
     throw Error('Filen stemmer ikke med '+title(m)+'. Velg riktig GLB-fil.')

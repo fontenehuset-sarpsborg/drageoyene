@@ -1,19 +1,20 @@
 import {el,fill,tag} from '../ui.mjs'
 import {glyph} from '../icons.mjs'
 import {studio} from '../studio.mjs'
-import {readCatalogue,decisions,key,route,status} from './registry.mjs'
+import {foreground} from '../live.mjs'
+import {readCatalogue,decisions,key,route,reviewStatus} from './registry.mjs'
 
-const labels={pending:['review','AI-kontroll'],parked:['blocked','Parkert'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
+const labels={pending:['review','AI-kontroll'],ownerwait:['review','Venter på deg'],parked:['blocked','Parkert'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
 const ref=m=>({classic:'ember',strider:'storm',titan:'nature'})[m.architecture]
 const portrait=m=>ref(m)?el('span',{class:'rig-art '+ref(m),role:'img','aria-label':'Stilreferanse for '+m.name}):glyph('assets')
 const tile=(id,name,icon,sub)=>el('a',{class:'rig-link',href:'#'+id},glyph(icon),el('span',{},el('strong',{},name),el('small',{},sub)))
 const action=(link,text)=>el('a',{class:'button gold',href:link},text)
 const back=()=>el('a',{class:'back',href:'#oversikt'},'‹ Oversikt')
 function item(m,d){
-  const value=status(m,d),automatic=d.get(key(m))?.source==='ai'
+  const value=reviewStatus(m,d),automatic=d.get(key(m))?.source==='ai'
   return el('a',{class:'rig-row',href:route(m)},portrait(m),
     el('span',{},el('strong',{},m.name),el('small',{},m.age+(m.variant==='base'?'':' · '+m.variant)+' · v'+m.version)),
-    tag(labels[value][0],automatic&&value==='approved'?'AI-godkjent':labels[value][1]),el('span',{'aria-hidden':true},'›'))
+    tag(labels[value][0],automatic&&value==='ownerwait'?'Venter på deg':labels[value][1]),el('span',{'aria-hidden':true},'›'))
 }
 function hero(c,m){
   return el('div',{class:'rig-hero'},
@@ -25,7 +26,7 @@ function hero(c,m){
     m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept'},portrait(m),el('span',{},'Stilreferanse')))
 }
 function overview(c,d){
-  const metrics=Object.entries(labels).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>status(m,d)===s).length,name])
+  const metrics=Object.entries(labels).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
   return [hero(c,c.focus),
     el('div',{class:'rig-stats'},metrics.map(([link,n,name])=>el('a',{href:'#'+link},el('strong',{},n),el('span',{},name)))),
     el('div',{class:'rig-title'},el('h2',{},'Dragon Factory'),el('a',{href:'#factory'},'Vis alle ('+c.current.length+') ›')),
@@ -42,9 +43,9 @@ function factory(c,d){
 }
 function queue(c,d,q){
   const filter=q.get('vis')
-  const selected=Object.hasOwn(labels,filter)?filter:Object.keys(labels).find(s=>c.current.some(m=>status(m,d)===s))||'pending'
-  const items=c.current.filter(m=>status(m,d)===selected)
-  return [back(),el('h1',{},'Vurdering'),el('p',{class:'fine'},'AI kontrollerer hver utgave. Etter tre mislykkede forsøk går arbeidet videre med neste oppgave. Du kan overstyre vurderingen i Playground.'),
+  const selected=Object.hasOwn(labels,filter)?filter:Object.keys(labels).find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
+  const items=c.current.filter(m=>reviewStatus(m,d)===selected)
+  return [back(),el('h1',{},'Vurdering'),el('p',{class:'fine'},'AI kontrollerer hver utgave. Du godkjenner grunnlaget før andre assets bygges på det. Etter tre mislykkede forsøk går agenten videre til uavhengig arbeid.'),
     el('div',{class:'rig-filters'},Object.entries(labels).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},name))),
     items.length?el('div',{class:'rig-list'},items.map(m=>[item(m,d),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
     el('a',{href:'#logg'},'Se tidligere vurderinger i loggen')]
@@ -53,18 +54,23 @@ export function productionPage(mode,q){
   const box=el('div',{class:'rig-hub'},el('h1',{},'Dragon Factory'),el('p',{role:'status'},'Henter drager …'))
   const load=async()=>{
     try{
-      const [c,ws]=await Promise.all([readCatalogue(),studio()])
+      let [c,ws]=await Promise.all([readCatalogue(),studio()])
       if(!box.isConnected)return
       let turn=0
       const draw=async()=>{
         const mine=++turn,d=await decisions(ws,c.current)
         if(mine!==turn||!box.isConnected)return
         fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q):overview(c,d))
-        document.title=box.querySelector('h1').textContent+' · Dragon Isles Development Center'
       }
       await draw()
       const off=ws.watch(()=>{if(box.isConnected)draw().catch(()=>off())})
-      addEventListener('hashchange',off,{once:true})
+      const live=foreground(async()=>{
+        if(!box.isConnected)return
+        const next=await readCatalogue()
+        if(JSON.stringify(next.all)===JSON.stringify(c.all)&&next.heading===c.heading&&JSON.stringify([...next.bodies])===JSON.stringify([...c.bodies])&&JSON.stringify(next.pose)===JSON.stringify(c.pose))return
+        c=next;await draw()
+      },{interval:45000})
+      addEventListener('hashchange',()=>{off();live.stop()},{once:true})
     }catch{
       fill(box,el('h1',{},'Dragon Factory'),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
         el('div',{class:'actions'},el('button',{onclick:load},'Prøv igjen'),el('a',{href:'#arkiv'},'Åpne arkivet')))

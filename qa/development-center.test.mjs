@@ -47,7 +47,9 @@ test('Everything opens inside the portal and the game save is left alone',()=>{
   assert.ok(page.length>20)
   for(const name of page){
     const code=readFileSync(new URL(name,dir),'utf8')
-    assert.doesNotMatch(code,/vindfarerne|windfarers-|innerHTML|serviceWorker|WebSocket|XMLHttpRequest/,name)
+    assert.doesNotMatch(code,/vindfarerne|windfarers-|innerHTML|WebSocket|XMLHttpRequest/,name)
+    if(name!=='live.mjs')assert.doesNotMatch(code,/serviceWorker/,name)
+    else assert.match(code,/scope:new URL\('\.\/',import\.meta\.url\)\.pathname/,name)
     if(!/combat.index/.test(name))assert.doesNotMatch(code,/(src|href)(=|:)\s*["'`]https?:|url\(["']?https?:/,name)
     // Only sync and the log call GitHub. The page policy names it, to allow it.
     if(!['sync.mjs','log.mjs','index.html'].includes(name))assert.doesNotMatch(code,/https:\/\/api/,name)
@@ -88,4 +90,36 @@ test('The mock queue pauses, resumes, cancels and retries without mutating histo
   assert.equal(q.jobs.length,12)
   assert.deepEqual(Queue.restore(JSON.stringify(q)),q)
   assert.deepEqual(Queue.restore('{"jobs":3}'),Queue.fresh());assert.deepEqual(Queue.restore(null),Queue.fresh())
+})
+
+// Dev Studio identity, live updates and owner gate.
+import {foreground,safePage,appName} from '../docs/development-center/live.mjs'
+import {reuseGate,reviewStatus} from '../docs/development-center/production/registry.mjs'
+const file=p=>readFileSync(new URL('../docs/development-center/'+p,import.meta.url))
+test('installed app has a stable identity independent of the prototype and route',()=>{
+  const m=JSON.parse(file('manifest.webmanifest')),html=file('index.html').toString()
+  assert.equal(m.name,appName);assert.equal(m.short_name,'Dev Studio');assert.equal(m.scope,'./');assert.equal(m.id,'./')
+  assert.equal(m.display,'standalone');assert.match(html,/<title>Dragon Isles Dev Studio<\/title>/)
+  assert.match(html,/apple-touch-icon.*studio-180.png/);assert.match(html,/rel="manifest"/)
+  for(const {src,sizes} of [...m.icons,{src:'icons/studio-180.png',sizes:'180x180'}]){
+    const png=file(src),n=Number(sizes.split('x')[0]);assert.equal(png.readUInt32BE(16),n);assert.equal(png.readUInt32BE(20),n)
+  }
+  const marker=JSON.parse(file('release.json')).release;assert.match(marker,/^[a-f0-9]{16}$/);assert.ok(html.includes('content="'+marker+'"'))
+  assert.equal(safePage('oversikt'),true);assert.equal(safePage('playground'),false);assert.equal(safePage('pipeline'),false)
+})
+test('foreground polling skips background, offline, repeated and concurrent requests',async()=>{
+  let clock=0,called=0,timer,end;const doc=Object.assign(new EventTarget(),{visibilityState:'visible'}),win=Object.assign(new EventTarget(),{setInterval(f){timer=f;return 1},clearInterval(){timer=null}}),net={onLine:true}
+  const live=foreground(async()=>{called++;if(called===1)await new Promise(ok=>end=ok)},{doc,win,net,now:()=>clock,interval:45000})
+  const first=live.tick();clock=50000;await live.tick();assert.equal(called,1);end();await first
+  doc.visibilityState='hidden';await live.tick();assert.equal(called,1)
+  doc.visibilityState='visible';net.onLine=false;await live.tick();assert.equal(called,1)
+  net.onLine=true;await live.tick();assert.equal(called,2);clock+=10;await live.tick();assert.equal(called,2)
+  live.stop();assert.equal(timer,null);clock+=50000;await live.tick();assert.equal(called,2)
+})
+test('an AI approval does not clear the owner gate, and the approval is version specific',()=>{
+  const m={id:'classic-adult-base',version:5},d=new Map([['classic-adult-base@5',{source:'ai',status:'approved'}]])
+  assert.equal(reuseGate(m,d),false);assert.equal(reviewStatus(m,d),'ownerwait')
+  d.set('classic-adult-base@5',{source:'owner',status:'approved'});assert.equal(reuseGate(m,d),true)
+  assert.equal(reuseGate({...m,version:6},d),false)
+  d.set('classic-adult-base@5',{source:'owner',status:'changes'});assert.equal(reuseGate(m,d),false)
 })

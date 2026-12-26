@@ -6,6 +6,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 | Dato | Beslutning |
 | --- | --- |
+| 26.12.2026 | Eieren ønsker automatisk oppdatert Dragon Isles Dev Studio, med et Classic 2.5-inspirert ikon og valgfri tilkobling uten Face ID. Eieren godkjenner den konkrete assetversjonen før den gjenbrukes til andre assets. AI kan fortsatt utvikle og kvalitetssikre samme asset og håndtere rutinearbeid. |
 | 26.12.2026 | Classic skal ha en jevn overflate. Prioriter kvalitet og et nett som fungerer i bevegelse. Tripo med firkanter er aktuelt hvis vi trenger en ny modell. |
 | 26.12.2026 | Classic 2.0 først. Forbedre uttrykk og tekstur fra originalmodellen med konseptarket som fasit før vi bruker nye Tripo-kreditter. |
 | 26.12.2026 | Game Dev 2.2 gir Claude, ChatGPT og Codex fast fullmakt til å godkjenne rutinearbeid, modeller, design og faser etter tester og uavhengig kontroll. Den omfatter sammenslåing av endring 20 og senere godkjente endringer. Eieren kan omgjøre AI-avgjørelser. Etter tre mislykkede forsøk parkeres problemet og arbeidet fortsetter. Se [fullmakten](../../AGENTS.md#fast-fullmakt-fra-eieren--game-dev-22). |
@@ -20,6 +21,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | 24.12.2026 | Hovedspillet er fryst. |
 
 ## Tekniske valg tatt av Codex, kan gjøres om
+
+26.12.2026 valgte Codex en egen nettverksbasert portal-worker og synkronisering ved oppstart, når appen blir aktiv, og hvert 45. sekund mens appen er åpen. Apputgaven sjekkes hvert minutt. Den private GitHub-nøkkelen kan huskes lokalt på en uttrykkelig betrodd enhet; det er svakere enn passkey. Ingen ny infrastruktur eller endring av spillets worker.
 
 26.12.2026 gjorde Codex `jaw` til en valgfri modul på Classic 2.5. Modellen må ha et kjeveledd under hodet med vekter og faktisk rotasjon i bittet. Tidligere versjoner beholdes med fast kjeve. Kutt, innsiden av munnen og plasseringen av tennene følger den enkelte modellen.
 

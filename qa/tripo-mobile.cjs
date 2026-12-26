@@ -4,6 +4,7 @@ const assert=require('node:assert/strict')
 const {mkdir,readFile}=require('node:fs/promises')
 const {createHash}=require('node:crypto')
 const path=require('node:path')
+// Mocked API tests bypass service workers; the real scoped worker is tested in dev-studio-live-mobile.
 const playwright=require('playwright')
 const {root,server,hub,quiet}=require('./portal-stage.cjs')
 const out=path.join(root,'qa-results'),sha=b=>createHash('sha256').update(b).digest('hex')
@@ -16,7 +17,7 @@ const out=path.join(root,'qa-results'),sha=b=>createHash('sha256').update(b).dig
   const site='https://tripo-data.rg1.data.tripo3d.com/',id=n=>'01a2ad11-cad1-70e2-91ef-e457146d0c2'+n,later=new Date(Date.now()+864e5).toISOString()
   const make=(n,title,x)=>delivery({title,category:'architecture',arch:'titan',by:'Claude',note:'Tung vokterdrage.',url:site+n+'.glb?Policy=hemmelig'+n,expires:later,tripo:{model:id(n)},...x})
   const orders=[make(1,'Titan'),make(2,'Hydra',{arch:'hydra'}),make(3,'Drake',{arch:'drake',expires:'2026-01-01T00:00:00Z'})],bytes={1:glb(1),2:glb(2)},errors=[],git=hub()
-  const page0=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});await page0.route('https://api.github.com/**',git.serve);await quiet(page0)
+  const page0=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true});await page0.route('https://api.github.com/**',git.serve);await quiet(page0)
   await page0.route('https://*.data.tripo3d.com/**',r=>/\/1\.glb/.test(r.request().url())?r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},body:bytes[1]}):r.fulfill({status:403,contentType:'text/html',body:'<!DOCTYPE html>Sorry, you have been blocked'}))
   const page=await page0.newPage();page.setDefaultTimeout(process.env.CI?90000:40000);page.on('pageerror',e=>errors.push(e.message))
   // What Claude does: one commit with a record for each model.

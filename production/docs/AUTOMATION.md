@@ -2,6 +2,10 @@
 
 Eierens [faste fullmakt](../../AGENTS.md) gjelder for Claude og ChatGPT. Vanlig utvikling, vurdering og sammenslåing går videre i den aktive økten. GitHub starter ingen ny AI-økt av seg selv.
 
+## Eierens godkjenningspunkt for assets
+
+Før en asset brukes som grunnlag for andre assets, les den nøyaktige versjonen i Asset Pipeline og kontroller et ekte, gjeldende eiersvar. Teknisk kontroll og AI-vurdering er nok til å iterere på samme asset, ikke til å bygge videre på den i andre assets. Ved ny versjon eller endret innhold må grunnlaget godkjennes på nytt. Portalen viser «Venter på deg» når AI har kontrollert men eieren ikke har godkjent. En uavhengig oppgave kan fortsette uten å vente.
+
 ## Fra oppgave til neste oppgave
 
 1. Les NOW.md og sjekk om eieren allerede har gitt en føring. Arbeid på en egen gren fra oppdatert main. Bevar originalene.
