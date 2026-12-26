@@ -9,7 +9,7 @@ const engine=require('playwright')[browserName]
 
 async function until(label,check){
   for(let i=0;i<200;i++){
-    if(check())return
+    if(await check())return
     await pause(100)
   }
   throw Error('Timed out: '+label)
@@ -284,6 +284,11 @@ async function growthLayout(p,base,shot){
   const after=await frame.boundingBox()
   assert.ok(after.height>before.height&&after.width>=before.width)
   assert.ok(await doc.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  const fits=await doc.locator('button[data-angle]').evaluateAll(btns=>btns.length===4&&btns.every(btn=>{
+    const b=btn.getBoundingClientRect()
+    return b.height>=44&&b.width>=44&&b.bottom<=innerHeight&&b.top>=0
+  }))
+  assert.ok(fits,'All four camera angles should fit in the expanded view')
   await shot(p,'growth-full')
   const render=()=>doc.locator('#growth-view').evaluate(node=>JSON.parse(node.dataset.frame))
   const shown=await render()
