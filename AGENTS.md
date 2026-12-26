@@ -21,6 +21,8 @@ Kan du ikke kjøre kommandoer, åpne [production/NOW.md](production/NOW.md) og b
 | Hva spillet er, og hva som er bestemt | [visjon](production/docs/GAME_VISION.md), [beslutninger](production/docs/DECISIONS.md) |
 | Alt annet | [oversikten](production/docs/README.md) |
 
+Ved arbeid med drager følger Claude og ChatGPT [Dragon Production Standard](production/docs/DRAGON_PRODUCTION_STANDARD.md). Les gjeldende trinn før arbeidet starter. Ved ny erfaring oppdaterer den ansvarlige agenten loggen og eventuelt trinnet i samme endring. Kjør `npm run skills -- --write` i `production` etterpå.
+
 ## Ferdigheter
 
 Åpne den som passer før du begynner. Høyst tre. Passer ingen, så bare arbeid.

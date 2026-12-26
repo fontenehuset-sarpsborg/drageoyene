@@ -46,12 +46,12 @@ Yttergrenser regnes ut av bevegelsene når filen lastes, fordi vingene går lang
 
 ## Bevegelser
 
-- Navnene er små engelske ord: `idle`, `walk`, `bite`, `flap`. Neste: `run`, `turn`, `hit`, `sleep`, `fly`, `greet`.
+- Navnene er små engelske ord: `idle`, `walk`, `bite`, `flap`. Andre klipp avhenger av kroppen. Skill mellom klipp i filen og lag i viseren.
 - Bevegelser står på stedet. Spillet flytter dragen med `walkSpeed` fra manifestet, så føttene ikke glir.
 - Et klipp starter på tid 0. Et klipp som gjentas, har samme første og siste stilling.
 - GLB og riggrapport må ha samme klipp, hvert navn bare én gang i modellen. Lengden kan avvike med høyst ett millisekund ved avrunding. Manglende eller feil klipp stopper registreringen.
 - Ingen del skal synke mer enn 0,12 enheter under bakken. Det gir en advarsel.
-- **Flukt:** klippet `fly` gjelder dragen i lufta, med føttene løftet. Spillet bestemmer høyden. Avgang og landing blir egne klipp når de trengs.
+- Classic v8 har `takeoff`, `hover`, `flight`, `glide` og `landing`. Høyden ligger i filen. [Flystyringen](ANIMATIONS.md) krever hvile, avgang, svev og landing for overganger i lufta. Drager uten flyging beholder sine egne klipp.
 - Angrep har `hitAt`, andelen av klippet der treffet skjer.
 
 ## Foreløpige grenser

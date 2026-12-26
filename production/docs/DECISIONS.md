@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Arbeidsmetode og aldersark · 26. desember 2026
+
+Eieren bestilte [Dragon Production Standard 1.0](DRAGON_PRODUCTION_STANDARD.md) og [Classic Evolution Concept](CLASSIC_EVOLUTION.md). Eieren vil se Baby, Young og Adult samlet før vi bruker Tripo-kreditter. ChatGPT foreslår egne kropper til Baby og Young med felles system for bevegelser. Valg av tegning, konkrete 3D-jobber og pris er åpne. Arbeidet med nye horn venter.
+
 ## Classic 2.14 · 26. desember 2026
 
 Eieren ba om [sammenligning av Baby, Young og Adult i Dev Studio](CLASSIC_GROWTH.md). ChatGPT valgte en visuell prøve der alder styrer proporsjoner og fester på Classic v8. Vi beholder voksen, uttrykk og felles klokke som referanser. Utprøvingen gir ingen nye filer i modellregisteret. Eieren har ennå ikke valgt endelige proporsjoner.

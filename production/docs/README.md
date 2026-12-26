@@ -7,6 +7,8 @@ Hver ting står ett sted. Er to dokumenter uenige, gjelder det som står øverst
 | [GAME_VISION](GAME_VISION.md) | Hva spillet er, og hva det aldri skal bli |
 | [DECISIONS](DECISIONS.md) | Hva som er bestemt, av hvem og hvorfor |
 | `AUTOMATION.md` | Hvordan agentene vurderer arbeidet og integrerer godkjente endringer |
+| [Dragon Production Standard](DRAGON_PRODUCTION_STANDARD.md) | Fra stilark og aldersstudie til kontrollert eksport og [erfaringer](DRAGON_PRODUCTION_LESSONS.md) |
+| [Classic Evolution Concept](CLASSIC_EVOLUTION.md) | Hva eieren skal vurdere på det private aldersarket |
 | [ROADMAP](ROADMAP.md) | Rekkefølgen, hva som må være oppfylt, og hvor vi er |
 | [ARCHITECTURE](ARCHITECTURE.md) | Hvordan koden er delt, og hvordan kamp, server og lagring skal henge sammen |
 | [DRAGON_FACTORY](DRAGON_FACTORY.md) | Hvordan én drage blir til 1000 |

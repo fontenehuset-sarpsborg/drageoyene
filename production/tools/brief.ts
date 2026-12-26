@@ -29,7 +29,7 @@ if (task) {
     console.log(`The next task is:\n${focus}\n\nFull instructions: production/NOW.md → Neste oppgave\n`)
   }
   const found = primary?.skills.length ? primary : route(focus, skills, lessons)
-  const docs = [...new Set(found.skills.flatMap((s) => s.docs))]
+  const docs = new Set(found.skills.flatMap((s) => s.docs))
   console.log(
     found.skills.length
       ? 'Read these skills first:'
@@ -37,7 +37,9 @@ if (task) {
   )
   for (const s of found.skills)
     console.log(`  .agents/skills/${s.name}/SKILL.md  (${s.status}, ${s.lines} lines)`)
-  if (docs.length) console.log(`\nOpen only if you need more:\n${docs.map((d) => `  ${d}`).join('\n')}`)
+  const standard = 'production/docs/DRAGON_PRODUCTION_STANDARD.md'
+  if (docs.delete(standard)) console.log(`\nFollow ${standard} and record new findings with evidence.`)
+  if (docs.size) console.log(`\nOpen only if you need more:\n${[...docs].map((d) => `  ${d}`).join('\n')}`)
   if (found.lessons.length) {
     console.log('\nWe have learned:')
     for (const l of found.lessons) console.log(`  ${l.kind === 'worked' ? '+' : '!'} ${l.lesson}`)

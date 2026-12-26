@@ -8,7 +8,15 @@ import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { scan, startsByItself, unlocked } from '../src/knowledge/scan.ts'
 import { fillTable } from '../src/knowledge/skills.ts'
-import { brokenLinks, loadLessons, loadSkills, loadSources, production, root } from './knowledge.ts'
+import {
+  brokenLinks,
+  dragonJournal,
+  loadLessons,
+  loadSkills,
+  loadSources,
+  production,
+  root,
+} from './knowledge.ts'
 
 const keep = [
   'Bruke kreditter eller penger',
@@ -34,6 +42,8 @@ const skills = loadSkills()
 const lessons = loadLessons()
 const { sources } = loadSources()
 const agents = path.join(root, 'AGENTS.md')
+const journal = path.join(production, 'docs/DRAGON_PRODUCTION_LESSONS.md')
+const observations = dragonJournal(lessons)
 const view = path.join(production, 'knowledge/index.json')
 const table = fillTable(readFileSync(agents, 'utf8'), skills)
 const index = `${JSON.stringify({ note: 'Made by npm run skills. The portal reads this.', skills: skills.map(({ name, status, norsk }) => ({ name, status, norsk })) }, null, 2)}\n`
@@ -41,9 +51,12 @@ const index = `${JSON.stringify({ note: 'Made by npm run skills. The portal read
 if (mode === '--write') {
   writeFileSync(agents, table)
   writeFileSync(view, index)
+  writeFileSync(journal, observations)
 }
 if (mode === '--check') {
   const wrong: string[] = []
+  if (!existsSync(journal) || readFileSync(journal, 'utf8') !== observations)
+    wrong.push('Dragon observations are stale. Run npm run skills -- --write')
   if (readFileSync(agents, 'utf8') !== table || readFileSync(view, 'utf8') !== index) {
     wrong.push('The skill table is stale. Run npm run skills -- --write')
   }

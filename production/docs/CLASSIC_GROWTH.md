@@ -4,6 +4,8 @@ Visuell studie på Classic v8 i [Dev Studio](DEVELOPMENT_CENTER.md). Sammenlign 
 
 Aldrene er visninger av samme private modell. Det opprettes ingen nye modellfiler eller arter. Eiersvar, aldersgrenser i spillet og oppskrifter forblir urørt.
 
+Se [Classic Evolution Concept](CLASSIC_EVOLUTION.md) for neste visuelle forslag. Den nye illustrasjonen ligger separat i Inspirasjon.
+
 ## Slik sammenligner du
 
 Åpne **Classic → Vekst** eller velg **Sammenlign i 3D** fra Hjem. Studio bruker samme private modell som Deler. Trykk på en figur eller et aldersnavn for å se detaljene under raden. Alle tre følger samme tid, bevegelse, utseende og kameravinkel.

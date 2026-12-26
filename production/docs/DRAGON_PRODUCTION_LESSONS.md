@@ -1,0 +1,150 @@
+# Erfaringer fra drageproduksjonen
+
+Åpne en erfaring for å se hva som ble prøvd. Dette er observasjoner. Gjeldende fremgangsmåte står i [produksjonsstandarden](DRAGON_PRODUCTION_STANDARD.md).
+
+Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
+
+<details>
+<summary>2026-12-26 · Virket · Vis tre aldre på samme grunnlinje. Skill dem også ved lik bredde gjennom hode, bryst, bein og holdning. Ved tvil om en ekstra kroppsdel, se på vingen bak brystet.</summary>
+<p>Classic Evolution Concept, andre utkast. I en sammenligning av svarte silhuetter ved 65 px var Young fortsatt langbeint etter at brystlinjen og potene ble ryddet. Vurderingen gjelder illustrasjonen.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Tilpass hvor langt dragen bøyer seg ned til lengden på beina. Behold løftet i lufta. Prøv også spoling bakover.</summary>
+<p>Classic 2.14. Etter justering var laveste punkt under 0,000002 enheter under bakken i 161 prøver per overgang. Se docs/CLASSIC_GROWTH.md.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Finn overgangen mellom hud og effekt i hvileposisjonen. Lukk huden med de samme kantpunktene før du monterer en levende del. Sjekk både bar spiss og slukket flamme.</summary>
+<p>Classic v8 hadde festet nær toppen av den gamle flammen. Nytt feste ved den smale ringen holdt i 1 474 poseringer, og slukket hale samsvarte med bar spiss i sluttbildet.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Fallgruve · Sjekk den eksporterte GLB-filen ved samme prosent av vingeslaget. Se både etter åpne kanter og trekanter som skjærer hverandre før du velger en penere søm.</summary>
+<p>Lokal Blender-prøve på Strider. Etter sammenslåing av identiske posisjoner gikk åpne kanter fra 11 til 0, men mulige skjæringer mellom trekantpar uten felles hjørner økte fra 17 til 106 i grunnposen. Prøven ble lagt bort.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Sjekk det innbakte bildet i kilden før ny generering. Test høyere oppløsning og et eget øyelag i samme utsnitt, hver for seg.</summary>
+<p>Classic hadde JPEG på 2048 × 2048 i FBX og 1024 × 1024 i GLB. Vi byttet bare bildet. De andre 388 dataområdene er identiske.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Se på modellen uten farger. Lås områdene med kryss og sterk strekk før utjevning. Sammenlign hvilke trekanter som møtes, også mellom hele animasjonsbilder.</summary>
+<p>Classic 2.1 hadde uendret antall kryss i andre forsøk, men ett kryss byttet trekant ved 35 % av vingeslaget. I tredje forsøk var alle par like ved 370 målepunkter.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Fallgruve · Tell firkanter og trekanter i FBX før konvertering til GLB. Sjekk åpne kanter og om deler av vingen ligger løst oppå hverandre før rigging.</summary>
+<p>Classic med Smart Mesh P2 og firkanter valgt ga 10 092 firkanter og 1 557 trekanter. Seks av sju deler var vingeduk og spiler. Målt i Blender 4.3.2 på den private prøven fra 26. desember.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Fallgruve · Se på begge vinger i profil uten tekstur og mål størrelsen på hver åpning. Selv få åpne kanter kan bety at en synlig del av vingeduken mangler.</summary>
+<p>Classic 2.3 hadde bare 12 åpne kanter etter sammenslåing av sømmer. De dannet to store hull, ett i hver vinge.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Fallgruve · Behold nakkens vekter under haka og del hodets andel med kjeven. Se etter tenner som er malt på begge sider av kuttet. Prøv bittet sammen med nakken og ved avbrudd til gange.</summary>
+<p>På Classic 2.5 strakk én kant seg til 220 % i bittet selv om kjeven virket alene. Etter retting var største strekk i bittet 179 %. Tannen følger overleppa.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Se på ytterste vingespiss i profil. Den kan synke selv når vingefestet stiger. La blikket starte før hodet. Bruk navngitte klipp på samme skjelett og mål overgangene på nytt.</summary>
+<p>Classic 2.6 løftet vingespissen 0,53 enheter i skvettet. 1 800 prøver i overganger uten trekantkryss. Gjentatt innlesing av de tre klippene ga byteidentiske 2K- og 4K-filer.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Fallgruve · Løft brynet mest langs innerkanten. Hold bevegelsen unna den malte irisen og unngå at viseren utvider øyet samtidig. Prøv skvett forfra og undring på skrå. Sammenlign før og etter med samme tid og kamera.</summary>
+<p>Classic 2.7 reduserte endringen av proporsjonene i flaten under høyre iris ved fullt løft fra 36,8 til 7,2 %. Fire former og ett ekstra spor per klipp la til 33 808 byte.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Bruk første svevebilde som felles endepunkt for alle løkker i lufta. Ta med ansiktsformene. Bruk felles nøkkelbilder for rot og bein mens potene bærer vekt. Sjekk vingene litt ovenfra når dragen glir.</summary>
+<p>Classic 2.8 hadde null målt avvik på 8 050 punkter ved alle 16 skjøter i lufta. Vingespennet økte fra 4,56 i vingeslaget på bakken til 5,90 i svev.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Fallgruve · Ta av midlertidige lag før Three binder et nytt klipp og før hver oppdatering. Ellers kan et smil bli lagret som hvileuttrykk på modeller med ufullstendige spor. Ved overgang midt i et bilde skal uttoningen bare bruke tiden etter skiftet.</summary>
+<p>Classic 2.9 fikk to regresjonstester. Et sparsomt klipp gikk tilbake til hvile uten rest, og 96 overganger fra landing til bitt med aktiv handling bestod.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Gi angriperen visuell kraft og forsvareren en andel av maksimalt liv. Bruk et eget signal for dødsfall. Sammenlign samme angrep med ulik skade og samme skade på to nivåer. La et lett treff i lufta vare nær ett normalt vingeslag. Ellers kan vingenes tempo få det letteste treffet til å se kraftigst ut.</summary>
+<p>Classic 2.10 bruker samme tidspunkt for treff på alle 50 nivåer. Ved 5 % skade på 5 % startliv faller dragen med svak rekyl. Ved 100 % startliv blir den stående med 95 % igjen.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · La forsvar starte før treffet. Hold begge kropper ved samme tidspunkt mens effektene fortsetter. Mål klaring til skjoldet også mens det reises og sjekk i nærbilde at øynene fortsatt er synlige.</summary>
+<p>I Classic 2.11 passerte haka gjennom det første skjoldet omtrent et kvart sekund før kontakt. Ny vinkel og plassering ga minst 0,017 enhet klaring i prøvene med Dash på bakken og i lufta.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · Vurder angrep med begge lag i bildet i vanlig fart. La sporet dekke avstanden og start trefflys, livstap og rekyl på samme bilde. Sjekk selve livsmåleren i filmen i tillegg til tallet. La bare bossens fall flytte kameraet.</summary>
+<p>I Classic 2.11b forsvant vanlige motstandere i løpet av 402–495 ms etter treff. 10 084 målte plasseringer med seks eller to drager var innenfor utsnittet.</p>
+</details>
+
+<details>
+<summary>2026-12-26 · Virket · La potene ta imot før brystet synker. Nakke, vinger og hale følger etter. Mål laveste punkt på den bevegelige modellen og kontroller at kroppen blir liggende i profil. Behold skyggen og la bare navneplaten forsvinne. Prøv spoling og gjenavspilling.</summary>
+<p>I 2.11b forsvant en flygende drage over bakken og bossen rullet rundt. I Classic 2.11c gir alle bein etter. Ingen kryss mellom trekanter uten felles hjørne i 1 288 målte stillinger.</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Virket · Ha konseptarket ved siden av deg hele tiden og sammenlign i samme vinkel. Runde 1 ble tegnet fra en beskrivelse og avvist, runde 2 ble godtatt.</summary>
+<p>Eierens ord 25. desember, skulpturene i det private repoet</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Virket · Lag modeller fra fire bilder, aldri fra tekst alene. Tekst ga Titan feil kropp og matte farger.</summary>
+<p>Titan V1 mot Titan v2</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Fallgruve · Ord som stein og sandstein gir grå drager. Be om én klar hovedfarge.</summary>
+<p>Titan V1</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Fallgruve · Bruk helst FBX med innebygde teksturer for kildekontroll. Tripo-filen fra første levering lot seg ikke åpne direkte i portalen. Test hver ny eksport.</summary>
+<p>Levering 25. desember</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Mislyktes · Der manke og vinge er tegnet inntil hverandre, vokser de sammen i modellen. Tegn luft mellom dem.</summary>
+<p>248 flater måtte klippes på Strider og 141 på Titan, mot 28 på Classic</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Virket · Skriv bevegelser som vendinger i verdensretninger, målt i beinlengder. Prøv klippet på hver kropp før du regner med at det passer.</summary>
+<p>Fire klipp på Classic, Titan og Strider</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Fallgruve · Se på alle bildene selv når testene er grønne. Titan hadde et hull i halsen mens alt var grønt.</summary>
+<p>Prøveriggingen 25. desember</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Mislyktes · Deler klippet ut av en ferdig drage får frynsete kanter. Lag dem som egne deler med krage mot kroppen.</summary>
+<p>tools/blender/swap.py, vingene til Classic på Strider</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Mislyktes · Å dreie fargene virker på kroppen, men tar med buken. Bruk en maske som sier hva som er kropp, buk, aksent og detalj.</summary>
+<p>Fargeprøven av Classic</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Fallgruve · Mål plass til form og tekstur hver for seg før komprimering. I de første filene på omtrent 1,1 MB var mesteparten form.</summary>
+<p>Målt på tre filer: 140 til 165 KB tekstur, rundt 69 KB bevegelser</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Fallgruve · Et klipp som spilles én gang, må holde siste stilling. Ellers blinker dragen tilbake til grunnstillingen.</summary>
+<p>test/herd.test.ts: beinet falt fra 1 til 0 før rettelsen</p>
+</details>
+
+<details>
+<summary>2026-12-25 · Fallgruve · En side med private modeller må aldri skrives til en mappe Git tar med. Sperren må regne fra repoets rot, ikke fra mappen du står i.</summary>
+<p>Skjedde nesten to ganger 25. desember. Første sperre slapp gjennom ../docs, som er den publiserte mappen. Egen test nå.</p>
+</details>

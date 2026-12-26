@@ -11,6 +11,8 @@ Det nye fundamentet. Fellesreglene står i [AGENTS.md i roten](../AGENTS.md) og 
 | `npm run playground -- <mappe> private/playground.html` | Lager siden der dragene beveger seg |
 | `npm run skills -- --write` | Etter endring i en ferdighet |
 
+Ved arbeid med drager følger Claude og ChatGPT [Dragon Production Standard](docs/DRAGON_PRODUCTION_STANDARD.md). Les gjeldende trinn før arbeidet starter. Ved ny erfaring oppdaterer den ansvarlige agenten loggen og eventuelt trinnet i samme endring. Kjør `npm run skills -- --write` i `production` etterpå.
+
 ## Koden
 
 - `src/core` er ren: ingen tegning, klokke, tilfeldighet uten frø eller nett.
