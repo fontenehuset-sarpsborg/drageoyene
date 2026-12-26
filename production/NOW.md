@@ -51,7 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Classic 2.14 · Vekst.** Sammenlign Baby, Young og Adult i samme bevegelse. Se særlig på hode, horn, vinger og poter. Dette er en [visningsprøve](docs/CLASSIC_GROWTH.md) på v8. Neste forslag i [Species Creator](docs/SPECIES_CREATOR.md) er tre hornformer med Mørke og Lyn. Balanse venter til kampfasen.
+**Classic 2.14 · Vekst.** Sammenlign Baby, Young og Adult i samme bevegelse. Se særlig på hode, horn, vinger og poter. Dette er en [visningsprøve](docs/CLASSIC_GROWTH.md) på v8. Neste vurdering er **Classic Evolution Concept** etter [Dragon Production Standard 1.0](docs/DRAGON_PRODUCTION_STANDARD.md). Vis alle tre sammen før Tripo. Egne aldersmodeller og nye horn venter. Balanse venter til kampfasen.
 
 <!-- review classic-adult-base idle 0 -->
 
