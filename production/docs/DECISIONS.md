@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Studio og eiersvar · 26. desember 2026
+
+Eieren har bestilt forbedringer fra mobiltesten. ChatGPT skiller lokal merking fra bekreftet deling av samme versjon. Avklaringer og modellgodkjenning har egne lister. Et svar på en kommentar endrer aldri produksjonsstatus. En separat prøve skal ikke presenteres som tilgjengelig i vanlig Playground.
+
 ## Skyvarsler · 26. desember 2026
 
 Eieren valgte GitHub Actions uten påslått PC. ChatGPT valgte hendelsesstyrt kjøring, fast tekst på låseskjermen og en engangsnøkkel som eieren selv legger inn i GitHub Secrets.

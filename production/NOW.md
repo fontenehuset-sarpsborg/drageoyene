@@ -10,8 +10,8 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
+- Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
 - [Skyvarsler](docs/STUDIO_PUSH.md) via privat GitHub Actions. Nøkkel og iPhone-tillatelse gjenstår. Lokal test med prøvedata. Neste kontroll er mottak på fysisk telefon.
-
 - Studio har [kommentarer](docs/STUDIO_NOTES.md), milepæler og [valgfrie varsler](docs/STUDIO_PUSH.md). Les privat design/QUEUE.json når eieren ber om gjennomgang. Kun merkede kommentarer. Ingen spillproduksjon.
 - Mobilvisning og simulert synkronisering ved nettbrudd er prøvd. Neste steg er å registrere sender på betrodd maskin og kontrollere fysisk iPhone. Ingen reell push sendt.
 - **Classic 2.11b** viser [lagkamp](docs/COMBAT_MOTION.md) med fast kamera. To av seks drager gjør trekket. Trefflys, livstap og rekyl starter sammen. Vanlige tap tar under et halvt sekund. Bare bosser får fullt fall og innzooming.

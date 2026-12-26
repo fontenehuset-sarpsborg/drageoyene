@@ -79,6 +79,33 @@ export async function rememberConnection(){
   await clearTrusted();localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}));half=null;mode='passkey'
 }
 export const isShared=(ws,id)=>{const r=ws.row(id);const c=connection();return !!r?.sha&&!r.dirty&&(!c||r.repo===c.repo)}
+// Only a completed private commit can attest to this exact revision.
+// Keep previous evidence distinct from the live local draft during retries.
+export function shareInfo(ws,record){
+  const c=connection(),online=globalThis.navigator?.onLine!==false
+  const head=c&&remote?.name===c.repo?remote:null
+  const known=!!head?.versions&&online&&auto.state==='done'
+  const checked=head?.checked
+  const time=checked?new Date(checked).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'}):''
+  const previous=record&&head?.versions?.get(record.id)
+  const row=record&&ws.row(record.id)
+  const matches=!!previous&&previous.updated===(row?.gitUpdated||record.updated)&&Date.parse(previous.updated)===Date.parse(record.updated)&&previous.state===record.state&&
+    row?.repo===c.repo&&row.sha===previous.sha&&!row.dirty
+  const shared=known&&matches
+  let label=!c?(lockedConnection()?'Privat mappe låst':'Bare på denne enheten'):
+    !online?'Uten nett':auto.state==='failed'?'Synkronisering feilet':auto.state==='partial'?'Delvis synkronisert':
+    known?'Sjekket '+time:'Sjekker deling …'
+  if(!known&&time)label+=' · sist sjekket '+time
+  if(record){
+    if(shared)label=record.state==='queued'?'Delt · klar for AI':'Delt'
+    else if(matches)label='Sist delt '+time+' · kan ikke bekrefte nå'
+    else if(previous?.state==='queued'||row?.base?.state==='queued')label='Endring venter · forrige versjon kan fortsatt ligge i AI-køen'
+    else if(row?.dirty||!row?.sha)label=c?'Venter på deling':'Kun lokalt · venter på deling'
+    else label='Deling ikke bekreftet'
+  }
+  return {known,shared,label,checked,previousQueued:!matches&&(previous?.state==='queued'||row?.base?.state==='queued')}
+}
+
 export async function fetchFile(ws,ref){
   const here=await ws.file(ref.file.hash)
   if(here)return here
@@ -93,7 +120,7 @@ export const syncInProgress=()=>!!running
 export function syncNow(ws,progress){
   const c=connection()
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
-  const work=()=>{if(connection()!==c)throw Error('Koblingen er endret.');return sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress,onHead:h=>{if(connection()===c)remote=h}})}
+  const work=()=>{if(connection()!==c)throw Error('Koblingen er endret.');return sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress,onHead:h=>{if(connection()===c)remote={...h,checked:Date.now(),versions:new Map(h.thoughts.map(r=>[r.id,r]))}}})}
   // One tab at a time.
   return running??=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
 }
@@ -137,11 +164,16 @@ function automatic(ws){
       if(remote?.name===c.repo&&!ws.pending(c.repo)){
         const hub=github(c.repo,c.key),r=await hub.call('/git/ref/heads/'+encodeURIComponent(remote.branch))
         if(connection()!==c)return
-        if(r.object?.sha===remote?.sha){if(auto.state==='failed')report({state:'done',at:Date.now(),retryAt:0,text:''});return}
+        if(r.object?.sha===remote?.sha&&auto.state!=='partial'){
+          remote.checked=Date.now()
+          report({state:'done',at:remote.checked,retryAt:0,text:''});return
+        }
       }
       if(connection()===c)await quietSync(ws)
     }catch(e){failedSync(e,c)}
   }
+  addEventListener('offline',()=>report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'}))
+  addEventListener('online',()=>{if(auto.state==='failed'&&Number.isFinite(auto.retryAt))report({retryAt:0})})
   const live=foreground(poll,{interval:45000})
   // A BFCache return needs its timer again; don't destroy it on suspension.
   const schedule=()=>{
@@ -249,9 +281,17 @@ function smartPanel(ws){
     // A running pass observes the new setting and stops before saving.
     void warmModels(ws)
   }},[['smart','Smart (anbefalt)'],['full','Alle aktive 3D-modeller'],['minimal','Kun ved behov']].map(([value,label])=>el('option',{value,selected:value===readSetting(cacheSettings())},label)))
-  const status=el('p',{role:'status',class:'fine'}),delta=el('div',{}),run=el('button',{type:'button',onclick:()=>{cold.clear();void warmModels(ws)}},'Hent 3D-filer nå')
+  const status=el('p',{role:'status',class:'fine'}),delta=el('div',{}),run=el('button',{type:'button',onclick:()=>{
+    if(!connection()&&readSetting(cacheSettings())!=='minimal'){
+      const panel=box.parentElement.querySelector('details.setup')
+      if(panel){panel.open=true;panel.querySelector('summary').focus()}
+      else box.parentElement.querySelector('.sharing button.gold')?.focus()
+      return
+    }
+    cold.clear();void warmModels(ws)
+  }},'Hent 3D-filer nå')
   const update=()=>{
-    status.textContent=smartLine();run.textContent=readSetting(cacheSettings())==='minimal'?'Sjekk modellregisteret nå':'Hent 3D-filer nå'
+    status.textContent=smartLine();run.textContent=readSetting(cacheSettings())==='minimal'?'Sjekk modellregisteret nå':connection()?'Hent 3D-filer nå':lockedConnection()?'Lås opp for å hente modeller':'Koble til for å hente modeller'
     const d=smartState.delta||readSnapshot(cacheSettings())?.delta
     fill(delta,d&&(d.replaced.length||d.added.length||d.removed.length)?el('details',{},
       el('summary',{},'Siste registerendring: '+d.replaced.length+' erstattet, '+d.added.length+' nye, '+d.removed.length+' utgått'),
@@ -271,7 +311,7 @@ export function syncBar(ws){
   function draw(){
     const open=connection(),shut=lockedConnection(),failed=auto.state==='failed'||auto.state==='partial',pending=open&&ws.pending(open.repo)
     const go=el('button',{type:'button',class:shut?'gold':null,disabled:auto.state==='busy',onclick:async()=>{go.disabled=true;try{if(!connection())await openConnection()}catch(e){said(e.message);go.disabled=false;return}quietSync(ws)}},shut?'Lås opp og hent nytt':'Hent nytt')
-    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Privat mappe er låst · appen oppdateres likevel':pending?pending+(pending===1?' endring venter':' endringer venter'):auto.at?'Automatisk · synkronisert kl. '+clock(auto.at):'Automatisk synkronisering'),go]:[el('span',{},'Bare på denne enheten'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
+    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Privat mappe er låst · appen oppdateres likevel':pending?pending+(pending===1?' endring venter':' endringer venter'):auto.at?'Automatisk · synkronisert kl. '+clock(auto.at):'Automatisk synkronisering'),go]:[el('span',{},'Modeller og kommentarer'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
   }
   const mine=()=>{if(box.isConnected)draw()},off=ws.watch(mine);auto.watch.add(mine);addEventListener('hashchange',()=>{off();auto.watch.delete(mine)},{once:true})
   draw();if(connection()&&auto.state!=='busy'&&Date.now()>=auto.retryAt&&Date.now()-auto.at>120000)queueMicrotask(()=>quietSync(ws))
@@ -319,8 +359,10 @@ export function sharing(ws){
     const c=connection(),shut=lockedConnection(),waiting=ws.pending(c?.repo),clash=ws.conflicts()
     const run=el('button',{type:'button',class:'gold',onclick:async()=>{
       run.disabled=true
-      try{const r=await syncNow(ws,t=>{say.textContent=t});say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')+(r.refused?' '+r.refused+(r.refused===1?' stor fil':' store filer')+' ble ikke tatt imot av GitHub og ligger bare her. Lag en mindre utgave.':'')}
-      catch(e){say.textContent=e.message}
+      try{const r=await syncNow(ws,t=>{say.textContent=t})
+        if(connection()===c)report({state:r.unreadable+r.refused+r.missing?'partial':'done',at:Date.now(),retryAt:0,text:''})
+        say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')+(r.refused?' '+r.refused+(r.refused===1?' stor fil':' store filer')+' ble ikke tatt imot av GitHub og ligger bare her. Lag en mindre utgave.':'')}
+      catch(e){failedSync(e,c);say.textContent=e.message}
       draw()
     }},'Synkroniser nå')
     const file=el('input',{type:'file',id:'kopi',accept:'.dragonbackup,.json,application/json,application/octet-stream',onchange:async()=>{
@@ -348,7 +390,7 @@ export function sharing(ws){
     const err=el('p',{class:'count said',role:'status'}),go=el('button',{type:'submit',class:'gold'},'Koble til')
     return el('details',{class:'setup'},el('summary',{},'Del med Claude, ChatGPT og andre enheter'),
       el('p',{},'Delingen går gjennom et privat område på GitHub. Be gjerne Claude om å gå gjennom oppsettet med deg.'),
-      el('ol',{},el('li',{},'Åpne github.com/new. Bruk navnet under, og velg «Private».'),el('li',{},'Lag en nøkkel på github.com/settings/personal-access-tokens/new. Velg bare denne mappen, og sett «Contents» til «Read and write».'),el('li',{},'Lim inn nøkkelen her. Ikke send den i en chat.'),el('li',{},'Gi Claude og ChatGPT tilgang til mappen i GitHub-innstillingene deres.')),
+      el('ol',{},el('li',{},'Bruk det eksisterende private området for Studio.'),el('li',{},'Lag en nøkkel på github.com/settings/personal-access-tokens/new. Velg bare denne mappen, og sett «Contents» til «Read and write».'),el('li',{},'Lim inn nøkkelen her. Ikke send den i en chat.'),el('li',{},'Gi Claude og ChatGPT tilgang til mappen i GitHub-innstillingene deres.')),
       el('form',{class:'connect',onsubmit:async e=>{
         e.preventDefault();go.disabled=true
         try{
@@ -372,6 +414,14 @@ export function sharing(ws){
 export const megabytes=n=>n<1048576?Math.max(1,Math.round(n/1024)).toLocaleString('nb-NO')+' KB':(n/1048576).toLocaleString('nb-NO',{maximumFractionDigits:1})+' MB'
 // Its own page, so a copy is never at the bottom of a long board.
 export function storagePage(){
-  const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(ws=>fill(box,smartPanel(ws),sharing(ws)))
+  const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(ws=>{
+    const share=sharing(ws)
+    fill(box,share,smartPanel(ws))
+    if(location.hash.includes('koble')&&!connection()){
+      const panel=share.querySelector('details.setup')
+      if(panel)panel.open=true
+      ;(panel?.querySelector('summary')||share.querySelector('button.gold'))?.focus()
+    }
+  })
   return [head('Lagring og sikkerhetskopi','Bilder, notater, versjoner og valg på denne enheten.'),box]
 }

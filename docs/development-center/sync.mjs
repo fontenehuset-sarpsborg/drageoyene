@@ -1,8 +1,8 @@
-// Share the workspace through one private GitHub repository. Every sync is a
-// single commit: files first, then records, then an overview for the AIs. If
-// another device was faster, GitHub refuses the commit and we read again.
-import {clean,recordPath,filePath,filesOf,local} from './workspace.mjs'
-import {library} from './brief.mjs'
+// Share a workspace through a private GitHub repository. File and record
+// batches each advance the ref atomically with their matching AI queue.
+// A concurrent writer forces us to re-read the head and rebuild the batch.
+import {clean,recordPath,filePath,filesOf,local,foreign} from './workspace.mjs'
+import {library,queuePath,thoughtQueue} from './brief.mjs'
 
 const words={401:'Nøkkelen virker ikke lenger. Lag en ny og koble til på nytt.',403:'Nøkkelen har ikke lov til dette. Den må kunne lese og skrive innhold.',404:'Fant ikke mappen. Sjekk navnet og at nøkkelen gjelder akkurat denne mappen.'}
 // The browser's own reader does this off the page's thread; Node has none.
@@ -59,6 +59,28 @@ export function github(repo,key,request=(...a)=>fetch(...a),{sleep=pause,patienc
 }
 
 const each=async(list,width,work)=>{const queue=[...list];await Promise.all(Array.from({length:width},async()=>{while(queue.length)await work(queue.shift())}))}
+// Mirror only the versions present on this Git head. A newer edit on this
+// device is eligible only if the same Git tree also contains that revision.
+function sharedThoughts(rows,head,name){
+  const shared=new Map()
+  for(const row of rows){
+    if(row.record.type!=='thought'||!row.sha||row.repo!==name||head.files.get(recordPath(row.record))!==row.sha)continue
+    const r=row.dirty?row.base:row.record
+    if(r&&!r.deleted&&!foreign(r))shared.set(r.id,{id:r.id,updated:row.gitUpdated||r.updated,state:r.state,sha:row.sha})
+  }
+  return shared
+}
+async function appendQueue(tree,head,shared,own){
+  for(const [r,sha] of own){
+    if(r.type!=='thought')continue
+    if(r.deleted||foreign(r))shared.delete(r.id)
+    else shared.set(r.id,{id:r.id,updated:r.updated,state:r.state,sha})
+  }
+  if(!shared.size&&!head.files.has(queuePath))return
+  const content=thoughtQueue([...shared.values()].map(row=>({...row,type:'thought'})))
+  if(head.files.get(queuePath)!==await gitSha(content))tree.push({path:queuePath,mode:'100644',type:'blob',content})
+}
+
 export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead=()=>{}}={}){
   const repo=await hub.inspect(),branch=repo.default_branch||'main',name=repo.full_name
   await ws.refresh()
@@ -74,20 +96,24 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
       if(!head)throw Error('Mappen kunne ikke startes. Prøv igjen.')
     }
     const wanted=[...head.files].filter(([p])=>/^workspace\/[a-z]+\/[a-z0-9-]+\.json$/.test(p)).filter(([p,sha])=>{
-      const row=ws.row(p.split('/')[2].slice(0,-5));return !row||row.sha!==sha||row.repo!==name
+      const row=ws.row(p.split('/')[2].slice(0,-5));return !row||row.sha!==sha||row.repo!==name||(row.record.type==='thought'&&(!row.gitUpdated||row.dirty&&!row.base))
     })
     // A file that cannot be read is replaced by our copy, or reported.
     const broken=new Set()
     await each(wanted,8,async([path,sha])=>{
-      let theirs=null
-      try{theirs=clean(JSON.parse(await (await hub.blob(sha)).text()))}catch(e){if(e.status||e.wait||/kontakt/.test(e.message))throw e}
+      let theirs=null,source
+      const raw=await (await hub.blob(sha)).text()
+      try{source=JSON.parse(raw);theirs=clean(source)}catch{}
+      if(path.startsWith('workspace/thought/')&&(!theirs||recordPath(theirs)!==path))
+        throw Error('Kunne ikke lese en delt kommentar. Deling stoppet for å bevare originalen.')
       if(!theirs||recordPath(theirs)!==path){broken.add(path);return}
-      const row=await ws.receive(theirs,sha,name)
+      const row=await ws.receive(theirs,sha,name,source.updated)
       if(row&&row.record.type!==theirs.type){broken.add(path);return}
       received++
     })
     // Whatever this repository lacks goes up, also after a change of repository.
-    const waiting=ws.rows().filter(r=>!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
+    const rows=ws.rows(),sharedNotes=sharedThoughts(rows,head,name)
+    const waiting=rows.filter(r=>!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
     const dirty=waiting.filter(r=>!r.record.deleted||head.files.has(recordPath(r.record)))
     for(const r of waiting)if(!dirty.includes(r))await ws.sent(r.record,undefined,name)
     const unreadable=[...broken].filter(p=>!dirty.some(r=>recordPath(r.record)===p)).length
@@ -118,30 +144,34 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
         tree.push({path,mode:'100644',type:'blob',sha:uploaded.get(known)});progress('Laster opp fil '+Math.min(total,shared+tree.length)+' av '+total+' …')
       })
       if(!tree.length)continue
-      if(await save(tree,'Add '+tree.length+(tree.length===1?' file':' files')))shared+=tree.length
+      const uploadedCount=tree.length
+      await appendQueue(tree,head,sharedNotes,[])
+      if(await save(tree,'Add '+uploadedCount+(uploadedCount===1?' file':' files')))shared+=uploadedCount
       continue
     }
     const tree=[],own=[],about=typeof labs==='function'?await labs():labs
     // Previews make records heavy, so a large first upload goes in portions too.
     let weight=0
     for(const r of dirty){if(weight>4e6)break;const content=JSON.stringify(r.record,null,1)+'\n';weight+=content.length;own.push([r.record,await gitSha(content)]);tree.push({path:recordPath(r.record),mode:'100644',type:'blob',content})}
+    await appendQueue(tree,head,sharedNotes,own)
     if(own.length<dirty.length){
       progress('Lagrer '+own.length+' av '+dirty.length+' endringer …')
       if(await save(tree,'Update the studio workspace ('+own.length+' records)')){for(const [record,sha] of own)await ws.sent(record,sha,name);sent+=own.length}
       continue
     }
     // A README somebody else wrote is left alone.
-    const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name,extra:await Promise.resolve().then(extra).catch(e=>{console.warn(e);return {}})})
+    const readme=head.files.get('README.md'),pages=library(ws,{labs:about,repo:name,thoughts:[],extra:await Promise.resolve().then(extra).catch(e=>{console.warn(e);return {}})})
+    delete pages[queuePath] // Only appendQueue may publish this file.
     if(readme&&readme!==await gitSha(pages['README.md'])&&!(await (await hub.blob(readme)).text()).startsWith('# Dragon Isles workspace'))delete pages['README.md']
     // Overviews are written when their text changed, whatever the reason.
     for(const [path,content] of Object.entries(pages))if(head.files.get(path)!==await gitSha(content))tree.push({path,mode:'100644',type:'blob',content})
     for(const path of head.files.keys())if(/^(labs\/[a-z]+\.(md|json)|assets\/asset-[a-z0-9-]+\.json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
     const result={received,sent:sent+dirty.length,files:shared,missing,unreadable,refused:refused.size}
-    if(!tree.length){onHead({name,branch,sha:head.commit});ws.changed();return result}
+    if(!tree.length){onHead({name,branch,sha:head.commit,thoughts:[...sharedNotes.values()]});ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
     if(!await save(tree,'Update the studio workspace ('+dirty.length+' records)'))continue
     for(const [record,sha] of own)await ws.sent(record,sha,name)
-    onHead({name,branch,sha:lastWrite});ws.changed()
+    onHead({name,branch,sha:lastWrite,thoughts:[...sharedNotes.values()]});ws.changed()
     return result
   }
 }

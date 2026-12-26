@@ -53,7 +53,7 @@ export function playground(q,id){
       el('div',{class:'rig-chooser'},pick('Modell',versions,m,x=>{location.hash=route(x,x===other?null:other)}),
         pick('Sammenlign med',alternatives,other,x=>{location.hash=route(m,x)},'Vis alene')),
       !other&&previous&&el('a',{class:'button',href:route(m,previous)},'Sammenlign med v'+previous.version),
-      target&&el('p',{class:'rig-task'},catalog.heading,' ',labelFor(target.clip),' ved ',Math.round(target.position*100),' %.'),
+      target&&!catalog.separate&&el('p',{class:'rig-task'},catalog.heading,' ',labelFor(target.clip),' ved ',Math.round(target.position*100),' %.'),
       el('div',{class:'rig-sources'},slots),panel,answer,
       el('div',{class:'rig-tools'},el('a',{href:'#factory'},'Dragon Factory'),el('a',{href:'#pipeline'},'Asset Pipeline'),el('a',{href:'#logg'},'Logg')),
       syncBar(ws))

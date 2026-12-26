@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "studio-sync-snapshot",
+      "date": "2026-12-26",
+      "kind": "worked",
+      "words": ["studio", "synk", "kommentar", "kø", "nettbrudd"],
+      "lesson": "Bygg AI-køen fra filene i samme Git-versjon. Avbryt ved avbrutt nedlasting før en eldre lokal kopi kan erstatte et nyere svar.",
+      "evidence": "qa/thought-sync.test.mjs gjenskaper både lagring under synk og to enheter der overføringen av det nyeste svaret brytes.",
+      "lives": "development-center"
+    },
+    {
       "id": "sheet-beside-you",
       "date": "2026-12-25",
       "kind": "worked",

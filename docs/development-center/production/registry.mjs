@@ -31,10 +31,13 @@ export function catalogue(manifest,plans,note){
   const task=note.split(/^## Neste oppgave\s*$/m)[1]?.split(/^## /m)[0]?.trim()||''
   const heading=task.match(/^\*\*(.+?)\*\*/)?.[1]||'Se gjennom modellene'
   const mark=task.match(/<!-- review ([a-z0-9-]+) ([a-z0-9_-]+) (\d{1,3}) -->/)
-  const focus=latest.get(mark?.[1])||current.find(x=>heading.toLowerCase().includes(x.architecture))||current[0]
+  const matched=latest.get(mark?.[1])||current.find(x=>heading.toLowerCase().includes(x.architecture))
+  const focus=matched||current[0]
   const pose=mark&&mark[1]===focus?.id&&focus.clips.some(c=>c.name===mark[2])&&Number(mark[3])<=100
     ?{clip:mark[2],position:Number(mark[3])/100}:null
-  return {all,current,bodies,focus,heading,pose}
+  // A motion preview may reuse the model without being available in the portal.
+  const separate=/kampviser|separat(?:e)? (?:prøve|visning)|lokal prøve/i.test(heading)
+  return {all,current,bodies,focus,heading,pose,separate,unmatched:!!task&&!matched}
 }
 // The published catalogue contains no private choices. A small local snapshot
 // opens the dashboard quickly; online refresh still checks the current release.

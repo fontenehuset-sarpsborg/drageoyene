@@ -1,6 +1,6 @@
 import {el,fill,tag} from '../ui.mjs'
 import {glyph} from '../icons.mjs'
-import {studio} from '../studio.mjs'
+import {studio,auto,shareInfo} from '../studio.mjs'
 import {foreground} from '../live.mjs'
 import {onCatalogue,readCatalogue,decisions,key,route,reviewStatus} from './registry.mjs'
 
@@ -19,16 +19,19 @@ function item(m,d){
 function hero(c,m){
   return el('div',{class:'rig-hero'},
     el('div',{class:'rig-description'},
-      el('p',{class:'rig-kicker'},'GAME DEV 2.2   /   NESTE OPPGAVE'),
+      el('p',{class:'rig-kicker'},'NESTE OPPGAVE'),
       c.cached&&el('p',{class:'fine',role:'status'},'Lokal oversikt · sjekker etter nyere versjoner.'),
       el('h1',{},c.heading.replace(/\.$/,'')),
-      m&&el('p',{},m.label+' · v'+m.version+' · '+m.clips.length+' bevegelser'),
+      c.separate?el('p',{},'Åpne den lokale testfilen. Denne prøven finnes ikke i Studio.'):
+        c.unmatched?el('p',{},'Ingen test er koblet til oppgaven.'):m&&el('p',{},m.label+' · modell v'+m.version+' · '+m.clips.length+' bevegelser'),
+      c.unmatched?el('a',{href:'#factory'},'Se alle modeller ›'):c.separate?(m&&el('a',{class:'rig-alternative',href:route(m)},'Se grunnmodellen i Playground ›')):
       m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
     m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept'},portrait(m),el('span',{},'Stilreferanse')))
 }
-function overview(c,d){
-  const metrics=Object.entries(labels).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
+function overview(c,d,ws){
+  const metrics=['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
   return [hero(c,c.focus),
+    el('p',{class:'fine'},shareInfo(ws).known?'Modellstatus':'Modellstatus · private svar er ikke verifisert'),
     el('div',{class:'rig-stats'},metrics.map(([link,n,name])=>el('a',{href:'#'+link},el('strong',{},n),el('span',{},name)))),
     el('div',{class:'rig-title'},el('h2',{},'Dragon Factory'),el('a',{href:'#factory'},'Vis alle ('+c.current.length+') ›')),
     el('div',{class:'rig-list'},[c.focus,...c.current.filter(m=>m!==c.focus)].filter(Boolean).slice(0,3).map(m=>item(m,d))),
@@ -42,12 +45,13 @@ function factory(c,d){
     el('details',{},el('summary',{},'Uten registrert rigg'),el('p',{},groups.filter(g=>!g.items.length).map(g=>g.name).join(', ')||'Alle har en rigg.')),
     el('div',{class:'rig-links'},tile('pipeline','Asset Pipeline','assets','Importer modeller og se historikk'),tile('stil','Style DNA','inspiration','Åpne konseptarket'))]
 }
-function queue(c,d,q){
+function queue(c,d,q,ws){
   const filter=q.get('vis')
-  const selected=Object.hasOwn(labels,filter)?filter:Object.keys(labels).find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
+  const selected=Object.hasOwn(labels,filter)?filter:['ownerwait','pending','parked','changes','approved'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
   const items=c.current.filter(m=>reviewStatus(m,d)===selected)
-  return [back(),el('h1',{},'Vurdering'),el('p',{class:'fine'},'AI kontrollerer hver utgave. Du godkjenner grunnlaget før andre assets bygges på det. Etter tre mislykkede forsøk går agenten videre til uavhengig arbeid.'),
-    el('div',{class:'rig-filters'},Object.entries(labels).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},name))),
+  return [back(),el('h1',{},'Modeller til vurdering'),
+    !shareInfo(ws).known&&el('p',{class:'fine'},'Viser kjente modeller. Private eiersvar er ikke bekreftet nå. ',el('a',{href:'#lagring?koble'},'Sjekk deling')),
+    el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},name))),
     items.length?el('div',{class:'rig-list'},items.map(m=>[item(m,d),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
     el('a',{href:'#logg'},'Se tidligere vurderinger i loggen')]
 }
@@ -64,10 +68,13 @@ export function productionPage(mode,q){
       const draw=async()=>{
         const mine=++turn,d=await decisions(ws,c.current)
         if(mine!==turn||!box.isConnected)return
-        fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q):overview(c,d))
+        fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q,ws):overview(c,d,ws))
       }
       await draw()
       const off=ws.watch(()=>{if(box.isConnected)draw().catch(()=>off())})
+      let known=shareInfo(ws).known
+      const watch=()=>{if(known!==shareInfo(ws).known){known=!known;void draw()}}
+      auto.watch.add(watch)
       const unsubscribe=onCatalogue(next=>{
         if(!box.isConnected)return
         if(!c.cached&&JSON.stringify(next.all)===JSON.stringify(c.all)&&next.heading===c.heading&&JSON.stringify([...next.bodies])===JSON.stringify([...c.bodies])&&JSON.stringify(next.pose)===JSON.stringify(c.pose))return
@@ -76,7 +83,7 @@ export function productionPage(mode,q){
       const live=foreground(()=>readCatalogue({fallback:false}),{interval:45000})
       // A second immediate fetch can occupy the first scheduled refresh.
       if(c.cached)void live.tick(true).catch(()=>{})
-      addEventListener('hashchange',()=>{off();live.stop();unsubscribe()},{once:true})
+      addEventListener('hashchange',()=>{off();live.stop();unsubscribe();auto.watch.delete(watch)},{once:true})
     }catch{
       fill(box,el('h1',{},'Dragon Factory'),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
         el('div',{class:'actions'},el('button',{onclick:load},'Prøv igjen'),el('a',{href:'#arkiv'},'Åpne arkivet')))
