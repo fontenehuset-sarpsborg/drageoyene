@@ -4,12 +4,12 @@ description: Give a finished Dragon Isles dragon mesh a skeleton, weights, socke
 metadata:
   status: experimental
   area: dragons
-  triggers: "rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
+  triggers: "rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
   docs: "production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
-  limits: "Only four legs and two wings are proven. No jaw, blink or folding wings yet. The pilot movements still need independent visual review."
-  evaluated: "2026-12-25"
+  limits: "Only four legs and two wings are proven. Classic v1 blinks in the viewers. The jaw is a private experiment. Strider v2 still has wing collisions."
+  evaluated: "2026-12-26"
 ---
 
 # Rigging a dragon
@@ -24,6 +24,8 @@ npm run playground -- private/rigged private/playground.html
 ```
 
 Each export uses `architecture-stage-variant` for the GLB, report and pose pictures. Keep different ages together and revisions in separate folders. The Playground takes optional `id=Title` arguments. Old `architecture=Title` arguments still select the adult base. Check the wing root and mane in motion even when the file passes all structural checks.
+
+For repaired wing roots, export a separate candidate with `--collar` and run `python tools/blender/compare_collar.py original.glb candidate.glb`. Inspect the top of the wing beat and the bite as well as the midpoint. Keep the three-attempt count in NOW.md. A shader blink is calibrated by GLB hash in `data/eyelids.json`. Check both viewers after a new export.
 
 ## A new body
 

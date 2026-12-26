@@ -35,22 +35,24 @@ Følg [fullmakten](../../AGENTS.md) for hver versjon. En annen agent kontrollere
 
 Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok noen minutter per drage og kan trolig foreslås automatisk senere.
 
-## Det prøven 25. desember viste
+## Status etter prøvene 25. og 26. desember
 
 **Virker:**
 
-- Automatiske vekter på alle tre modellene, uten løse punkter eller hull. En kort stund hadde Titan et hull i halsen mens alle tester var grønne. Bildene avslørte det, og nå stopper kontrollen slike filer.
+- Automatiske vekter på alle tre modellene uten løse punkter. Bildene avslørte et hull i halsen på Titan selv om testene var grønne. Strider v1 hadde 11 åpne kanter. Derfor måler vi også den ferdige eksporten.
 - Samme hvile, gange, bitt og vingeslag på tre svært ulike kropper. Føttene styres mot bakken, og steglengden følger beinlengden.
 - Fargebytte på kroppen.
 - En modell som står feil vei, blir oppdaget: 40 % av beina lå inni kroppen, mot 100 % når den står riktig.
 - Resultatet åpnes i Three.js som én drage, ett materiale og ett tegnekall.
+- Classic v1 blunker i begge viserne. Blunket må kalibreres på nytt for hver ny modellfil.
 
-**Virker ikke ennå:**
+**Begrensninger**
 
 - Vinger klippet fra én modell til en annen får frynsete kanter.
 - Titan strekker seg litt mellom manke og vinge når den bøyer hodet.
 - Vinger foldes ikke pent. Membranen trenger egne bein eller en egen form.
-- Munnen kan ikke åpnes, og øynene kan ikke blunke.
+- Classic kan åpne munnen i en privat Blender-prøve. Haken blir for tynn ved 30 grader og munnhulen mangler dybde. Kjeven er ennå ikke del av bittet.
+- Strider v2 har lukket vingefeste. Vingene treffer fortsatt nakken på toppen av slaget og under bitt.
 - Bittet er kort og litt stivt. Det er en prøve, ikke ferdig animasjon.
 
 **Beviser ikke ennå:**
@@ -66,7 +68,7 @@ Hele oppskriften står i ferdigheten `dragon-references`. Det viktigste: vingene
 
 ## Slik løser vi det som mangler
 
-Metodene er kjent fra andre spill. Ingen er prøvd hos oss, og ingen koster kreditter. Detaljene står i [undersøkelsen](../knowledge/research/2026-12-25-blender-rigging-3d.md).
+Vi har prøvd blunk på Classic i begge viserne og en bevegelig underkjeve i Blender. Arbeidet kan fortsette uten eksterne kreditter. Detaljene står i [undersøkelsen](../knowledge/research/2026-12-25-blender-rigging-3d.md).
 
 | Mangler | Metode | Bestått når |
 | --- | --- | --- |

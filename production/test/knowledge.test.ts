@@ -19,6 +19,8 @@ const lessons = loadLessons()
 const asked: [string, string][] = [
   ['rigge en wyvern', 'dragon-rigging'],
   ['Lag munn og blunk på Classic', 'dragon-rigging'],
+  ['Gi Classic en dypere munnhule og et naturlig bitt', 'dragon-rigging'],
+  ['Juster bittet på Classic', 'dragon-rigging'],
   ['dragen glir når den går, fiks gangen', 'dragon-rigging'],
   ['lag baby og ungdrage av Classic', 'dragon-rigging'],
   ['add a run animation', 'dragon-rigging'],
@@ -93,6 +95,9 @@ test('only a bare "go on" means the next task', () => {
     'Fortsett med Dragon Isles',
     'Kan du fortsette med Game Dev 2.1?',
     'kjør 2.1 planen',
+    'Kjør 2.2-planen',
+    'Fortsett med Game Dev 2.2',
+    'Gå videre med det vi egentlig skulle',
     'Jeg stoler på deg, kjør på med neste oppgave!',
     'Fortsett med prosjektet nå',
     'Please continue with the next step',
@@ -105,7 +110,9 @@ test('only a bare "go on" means the next task', () => {
     'continue improving the combat',
     'Kjør på med å endre øynene på Classic',
     'Gjør det du anbefaler, men vent med vingene',
-    'Kjør 2.2-planen',
+    'Kjør 2.3-planen',
+    'Start Game Dev 2.2 med en ny modell',
+    'Gå videre med det vi egentlig skulle, men vent med bittet',
     'Start Game Dev 2 med en ny modell',
     'Kjør på uten å teste',
     'Ikke fortsett',
@@ -121,6 +128,7 @@ test('the brief follows NOW only for a bare continuation', () => {
   const brief = (text: string) =>
     execFileSync(process.execPath, ['tools/brief.ts', text], { cwd: production, encoding: 'utf8' })
   assert.match(brief('Kjør på!'), /The next task is:\n.+[\s\S]+production\/NOW\.md/)
+  assert.equal(brief('Fortsett med Game Dev 2.2'), brief('Kjør på!'))
   const direct = brief('Kjør på med å endre øynene på Classic')
   assert.doesNotMatch(direct, /The next task is/)
   assert.match(direct, /dragon-references\/SKILL\.md/)
