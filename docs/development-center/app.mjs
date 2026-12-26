@@ -6,7 +6,7 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storagePage,studio,syncInProgress} from './studio.mjs'
+import {storagePage,studio,syncBar,syncInProgress} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 import {officePage} from './office/page.mjs'
@@ -37,7 +37,7 @@ const issues=list=>el('div',{class:'stack'},list.map(i=>el('details',{},el('summ
 function news(){
   const box=el('div',{});studio().then(ws=>{
     const draw=()=>{const l=ws.all('delivery',d=>d.state==='waiting'&&d.url&&!(Date.parse(d.expires)<=Date.now()));fill(cards,l.length>0&&el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},l.length===1?l[0].title+' er klar':l.length+' modeller er klare'),el('small',{},l.length===1?'Trykk for å hente den inn':l.map(d=>d.title).join(', ')))))},cards=el('div',{})
-    draw();fill(box,cards);const off=ws.watch(()=>{if(box.isConnected)draw()});addEventListener('hashchange',off,{once:true})
+    draw();fill(box,cards,syncBar(ws));const off=ws.watch(()=>{if(box.isConnected)draw()});addEventListener('hashchange',off,{once:true})
   }).catch(e=>console.warn(e));return box
 }
 const quickFight=()=>el('a',{class:'quick archive-fight',href:'#lab/combat/play/quick'},glyph('combat'),'Quick Fight · prototype')
