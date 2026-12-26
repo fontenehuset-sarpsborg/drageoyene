@@ -29,6 +29,7 @@ const keep = [
   'uavhengig kontroll av samme versjon',
   'Aldri registrer et eiersvar på vegne av eieren',
   'Eierens avgjørelse har forrang ved uenighet',
+  'må ha et faktisk eiersvar for den nøyaktige versjonen i Asset Pipeline før den brukes som grunnlag for andre assets',
   'Etter tre mislykkede forsøk på samme problem, parker det',
   'Endre spillvisjonen vesentlig eller lansere spillet offentlig',
   'nøkler, hemmelige lenker, kontodetaljer eller data fra private maskiner',
