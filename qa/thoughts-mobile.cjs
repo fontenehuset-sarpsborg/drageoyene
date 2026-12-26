@@ -53,6 +53,20 @@ const server=createServer((req,res)=>{
     await p.getByText('Forståelse bekreftet').waitFor()
     await p.setViewportSize({width:320,height:568})
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&ws.all('thought').length===2))
+    await p.evaluate(async()=>{
+      const {dashboard}=await import('./thoughts.mjs')
+      sessionStorage.setItem('dragon-isles-reference-shelf',JSON.stringify({repo:'test/refs',key:'fixture'}))
+      const updated=new Date().toISOString()
+      const agent={id:'design',who:'gpt',station:'code',state:'working',task:'Animasjoner',step:'[2/5] Sjekker vinger',updated}
+      const file={type:'file',name:updated.slice(0,10).replaceAll('-','')+'-design.json',sha:'fixture'}
+      const orig=window.fetch
+      window.fetch=(url,...rest)=>String(url).startsWith('https://api.github.com/')?Promise.resolve(Response.json(url.endsWith('/agents')?[file]:agent)):orig(url,...rest)
+      document.querySelector('main').replaceChildren(dashboard())
+    })
+    await p.getByText('40 % · anslag').waitFor()
+    assert.equal(await p.locator('progress').getAttribute('value'),'40')
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'.dashboard.png'})
     console.log('Context, queue, reply, correction, topic, confirmation OK')
   }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
