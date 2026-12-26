@@ -28,9 +28,9 @@ Kan du ikke kjøre kommandoer, åpne [production/NOW.md](production/NOW.md) og b
 <!-- skills -->
 | Når du skal | Åpne |
 | --- | --- |
-| La en uavhengig kritiker prøve å felle arbeidet før eieren ser det | [critical-review](.agents/skills/critical-review/SKILL.md) |
+| La en uavhengig kritiker prøve å felle arbeidet før godkjenning | [critical-review](.agents/skills/critical-review/SKILL.md) |
 | Endre portalen uten å ødelegge den eller prototypen | [development-center](.agents/skills/development-center/SKILL.md) |
-| Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell | [dragon-references](.agents/skills/dragon-references/SKILL.md) |
+| Lage referansebilder av en drage, få en uavhengig vurdering og gjøre dem om til en 3D-modell | [dragon-references](.agents/skills/dragon-references/SKILL.md) |
 | Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground | [dragon-rigging](.agents/skills/dragon-rigging/SKILL.md) |
 | Vurdere og eventuelt ta inn noe utenfra på en trygg måte | [evaluate-external](.agents/skills/evaluate-external/SKILL.md) |
 <!-- /skills -->
@@ -38,20 +38,28 @@ Kan du ikke kjøre kommandoer, åpne [production/NOW.md](production/NOW.md) og b
 ## Eieren
 
 - Skriv norsk, kort og uten faguttrykk. Han leser på telefonen. Kode, filnavn og spillet er på engelsk.
-- Vis bilder tidlig. Han bestemmer utseendet, og konseptarket er fasit.
+- Vis bilder tidlig. Bruk konseptarket som fasit og følg eierens føringer for utseendet.
 - Arbeid selvstendig med det som kan gjøres om. Ett spørsmål om gangen når du må spørre.
 - Si fra én gang, før du starter, hvis en enklere modell holder og det sparer mye, eller hvis en sterkere anbefales. Gi grunnen. Han bytter selv.
 - Hans egne tilbakemeldinger er private og ligger i `knowledge/PLAYER_FEEDBACK.md` i `fontenehuset-sarpsborg/dragon-isles-references`. Les den før du lager noe han skal se. Har du ikke tilgang, si det.
 
+## Fast fullmakt fra eieren · Game Dev 2.2
+
+Fra 26. desember 2026 gjelder dette for Claude, ChatGPT og Codex i alle økter. Fullmakten erstatter eldre krav om manuell godkjenning i produksjonen og portalen. Se `production/docs/AUTOMATION.md`.
+
+1. Kjør relevante [tester](production/docs/TESTING.md) og få en uavhengig kontroll av samme versjon. Grønne tester er ikke godkjenning. For modeller, bilder, teksturer og animasjoner må en annen agent også vurdere resultatet mot konseptarket. Sammenlign med forrige utgave når den finnes.
+2. AI kan godkjenne modeller, design og faser når kravene er oppfylt. Logg versjon, kontrollør, grunn og bevis som en AI-vurdering. Aldri registrer et eiersvar på vegne av eieren. Eieren kan omgjøre avgjørelsen når som helst. Eierens avgjørelse har forrang ved uenighet.
+3. Slå sammen godkjente pull requests til `main` uten å spørre på nytt, også for portalen. Sjekk omfang, siste commit, påkrevde kontroller og uavhengig vurdering før sammenslåing. Ny kode må kontrolleres på nytt. Respekter beskyttede grener og tilgangsgrenser.
+4. Fortsett med neste oppgave uten å vente på et klikk. Ved feil, rett og test igjen. Etter tre mislykkede forsøk på samme problem, parker det med årsak og hva som skal til for å fortsette. Før antall forsøk i overleveringen på tvers av økter og gå videre med neste uavhengige oppgave.
+
 ## Aldri uten eierens ja
 
-- Bruke kreditter eller penger. Oppgi prisen først.
-- Godkjenne en modell, et design eller en fase. Grønne tester er ikke godkjenning.
+- Bruke kreditter eller penger hos tredjepart. Oppgi prisen først.
+- Endre spillvisjonen vesentlig eller lansere spillet offentlig.
 - Slette, overskrive eller flytte originaler, repoer eller lagrede data.
 - Endre det gamle spillet, spillernes data eller databasen. Det er fryst.
-- Publisere noe nytt, eller legge private filer i dette offentlige repoet.
+- Dele private data eller legge private filer i dette offentlige repoet.
 - Ta inn et verktøy, en konto eller en tjeneste utenfra, eller sette opp ny infrastruktur.
-- Slå sammen en pull request.
 
 Aldri i det hele tatt: nøkler, hemmelige lenker, kontodetaljer eller data fra private maskiner i kode, logg eller chat. Kopiere figurer, bilder eller lyd fra andre. Fjerne en test for å få grønt. Si at noe er testet når det ikke er det.
 

@@ -58,9 +58,12 @@ export function approvalPanel(ws,lab,own={}){
         }
       }
       const p=j.problem&&problems[j.problem],shown=j.steps.filter(s=>!own.skip?.includes(s.id)).map(said_)
+      const actions=el('div',{class:'actions'},buttons)
+      if(own.reviewOnly&&own.automatic&&j.status==='none'&&!j.stops?.length&&!j.problem)
+        return el('article',{},el('h3',{},title(v)),own.automatic(actions))
       return el('article',{},el('h3',{},title(v)),j.status==='rejected'&&el('p',{},tag('blocked',own.rejected||'Avvist'),j.by?.record?.comment&&' «'+j.by.record.comment+'»'),j.status==='rejected'&&own.next?.(v,j.by?.record?.comment||''),
         own.reviewOnly?(['approved','ready','integrated'].includes(j.status)&&el('p',{},tag('actual','Godkjent'))):el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},shown.map(s=>el('li',{class:s.state,'aria-current':s.id===j.steps[now]?.id?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Valgt av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.text&&el('em',{},s.text),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
-        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),el('div',{class:'actions'},buttons))
+        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),actions)
     }))
     const all=ws.all('approval',a=>a.lab===lab.id&&(!own.only||own.only({id:a.version})))
     fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stepName(a.from)+' → '+stepName(a.to)),el('span',{},date(a.added)),a.context&&el('p',{class:'fine'},a.context),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))

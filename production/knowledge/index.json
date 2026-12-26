@@ -4,7 +4,7 @@
     {
       "name": "critical-review",
       "status": "recommended",
-      "norsk": "La en uavhengig kritiker prøve å felle arbeidet før eieren ser det."
+      "norsk": "La en uavhengig kritiker prøve å felle arbeidet før godkjenning."
     },
     {
       "name": "development-center",
@@ -14,7 +14,7 @@
     {
       "name": "dragon-references",
       "status": "experimental",
-      "norsk": "Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell."
+      "norsk": "Lage referansebilder av en drage, få en uavhengig vurdering og gjøre dem om til en 3D-modell."
     },
     {
       "name": "dragon-rigging",

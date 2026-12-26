@@ -11,7 +11,7 @@ Fire ting bør justeres, og alle er **forslag**:
 3. **En liten kampprøve hører til fase 3.** To drager som biter hverandre, er nok til å se om bevegelse, treffpunkt og kamera henger sammen. Kampreglene venter til fase 4.
 4. **Fjorten laboratorier og fjorten roller er for mange nå.** Vi begynner med [fem steder](DEVELOPMENT_CENTER.md), der tre er i bruk, og [fem ansvar](../AGENTS.md).
 
-**Den største risikoen er eierens tid.** 1000 arter i tre stadier er 3000 former å se på. Metoden må la eieren godkjenne arkitekturer, deler og drakter, og bare se over arter i grupper.
+**1000 arter i tre stadier gir 3000 former.** AI-ene kontrollerer arkitekturer, deler og drakter underveis. Eieren kan se gjennom grupper og omgjøre enkeltvalg.
 
 ## Status
 
@@ -30,7 +30,7 @@ Ingen fase er ferdig. Det som står under «Gjort», er kontrollert.
 
 ## Hva hver fase må oppfylle
 
-Bare eieren kan si at en fase er ferdig.
+En uavhengig kontrollør kan godkjenne en fase når alle krav er dokumentert. Ekte telefonmålinger og spillertester krever faktiske resultater. Manglende bevis føres som gjenstående arbeid. Eieren avgjør vesentlige endringer av spillvisjonen og offentlig lansering.
 
 ### Fase 0
 
@@ -53,11 +53,11 @@ Bare eieren kan si at en fase er ferdig.
 
 Metoden er bevist når:
 
-- [ ] Classic er godkjent av eieren som voksen, ungdrage og baby, med bevegelser.
-- [ ] Strider bruker de samme bevegelsene uten egne nøkkelbilder. Prøven viser at det går. Eieren har ikke godkjent.
+- [ ] Classic har bestått teknisk og uavhengig visuell kontroll som voksen, ungdrage og baby, med bevegelser.
+- [ ] Strider bruker de samme bevegelsene uten egne nøkkelbilder. Det må bekreftes i den ferdige modellen.
 - [ ] Wyvern virker i sin egen riggfamilie.
 - [ ] En ny vinge, hale og horn er byttet på minst to kropper uten synlig skjøt.
-- [ ] Én kropp er kledd i tre elementer, og eieren kjenner igjen både kropp og element.
+- [ ] Én kropp er kledd i tre elementer, og en uavhengig kontrollør kjenner igjen både kropp og element.
 - [ ] Blunk og munn er løst, eller valgt bort av eieren.
 - [ ] Ytelse er målt på eierens telefon, og grensene i [ASSET_STANDARD](ASSET_STANDARD.md) er satt etter det.
 - [ ] Tidsbruk og kreditter per drage er målt, ikke anslått.
@@ -79,7 +79,7 @@ Metoden er bevist når:
 
 - [ ] En ny spiller klekker, steller, navngir og kjemper med en drage uten forklaring.
 - [ ] Spillet virker uten nett og etter en oppdatering uten tapt fremgang.
-- [ ] Første oppstart på mobilnett er målt og godtatt av eieren.
+- [ ] Første oppstart på mobilnett er målt og vurdert mot dokumenterte ytelseskrav.
 - [ ] Dokumentene stemmer med det som er bygget.
 
 ### Fase 6 og 7

@@ -1,6 +1,7 @@
 // The public catalogue contains facts. Files and owner decisions stay in the private workspace.
 import {digest,validHash} from '../workspace.mjs'
 import {verdict} from '../approval.mjs'
+import {validReview} from './review.mjs'
 
 const ages={adult:'Voksen',young:'Ungdrage',baby:'Baby'}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1)
@@ -58,6 +59,10 @@ export function matches(v,m){
 export async function decisions(ws,models){
   const records=ws.all('approval',a=>a.lab==='assets'),out=new Map()
   const byKey=new Map(models.map(m=>[key(m),m]))
+  // Private choices, including a withdrawal, supersede the public AI review.
+  for(const m of models)if(validReview(m)){
+    out.set(key(m),{source:'ai',status:m.review.status,comment:m.review.reason})
+  }
   for(const v of ws.all('version',v=>v.lab==='assets'&&v.productionKey)){
     const m=byKey.get(v.productionKey)
     if(!m)continue
@@ -69,7 +74,7 @@ export async function decisions(ws,models){
     }
     const j=await verdict(v,records)
     const status=j.status==='rejected'?'changes':j.status!=='none'?'approved':j.stops.length||j.problem?'pending':null
-    if(status)out.set(key(m),{status,comment:j.by?.record.comment||''})
+    if(status)out.set(key(m),{source:'owner',status,comment:j.by?.record.comment||''})
   }
   return out
 }

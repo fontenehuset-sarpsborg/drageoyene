@@ -4,12 +4,27 @@ import {github} from '../sync.mjs'
 import {assetLab,refresh,reportOf} from '../pipeline/model.mjs'
 import {control,inspector,openVersion} from '../pipeline/intake.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
+import {validReview} from './review.mjs'
 import {readCatalogue,route,key,title,register,privateFile,matches,matchesAsset} from './registry.mjs'
 
 const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',flight:'Flukt',strike:'Angrep'}
 const button=(label,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},label)
 const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>choose(list.find(m=>key(m)===e.target.value))},
   blank&&el('option',{value:''},blank),list.map(m=>el('option',{value:key(m),selected:m===value},"v"+m.version+" · "+m.label))))
+
+// Show an AI result separately from private history. The regular owner buttons
+// stay available as an override and only appear automatically after an owner action.
+function automatic(m,buttons){
+  const r=validReview(m)?m.review:null,parked=r?.status==='parked'
+  return [
+    el('p',{},r?tag(parked?'blocked':'actual',parked?'Parkert etter tre forsøk':'AI-godkjent'):tag('review','Til AI-kontroll')),
+    r&&el('p',{},r.reason),
+    r&&el('p',{class:'fine'},'Vurdert av ',r.reviewer,' · Forsøk ',r.attempts,' av 3'),
+    r&&el('details',{},el('summary',{},'Grunnlag for vurderingen'),el('p',{},r.evidence)),
+    el('details',{class:'rig-override'},el('summary',{},r?'Overstyr vurderingen':'Gi en egen vurdering'),
+      el('p',{class:'fine'},'Ditt valg gjelder denne utgaven. Ved endringsønsker lagres bevegelsen og tidspunktet med kommentaren.'),buttons),
+  ]
+}
 
 export function playground(q,id){
   const page=el('div',{class:'rig-play'},el('h1',{},'Playground'),el('p',{role:'status'},'Henter drager …'))
@@ -33,7 +48,7 @@ export function playground(q,id){
     const picks=other?[m,other]:[m]
     const slots=picks.map(()=>el('div',{class:'rig-source'})),ready=new Map()
     fill(page,el('div',{class:'rig-title'},el('h1',{},'Playground'),el('a',{href:'#vurdering'},'Vurdering ›')),
-      el('div',{class:'rig-chooser'},pick('Vurder',versions,m,x=>{location.hash=route(x,x===other?null:other)}),
+      el('div',{class:'rig-chooser'},pick('Modell',versions,m,x=>{location.hash=route(x,x===other?null:other)}),
         pick('Sammenlign med',alternatives,other,x=>{location.hash=route(m,x)},'Vis alene')),
       !other&&previous&&el('a',{class:'button',href:route(m,previous)},'Sammenlign med v'+previous.version),
       target&&el('p',{class:'rig-task'},catalog.heading,' ',moves[target.clip]||target.clip,' ved ',Math.round(target.position*100),' %.'),
@@ -105,8 +120,8 @@ export function playground(q,id){
             return matches(saved,model)&&saved.asset===v.asset&&matchesAsset(ws.get(v.asset),model)
           })&&!host.querySelector('.viewnote')?.textContent
           const review=approvalPanel(ws,assetLab,{reviewOnly:true,context,guard,only:v=>v.id===version.id,
-            no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Ta opp igjen'})
-          fill(answer,el('h2',{},'Vurder '+title(m)),el('p',{class:'fine'},'Svaret følger denne filen. Ved endringsønsker lagres bevegelsen og tidspunktet sammen med kommentaren.'),
+            automatic:buttons=>automatic(m,buttons),no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Ta opp igjen'})
+          fill(answer,el('h2',{},title(m)),
             ws.driver==='memory'&&el('p',{class:'notice'},'Midlertidig lagring. Svaret forsvinner når siden lukkes.'),
             review,el('a',{href:'#modell/'+version.asset+'?v='+version.id},'Se teknisk kontroll og historikk ›'))
         }catch(e){

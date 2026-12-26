@@ -1,12 +1,12 @@
 ---
 name: dragon-references
-description: Make reference pictures of a Dragon Isles dragon from four sides, get the owner's yes, and turn them into a 3D model at Tripo. Use when a new or changed dragon body, head, wing or other part is to be designed, drawn, generated or fetched, or when somebody mentions the concept sheet, Tripo or credits.
+description: Make reference pictures of a Dragon Isles dragon from four sides, review them independently, and turn them into a 3D model at Tripo. Use when a new or changed dragon body, head, wing or other part is to be designed, drawn, generated or fetched, or when somebody mentions the concept sheet, Tripo or credits.
 metadata:
   status: experimental
   area: dragons
   triggers: "referanse, bilde, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, øye, øyne, blikk, eye, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
   docs: "production/docs/DESIGN_BIBLE.md production/docs/DRAGON_FACTORY.md"
-  norsk: "Lage referansebilder av en drage, få ja fra eieren og gjøre dem om til en 3D-modell."
+  norsk: "Lage referansebilder av en drage, få en uavhengig vurdering og gjøre dem om til en 3D-modell."
   evidence: "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved."
   limits: "Proven on four-legged dragons with closed mouths. Open mouth and spread wings are not tried."
   evaluated: "2026-12-25"
@@ -14,7 +14,7 @@ metadata:
 
 # References and models
 
-Two things need the owner's yes, and they are separate: the pictures, and the credits.
+An independent agent can approve the reference set within the agreed style. Only the owner can authorize spending credits.
 
 ## 1. Look before you draw
 
@@ -33,7 +33,7 @@ Write down the ten largest differences between the sheet and your picture. Fix t
 - Even light. No painted shadows or many-coloured fades, since the same body gets other colours later.
 - Parts that will be swapped are drawn alone as well. Wings cut out of a finished dragon got ragged edges.
 
-Put your picture and the sheet side by side at the same angle. Let somebody who has not seen it made compare them. Show the owner the four views and the comparison, and wait.
+Put your picture and the sheet side by side at the same angle. Let somebody who has not seen it made compare them. Record the independent verdict on these four views and keep the comparison available for the owner. Respect any owner objection. An approved reference set does not authorize spending.
 
 ## 3. Generate, only after a yes to the price
 

@@ -1,0 +1,36 @@
+name: Integrate reviewed production work
+on:
+  workflow_run:
+    workflows: ["Production quick check", "Development Center"]
+    types: [completed]
+  pull_request_target:
+    branches: [main]
+    types: [edited, ready_for_review, reopened]
+permissions: {}
+concurrency:
+  group: reviewed-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  integrate:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.draft == false && contains(github.event.pull_request.body, '<!-- ai-reviewed:'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    steps:
+      # On both events github.sha is trusted base code. Never use the head ref.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: production/tools/integrate.mjs
+          sparse-checkout-cone-mode: false
+      - run: node production/tools/integrate.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

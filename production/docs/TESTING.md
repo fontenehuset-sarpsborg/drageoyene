@@ -17,4 +17,4 @@ node qa/production-review-mobile.cjs
 
 Alle pull requests får hurtigtesten. En ren oppdatering av modellregisteret får også portalens datakontroll. Hvis flere områder endres samtidig, kjøres testene for alle berørte områder. Delte portalendringer testes parallelt i Chromium og WebKit. Den nye vurderingssiden testes i Chromium. Bare kjente stier utenfor spillet er unntatt fra spilltesten.
 
-For visuell godkjenning, sammenlign samme øyeblikk og kameravinkel i begge versjonene. Prøv særlig nakke og vinger når vingene er nederst. Noter om du brukte en nettleser, simulator eller fysisk telefon. Bare eieren godkjenner.
+For visuell godkjenning, sammenlign samme øyeblikk og kameravinkel i begge versjonene. Prøv særlig nakke og vinger når vingene er nederst. Noter om du brukte en nettleser, simulator eller fysisk telefon. En annen agent skal vurdere den samme filen. Logg funn og begrunnelse slik at eieren kan omgjøre avgjørelsen.

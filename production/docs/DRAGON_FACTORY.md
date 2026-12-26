@@ -9,7 +9,7 @@ Målet er at drage nummer 500 er billigere og minst like god som drage nummer 5.
 | Byggekloss | Antall på sikt | Laget av |
 | --- | --- | --- |
 | Riggfamilier med bevegelser | 3 | Kode, én gang |
-| Arkitekturer | 10 | Generert modell, eieren godkjenner hver |
+| Arkitekturer | 10 | Hver kropp vurderes mot konseptarket |
 | Hoder, horn, vinger, haler, kammer | 10 til 20 av hver | Genererte eller modellerte deler |
 | Drakter: farge, mønster, element | 30 til 60 | Teksturer etter maske |
 | Personligheter | 10 til 15 | Justering av bevegelser |
@@ -19,16 +19,18 @@ Byggeklossene gir langt flere kombinasjoner enn vi trenger. Artene velges for h�
 
 ## Produksjonslinjen
 
+Følg [fullmakten](../../AGENTS.md) for hver versjon. En annen agent kontrollerer utseendet og bevegelsene. Eieren kan omgjøre avgjørelsen. Kostnader må fortsatt avklares på forhånd.
+
 | Steg | Verktøy | Stopp og se | Koster kreditter |
 | --- | --- | --- | --- |
-| 1. Referanse fra fire sider | Skulptur i kode eller bilde | **Eieren godkjenner** | Nei |
+| 1. Referanse fra fire sider | Skulptur i kode eller bilde | Uavhengig vurdering mot konseptarket | Nei |
 | 2. Modell | Tripo, fra bildene. Noter abonnementet, for det avgjør rettighetene | **Eieren sier ja til prisen først** | Ca. 25 oppgitt, ikke bekreftet |
-| 3. Inn i portalen | Asset Pipeline | Eieren ser den | Nei |
+| 3. Inn i portalen | Asset Pipeline | Filen stemmer med registeret | Nei |
 | 4. Landemerker | Én liten fil per arkitektur | | Nei |
 | 5. Skjelett, vekter og bevegelser | `tools/blender/rig.py` | Bilder av harde bøyninger | Nei |
 | 6. Kontroll | `npm run assets`, med Khronos sin offisielle kontroll | Feil stopper her | Nei |
-| 7. Se den bevege seg | Playground | **Eieren godkjenner** | Nei |
-| 8. Deler og drakter | `tools/blender/swap.py`, prøve | **Eieren godkjenner i grupper** | Kanskje, for nye deler |
+| 7. Se den bevege seg | Playground | Uavhengig vurdering av alle klipp | Nei |
+| 8. Deler og drakter | `tools/blender/swap.py`, prøve | Kontroller skjøter, drakt og silhuett | Kanskje, for nye deler |
 | 9. Arkiv og oversikt | Manifest | | Nei |
 
 Steg 5 og 6 tar 10 til 15 sekunder per drage uten skjermkort. Landemerkene tok noen minutter per drage og kan trolig foreslås automatisk senere.
@@ -73,7 +75,7 @@ Metodene er kjent fra andre spill. Ingen er prøvd hos oss, og ingen koster kred
 | Vingefolding | Ett eller to ekstra bein i hver membran, mellom fingrene | Foldet vinge uten sammenklemte flater |
 | Drakter | Gråtoner, en maske med fire områder og en liten fargestripe per drakt | Buk, klør og øyne beholder fargen |
 | Byttbare deler | Fast feste per arkitektur. Delen går inn i kroppen med en krage eller skjell over skjøten | To kropper, ingen synlig skjøt |
-| Baby og ungdrage | Større hode og øyne, kortere bein og små vinger på samme skjelett, pluss litt rundere form | Eieren synes den er søt, ikke krympet |
+| Baby og ungdrage | Større hode og øyne, kortere bein og små vinger på samme skjelett, pluss litt rundere form | Alder skal kunne skilles ved samme bildestørrelse |
 
 ## Riggfamilier
 
@@ -87,16 +89,16 @@ Bare Classic, Titan og Strider er bevist. At de fire andre passer i den firbente
 
 ## Rekkefølge
 
-| Nr. | Gjør | Kreditter | Eieren avgjør |
+| Nr. | Gjør | Kreditter | Hva skal avgjøres |
 | --- | --- | --- | --- |
 | 1 | **Munn og blunk på Classic.** Prøv samme punkter på Titan og Strider | 0 | Kan modellene beholdes, eller må de lages på nytt? |
 | 2 | **Mål på eierens telefon** | 0 | Grensene i [ASSET_STANDARD](ASSET_STANDARD.md) settes |
 | 3 | **Membranbein og vingefolding** | 0 | |
 | 4 | **Prøverigg Wyvern v.2** i ny familie | 0 | |
-| 5 | **Maske og tre drakter på Strider** | 0 | Kjenner du igjen både kropp og element? |
-| 6 | **Classic ferdig:** resten av bevegelsene, ungdrage og baby | 0, eller ca. 25 hvis den må lages på nytt | Godkjenner første hele drage |
-| 7 | **Løse deler:** én vinge, én hale og ett par horn på to kropper | Trolig, prisen først | Godkjenner metoden |
-| 8 | **Wyvern og Serpent** fra nye referanser | Ca. 25 hver | Godkjenner bildene først |
+| 5 | **Maske og tre drakter på Strider** | 0 | Er både kropp og element gjenkjennelige? |
+| 6 | **Classic ferdig:** resten av bevegelsene, ungdrage og baby | 0, eller ca. 25 hvis den må lages på nytt | Er alle stadier og bevegelser godkjent? |
+| 7 | **Løse deler:** én vinge, én hale og ett par horn på to kropper | Trolig, prisen først | Tåler skjøtene bevegelse? |
+| 8 | **Wyvern og Serpent** fra nye referanser | Ca. 25 hver | Sjekk bildene og avklar prisen med eieren |
 | 9 | Resten av arkitekturene, én om gangen | Ca. 25 hver | |
 
 Punkt 1 kommer først fordi svaret avgjør hva alle senere referansebilder må vise, og om vi bruker kreditter på nytt. Ingen masseproduksjon før fase 2 er godkjent.

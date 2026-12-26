@@ -3,35 +3,34 @@ import {glyph} from '../icons.mjs'
 import {studio} from '../studio.mjs'
 import {readCatalogue,decisions,key,route,status} from './registry.mjs'
 
-const labels={pending:['review','Til vurdering'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
+const labels={pending:['review','AI-kontroll'],parked:['blocked','Parkert'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
 const ref=m=>({classic:'ember',strider:'storm',titan:'nature'})[m.architecture]
 const portrait=m=>ref(m)?el('span',{class:'rig-art '+ref(m),role:'img','aria-label':'Stilreferanse for '+m.name}):glyph('assets')
 const tile=(id,name,icon,sub)=>el('a',{class:'rig-link',href:'#'+id},glyph(icon),el('span',{},el('strong',{},name),el('small',{},sub)))
 const action=(link,text)=>el('a',{class:'button gold',href:link},text)
 const back=()=>el('a',{class:'back',href:'#oversikt'},'‹ Oversikt')
 function item(m,d){
-  const value=status(m,d)
+  const value=status(m,d),automatic=d.get(key(m))?.source==='ai'
   return el('a',{class:'rig-row',href:route(m)},portrait(m),
     el('span',{},el('strong',{},m.name),el('small',{},m.age+(m.variant==='base'?'':' · '+m.variant)+' · v'+m.version)),
-    tag(...labels[value]),el('span',{'aria-hidden':true},'›'))
+    tag(labels[value][0],automatic&&value==='approved'?'AI-godkjent':labels[value][1]),el('span',{'aria-hidden':true},'›'))
 }
 function hero(c,m){
   return el('div',{class:'rig-hero'},
     el('div',{class:'rig-description'},
-      el('p',{class:'rig-kicker'},'GAME DEV 2.1   /   NESTE OPPGAVE'),
+      el('p',{class:'rig-kicker'},'GAME DEV 2.2   /   NESTE OPPGAVE'),
       el('h1',{},c.heading.replace(/\.$/,'')),
       m&&el('p',{},m.label+' · v'+m.version+' · '+m.clips.length+' bevegelser'),
       m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
     m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept'},portrait(m),el('span',{},'Stilreferanse')))
 }
 function overview(c,d){
-  const count=s=>c.current.filter(m=>status(m,d)===s).length,approved=count('approved')
-  const metrics=[['factory',c.current.length,'Modeller'],['vurdering',count('pending'),'Til vurdering'],['vurdering?vis=changes',count('changes'),'Endring ønsket'],['vurdering?vis=approved',approved,'Godkjent']]
+  const metrics=Object.entries(labels).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>status(m,d)===s).length,name])
   return [hero(c,c.focus),
     el('div',{class:'rig-stats'},metrics.map(([link,n,name])=>el('a',{href:'#'+link},el('strong',{},n),el('span',{},name)))),
-    el('div',{class:'rig-title'},el('h2',{},'Dragon Factory'),el('a',{href:'#factory'},'Vis alle ›')),
+    el('div',{class:'rig-title'},el('h2',{},'Dragon Factory'),el('a',{href:'#factory'},'Vis alle ('+c.current.length+') ›')),
     el('div',{class:'rig-list'},[c.focus,...c.current.filter(m=>m!==c.focus)].filter(Boolean).slice(0,3).map(m=>item(m,d))),
-    el('div',{class:'rig-links'},tile('vurdering','Vurdering','star','Sammenlign og gi svar'),tile('pipeline','Asset Pipeline','assets','Importer og sjekk filer'),tile('stil','Style DNA','inspiration','Åpne konseptarket'),tile('kunnskap','Kunnskap','adventure','Erfaringer og metoder'),tile('kontor','Kontoret','experimental','Følg arbeidet'),tile('arkiv','Arkiv','island','Prototypen og laboratoriene'))]
+    el('div',{class:'rig-links'},tile('vurdering','Vurdering','star','Se AI-ens vurderinger'),tile('pipeline','Asset Pipeline','assets','Importer og sjekk filer'),tile('stil','Style DNA','inspiration','Åpne konseptarket'),tile('kunnskap','Kunnskap','adventure','Erfaringer og metoder'),tile('kontor','Kontoret','experimental','Følg arbeidet'),tile('arkiv','Arkiv','island','Prototypen og laboratoriene'))]
 }
 function factory(c,d){
   const groups=Array.from(c.bodies,([id,name])=>({id,name,items:c.current.filter(m=>m.architecture===id)}))
@@ -42,9 +41,10 @@ function factory(c,d){
     el('div',{class:'rig-links'},tile('pipeline','Asset Pipeline','assets','Importer modeller og se historikk'),tile('stil','Style DNA','inspiration','Åpne konseptarket'))]
 }
 function queue(c,d,q){
-  const filter=q.get('vis'),selected=Object.hasOwn(labels,filter)?filter:'pending'
+  const filter=q.get('vis')
+  const selected=Object.hasOwn(labels,filter)?filter:Object.keys(labels).find(s=>c.current.some(m=>status(m,d)===s))||'pending'
   const items=c.current.filter(m=>status(m,d)===selected)
-  return [back(),el('h1',{},'Vurdering'),el('p',{class:'fine'},'Velg en modell for å sammenligne utgaver og gi tilbakemelding. Svaret gjelder bare versjonen du ser.'),
+  return [back(),el('h1',{},'Vurdering'),el('p',{class:'fine'},'AI kontrollerer hver utgave. Etter tre mislykkede forsøk går arbeidet videre med neste oppgave. Du kan overstyre vurderingen i Playground.'),
     el('div',{class:'rig-filters'},Object.entries(labels).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},name))),
     items.length?el('div',{class:'rig-list'},items.map(m=>[item(m,d),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
     el('a',{href:'#logg'},'Se tidligere vurderinger i loggen')]

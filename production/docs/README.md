@@ -6,6 +6,7 @@ Hver ting står ett sted. Er to dokumenter uenige, gjelder det som står øverst
 | --- | --- |
 | [GAME_VISION](GAME_VISION.md) | Hva spillet er, og hva det aldri skal bli |
 | [DECISIONS](DECISIONS.md) | Hva som er bestemt, av hvem og hvorfor |
+| `AUTOMATION.md` | Hvordan agentene vurderer arbeidet og integrerer godkjente endringer |
 | [ROADMAP](ROADMAP.md) | Rekkefølgen, hva som må være oppfylt, og hvor vi er |
 | [ARCHITECTURE](ARCHITECTURE.md) | Hvordan koden er delt, og hvordan kamp, server og lagring skal henge sammen |
 | [DRAGON_FACTORY](DRAGON_FACTORY.md) | Hvordan én drage blir til 1000 |
@@ -29,6 +30,7 @@ Eierens tilbakemeldinger er private og ligger i `knowledge/PLAYER_FEEDBACK.md` i
 | --- | --- |
 | **Sett** | Kontrollert i kode, test eller måling. Kilden står ved siden av. |
 | **Bestemt** | Eieren har sagt det. |
+| **AI-godkjent** | Arbeidet har bestått tester og uavhengig kontroll innenfor eierens fullmakt. |
 | **Antatt** | Virker rimelig, ikke prøvd. |
 | **Forslag** | En anbefaling fra en AI. |
 | **Åpent** | Eieren må svare, eller noen må undersøke. |

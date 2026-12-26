@@ -1,12 +1,12 @@
 ---
 name: critical-review
-description: Have finished Dragon Isles work tried by an independent critic before the owner sees it. Use after larger work such as a plan, a tool, a set of documents, a batch of dragons or a new system, or when the owner asks for a second opinion.
+description: Have finished Dragon Isles work tried by an independent critic before approval. Use after larger work such as a plan, a tool, a set of documents, a batch of dragons or a new system, or when the owner asks for a second opinion.
 metadata:
   status: recommended
   area: quality
   triggers: "vurder, gjennomgang, kritisk, kvalitetssikr, revisjon, sjekk arbeidet, se over, se gjennom, audit, review, critic"
   docs: ""
-  norsk: "La en uavhengig kritiker prøve å felle arbeidet før eieren ser det."
+  norsk: "La en uavhengig kritiker prøve å felle arbeidet før godkjenning."
   evidence: "The review of the foundation found 13 weaknesses that 7 green tests had missed. One tool would have deleted the owner's approvals. Used as written the same evening it found 15 more, 4 of them serious."
   limits: "Costs about 230 000 tokens for a large review. Not worth it for a small change."
   evaluated: "2026-12-25"
@@ -14,7 +14,7 @@ metadata:
 
 # A critic who did not make it
 
-Use another agent, or another AI, that has not seen the work being made. The one who made it writes the order but does not suggest the answer.
+Use another agent or AI that has not seen the work being made. A small change needs a focused independent check of the exact revision. Use the full review below for larger changes. The one who made it writes the order but does not suggest the answer.
 
 ## The order
 

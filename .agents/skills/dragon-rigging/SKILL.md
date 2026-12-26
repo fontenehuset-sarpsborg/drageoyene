@@ -8,7 +8,7 @@ metadata:
   docs: "production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
-  limits: "Only four legs and two wings are proven. No jaw, blink or folding wings yet. The owner has not approved the movements."
+  limits: "Only four legs and two wings are proven. No jaw, blink or folding wings yet. The pilot movements still need independent visual review."
   evaluated: "2026-12-25"
 ---
 
@@ -55,4 +55,4 @@ A jaw, a membrane or a second neck touches five places: the points in `data/rigs
 
 ## Before you say it is done
 
-`npm run check` and `npm run assets` are green, you have seen all pictures and every clip, and the report says what the owner has not approved. Add `--manifest data/assets.json` only for files that are to be kept, and store those in the private repository.
+`npm run check` and `npm run assets` are green, you have seen all pictures and every clip, and an independent reviewer has checked the exported file against the concept sheet and any previous version. Record the AI decision and evidence for this exact file. Respect owner overrides. Follow the three-attempt rule in `AGENTS.md`. Add `--manifest data/assets.json` only for files that are to be kept, and store those in the private repository.

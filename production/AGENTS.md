@@ -1,6 +1,6 @@
 # Produksjonen
 
-Det nye fundamentet. Fellesreglene står i [AGENTS.md i roten](../AGENTS.md) og gjelder her også. Begynn i [NOW.md](NOW.md).
+Det nye fundamentet. Fellesreglene står i [AGENTS.md i roten](../AGENTS.md) og gjelder her også. Begynn i [NOW.md](NOW.md). Følg fullmakten for Game Dev 2.2 og fremgangsmåten i `docs/AUTOMATION.md` for vurdering, sammenslåing og videre arbeid.
 
 | Kommando | Gjør |
 | --- | --- |
