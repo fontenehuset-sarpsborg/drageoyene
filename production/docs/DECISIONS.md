@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Skyvarsler · 26. desember 2026
+
+Eieren valgte GitHub Actions uten påslått PC. ChatGPT valgte hendelsesstyrt kjøring, fast tekst på låseskjermen og en engangsnøkkel som eieren selv legger inn i GitHub Secrets.
+
 ## Studio · 26. desember 2026
 
 Eieren ønsker kontekstbaserte notater med valgfri AI-tolkning. ChatGPT valgte delt privat arbeidsområde, planleggingskort fra emnestier, rapporterte milepæler og valgfri lokal pushsender. Se [arbeidsflyt](STUDIO_NOTES.md).

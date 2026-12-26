@@ -10,6 +10,8 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
+- [Skyvarsler](docs/STUDIO_PUSH.md) via privat GitHub Actions. Nøkkel og iPhone-tillatelse gjenstår. Lokal test med prøvedata. Neste kontroll er mottak på fysisk telefon.
+
 - Studio har [kommentarer](docs/STUDIO_NOTES.md), milepæler og [valgfrie varsler](docs/STUDIO_PUSH.md). Les privat design/QUEUE.json når eieren ber om gjennomgang. Kun merkede kommentarer. Ingen spillproduksjon.
 - Mobilvisning og simulert synkronisering ved nettbrudd er prøvd. Neste steg er å registrere sender på betrodd maskin og kontrollere fysisk iPhone. Ingen reell push sendt.
 
