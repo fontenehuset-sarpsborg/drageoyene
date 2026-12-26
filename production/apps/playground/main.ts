@@ -7,6 +7,7 @@ import * as T from 'three'
 import type { Face } from './face.ts'
 import { isAirClip } from './flight.ts'
 import { type Actor, actor, type Dragon, load } from './herd.ts'
+import { layerControls } from './layer-controls.ts'
 
 type Packed = {
   id: string
@@ -37,6 +38,7 @@ scene.add(new T.HemisphereLight('#eaf4ff', '#6b6180', 2), sun, ground)
 
 const loaded = new Map<string, Dragon>()
 const herd: Actor[] = []
+const layers = layerControls(at('#layers'), herd)
 const view = { yaw: 0.6, tilt: 0.16, far: 1 }
 let chosen = PACKED[0]
 let clip = 'idle'
@@ -77,6 +79,7 @@ async function fill() {
     scene.add(a.root)
     herd.push(a)
   })
+  layers.bind(measuring)
   blink.hidden = !made.some((d) => d.eyes)
   mark()
 }
@@ -225,6 +228,7 @@ function frame(now: number) {
   }
   const began = performance.now()
   for (const a of herd) a.update(dt * speed)
+  layers.update()
   const playing = herd[0]?.playing
   if (clip === 'takeoff' && playing === 'hover' && herd.every((a) => a.playing === 'hover')) {
     clip = 'hover'

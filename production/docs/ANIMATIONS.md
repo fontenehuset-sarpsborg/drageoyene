@@ -1,5 +1,7 @@
 # Legg til en bevegelse på samme skjelett
 
+For holdning, uttrykk, nikk og rop på tvers av bakkeklipp og flyging, se [animasjonslag i Classic 2.9](ANIMATION_LAYERS.md).
+
 Classic 2.5 er det godkjente utgangspunktet. 2.6 er en egen prøve. Kropp, tekstur, skjelett, vekter og de tre tidligere klippene for gange, bitt og vingeslag er bevart i både mobilfilen og 4K-utgaven.
 
 | Klipp i 2.6 | Spill av | Se etter |

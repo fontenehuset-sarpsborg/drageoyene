@@ -14,6 +14,9 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - Første prøve hadde lite vingespenn. Andre åpnet vingene mer. Tredje skilte flyging fra sveving med framoverlent kropp, krenging og samordnede nøkkelbilder for fotkontakt. Se gliding litt ovenfra. Vingen går delvis i ett med kroppen fra siden.
 - Kontrolløren review28 sammenlignet med stilarket og v7. Ingen avvik i de 16 skjøtene i lufta. Ingen kryss i 2 256 positurer og 2 160 prøver av blandinger. Knappene ble større etter kontroll på 320 px. Smart Sync avviste en skadet fil og beholdt v7. Fysisk telefon og jobb-PC gjenstår.
 
+- **Classic 2.9** legger [holdning, uttrykk, nikk og rop](docs/ANIMATION_LAYERS.md) på v8 i separat Playground. Ingen ny modellfil eller endring i Dev Studio. Kontrolløren review29 prøvde v8 og to eldre versjoner. Rettet strekk i halsen, overgang til bitt og uttrykk som hang igjen på eldre klipp.
+- Ingen kryss i 6 324 prøver. Største lokale kantlengde var 198,14 % av hvilelengden. Smilet er svakt i helfigur. Fysisk telefon gjenstår.
+
 - **Classic 2.7** er v7 i Playground. Fire ansiktsformer er med i alle seks klipp i GLB-filen. Blikk og blunk legges til av viseren. 2.6 er bevart. Samme 12 776 trekanter og 42 bein. 2K-filen er 1 869 992 byte, opp 33 808. 4K og oppskrift ligger privat i `rigged/2026-12-26-classic-27/`. Se [animasjoner](docs/ANIMATIONS.md).
 - Første brynsløft strakte den malte pupillen. Andre forsøk flyttet færre punkter rundt øyet. Tredje løftet innerkanten og munnviken og fjernet ekstra utvidelse i viseren. Målt endring av proporsjoner i flaten under høyre iris ved fullt løft gikk fra 36,8 til 16,0 til 7,2 %. Det er et mål i modellen før lys og kamera.
 - Uavhengig kontroll mot 2.6 og stilarket i Chromium godkjente denne iterasjonen. Ingen kryss i 1 330 poseringer og 1 800 prøver av overganger. Største lokale kantlengde var 194 % av hvilelengden ved skvett. Den svake kanten under leppa synes fortsatt nedenfra. Kontroller nærbilder og ytelse på fysisk telefon. 2K er over det foreløpige 1K-målet.
@@ -43,7 +46,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Prøv flyging med Classic 2.8.** Velg «Ta av», deretter «Fly», «Gli» og «Land». Se opptaket forfra og litt ovenfra i sakte film. Sammenlign med v7. Når v7 mangler klippet, står den i ro. Se [animasjoner](docs/ANIMATIONS.md). Neste uavhengige prøve på Classic er å skille kroppsstilling fra handling. Vent med kamp og andre drager. Sjekk eierens svar på den nøyaktige versjonen i Asset Pipeline før gjenbruk på andre assets.
+**Prøv flyging med Classic 2.8.** Sammenlign med 2.9 i den separate viseren. Velg «Leken», «Undrende» og «Nikk» både på bakken og i svev. Kontroller «Rop» i profil. I portalen er Classic fortsatt v8 med [flyging](docs/ANIMATIONS.md). Vurder lagene på telefon før neste forsøk på Classic. Vent med kamp og andre drager. Sjekk eierens svar på den nøyaktige versjonen i Asset Pipeline før gjenbruk på andre assets.
 
 <!-- review classic-adult-base idle 0 -->
 
