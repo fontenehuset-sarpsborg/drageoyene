@@ -9,6 +9,7 @@ export type Eyelids = {
   side: number
   color: string
   gaze?: boolean
+  browMotion?: boolean
 }
 
 const uniform = <V>(value: V): T.IUniform<V> => ({ value })
@@ -19,7 +20,7 @@ export function closure(t: number) {
 }
 
 // The standalone playground and the portal use the same timing and uniform.
-export function blinkClock(expressive = false) {
+export function blinkClock(expressive = false, browMotion = false) {
   const amount = uniform(0)
   const look = expressive ? uniform(new T.Vector3()) : undefined
   const rest = expressive ? Number.NEGATIVE_INFINITY : -2.6
@@ -31,6 +32,9 @@ export function blinkClock(expressive = false) {
     pose(clip: string, phase: number) {
       if (!look) return
       automatic = closure(sampleGaze(clip, phase, look.value))
+      // Sculpted brows already open the eye. Applying the painted stretch
+      // as well would pull the pupil out of shape on a surprised face.
+      if (browMotion) look.value.z = 0
       amount.value = Math.max(closure(timer), automatic)
     },
     get active() {

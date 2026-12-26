@@ -6,9 +6,13 @@ Oppdatert 26. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle seks Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. Ingen av pilotene har baby ennå.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle sju Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. Ingen av pilotene har baby ennå.
 
 ## Sist levert
+
+- **Classic 2.7** er v7 i Playground. Fire ansiktsformer er med i alle seks klipp i GLB-filen. Blikk og blunk legges til av viseren. 2.6 er bevart. Samme 12 776 trekanter og 42 bein. 2K-filen er 1 869 992 byte, opp 33 808. 4K og oppskrift ligger privat i `rigged/2026-12-26-classic-27/`. Se [animasjoner](docs/ANIMATIONS.md).
+- Første brynsløft strakte den malte pupillen. Andre forsøk flyttet færre punkter rundt øyet. Tredje løftet innerkanten og munnviken og fjernet ekstra utvidelse i viseren. Målt endring av proporsjoner i flaten under høyre iris ved fullt løft gikk fra 36,8 til 16,0 til 7,2 %. Det er et mål i modellen før lys og kamera.
+- Uavhengig kontroll mot 2.6 og stilarket i Chromium godkjente denne iterasjonen. Ingen kryss i 1 330 poseringer og 1 800 prøver av overganger. Største lokale kantlengde var 194 % av hvilelengden ved skvett. Den svake kanten under leppa synes fortsatt nedenfra. Kontroller nærbilder og ytelse på fysisk telefon. 2K er over det foreløpige 1K-målet.
 
 - **Classic 2.6** er v6 i Playground. Ny pust, «Nysgjerrig» og «Skvetter» på skjelettet til 2.5. Blikk og blunk følger klippene i viserne. 12 776 trekanter, 42 bein, ett materiale. 2K-utgaven er 1,84 MB. 4K og oppskrift ligger privat i `rigged/2026-12-26-classic-26/`. Se [animasjoner](docs/ANIMATIONS.md) for å legge til klipp og tidfeste treff.
 - Tredje utgave av vingereaksjonen løfter også spissen. Ingen kryss i 1 330 poseringer og 1 800 målepunkter i overganger. Største avvik under bakken var 0,00156 enheter fra bitt til skvett. Uavhengig AI-kontroll mot konseptarket og 2.5 i Chromium er godkjent for denne prøven. Brynene er fortsatt faste. 2K er over foreløpig 1K-mål.
@@ -34,7 +38,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Se hvordan Classic 2.6 reagerer.** Se blikket før hodet snur. Sammenlign hvile med v5 og prøv «Skvetter». Vent med kamp til kamparbeidet starter. Se [animasjoner](docs/ANIMATIONS.md) for å legge til flere klipp. Før vi tar metoden i bruk på andre assets, kontroller eierens svar på nøyaktig grunnversjon. Neste uavhengige prøve er fortsatt kjeven på en egen kopi av Titan med eget godkjent grunnlag.
+**Se bryn og smil på Classic 2.7.** Sammenlign med v6 og velg et uttrykk. Se hvordan ett bryn leder det andre. Prøv «Uten farger» for å kontrollere formen. Vent med kamp til kamparbeidet starter. Se [animasjoner](docs/ANIMATIONS.md) for å legge til flere klipp. Før vi tar metoden i bruk på andre assets, kontroller eierens svar på nøyaktig grunnversjon. Neste uavhengige prøve er fortsatt kjeven på en egen kopi av Titan med eget godkjent grunnlag.
 
 <!-- review classic-adult-base curious 43 -->
 

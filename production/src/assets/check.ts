@@ -8,6 +8,7 @@ import { type Finding, validateDragon } from './validate.ts'
 export type RigReport = {
   /** Additional modules enabled on this export, independent of older versions of the body. */
   modules?: string[]
+  expressions?: AssetEntry['expressions']
   architecture: string
   stage: string
   variant: string
@@ -92,6 +93,29 @@ export function checkDragon(
     if (!seen.has(name))
       findings.push({ level: 'error', id: 'report-extra', text: `Clip only in report: ${name}` })
   }
+  const expressions = report.expressions
+  const invalidPoses =
+    expressions !== undefined &&
+    (!Array.isArray(expressions) ||
+      expressions.length > 8 ||
+      expressions.some(
+        (p) =>
+          !p ||
+          typeof p.label !== 'string' ||
+          !p.label.trim() ||
+          p.label.length > 24 ||
+          !seen.has(p.clip) ||
+          !Number.isFinite(p.at) ||
+          p.at < 0 ||
+          p.at >= 1,
+      ) ||
+      new Set(expressions.map((p) => p.label.trim())).size !== expressions.length)
+  if (invalidPoses)
+    findings.push({
+      level: 'error',
+      id: 'report-expression',
+      text: 'Expected named poses within existing clips',
+    })
   return {
     facts,
     findings,
@@ -107,6 +131,9 @@ export function checkDragon(
       licence: 'To be confirmed with the terms of the owner’s Tripo plan',
       triangles: facts.triangles,
       walkSpeed: report.walkSpeed,
+      ...(!invalidPoses && expressions?.length
+        ? { expressions: expressions.map(({ label, clip, at }) => ({ label: label.trim(), clip, at })) }
+        : {}),
       clips: clips.map(([name, c]) => ({
         name,
         seconds: c.seconds,

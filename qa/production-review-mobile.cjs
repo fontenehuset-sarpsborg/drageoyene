@@ -52,6 +52,7 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await go('arkiv');await p.waitForSelector('.formmap')
     const older=meta(a,1),latest=meta(b,2)
     latest.clips.push({name:'bite-heavy'})
+    latest.expressions=[{label:'Fokus',clip:'bite',at:.31},{label:'Ekstra',clip:'bite-heavy',at:.18}]
     const checks={author:'Byggeren',reviewer:'Kontrolløren',technical:true,evidence:'Kontroll av vingeslaget fra begge sider.'}
     older.review={...checks,status:'parked',key:older.id+'@1',sha256:older.file.sha256,attempts:3,visual:false,reason:'Åpning ved vingen.'}
     latest.review={...checks,status:'approved',key:latest.id+'@2',sha256:latest.file.sha256,attempts:2,visual:true,reason:'Sømmen holder ved fullt utslag.'}
@@ -74,6 +75,11 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await p.waitForFunction(()=>document.querySelector('.rig-percent')?.textContent==='50 %')
     assert.equal(await p.locator('.panes span').count(),2)
     await noScroll();await shot('compare')
+    await hit('Fokus')
+    await p.waitForFunction(()=>document.querySelector('.rig-percent')?.textContent==='31 %')
+    assert.equal(await p.locator('.rig-controls input[value="bite"]').isChecked(),true)
+    assert.equal(await p.getByRole('button',{name:'Ekstra',exact:true}).count(),0)
+    await hit('Til funnet')
     // A new attack must be reachable beside an older model with only a normal bite.
     await p.locator('.rig-controls input[value="bite-heavy"]').check()
     await p.getByText(/v1 mangler denne bevegelsen/).waitFor()

@@ -288,6 +288,94 @@
       }
     },
     {
+      "id": "classic-adult-base",
+      "version": 7,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "1802ffa3c68e630788a66c4b3893a62a0c7591f69a36700e458997827eedf201",
+        "bytes": 1869992
+      },
+      "source": {
+        "sha256": "27309e5792c166b3377f4e2c162e119423ddd918a6fb355b639cd9d0aa737707"
+      },
+      "origin": "Classic 2.6 from our own Tripo reference, with four local facial morphs on the original mesh",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 12776,
+      "walkSpeed": 0.644,
+      "expressions": [
+        {
+          "label": "Undrende",
+          "clip": "curious",
+          "at": 0.43
+        },
+        {
+          "label": "Smil",
+          "clip": "curious",
+          "at": 0.71
+        },
+        {
+          "label": "Skvett",
+          "clip": "startle",
+          "at": 0.25
+        },
+        {
+          "label": "Fokus",
+          "clip": "bite",
+          "at": 0.31
+        }
+      ],
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        },
+        {
+          "name": "curious",
+          "seconds": 3,
+          "loop": false
+        },
+        {
+          "name": "startle",
+          "seconds": 1.5,
+          "loop": false
+        }
+      ],
+      "review": {
+        "key": "classic-adult-base@7",
+        "sha256": "1802ffa3c68e630788a66c4b3893a62a0c7591f69a36700e458997827eedf201",
+        "author": "Classic 2.7 · ansiktsformer",
+        "reviewer": "Uavhengig kontroll · review27",
+        "status": "approved",
+        "attempts": 3,
+        "technical": true,
+        "visual": true,
+        "reason": "Ett bryn leder når Classic undrer seg. Løftet i munnviken kommer senere. Skvett og bitt leses tydelig forskjellig. Uttrykkene passer stilarket. De små nyansene krever nærbilde. Den svake kanten under leppa fra 2.6 ses fortsatt nedenfra.",
+        "evidence": "Begge oppløsninger sammenlignet med 2.6 i Chromium. Samme skjelettbevegelser i 6 393 prøver. Fire former i alle seks klipp. Minst 99,92 % samsvar i seks silhuetter på 64 px. Ingen kryss i 1 330 poseringer og 1 800 prøver av overganger. Fysisk telefon gjenstår."
+      }
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",

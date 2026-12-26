@@ -111,7 +111,15 @@ export function playground(q,id){
             fill(clipper,choices('Bevegelse',available.map(x=>[x,labelFor(x)]),n,x=>reveal(()=>select(x))(),'wrap'))
           }
           const pose=target&&available.includes(target.clip)?target:null
-          const reset=()=>{box.view('threequarter');box.zoom(1.18);if(pose)select(pose.clip,pose.position)}
+          // A comparison uses the same camera and phase for the two faces.
+          const marks=picks.find(p=>p.expressions?.length)?.expressions||[]
+          const expressions=marks.filter(x=>available.includes(x.clip)&&!box.lacks(x.clip).length)
+          const portrait=()=>{box.view('face');box.zoom(.94)}
+          const reset=()=>{
+            if(expressions.length&&box.canFocusFace())portrait()
+            else{box.view('threequarter');box.zoom(1.18)}
+            if(pose)select(pose.clip,pose.position)
+          }
           if(!available.length)throw Error('Modellen har ingen bevegelser.')
           reset()
           if(!pose)select(available[0])
@@ -121,7 +129,12 @@ export function playground(q,id){
             material.textContent=textures?'Uten farger':'Vis farger'
           }
           const material=button('Uten farger',reveal(()=>showPaint(!box.current.textures)))
-          const controls=el('div',{class:'rig-controls'},titleText,missing,time,clipper,
+          const moments=expressions.length>0&&el('div',{class:'actions',role:'group','aria-label':'Ansiktsuttrykk'},
+            expressions.map(x=>button(x.label,reveal(()=>{
+              if(box.canFocusFace())portrait()
+              select(x.clip,x.at)
+            }))))
+          const controls=el('div',{class:'rig-controls'},titleText,missing,time,moments,clipper,
             choices('Hastighet',[[.25,'¼'],[.5,'½'],[1,'Vanlig']],1,x=>box.speed(Number(x))),
             el('div',{class:'actions'},box.canFocusFace()&&button('Ansikt',reveal(()=>box.view('face'))),
               box.canFocusFace()&&button('Hele dragen',reveal(()=>{box.view('threequarter');box.zoom(1.18)})),
@@ -130,6 +143,7 @@ export function playground(q,id){
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
               button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
             el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':'',
+              expressions.length?' Velg et uttrykk for å stoppe på riktig tidspunkt. «Uten farger» viser formen på bryn og kinn. Trykk «Spill av» for å se hele bevegelsen.':
               picks.some(x=>key(x)==='classic-adult-base@6')?' Classic 2.6 er v6. Prøv «Nysgjerrig» og «Skvetter». Velg «Ansikt» for å se blikket. Her gjentas klippene så du kan studere dem.':
               picks.some(x=>key(x)==='classic-adult-base@5')?' Classic 2.5 er v5. Velg «Ansikt» og «Bitt». Kjeven er åpen ved 31 % og lukker ved 46 %. Blunk legges til i viseren.'+(picks.some(x=>key(x)==='classic-adult-base@4')?' Classic 2.4 er v4 og har fast kjeve.':''):
               picks.some(x=>key(x)==='classic-adult-base@4')?' Classic 2.4 er v4. Velg «Uten farger» for å se vingefestet. Øyne og smil er malt på modellen. Viseren legger til blunk.'+(picks.some(x=>key(x)==='classic-adult-base@3')?' Classic 2.1 er v3.':''):
