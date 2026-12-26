@@ -33,7 +33,8 @@ test('the portal checks stale notes without launching browsers', () => {
 })
 
 test('a manifest triggers review data checks while rig or handover edits stay on the fast path', () => {
-  for (const file of ['production/data/assets.json', 'production/data/architectures.json']) {
+  for (const file of ['production/data/assets.json', 'production/data/architectures.json',
+    'production/apps/playground/blink.ts', 'production/data/eyelids.json']) {
     assert.ok(matches(file, watched), file)
     assert.deepEqual(portalMatrix([file]), [])
   }

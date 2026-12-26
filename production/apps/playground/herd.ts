@@ -2,10 +2,23 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-export type Dragon = { scene: T.Object3D; clips: T.AnimationClip[]; walkSpeed: number }
-export type Actor = { root: T.Object3D; play(clip: string): void; update(dt: number): void; stop(): void }
+import { blinkClock, type Eyelids, eyelids } from './blink.ts'
 
-export async function load(bytes: ArrayBuffer, walkSpeed: number): Promise<Dragon> {
+export type Dragon = {
+  scene: T.Object3D
+  clips: T.AnimationClip[]
+  walkSpeed: number
+  eyes?: Eyelids | undefined
+}
+export type Actor = {
+  root: T.Object3D
+  blink(): void
+  play(clip: string): void
+  update(dt: number): void
+  stop(): void
+}
+
+export async function load(bytes: ArrayBuffer, walkSpeed: number, eyes?: Eyelids): Promise<Dragon> {
   const gltf = await new GLTFLoader().parseAsync(bytes, '')
   gltf.scene.traverse((o) => {
     if (!(o instanceof T.SkinnedMesh)) return
@@ -15,7 +28,7 @@ export async function load(bytes: ArrayBuffer, walkSpeed: number): Promise<Drago
     m.metalness = 0
     m.roughness = 0.8
   })
-  return { scene: gltf.scene, clips: gltf.animations, walkSpeed }
+  return { scene: gltf.scene, clips: gltf.animations, walkSpeed, eyes }
 }
 
 /**
@@ -26,12 +39,14 @@ export async function load(bytes: ArrayBuffer, walkSpeed: number): Promise<Drago
 export function actor(dragon: Dragon, alone = false): Actor {
   const root = clone(dragon.scene)
   const own: { dispose(): void }[] = []
-  if (alone) {
+  const blink = blinkClock()
+  const eyes = dragon.eyes
+  if (alone || eyes) {
     root.traverse((o) => {
       if (!(o instanceof T.SkinnedMesh)) return
       const material = (o.material as T.MeshStandardMaterial).clone()
       const picture = material.map?.image as ImageBitmap | undefined
-      if (material.map && picture) {
+      if (alone && material.map && picture) {
         const canvas = document.createElement('canvas')
         canvas.width = picture.width
         canvas.height = picture.height
@@ -42,6 +57,7 @@ export function actor(dragon: Dragon, alone = false): Actor {
         material.map = copy
         own.push(copy, { dispose: () => (canvas.width = 0) })
       }
+      if (eyes) eyelids(material, eyes, blink.amount)
       o.material = material
       own.push(material)
     })
@@ -67,7 +83,11 @@ export function actor(dragon: Dragon, alone = false): Actor {
   return {
     root,
     play,
-    update: (dt) => mixer.update(dt),
+    blink: blink.trigger,
+    update: (dt) => {
+      mixer.update(dt)
+      if (eyes) blink.update(dt)
+    },
     stop: () => {
       mixer.stopAllAction()
       mixer.uncacheRoot(root)

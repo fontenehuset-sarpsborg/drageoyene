@@ -2,6 +2,8 @@
 // lights and clock. Two models in one canvas means one graphics context, which
 // is what a phone can afford.
 import * as T from 'three'
+import {blinkClock,eyelids} from '../../production/apps/playground/blink'
+import eyes from '../../production/data/eyelids.json'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {makeDragon} from '../lab/bloodline/dragon'
 import {DURATION} from '../../docs/lab/motion.mjs'
@@ -10,7 +12,7 @@ import {facts} from './facts'
 import {dispose,type Opened} from './files'
 
 export type Source=({type:'file'}&Opened)|{type:'dragon',id:string,stage:number,small?:boolean}|{type:'building',id:string,level?:number}
-type Pane={root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
+type Pane={blink?:ReturnType<typeof blinkClock>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
 export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0,0],back:[180,0],left:[-90,0],right:[90,0],top:[0,89.9],under:[0,-60]}
 // "Fly", "Flight" and "flight_loop" are the same movement in two files.
 const moves:[string,RegExp][]=[['strike',/strike|attack|bite|angrep/i],['flight',/fl(y|ight)|glide|hover/i],['walk',/walk|gå\b/i],['idle',/idle|rest|stand|hvile/i]]
@@ -44,10 +46,22 @@ export function createInspector(){
     sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;floor.receiveShadow=true
     s.add(sky,sun,sun.target,rim,floor,grid);return {s,sky,sun,rim,floor,grid}
   })
-  function open(source:Source):Pane{
+  function open(source:Source,rigHash?:string):Pane{
+    let blink:ReturnType<typeof blinkClock>|undefined
     let root:T.Object3D,play:Pane['play']=()=>{},list:string[]=[],length=(_:string)=>1,own=false,free=()=>{}
     if(source.type==='file'){
       root=source.root;own=true;free=()=>dispose(root)
+      // File panes own their freshly opened materials and dispose them on close.
+      if(rigHash&&Object.hasOwn(eyes,rigHash)){
+        const shape=eyes[rigHash as keyof typeof eyes],clock=blinkClock()
+        root.traverse(o=>{
+          if(!(o instanceof T.SkinnedMesh))return
+          for(const material of [o.material].flat())if(material instanceof T.MeshStandardMaterial){
+            eyelids(material,shape,clock.amount)
+            blink=clock
+          }
+        })
+      }
       const mixer=new T.AnimationMixer(root),byName=new Map<string,T.AnimationClip>()
       source.clips.forEach((c,i)=>{let n=c.name||'Animasjon '+(i+1);while(byName.has(n))n+=' ’';byName.set(n,c)})
       list=[...byName.keys()];length=n=>byName.get(n)?.duration||1
@@ -69,7 +83,7 @@ export function createInspector(){
     // Inside the same group, so they grow with the model.
     home.add(...helpers)
     if(bones){const k=new T.SkeletonHelper(root);k.name='bones';(k.material as T.LineBasicMaterial).depthTest=false;helpers.push(k)}
-    return {root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
+    return {blink,root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
   }
   function drop(i:number){const p=panes[i];if(!p)return;look(p,true);scenes[i].s.remove(p.home,...p.helpers);for(const x of p.helpers)(x as any).dispose?.();p.free();panes[i]=null}
   // Swap materials for the wire and clay views, and always hand the own ones back.
@@ -129,6 +143,11 @@ export function createInspector(){
     if(!el.isConnected||!seen||document.hidden||lost)return
     const cw=canvas.clientWidth,ch=canvas.clientHeight,moving=playing&&panes.some(p=>p&&p.names.length&&(clip||!p.own))
     if(cw!==w||ch!==h){w=cw;h=ch;if(!w||!h)return;renderer.setPixelRatio(min(devicePixelRatio,2,Math.sqrt(1600000/(w*h))));renderer.setSize(w,h,false);dirty=true}
+    // A manual blink may run while the pose is paused. Paint the final open frame.
+    for(const p of panes)if(p?.blink&&(moving||p.blink.active)){
+      p.blink.update(dt*speed)
+      dirty=true
+    }
     if(!moving&&!dirty)return
     if(moving)clock+=dt*speed
     dirty=false;draw();if(clip)listen(clock/span()%1,playing)
@@ -161,15 +180,17 @@ export function createInspector(){
   canvas.addEventListener('keydown',e=>{const m=e.shiftKey,act:Record<string,()=>void>={ArrowLeft:()=>m?slide(20,0):turn(-12,0),ArrowRight:()=>m?slide(-20,0):turn(12,0),ArrowUp:()=>m?slide(0,20):turn(0,8),ArrowDown:()=>m?slide(0,-20):turn(0,-8),'+':()=>scale(1.2),'-':()=>scale(1/1.2),'0':()=>api.view('threequarter')};if(act[e.key]){e.preventDefault();act[e.key]()}})
   const api={el,
     // Each entry opens on its own, so one broken model leaves the other visible.
-    show(list:({source:Source,name:string}|null)[],options:{syncPhase?:boolean}={}){
+    show(list:({source:Source,name:string,rigHash?:string}|null)[],options:{syncPhase?:boolean}={}){
       syncPhase=!!options.syncPhase
       panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
-      list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
+      list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source,x.rigHash)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
       names.replaceChildren(...labels.map(t=>{const s=document.createElement('span');s.textContent=panes.length>1?t:'';return s}))
       canvas.setAttribute('aria-label',labels.filter(Boolean).join(' og ')+'. Dra for å snu, knip for å zoome.')
       if(!panes.some(Boolean))note.textContent='Modellen kan ikke vises.'
       w=0;api.view('threequarter');dress();return wrong
     },
+    canBlink:()=>panes.some(p=>p?.blink),
+    blink:()=>panes.forEach(p=>p?.blink?.trigger()),
     settings(x:Partial<Settings>){set={...set,...x};el.style.background='radial-gradient(circle at 50% 35%,'+(backgrounds[set.background]||backgrounds.sky).join(',')+')';dress();return set},
     get current(){return {...set}},
     view(name:string){[yaw,pitch]=views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,

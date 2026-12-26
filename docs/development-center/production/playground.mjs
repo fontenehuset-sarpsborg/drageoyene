@@ -75,7 +75,7 @@ export function playground(q,id){
           const panes=[]
           for(const p of picks){
             const source=await openVersion(ws,ready.get(p))
-            panes.push({source,name:title(p)})
+            panes.push({source,name:title(p),rigHash:p.file.sha256})
           }
           if(!live())return
           if(box.show(panes,{syncPhase:true}).length)throw Error('En modell kan ikke vises.')
@@ -106,7 +106,7 @@ export function playground(q,id){
           const titleText=el('div',{class:'rig-title'},el('strong',{},other?'Felles tidslinje':title(m)),pct)
           const controls=el('div',{class:'rig-controls'},titleText,time,clipper,
             choices('Hastighet',[[.25,'¼'],[.5,'½'],[1,'Vanlig']],1,x=>box.speed(Number(x))),
-            el('div',{class:'actions'},button(pose?'Til funnet':'Nullstill kamera',reset),
+            el('div',{class:'actions'},box.canBlink()&&button('Blunk',()=>box.blink()),button(pose?'Til funnet':'Nullstill kamera',reset),
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
               button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
             el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':''))

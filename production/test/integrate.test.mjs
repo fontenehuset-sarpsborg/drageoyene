@@ -90,9 +90,15 @@ test('matching CI only, with portal checks on registry updates', () => {
     { pull_requests: [{ number: 21 }] },
   ])
     assert.equal(ready(pr, repo, files, [{ ...run, ...extra }], [approved]), false)
-  const registry = [{ filename: 'production/data/assets.json' }]
-  assert.equal(ready(pr, repo, registry, [run], [approved]), false)
-  assert.ok(ready(pr, repo, registry, [run, portal], [approved]))
+  for (const filename of [
+    'production/data/assets.json',
+    'production/data/eyelids.json',
+    'production/apps/playground/blink.ts',
+  ]) {
+    const registry = [{ filename }]
+    assert.equal(ready(pr, repo, registry, [run], [approved]), false)
+    assert.ok(ready(pr, repo, registry, [run, portal], [approved]))
+  }
   assert.equal(ready(pr, repo, files, [run, { ...portal, conclusion: 'cancelled' }], [approved]), false)
 })
 async function simulate(event, last = pr, status = 'ahead') {

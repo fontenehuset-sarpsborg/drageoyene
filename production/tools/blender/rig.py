@@ -1,6 +1,6 @@
 """Gives a finished dragon mesh a skeleton, weights, sockets and test clips.
 
-    python rig.py <mesh.fbx or .glb> <landmarks.json> <out folder> [--pictures] [--texture 1024]
+    python rig.py <mesh.fbx or .glb> <landmarks.json> <out folder> [--pictures] [--texture 1024] [--collar]
 
 Needs the free module "bpy" (Blender) and runs without a screen or a graphics
 card. The mesh file is only read. Writes <architecture>-<stage>-<variant>.glb, a report with
@@ -30,7 +30,9 @@ IK_LENGTH = {"hind": 3, "front": 2}
 def load(path, length):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if path.suffix.lower() == ".fbx":
-        bpy.ops.wm.fbx_import(filepath=str(path))
+        # Older Blender builds expose the Python importer only.
+        importer = bpy.ops.wm.fbx_import if "fbx_import" in dir(bpy.ops.wm) else bpy.ops.import_scene.fbx
+        importer(filepath=str(path))
     else:
         bpy.ops.import_scene.gltf(filepath=str(path))
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
@@ -135,7 +137,7 @@ def inside(mesh, arm):
     return round(hits / len(bones), 2)
 
 
-def close(bm):
+def close(bm, use_collar=False):
     """Closes every hole and paints the patch like the rim. Returns edges left open."""
     open_edges = lambda: [e for e in bm.edges if e.is_boundary]
     # Cutting can leave a single face in the air.
@@ -147,6 +149,14 @@ def close(bm):
         if not crossings:
             break
         bmesh.ops.delete(bm, geom=list(set(crossings)), context="VERTS")
+    if use_collar:
+        from collar import close_rims
+
+        close_rims(bm, open_edges())
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if any(not e.is_manifold for e in bm.edges):
+            raise ValueError("Collar export requires exactly two faces per edge")
+        return 0
     old = set(bm.faces)
     bmesh.ops.holes_fill(bm, edges=open_edges(), sides=0)
     if open_edges():
@@ -169,7 +179,7 @@ def close(bm):
     return len(open_edges())
 
 
-def weigh(mesh, arm):
+def weigh(mesh, arm, use_collar=False):
     bpy.ops.object.select_all(action="DESELECT")
     mesh.select_set(True)
     arm.select_set(True)
@@ -195,7 +205,7 @@ def weigh(mesh, arm):
         bridge = [f for f in bm.faces if {1, -1} <= {belongs[v.index] for v in f.verts}]
         cut = len(bridge)
         bmesh.ops.delete(bm, geom=bridge, context="FACES")
-        still_open = close(bm)
+        still_open = close(bm, use_collar)
     bpy.context.view_layer.objects.active = mesh
     bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
     bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
@@ -350,6 +360,7 @@ def main():
     args.add_argument("out", type=Path)
     args.add_argument("--pictures", action="store_true")
     args.add_argument("--texture", type=int, default=0, help="shrink the texture to this many pixels")
+    args.add_argument("--collar", action="store_true", help="use an inset loop to repair small wing and mane cuts")
     a = args.parse_args()
     a.out = a.out.resolve()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -374,7 +385,7 @@ def main():
     mesh = load(a.mesh, marks["length"])
     arm = skeleton(marks)
     mesh.name, mesh.data.name, arm.name = "body", "body", name
-    weights = weigh(mesh, arm)
+    weights = weigh(mesh, arm, a.collar)
     stretch, rig, poses = Stretch(mesh), Rig(arm, marks), {}
     if a.pictures:
         camera()
