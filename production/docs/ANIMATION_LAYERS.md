@@ -46,7 +46,7 @@ Styrken fra 0 til 1 gjelder holdning og uttrykk. Valg glir inn og ut. Handlingen
 
 ## Hva er målt
 
-Kjør `npm run check` for de faste testene, inkludert klipp uten ansiktsspor og én lang oppdatering mot ti korte ved landing og bitt. Resten er egne målinger med den private Classic-modellen 26. desember 2026.
+Kjør `npm run check` for de faste testene, inkludert klipp uten ansiktsspor og én lang oppdatering mot 13 korte ved landing og bitt. Resten er egne målinger med den private Classic-modellen 26. desember 2026.
 
 - Første forsøk strakte en kant til 211,4 % av hvilelengden ved leken holdning og nysgjerrig klipp. Lagene dempes nå når halsen allerede er bøyd. 3 492 prøver gjennom avspilleren og 2 832 ytterstillinger i Blender ga ingen kryss mellom trekanter uten felles hjørne. Største kantlengde var 198,14 %. Det gir liten margin ved nye kombinasjoner.
 - 96 varianter av overgangen til bitt og 1 440 raske skifter er med i prøvene. I 352 målinger ga standardvalg, nullstilling og null styrke uten handling samme posisjon som v8. Under raske skifter nådde en pote 0,00183 enheter under bakken, også i 2.8.
