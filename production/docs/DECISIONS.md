@@ -6,6 +6,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 | Dato | Beslutning |
 | --- | --- |
+| 26.12.2026 | Classic skal ha en jevn overflate. Prioriter kvalitet og et nett som fungerer i bevegelse. Tripo med firkanter er aktuelt hvis vi trenger en ny modell. |
 | 26.12.2026 | Classic 2.0 først. Forbedre uttrykk og tekstur fra originalmodellen med konseptarket som fasit før vi bruker nye Tripo-kreditter. |
 | 26.12.2026 | Game Dev 2.2 gir Claude, ChatGPT og Codex fast fullmakt til å godkjenne rutinearbeid, modeller, design og faser etter tester og uavhengig kontroll. Den omfatter sammenslåing av endring 20 og senere godkjente endringer. Eieren kan omgjøre AI-avgjørelser. Etter tre mislykkede forsøk parkeres problemet og arbeidet fortsetter. Se [fullmakten](../../AGENTS.md#fast-fullmakt-fra-eieren--game-dev-22). |
 | 25.12.2026 | GitHub er prosjektets hukommelse. En ny chat med Claude, ChatGPT eller Codex skal kunne fortsette uten forklaring. |
@@ -19,6 +20,8 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 | 24.12.2026 | Hovedspillet er fryst. |
 
 ## Tekniske valg tatt av Codex, kan gjøres om
+
+26.12.2026 beholdt Codex originalriggen til Classic 2.1 og behandlet ujevnhetene lokalt. En separat prøve med firkanter skal vurderes for videre redigering. GLB bruker trekanter. Ingen modell eller produksjonsfase er endelig godkjent.
 
 26.12.2026 valgte Codex å bygge 2.1 i dagens portal. Modellregisteret bestemmer versjonsrekkefølgen. Private valg følger den konkrete filen i Asset Pipeline. Vurdering skjer i Playground med samme prosent av hvert klipp. Ved portalendringer velger GitHub tester etter berørte filer. Full test er tilgjengelig manuelt. Se [TESTING](TESTING.md).
 

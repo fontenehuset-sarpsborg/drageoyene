@@ -90,6 +90,50 @@
       ]
     },
     {
+      "id": "classic-adult-base",
+      "version": 3,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "f9f2bf18bb8ad61ef767eb22482691f69ddb75c69368a298c32d6d8744ee0afd",
+        "bytes": 1609208
+      },
+      "source": {
+        "sha256": "cef8faf7f9100e989625ceb0f076b7b5f2c7747a1ab1ffa7a5ea416c23dc09bf"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 19950,
+      "walkSpeed": 0.95,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 3,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",
