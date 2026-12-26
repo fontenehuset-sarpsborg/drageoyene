@@ -18,9 +18,10 @@ export function classic(q,id){
     expand.textContent=full?'Lukk':'Fullskjerm'
     expand.setAttribute('aria-pressed',String(full))
   })
+  expand.setAttribute('aria-pressed','false')
   expand.hidden=true
   const status=el('p',{role:'status'},'Ser etter Classic v8 på enheten …')
-  const page=el('div',{class:'classic-studio'},
+  const page=el('div',{class:'classic-studio','data-view':view},
     el('div',{class:'classic-top'},mode==='elementer'?link('#elementer','‹ Balanse'):link('#oversikt','‹ Oversikt'),el('h1',{},'Classic ',el('span',{},version)),expand),
     classicTabs(mode),
     stage,source,el('p',{class:'fine'},guide),

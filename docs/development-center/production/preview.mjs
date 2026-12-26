@@ -16,6 +16,7 @@ async function openClassic(file,meta,tab,draft,remember){
   globalThis.PACKED=[{id:meta.id,title:'Classic',eyes:model.eyes,walkSpeed:meta.walkSpeed,motions:meta.clips,glb}]
   if(tab==='animasjon')await import('../build/classic-motion.mjs')
   else if(tab==='kamp')await import('../build/classic-battle.mjs')
+  else if(tab==='vekst')await import('../build/classic-growth.mjs')
   else{
     const creator=await import('../build/classic-parts.mjs')
     creator.inStudio(tab==='elementer'?'elements':tab==='effekter'?'flame':'parts',draft,remember)

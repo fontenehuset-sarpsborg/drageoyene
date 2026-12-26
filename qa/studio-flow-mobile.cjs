@@ -9,7 +9,7 @@ const engine=require('playwright')[browserName]
 
 async function until(label,check){
   for(let i=0;i<200;i++){
-    if(check())return
+    if(await check())return
     await pause(100)
   }
   throw Error('Timed out: '+label)
@@ -94,13 +94,22 @@ async function classicAndTypes(p,base,shot){
   assert.equal(await visible.count(),15)
   assert.deepEqual(await selected(),['fire','water'])
   await home()
-  await p.locator('main a[href="#classic"]').first().click()
   const classic=p.locator('.classic-studio')
   const tab=id=>classic.locator('.classic-tabs a[href="#classic/'+id+'"]')
   const active=async id=>{
     await classic.locator('.classic-tabs a[href="#classic/'+id+'"][aria-current=page]').waitFor()
     await classic.locator('.classic-source a[href="#lagring"]').waitFor()
   }
+  await p.locator('main a[href="#classic/vekst"]').click()
+  await active('vekst')
+  assert.equal(await classic.locator('h1').innerText(),'Classic 2.14')
+  assert.equal(await classic.locator('iframe').count(),0)
+  const targets=await classic.locator('.classic-tabs a').evaluateAll(nodes=>nodes.map(a=>[a.offsetWidth,a.offsetHeight]))
+  assert.equal(targets.length,7)
+  assert.ok(targets.every(([w,h])=>w>=44&&h>=44))
+  await capture('growth-local')
+  await home()
+  await p.locator('main a[href="#classic"]').first().click()
   await active('deler')
   const file=classic.locator('input[type=file][accept=".glb"]')
   await capture('classic-local')
@@ -108,6 +117,10 @@ async function classicAndTypes(p,base,shot){
   const modelTabs=p.locator('.rig-play .classic-tabs')
   await modelTabs.locator('a[href="#playground/classic-adult-base@8"][aria-current=page]').waitFor()
   await capture('classic-model')
+  await modelTabs.locator('a[href="#classic/vekst"]').click()
+  await active('vekst')
+  await classic.locator('.classic-tabs a[href="#playground/classic-adult-base@8"]').click()
+  await modelTabs.locator('a[aria-current=page]').waitFor()
   await modelTabs.locator('a[href="#classic/animasjon"]').click()
   await active('animasjon')
   for(const id of ['effekter','kamp']){
@@ -218,7 +231,88 @@ async function classicAndTypes(p,base,shot){
     const records=ws.rows().map(x=>x.record.type).filter(t=>['approval','decision','asset','version'].includes(t))
     return {records,cached:!!(await ws.file(hash))}
   },model.file.sha256),{records:[],cached:false})
+  // Check the published shell at the full viewport width. Neither a 3D
+  // renderer nor a private model is started by opening the empty document.
+  await p.goto(base+'build/classic-growth.html')
+  await p.locator('canvas#growth-view').waitFor({state:'attached'})
+  assert.equal(await p.evaluate(()=>!globalThis.PACKED&&!window.openClassic),true)
+  assert.equal(await p.locator('button[data-stage]').count(),3)
+  await shot(p,'growth-shell')
   await p.context().close()
+}
+// A throwaway browser profile with synthetic metadata verifies the real
+// iframe and its bridge. Run the real controls with a recording renderer.
+// Neither a private model nor a GPU is required on CI.
+async function growthController(){
+  const {outputFiles}=await require('esbuild').build({
+    entryPoints:['production/apps/playground/growth.ts'],bundle:true,write:false,format:'esm',target:'es2020',
+    plugins:[{name:'record-frames',setup(build){
+      build.onLoad({filter:/growthStage\.ts$/},()=>({contents:`
+        export async function createGrowthStage(canvas) {
+          document.body.dataset.received=globalThis.PACKED[0].glb
+          return {durations:new Map([['walk',1.2]]),dispose(){},render(g,split,gap){
+            canvas.dataset.frame=JSON.stringify({...g,split,gap})
+          }}
+        }`}))
+    }}]
+  })
+  return outputFiles[0].text
+}
+async function growthLayout(p,base,shot){
+  const ctx=p.context(),buffer=Buffer.from('Studio layout fixture')
+  const sha=require('node:crypto').createHash('sha256').update(buffer).digest('hex')
+  const source=require('../production/data/assets.json').assets.find(m=>m.id==='classic-adult-base'&&m.version===8)
+  const model={...source,file:{...source.file,sha256:sha,bytes:buffer.length}}
+  const reply=body=>r=>r.fulfill({contentType:'text/javascript',body})
+  await ctx.route('**/production/data/assets.json',r=>r.fulfill({json:{version:1,assets:[model]}}))
+  await ctx.route('**/build/classic-model.mjs',reply('export const model='+JSON.stringify({key:model.id+'@8',sha})))
+  await ctx.route('**/build/classic-growth.mjs',reply(await growthController()))
+  await p.goto(base+'#classic/vekst')
+  await p.locator('.classic-source a[href="#lagring"]').waitFor()
+  await p.locator('.classic-source input[type=file]').setInputFiles({name:'layout.glb',mimeType:'model/gltf-binary',buffer})
+  const frame=p.locator('.classic-stage iframe[src$="/build/classic-growth.html"]')
+  const expand=p.locator('.classic-top button')
+  await expand.waitFor()
+  const doc=frame.contentFrame()
+  await doc.locator('#growth-view[data-frame]').waitFor()
+  assert.equal(await doc.locator('body').getAttribute('data-received'),buffer.toString('base64'))
+  await shot(p,'growth-frame')
+  const before=await frame.boundingBox()
+  await expand.click()
+  assert.equal(await expand.getAttribute('aria-pressed'),'true')
+  assert.equal(await p.locator('.classic-tabs').isVisible(),false)
+  const after=await frame.boundingBox()
+  assert.ok(after.height>before.height&&after.width>=before.width)
+  assert.ok(await doc.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  const fits=await doc.locator('button[data-angle]').evaluateAll(btns=>btns.length===4&&btns.every(btn=>{
+    const b=btn.getBoundingClientRect()
+    return b.height>=44&&b.width>=44&&b.bottom<=innerHeight&&b.top>=0
+  }))
+  assert.ok(fits,'All four camera angles should fit in the expanded view')
+  await shot(p,'growth-full')
+  const render=()=>doc.locator('#growth-view').evaluate(node=>JSON.parse(node.dataset.frame))
+  const shown=await render()
+  assert(shown.split>=87&&shown.gap>=44&&shown.selected==='baby')
+  await doc.locator('[data-stage=young]').click()
+  await doc.locator('#motion').selectOption('walk')
+  await doc.locator('#time').evaluate(el=>{el.value='300';el.dispatchEvent(new Event('input'))})
+  await doc.locator('#look').selectOption('fire-steam')
+  await doc.locator('#sizing').click()
+  await doc.locator('#face').click()
+  await doc.locator('#shadow').click()
+  await until('growth controls',async()=>{
+    const view=await render()
+    return view.solid&&view.head&&view.equal&&view.selected==='young'&&view.look==='fire-steam'&&view.motion==='walk'&&Math.abs(view.time-.6)<.001
+  })
+  assert.equal(await doc.locator('#play').textContent(),'Spill')
+  assert(await doc.locator('#sizing').isDisabled())
+  await doc.locator('#face').click()
+  await doc.locator('[data-stage=adult]').click()
+  await until('adult comparison',async()=>{const view=await render();return view.selected==='adult'&&!view.head&&view.equal&&Math.abs(view.time-.6)<.001})
+  await expand.click()
+  assert.equal(await expand.getAttribute('aria-pressed'),'false')
+  assert.ok(await p.locator('.classic-tabs').isVisible())
+  await ctx.close()
 }
 async function run(browser,base,width,height){
   const git=hub(),errors=[],contexts=[]
@@ -266,6 +360,7 @@ async function run(browser,base,width,height){
   const scope=(p,name)=>body(p).locator('.idea-scope button').filter({hasText:name})
   try{
     await classicAndTypes(await open(false),base,shot)
+    await growthLayout(await open(false),base,shot)
     const p=await open(false)
     await p.goto(base)
     await p.waitForSelector('.rig-hero')

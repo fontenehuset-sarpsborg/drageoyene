@@ -4,6 +4,7 @@
 .classic-quick .rig-link strong{font-size:.94rem}
 .classic-quick .rig-link small{display:block;color:var(--soft);font-size:.8rem}
 .classic-quick .rig-link .ico{color:var(--gold)}
+.classic-quick .rig-link[href="#classic/vekst"]{grid-column:1/-1;flex-direction:row}
 main[data-page=classic]{padding:6px max(8px,env(safe-area-inset-right)) 18px max(8px,env(safe-area-inset-left))}
 .classic-studio{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 .classic-studio>[hidden],.classic-source [hidden],.classic-top [hidden]{display:none}
@@ -33,16 +34,24 @@ main[data-page=classic]{padding:6px max(8px,env(safe-area-inset-right)) 18px max
 @media(max-width:359px){
  .classic-quick .rig-link .ico{display:none}
  .classic-quick .rig-link{display:flex;justify-content:center;text-align:center}
- .classic-tabs a{font-size:11px}
+}
+@media(max-width:550px){
+ .classic-tabs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+ .classic-tabs a{font-size:.83rem;grid-column:span 4}
+ .classic-tabs a:nth-child(-n+4){grid-column:span 3}
+ .classic-stage iframe{height:max(390px,calc(100dvh - 244px - env(safe-area-inset-bottom)))}
 }
 @media(max-height:520px) and (orientation:landscape){
  .classic-studio.expanded{grid-template-rows:auto minmax(0,1fr);grid-template-columns:112px minmax(0,1fr)}
  .classic-studio.expanded .classic-top h1{display:none}
  .classic-studio.expanded .classic-top{grid-column:1/-1}
- .classic-studio.expanded .classic-tabs{flex-direction:column;overflow-y:auto}
+ .classic-studio.expanded .classic-tabs{display:flex;flex-direction:column;overflow-y:auto}
 }
-@media(max-width:430px) and (orientation:portrait){
- .classic-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- .classic-tabs a{font-size:.83rem}
- .classic-stage iframe{height:max(390px,calc(100dvh - 244px - env(safe-area-inset-bottom)))}
-}
+.classic-studio[data-view=growth].showing .classic-top{position:sticky;top:env(safe-area-inset-top);background:var(--bg);z-index:2}
+/* Reserve space for a single tab row on tablets and for side navigation on desktop. */
+@media(min-width:551px){.classic-studio{--growth-chrome:242px}}
+@media(min-width:900px){.classic-studio{--growth-chrome:182px}}
+.classic-studio[data-view=growth]:not(.expanded) iframe{height:max(450px,calc(100dvh - var(--growth-chrome,288px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+.classic-studio[data-view=growth].expanded{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.classic-studio[data-view=growth].expanded .classic-tabs{display:none}
+body:has(.classic-studio[data-view=growth].expanded){overflow:hidden}

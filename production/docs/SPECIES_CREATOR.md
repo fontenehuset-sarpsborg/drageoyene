@@ -8,7 +8,7 @@ Arbeidet bygger på [Classic i dag](CLASSIC_CREATOR.md), [Dragon Factory](DRAGON
 
 Behold [konseptarket](../../docs/lab/ember/concept.webp) som fasit. På arket kan hornene ligne hverandre fordi kroppsfasong, vinger og hale gjør ulike jobber. Gamle forsøk med 19 halespisser og 18 vingekanter ga likevel mange like drager i svart. Derfor skal vi teste helheten tidlig.
 
-**Dagens utgangspunkt** er [Classic v8 som voksen](CLASSIC_CREATOR.md). Fire hornvalg, fire nakkevalg, fem ryggvalg og fem halespisser, inkludert fravær der det finnes. Fem fargestudier gir 2 000 kombinasjoner på papiret. [Elementer](ELEMENTS.md) har 324 formskisser og tre 3D-prøver med Ild, Damp og Ild + Damp. Ingen av tallene forteller hvor mange ulike arter spilleren ser. Young, Baby, dynamiske horn, uavhengige ringer og vingebytte er kommende arbeid.
+**Dagens utgangspunkt** er [Classic v8 som voksen](CLASSIC_CREATOR.md). Fire hornvalg, fire nakkevalg, fem ryggvalg og fem halespisser, inkludert fravær der det finnes. Fem fargestudier gir 2 000 kombinasjoner på papiret. [Elementer](ELEMENTS.md) har 324 formskisser og tre 3D-prøver med Ild, Damp og Ild + Damp. Ingen av tallene forteller hvor mange ulike arter spilleren ser. [Classic 2.14](CLASSIC_GROWTH.md) viser Baby, Young og Adult på samme v8 i Studio. Vurder formen før vi går videre til dynamiske horn, uavhengige ringer og vingebytte.
 
 ### Én art i tre aldre
 

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data: blob:; connect-src blob: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a223c">
+<title>Classic 2.14 · Vekst</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0a223c;--label:#d3e8f5;--gold:#ffdc83;--line:#365978;--sky:radial-gradient(ellipse at 52% 28%,#fff4bb40,transparent 55%),linear-gradient(175deg,#8bd6fa,#d8f0fc 54%,#effbff 76%,#acd6e9);-webkit-text-size-adjust:100%}
+body{margin:0;color:#fbfdff;background:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{margin:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,1fr) auto;max-width:1180px;min-height:100dvh}
+h1,p{margin:0}
+h1{color:var(--gold);font:bold 17px Georgia,serif}
+figure{margin:0;position:relative;display:grid;grid-template-rows:clamp(92px,min(30vw,21dvh),260px) 46px minmax(144px,1fr);isolation:isolate}
+.band,.focus{position:relative;background:var(--sky);overflow:hidden}
+.band:before,.band:after{content:"";background:linear-gradient(transparent,#538bac52,transparent);position:absolute;inset:0 auto 0 33.33%;width:1px}
+.band:after{left:66.66%}
+canvas{position:absolute;width:100%;height:100%;inset:0;z-index:1;cursor:grab;touch-action:pan-y;display:block}
+canvas:active{cursor:grabbing}
+canvas.solid{filter:brightness(0)}
+nav{display:flex;z-index:2;gap:4px;background:#102b49;padding:1px 4px}
+button,select,input{font:inherit;color:inherit;min-width:0;min-height:44px}
+button,select{background:#173856;border:1px solid var(--line);border-radius:10px;font-weight:650;padding:5px 8px;cursor:pointer;touch-action:manipulation}
+nav button{flex:1;background:transparent;border:0;color:#dbedff}
+select{width:100%;display:block;font-size:16px;line-height:1.2}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #62e2dc;outline-offset:-3px}
+button[aria-pressed=true]{color:#122a41;background:linear-gradient(#ffe693,#ffc151);border-color:#ffcc69}
+#notice{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(95%,390px);background:var(--ink);color:white;border-radius:12px;z-index:3;padding:12px 16px;text-align:center}
+aside{padding:7px;display:grid;gap:6px;align-content:start;min-width:0;background:linear-gradient(#102e4d,#0a223c)}
+.toolbar,.line,.options,.modes{display:flex;align-items:center;gap:5px;min-width:0}
+.toolbar button{min-width:64px}
+#clock{min-width:42px;font:600 12px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right;color:var(--label)}
+input[type=range]{margin:0;accent-color:var(--gold);width:100%;flex:1;touch-action:pan-y;cursor:pointer}
+.options label,.modes button,.line button{flex:1 1 0;min-width:0}
+fieldset{min-width:0;border:0;margin:0;padding:0}
+.options label{display:grid;gap:3px;font-weight:650;font-size:12px;color:var(--label)}
+.options select{color:#fff}
+#sizing{flex:1.35}
+.line,.modes{font-size:13px}
+.line button,.modes button{padding:5px 2px}
+p{color:var(--label);font-size:13px}
+.info{padding:6px;display:grid;gap:6px}
+@media(max-width:739px){
+main{grid-template-rows:max(289px,calc(100dvh - 232px)) auto}
+figure{grid-template-rows:clamp(92px,min(31vw,22dvh),205px) 46px minmax(144px,1fr)}
+}
+@media(min-width:740px){
+main{grid-template-columns:minmax(0,1fr) clamp(280px,29vw,332px);grid-template-rows:minmax(390px,1fr)}
+figure{grid-template-rows:clamp(110px,min(19vw,33dvh),285px) 46px minmax(210px,1fr)}
+aside{gap:14px;padding:16px 12px;align-content:center}
+.info{gap:12px}
+}
+@media(max-height:389px) and (min-width:480px){
+main{grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(259px,1fr)}
+figure{grid-template-rows:87px 46px minmax(126px,1fr)}
+aside{gap:3px;padding:3px}
+.line,.modes{font-size:12px}
+.info{display:none}
+.options label{font-size:11px}
+.options select{padding-inline:1px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<figure aria-label="Sammenlign tre aldre">
+<div class="band" id="band"></div>
+<nav aria-label="Velg alderen som vises stort">
+<button type="button" data-stage="baby" aria-pressed="true">Baby</button>
+<button type="button" data-stage="young" aria-pressed="false">Young</button>
+<button type="button" data-stage="adult" aria-pressed="false">Adult</button>
+</nav>
+<div class="focus"></div>
+<canvas id="growth-view" aria-label="Baby, Young og Adult øverst. Baby i stort bilde under."></canvas>
+<div role="status" id="notice">Klargjør Classic …</div>
+</figure>
+<aside aria-label="Felles kontroller">
+<div class="toolbar">
+<button type="button" id="play">Pause</button>
+<input type="range" min="0" max="600" step="1" value="0" id="time" aria-label="Felles tidslinje">
+<span id="clock">0,0 s</span>
+</div>
+<div class="modes">
+<button type="button" id="sizing" aria-pressed="false">Lik høyde</button>
+<button type="button" id="face" aria-pressed="false">Hode</button>
+<button type="button" id="shadow" aria-pressed="false">Silhuett</button>
+</div>
+<div class="options">
+<label>Bevegelse<select id="motion">
+<option value="idle">Hvile</option>
+<option value="walk">Gange</option>
+<option value="bite">Bitt</option>
+<option value="takeoff">Avgang</option>
+<option value="hover">Svev</option>
+<option value="land">Landing</option>
+<option value="sleep">Søvn</option>
+</select></label>
+<label>Utseende<select id="look">
+<option value="fire">Ild</option><option value="tide">Vann</option><option value="grove">Natur</option>
+<option value="steam">Damp</option><option value="fire-steam">Ild + Damp</option>
+</select></label>
+</div>
+<fieldset class="line" aria-label="Kameravinkel">
+<button type="button" data-angle="1.570796">Forfra</button><button type="button" data-angle="0.49" aria-pressed="true">Skrått</button><button type="button" data-angle="0">Side</button><button type="button" data-angle="4.712389">Bakfra</button>
+</fieldset>
+<div class="info">
+<h1>Classic i tre aldre</h1>
+<p>Velg en alder for å se den større. Dra sidelengs for å snu alle tre. Dra i tidslinjen for å stoppe på samme øyeblikk.</p>
+<p id="scale-note">Øverst ser du foreslått størrelse. Slå på Lik høyde for å sammenligne kroppsform.</p>
+<p>Visuell prøve på Classic v8. Utseendet her påvirker ingen lagrede oppskrifter.</p>
+</div>
+</aside>
+</main>
+<script type="module" src="../production/preview.mjs"></script>
+</body>
+</html>
