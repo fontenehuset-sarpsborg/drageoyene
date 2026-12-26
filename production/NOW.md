@@ -18,6 +18,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - Tredje utgave av vingereaksjonen løfter også spissen. Ingen kryss i 1 330 poseringer og 1 800 målepunkter i overganger. Største avvik under bakken var 0,00156 enheter fra bitt til skvett. Uavhengig AI-kontroll mot konseptarket og 2.5 i Chromium er godkjent for denne prøven. Brynene er fortsatt faste. 2K er over foreløpig 1K-mål.
 
 - **Dev Studio**: Eget appnavn og ikon inspirert av Classic 2.5, automatiske oppdateringer og valgfri husket kobling. Grunnasset må ha eierens godkjenning før andre assets bygges på den. Se [Development Center](docs/DEVELOPMENT_CENTER.md).
+- **Smart Sync 1.0**: lokal modellcache og erstatningsoversikt i Dev Studio, egen skrivebeskyttet PC-bro og felles [arbeidsregler](docs/SMART_SYNC.md). Ingen endring i modellarbeidet. Fysisk telefon, Drive-speil og jobb-PC gjenstår.
 
 «Fortsett med Game Dev 2.2» finner neste oppgave i en ny økt. Game Dev 2.2 gir [fast fullmakt](docs/AUTOMATION.md). Etter uavhengig kontroll og grønne tester slår ansvarlig agent sammen og fortsetter uten å be om et klikk. Eieren kan overstyre.
 

@@ -254,7 +254,7 @@ export async function openWorkspace(driver){
     async keepFile(hash,blob){if(await digest(blob)!==hash)throw Error('Filen er skadet i den delte mappen.');await putFile(hash,blob)},
     // Remove files nothing points at. The answer comes from the disk, and new
     // files are spared: another tab may be about to save their reference.
-    sweep:(age=day)=>driver.sweep((f,rows)=>(f.at||0)>Date.now()-age||rows.some(r=>foreign(r.record)||[r.record,...losers(r)].some(x=>filesOf(x).some(y=>y.hash===f.hash)))),
+    sweep:(age=day,retain=new Set())=>driver.sweep((f,rows)=>retain.has(f.hash)||(f.at||0)>Date.now()-age||rows.some(r=>foreign(r.record)||[r.record,...losers(r)].some(x=>filesOf(x).some(y=>y.hash===f.hash)))),
     pending:repo=>[...live.values()].filter(r=>!local(r.record.type)&&(r.record.deleted?r.dirty&&r.sha:r.dirty||(repo&&r.repo!==repo))).length,
     conflicts:()=>[...live.values()].flatMap(r=>losers(r).map((lost,index)=>({id:r.id,record:r.record,lost,index}))),
     watch(fn){watchers.add(fn);return()=>watchers.delete(fn)},changed:tell

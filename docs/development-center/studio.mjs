@@ -7,6 +7,8 @@ import {drafts} from './store.mjs'
 import {canLock,createKey,lock,unlock} from './passkey.mjs'
 import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
 import {foreground} from './live.mjs'
+import {readCatalogue} from './production/registry.mjs'
+import {readSetting,writeSetting,readSnapshot,writeSnapshot,retainedHashes,modelSnapshot,changes,planDownloads,cacheModels,predecessor,rotated,modelFromTree} from './smart-sync.mjs'
 
 // The approval page is gone, and so is the GitHub key it kept on the phone.
 try{localStorage.removeItem('dragon-isles-approve')}catch{}
@@ -16,12 +18,12 @@ export function studio(){
   return opening??=(async()=>{
     let ws
     try{ws=await openWorkspace(await browserDriver())}catch(e){if(e.reload)throw e;console.warn(e);ws=await openWorkspace(memoryDriver())}
-    if(ws.driver==='browser'){navigator.storage?.persist?.().catch(()=>{});await adopt(ws).catch(e=>console.warn(e));ws.sweep().catch(()=>{})}
+    if(ws.driver==='browser'){navigator.storage?.persist?.().catch(()=>{});await adopt(ws).catch(e=>console.warn(e));ws.sweep(undefined,retainedHashes(cacheSettings())).catch(()=>{})}
     // A trusted-device choice is explicit; old passkeys are not silently bypassed.
     if(ws.driver==='browser'&&!connection()&&!lockedConnection())try{
       const restored=await readTrusted();if(restored){session=restored;mode='trusted'}
     }catch{report({state:'failed',text:'Kunne ikke åpne husket kobling. Koble til på nytt.'})}
-    automatic(ws);return ws
+    automatic(ws);smartAutomatic(ws);return ws
   })()
 }
 // Files added with the first version of the reference page move in once.
@@ -103,7 +105,7 @@ export async function quietSync(ws){
   const c=connection();if(!c)return null
   if(running)return running.catch(()=>null)
   report({state:'busy',text:''})
-  try{const r=await syncNow(ws);if(connection()===c)report({state:'done',at:Date.now(),retryAt:0});return r}
+  try{const r=await syncNow(ws);if(connection()===c){report({state:'done',at:Date.now(),retryAt:0});void warmModels(ws)}return r}
   catch(e){console.warn(e);if(connection()===c)report({state:'failed',text:e.message,retryAt:e.status===401||e.status===404?Infinity:Date.now()+Math.max(60,e.wait||0)*1000});return null}
 }
 function automatic(ws){
@@ -127,6 +129,105 @@ function automatic(ws){
   ws.watch(()=>{clearTimeout(timer);timer=setTimeout(()=>{const c=connection(),now=c&&!running&&ws.pending(c.repo)?picture():'';if(!now||now===tried||Date.now()<auto.retryAt)return;tried=now;quietSync(ws)},4000)})
   void live.tick(true).catch(()=>{})
 }
+// The model cache is independent of the metadata sync. A release may contain
+// a new model even if the private workspace commit has not changed.
+const cacheSettings=()=>{try{return localStorage}catch{return null}}
+const smartState={state:'idle',ready:0,total:0,downloaded:0,failed:0,delta:null,model:''}
+let warming=null,warmContext=null,rerun=false,fullCursor=0,previousMode=null,coldHead=null
+const cold=new Map(),verifiedCache=new Set()
+const smartReport=x=>{Object.assign(smartState,x);report({})}
+const active=()=>document.visibilityState!=='hidden'&&navigator.onLine!==false
+export function warmModels(ws){
+  if(ws.driver!=='browser'||!active())return Promise.resolve()
+  const c=connection(),mode=readSetting(cacheSettings()),ready=!!c&&remote?.name===c.repo
+  if(warming){if(warmContext?.c!==c||warmContext?.mode!==mode||warmContext?.ready!==ready)rerun=true;return warming}
+  warmContext={c,mode,ready}
+  // Capture the exact connection and mode: a logout or setting change must
+  // stop requests before the next private file, not continue with stale keys.
+  const current=()=>active()&&connection()===c&&readSetting(cacheSettings())===mode
+  const work=async()=>{
+    if(!current())return
+    const catalog=await readCatalogue({fallback:false})
+    if(!current())return
+    const before=readSnapshot(cacheSettings()),next=modelSnapshot(catalog),delta=changes(before?.current,next)
+    const changed=delta.added.length+delta.replaced.length+delta.removed.length
+    const last=changed?delta:before?.delta||null
+    const models=planDownloads(catalog,mode)
+    if(changed||previousMode!==mode)fullCursor=0
+    previousMode=mode
+    const order=mode==='full'?rotated(models,fullCursor):models
+    const positions=new Map(models.map((m,i)=>[m.file.sha256,i]))
+    smartReport({state:'busy',total:models.length,ready:0,failed:0,model:'',delta:last})
+    let available=96*1048576
+    try{
+      const estimate=await navigator.storage?.estimate?.()
+      if(Number.isFinite(estimate?.quota)&&Number.isFinite(estimate?.usage))
+        available=Math.max(0,Math.floor((estimate.quota-estimate.usage)*.8)-16*1048576)
+    }catch{}
+    if(ready&&remote.sha!==coldHead){cold.clear();coldHead=remote.sha}
+    const hub=ready&&github(c.repo,c.key,(...args)=>{if(!current())throw Error('Koblingen er endret.');return fetch(...args)})
+    let tree
+    for(const [h,until] of cold)if(until<=Date.now())cold.delete(h)
+    const result=await cacheModels(ws,order,m=>{if(mode==='full')fullCursor=(positions.get(m.file.sha256)+1)%models.length;return (tree??=hub.inspect().then(repo=>hub.head(repo.default_branch||'main'))).then(head=>modelFromTree(hub,head,m))},{
+      available,current,verified:verifiedCache,skip:m=>!ready||(cold.get(m.file.sha256)||0)>Date.now(),
+      progress:r=>smartReport({ready:r.ready,model:r.model}),
+      onFailure:(m,e)=>cold.set(m.file.sha256,Date.now()+Math.max(120000,(e.wait||0)*1000))
+    })
+    if(!current())return
+    const pins=new Set(models.map(m=>m.file.sha256))
+    // Preserve a cached predecessor on a failed replacement. Only keep a
+    // fallback for models selected by the current policy; originals and owner
+    // records are never managed by this cache.
+    const fallbacks={}
+    for(const m of models){
+      if(verifiedCache.has(m.file.sha256))continue
+      const hash=await predecessor(ws,before,m)
+      if(hash){pins.add(hash);fallbacks[m.id]=hash}
+    }
+    if(!current())return
+    writeSnapshot({current:next,pins:[...pins],fallbacks,delta:last},cacheSettings())
+    smartReport({state:result.failed?'partial':'done',ready:result.ready,total:models.length,failed:result.failed,downloaded:result.downloaded,model:'',delta:last,deferred:result.deferred})
+    // Cached bytes alone do not make new approvals or create dirty records.
+    if(result.downloaded||changed)ws.changed()
+  }
+  const locked=()=>navigator.locks?navigator.locks.request('dragon-isles-model-cache',work):work()
+  warming=locked().catch(()=>smartReport({state:'offline',model:''})).finally(()=>{warming=null;warmContext=null;if(smartState.state==='busy')smartReport({state:'idle',model:''});if(rerun){rerun=false;void warmModels(ws)}})
+  return warming
+}
+function smartAutomatic(ws){
+  const live=foreground(()=>warmModels(ws),{interval:45000})
+  void live.tick(true).catch(()=>{})
+}
+const smartLine=()=>{
+  const s=smartState,mode=readSetting(cacheSettings())
+  if(mode==='minimal')return '3D-filer: ved behov'
+  if(s.state==='busy')return '3D-filer: laster '+(s.model||'oversikt')+' i bakgrunnen'
+  if(s.state==='offline')return '3D-filer: register utilgjengelig · lokale filer beholdes'
+  if(s.state==='idle')return '3D-filer: Smart Sync klar'
+  return '3D-filer: '+s.ready+' av '+s.total+' lagret lokalt'+(s.failed?' · '+s.failed+' kunne ikke hentes':'')+(s.deferred?' · '+s.deferred+' venter':'')
+}
+function smartPanel(ws){
+  const box=el('section',{class:'sharing'})
+  const select=el('select',{id:'smart-sync-mode',onchange:e=>{
+    writeSetting(e.target.value,cacheSettings());smartReport({state:'idle',model:''})
+    // A running pass observes the new setting and stops before saving.
+    void warmModels(ws)
+  }},[['smart','Smart (anbefalt)'],['full','Alle aktive 3D-modeller'],['minimal','Kun ved behov']].map(([value,label])=>el('option',{value,selected:value===readSetting(cacheSettings())},label)))
+  const status=el('p',{role:'status',class:'fine'}),delta=el('div',{}),run=el('button',{type:'button',onclick:()=>{cold.clear();void warmModels(ws)}},'Hent 3D-filer nå')
+  const update=()=>{
+    status.textContent=smartLine();run.textContent=readSetting(cacheSettings())==='minimal'?'Sjekk modellregisteret nå':'Hent 3D-filer nå'
+    const d=smartState.delta||readSnapshot(cacheSettings())?.delta
+    fill(delta,d&&(d.replaced.length||d.added.length||d.removed.length)?el('details',{},
+      el('summary',{},'Siste registerendring: '+d.replaced.length+' erstattet, '+d.added.length+' nye, '+d.removed.length+' utgått'),
+      el('ul',{},[...d.replaced.map(x=>x.id+' · v'+x.from+' → v'+x.to+(x.from===x.to?' (nye bytes '+String(x.fromHash||'').slice(0,8)+' → '+String(x.toHash||'').slice(0,8)+')':'')),...d.added.map(x=>x.id+' · v'+x.to+' ny'),...d.removed.map(x=>x.id+' · v'+x.from+' utgått')].slice(0,30).map(t=>el('li',{},t)))):null)
+  }
+  const watch=()=>{if(box.isConnected)update()}
+  auto.watch.add(watch);addEventListener('hashchange',()=>auto.watch.delete(watch),{once:true})
+  fill(box,el('h2',{},'Smart Sync'),el('label',{for:'smart-sync-mode'},'Lagring på denne enheten'),select,
+    status,delta,el('p',{class:'fine'},'Modeller blir hentet i bakgrunnen når den private mappen er åpen. Nye versjoner endrer ikke dine godkjenninger. Kilde- og Blender-filer ligger utenfor mobilen.'),
+    run)
+  update();return box
+}
 // One line that says whether Claude has the latest, and gets what is new.
 export function syncBar(ws){
   const box=el('div',{class:'syncbar'})
@@ -138,7 +239,9 @@ export function syncBar(ws){
   }
   const mine=()=>{if(box.isConnected)draw()};auto.watch.add(mine);addEventListener('hashchange',()=>auto.watch.delete(mine),{once:true})
   draw();if(connection()&&auto.state!=='busy'&&Date.now()>=auto.retryAt&&Date.now()-auto.at>120000)queueMicrotask(()=>quietSync(ws))
-  return box
+  const info=el('p',{class:'fine',role:'status'},smartLine()),update=()=>{if(info.isConnected)info.textContent=smartLine()}
+  auto.watch.add(update);addEventListener('hashchange',()=>auto.watch.delete(update),{once:true})
+  return el('div',{},box,info)
 }
 // A backup is one line of text about the content, then the files as they are.
 // Nothing is unpacked in memory, so a large library fits on a phone.
@@ -233,6 +336,6 @@ export function sharing(ws){
 export const megabytes=n=>n<1048576?Math.max(1,Math.round(n/1024)).toLocaleString('nb-NO')+' KB':(n/1048576).toLocaleString('nb-NO',{maximumFractionDigits:1})+' MB'
 // Its own page, so a copy is never at the bottom of a long board.
 export function storagePage(){
-  const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(ws=>fill(box,sharing(ws)))
+  const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(ws=>fill(box,smartPanel(ws),sharing(ws)))
   return [head('Lagring og sikkerhetskopi','Bilder, notater, versjoner og valg på denne enheten.'),box]
 }

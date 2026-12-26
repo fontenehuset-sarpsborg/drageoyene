@@ -14,6 +14,7 @@ function hub(){
   const g={blobs:new Map(),trees:new Map(),commits:new Map(),head:null,n:0},id=()=>(++g.n).toString(16).padStart(40,'0'),keep=b=>{const s=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');g.blobs.set(s,b);return s}
   const seed=f=>{const t=id();g.trees.set(t,f);const c=id();g.commits.set(c,{tree:t,parent:g.head});g.head=c}
   g.files=()=>g.head?g.trees.get(g.commits.get(g.head).tree):new Map()
+  g.seedFile=(path,bytes)=>{const f=new Map(g.files());const sha=keep(bytes);f.set(path,sha);seed(f);return sha}
   g.serve=async route=>{
     const q=route.request(),p=q.url().replace('https://api.github.com/repos/test/refs',''),m=q.method(),body=q.postData()?JSON.parse(q.postData()):null
     const send=(status,json)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(json)})
@@ -23,7 +24,7 @@ function hub(){
     if(p.startsWith('/git/commits/'))return send(200,{tree:{sha:g.commits.get(p.slice(13)).tree}})
     if(p.startsWith('/git/trees/')&&m==='GET')return send(200,{tree:[...g.trees.get(p.slice(11).split('?')[0])].map(([path,sha])=>({path,sha,type:'blob'}))})
     if(p.startsWith('/git/blobs/')&&m==='GET')return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},body:g.blobs.get(p.slice(11))})
-    if(p.startsWith('/contents/files/'))return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},body:g.blobs.get(g.files().get(p.slice(10)))})
+    if(p.startsWith('/contents/')&&m==='GET'){const bytes=g.blobs.get(g.files().get(p.slice(10)));return bytes?route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},body:bytes}):send(404,{})}
     if(p.startsWith('/contents/')){seed(new Map([['README.md',keep(Buffer.from(body.content,'base64'))]]));return send(201,{})}
     if(p==='/git/blobs')return send(201,{sha:keep(Buffer.from(body.content,'base64'))})
     if(p==='/git/trees'){const f=new Map(g.trees.get(body.base_tree));for(const t of body.tree)t.sha===null?f.delete(t.path):f.set(t.path,t.sha||keep(Buffer.from(t.content)));const t=id();g.trees.set(t,f);return send(201,{sha:t})}
