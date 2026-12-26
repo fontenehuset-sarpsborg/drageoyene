@@ -4,10 +4,9 @@ import { eyelids } from './blink.ts'
 import { type CombatFrame, requireDuelClips } from './combat.ts'
 import { createEffects } from './effects.ts'
 import type { Face } from './face.ts'
+import { createFighters } from './fighters.ts'
 import { load } from './herd.ts'
-import { createReaction } from './reaction.ts'
 import { createStage } from './stage.ts'
-import { createStrike } from './strike.ts'
 
 declare const PACKED: { glb: string; eyes?: Face; walkSpeed: number }[]
 export type View = 'both' | 'attacker' | 'target'
@@ -17,8 +16,7 @@ export async function createArena(canvas: HTMLCanvasElement) {
   if (!file) throw Error('A rig is required')
   const bytes = Uint8Array.from(atob(file.glb), (c) => c.charCodeAt(0))
   const dragon = await load(bytes.buffer, file.walkSpeed, file.eyes)
-  const lengths = new Map(dragon.clips.map((c) => [c.name, c.duration]))
-  requireDuelClips(lengths.keys())
+  requireDuelClips(dragon.clips.map((c) => c.name))
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 100)
@@ -38,26 +36,27 @@ export async function createArena(canvas: HTMLCanvasElement) {
     if (x > 0) parent.rotation.y = Math.PI
     parent.add(root)
     scene.add(parent)
-    const blink = { value: 0 }
-    const look = { value: new T.Vector3() }
+    return root
+  }
+  const left = player(-4.8)
+  const right = player(4.8)
+  const fighters = createFighters(left, right, dragon.clips)
+  function face(root: T.Object3D, { blink, look }: typeof fighters.left) {
     root.traverse((o) => {
       if (!(o instanceof T.SkinnedMesh)) return
       const mat = (o.material as T.MeshStandardMaterial).clone()
       o.material = mat
       if (file?.eyes && 'center' in file.eyes) eyelids(mat, file.eyes, blink, look)
     })
-    return { root, blink, look, parent }
   }
-  const left = player(-4.8)
-  const right = player(4.8)
-  const strike = createStrike(left.root, dragon.clips)
-  const reaction = createReaction(right.root, dragon.clips)
+  face(left, fighters.left)
+  face(right, fighters.right)
   const floor = createStage(scene, renderer)
   const effects = createEffects(scene)
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   const center = new T.Vector3()
   const { smoothstep: step } = T.MathUtils
-  function render(f: CombatFrame, view: View = 'both') {
+  function render(f: CombatFrame, view: View = 'both', restSeconds = 0) {
     const { air } = f
     const width = Math.max(1, canvas.clientWidth)
     const height = Math.max(1, canvas.clientHeight)
@@ -65,20 +64,7 @@ export async function createArena(canvas: HTMLCanvasElement) {
     const w = Math.max(1, Math.round(width * ratio)),
       h = Math.max(1, Math.round(height * ratio))
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false)
-    const cycle = lengths.get(air ? 'hover' : 'idle') ?? 1
-    const phase = (s: number) => T.MathUtils.euclideanModulo(s / cycle, 1)
-    if (f.attackerRest > 0) {
-      strike.rest(air, phase(f.attackerRest))
-      left.blink.value = 0
-    } else left.blink.value = strike.sample(f.attack, air, f.power, f.strike)
-    if (!f.hit || !f.damage || (!f.lethal && f.reaction >= 1)) {
-      reaction.rest(air, phase(f.targetRest))
-      right.blink.value = 0
-    } else right.blink.value = reaction.sample(air, f.severity, f.lethal, f.reaction)
-    const attack = step(f.strike, 0.08, 0.36) - step(f.strike, 0.52, 0.94)
-    const recoil = f.hit ? Math.sin(Math.PI * step(f.reaction, 0, 0.48)) * f.severity : 0
-    left.look.value.set(0.034 * attack, -0.02 * attack, 0)
-    right.look.value.set(0.023 * attack, 0.03 * recoil, 0)
+    fighters.pose(f, restSeconds)
     const down = f.lethal ? step(f.reaction, 0.24, 0.7) : 0
     const aspect = w / h
     const both = view === 'both'
@@ -91,14 +77,11 @@ export async function createArena(canvas: HTMLCanvasElement) {
       ? Math.max((air ? 9.62 : 8.28) * aspect, (air ? 20.9 : 19.8) - 4.5 * zoom)
       : Math.max((air ? 9.82 : 8.38) * aspect, 8.68)
     const tall = span / aspect
-    const x = both
-      ? 1.48 * drift
-      : focus
-        ? -4.8 + left.root.position.x
-        : 4.8 - right.root.position.x - 1.2 * down
+    const x = both ? 1.48 * drift : focus ? -4.8 + left.position.x : 4.8 - right.position.x - 1.2 * down
     const y =
       (air ? 3 : 2.15) + (both ? 0.36 : 0.55) * zoom - (view === 'target' ? (air ? 2 : 0.83) : 0) * down
-    const yaw = both ? 0.035 : focus ? 0.43 : -0.43 - 0.34 * down
+    // Stay closer to profile when inspecting a guard to keep the eye visible behind the rim.
+    const yaw = both ? 0.035 : focus ? 0.43 : f.outcome === 'block' ? -0.04 : -0.43 - 0.34 * down
     const tilt = both ? 0.196 : 0.174 + (focus ? 0 : 0.19 * down)
     center.set(x, y, 0)
     camera.position.set(x + 30 * Math.sin(yaw), y + 30 * Math.tan(tilt), 30 * Math.cos(yaw))
@@ -112,7 +95,7 @@ export async function createArena(canvas: HTMLCanvasElement) {
     effects.group.visible = false
     floor(air ? 1 - down * 0.54 : 0)
     effects.group.visible = true
-    effects.update(f, left.root, right.root, reduced.matches)
+    effects.update(f, left, right, reduced.matches)
     renderer.render(scene, camera)
   }
   return { render }

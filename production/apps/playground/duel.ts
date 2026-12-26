@@ -1,5 +1,5 @@
 import { createArena } from './arena.ts'
-import { type CombatSettings, combatFrame } from './combat.ts'
+import { type CombatSettings, combatFrame, type Outcome } from './combat.ts'
 
 const get = <E extends Element = HTMLElement>(selector: string) => {
   const element = document.querySelector<E>(selector)
@@ -7,11 +7,19 @@ const get = <E extends Element = HTMLElement>(selector: string) => {
   return element
 }
 const pressed = (el: Element, active: boolean) => el.setAttribute('aria-pressed', String(active))
+const outcomes: Record<Outcome, string> = {
+  hit: 'Treff',
+  dodge: 'Unnveket',
+  block: 'Blokkert',
+  critical: 'Kritisk',
+}
 const shots: [CombatSettings, ...CombatSettings[]] = [
-  { attack: 'dash', air: false, level: 3, damage: 5, health: 100 },
-  { attack: 'dash', air: false, level: 50, damage: 5, health: 100 },
-  { attack: 'wingBash', air: true, level: 50, damage: 65, health: 100 },
-  { attack: 'wingBash', air: true, level: 50, damage: 100, health: 100 },
+  { attack: 'dash', air: false, outcome: 'hit', level: 3, damage: 5, health: 100 },
+  { attack: 'dash', air: false, outcome: 'hit', level: 50, damage: 5, health: 100 },
+  { attack: 'dash', air: false, outcome: 'dodge', level: 50, damage: 5, health: 100 },
+  { attack: 'wingBash', air: true, outcome: 'block', level: 50, damage: 45, health: 100 },
+  { attack: 'wingBash', air: true, outcome: 'critical', level: 50, damage: 45, health: 100 },
+  { attack: 'wingBash', air: true, outcome: 'hit', level: 50, damage: 100, health: 100 },
 ]
 
 async function start() {
@@ -25,12 +33,15 @@ async function start() {
   const cursor = get<HTMLInputElement>('#cursor')
   const tick = get('#tick')
   const hp = get('#hp')
+  const result = get('#result')
   const bar = get('#bar')
   const life = get('#life')
   const vitals = get('#vitals')
   const replay = get('#replay')
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-air],[data-view],[data-attack]')]
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const buttons = [
+    ...document.querySelectorAll<HTMLButtonElement>('[data-air],[data-view],[data-attack],[data-outcome]'),
+  ]
   const sliders = (['level', 'damage', 'health'] as const).map((key) => ({
     key,
     input: get<HTMLInputElement>(`#${key}`),
@@ -39,23 +50,26 @@ async function start() {
   const settings = { ...shots[0] }
   let clip = combatFrame(settings, 0)
   let view: 'both' | 'attacker' | 'target' = 'both'
-  let showing = reduced ? -1 : 0
+  let showing = reduced.matches ? -1 : 0
   let delay = 0.55
   let rate = 1
-  let state: 'playing' | 'paused' | 'ended' = reduced ? 'paused' : 'playing'
+  let state: 'playing' | 'paused' | 'ended' = reduced.matches ? 'paused' : 'playing'
+  let rest = 0
   let last = 0
   let scheduled = false
 
   function mark() {
     for (const b of buttons) {
-      const { air, attack, view: camera } = b.dataset
-      pressed(
-        b,
-        camera ? camera === view : attack ? attack === settings.attack : air === String(settings.air),
-      )
+      const { air, attack, view: camera, outcome } = b.dataset
+      if (camera) pressed(b, camera === view)
+      else if (attack) pressed(b, attack === settings.attack)
+      else if (outcome) pressed(b, outcome === clip.outcome)
+      else pressed(b, air === String(settings.air))
     }
     for (const { input, output, key } of sliders) {
-      const value = settings[key]
+      // Retain the chosen damage in settings while a defense absorbs it.
+      input.disabled = key === 'damage' && (clip.outcome === 'dodge' || clip.outcome === 'block')
+      const value = key === 'damage' ? clip.damage : settings[key]
       input.value = String(value)
       input.style.setProperty(
         '--amount',
@@ -70,7 +84,11 @@ async function start() {
     tick.style.left = `calc(${100 * progress}% + ${7.5 - 15 * progress}px)`
     pressed(demo, showing !== -1)
     demoLabel.textContent = showing === -1 ? 'Vis demo' : `Demo ${showing + 1}/${shots.length}`
-    demo.title = showing === -1 ? 'Sammenlign nivå 3 og 50, og prøv to treff i lufta' : 'Avslutt demoen'
+    demo.title = showing === -1 ? 'Sammenlign nivå, forsvar og kritiske treff' : 'Avslutt demoen'
+    demo.setAttribute(
+      'aria-label',
+      showing === -1 ? 'Vis demo' : `Avslutt demo, angrep ${showing + 1} av ${shots.length}`,
+    )
     const label = state === 'playing' ? 'Pause' : clip.end ? 'Spill på nytt' : 'Spill av'
     toggle.setAttribute('aria-label', label)
     toggle.title = label
@@ -87,18 +105,20 @@ async function start() {
     cursor.style.setProperty('--amount', `${clip.progress * 100}%`)
     cursor.setAttribute('aria-valuetext', `${clip.time.toFixed(2).replace('.', ',')} sekunder`)
     const text = clip.health === 0 ? 'Utslått' : `${clip.health} % liv`
+    const badge = clip.hit && clip.defenseTime < 0.86 ? outcomes[clip.outcome] : ''
+    if (result.textContent !== badge) result.textContent = badge
     if (hp.textContent !== text) {
       hp.textContent = text
       vitals.dataset.ko = String(clip.health === 0)
     }
     // Match the meter to the instant shown, including while seeking backwards.
     const loss = clip.startHealth - clip.health
-    const trail = reduced ? 0 : (1 - Math.min(1, Math.max(0, clip.sinceHit) / 0.23)) ** 2
+    const trail = reduced.matches ? 0 : (1 - Math.min(1, Math.max(0, clip.sinceHit) / 0.23)) ** 2
     bar.style.transform = `scaleX(${clip.health / 100})`
     life.style.setProperty('--loss', `${clip.health + loss * trail}%`)
   }
   function schedule() {
-    if (!scheduled) {
+    if (!scheduled && !document.hidden) {
       requestAnimationFrame(advance)
       scheduled = true
     }
@@ -107,7 +127,7 @@ async function start() {
     delay = showing === -1 ? 0 : 0.45
     state = 'playing'
     clip = combatFrame(settings, 0)
-    last = 0
+    rest = last = 0
     mark()
   }
   function advance(now: number) {
@@ -116,44 +136,52 @@ async function start() {
     if (state === 'playing') {
       const dt = last === 0 ? 0 : Math.min(0.1, (now - last) * 0.001)
       last = now
-      if (delay > 0) delay -= dt
-      else clip = combatFrame(settings, clip.time + dt * rate)
       if (clip.end) {
-        const next = showing >= 0 ? shots[showing + 1] : undefined
-        if (next) {
-          showing++
-          Object.assign(settings, next)
-          begin()
-        } else {
-          // The tour and every manual hit stop on the last pose.
-          showing = -1
-          state = 'ended'
-          mark()
+        // Only the ambient pose continues. The timeline stays on its final frame.
+        rest += dt * rate
+      } else if (delay > 0) delay -= dt
+      else {
+        clip = combatFrame(settings, clip.time + dt * rate)
+        meters()
+        if (clip.end) {
+          const next = showing >= 0 ? shots[showing + 1] : undefined
+          if (next) {
+            showing++
+            Object.assign(settings, next)
+            begin()
+          } else {
+            showing = -1
+            if (clip.lethal || reduced.matches) state = 'ended'
+            mark()
+          }
         }
       }
-      if (state === 'playing') {
-        meters()
-        schedule()
-      }
+      if (state === 'playing') schedule()
     }
-    arena.render(clip, view)
+    arena.render(clip, view, rest)
   }
   function playPause() {
     showing = -1
     delay = last = 0
-    if (clip.end) return begin()
+    if (clip.end && state !== 'playing') return begin()
     state = state === 'playing' ? 'paused' : 'playing'
     mark()
   }
   function switchMove() {
     showing = -1
     if (state !== 'paused') return begin()
-    clip = combatFrame(settings, clip.end ? Number.MAX_VALUE : clip.time)
+    // Compare the same moment of the swing even when a defense changes
+    // the length of the impact pause, or removes that pause altogether.
+    const next = combatFrame(settings, 0)
+    const hold = clip.defenseTime > 0 ? next.hold : Math.max(0, Math.min(next.hold, clip.sinceHit))
+    const time = next.hitAt + hold + clip.defenseTime
+    clip = clip.time === 0 ? next : combatFrame(settings, clip.end ? next.duration : time)
+    rest = 0
     mark()
   }
   for (const b of buttons) {
     b.onclick = () => {
-      const { attack, air, view: camera } = b.dataset
+      const { attack, air, view: camera, outcome } = b.dataset
       if (camera === 'attacker' || camera === 'target' || camera === 'both') {
         view = camera
         mark()
@@ -161,14 +189,17 @@ async function start() {
       }
       if (attack === 'dash' || attack === 'wingBash') settings.attack = attack
       if (air) settings.air = air === 'true'
+      if (outcome && Object.hasOwn(outcomes, outcome)) settings.outcome = outcome as Outcome
       switchMove()
     }
   }
   for (const { input, key } of sliders) {
     let preview = false
     input.oninput = () => {
+      if (input.disabled) return
       settings[key] = input.valueAsNumber
       showing = -1
+      rest = 0
       // When explicitly paused keep the timestamp, including the final pose.
       // While playing show the most informative instant as the thumb moves.
       if (state !== 'paused' || preview) {
@@ -187,9 +218,15 @@ async function start() {
     state = 'paused'
     showing = -1
     clip = combatFrame(settings, seconds)
+    // Stepping forward at 100% must freeze the visible wingbeat in place.
+    if (!clip.end) rest = 0
     mark()
   }
-  cursor.oninput = () => seek((cursor.valueAsNumber / 1000) * clip.duration)
+  cursor.oninput = () => {
+    const value = cursor.valueAsNumber
+    const impact = Math.round((1000 * clip.hitAt) / clip.duration)
+    seek(value === impact ? clip.hitAt : (value / 1000) * clip.duration)
+  }
   speed.onclick = () => {
     rate = rate === 1 ? 0.5 : rate === 0.5 ? 0.25 : 1
     mark()
@@ -212,6 +249,7 @@ async function start() {
   }
   get('#one').onclick = () => {
     showing = -1
+    if (clip.outcome !== 'critical') settings.outcome = 'hit'
     settings.health = settings.damage = 100
     begin()
   }
@@ -234,6 +272,10 @@ async function start() {
   document.addEventListener('visibilitychange', () => {
     last = 0
     if (!document.hidden) schedule()
+  })
+  reduced.addEventListener('change', () => {
+    if (reduced.matches && state === 'playing') playPause()
+    else mark()
   })
   new ResizeObserver(schedule).observe(canvas)
   arena.render(clip, view)

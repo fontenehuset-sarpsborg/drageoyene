@@ -15,6 +15,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - Studio har [kommentarer](docs/STUDIO_NOTES.md), milepæler og [valgfrie varsler](docs/STUDIO_PUSH.md). Les privat design/QUEUE.json når eieren ber om gjennomgang. Kun merkede kommentarer. Ingen spillproduksjon.
 - Mobilvisning og simulert synkronisering ved nettbrudd er prøvd. Neste steg er å registrere sender på betrodd maskin og kontrollere fysisk iPhone. Ingen reell push sendt.
 
+- **Classic 2.11** viser [treff, unnvikelse, blokkering og kritisk treff](docs/COMBAT_MOTION.md) med samme v8. Angriperen tar imot vekten på bøyde bein etter Dash. Begge puster eller svever videre etter et overlevd angrep. Skjoldet fikk ny vinkel etter måling av kontakt med haka. Ingen trekantkryss i 3 940 prøver av angrep og 1 444 av forsvar.
 - **Classic 2.10** gir [Dash, Wing Bash, skade og dødsfall](docs/COMBAT_MOTION.md) i en egen kampviser med v8. Nivå bestemmer kraften. Skade i prosent av maks liv bestemmer reaksjonen. Startliv avgjør om målet blir liggende.
 - Snudde vingeslaget, justerte kameraet og senket hodet i fallet. Kontrolløren critic210 fant at en liten reaksjon ga for rask vingebevegelse. Rettet og målt ved åtte styrker. Ingen trekantkryss i 4 444 målte stillinger. Fysisk telefon, ulike kroppstyper og ulik flyhøyde gjenstår. Ingen nye kampregler eller filer i modellregisteret.
 
@@ -50,7 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Prøv Classic 2.10 i den separate kampviseren.** Se samme skade på nivå 3 og 50. Sammenlign så 5 % skade på en drage med 5 og 100 % startliv. Kontroller fallet i sakte film på telefon. Portalen viser fortsatt 2.8 med [flyging](docs/ANIMATIONS.md). Sjekk eierens svar på riktig versjon i Asset Pipeline før gjenbruk på andre assets.
+**Prøv Classic 2.11 i den separate kampviseren.** Sett Dash på pause ved diamanten. Bytt mellom utfall og se returen på kvart fart. Sammenlign så 45 % skade ved vanlig og kritisk Wing Bash i lufta. Sjekk skjold, øyne og ytelse på telefon. Portalen viser fortsatt 2.8 med [flyging](docs/ANIMATIONS.md). Sjekk eierens svar på riktig versjon i Asset Pipeline før gjenbruk på andre assets.
 
 <!-- review classic-adult-base idle 0 -->
 
