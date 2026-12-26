@@ -463,3 +463,23 @@ main[data-page=referanser]>.screen{scroll-margin-top:12px}
 /* An update is offered instead of interrupting an open editor or viewer. */
 .studio-update{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px;background:#152f4b;color:#fff;flex-wrap:wrap}
 .studio-update button{min-height:44px;flex-shrink:0}
+
+/* Compact, branded header. Sync icon is always to the right of last check. */
+header{gap:8px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+.brand{flex-wrap:nowrap;gap:9px;min-width:0;text-wrap:initial}
+.brand img{border-radius:9px;flex:none;object-fit:cover}
+.brand .brand-name{display:grid;gap:2px;align-content:center;line-height:1}
+.brand-name>span{font:700 .66rem/1.1 var(--ds-body);letter-spacing:.095em;text-transform:uppercase;color:var(--soft)}
+.brand-name strong{font-size:1.21rem;letter-spacing:-.025em;color:var(--gold);white-space:nowrap}
+.header-sync{gap:9px;flex:none;color:var(--text);text-decoration:none;font:600 .85rem/1.15 var(--ds-body)}
+.sync-copy{display:grid;text-align:right;gap:3px}
+.sync-copy small{color:var(--soft);font-size:.65rem;font-weight:500}
+.sync-symbol{width:22px;height:22px;flex:none;color:#ff8e86}
+.sync-symbol svg{display:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:100%;height:100%}
+[data-sync="synced"] .sync-symbol{color:#71d9b5}
+[data-sync="syncing"] .sync-symbol{color:#9dd9ff}
+[data-sync="synced"] .sync-ok,[data-sync="syncing"] .sync-busy,[data-sync="not-synced"] .sync-off{display:block}
+[data-sync="syncing"] .sync-busy{animation:studio-spin 1.6s linear infinite}
+@keyframes studio-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){[data-sync="syncing"] .sync-busy{animation:none}}
+@media(max-width:360px){.brand img{width:30px;height:30px}.brand{gap:6px}.header-sync{gap:6px}}

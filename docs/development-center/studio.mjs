@@ -122,7 +122,10 @@ export function syncNow(ws,progress){
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
   const work=()=>{if(connection()!==c)throw Error('Koblingen er endret.');return sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress,onHead:h=>{if(connection()===c)remote={...h,checked:Date.now(),versions:new Map(h.thoughts.map(r=>[r.id,r]))}}})}
   // One tab at a time.
-  return running??=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
+  if(running)return running
+  running=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
+  report({state:'busy',text:''})
+  return running
 }
 // Once the folder is open, everything saved goes out by itself a moment later.
 // The same picture is never sent twice, so a refusal cannot turn into a loop.
@@ -193,6 +196,36 @@ function automatic(ws){
   }
   ws.watch(schedule)
   void live.tick(true).catch(()=>{})
+}
+// Five-minute freshness window belongs to the header, not to the evidence
+// that a particular comment revision was shared. Offline/errors are explicit.
+export function headerSyncState({connected,online,state,at,pending=false,busy=false,now=Date.now()}){
+  if(!connected||!online)return 'not-synced'
+  if(busy||state==='busy')return 'syncing'
+  if(state!=='done'||pending||!Number.isFinite(at)||at<=0||now-at>300000)return 'not-synced'
+  return 'synced'
+}
+export function mountHeaderSync(ws,box){
+  if(!box)return
+  const names={synced:'Synced',syncing:'Syncing','not-synced':'Not synced'}
+  const label=box.querySelector('#header-sync-time')
+  function draw(){
+    const c=connection(),now=Date.now(),at=auto.at
+    const next=headerSyncState({connected:!!c,online:navigator.onLine!==false,state:auto.state,at,
+      pending:!!(c&&ws.pending(c.repo)),busy:syncInProgress(),now})
+    const minutes=at?Math.max(0,Math.floor((now-at)/60000)):null
+    const time=minutes===null?'–':minutes<1?'Nå':minutes<60?minutes+' min siden':new Date(at).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
+    const description=names[next]+' · '+(at?'Sist sjekket '+time:'Ingen sjekk ennå')
+    box.dataset.sync=next
+    label.textContent=time
+    box.title=description;box.setAttribute('aria-label',description)
+    box.setAttribute('href',c?'#lagring':'#lagring?koble')
+  }
+  auto.watch.add(draw);const off=ws.watch(draw)
+  const timer=setInterval(draw,1000)
+  addEventListener('online',draw);addEventListener('offline',draw);document.addEventListener('visibilitychange',draw)
+  draw()
+  return ()=>{clearInterval(timer);off();auto.watch.delete(draw);removeEventListener('online',draw);removeEventListener('offline',draw);document.removeEventListener('visibilitychange',draw)}
 }
 // The model cache is independent of the metadata sync. A release may contain
 // a new model even if the private workspace commit has not changed.

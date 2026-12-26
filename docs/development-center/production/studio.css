@@ -15,7 +15,7 @@
 .rig-art.nature{background-position:0 100%}
 .rig-concept{position:relative;display:grid;align-items:center;justify-items:center;background:#a9e0fe}
 .rig-concept .rig-art{width:100%;max-width:328px}
-.rig-concept span:last-child{position:absolute;right:8px;bottom:8px;padding:3px 10px;border-radius:18px;background:#0a2846e6;font-size:.77rem;font-weight:650;color:#e6f7ff}
+.rig-concept .rig-caption{position:absolute;right:8px;bottom:8px;padding:3px 10px;border-radius:18px;background:#0a2846e6;font-size:.77rem;font-weight:650;color:#e6f7ff}
 .rig-stats,.rig-links,.rig-chooser,.rig-stage{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .rig-stage:empty,.rig-sources:not(:has(.rig-source:not([hidden]))),.rig-answer:empty,.rig-answer .said:empty{display:none}
 .rig-stats{grid-template-columns:repeat(5,minmax(0,1fr));padding:12px 0;border-bottom:1px solid var(--line);gap:0}
@@ -88,6 +88,17 @@
  .rig-description p:not(.rig-kicker){font-size:.82rem}
  .rig-description .button{font-size:.88rem;padding:0 9px}
  .rig-kicker{font-size:.63rem;letter-spacing:.045em}
- .rig-concept span:last-child{font-size:.68rem}
+ .rig-concept .rig-caption{font-size:.68rem}
 }
-@media(max-width:360px){.rig-row .tag{max-width:78px}.rig-chooser{grid-template-columns:1fr}.rig-description .button{font-size:.79rem;padding:0 6px}.rig-concept span:last-child{right:4px}.rig-links{grid-template-columns:1fr}.rig-link{flex-direction:row;align-items:center;gap:14px}}
+@media(max-width:360px){.rig-row .tag{max-width:78px}.rig-chooser{grid-template-columns:1fr}.rig-description .button{font-size:.79rem;padding:0 6px}.rig-concept .rig-caption{right:4px}.rig-links{grid-template-columns:1fr}.rig-link{flex-direction:row;align-items:center;gap:14px}}
+
+/* The next action is a compact list card, not a hero with a large image. */
+.rig-hero{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0;border-radius:14px}
+.rig-hero .rig-description{width:auto;max-width:none;padding:12px 14px;gap:4px;min-width:0}
+.rig-hero .rig-description h1{font-size:clamp(1.03rem,2.1vw,1.4rem);line-height:1.25;max-width:none;text-wrap:initial}
+.rig-hero .rig-description p:not(.rig-kicker){font-size:.82rem;line-height:1.35}
+.rig-hero .rig-description .button{font-size:.85rem;min-height:44px;margin:3px 0 0;padding:0 12px}
+.rig-hero .rig-concept{position:relative;inset:auto;z-index:auto;align-self:center;margin:10px 10px 10px 0;width:56px;height:56px;border-radius:10px;overflow:hidden}
+.rig-hero .rig-concept .rig-art{width:100%;max-width:none}
+.rig-hero .rig-concept .rig-art:last-child{position:static;background-color:var(--ds-sky);padding:0;border-radius:0}
+.rig-description .rig-alternative{font-size:.83rem}

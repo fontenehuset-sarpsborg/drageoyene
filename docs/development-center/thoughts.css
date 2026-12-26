@@ -47,3 +47,6 @@
   .rig-hero .rig-description{padding:14px}
   .rig-description .rig-alternative{font-size:.9rem}
 }
+
+.flow-status:empty{display:none}
+.idea-job progress:not([value]){accent-color:var(--serpent)}

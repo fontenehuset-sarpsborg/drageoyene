@@ -11,9 +11,9 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 ## Sist levert
 
 - Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
-- [Skyvarsler](docs/STUDIO_PUSH.md) via privat GitHub Actions. Nøkkel og iPhone-tillatelse gjenstår. Lokal test med prøvedata. Neste kontroll er mottak på fysisk telefon.
+- [Skyvarsler](docs/STUDIO_PUSH.md): Sender registrert. Privat PR #2 rettet mismatch i abonnements-ID (40 tegn mot 20); regressjonstestene og Actions er grønne. Fysisk iPhone-mottak gjenstår.
 - Studio har [kommentarer](docs/STUDIO_NOTES.md), milepæler og [valgfrie varsler](docs/STUDIO_PUSH.md). Les privat design/QUEUE.json når eieren ber om gjennomgang. Kun merkede kommentarer. Ingen spillproduksjon.
-- Mobilvisning og simulert synkronisering ved nettbrudd er prøvd. Neste steg er å registrere sender på betrodd maskin og kontrollere fysisk iPhone. Ingen reell push sendt.
+- Studio: Kompakt neste oppgave, synkroniseringsikon og siste sjekk i header med fem minutters toleranse, samt aktivitetsbar for arbeid uten estimat. 8/8 statusgrenser kontrollert lokalt; mobilkontroll i GitHub Actions gjenstår.
 - **Classic 2.11c** i [lagkamp](docs/COMBAT_MOTION.md) beholder alle utslåtte drager og skyggene deres. Bare livsfeltet forsvinner. Én felles bevegelse for bakken og lufta. Kun bossen får lengre fall, støv og lett zoom. I 2.11b kom fast kamera og felles start for trefflys, livstap og rekyl.
 - **Classic 2.11** viser [treff, unnvikelse, blokkering og kritisk treff](docs/COMBAT_MOTION.md) med samme v8. Angriperen tar imot vekten på bøyde bein etter Dash. Begge puster eller svever videre etter et overlevd angrep. Skjoldet fikk ny vinkel etter måling av kontakt med haka. Ingen trekantkryss i 3 940 prøver av angrep og 1 444 av forsvar.
 - **Classic 2.10** gir [Dash, Wing Bash, skade og dødsfall](docs/COMBAT_MOTION.md) i en egen kampviser med v8. Nivå bestemmer kraften. Skade i prosent av maks liv bestemmer reaksjonen. Startliv avgjør om målet blir liggende.
