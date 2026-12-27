@@ -301,6 +301,7 @@ export function createBoard(root, on) {
   let openCard = null
   let shown = null
   let typed = ''
+  let renamed = null
   const line = { className: 'chip line' }
   function card(s, it) {
     const id = it.draft.recipe.profile
@@ -317,6 +318,7 @@ export function createBoard(root, on) {
         'aria-expanded': more,
         onclick() {
           openCard = more ? null : it.id
+          renamed = null
           on.sheet('mine')
         },
       },
@@ -340,8 +342,19 @@ export function createBoard(root, on) {
       options,
     )
     if (more) {
-      const field = el('input', { type: 'text', maxLength: 40, value: it.name, 'aria-label': 'Nytt navn' })
-      const rename = () => on.rename(it.id, field.value)
+      const field = el('input', {
+        type: 'text',
+        maxLength: 40,
+        value: renamed ?? it.name,
+        'aria-label': 'Nytt navn',
+        oninput: () => {
+          renamed = field.value
+        },
+      })
+      const rename = () => {
+        renamed = null
+        on.rename(it.id, field.value)
+      }
       field.addEventListener('keydown', (e) => e.key === 'Enter' && rename())
       node.append(
         el('div', { className: 'save' }, field, chip('Gi nytt navn', rename, line)),
@@ -605,7 +618,7 @@ export function createBoard(root, on) {
       tied = tie
       toast.classList.toggle('high', !cover.hidden)
       toast.replaceChildren(
-        text,
+        el('span', {}, text),
         ...(action
           ? [
               el('button', {

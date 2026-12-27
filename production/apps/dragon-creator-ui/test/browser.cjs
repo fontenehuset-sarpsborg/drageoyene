@@ -264,6 +264,30 @@ async function main() {
     await still(page)
     log(`${seenPoses.size / 2} movements take over while playing, each with its own poses`)
 
+    // Close up, the picture stays where it is while a part follows the finger.
+    await page.click('[data-part=chest]')
+    await still(page)
+    const closeAt = await spot(page, 'chest')
+    const eye = () => page.evaluate(() => app.stage.inspect().camera.position.toArray())
+    await page.mouse.move(closeAt.x, closeAt.y)
+    await page.mouse.down()
+    const eyeWas = await eye()
+    for (let i = 1; i < 8; i++) await page.mouse.move(closeAt.x + i * 9, closeAt.y + i * 2)
+    await page.evaluate(() => {
+      for (let i = 0; i < 12; i++) app.stage.step(0.05)
+    })
+    const eyeIs = await eye()
+    await page.mouse.up()
+    await page.evaluate(() => {
+      for (let i = 0; i < 12; i++) app.stage.step(0.05)
+    })
+    for (const now of [eyeIs, await eye()])
+      assert.ok(Math.hypot(...now.map((v, i) => v - eyeWas[i])) < 1e-3, 'the picture slid during a drag')
+    await page.click('[aria-label="Angre"]')
+    await page.click('[data-part=body]')
+    await still(page)
+    log('close up, the picture stays still while a part is shaped')
+
     // The background only turns.
     const quiet = await draft(page)
     const was = await camera(page)
@@ -330,6 +354,30 @@ async function main() {
     await page.waitForFunction((d) => JSON.stringify(app.draft()) === d, saved[0])
     assert.equal(await figure(page), saved[1], 'reopened figure differs')
     log('saved mid-flight and reopened as exactly the same figure')
+
+    // The longest possible name still leaves every button within reach.
+    await page.evaluate(() => {
+      const id = app.library.list()[0].id
+      app.library.rename(id, 'W'.repeat(40))
+    })
+    await page.locator('#tab-shape').click()
+    await page.click('[data-part=chest]')
+    await page.locator('[data-control=chest]').fill('-77')
+    await page.click('#tab-mine')
+    await page.click('.more')
+    const wide = await page.evaluate(() => {
+      const box = document.querySelector('.scroll')
+      return box.scrollWidth - box.clientWidth
+    })
+    assert.equal(wide, 0, 'the list scrolls sideways')
+    await shot(page, 'mine-valg')
+    await page.click('.danger')
+    await page.click('.toast button')
+    assert.equal(await page.evaluate(() => app.library.list()[0].name), 'W'.repeat(40))
+    await page.click('[aria-label="Lukk"]')
+    await page.click('[aria-label="Angre"]')
+    await still(page)
+    log('long names fit, a deleted draft comes back')
 
     // Original: same moment, same angle, and back again.
     const angle = await camera(page)

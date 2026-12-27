@@ -213,6 +213,8 @@ export function createStage(canvas, { reduced = false } = {}) {
   let calm = false
   let dead = false
   let ease = null
+  // What a close look is aimed at. A drag on the dragon never moves it.
+  let aim = null
   let era = 0
   let measured = ''
   const events = { frame: null, clip: null }
@@ -339,7 +341,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     camera.position.copy(seen.at)
     if (seen.zoom > 1.001) {
       const goal = new T.Vector3()
-      if (selected?.vertex >= 0) place(selected.vertex, goal)
+      if (aim) goal.copy(aim)
       else goal.set(0, dragon.profile.id === 'baby' ? 1 : dragon.profile.id === 'young' ? 1.4 : 2.4, 0)
       seen.focus.lerp(goal, quick ? 1 : settle(dt, 4))
       const midX = (window.left + window.right) / 2
@@ -606,6 +608,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       const next = id && dragons.get(id)
       ease = null
       if (next !== dragon) {
+        aim = null
         if (dragon) {
           scene.remove(dragon.wrapper)
           dragon.controller.beforePose()
@@ -702,6 +705,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     select(part, vertex = -1, control) {
       const changed = selected?.part !== part
       selected = part && dragon ? { part, vertex: vertex >= 0 ? vertex : anchor(part, control) } : null
+      if (selected && vertex < 0) aim = selected.vertex < 0 ? null : place(selected.vertex)
       if (dragon && changed) {
         dragon.mark(selected ? part : null)
         flash = selected ? 0.75 : 0
@@ -746,6 +750,8 @@ export function createStage(canvas, { reduced = false } = {}) {
       drift = 0
       view.yaw = seen.yaw
       view.pitch = seen.pitch
+      view.zoom = seen.zoom
+      if (seen.zoom > 1.001) aim = seen.focus.clone()
     },
     zoom(to) {
       view.zoom = clamp(to, 1, 4)

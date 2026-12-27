@@ -151,6 +151,38 @@ test('two open tabs add to the same library instead of wiping it', () => {
   assert.throws(() => a.rename('borte', 'x'), RangeError)
 })
 
+test('a tab that could not write for a while still keeps what another tab saved', () => {
+  const s = memory()
+  let full = false
+  const tight = {
+    getItem: s.getItem,
+    setItem(k, v) {
+      if (full) throw new Error('full')
+      s.setItem(k, v)
+    },
+  }
+  const a = D.createLibrary(tight)
+  const old = a.add('Gammel', D.fresh('baby'))
+  full = true
+  a.add('A', D.fresh('baby'))
+  a.remove(old.id)
+  full = false
+  const b = D.createLibrary(s)
+  b.add('B', D.fresh('young'))
+  b.keep(D.change(D.fresh('young'), { chest: 1 }))
+  a.keep(D.change(D.fresh('baby'), { chest: -1 }))
+  const c = D.createLibrary(s)
+  assert.deepEqual(
+    c
+      .list()
+      .map((x) => x.name)
+      .toSorted(),
+    ['A', 'B'],
+  )
+  assert.equal(c.work('young').recipe.values.chest, 1)
+  assert.equal(c.work('baby').recipe.values.chest, -1)
+})
+
 test('a starting point is recognised until something is changed', () => {
   for (const p of profiles)
     for (const [id] of D.starts) {

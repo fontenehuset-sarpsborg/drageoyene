@@ -59,6 +59,7 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
         board.toast(e.message)
       }
     }
+  const link = (age, id) => opened.set(age, { id, depth: lines.get(age).depth })
   const board = createBoard(root, {
     age: (id) => void open(id),
     part(id) {
@@ -149,7 +150,7 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     },
     save: safe((name) => {
       const it = library.add(name || `${ages[ui.age].long} ${library.list().length + 1}`, line().current)
-      opened.set(ui.age, it.id)
+      link(ui.age, it.id)
       sheet('mine')
       kept(`${it.name} er lagret som utkast`)
     }),
@@ -162,13 +163,13 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
       await open(age)
       if (ui.age !== age) return
       apply(it.draft)
-      opened.set(age, id)
+      link(age, id)
       board.toast(`${it.name} er åpnet`)
     },
     replace: safe((id) => {
       const before = library.get(id)
       library.update(id, line().current)
-      opened.set(ui.age, id)
+      link(ui.age, id)
       sheet('mine')
       kept(`${before.name} er oppdatert`, [
         'Angre',
@@ -202,7 +203,13 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     }),
     download: safe((id) => {
       const it = library.get(id)
-      board.download(`${it.name}.dragon.json`, exportDraft(it.name, it.draft))
+      const text = exportDraft(it.name, it.draft)
+      // A page shown inside another one is not allowed to save files, and gets no error either.
+      if (globalThis.self === globalThis.top) return board.download(`${it.name}.dragon.json`, text)
+      Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
+        () => board.toast('Filer kan ikke lagres i denne visningen. Innstillingene er kopiert som tekst.'),
+        () => board.toast('Filer kan ikke lagres i denne visningen.'),
+      )
     }),
     async bring(list) {
       const names = []
@@ -223,13 +230,14 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     },
   })
 
-  // Said once, when the browser stops keeping what is made here.
+  // Never claims that something is kept when the browser refused.
   let warned = false
   function kept(text = '', action) {
     if (library.saved) warned = false
-    else if (!warned && !library.damaged) {
+    else if (!library.damaged) {
+      if (text || !warned)
+        board.toast('Nettleseren kunne ikke lagre dette. Last ned det du vil beholde.', action)
       warned = true
-      board.toast('Nettleseren kunne ikke lagre dette. Last ned det du vil beholde.', action)
       return
     }
     if (text) board.toast(text, action)
@@ -287,7 +295,7 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     })
   }
   function changed() {
-    const it = library.list().find((x) => x.id === opened.get(ui.age))
+    const it = library.list().find((x) => x.id === opened.get(ui.age)?.id)
     return it && !same(it.draft, draft()) ? { id: it.id, name: it.name } : null
   }
   function sheet(id) {
@@ -308,8 +316,10 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     if (ready()) stage.set(ui.live)
     draw()
   }
+  let changes = 0
   function commit() {
     if (!ui.live) return
+    changes++
     const next = ui.live
     ui.live = null
     stage?.calm(false)
@@ -322,12 +332,14 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
   }
   function cancel() {
     if (!ui.live) return
+    changes++
     ui.live = null
     stage?.calm(false)
     if (ready()) stage.set(line().current)
     draw()
   }
   function settle(next, soft = false) {
+    changes++
     board.untie()
     ui.live = null
     stage?.calm(false)
@@ -349,6 +361,8 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
   function undo() {
     cancel()
     const next = line().undo()
+    // Back past the opening: this is no longer a change to that draft.
+    if (line().depth < opened.get(ui.age)?.depth) opened.delete(ui.age)
     if (next) settle(next)
   }
 
@@ -445,7 +459,7 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
   }
   function take(found) {
     // A picture that arrives after its model means the model is built again.
-    if (found.has('texture') && stage?.ready('adult-parts') && !stage.colored('adult-parts')) {
+    if (found.has('texture') && files.has('adult-parts') && stage && !stage.colored('adult-parts')) {
       stage.show(null)
       stage.forget()
     }
@@ -491,11 +505,13 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
         sure: false,
         control: ui.control,
         age: ui.age,
+        changes,
       }
     },
     pull(grip, dx, dy) {
-      // Another finger chose something else in the meantime.
-      if (grip.age !== ui.age || grip.control !== ui.control || ui.sheet || ui.original) return
+      // Another finger chose something else or pressed undo in the meantime.
+      if (grip.changes !== changes || grip.age !== ui.age || grip.control !== ui.control) return
+      if (ui.sheet || ui.original) return
       const far = Math.hypot(dx, dy)
       if (!grip.sure && far > 5) {
         grip.sure = true

@@ -95,6 +95,9 @@ export function createHistory(draft) {
     get current() {
       return checkDraft(now)
     },
+    get depth() {
+      return past.length
+    },
     get canUndo() {
       return past.length > 0
     },
@@ -182,6 +185,8 @@ export function createLibrary(storage) {
   let saved = !!storage
   let damaged = false
   let text = null
+  // Changed here since the last write that worked.
+  const pending = { ages: new Set(), gone: new Set() }
   function refresh() {
     // After a failed write the newest work exists only here.
     if (!storage || damaged || !saved) return false
@@ -202,11 +207,27 @@ export function createLibrary(storage) {
   refresh()
   const write = () => {
     if (damaged || !storage) return
+    if (!saved) {
+      // Another tab may have written while this one could not. Keep both.
+      try {
+        const now = storage.getItem(storeKey)
+        const theirs = now ? parse(now) : { items: [], work: {} }
+        const own = new Set(items.map((it) => it.id))
+        items = [...items, ...theirs.items.filter((it) => !own.has(it.id) && !pending.gone.has(it.id))]
+        const kept = [...pending.ages].filter((id) => work[id]).map((id) => [id, work[id]])
+        work = { ...work, ...theirs.work, ...Object.fromEntries(kept) }
+      } catch {
+        damaged = true
+        return
+      }
+    }
     try {
       const next = JSON.stringify({ version, items, work })
       storage.setItem(storeKey, next)
       text = next
       saved = true
+      pending.ages.clear()
+      pending.gone.clear()
     } catch {
       saved = false
     }
@@ -273,10 +294,12 @@ export function createLibrary(storage) {
       refresh()
       const at = items.indexOf(find(id))
       const [gone] = items.splice(at, 1)
+      pending.gone.add(gone.id)
       write()
       return () => {
         refresh()
         if (items.some((it) => it.id === gone.id)) return
+        pending.gone.delete(gone.id)
         items.splice(at, 0, { ...gone, name: free(gone.name) })
         write()
       }
@@ -286,6 +309,7 @@ export function createLibrary(storage) {
       refresh()
       const clean = checkDraft(draft)
       work[clean.recipe.profile] = clean
+      pending.ages.add(clean.recipe.profile)
       write()
     },
   }
