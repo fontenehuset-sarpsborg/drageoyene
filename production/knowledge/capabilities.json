@@ -67,6 +67,17 @@
       "source": "https://threejs.org/docs/pages/Material.html",
       "why": "Three.js kan tegne transparente, tosidige flater to ganger for å unngå visuelle feil. På flate effekter kan forceSinglePass spare ett tegnekall per berørt flate uten synlig tap.",
       "proposal": "Hvis Classic-flammene bruker flate, tosidige materialer som tegnes to ganger, sammenlign med forceSinglePass i en isolert mobiltest. Bruk samme kamerabane med ti drager på øya. Mål tegnekall og 95-persentilen for bildetid, og se etter feil der flammer overlapper vinger."
+    },
+    {
+      "id": "claude-mcp-skills",
+      "date": "2026-12-27",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Agent Skills og MCP",
+      "title": "Claude støtter ferdigheter levert fra MCP-servere",
+      "source": "https://claude.com/changelog?product=claude-code",
+      "why": "Anthropic meldte 18. desember 2026 at MCP-leverte ferdigheter ble generelt tilgjengelige og slått på som standard for Pro, Max og Ultra. Én repo-forankret sjekkliste kan være lettere å holde lik for Claude og Codex.",
+      "proposal": "Hvis en godkjent intern MCP-server allerede tilbyr en slik ferdighet, sammenlign ett skrivebeskyttet oppslag av sjekklisten for modelleksport i Claude med samme sjekkliste lest fra repoet i Codex. Sjekk at revisjon og godkjenningskrav stemmer ordrett."
     }
   ],
   "tools": [
