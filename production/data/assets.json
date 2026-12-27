@@ -643,6 +643,139 @@
       }
     },
     {
+      "id": "classic-baby-base",
+      "version": 3,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "baby",
+      "variant": "base",
+      "length": 2,
+      "file": {
+        "sha256": "b9ee9d84ef1768ae20e58808b0a968f152ca648c0e1487db64803f06b45d286b",
+        "bytes": 1976044
+      },
+      "source": {
+        "sha256": "ee05152f2d954e53a760139594dd3244ebd53af8b0def59c2426a2f618a54198"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 14600,
+      "walkSpeed": 0.271,
+      "expressions": [
+        {
+          "label": "Undrende",
+          "clip": "curious",
+          "at": 0.48
+        },
+        {
+          "label": "Lytter",
+          "clip": "curious",
+          "at": 0.22
+        },
+        {
+          "label": "Skvett",
+          "clip": "startle",
+          "at": 0.24
+        },
+        {
+          "label": "Fokus",
+          "clip": "bite",
+          "at": 0.31
+        },
+        {
+          "label": "Treff",
+          "clip": "bite",
+          "at": 0.46
+        },
+        {
+          "label": "Lukkede øyne",
+          "clip": "idle",
+          "at": 0.325
+        },
+        {
+          "label": "Blikk opp",
+          "clip": "takeoff",
+          "at": 0.34
+        },
+        {
+          "label": "Før landing",
+          "clip": "landing",
+          "at": 0.46
+        }
+      ],
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "curious",
+          "seconds": 3,
+          "loop": false
+        },
+        {
+          "name": "startle",
+          "seconds": 1.5,
+          "loop": false
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        },
+        {
+          "name": "takeoff",
+          "seconds": 1.6,
+          "loop": false
+        },
+        {
+          "name": "hover",
+          "seconds": 1.6,
+          "loop": true
+        },
+        {
+          "name": "flight",
+          "seconds": 2.4,
+          "loop": true
+        },
+        {
+          "name": "glide",
+          "seconds": 2.4,
+          "loop": true
+        },
+        {
+          "name": "landing",
+          "seconds": 1.6,
+          "loop": false
+        }
+      ],
+      "review": {
+        "key": "classic-baby-base@3",
+        "sha256": "b9ee9d84ef1768ae20e58808b0a968f152ca648c0e1487db64803f06b45d286b",
+        "author": "ChatGPT · Classic Evolution",
+        "reviewer": "skycritic",
+        "attempts": 2,
+        "status": "approved",
+        "technical": true,
+        "visual": true,
+        "reason": "Baby beholder det runde hodet, de store potene og det åpne blikket. Tre små slag i svev. Trekvart forfra viser vingene best. Fra siden blir nedslaget svært smalt.",
+        "evidence": "Fem flyklipp mot stilarket og v2 i Three fra fem vinkler. 927 prøver ved ca. 96 Hz uten selvkryss i hvert skall. Sjekket 18 skjøter og potekontakt. Seks bakkeklipp uendret. Ingen glTF-feil. 2K gjenstår på telefon."
+      }
+    },
+    {
       "id": "classic-young-base",
       "version": 1,
       "status": "draft",
@@ -794,6 +927,139 @@
         "visual": true,
         "reason": "Slankere hode og raskere retur gir et annet uttrykk enn Baby. To små tenner, blikk og bryn holder ved bitt og skvett. Se tennene i nærbilde. Mykere overgang i pannen reduserte lokal strekk.",
         "evidence": "Seks klipp mot v1 og stilark i Three.js. Blunk, tre bittvinkler og helfigur. 1 326 målinger ved 96 Hz uten selvkryss i hvert skall, 539 gjentatt uavhengig. Største kantstrekk 1,878 × hvile. Ingen glTF-feil. 2K gjenstår på telefon."
+      }
+    },
+    {
+      "id": "classic-young-base",
+      "version": 3,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "young",
+      "variant": "base",
+      "length": 3.5,
+      "file": {
+        "sha256": "3becaf835444a99e484eaca48a2dae999eea964a87616174521a370b7e19041d",
+        "bytes": 1889464
+      },
+      "source": {
+        "sha256": "f1484e132a6dc51a196e152c617888a7b4ce9ae8428ef80a1a0ba05b21adac1c"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 13450,
+      "walkSpeed": 0.554,
+      "expressions": [
+        {
+          "label": "Undrende",
+          "clip": "curious",
+          "at": 0.48
+        },
+        {
+          "label": "Lytter",
+          "clip": "curious",
+          "at": 0.22
+        },
+        {
+          "label": "Skvett",
+          "clip": "startle",
+          "at": 0.24
+        },
+        {
+          "label": "Fokus",
+          "clip": "bite",
+          "at": 0.31
+        },
+        {
+          "label": "Treff",
+          "clip": "bite",
+          "at": 0.46
+        },
+        {
+          "label": "Lukkede øyne",
+          "clip": "idle",
+          "at": 0.325
+        },
+        {
+          "label": "Blikk opp",
+          "clip": "takeoff",
+          "at": 0.34
+        },
+        {
+          "label": "Før landing",
+          "clip": "landing",
+          "at": 0.46
+        }
+      ],
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "curious",
+          "seconds": 3,
+          "loop": false
+        },
+        {
+          "name": "startle",
+          "seconds": 1.5,
+          "loop": false
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        },
+        {
+          "name": "takeoff",
+          "seconds": 1.6,
+          "loop": false
+        },
+        {
+          "name": "hover",
+          "seconds": 1.6,
+          "loop": true
+        },
+        {
+          "name": "flight",
+          "seconds": 2.4,
+          "loop": true
+        },
+        {
+          "name": "glide",
+          "seconds": 2.4,
+          "loop": true
+        },
+        {
+          "name": "landing",
+          "seconds": 1.6,
+          "loop": false
+        }
+      ],
+      "review": {
+        "key": "classic-young-base@3",
+        "sha256": "3becaf835444a99e484eaca48a2dae999eea964a87616174521a370b7e19041d",
+        "author": "ChatGPT · Classic Evolution",
+        "reviewer": "skycritic",
+        "attempts": 3,
+        "status": "approved",
+        "technical": true,
+        "visual": true,
+        "reason": "Lengre hals og bredere, roligere svev enn Baby. Mindre strekk mellom vingefestene etter justering. Frembeina kan prøves litt mer bøyd i glideflukt.",
+        "evidence": "Fem flyklipp mot stilarket og v2 i Three fra fem vinkler. 927 prøver ved ca. 96 Hz uten selvkryss i hvert skall. Sjekket 18 skjøter og potekontakt. Seks bakkeklipp uendret. Ingen glTF-feil. 2K gjenstår på telefon."
       }
     },
     {

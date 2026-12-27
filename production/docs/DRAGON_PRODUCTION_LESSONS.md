@@ -5,6 +5,21 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Still inn lav, bred og høy vinge for hver kropp. Mål fri vinge mot hode, lår og gulv. Følg retningen mellom nære punkter på begge duker også rett etter toppunktet.</summary>
+<p>På Classic Baby v3 ga en bane lenger bak bedre plass til hodet. Høyre duk foldet seg fortsatt. Med kontroll på begge sider var minste klaring til hodet 0,030 modellenheter og ingen selvkryss ble målt i 927 prøver.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Mål begge vinger i samme positur. Lokaliser den mest strukne kanten også mellom festene. Kontroller vingespennet etter hver endring.</summary>
+<p>På Classic Juvenile v3 trakk vingene i samme ryggkant. Litt mindre avstand mellom festene i lav og bred stilling senket største strekk fra 2,12 til 1,86 ganger hvilelengden. Vingespennet nådde 3,71 i svev.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Mål høyde og glid per pote mens dyret bærer vekt. Sjekk posisjon og hastighet på hver side av alle klippgrenser. Vent på grensen før ordinært bytte.</summary>
+<p>På Classic Baby og Juvenile v3 var største posisjonsavvik under 0,000002 enheter ved 18 skjøter. Fra glid til aktiv flukt kunne endringen i fart tilsvare omtrent én piksel ved 65 pikslers kroppshøyde og 60 bilder/s.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Følg tekstursømmene gjennom iris. Ved flere øyer, flytt sammenfallende punkter likt i hvilekoordinater. Knytt øyeakse, lokkfarge og portrettutsnitt til nøyaktig eksport. Test med blikket tilbake i ro, også etter spoling.</summary>
 <p>På Classic Baby og Juvenile v2 ga forskyvning i teksturen hakk ved sømmene. Med lokal øyeakse var hvilebildet pikselidentisk med originalen i Mesa og ingen lyse punkter sto igjen i de fire målte øyefeltene ved blunk.</p>
 </details>
