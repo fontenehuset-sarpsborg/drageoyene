@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-upper-body-clearance",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["overkropp", "nakkebredde", "skulderbredde", "ryggbredde", "muskelspill"],
+      "lesson": "La huden rundt vingefestet stå i ro også der vingen bare har svært liten innvirkning. La ryggens bredde avta før utsiden av låret og sjekk vingen en tredel ut i slaget.",
+      "evidence": "På Classic fikk vi først treff ved vingefestet og senere mot låret. Etter retting ga 3 276 sammenligninger mot Muskelsystem 2.0 ingen nye treff. Se apps/classic-mantle/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-muscles-pose",
       "date": "2026-12-27",
       "kind": "worked",

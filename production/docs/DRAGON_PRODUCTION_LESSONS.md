@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · La huden rundt vingefestet stå i ro også der vingen bare har svært liten innvirkning. La ryggens bredde avta før utsiden av låret og sjekk vingen en tredel ut i slaget.</summary>
+<p>På Classic fikk vi først treff ved vingefestet og senere mot låret. Etter retting ga 3 276 sammenligninger mot Muskelsystem 2.0 ingen nye treff. Se apps/classic-mantle/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Prøv minste bryst med største skuldre og underarmer i gange. Demp motsatte ytterverdier sammen og sjekk folden mellom bryst og forbein i nærbilde.</summary>
 <p>En flate snudde seg i gange ved motsatte valg selv om alle tre forvalgene så hele ut. Etter retting fant vi ingen nye treff eller vrengte flater i 4 524 sammenligninger. Enkelte korte kanter strakk seg fortsatt opptil 79 %. Se apps/classic-muscles/README.md.</p>
 </details>
