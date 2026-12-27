@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { attachFace } from '../apps/playground/face.ts'
+import { attachFace, portraitFrame } from '../apps/playground/face.ts'
 import assets from '../data/assets.json' with { type: 'json' }
 import profiles from '../data/eyelids.json' with { type: 'json' }
 
@@ -251,4 +251,69 @@ test('eyes follow lift and touchdown and reset at every flight boundary', () => 
     }
   }
   face.dispose()
+})
+
+test('each younger face follows its own head and keeps the painted iris across texture seams', () => {
+  const panes = []
+  for (const stage of ['baby', 'young']) {
+    const versions = assets.assets.filter((a) => a.id === `classic-${stage}-base`)
+    const first = versions.find((a) => a.version === 1)
+    const next = versions.find((a) => a.version === 2)
+    assert.ok(first && next)
+    assert.equal(first.source.sha256, next.source.sha256)
+    assert.equal(Object.hasOwn(profiles, first.file.sha256), false)
+    const shape = profiles[next.file.sha256 as keyof typeof profiles]
+    assert.ok('socket' in shape && 'portrait' in shape)
+    assert.equal(shape.gaze, true)
+    assert.equal(shape.browMotion, true)
+    assert.ok(Math.abs(Math.hypot(...shape.socket.slice(0, 2)) - 1) < 0.01)
+    const at = portraitFrame(shape)
+    assert.ok(at.scale > 0 && at.scale < 1 && Math.abs(at.y - (shape.center[1] ?? NaN)) < 0.1)
+    assert.equal(next.clips.find((c) => c.name === 'idle')?.seconds, 6)
+    assert.equal(next.clips.find((c) => c.name === 'bite')?.hitAt, 0.46)
+    for (const name of ['curious', 'startle', 'bite', 'idle'])
+      assert.ok(next.expressions?.some((p) => p.clip === name))
+    const { mesh } = fixture()
+    const material = mesh.material
+    const key = material.customProgramCacheKey()
+    const face = attachFace(mesh, shape)
+    const shader = {
+      uniforms: {},
+      vertexShader: T.ShaderLib.standard.vertexShader,
+      fragmentShader: T.ShaderLib.standard.fragmentShader,
+    } as T.WebGLProgramParametersWithUniforms
+    material.onBeforeCompile(shader, {} as T.WebGLRenderer)
+    assert.match(shader.vertexShader, /eyeLook/)
+    assert.match(shader.vertexShader, /vDepth/)
+    assert.doesNotMatch(shader.fragmentShader, /irisUV/)
+    assert.deepEqual(shader.uniforms.socket?.value.toArray(), shape.socket)
+    panes.push({ face, shader, at, material, key })
+  }
+  const [baby, young] = panes
+  assert.ok(baby && young)
+  assert.ok(baby.at.x < young.at.x && baby.at.y < young.at.y)
+  baby.face.pose('idle', 0.325)
+  young.face.pose('curious', 0.1)
+  assert.equal(baby.shader.uniforms.blinkAmount?.value, 1)
+  assert.equal(young.shader.uniforms.blinkAmount?.value, 0)
+  assert.ok(young.shader.uniforms.eyeLook?.value.x > 0)
+  for (const { face, shader, material, key } of panes) {
+    face.pose('startle', 1)
+    assert.equal(shader.uniforms.eyeLook?.value.length(), 0)
+    assert.equal(shader.uniforms.blinkAmount?.value, 0)
+    face.dispose()
+    assert.equal(material.customProgramCacheKey(), key)
+  }
+})
+
+test('adult portraits keep their old framing even if a supplied crop is invalid', () => {
+  assert.deepEqual(portraitFrame(profile), { x: 2.2, y: 3.12, scale: 1 })
+  const adult = { center: [2.516, 3.488], radii: [0.286, 0.188], side: 0.13, slope: -0.57, color: '#ce422c' }
+  for (const portrait of [undefined, [], [1, 2, 0], [1, NaN, 2]]) {
+    assert.deepEqual(portraitFrame(portrait ? { ...adult, portrait } : adult), {
+      x: 2.2,
+      y: 3.488 - 0.105,
+      scale: 1,
+    })
+  }
 })

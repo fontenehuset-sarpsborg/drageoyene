@@ -33,6 +33,11 @@ export function judgeFacts(facts,profile,bytes){
     const [x,y,z]=facts.box.size,big=Math.max(x,y,z)
     add('size','info','fact','Mål, bredde × høyde × dybde',n(x)+' × '+n(y)+' × '+n(z)+' enheter'+(facts.box.exact?'':' (oppgitt av filen, ikke kontrollert)'),facts.box.size)
     if(!(big>0))add('scale','failed','error','Skala','Modellen har ingen utstrekning.')
+    else if(profile.id==='dragon'&&facts.bones>0&&profile.rigLength){
+      // Same snout-to-tail axis and tolerance as production/src/assets/validate.ts.
+      const target=profile.rigLength,wrong=Math.abs(x-target)>.5
+      add('scale',wrong?'warning':'passed',wrong?'advice':'fact','Lengde','Modellen er '+n(x)+' enheter lang. Målet for alderen er '+n(target)+'.'+(wrong?' Sjekk skalaen før eksport.':''),x,target)
+    }
     else if(profile.id==='dragon'&&(big<2.5||big>15))add('scale','warning','advice','Størrelse','Modellen er '+n(big)+' enheter. Spillets drager er rundt 5 til 7, så den må gjøres omtrent '+(big<6?n(Math.round(60/big)/10)+' ganger større.':n(Math.round(big/.6)/10)+' ganger mindre.'),big)
     else if(big>100||big<.05)add('scale','warning','advice','Skala','Modellen er '+n(big)+' enheter på det største. Spillets drager er rundt 5 til 7. Skalaen er trolig feil.',big)
     else add('scale','passed','fact','Skala','Største mål er '+n(big)+' enheter. Spillets drager er rundt 5 til 7.',big)

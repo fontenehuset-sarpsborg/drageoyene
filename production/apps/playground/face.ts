@@ -5,6 +5,19 @@ import { attachSmile } from './smile.ts'
 
 export type Face = Eyelids | { profile: string }
 
+// Bind-space target and camera scale. Follow the head bone even in a paused pose.
+export function portraitFrame(shape?: Face) {
+  if (shape && 'center' in shape) {
+    const at = shape.portrait
+    const [x = NaN, y = NaN, scale = NaN] = at ?? []
+    if (at?.length === 3 && [x, y, scale].every(Number.isFinite) && scale > 0) {
+      return { x, y, scale }
+    }
+    return { x: 2.2, y: (shape.center[1] ?? 3.225) - 0.105, scale: 1 }
+  }
+  return { x: 2.2, y: 3.12, scale: 1 }
+}
+
 // Lift baked shadows in the ivory paint without brightening the mouth.
 // Values here operate on linear RGB before the scene lights are applied.
 export function finishPaint(material: T.MeshStandardMaterial) {

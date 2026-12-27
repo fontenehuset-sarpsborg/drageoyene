@@ -10,6 +10,9 @@ export type Eyelids = {
   color: string
   gaze?: boolean
   browMotion?: boolean
+  // Optional portrait focus (x, y, scale) and local eye basis (x, z, pupil u, v).
+  portrait?: number[]
+  socket?: number[]
 }
 
 const uniform = <V>(value: V): T.IUniform<V> => ({ value })
@@ -59,7 +62,9 @@ export function eyelids(
 ) {
   const before = material.onBeforeCompile
   const key = material.customProgramCacheKey
-  if (look) material.customProgramCacheKey = () => 'painted-iris-v1'
+  const socket = shape.socket
+  if (socket) material.customProgramCacheKey = () => (look ? 'socket-iris-v1' : 'socket-lids-v1')
+  else if (look) material.customProgramCacheKey = () => 'painted-iris-v1'
   material.onBeforeCompile = (shader) => {
     shader.uniforms.blinkAmount = amount
     if (look) shader.uniforms.eyeLook = look
@@ -69,8 +74,11 @@ export function eyelids(
     shader.uniforms.eyeAxis = uniform(new T.Vector2(c, s))
     shader.uniforms.eyeOrigin = uniform(new T.Vector3(shape.center[0], shape.center[1], shape.side))
     shader.uniforms.eyeRadii = uniform(new T.Vector2(shape.radii[0], shape.radii[1]))
+    if (socket) shader.uniforms.socket = uniform(new T.Vector4().fromArray(socket))
     shader.vertexShader =
       `
+       ${socket ? socketVars : ''}
+       ${socket && look ? 'uniform vec3 eyeLook;' : ''}
        uniform vec2 eyeAxis, eyeRadii;
        uniform vec3 eyeOrigin;
        varying vec3 vLid;
@@ -79,13 +87,14 @@ export function eyelids(
         '#include <begin_vertex>',
         `
        #include <begin_vertex>
-       vec2 offset = position.xy - eyeOrigin.xy;
-       vLid = vec3(vec2(dot(offset, eyeAxis), dot(offset, vec2(-eyeAxis.y,eyeAxis.x))) / eyeRadii, position.z);
+       ${socket ? socketVertex : paintedVertex}
+       ${socket && look ? moveIris : ''}
      `,
       )
     shader.fragmentShader =
       `
-       ${look ? 'uniform vec3 eyeLook;' : ''}
+       ${socket ? socketVars : ''}
+       ${look && !socket ? 'uniform vec3 eyeLook;' : ''}
        uniform float blinkAmount;
        uniform vec3 lidColor, eyeOrigin;
        varying vec3 vLid;
@@ -93,21 +102,8 @@ export function eyelids(
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
-       ${look ? gazeMap : '#include <map_fragment>'}
-       if (blinkAmount > 0.0 && abs(vLid.z) > eyeOrigin.z && dot(vLid.xy,vLid.xy) < 1.0) {
-          float x = vLid.x, y = vLid.y;
-          float mask = 1.0 - smoothstep(0.72,1.0,length(vLid.xy));
-          float arc = -0.24 + 0.35*x*x;
-          float span = sqrt(1.0-x*x);
-          float top = mix(span,arc,blinkAmount);
-          float lower = mix(-span,arc,blinkAmount);
-          float cover = smoothstep(-.055,.055,max(y-top,lower-y));
-          float crease = 1.0 - smoothstep(.01,.115,abs(y-top)+.11*x*x);
-          vec3 lid = lidColor * (0.88 + 0.18*y + .18*x);
-          vec3 surface = mix(diffuseColor.rgb,lid,cover);
-          surface = mix(surface,vec3(.045,.008,.007),crease);
-          diffuseColor.rgb = mix(diffuseColor.rgb,surface,mask*smoothstep(0.0,.17,blinkAmount));
-       }
+       ${look && !socket ? gazeMap : '#include <map_fragment>'}
+       ${socket ? socketLids : paintedLids}
      `,
       )
   }
@@ -308,4 +304,70 @@ const gazeMap = `
   #define vMapUv irisUV
   #include <map_fragment>
   #undef vMapUv
+`
+
+const paintedVertex = `
+  vec2 offset = position.xy - eyeOrigin.xy;
+  vLid = vec3(vec2(dot(offset, eyeAxis), dot(offset, vec2(-eyeAxis.y,eyeAxis.x))) / eyeRadii, position.z);
+`
+
+const paintedLids = `
+  if (blinkAmount > 0.0 && abs(vLid.z) > eyeOrigin.z && dot(vLid.xy,vLid.xy) < 1.0) {
+     float x = vLid.x, y = vLid.y;
+     float mask = 1.0 - smoothstep(0.72,1.0,length(vLid.xy));
+     float arc = -0.24 + 0.35*x*x;
+     float span = sqrt(1.0-x*x);
+     float top = mix(span,arc,blinkAmount);
+     float lower = mix(-span,arc,blinkAmount);
+     float cover = smoothstep(-.055,.055,max(y-top,lower-y));
+     float crease = 1.0 - smoothstep(.01,.115,abs(y-top)+.11*x*x);
+     vec3 lid = lidColor * (0.88 + 0.18*y + .18*x);
+     vec3 surface = mix(diffuseColor.rgb,lid,cover);
+     surface = mix(surface,vec3(.045,.008,.007),crease);
+     diffuseColor.rgb = mix(diffuseColor.rgb,surface,mask*smoothstep(0.0,.17,blinkAmount));
+  }
+`
+
+// Use the socket's tangent in the XZ plane. On these younger heads, both eyes
+// face forwards. An XY mask alone misses the pupil or paints the muzzle.
+const socketVars = `
+  uniform vec4 socket;
+  varying float vDepth;
+`
+const socketVertex = `
+  vec3 offset = vec3(position.xy,abs(position.z)) - eyeOrigin;
+  float along = dot(offset.xz,socket.xy);
+  vLid = vec3(along / eyeRadii.x, (offset.y - along * eyeAxis.y) / eyeRadii.y, position.z);
+  vDepth = dot(offset.xz,vec2(-socket.y,socket.x)) / eyeRadii.x;
+`
+
+// A pupil crosses multiple UV islands here. Displace the same bind-space
+// points on both sides of each seam, without touching the texture coordinates.
+const moveIris = `
+  if (abs(vDepth) < .38 && dot(vLid.xy,vLid.xy) < 1.) {
+    float iris = 1. - smoothstep(.33,.91,length(vLid.xy - socket.zw));
+    float edge = 1. - smoothstep(.57,.93,length(vLid.xy));
+    float side = sign(position.z);
+    vec2 slide = vec2(-side * eyeLook.x * .084,eyeLook.y * .076) * eyeRadii * iris * edge;
+    transformed += vec3(socket.x * slide.x, slide.y, side*socket.y*slide.x);
+  }
+`
+const socketLids = `
+  if (blinkAmount > 0.0 && abs(vDepth) < .65 && dot(vLid.xy,vLid.xy) < 1.7) {
+    float x = vLid.x, y = vLid.y;
+    float mask = (1. - smoothstep(.93,1.10,sqrt(length(vLid.xy*vLid.xy)))) * (1. - smoothstep(.25,.42,abs(vDepth)));
+    // Keep the golden brow exposed while covering the painted catchlight.
+    float gold = smoothstep(.19,.4,diffuseColor.g) * (1. - smoothstep(.04,.13,diffuseColor.b));
+    mask *= 1. - gold*smoothstep(.60,.72,y);
+    float arc = -.16 + .34*x*x;
+    float span = sqrt(max(0.,1.-x*x));
+    float top = mix(span,arc,blinkAmount);
+    float lower = mix(-span,arc,blinkAmount);
+    float cover = smoothstep(-.04,.04,max(y-top,lower-y));
+    float crease = 1. - smoothstep(.027,.108,abs(y-top)+.086*x*x);
+    vec3 lid = lidColor * (.94 + .10*y + .11*x);
+    vec3 surface = mix(diffuseColor.rgb,lid,cover);
+    surface = mix(surface,vec3(.038,.006,.006),crease);
+    diffuseColor.rgb = mix(diffuseColor.rgb,surface,mask*smoothstep(0.,.17,blinkAmount));
+  }
 `
