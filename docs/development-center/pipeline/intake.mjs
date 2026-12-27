@@ -39,6 +39,7 @@ function inWorker(job){
 // against every Classic age export in production/data/assets.json.
 function versionProfile(ws,v,cat){
   const profile=profileFor(ws,cat)
+  if(v.productionKey)profile.animations=['idle','walk','bite','flap']
   if(cat==='architecture'&&v.category===cat&&v.arch==='classic'&&!v.species&&
     (v.age==='baby'||v.age==='young')&&/^classic-(baby|young)-base@[1-9]\d*$/.exec(v.productionKey)?.[1]===v.age&&
     v.files?.length===1&&mainFile(v)?.ext==='glb')profile.rigLength=v.age==='baby'?2:3.5
@@ -50,7 +51,6 @@ function versionProfile(ws,v,cat){
 export async function control(ws,v,cat,use){
   const format=formatOf(v);if(format==='source')return null
   const {main,model,beside}=await filesFor(ws,v),profile=versionProfile(ws,v,cat),ext=main.ext
-  if(v.productionKey)profile.animations=['idle','walk','bite','flap']
   const job=async()=>({ext,profile:JSON.parse(JSON.stringify(profile)),bytes:new Uint8Array(await model.arrayBuffer()),files:new Map(await Promise.all([...beside].map(async([n,b])=>[n,new Uint8Array(await b.arrayBuffer())])))})
   let report
   if(format==='direct')try{report=await inWorker(await job())}catch(e){if(e.message!=='worker')throw e;report=await validate(await job())}

@@ -181,12 +181,15 @@ test('only registered Classic age rigs use their own body length, even after rec
     const record={lab:'assets',category:'architecture',arch:'classic',age,productionKey:'classic-'+age+'-base@2',
       files:[{hash:hash('a'),ext:'glb',role:'model'}],...patch}
     const v=await ws.save('version',record)
-    const facts={...seed.facts,bones,box:{min:[-x/2,0,-1],max:[x/2,2,1],size:[x,2,2],exact:true}}
+    const animations=['idle','walk','bite','flap'].map(name=>({name,seconds:1}))
+    const facts={...seed.facts,animations,bones,box:{min:[-x/2,0,-1],max:[x/2,2,1],size:[x,2,2],exact:true}}
     await ws.save('evidence',{lab:'assets',version:v.id,kind:'auto',result:'pass',content:await contentHash(v),report:{...seed,facts}})
     await refresh(ws)
     assert.equal(await rejudge(ws,v,v.category),true)
     await refresh(ws)
-    return reportOf(ws,v).findings.find(f=>f.id==='scale')
+    const {findings}=reportOf(ws,v)
+    if(bones)assert.equal(findings.some(f=>f.id==='moves'),!record.productionKey,'rechecking must keep the original clip requirements')
+    return findings.find(f=>f.id==='scale')
   }
   for(const age of ['baby','young']){
     const rigs=catalogue.filter(m=>m.id==='classic-'+age+'-base')

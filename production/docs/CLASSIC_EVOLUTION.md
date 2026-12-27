@@ -1,6 +1,6 @@
 # Classic Evolution · fra konsept til uttrykk
 
-**[Åpne Baby og Juvenile v2 sammen](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2)** eller gå til [arbeidsoppskriften](#oppskrift-for-neste-drage). Begge er testversjoner. Nærbildet følger hodet, mens helfigur viser størrelsesforskjellen.
+**[Åpne Baby og Juvenile v2 sammen](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2)** eller gå til [arbeidsoppskriften](#oppskrift-for-neste-drage). Begge er testversjoner. Nærbildet følger hodet. I helfigur får begge samme plass i bildet, slik at du kan sammenligne proporsjoner og kroppsspråk.
 
 ## Konsept 1.0
 
