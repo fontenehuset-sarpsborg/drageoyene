@@ -2,11 +2,13 @@
 // the four-part adult when its private file is not available.
 import * as T from 'three'
 import { profiles } from '../../dragon-creator-model/index.mjs'
+import { register } from '../features.mjs'
 import { start } from '../main.mjs'
 import { assemble } from '../stage.mjs'
 
-window.app = start(document.getElementById('app'))
+window.app = await start(document.getElementById('app'))
 window.THREE = T
+window.register = register
 
 // Simulated: a plain adult body plus simple shapes in the index ranges the
 // model contract reserves for horns, mane, ridge and tail tip.

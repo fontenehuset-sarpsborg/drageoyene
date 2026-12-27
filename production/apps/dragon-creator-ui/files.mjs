@@ -71,25 +71,28 @@ async function store(mode) {
   done.catch(() => {})
   return { db, files: work.objectStore('files'), done }
 }
-/** Each call answers false or an empty map where the browser has no lasting storage. */
+/** Each call answers false or an empty list where the browser has no lasting storage. */
 export const shelf = {
-  async load() {
+  /** What is kept here, without reading the models themselves. */
+  async names() {
     try {
       const { db, files } = await store('readonly')
-      const [keys, values] = await Promise.all([wait(files.getAllKeys()), wait(files.getAll())])
+      const keys = await wait(files.getAllKeys())
       db.close()
-      const out = new Map()
-      for (const [i, key] of keys.entries()) {
-        const bytes = values[i]
-        const known =
-          key === 'texture' ||
-          profiles.find((p) => p.id === key)?.sha256 === (await digest(new Uint8Array(bytes)))
-        if (known) out.set(key, bytes)
-      }
-      return out
+      return keys.filter((k) => k === 'texture' || profiles.some((p) => p.id === k))
     } catch {
-      return new Map()
+      return []
     }
+  },
+  /** One file, checked again by content. Throws when it is gone or not what it was. */
+  async one(id) {
+    const { db, files } = await store('readonly')
+    const bytes = await wait(files.get(id))
+    db.close()
+    if (!bytes) throw new RangeError('Missing file')
+    const sha256 = profiles.find((p) => p.id === id)?.sha256
+    if (sha256 && sha256 !== (await digest(new Uint8Array(bytes)))) throw new RangeError('Changed file')
+    return bytes
   },
   async save(found) {
     try {

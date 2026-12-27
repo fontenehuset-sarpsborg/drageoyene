@@ -1,12 +1,23 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { bindClassic, controlAt, defaults, profiles, uniformScale } from '../dragon-creator-model/index.mjs'
-import { fit, hull } from './camera.mjs'
-import { follows, partOf } from './labels.mjs'
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { bindClassic, controlAt, profiles, uniformScale } from '../dragon-creator-model/index.mjs'
+import { basis, fit, hull } from './camera.mjs'
+import { categoryOf, follows, modulesFor } from './features.mjs'
 
 const fov = 24
 // Three quarters from the front: narrow enough to fill an upright phone.
 const home = 0.98
+// The side each part is best seen from when it is picked in the menu.
+const best = {
+  tail: { yaw: 2.35, pitch: 0.2 },
+  ridge: { yaw: 1.75, pitch: 0.42 },
+  mane: { yaw: 1.5, pitch: 0.2 },
+  horn: { yaw: 0.8, pitch: 0.16 },
+  wing: { yaw: home, pitch: 0.2 },
+  body: { yaw: 0.7, pitch: 0.1 },
+  leg: { yaw: 0.9, pitch: 0.08 },
+}
 const settle = (dt, speed) => 1 - Math.exp(-dt * speed)
 const clamp = T.MathUtils.clamp
 // How strongly the chosen part stays marked.
@@ -52,14 +63,18 @@ async function build(bytes, profile, textureBytes) {
   return assemble(data.scene, mesh, data.animations, profile, map)
 }
 
-export function assemble(scene, mesh, animations, profile, map = null) {
+export function assemble(scene, mesh, animations, profile, map = null, twin = false) {
+  // An untouched copy, made before the model is bound. A second figure for
+  // comparisons grows from it without reading the file again.
+  const plain = clone(scene)
   const wrapper = new T.Group()
   wrapper.add(scene)
   wrapper.updateMatrixWorld(true)
   const controller = bindClassic(mesh, profile)
+  const added = modulesFor(profile).map((m) => [m.id, m.attach({ mesh, profile, scene, THREE: T })])
   const geometry = mesh.geometry
   const count = geometry.attributes.position.count
-  const region = Array.from({ length: count }, (_, i) => partOf(controlAt(mesh, profile.id, i)))
+  const region = Array.from({ length: count }, (_, i) => categoryOf(controlAt(mesh, profile.id, i)))
   const glow = new T.BufferAttribute(new Float32Array(count), 1)
   glow.setUsage(T.DynamicDrawUsage)
   geometry.setAttribute('glow', glow)
@@ -95,7 +110,7 @@ export function assemble(scene, mesh, animations, profile, map = null) {
     ? paint(new T.MeshStandardMaterial({ map, roughness: 0.78, metalness: 0, side: T.DoubleSide }))
     : null
   const clay = paint(new T.MeshStandardMaterial({ color: 0xc9c4bd, roughness: 0.82, side: T.DoubleSide }))
-  mesh.material.dispose()
+  if (!twin) mesh.material.dispose()
   mesh.material = color ?? clay
   mesh.castShadow = true
   mesh.receiveShadow = true
@@ -106,7 +121,7 @@ export function assemble(scene, mesh, animations, profile, map = null) {
 
   function mark(id) {
     const a = glow.array
-    if (!id || id === 'body') a.fill(id ? 0.55 : 0)
+    if (!id || id === 'all') a.fill(0)
     else {
       let from = Float32Array.from(region, (r) => (r === id ? 1 : 0))
       const index = geometry.index.array
@@ -133,6 +148,12 @@ export function assemble(scene, mesh, animations, profile, map = null) {
     scene,
     mesh,
     controller,
+    added,
+    twin,
+    spare: () => {
+      const copy = clone(plain)
+      return assemble(copy, copy.getObjectByName(mesh.name), animations, profile, map, true)
+    },
     animations,
     mixer,
     actions,
@@ -196,11 +217,16 @@ export function createStage(canvas, { reduced = false } = {}) {
   const dragons = new Map()
   let dragon = null
   let state = null
-  let original = false
   let clay = false
   let clip = 'idle'
   let playing = !reduced
   let selected = null
+  // A second dragon beside or behind the first: { dragon, state, mode, split }.
+  let versus = null
+  // Hidden behind a full page: nothing moves until it is seen again.
+  let resting = false
+  // The menu walked round the dragon, not a finger. Then the menu walks back too.
+  let walked = false
   let window = { left: -0.94, right: 0.94, bottom: -0.3, top: 0.8 }
   let aspect = 1
   const view = { yaw: home, pitch: 0.13, zoom: 1 }
@@ -217,41 +243,68 @@ export function createStage(canvas, { reduced = false } = {}) {
   let aim = null
   let era = 0
   let measured = ''
+  let sized = ''
   const events = { frame: null, clip: null }
 
-  const pose = () => {
-    dragon.controller.afterPose()
-    dragon.wrapper.updateMatrixWorld(true)
-    dragon.hips.getWorldPosition(contact.position)
-    const lift = contact.position.y / (dragon.rest * dragon.wrapper.scale.x) - 1
-    contact.position.y = 0.004
-    contact.scale.setScalar(dragon.rest * dragon.wrapper.scale.x * 2.6)
-    contact.material.opacity = 0.34 * clamp(1 - lift * 1.4, 0, 1)
+  const toState = (draft) => ({ size: draft.size, values: draft.recipe.values, extras: draft.extras })
+  const pose = (d = dragon) => {
+    d.controller.afterPose()
+    for (const [, m] of d.added) m.afterPose?.()
+    d.wrapper.updateMatrixWorld(true)
+  }
+  const unpose = (d = dragon) => {
+    for (const [, m] of d.added) m.beforePose?.()
+    d.controller.beforePose()
   }
   const repose = (dt = 0) => {
-    dragon.controller.beforePose()
+    unpose()
     dragon.mixer.update(dt)
     pose()
   }
+  function ground(d) {
+    d.hips.getWorldPosition(contact.position)
+    const tall = d.rest * d.wrapper.scale.x
+    const lift = contact.position.y / tall - 1
+    contact.position.y = 0.004
+    contact.scale.setScalar(tall * 2.6)
+    contact.material.opacity = 0.34 * clamp(1 - lift * 1.4, 0, 1)
+  }
+  function give(d, to) {
+    d.wrapper.scale.setScalar(uniformScale(to.size))
+    d.controller.apply(to.values)
+    for (const [id, m] of d.added) m.apply(to.extras?.[id]?.values ?? null)
+  }
   function shape() {
     if (!dragon || !state) return
-    const size = original ? 0 : state.size
-    dragon.wrapper.scale.setScalar(uniformScale(size))
-    dragon.controller.apply(original ? defaults(dragon.profile.id) : state.values)
+    give(dragon, state)
     repose()
     dirty = true
+  }
+  // The second dragon always stands at the same point of the same movement.
+  function follow() {
+    const d = versus.dragon
+    const action = d.actions.get(clip) ?? d.actions.get('idle')
+    unpose(d)
+    if (!action.isRunning()) {
+      d.mixer.stopAllAction()
+      action.reset().setEffectiveWeight(1).play()
+    }
+    const lead = dragon.actions.get(clip)
+    action.time = clamp(lead.time / lead.getClip().duration, 0, 0.9999) * action.getClip().duration
+    d.mixer.update(0)
+    pose(d)
   }
 
   // The frame for a movement is fixed: largest size, widest wings, longest
   // parts. A size change is then visible instead of being zoomed away.
-  function frame(name) {
+  function frame(name, dragon) {
     const both = [name, follows[name]].filter((n) => n && dragon.actions.has(n))
     const all = both.map((n) => {
       if (dragon.frames.has(n)) return dragon.frames.get(n)
       const { controller, mesh, wrapper, mixer, actions } = dragon
       const kept = controller.snapshot().values
       const scale = wrapper.scale.x
-      const current = actions.get(clip)
+      const current = actions.get(clip) ?? actions.get('idle')
       const time = current.time
       const out = []
       const v = new T.Vector3()
@@ -259,40 +312,70 @@ export function createStage(canvas, { reduced = false } = {}) {
       const step = Math.max(1, Math.floor(count / 1400))
       wrapper.scale.setScalar(uniformScale(1))
       const ends = Object.fromEntries(dragon.profile.controls.map((k) => [k, k === 'wingFold' ? -1 : 1]))
-      controller.beforePose()
+      unpose(dragon)
       mixer.stopAllAction()
       const action = actions.get(n)
       action.reset().setEffectiveWeight(1).play()
       for (const set of [ends, { ...ends, hornWidth: -1, wingFold: 0, wingSpan: 0 }]) {
         controller.apply(Object.fromEntries(dragon.profile.controls.map((k) => [k, set[k]])))
         for (let i = 0; i < 9; i++) {
-          controller.beforePose()
+          unpose(dragon)
           action.time = (action.getClip().duration * i) / 9
           mixer.update(0)
-          pose()
+          pose(dragon)
           for (let k = i % step; k < count; k += step) {
             mesh.getVertexPosition(k, v).applyMatrix4(mesh.matrixWorld)
             out.push(v.x, v.y, v.z)
           }
         }
       }
-      controller.beforePose()
+      unpose(dragon)
       mixer.stopAllAction()
       current.reset().setEffectiveWeight(1).play()
       current.time = time
       wrapper.scale.setScalar(scale)
       controller.apply(kept)
       mixer.update(0)
-      pose()
+      pose(dragon)
       const points = hull(out)
       dragon.frames.set(n, points)
       return points
     })
     return all.length === 1 ? all[0] : Float32Array.from([...all[0], ...all[1]])
   }
+  /** Two known dragons need no room for the largest one. Only for this movement. */
+  function outline(d) {
+    const out = []
+    const v = new T.Vector3()
+    const action = d.actions.get(clip) ?? d.actions.get('idle')
+    const time = action.time
+    unpose(d)
+    d.mixer.stopAllAction()
+    action.reset().setEffectiveWeight(1).play()
+    for (let i = 0; i < 12; i++) {
+      unpose(d)
+      action.time = (action.getClip().duration * i) / 12
+      d.mixer.update(0)
+      pose(d)
+      for (let k = i % 9; k < d.region.length; k += 9) {
+        d.mesh.getVertexPosition(k, v).applyMatrix4(d.mesh.matrixWorld)
+        out.push(v.x, v.y, v.z)
+      }
+    }
+    unpose(d)
+    action.time = time
+    d.mixer.update(0)
+    pose(d)
+    return hull(out)
+  }
   let framed = null
   const reframe = () => {
-    framed = dragon ? frame(clip) : null
+    framed = dragon ? frame(clip, dragon) : null
+    if (framed && versus)
+      framed =
+        versus.mode === 'stack'
+          ? Float32Array.from([...outline(dragon), ...outline(versus.dragon)])
+          : Float32Array.from([...framed, ...frame(clip, versus.dragon)])
     dirty = true
   }
 
@@ -301,8 +384,8 @@ export function createStage(canvas, { reduced = false } = {}) {
     if (!next) return
     const old = dragon.actions.get(clip)
     clip = name
-    dragon.controller.beforePose()
-    if (fade && old && old !== next && playing) {
+    unpose()
+    if (fade && !versus && old && old !== next && playing) {
       next.reset().setEffectiveWeight(1).play()
       next.crossFadeFrom(old, 0.22, false)
     } else {
@@ -324,20 +407,37 @@ export function createStage(canvas, { reduced = false } = {}) {
     return { x: ((v.x + 1) / 2) * canvas.clientWidth, y: ((1 - v.y) / 2) * canvas.clientHeight }
   }
 
+  // Two dragons above each other share one camera, each in half the free height.
+  const half = () => {
+    const h = canvas.clientHeight
+    const top = ((1 - window.top) / 2) * h
+    const bottom = ((1 - window.bottom) / 2) * h
+    const tall = Math.max(40, (bottom - top - 8) / 2)
+    return { top, tall, second: top + tall + 8 }
+  }
+  const lens = () =>
+    versus?.mode === 'stack'
+      ? {
+          window: { left: -0.95, right: 0.95, bottom: -0.94, top: 0.9 },
+          aspect: canvas.clientWidth / half().tall,
+        }
+      : { window, aspect }
+
   function look(dt) {
     if (!framed) return
+    const { window, aspect } = lens()
     const quick = jump || reduced
     const near = quick ? 1 : settle(dt, 14)
     seen.yaw += (view.yaw - seen.yaw) * near
     seen.pitch += (view.pitch - seen.pitch) * near
     seen.zoom += (view.zoom - seen.zoom) * near
-    const best = fit(framed, seen.yaw, seen.pitch, fov, aspect, window)
+    const spotted = fit(framed, seen.yaw, seen.pitch, fov, aspect, window)
     const slow = quick ? 1 : settle(dt, 7)
-    seen.distance += (best.distance - seen.distance) * slow
-    spot.fromArray(best.position)
+    seen.distance += (spotted.distance - seen.distance) * slow
+    spot.fromArray(spotted.position)
     seen.at.lerp(spot, slow)
     // Closer in, the camera leans towards the chosen part.
-    const back = spot.fromArray(best.basis.back)
+    const back = spot.fromArray(spotted.basis.back)
     camera.position.copy(seen.at)
     if (seen.zoom > 1.001) {
       const goal = new T.Vector3()
@@ -349,8 +449,8 @@ export function createStage(canvas, { reduced = false } = {}) {
       const depth = seen.at.dot(back) - seen.focus.dot(back)
       const close = depth / seen.zoom
       const ty = Math.tan((fov * Math.PI) / 360) * close
-      const right = new T.Vector3(...best.basis.right)
-      const up = new T.Vector3(...best.basis.up)
+      const right = new T.Vector3(...spotted.basis.right)
+      const up = new T.Vector3(...spotted.basis.up)
       const target = seen.focus
         .clone()
         .addScaledVector(back, close)
@@ -361,17 +461,60 @@ export function createStage(canvas, { reduced = false } = {}) {
     camera.rotation.set(-seen.pitch, seen.yaw, 0, 'YXZ')
     camera.updateMatrixWorld()
     jump = false
-    const height = Math.max(1, best.distance)
+    const height = Math.max(1, spotted.distance)
     lamps.rotation.y = seen.yaw
     rim.position.set(-0.9 * height, 0.8 * height, -0.9 * height)
     fill.position.set(0.8 * height, 0.15 * height, height)
     if (
       Math.abs(view.yaw - seen.yaw) + Math.abs(view.pitch - seen.pitch) + Math.abs(view.zoom - seen.zoom) >
         1e-4 ||
-      Math.abs(best.distance - seen.distance) > 1e-3 ||
-      seen.at.distanceToSquared(new T.Vector3(...best.position)) > 1e-6
+      Math.abs(spotted.distance - seen.distance) > 1e-3 ||
+      seen.at.distanceToSquared(new T.Vector3(...spotted.position)) > 1e-6
     )
       dirty = true
+  }
+
+  const only = (d) => {
+    dragon.wrapper.visible = d === dragon
+    if (versus) versus.dragon.wrapper.visible = d !== dragon
+    ground(d)
+  }
+  function draw() {
+    if (!versus) {
+      only(dragon)
+      renderer.render(scene, camera)
+      return
+    }
+    follow()
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight]
+    renderer.setScissorTest(true)
+    if (versus.mode === 'stack') {
+      const { top, tall, second } = half()
+      camera.aspect = w / tall
+      camera.updateProjectionMatrix()
+      for (const [d, y] of [
+        [dragon, top],
+        [versus.dragon, second],
+      ]) {
+        only(d)
+        renderer.setViewport(0, h - y - tall, w, tall)
+        renderer.setScissor(0, h - y - tall, w, tall)
+        renderer.render(scene, camera)
+      }
+      renderer.setViewport(0, 0, w, h)
+      camera.aspect = aspect
+      camera.updateProjectionMatrix()
+    } else {
+      const x = Math.round(w * versus.split)
+      only(versus.dragon)
+      renderer.setScissor(0, 0, x, h)
+      renderer.render(scene, camera)
+      only(dragon)
+      renderer.setScissor(x, 0, w - x, h)
+      renderer.render(scene, camera)
+    }
+    renderer.setScissorTest(false)
+    dragon.wrapper.visible = true
   }
 
   let last = 0
@@ -399,6 +542,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       const k = 1 - (1 - ease.t) ** 3
       const mix = (a, b) => (ease.t === 1 ? b : a + (b - a) * k)
       state = {
+        ...ease.to,
         size: mix(ease.from.size, ease.to.size),
         values: Object.fromEntries(
           Object.entries(ease.to.values).map(([n, v]) => [n, mix(ease.from.values[n], v)]),
@@ -407,7 +551,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       if (ease.t === 1) ease = null
       shape()
     }
-    if (playing) {
+    if (playing && !resting) {
       const action = dragon.actions.get(clip)
       const before = action.time
       repose(dt)
@@ -416,8 +560,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       dirty = true
     }
     flash = Math.max(0, flash - dt * 1.6)
-    const goal =
-      selected && !original ? (selected.part === 'body' ? 0 : calm ? 0.05 : lit) + (calm ? 0 : flash) : 0
+    const goal = selected ? (selected.part === 'all' ? 0 : calm ? 0.05 : lit) + (calm ? 0 : flash) : 0
     if (Math.abs(goal - light) > 0.003) {
       light += (goal - light) * (reduced ? 1 : settle(dt, 9))
       dirty = true
@@ -426,7 +569,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     if (!dirty) return
     dirty = false
     look(dt)
-    renderer.render(scene, camera)
+    draw()
     events.frame?.()
   }
   ticket = requestAnimationFrame(tick)
@@ -488,12 +631,13 @@ export function createStage(canvas, { reduced = false } = {}) {
     if (!dragon || vertex < 0) return null
     const { controller, wrapper } = dragon
     const kept = controller.snapshot().values
+    if (control !== 'size' && !(control in kept)) return null
     const scale = wrapper.scale.x
     const now = control === 'size' ? state.size : kept[control]
     const lo = Math.max(-1, now - 0.5)
     const hi = Math.min(1, now + 0.5)
     const at = (v) => {
-      controller.beforePose()
+      unpose()
       if (control === 'size') wrapper.scale.setScalar(uniformScale(v))
       else controller.apply({ [control]: v })
       pose()
@@ -501,7 +645,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     }
     const a = at(lo)
     const b = at(hi)
-    controller.beforePose()
+    unpose()
     wrapper.scale.setScalar(scale)
     controller.apply(kept)
     pose()
@@ -509,6 +653,17 @@ export function createStage(canvas, { reduced = false } = {}) {
     const y = (b.y - a.y) / (hi - lo)
     const length = Math.hypot(x, y)
     return length < 1.5 ? { x: 0, y: -1, length: 0 } : { x: x / length, y: y / length, length }
+  }
+
+  /** A light outline of the figure as it stands now. */
+  function points() {
+    const out = []
+    const v = new T.Vector3()
+    for (let i = 0; i < dragon.region.length; i += 11) {
+      place(i, v)
+      out.push(v.x, v.y, v.z)
+    }
+    return out
   }
 
   /** How far each point travels when a control goes from end to end. */
@@ -536,7 +691,7 @@ export function createStage(canvas, { reduced = false } = {}) {
   }
   /** Where a part changes most, on the side that faces the viewer and inside the picture. */
   function anchor(part, control) {
-    if (!dragon || part === 'body') return -1
+    if (!dragon || part === 'all' || !(control in dragon.controller.snapshot().values)) return -1
     const { region } = dragon
     const far = travel(control)
     let most = 0
@@ -557,9 +712,56 @@ export function createStage(canvas, { reduced = false } = {}) {
     return at
   }
 
+  const face = (yaw, pitch) => {
+    const lap = Math.PI * 2
+    view.yaw = yaw + Math.round((view.yaw - yaw) / lap) * lap
+    view.pitch = pitch
+    drift = 0
+  }
+  /** Move in on one part, sized to fit. turn: also walk round to its best side. */
+  function focus(part, turn = true) {
+    const side = { ...best[part] }
+    if (!dragon || part === 'all' || !dragon.region.includes(part)) {
+      view.zoom = 1
+      aim = null
+      if (walked) face(home, 0.13)
+      walked = false
+      dirty = true
+      return
+    }
+    if (turn && side.yaw !== undefined) {
+      face(side.yaw, side.pitch)
+      walked = true
+    }
+    const { right, up } = basis(view.yaw, view.pitch)
+    const v = new T.Vector3()
+    const box = new T.Box3()
+    const flat = [Infinity, -Infinity, Infinity, -Infinity]
+    for (let i = 0; i < dragon.region.length; i += 2) {
+      if (dragon.region[i] !== part) continue
+      place(i, v)
+      box.expandByPoint(v)
+      const x = v.x * right[0] + v.y * right[1] + v.z * right[2]
+      const y = v.x * up[0] + v.y * up[1] + v.z * up[2]
+      flat[0] = Math.min(flat[0], x)
+      flat[1] = Math.max(flat[1], x)
+      flat[2] = Math.min(flat[2], y)
+      flat[3] = Math.max(flat[3], y)
+    }
+    const all = fit(framed, view.yaw, view.pitch, fov, aspect, window)
+    const high = 2 * Math.tan((fov * Math.PI) / 360) * all.distance
+    const wide = (high * aspect * (window.right - window.left)) / 2
+    const tall = (high * (window.top - window.bottom)) / 2
+    view.zoom = clamp(0.54 * Math.min(wide / (flat[1] - flat[0]), tall / (flat[3] - flat[2])), 1, 2.3)
+    aim = box.getCenter(new T.Vector3())
+    drift = 0
+    dirty = true
+  }
+
   return {
     events,
     view,
+    focus,
     get profile() {
       return dragon?.profile ?? null
     },
@@ -588,13 +790,22 @@ export function createStage(canvas, { reduced = false } = {}) {
         profiles.find((p) => p.id === id),
         texture,
       )
-      if (dead || mine !== era || dragons.has(id)) drop(made)
-      else dragons.set(id, made)
+      if (dead || mine !== era || dragons.has(id)) return drop(made)
+      dragons.set(id, made)
+    },
+    /** Two figures at a time are enough here. The rest are read again when needed. */
+    trim() {
+      for (const [id, d] of dragons)
+        if (dragons.size > 2 && d !== dragon && d !== versus?.dragon) {
+          dragons.delete(id)
+          drop(d)
+        }
     },
     adopt: (id, made) => dragons.set(id, made),
     ready: (id) => dragons.has(id),
     colored: (id) => !!dragons.get(id)?.color,
     forget() {
+      this.against(null)
       era++
       ease = null
       if (dragon) scene.remove(dragon.wrapper)
@@ -609,9 +820,10 @@ export function createStage(canvas, { reduced = false } = {}) {
       ease = null
       if (next !== dragon) {
         aim = null
+        this.against(null)
         if (dragon) {
           scene.remove(dragon.wrapper)
-          dragon.controller.beforePose()
+          unpose()
           dragon.mixer.stopAllAction()
         }
         dragon = next || null
@@ -622,7 +834,7 @@ export function createStage(canvas, { reduced = false } = {}) {
           scene.add(dragon.wrapper)
           dragon.mesh.material = (clay ? null : dragon.color) ?? dragon.clay
           dragon.mark(null)
-          state = { size: draft.size, values: draft.recipe.values }
+          state = toState(draft)
           if (!dragon.actions.has(clip)) clip = 'idle'
           start(clip, { fade: false })
           shape()
@@ -643,7 +855,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     },
     /** soft: glide there. Any later change, and still(), ends the glide. */
     set(draft, soft = false) {
-      const to = { size: draft.size, values: draft.recipe.values }
+      const to = toState(draft)
       ease = soft && !reduced && state ? { from: state, to, t: 0 } : null
       if (!ease) {
         state = to
@@ -656,50 +868,107 @@ export function createStage(canvas, { reduced = false } = {}) {
       calm = on
       dirty = true
     },
-    /** A small picture of a draft for the list. It is drawn on demand and never stored. */
-    picture(draft, side = 160) {
-      if (!dragon || draft.recipe.profile !== dragon.profile.id) return null
-      const kept = { state, original, light: dragon.light.value, material: dragon.mesh.material }
+    /** A small picture of a draft for a list, drawn on demand. All of them share one pose. */
+    picture(draft, wide = 280, high = 240) {
+      if (!dragon || versus || draft.recipe.profile !== dragon.profile.id) return null
+      const kept = { state, light: dragon.light.value, material: dragon.mesh.material }
       const ratio = renderer.getPixelRatio()
       const size = renderer.getSize(new T.Vector2())
       const eye = { ...seen, at: seen.at.clone(), focus: seen.focus.clone() }
-      original = false
       dragon.mesh.material = dragon.color ?? dragon.clay
-      state = { size: draft.size, values: draft.recipe.values }
+      state = toState(draft)
+      const lead = dragon.actions.get(clip)
+      const time = lead.time
+      const calmly = dragon.actions.get('idle') ?? lead
+      unpose()
+      dragon.mixer.stopAllAction()
+      calmly.reset().setEffectiveWeight(1).play()
       shape()
       dragon.light.value = 0
+      only(dragon)
       renderer.setPixelRatio(1)
-      renderer.setSize(side, side, false)
-      camera.aspect = 1
+      renderer.setSize(wide, high, false)
+      camera.aspect = wide / high
       camera.updateProjectionMatrix()
-      const best = fit(framed, home, 0.13, fov, 1, { left: -0.98, right: 0.98, bottom: -0.98, top: 0.98 })
-      camera.position.fromArray(best.position)
+      // Closer than the frame for movements, so small differences can be seen.
+      const near = fit(points(), home, 0.13, fov, wide / high, {
+        left: -0.94,
+        right: 0.94,
+        bottom: -0.92,
+        top: 0.94,
+      })
+      camera.position.fromArray(near.position)
       camera.rotation.set(-0.13, home, 0, 'YXZ')
       camera.updateMatrixWorld()
       renderer.render(scene, camera)
       const copy = document.createElement('canvas')
-      copy.width = copy.height = side
-      copy.getContext('2d').drawImage(canvas, 0, 0)
+      copy.width = wide
+      copy.height = high
+      const g = copy.getContext('2d')
+      const sky = g.createLinearGradient(0, 0, 0, high)
+      sky.addColorStop(0, '#e4f4ff')
+      sky.addColorStop(1, '#a4d2f7')
+      g.fillStyle = sky
+      g.fillRect(0, 0, wide, high)
+      g.drawImage(canvas, 0, 0)
       Object.assign(seen, eye)
       state = kept.state
-      original = kept.original
       dragon.light.value = kept.light
       dragon.mesh.material = kept.material
       renderer.setPixelRatio(ratio)
       renderer.setSize(size.x, size.y, false)
       camera.aspect = aspect
       camera.updateProjectionMatrix()
+      unpose()
+      dragon.mixer.stopAllAction()
+      lead.reset().setEffectiveWeight(1).play()
+      lead.time = time
       shape()
       step(0)
-      return copy.toDataURL()
+      return copy.toDataURL('image/jpeg', 0.84)
     },
-    original(on) {
-      original = on
-      shape()
+    /**
+     * A second dragon: { draft, mode }. wipe shows it to the left of a line, at
+     * the same place. stack shows it below, with the same camera and light.
+     */
+    against(other) {
+      if (versus && (!other || versus.id !== other.draft.recipe.profile)) {
+        scene.remove(versus.dragon.wrapper)
+        if (versus.dragon.twin) drop(versus.dragon)
+        else {
+          unpose(versus.dragon)
+          versus.dragon.mixer.stopAllAction()
+        }
+        versus = null
+        if (dragon) dragon.wrapper.visible = true
+        reframe()
+      }
+      if (!other || !dragon) return !other
+      const id = other.draft.recipe.profile
+      if (!versus) {
+        const d = id === dragon.profile.id ? dragon.spare() : dragons.get(id)
+        if (!d) return false
+        versus = { id, dragon: d, split: 0.5 }
+        scene.add(d.wrapper)
+      }
+      versus.mode = other.mode
+      versus.dragon.mesh.material = (clay ? null : versus.dragon.color) ?? versus.dragon.clay
+      give(versus.dragon, toState(other.draft))
+      ease = null
+      follow()
+      reframe()
+      return true
+    },
+    split(at) {
+      if (versus) versus.split = clamp(at, 0.04, 0.96)
+      dirty = true
+    },
+    get versus() {
+      return versus && { mode: versus.mode, split: versus.split, id: versus.id, ...half() }
     },
     clay(on) {
       clay = on
-      if (dragon) dragon.mesh.material = (on ? null : dragon.color) ?? dragon.clay
+      for (const d of [dragon, versus?.dragon]) if (d) d.mesh.material = (on ? null : d.color) ?? d.clay
       dirty = true
     },
     select(part, vertex = -1, control) {
@@ -721,9 +990,13 @@ export function createStage(canvas, { reduced = false } = {}) {
     play(name) {
       if (!dragon) return
       // Measure first. Measuring borrows the mixer, and would cut a fade short.
-      frame(name)
+      frame(name, dragon)
+      if (versus) frame(name, versus.dragon)
       if (name !== clip) start(name)
       reframe()
+    },
+    rest(on) {
+      resting = on
     },
     run(on) {
       playing = on
@@ -736,6 +1009,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       start(clip, { fade: false, at: clamp(part, 0, 0.9999) * a.getClip().duration })
     },
     turn(dx, dy) {
+      walked = false
       view.yaw -= dx * 0.0085
       view.pitch = clamp(view.pitch + dy * 0.005, -0.12, 0.95)
       drift = 0
@@ -758,11 +1032,9 @@ export function createStage(canvas, { reduced = false } = {}) {
       dirty = true
     },
     home() {
-      const lap = Math.PI * 2
-      view.yaw = home + Math.round((view.yaw - home) / lap) * lap
-      view.pitch = 0.13
+      face(home, 0.13)
+      walked = false
       view.zoom = 1
-      drift = 0
       dirty = true
     },
     /** area: the free part of the picture in CSS pixels. */
@@ -770,8 +1042,13 @@ export function createStage(canvas, { reduced = false } = {}) {
       const key = JSON.stringify([width, height, area, ratio])
       if (!width || !height || key === measured) return
       measured = key
-      renderer.setPixelRatio(Math.min(2, ratio))
-      renderer.setSize(width, height, false)
+      const size = JSON.stringify([width, height, ratio])
+      if (size !== sized) {
+        renderer.setPixelRatio(Math.min(2, ratio))
+        renderer.setSize(width, height, false)
+      }
+      const fresh = size !== sized
+      sized = size
       aspect = width / height
       camera.aspect = aspect
       camera.updateProjectionMatrix()
@@ -783,14 +1060,14 @@ export function createStage(canvas, { reduced = false } = {}) {
       }
       dirty = true
       // A new size empties the picture. Fill it before the browser shows it.
-      step(0)
+      if (fresh) step(0)
     },
     /** Skip the easing: one frame with the camera and the marking at rest. */
     still() {
       jump = dirty = true
       flash = drift = 0
       if (ease) ease.t = 1
-      light = selected && !original && selected.part !== 'body' ? lit : 0
+      light = selected && selected.part !== 'all' ? lit : 0
       step(0)
     },
     /** For tests: a frame with an exact step, and the numbers behind it. */
@@ -798,7 +1075,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       dirty = true
       step(dt)
     },
-    inspect: () => ({ dragon, camera, renderer, canvas, state, original }),
+    inspect: () => ({ dragon, camera, renderer, canvas, state, versus, live: dragons.size }),
     dispose() {
       dead = true
       cancelAnimationFrame(ticket)
@@ -823,11 +1100,15 @@ function spotMap() {
 }
 
 function drop(d) {
+  for (const [, m] of d.added) m.dispose?.()
   d.controller.dispose()
   d.mixer.stopAllAction()
   d.mixer.uncacheRoot(d.scene)
-  d.color?.map?.image?.close?.()
-  d.color?.map?.dispose()
+  // A twin borrows its colours from the first figure.
+  if (!d.twin) {
+    d.color?.map?.image?.close?.()
+    d.color?.map?.dispose()
+  }
   d.color?.dispose()
   d.clay.dispose()
   d.mesh.geometry.dispose()

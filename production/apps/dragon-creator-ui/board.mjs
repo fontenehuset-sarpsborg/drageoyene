@@ -1,135 +1,110 @@
 import { read, startOf, starts } from './drafts.mjs'
-import { ages, clips, controls, show } from './labels.mjs'
+import { clips, show } from './features.mjs'
+import { createSheets } from './sheets.mjs'
+import { chip, el, icon, line, round, select, swap } from './ui.mjs'
 
 // Everything around the picture. It shows a state and reports taps. It keeps
 // no settings of its own.
-const el = (tag, props = {}, ...children) => {
-  const node = document.createElement(tag)
-  for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith('on')) node.addEventListener(k.slice(2), v)
-    else if (k in node && !k.startsWith('aria') && k !== 'list') node[k] = v
-    else node.setAttribute(k, v)
-  }
-  node.append(...children.filter((c) => c !== null && c !== undefined))
-  return node
-}
-const paths = {
-  undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
-  redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
-  play: 'M8 5v14l11-7z',
-  pause: 'M8 5v14M16 5v14',
-  original: 'M12 3v18M8 7H4v10h4M16 7h4v10h-4',
-  clay: 'M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 11v.01M11 7.500v.01M15.500 8.500v.01',
-  near: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6',
-  far: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6',
-  reset: 'M4 5v5h5M4.600 10a8 8 0 1 1-.6 4',
-  close: 'M6 6l12 12M18 6 6 18',
-  shape: 'M12 3l8 5v8l-8 5-8-5V8zM12 12l8-4M12 12v9M12 12 4 8',
-  mine: 'M6 4h12v16l-6-4-6 4z',
-}
-const icon = (name) => {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  svg.setAttribute('aria-hidden', 'true')
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  path.setAttribute('d', paths[name])
-  svg.append(path)
-  return svg
-}
-const swap = (button, name, label) => {
-  if (button.dataset.icon !== name) {
-    button.querySelector('svg')?.remove()
-    button.prepend(icon(name))
-    button.dataset.icon = name
-  }
-  button.setAttribute('aria-label', label)
-}
-
 export function createBoard(root, on) {
-  const round = (name, label, act, extra = {}) =>
-    el(
-      'button',
-      { type: 'button', className: 'round', 'aria-label': label, title: label, onclick: act, ...extra },
-      icon(name),
-    )
   const canvas = el('canvas', {
     id: 'view',
     tabIndex: 0,
     role: 'img',
     'aria-label': 'Dragen i 3D. Dra på en kroppsdel for å forme den, eller på bakgrunnen for å snu dragen.',
   })
-  const ageRow = el('nav', { className: 'ages', 'aria-label': 'Alder' })
+  const ageSlot = el('div', { className: 'age' })
+  const mine = el(
+    'button',
+    { type: 'button', className: 'pill', onclick: () => on.sheet('mine') },
+    icon('mine'),
+    'Mine drager',
+  )
+  const top = el('div', { className: 'top' }, ageSlot, mine)
+  const wipe = round('wipe', 'Før og etter', on.wipe, 'Før/etter')
+  const move = round('move', 'Bevegelse', on.move, 'Bevegelse')
+  const far = round('far', 'Vis hele dragen', on.far, 'Hele')
   const undo = round('undo', 'Angre', on.undo)
   const redo = round('redo', 'Gjør om', on.redo)
   const run = round('play', 'Spill av', on.run)
-  const original = round('original', 'Vis original', on.original)
-  const clay = round('clay', 'Bare form', on.clay)
-  const near = round('near', 'Gå nærmere', on.near)
-  const clear = round('reset', 'Nullstill delen', on.clearPart, { hidden: true })
-  // A phone has no hover text, so these say what they are.
-  for (const [b, text] of [
-    [near, 'Nær'],
-    [clay, 'Bare form'],
-    [original, 'Original'],
-    [clear, 'Nullstill'],
-  ])
-    b.append(el('span', {}, text))
-  const badge = el('div', { className: 'badge', role: 'status', hidden: true }, 'Original')
+  const ideas = round('dice', 'Seks forslag', () => on.sheet('suggest'), 'Forslag')
+  ideas.classList.add('fire')
+  const left = el('div', { className: 'side left' }, undo, redo)
+  const right = el('div', { className: 'side right' }, run, ideas)
+  const tools = el('div', { className: 'side tools' }, wipe, move, far)
+
+  // The line between before and after.
+  const from = el('button', { type: 'button', className: 'tag from', onclick: on.before })
+  const grip = el(
+    'div',
+    {
+      className: 'grip',
+      role: 'slider',
+      tabIndex: 0,
+      'aria-label': 'Skillet mellom før og etter',
+      'aria-valuemin': 0,
+      'aria-valuemax': 100,
+    },
+    el('i', {}, '‹ ›'),
+  )
+  const curtain = el(
+    'div',
+    { className: 'curtain', hidden: true },
+    el('b', {}),
+    grip,
+    from,
+    el('span', { className: 'tag now' }, 'Nå'),
+  )
+  const slide = (x) => on.split(x / root.clientWidth)
+  grip.addEventListener('pointerdown', (e) => {
+    grip.setPointerCapture(e.pointerId)
+    e.preventDefault()
+  })
+  grip.addEventListener('pointermove', (e) => {
+    if (grip.hasPointerCapture(e.pointerId)) slide(e.clientX - root.getBoundingClientRect().left)
+  })
+  grip.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key]
+    if (step) on.split(Number(grip.getAttribute('aria-valuenow')) / 100 + step)
+  })
+  const names = [0, 1].map(() => el('div', { className: 'tag pair', hidden: true }))
+
   const handle = el('div', { className: 'handle', hidden: true, 'aria-hidden': 'true' })
   const label = el('span')
   handle.innerHTML =
     '<svg viewBox="-46 -46 92 92"><g class="arrows"><path d="M9-5H25V-14L42 0 25 14V5H9zM-9-5H-25V-14L-42 0-25 14V5H-9z" fill="#fff" stroke="#0b7fb0" stroke-width="3" stroke-linejoin="round"/></g><circle r="7" fill="#0b7fb0" stroke="#fff" stroke-width="3"/></svg>'
   handle.append(label)
   const arrows = handle.querySelector('g')
-  const body = el('div', { className: 'body', role: 'tabpanel' })
-  const tabs = el('div', { className: 'tabs', role: 'tablist' })
-  const tab = (id, name, i) =>
-    el('button', { type: 'button', role: 'tab', id: `tab-${id}`, onclick: () => on.tab(id) }, icon(i), name)
-  tabs.append(
-    tab('shape', 'Form', 'shape'),
-    tab('move', 'Bevegelse', 'play'),
-    tab('mine', 'Mine drager', 'mine'),
-  )
-  const panel = el('div', { className: 'panel' }, body, tabs)
-  const picker = el('input', {
-    type: 'file',
-    id: 'model-files',
-    accept: '.zip,.glb,.jpg,application/zip,model/gltf-binary,image/jpeg',
-    multiple: true,
-    hidden: true,
-    onchange() {
-      const list = [...picker.files]
-      picker.value = ''
-      on.files(list)
-    },
-  })
-  const bring = el('input', {
-    type: 'file',
-    id: 'draft-files',
-    accept: '.json,application/json',
-    multiple: true,
-    hidden: true,
-    onchange() {
-      const list = [...bring.files]
-      bring.value = ''
-      on.bring(list)
-    },
-  })
+
+  const tray = el('div', { className: 'tray' })
+  const rail = el('nav', { className: 'rail', 'aria-label': 'Deler av dragen' })
+  const panel = el('div', { className: 'panel' }, tray, rail)
   const empty = el('div', { className: 'empty', hidden: true })
-  const cover = el('div', {
-    className: 'sheet',
-    hidden: true,
-    onclick: (e) => e.target === cover && on.sheet(null),
-  })
+  const cover = el('div', { className: 'cover', hidden: true })
   const toast = el('div', { className: 'toast', role: 'status', hidden: true })
+  const file = (id, accept, act) =>
+    el('input', {
+      type: 'file',
+      id,
+      accept,
+      multiple: true,
+      hidden: true,
+      onchange(e) {
+        const list = [...e.target.files]
+        e.target.value = ''
+        act(list)
+      },
+    })
+  const picker = file('model-files', '.zip,.glb,.jpg,application/zip,model/gltf-binary,image/jpeg', on.files)
+  const bring = file('draft-files', '.json,application/json', on.bring)
   root.append(
     canvas,
     handle,
-    el('div', { className: 'top' }, ageRow),
-    el('div', { className: 'side left' }, clear, undo, redo),
-    el('div', { className: 'side tools' }, near, clay),
-    el('div', { className: 'side right' }, original, run),
-    badge,
+    curtain,
+    ...names,
+    top,
+    left,
+    tools,
+    right,
     empty,
     panel,
     cover,
@@ -137,131 +112,209 @@ export function createBoard(root, on) {
     picker,
     bring,
   )
+  const sheets = createSheets(cover, on, {
+    pickModels: () => picker.click(),
+    pickDrafts: () => bring.click(),
+  })
 
-  const chip = (name, act, props = {}) =>
-    el('button', { type: 'button', className: 'chip', onclick: act, ...props }, name)
-
-  // The panel is rebuilt only when its content changes shape. Values are
-  // written into the existing sliders, so a drag on one is never interrupted.
-  let built = ''
-  let parts = new Map()
-  function shapePanel(s) {
-    const key = `shape/${s.age}/${s.part}`
-    if (built !== key) {
-      const at = body.querySelector('.strip')?.scrollLeft ?? 0
-      const sameAge = built.startsWith(`shape/${s.age}/`)
-      built = key
-      parts = new Map()
-      const strip = el('div', { className: 'strip', role: 'group', 'aria-label': 'Kroppsdel' })
-      for (const p of s.parts) {
-        const b = chip(p.name, () => on.part(p.id), { 'aria-pressed': p.id === s.part })
-        b.dataset.part = p.id
-        strip.append(b)
+  // A slider for a thumb: it never jumps to the finger, and pulling the finger
+  // away from it makes every step smaller.
+  function slider(f, write) {
+    const span = f.max - f.min
+    const input = el('input', {
+      type: 'range',
+      min: Math.round(f.min * 100),
+      max: Math.round(f.max * 100),
+      step: 1,
+      'aria-label': f.name,
+      data: { control: f.id },
+      oninput: () => on.preview(f.id, input.valueAsNumber / 100),
+      onchange: on.settle,
+      onblur: on.settle,
+    })
+    const pull = el('div', { className: 'pull' })
+    let hold = null
+    const end = (e, lost) => {
+      if (!hold || hold.id !== e.pointerId) return
+      const { moved, x } = hold
+      hold = null
+      pull.classList.remove('fine')
+      if (!moved && !lost) {
+        const box = pull.getBoundingClientRect()
+        on.preview(f.id, f.min + Math.max(0, Math.min(1, (x - box.left - 14) / (box.width - 28))) * span)
       }
-      const part = s.parts.find((p) => p.id === s.part)
-      const rows = el('div', {
-        className: `rows${part.controls.length < 2 && s.part !== 'body' ? ' wide' : ''}`,
-      })
-      for (const c of part.controls) rows.append(slider(c))
-      if (s.part === 'body')
-        rows.append(
+      on.settle()
+    }
+    pull.addEventListener('pointerdown', (e) => {
+      if (hold || e.button) return
+      e.preventDefault()
+      input.focus({ preventScroll: true, focusVisible: false })
+      pull.setPointerCapture(e.pointerId)
+      hold = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, at: write.now(), moved: false }
+    })
+    pull.addEventListener('pointermove', (e) => {
+      if (hold?.id !== e.pointerId) return
+      if (!hold.moved && Math.abs(e.clientX - hold.x) < 4) return
+      if (!hold.moved) hold.last = e.clientX
+      hold.moved = true
+      const up = hold.y - e.clientY
+      const gain = up > 110 ? 0.1 : up > 44 ? 0.3 : 1
+      pull.classList.toggle('fine', gain < 1)
+      hold.at += ((e.clientX - hold.last) / (pull.clientWidth - 28)) * span * gain
+      hold.at = Math.max(f.min, Math.min(f.max, hold.at))
+      hold.last = e.clientX
+      on.preview(f.id, gain === 1 && Math.abs(hold.at - f.neutral) < 0.03 ? f.neutral : hold.at)
+    })
+    pull.addEventListener('pointerup', (e) => end(e, false))
+    pull.addEventListener('pointercancel', (e) => end(e, true))
+    pull.addEventListener('lostpointercapture', (e) => end(e, true))
+    return { input, pull }
+  }
+  /** One tap is one step. Holding repeats it. */
+  function stepper(f, way, write) {
+    let timer = 0
+    let used = false
+    const step = () => on.preview(f.id, Math.max(f.min, Math.min(f.max, write.now() + way * 0.01)))
+    const stop = () => {
+      clearTimeout(timer)
+      timer = 0
+      if (used) on.settle()
+      used = false
+    }
+    const again = (wait) => {
+      timer = setTimeout(() => {
+        step()
+        again(45)
+      }, wait)
+    }
+    return el(
+      'button',
+      {
+        type: 'button',
+        className: 'step',
+        'aria-label': `${f.name} ${way < 0 ? 'litt ned' : 'litt opp'}`,
+        onpointerdown(e) {
+          if (e.button) return
+          used = true
+          step()
+          again(380)
+        },
+        onpointerup: stop,
+        onpointercancel: stop,
+        onpointerleave: stop,
+        onclick(e) {
+          // Keyboard and screen readers click without a pointer.
+          if (e.detail) return
+          step()
+          on.settle()
+        },
+      },
+      icon(way < 0 ? 'minus' : 'plus'),
+    )
+  }
+
+  let built = ''
+  let rows = new Map()
+  function row(f) {
+    const held = { now: () => 0 }
+    const value = el('span')
+    const name = el(
+      'button',
+      { type: 'button', className: 'name', title: 'Tilbake til original', onclick: () => on.clear(f.id) },
+      el('b', {}, f.name),
+      value,
+    )
+    const lock = el('button', { type: 'button', className: 'lock', onclick: () => on.lock(f.id) })
+    let body
+    let paint
+    if (f.type === 'range') {
+      const { input, pull } = slider(f, held)
+      const zero = ((f.neutral - f.min) / (f.max - f.min)) * 100
+      body = el(
+        'div',
+        { className: 'dial' },
+        stepper(f, -1, held),
+        el(
+          'div',
+          { className: 'run' },
+          input,
+          pull,
+          el('small', { className: 'low' }, f.low),
+          el('small', { className: 'high' }, f.high),
+        ),
+        stepper(f, 1, held),
+      )
+      paint = (v) => {
+        const n = Math.round(v * 100)
+        if (input.valueAsNumber !== n) input.value = n
+        const p = ((v - f.min) / (f.max - f.min)) * 100
+        input.style.setProperty('--a', `${Math.min(zero, p)}%`)
+        input.style.setProperty('--b', `${Math.max(zero, p)}%`)
+        input.setAttribute('aria-valuetext', show(f, v))
+      }
+    } else {
+      const list = f.type === 'toggle' ? [false, true].map((id) => ({ id, name: show(f, id) })) : f.options
+      const buttons = list.map((o) =>
+        chip(o.name, () => on.choose(f.id, o.id), { data: { option: `${f.id}/${o.id}` } }),
+      )
+      body = el('div', { className: 'strip', role: 'group', 'aria-label': f.name }, buttons)
+      paint = (v) => {
+        for (const [i, b] of buttons.entries()) b.setAttribute('aria-pressed', list[i].id === v)
+      }
+    }
+    const node = el('div', { className: `row ${f.type}` }, name, body, lock)
+    rows.set(f.id, {
+      write(v, active, locked) {
+        held.now = () => v
+        paint(v)
+        const changed = v !== f.neutral
+        value.textContent = f.type === 'range' ? show(f, v) : changed ? 'Endret' : 'Original'
+        name.disabled = !changed
+        name.setAttribute('aria-label', `${f.name} ${show(f, v)}. Trykk for original.`)
+        node.classList.toggle('active', active)
+        swap(lock, locked ? 'lock' : 'open', `${locked ? 'Lås opp' : 'Lås'} ${f.name.toLowerCase()}`)
+        lock.setAttribute('aria-pressed', locked)
+      },
+    })
+    return node
+  }
+  function shapeTray(s) {
+    const part = s.categories.find((c) => c.id === s.part)
+    const key = `shape/${s.age}/${part.features.map((f) => f.id)}`
+    if (built !== key) {
+      built = key
+      rows = new Map()
+      const list = part.features.map(row)
+      if (part.id === 'all')
+        list.push(
           el(
             'div',
             { className: 'starts', role: 'group', 'aria-label': 'Utgangspunkt' },
-            ...starts.map(([id, name]) => {
-              const b = chip(name, () => on.begin(id), { className: 'chip line' })
-              b.dataset.start = id
-              return b
-            }),
-            chip('Overrask', on.surprise, { className: 'chip line' }),
+            starts.map(([id, name]) =>
+              chip(name, () => on.begin(id), { className: 'chip line', data: { start: id } }),
+            ),
             chip('Nullstill', on.clearAll, { className: 'chip line', 'aria-label': 'Nullstill alt' }),
           ),
         )
-      body.replaceChildren(strip, rows)
-      strip.scrollLeft = sameAge ? at : 0
-      const now = strip.querySelector('[aria-pressed=true]')
-      if (now) {
-        const [l, r] = [
-          now.offsetLeft - strip.offsetLeft - 40,
-          now.offsetLeft - strip.offsetLeft + now.offsetWidth + 64,
-        ]
-        if (l < strip.scrollLeft) strip.scrollLeft = l
-        else if (r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = r - strip.clientWidth
-      }
+      tray.replaceChildren(...list)
     }
-    for (const b of body.querySelectorAll('[data-part]')) {
-      const part = s.parts.find((p) => p.id === b.dataset.part)
-      b.classList.toggle(
-        'changed',
-        part.controls.some((c) => read(s.draft, c) !== 0),
-      )
+    if (part.id === 'all') {
+      const start = startOf(s.draft)
+      for (const b of tray.querySelectorAll('[data-start]'))
+        b.setAttribute('aria-pressed', b.dataset.start === start)
     }
-    const start = startOf(s.draft)
-    for (const b of body.querySelectorAll('[data-start]'))
-      b.setAttribute('aria-pressed', b.dataset.start === start)
-    for (const [c, r] of parts) r.write(read(s.draft, c), c === s.control)
+    for (const [id, r] of rows) r.write(read(s.draft, id), id === s.control, s.locks.includes(id))
   }
-  function slider(c) {
-    const text = controls[c]
-    const input = el('input', {
-      type: 'range',
-      min: -100,
-      max: 100,
-      step: 1,
-      'aria-label': text.name,
-      oninput: () => on.preview(c, input.valueAsNumber / 100),
-      onchange: on.settle,
-      // A call or a system swipe can end a touch without any change event.
-      onpointercancel: on.settle,
-      ontouchcancel: on.settle,
-      onblur: on.settle,
-    })
-    input.dataset.control = c
-    const value = el('button', {
-      type: 'button',
-      className: 'value',
-      title: 'Tilbake til original',
-      onclick: () => on.clear(c),
-    })
-    const row = el(
-      'div',
-      { className: 'row' },
-      el('b', {}, text.name),
-      el(
-        'div',
-        { className: 'rail' },
-        input,
-        el('small', { className: 'end low' }, text.low),
-        el('small', { className: 'end high' }, text.high),
-      ),
-      value,
-    )
-    parts.set(c, {
-      write(v, active) {
-        const n = Math.round(v * 100)
-        if (input.valueAsNumber !== n) input.value = n
-        const p = 50 + n / 2
-        input.style.setProperty('--a', `${Math.min(50, p)}%`)
-        input.style.setProperty('--b', `${Math.max(50, p)}%`)
-        input.setAttribute('aria-valuetext', show(c, v))
-        value.textContent = show(c, v)
-        value.disabled = n === 0
-        value.setAttribute('aria-label', `${text.name} ${show(c, v)}. Trykk for original.`)
-        row.classList.toggle('active', active)
-      },
-    })
-    return row
-  }
+
   let bar = null
-  function movePanel(s) {
+  function moveTray(s) {
     if (built !== 'move') {
       built = 'move'
-      const strip = el('div', { className: 'strip', role: 'group', 'aria-label': 'Bevegelse' })
-      for (const [id, name] of Object.entries(clips)) {
-        const b = chip(name, () => on.clip(id))
-        b.dataset.clip = id
-        strip.append(b)
-      }
+      const strip = el(
+        'div',
+        { className: 'strip', role: 'group', 'aria-label': 'Bevegelse' },
+        Object.entries(clips).map(([id, name]) => chip(name, () => on.clip(id), { data: { clip: id } })),
+      )
       const go = el('button', { type: 'button', className: 'go', onclick: on.run })
       const seek = el('input', {
         type: 'range',
@@ -271,17 +324,19 @@ export function createBoard(root, on) {
         'aria-label': 'Tidspunkt i bevegelsen',
         oninput: () => on.seek(seek.valueAsNumber / 1000),
       })
-      const out = el('output')
-      body.replaceChildren(strip, el('div', { className: 'play' }, go, seek, out))
-      bar = { go, seek, out }
+      const clay = chip('Bare form', on.clay, line)
+      tray.replaceChildren(strip, el('div', { className: 'play' }, go, seek, clay))
+      bar = { go, seek, clay, strip }
     }
-    for (const b of body.querySelectorAll('[data-clip]')) {
+    for (const b of tray.querySelectorAll('[data-clip]')) {
       const id = b.dataset.clip
       b.setAttribute('aria-pressed', id === s.clip)
       b.disabled = !s.ready || !s.clips.includes(id)
     }
     swap(bar.go, s.playing ? 'pause' : 'play', s.playing ? 'Pause' : 'Spill av')
     bar.go.disabled = bar.seek.disabled = !s.ready
+    bar.clay.setAttribute('aria-pressed', s.clay || !s.color)
+    bar.clay.disabled = !s.color
     progress(s.progress)
   }
   function progress(v) {
@@ -289,218 +344,110 @@ export function createBoard(root, on) {
     bar.seek.value = Math.round(v * 1000)
     bar.seek.style.setProperty('--a', '0%')
     bar.seek.style.setProperty('--b', `${v * 100}%`)
-    bar.out.textContent = `${Math.round(v * 100)} %`
   }
 
-  const date = new Intl.DateTimeFormat('nb', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-  let openCard = null
-  let shown = null
-  let typed = ''
-  let renamed = null
-  const line = { className: 'chip line' }
-  function card(s, it) {
-    const id = it.draft.recipe.profile
-    const more = openCard === it.id
-    const src = s.picture(it.draft)
-    const shot = el('span', { className: 'shot' }, src ? el('img', { src, alt: '' }) : ages[id].name)
-    shot.dataset.shot = it.id
-    const options = el(
-      'button',
-      {
-        type: 'button',
-        className: 'more',
-        'aria-label': `Valg for ${it.name}`,
-        'aria-expanded': more,
-        onclick() {
-          openCard = more ? null : it.id
-          renamed = null
-          on.sheet('mine')
-        },
-      },
-      '⋯',
-    )
-    const node = el(
-      'div',
-      { className: `card${more ? ' wide' : ''}` },
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'head',
-          onclick: () => on.openDraft(it.id),
-          'aria-label': `Åpne ${it.name}`,
-        },
-        shot,
-        el('strong', {}, it.name),
-        el('small', {}, `${ages[id].name} · ${date.format(it.time)}`),
-      ),
-      options,
-    )
-    if (more) {
-      const field = el('input', {
-        type: 'text',
-        maxLength: 40,
-        value: renamed ?? it.name,
-        'aria-label': 'Nytt navn',
-        oninput: () => {
-          renamed = field.value
-        },
+  let picked = new Set()
+  function pairTray(s) {
+    const { a, b, diff } = s.pair
+    const key = `pair/${JSON.stringify([a.name, b.name, a.age, b.age, diff.map((d) => [d.feature.id, d.a, d.b])])}`
+    if (built !== key) {
+      if (!built.startsWith('pair/')) picked = new Set()
+      built = key
+      const copy = chip(`Kopier til ${a.name}`, () => on.copy([...picked]), {
+        className: 'chip fire',
+        disabled: true,
       })
-      const rename = () => {
-        renamed = null
-        on.rename(it.id, field.value)
-      }
-      field.addEventListener('keydown', (e) => e.key === 'Enter' && rename())
-      node.append(
-        el('div', { className: 'save' }, field, chip('Gi nytt navn', rename, line)),
+      const list = diff.map((d) => {
+        const { feature: f, shared } = d
+        const box = el('input', {
+          type: 'checkbox',
+          checked: picked.has(f.id) && shared,
+          disabled: !shared,
+          'aria-label': `Kopier ${f.name.toLowerCase()}`,
+          onchange() {
+            if (box.checked) picked.add(f.id)
+            else picked.delete(f.id)
+            copy.disabled = !picked.size
+          },
+        })
+        const text = (v) => (v === null ? 'har ikke' : show(f, v))
+        return el(
+          'label',
+          { className: 'diff', data: { diff: f.id } },
+          box,
+          el('b', {}, f.name),
+          el('span', {}, text(d.a)),
+          el('span', {}, text(d.b)),
+        )
+      })
+      picked = new Set([...picked].filter((id) => diff.some((d) => d.shared && d.feature.id === id)))
+      copy.disabled = !picked.size
+      tray.replaceChildren(
+        el(
+          'div',
+          { className: 'diffs' },
+          list.length
+            ? [
+                el(
+                  'div',
+                  { className: 'diff head' },
+                  el('b', {}, 'Forskjeller'),
+                  el('span', {}, 'Øverst'),
+                  el('span', {}, 'Nederst'),
+                ),
+                ...list,
+              ]
+            : el('p', {}, 'Innstillingene er helt like.'),
+        ),
         el(
           'div',
           { className: 'actions' },
-          s.age === id ? chip('Bytt ut med dragen du ser nå', () => on.replace(it.id), line) : null,
-          chip('Dupliser', () => on.duplicate(it.id), line),
-          chip('Last ned', () => on.download(it.id), line),
-          chip('Slett', () => on.remove(it.id), { className: 'chip line danger' }),
+          list.length ? copy : null,
+          chip('Bytt plass', on.swap, line),
+          chip('Ferdig', on.endPair, line),
         ),
       )
     }
-    return node
   }
-  function mineSheet(s) {
-    const name = el('input', {
-      type: 'text',
-      maxLength: 40,
-      value: typed,
-      placeholder: 'Gi dragen et navn',
-      'aria-label': 'Navn på dragen',
-      oninput: () => {
-        typed = name.value
-      },
-    })
-    const save = () => {
-      const wanted = typed
-      typed = ''
-      on.save(wanted)
+
+  let railKey = ''
+  function drawRail(s) {
+    const key = s.categories.map((c) => c.id).join()
+    if (key !== railKey) {
+      railKey = key
+      rail.replaceChildren(
+        ...s.categories.map((c) =>
+          el(
+            'button',
+            { type: 'button', data: { part: c.id }, onclick: () => on.part(c.id) },
+            icon(c.id),
+            c.name,
+            el('i', { className: 'held' }, icon('lock')),
+          ),
+        ),
+      )
     }
-    name.addEventListener('keydown', (e) => e.key === 'Enter' && save())
-    return [
-      'Mine drager',
-      s.changed
-        ? el(
-            'div',
-            { className: 'actions' },
-            chip(`Lagre endringer i ${s.changed.name}`, () => on.replace(s.changed.id), {
-              className: 'chip fire',
-            }),
-          )
-        : null,
-      el(
-        'div',
-        { className: 'save' },
-        name,
-        chip(s.changed ? 'Lagre som ny' : 'Lagre', save, {
-          className: s.changed ? 'chip line' : 'chip fire',
-        }),
-      ),
-      s.damaged
-        ? el(
-            'p',
-            { className: 'warn' },
-            'Det lagrede biblioteket kunne ikke leses, og er ikke endret. Nye utkast forsvinner når siden lukkes. Last dem ned.',
-          )
-        : s.saved
-          ? null
-          : el(
-              'p',
-              { className: 'warn' },
-              'Nettleseren tar ikke vare på utkast her. Last ned det du vil beholde.',
-            ),
-      s.items.length
-        ? el('div', { className: 'cards' }, ...s.items.map((it) => card(s, it)))
-        : el('p', {}, 'Ingen lagrede drager ennå.'),
-      el(
-        'div',
-        { className: 'actions foot' },
-        chip('Hent inn utkast', () => bring.click(), line),
-        chip('Modellfiler', () => on.sheet('files'), line),
-      ),
-      s.saved && s.items.length ? el('p', {}, 'Alt her er utkast, og ligger bare på denne enheten.') : null,
-    ]
-  }
-  const filesSheet = (s) => [
-    'Modellfiler',
-    el(
-      'p',
-      {},
-      'Velg Dragon-Creator-Classic.zip, eller GLB-filene hver for seg. Filene leses her og sendes ikke noe sted.',
-    ),
-    el(
-      'div',
-      { className: 'actions' },
-      chip('Velg filer', () => picker.click(), { className: 'chip fire' }),
-    ),
-    ...Object.entries(ages).map(([id, a]) =>
-      el('p', {}, `${s.has(id) ? '✓' : '–'} ${a.long}${s.has(id) ? '' : ' mangler'}`),
-    ),
-    s.stored ? el('p', {}, 'Modellene huskes på denne enheten.') : null,
-    s.stored
-      ? el(
-          'div',
-          { className: 'actions' },
-          chip('Fjern fra denne enheten', on.forget, { className: 'chip line' }),
-        )
-      : null,
-  ]
-  let before = null
-  function sheets(s) {
-    const was = shown
-    shown = s.sheet
-    cover.hidden = !s.sheet
-    // Only the sheet and its messages can be reached while it is open.
-    for (const node of root.children) if (node !== cover && node !== toast) node.inert = !!s.sheet
-    if (!s.sheet) {
-      if (was) {
-        cover.replaceChildren()
-        before?.focus?.({ preventScroll: true })
-        before = null
+    for (const b of rail.children) {
+      const c = s.categories.find((x) => x.id === b.dataset.part)
+      const now = s.mode === 'shape' && c.id === s.part
+      const was = b.getAttribute('aria-pressed') === 'true'
+      b.setAttribute('aria-pressed', now)
+      b.setAttribute('aria-expanded', now && s.tray)
+      b.classList.toggle(
+        'changed',
+        c.features.some((f) => read(s.draft, f.id) !== f.neutral),
+      )
+      b.classList.toggle('locked', c.id !== 'all' && c.features.every((f) => s.locks.includes(f.id)))
+      if (now && !was) {
+        const [l, r] = [b.offsetLeft - 30, b.offsetLeft + b.offsetWidth + 30]
+        if (l < rail.scrollLeft) rail.scrollLeft = l
+        else if (r > rail.scrollLeft + rail.clientWidth) rail.scrollLeft = r - rail.clientWidth
       }
-      return
     }
-    if (!was) before = document.activeElement
-    const named = (b) => b.getAttribute('aria-label') ?? b.textContent
-    const focused = cover.contains(document.activeElement) ? named(document.activeElement) : null
-    const scroll = was === s.sheet ? (cover.querySelector('.scroll')?.scrollTop ?? 0) : 0
-    const [title, ...rest] = s.sheet === 'mine' ? mineSheet(s) : filesSheet(s)
-    const close = el(
-      'button',
-      { type: 'button', className: 'icon', 'aria-label': 'Lukk', onclick: () => on.sheet(null) },
-      icon('close'),
-    )
-    const inside = el('div', { className: 'scroll' }, ...rest.filter(Boolean))
-    cover.replaceChildren(
-      el(
-        'section',
-        { role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-        el('header', {}, el('h2', {}, title), close),
-        inside,
-      ),
-    )
-    inside.scrollTop = scroll
-    // The sheet is rebuilt after each action. Focus stays on the same button.
-    const again =
-      was === s.sheet &&
-      focused &&
-      [...cover.querySelectorAll('button, input')].find((b) => named(b) === focused)
-    ;(again || close).focus({ preventScroll: true })
   }
 
   let ageKey = ''
   let emptyKey = ''
-  let sheetKey = null
   let timer = 0
   let told = ''
   let rest = 0
@@ -509,42 +456,34 @@ export function createBoard(root, on) {
     canvas,
     draw(s) {
       // Ages without a model only take up room once there is a dragon to show.
-      const all = Object.keys(ages)
-      const list = all.some(s.has) ? all.filter((id) => s.has(id) || id === s.age) : all
-      const key = list.map((id) => id + s.has(id)).join()
+      const some = s.ages.some((a) => a.has)
+      const list = some ? s.ages.filter((a) => a.has || a.id === s.age) : s.ages
+      const key = JSON.stringify([list, s.age])
       if (key !== ageKey) {
         ageKey = key
-        ageRow.replaceChildren(
-          ...list.map((id) => {
-            const b = el(
-              'button',
-              {
-                type: 'button',
-                onclick: () => on.age(id),
-                className: s.has(id) ? '' : 'missing',
-                'aria-label': ages[id].long,
-              },
-              ages[id].name,
-            )
-            b.dataset.age = id
-            return b
-          }),
-        )
+        ageSlot.replaceChildren(select('Alder', list, s.age, on.age))
       }
-      for (const b of ageRow.children) b.setAttribute('aria-pressed', b.dataset.age === s.age)
+      const pair = !!s.pair
+      root.classList.toggle('pairing', pair)
+      top.hidden = pair
+      left.hidden = right.hidden = tools.hidden = rail.hidden = pair
       undo.disabled = !s.canUndo
       redo.disabled = !s.canRedo
-      for (const b of [run, original, clay, near]) b.hidden = !s.ready
+      for (const b of [run, wipe, move]) b.hidden = !s.ready
+      ideas.hidden = !s.ready
+      // The movement tray has its own.
+      if (s.mode === 'move' && s.tray) run.hidden = true
+      far.hidden = !s.ready || !s.near
       swap(run, s.playing ? 'pause' : 'play', s.playing ? 'Pause' : 'Spill av')
-      swap(near, s.near ? 'far' : 'near', s.near ? 'Vis hele dragen' : 'Gå nærmere')
-      original.setAttribute('aria-pressed', s.original)
-      clay.setAttribute('aria-pressed', s.clay || !s.color)
-      near.lastChild.textContent = s.near ? 'Hele' : 'Nær'
-      clay.disabled = !s.color
-      badge.hidden = !s.original
-      const chosen = s.tab === 'shape' && s.part !== 'body' && s.parts.find((p) => p.id === s.part)
-      clear.hidden = !s.ready || !chosen || chosen.controls.every((c) => read(s.draft, c) === 0)
-      if (chosen) clear.setAttribute('aria-label', `Nullstill ${chosen.name.toLowerCase()}`)
+      move.setAttribute('aria-pressed', s.mode === 'move' && s.tray)
+      wipe.setAttribute('aria-pressed', !!s.wipe)
+      curtain.hidden = !s.wipe
+      if (s.wipe) {
+        from.textContent = s.wipe.from === 'saved' ? 'Før: lagret' : 'Før: original'
+        from.disabled = !s.wipe.choice
+        from.classList.toggle('more', s.wipe.choice)
+        this.split(s.wipe.split)
+      }
       const missing = s.ready ? '' : s.busy ? 'busy' : `none/${s.age}`
       empty.hidden = s.ready
       if (missing !== emptyKey) {
@@ -552,23 +491,40 @@ export function createBoard(root, on) {
         if (missing === 'busy') empty.replaceChildren(el('h1', {}, 'Henter dragen …'))
         else if (missing)
           empty.replaceChildren(
-            el('h1', {}, all.some(s.has) ? `${ages[s.age].long} mangler modell` : 'Hent dragen din'),
+            el(
+              'h1',
+              {},
+              some ? `${s.ages.find((a) => a.id === s.age).name} mangler modell` : 'Hent dragen din',
+            ),
             el('p', {}, 'Velg filen Dragon-Creator-Classic.zip. Den blir på telefonen.'),
             chip('Velg fil', () => picker.click(), { className: 'chip fire' }),
           )
       }
-      if (s.tab === 'shape') shapePanel(s)
-      else movePanel(s)
-      for (const t of tabs.children) t.setAttribute('aria-selected', t.id === `tab-${s.tab}`)
-      const nextSheet = s.sheet
-        ? JSON.stringify([s.sheet, s.items, s.saved, s.stored, key, openCard, s.age, s.changed])
-        : null
-      if (nextSheet !== sheetKey) {
-        sheetKey = nextSheet
-        sheets(s)
-      }
+      tray.hidden = !s.tray && !pair
+      if (pair) pairTray(s)
+      else if (s.mode === 'move') moveTray(s)
+      else shapeTray(s)
+      drawRail(s)
+      for (const node of root.children) if (node !== cover && node !== toast) node.inert = !!s.sheet
+      if (cover.hidden && s.sheet) toast.hidden = true
+      cover.hidden = !s.sheet
+      toast.classList.toggle('high', !!s.sheet)
+      sheets.draw(s)
     },
     progress,
+    split(at) {
+      curtain.style.setProperty('--x', `${at * 100}%`)
+      grip.setAttribute('aria-valuenow', Math.round(at * 100))
+    },
+    /** Names on the two pictures of a comparison. */
+    pair(p, box) {
+      for (const [i, node] of names.entries()) {
+        node.hidden = !p
+        if (!p) continue
+        node.textContent = i ? p.b.name : p.a.name
+        node.style.top = `${i ? box.second : box.top}px`
+      }
+    },
     handle(h) {
       handle.hidden = !h
       if (!h) {
@@ -576,8 +532,7 @@ export function createBoard(root, on) {
         return
       }
       handle.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`
-      const { x, y } = h.way
-      const key = `${h.control}/${h.vertex}/${h.held}`
+      const key = `${h.feature.id}/${h.vertex}/${h.held}`
       if (key !== told) {
         told = key
         // The arrow explains itself once, then leaves the view to the dragon.
@@ -586,30 +541,29 @@ export function createBoard(root, on) {
         rest = setTimeout(() => handle.classList.add('quiet'), 2600)
       }
       handle.classList.toggle('held', h.held)
-      handle.classList.toggle('dot', !h.way.length)
-      arrows.setAttribute('transform', `rotate(${((Math.atan2(y, x) * 180) / Math.PI).toFixed(1)})`)
+      handle.classList.toggle('dot', !h.way?.length)
+      const angle = h.way ? (Math.atan2(h.way.y, h.way.x) * 180) / Math.PI : 0
+      arrows.setAttribute('transform', `rotate(${angle.toFixed(1)})`)
       label.hidden = !h.held
-      label.textContent = `${controls[h.control].name} ${show(h.control, h.value)}`
+      label.textContent = `${h.feature.name} ${show(h.feature, h.value)}`
       // Above the finger, and inside the picture.
       const half = label.offsetWidth / 2 + 8
       label.style.left = `${Math.max(half - h.x, Math.min(root.clientWidth - half - h.x, 0))}px`
       label.style.top = h.y > 130 ? '-92px' : '54px'
     },
-    picture(id, src) {
-      const shot = cover.querySelector(`[data-shot="${CSS.escape(id)}"]`)
-      shot?.replaceChildren(el('img', { src, alt: '' }))
-    },
+    picture: sheets.picture,
     area() {
       const r = root.getBoundingClientRect()
       const p = panel.getBoundingClientRect()
-      const t = ageRow.getBoundingClientRect()
+      const t = top.hidden ? 12 : top.getBoundingClientRect().bottom - r.top
       const beside = p.left - r.left > 40
-      root.style.setProperty('--panel', beside ? '0px' : `${r.bottom - p.top}px`)
+      const css = beside ? '0px' : `${r.bottom - p.top}px`
+      if (root.style.getPropertyValue('--panel') !== css) root.style.setProperty('--panel', css)
       return {
-        left: 10,
-        right: beside ? p.left - r.left - 10 : r.width - 10,
-        top: t.bottom - r.top + 10,
-        bottom: beside ? r.height - 14 : p.top - r.top - 12,
+        left: 8,
+        right: beside ? p.left - r.left - 8 : r.width - 8,
+        top: t + 8,
+        bottom: beside ? r.height - 12 : p.top - r.top - 10,
       }
     },
     /** tied: the button undoes the latest change, so it goes away with the next one. */
@@ -617,21 +571,15 @@ export function createBoard(root, on) {
       clearTimeout(timer)
       tied = tie
       toast.classList.toggle('high', !cover.hidden)
-      toast.replaceChildren(
-        el('span', {}, text),
-        ...(action
-          ? [
-              el('button', {
-                type: 'button',
-                textContent: action[0],
-                onclick() {
-                  toast.hidden = true
-                  action[1]()
-                },
-              }),
-            ]
-          : []),
-      )
+      const button = action && {
+        type: 'button',
+        textContent: action[0],
+        onclick() {
+          toast.hidden = true
+          action[1]()
+        },
+      }
+      toast.replaceChildren(el('span', {}, text), ...(button ? [el('button', button)] : []))
       toast.hidden = false
       timer = setTimeout(
         () => {
