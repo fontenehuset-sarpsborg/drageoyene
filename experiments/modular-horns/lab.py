@@ -50,7 +50,9 @@ def clay():
     out = []
     for m in np.unique(g["mesh"]):
         used, inv = np.unique(g["f"][g["mesh"] == m], return_inverse=True)
-        out.append(plain(g["v"][used], inv.reshape(-1, 3), "head" if m == 0 else "eye", "head"))
+        v, f = hybrid.weld(g["v"][used], inv.reshape(-1, 3), 1e-6)[:2]
+        f = f[hybrid.area(v, f) > 1e-10]
+        out.append(plain(v, f, "head" if m == 0 else "eye", "head"))
     return out
 
 
@@ -162,11 +164,26 @@ def cmd_tripo(a):
     (out / "layouts.json").write_text(json.dumps(rows, indent=1))
 
 
+def textured(g, piece, v):
+    """The piece with moved points v, wearing the picture and texture coordinates it had in the file."""
+    n = len(piece["faces"])
+    mat = g["material"][piece["faces"][0]]
+    pic = g["picture"](mat) if mat >= 0 else None
+    base = plain(v, piece["f"])
+    if pic is None:
+        return base
+    f = piece["f"][:n]
+    uv = g["uv"][g["f"][piece["faces"]]].reshape(-1, 2)
+    key, first, inv = np.unique(np.column_stack([f.reshape(-1), np.round(uv, 6)]), axis=0, return_index=True, return_inverse=True)
+    at = f.reshape(-1)[first]
+    return dict(name="horn", coat=pic, v=v[at], n=base["n"][at], uv=uv[first], shade=np.ones(len(at)), f=inv.reshape(-1, 3))
+
+
 def horns_in(path, expect=None):
     g = glb.read(path)
     pieces, rep = hybrid.separate(g["v"], g["f"], expect)
     pieces.sort(key=lambda p: (-round(p["v"].mean(0)[1] / 1.4), p["v"].mean(0)[0]))
-    return pieces, rep
+    return pieces, rep, g
 
 
 def straighten(parts, info):
@@ -175,17 +192,17 @@ def straighten(parts, info):
 
 
 def cmd_split(a):
-    pieces, rep = horns_in(a.src, a.expect)
+    pieces, rep, g = horns_in(a.src, a.expect)
     print(rep)
     items = []
     for i, p in enumerate(pieces):
         info = hybrid.analyse(p)
         extra = [plain(v, f, name="extra") for v, f in p["extras"]]
         m = info["main"]
-        items.append(dict(name=f"horn-{i + 1:02}", built=dict(parts=straighten([plain(p["v"], p["f"])] + extra, info)),
+        items.append(dict(name=f"horn-{i + 1:02}", built=dict(parts=straighten([textured(g, p, p["v"])] + extra, info)),
                           translation=[(i % 4) * 2.2, -(i // 4) * 2.3, 0],
                           extras=dict(length=m["length"], root_radius=float(m["r"][2]), turn=m["turn"], certainty=info["certainty"],
-                                      flat_root=info["flat_root"], branches=[b["at"] for b in info["branches"]])))
+                                      flat_root=info["flat_root"], doubt=info["doubt"], branches=[b["at"] for b in info["branches"]])))
         print(items[-1]["name"], {k: (round(v, 3) if isinstance(v, float) else v) for k, v in items[-1]["extras"].items()})
     print(glb.write(a.out, items), "bytes")
 
@@ -194,12 +211,12 @@ EDITS = [{}, dict(length=1.35), dict(thickness=1.3), dict(bend=45), dict(curl=0.
 
 
 def cmd_bend(a):
-    pieces, _ = horns_in(a.src, a.expect)
+    pieces, _, g = horns_in(a.src, a.expect)
     coats = [r["coat"] for r in recipes()]
     items = []
     for i, p in enumerate(pieces):
         info = hybrid.analyse(p)
-        rows = [[plain(hybrid.reshape(p, info, e)["v"], p["f"])] for e in EDITS]
+        rows = [[textured(g, p, hybrid.reshape(p, info, e)["v"])] for e in EDITS]
         rows.append(hybrid.remake(info, None, "game", coats[i % len(coats)], [dict(at=.3)])["parts"])
         items += [dict(name=f"{i}-{k}", built=dict(parts=straighten(q, info)), translation=[i * 2.1, -k * 2.3, 0])
                   for k, q in enumerate(rows)]
@@ -263,11 +280,15 @@ def cmd_score(a):
         d = np.linalg.norm(line[:, None] - hybrid.resample(m["c"], 200)[None], axis=-1).min(1)
         ang = math.degrees(math.acos(np.clip(unit(m["c"][1] - m["c"][0]) @ k["root_dir"], -1, 1)))
         same = np.abs(hybrid.reshape(p, info, {})["v"] - p["v"]).max()
-        e0 = np.linalg.norm(p["v"][p["f"][:, 0]] - p["v"][p["f"][:, 1]], axis=1)
+        # Largest growth of any edge, counted against a normal edge so slivers do not dominate.
+        pairs = np.concatenate([p["f"][:, [0, 1]], p["f"][:, [1, 2]], p["f"][:, [2, 0]]])
+        span = lambda v: np.linalg.norm(v[pairs[:, 0]] - v[pairs[:, 1]], axis=1)
+        e0 = span(p["v"]); e0 = np.maximum(e0, np.median(e0) * 0.5)
+        torn = lambda v, p: (span(v) / e0).max()
         worst = 0
-        for e in EDITS[1:]:
+        for e in EDITS[1:] + [dict(length=.7), dict(twist=.25), dict(splay=30)]:
             v = hybrid.reshape(p, info, e)["v"]
-            worst = max(worst, float(np.quantile(np.linalg.norm(v[p["f"][:, 0]] - v[p["f"][:, 1]], axis=1) / e0, .999)))
+            worst = max(worst, float(torn(v, p)))
         re = hybrid.remake(info)
         dev = hybrid.gap_to(p["v"][::6], re["parts"][0]["v"], re["parts"][0]["f"])
         row = dict(id=k["id"], triangles=len(p["f"]), seconds=round(spent, 2),
@@ -275,11 +296,11 @@ def cmd_score(a):
                    root_angle=round(ang, 1), tip_off=round(float(np.linalg.norm(info["tip"] - line[-1])), 3),
                    line_worst=round(float(d.max()), 3), length=round(m["length"] / (k["length"] + k["sink"]), 3),
                    branches=f"{len(info['branches'])}/{k['branches']}", certainty=round(info["certainty"], 2),
-                   stretch=round(worst, 2), unchanged=float(same), remade=re["report"]["triangles"], lost_branches=re["missed"],
+                   stretch=round(worst, 2), doubt=len(info["doubt"]), unchanged=float(same), remade=re["report"]["triangles"], lost_branches=re["missed"],
                    remade_mean=round(float(dev.mean()), 4), remade_p99=round(float(np.quantile(dev, .99)), 3))
         rows.append(row); print(row)
     ok = [r for r in rows if "error" not in r]
-    good = [r for r in ok if r["root_ok"] and r["root_angle"] < 15 and r["line_worst"] < .08 and abs(r["length"] - 1) < .08 and len(set(r["branches"].split("/"))) == 1]
+    good = [r for r in ok if r["root_ok"] and r["root_angle"] < 15 and r["line_worst"] < .08 and abs(r["length"] - 1) < .08 and len(set(r["branches"].split("/"))) == 1 and r["stretch"] < 3]
     total = dict(known=len(known), found=len(pieces), split_seconds=round(split, 2), errors=len(rows) - len(ok), good=len(good),
                  root_ok=sum(r["root_ok"] for r in ok), median_seconds=float(np.median([r["seconds"] for r in ok])))
     print(total)
@@ -325,7 +346,7 @@ def cmd_measure(a):
                 s = time.perf_counter(); b = build(r, d); t[i] = time.perf_counter() - s
             row[d] = dict(triangles=b["report"]["triangles"], ms=round(float(np.median(t)) * 1000), open=sum(edges_open(p) for p in b["parts"]))
         row["bytes"] = glb.write("/tmp/_m.glb", [dict(name="h", built=build(r, "game"))])
-        row["gap"] = round(b["report"]["gap"], 3)
+        row["gap"], row["fold"] = round(b["report"]["gap"], 3), round(b["report"]["fold"], 2)
         for age in AGES:
             f = fit(build(for_age(r, age), "game"), HEADS["clay"], head)
             row[age] = {k: (v if isinstance(v, bool) else round(v, 3)) for k, v in f.items()}

@@ -1,0 +1,50 @@
+{
+ "ember-arc": {
+  "nearest": "titan-stub",
+  "overlap": 0.64
+ },
+ "titan-stub": {
+  "nearest": "ember-arc",
+  "overlap": 0.64
+ },
+ "strider-sabre": {
+  "nearest": "ember-arc",
+  "overlap": 0.62
+ },
+ "night-sickle": {
+  "nearest": "ram-coil",
+  "overlap": 0.6
+ },
+ "ram-coil": {
+  "nearest": "night-sickle",
+  "overlap": 0.6
+ },
+ "storm-screw": {
+  "nearest": "tide-drill",
+  "overlap": 0.57
+ },
+ "storm-fork": {
+  "nearest": "iron-scythe",
+  "overlap": 0.59
+ },
+ "grove-antler": {
+  "nearest": "storm-fork",
+  "overlap": 0.56
+ },
+ "dune-ibex": {
+  "nearest": "ember-arc",
+  "overlap": 0.58
+ },
+ "tide-drill": {
+  "nearest": "storm-screw",
+  "overlap": 0.57
+ },
+ "frost-prism": {
+  "nearest": "iron-scythe",
+  "overlap": 0.67
+ },
+ "iron-scythe": {
+  "nearest": "frost-prism",
+  "overlap": 0.67
+ }
+}

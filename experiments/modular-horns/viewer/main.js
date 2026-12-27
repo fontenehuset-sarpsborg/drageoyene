@@ -43,7 +43,8 @@ function rebuild() {
     g.setAttribute('color', new T.BufferAttribute(flat(p.shade.map((s) => [s, s, s])), 3)); g.setIndex(p.f.flat()); g.applyMatrix4(seat)
     for (const side of [right, left]) side.add(new T.Mesh(g, plain ? clay : looks[p.coat]))
   }
-  $('fact').textContent = `${made.triangles * 2} trekanter for begge hornene, laget på ${ms < 1 ? 'under 1' : Math.round(ms)} ms`
+  $('fact').textContent = `${made.triangles * 2} trekanter for begge hornene, laget på ${ms < 1 ? 'under 1' : Math.round(ms)} ms.${made.fold > 1 ? ' Hornet er for tykt for denne krumningen og går gjennom seg selv.' : ''}`
+  $('fact').classList.toggle('warn', made.fold > 1)
   draw()
 }
 

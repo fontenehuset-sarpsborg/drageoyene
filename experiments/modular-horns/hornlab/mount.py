@@ -5,7 +5,7 @@ from .core import SINK, unit
 
 # One entry per head shape and age. All numbers in head widths, for the right side.
 HEADS = {
-    "clay": dict(position=[-0.075, 0.325, 0.212], out=[-0.42, 0.80, 0.36], scale=1.0,
+    "clay": dict(position=[-0.075, 0.312, 0.236], out=[-0.42, 0.80, 0.36], scale=1.0,
                  free=[dict(name="eye", centre=[0.36, 0.055, 0.30], radius=0.17),
                        dict(name="wing", centre=[-1.75, -0.85, 0.45], radius=0.45)]),
 }
@@ -47,7 +47,8 @@ def fit(built, socket, head):
     t0 = min(0.45, 1.3 * p["radius"] / p["length"])
     T, H = np.meshgrid(np.linspace(t0, 1, 60), th, indexing="ij")
     skin = place(tube.surface(T, H).reshape(-1, 3))
-    out = dict(root_covered=bool(rim.max() < 0), root_show=float(rim.max()), skull=float(depth(skin).min()))
+    out = dict(root_covered=bool(rim.max() < 0), root_show=float(rim.max()), skull=float(depth(skin).min()),
+               between=2 * float(place(tube.surface(np.linspace(0, 1, 60)[:, None], th[None]).reshape(-1, 3))[:, 2].min()))
     all_skin = place(np.concatenate([p["v"] for p in built["parts"]]))
     for z in socket["free"]:
         out[z["name"]] = float(np.linalg.norm(all_skin - z["centre"], axis=1).min() - z["radius"])

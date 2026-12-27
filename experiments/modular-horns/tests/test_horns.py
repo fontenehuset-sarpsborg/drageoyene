@@ -29,7 +29,8 @@ class Generator(unittest.TestCase):
                 for mirror in (False, True):
                     b = build({**r, "rings": [dict(at=.3)]}, d, mirror)
                     self.assertEqual(b["report"]["skipped"], [], r["id"])
-                    self.assertGreater(b["report"]["gap"], 0, r["id"])
+                    if not r.get("facets"):  # side crystals are meant to grow out of the main one
+                        self.assertGreater(b["report"]["gap"], 0, r["id"])
                     for p in b["parts"]:
                         self.assertEqual(edges_open(p), 0, (r["id"], d, p["name"]))
                         self.assertGreater(volume(p), 0, (r["id"], d, p["name"]))
@@ -98,6 +99,37 @@ class Hybrid(unittest.TestCase):
             np.testing.assert_allclose(hybrid.reshape(p, info, {})["v"], p["v"], atol=1e-4)
             long = hybrid.analyse(dict(v=hybrid.reshape(p, info, dict(length=1.3))["v"], f=p["f"]))
             self.assertAlmostEqual(long["main"]["length"] / info["main"]["length"], 1.3, delta=.05)
+
+    def test_open_underside_is_closed_and_found(self):
+        b = build(BY["ember-arc"], "show")
+        p = b["parts"][0]
+        low = p["v"][:, 1].min()
+        keep = ~(p["v"][p["f"]][:, :, 1] < low + 1e-6).all(1)
+        pieces, _ = hybrid.separate(p["v"], p["f"][keep])
+        self.assertEqual(pieces[0]["holes"], 1)
+        info = hybrid.analyse(pieces[0])
+        self.assertLess(abs(info["root"][1] - low), .02)
+        self.assertEqual(info["branches"], [])
+
+    def test_texture_survives(self):
+        import lab
+        with tempfile.TemporaryDirectory() as d:
+            glb.write(f"{d}/a.glb", [dict(name="a", built=build(BY["night-sickle"], "show"))])
+            pieces, _, g = lab.horns_in(f"{d}/a.glb")
+            part = lab.textured(g, pieces[0], pieces[0]["v"])
+            self.assertIsInstance(part["coat"], bytes)
+            self.assertGreater(np.ptp(part["uv"], 0).min(), .9)
+            glb.write(f"{d}/b.glb", [dict(name="b", built=dict(parts=[part]))])
+            self.assertEqual(glb.read(f"{d}/b.glb")["picture"](0), part["coat"])
+
+    def test_folding_is_reported(self):
+        self.assertGreater(build(dict(length=.6, radius=.5, bend=250))["report"]["fold"], 1)
+        self.assertLess(max(build(r)["report"]["fold"] for r in RECIPES), 1)
+
+    def test_small_adults_have_children(self):
+        for r in (dict(length=.2), dict(radius=.035), dict(branches=[dict(length=.06)])):
+            for a in AGES:
+                build(for_age(r, a))
 
     def test_fused_horns_are_reported(self):
         v, f = self.loose(["ember-arc", "night-sickle", "ram-coil", "tide-drill"])

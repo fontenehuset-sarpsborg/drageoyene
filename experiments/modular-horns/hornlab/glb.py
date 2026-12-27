@@ -40,9 +40,12 @@ def write(path, items, extras=None):
 
     def material(coat):
         if coat not in coats:
-            images.append({"bufferView": view(png(paint(coat))), "mimeType": "image/png", "name": coat})
+            # A coat is a name, or the bytes of a picture taken from another file.
+            own = isinstance(coat, bytes)
+            kind = "image/jpeg" if own and coat[:2] == b"\xff\xd8" else "image/png"
+            images.append({"bufferView": view(coat if own else png(paint(coat))), "mimeType": kind, "name": "original" if own else coat})
             textures.append({"source": len(images) - 1, "sampler": 0})
-            materials.append({"name": f"horn-{coat}", "pbrMetallicRoughness": {
+            materials.append({"name": "horn-original" if own else f"horn-{coat}", "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": len(textures) - 1}, "metallicFactor": 0, "roughnessFactor": 0.8}})
             coats[coat] = len(materials) - 1
         return coats[coat]
@@ -124,7 +127,17 @@ def read(path):
         out = np.ndarray((a["count"], k), dt, blob, off, (stride, dt.itemsize)).copy()
         return out / np.iinfo(dt).max if a.get("normalized") else out
 
-    vs, fs, ids, size = [], [], [], 0
+    def picture(material):
+        """Bytes of a material's colour picture, or None."""
+        try:
+            t = doc["materials"][material]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+            bv = doc["bufferViews"][doc["images"][doc["textures"][t]["source"]]["bufferView"]]
+        except (KeyError, IndexError):
+            return None
+        start = bv.get("byteOffset", 0)
+        return blob[start:start + bv["byteLength"]]
+
+    vs, fs, ids, uvs, mats, size = [], [], [], [], [], 0
     done = set()
 
     def walk(i, m):
@@ -148,7 +161,10 @@ def read(path):
                 f = acc(prim["indices"]).astype(np.int64).reshape(-1, 3) if "indices" in prim else np.arange(len(v)).reshape(-1, 3)
                 if np.linalg.det(m[:3, :3]) < 0:
                     f = f[:, ::-1]
-                vs.append(v); fs.append(f + size); ids.append(np.full(len(f), n["mesh"])); size += len(v)
+                vs.append(v); fs.append(f + size); ids.append(np.full(len(f), n["mesh"]))
+                at = prim["attributes"]
+                uvs.append(acc(at["TEXCOORD_0"]).astype(float) if "TEXCOORD_0" in at else np.full((len(v), 2), 0.5))
+                mats.append(np.full(len(f), prim.get("material", -1))); size += len(v)
         for k in n.get("children", []):
             walk(k, m)
 
@@ -156,4 +172,5 @@ def read(path):
         walk(r, np.eye(4))
     if not vs:
         raise ValueError("no triangles in the file")
-    return dict(v=np.concatenate(vs), f=np.concatenate(fs), mesh=np.concatenate(ids), doc=doc)
+    return dict(v=np.concatenate(vs), f=np.concatenate(fs), mesh=np.concatenate(ids), uv=np.concatenate(uvs),
+                material=np.concatenate(mats), doc=doc, picture=picture)

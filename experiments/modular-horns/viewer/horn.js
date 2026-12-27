@@ -1,6 +1,7 @@
 // The same horn kernel as hornlab/core.py, for a browser. tests/parity.mjs compares the two.
 // Lengths in head widths, angles in degrees, +Y out of the skull, +X towards the snout.
 export const FINE = 256, SINK = 0.75
+const ONE_LINE = ['night', 'storm']
 const PI = Math.PI, TAU = 2 * PI, rad = (d) => (d * PI) / 180
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -176,7 +177,7 @@ function addBranch(mesh, parent, tube, b, count, sides) {
   const first = (level) => th.map((_, j) => probe[D.findIndex((r) => r[j] > level)])
   const t0 = first(0); let t1 = first(size)
   for (let k = 0; k < 2; k++) t1 = t1.map((v, j) => Math.max(v, (t1[mod(j - 1, sides)] + v + t1[(j + 1) % sides]) / 3))
-  const fil = count > 10 ? 6 : 4, xs = line(0, 1, fil), F = xs.map(() => []), dF = xs.map(() => []), qt = [], qth = [], An = []
+  const fil = count > 10 ? 8 : 5, xs = line(0, 1, fil), F = xs.map(() => []), dF = xs.map(() => []), qt = [], qth = [], An = []
   th.forEach((a, j) => {
     const E = tube.surface(t0[j], a), [pt, pth] = parent.nearest(E), pn = parent.normal(pt, pth)
     let out = add(tube.around(t0[j], a, 1), tube.at(t0[j])[0], -1); out = unit(add(out, pn, -dot(out, pn)))
@@ -199,7 +200,7 @@ function addBranch(mesh, parent, tube, b, count, sides) {
   const V = [th.map(() => b.at), ...xs.map((x) => qt.map((q, j) => q * (1 - x) + (b.at + (1 - b.at) * t1[j]) * x)), ...T.map((r) => r.map((t) => b.at + (1 - b.at) * t))]
   const S = [th.map(() => 1), ...xs.map((x) => qt.map((q, j) => shadeOf(parent, q, qth[j]) * (1 - x) + x)), ...T.map((r) => r.map(() => 1))]
   const close = (r) => [...r, r[0]]
-  mesh.grid(P.map(close), N.map(close), V.map((r) => close(r).map((v, j) => [j / sides, v])), S.map(close))
+  mesh.grid(P.map(close), N.map(close), V.map((r) => close(r).map((v, j) => [ONE_LINE.includes(mesh.coat) ? 0.02 : j / sides, v])), S.map(close))
   return [Math.min(...qt), Math.max(...qt)]
 }
 
@@ -226,12 +227,20 @@ function placeRings(tube, rings, blocked) {
   })
 }
 
+// Radius times curvature. From 1 the inside of a bend folds through itself.
+export function fold(tube) {
+  let worst = 0
+  for (let i = 1; i < FINE * 0.95; i++) worst = Math.max(worst, ((len(add(tube.f[i][2], tube.f[i - 1][2], -1)) * FINE) / tube.p.length) * tube.axisRadius(i / FINE) * Math.max(1, tube.p.aspect) * (1 + tube.p.ridge))
+  return worst
+}
+
 export const DETAIL = { show: [40, 48, 20], game: [12, 12, 8], far: [4, 6, 4] }
 export function build(recipe, detail = 'game') {
   let p = { ...DEFAULTS, ...recipe }, [nrows, sides, brow] = DETAIL[detail]
   if (detail === 'far') p = { ...p, ridges: 0 }
   if (detail === 'game' && p.facets) sides = Math.max(sides, p.facets * 2)
-  if (detail !== 'far' && p.flutes) sides = Math.max(sides, p.flutes * 4)
+  if (detail !== 'far' && p.flutes) sides = Math.max(sides, p.flutes * 6)
+  if (detail === 'game' && p.flutes) nrows += Math.floor(9 * Math.abs(p.twist))
   const tube = new Tube(p), horn = new Mesh('horn', p.coat), blocked = []
   addTube(horn, tube, rowsFor(tube, nrows), sides, (SINK * p.radius) / p.length)
   for (const raw of p.branches) {
@@ -244,11 +253,11 @@ export function build(recipe, detail = 'game') {
   }
   const parts = [horn]
   placeRings(tube, p.rings.map((r) => ({ ...RING, ...r })), blocked).forEach(([r, at], i) => at !== null && parts.push(ringMesh(tube, r, at, detail === 'far' ? 8 : Math.max(sides, 16), i, detail !== 'show')))
-  return { parts, triangles: parts.reduce((n, m) => n + m.f.length, 0) }
+  return { parts, fold: fold(tube), triangles: parts.reduce((n, m) => n + m.f.length, 0) }
 }
 
 const AGES = {
-  baby: { length: 0.3, radius: 0.78, tip: 3.2, shape: 0.42, turns: 0.22, branch: 0, rings: 0 },
+  baby: { length: 0.3, radius: 0.78, tip: 3.2, shape: 0.42, turns: 0.22, branch: 0.6, rings: 0 },
   young: { length: 0.66, radius: 0.9, tip: 1.5, shape: 0.78, turns: 0.62, branch: 0.72, rings: 1 },
 }
 const even = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 && r % 2 ? r - 1 : r } // rounds halves like Python
@@ -261,6 +270,7 @@ export function forAge(recipe, age) {
   if (p.turns) p.tighten *= a.shape
   if (p.ridges) p.ridges = Math.max(2, even(p.ridges * (0.45 + 0.55 * a.length) * a.length ** 0.5))
   p.branches = a.branch ? p.branches.map((b) => ({ ...BRANCH, ...b, length: Math.min(1.5, (b.length ?? BRANCH.length) * a.branch) })) : []
+  if (age === 'baby') p.branches = p.branches.slice(-1)
   p.rings = p.rings.slice(0, a.rings)
   return { ...p, ...(recipe.ages?.[age] ?? {}) }
 }

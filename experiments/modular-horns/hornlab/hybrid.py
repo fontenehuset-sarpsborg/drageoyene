@@ -21,7 +21,7 @@ def weld(v, f, tol):
     key = np.unique(np.round(v / tol).astype(np.int64), axis=0, return_index=True, return_inverse=True)
     v2, f2 = v[key[1]], key[2].reshape(-1)[f]
     ok = (f2[:, 0] != f2[:, 1]) & (f2[:, 1] != f2[:, 2]) & (f2[:, 0] != f2[:, 2])
-    return v2, f2[ok]
+    return v2, f2[ok], np.flatnonzero(ok)
 
 
 def components(n, f):
@@ -42,19 +42,41 @@ def area(v, f):
     return np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1) / 2
 
 
+def close_holes(v, f):
+    """Put a lid on every open rim, such as a horn without an underside. New triangles come last."""
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    _, first, count = np.unique(np.sort(e, 1), axis=0, return_index=True, return_counts=True)
+    rim = e[first[count == 1]]
+    if not len(rim):
+        return v, f, 0
+    lab = components(len(v), np.stack([rim[:, 0], rim[:, 1], rim[:, 1]], 1))[rim[:, 0]]
+    lids = []
+    for k in np.unique(lab):
+        r = rim[lab == k]
+        lids.append(np.stack([r[:, 1], r[:, 0], np.full(len(r), len(v))], 1))
+        v = np.concatenate([v, v[np.unique(r)].mean(0)[None]])
+    return v, np.concatenate([f, *lids]), len(lids)
+
+
 def separate(v, f, expected=None):
-    """Loose pieces of the file. Small extras close to a horn follow it, crumbs are dropped and counted."""
-    v, f = weld(v, f, np.ptp(v, 0).max() * 1e-6)
+    """Loose pieces of the file. Small extras close to a horn follow it, crumbs are dropped and listed.
+
+    Each piece keeps `faces`, the numbers of its triangles in the file, so texture coordinates can be found again.
+    """
+    size = np.ptp(v, 0).max()
+    v, f, kept = weld(v, f, size * 1e-6)
     label = components(len(v), f)[f[:, 0]]
     parts = []
     for k in np.unique(label):
         ff = f[label == k]
         used, inv = np.unique(ff, return_inverse=True)
         pv, pf = v[used], inv.reshape(-1, 3)
-        parts.append(dict(v=pv, f=pf, area=float(area(pv, pf).sum()), extras=[]))
+        a = float(area(pv, pf).sum())
+        nv, nf, holes = close_holes(pv, pf)
+        parts.append(dict(v=nv, f=nf, area=a, extras=[], faces=kept[label == k], holes=holes))
     parts.sort(key=lambda p: -p["area"])
     big = [p for p in parts if p["area"] > 0.12 * np.median([q["area"] for q in parts[:max(1, expected or 1)]])]
-    crumbs = 0
+    crumbs, notes = 0, []
     for p in parts[len(big):]:
         gap = [np.min(np.linalg.norm(b["v"][:, None] - p["v"][None, ::max(1, len(p["v"]) // 60)], axis=-1)) for b in big]
         k = int(np.argmin(gap))
@@ -62,7 +84,8 @@ def separate(v, f, expected=None):
             big[k]["extras"].append((p["v"], p["f"]))
         else:
             crumbs += 1
-    notes = []
+            if p["area"] > 0.01 * big[0]["area"]:
+                notes.append(f"left out a piece with {p['area'] / big[0]['area']:.0%} of the largest horn's surface")
     if expected and len(big) != expected:
         notes.append(f"found {len(big)} horns, expected {expected}: some are fused or missing")
     return big, dict(horns=len(big), crumbs=crumbs, notes=notes)
@@ -242,6 +265,11 @@ def analyse(piece, root_hint=None):
         r = max(flat, key=lambda x: x[0])[1]
     second = max([a for i, a in enumerate(around) if i != r], default=0)
     sure = 1 - second / max(around[r], 1e-9)
+    doubt = []
+    if sure < 0:
+        doubt.append("another end is thicker than the root: fused horns, a blade or a crystal")
+    if not max(flat, key=lambda x: x[0])[0]:
+        doubt.append("no flat underside found, root chosen by thickness")
     root = ends[r]
     tips = [e for i, e in enumerate(ends) if i != r]
     tips.sort(key=lambda e: -fields[r][e])
@@ -289,7 +317,7 @@ def analyse(piece, root_hint=None):
             b["r"] = np.sqrt((b["table"] ** 2).mean(1))
         if hold:
             main = {**refine(v, f, main["c"], v[tips[0]], hold=hold, **fixed), "walk": main["walk"]}
-    return dict(main=main, branches=branches, root=v[root], tip=v[tips[0]], certainty=float(sure), flat_root=cap is not None)
+    return dict(main=main, branches=branches, root=v[root], tip=v[tips[0]], certainty=float(sure), flat_root=cap is not None, doubt=doubt)
 
 
 def refine(v, f, c, tip, trunk=True, rim=0.0, root=None, cap=None, hold=()):
@@ -452,8 +480,22 @@ def bind(m, v, walk=None):
     return t[best], np.einsum("nij,nj->ni", f, q), far
 
 
+def neighbours(f):
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    return np.concatenate([e, e[:, ::-1]])
+
+
+def soften(x, e, times, where=None):
+    """Average every value with its neighbours along the mesh."""
+    n = np.maximum(np.bincount(e[:, 0], minlength=len(x)), 1)
+    for _ in range(times):
+        y = 0.5 * x + 0.5 * np.bincount(e[:, 0], weights=x[e[:, 1]], minlength=len(x)) / n
+        x = y if where is None else np.where(where, y, x)
+    return x
+
+
 def reshape(piece, info, edit):
-    """Move the original triangles. Keeps every bump and the original texture coordinates.
+    """Move the original triangles. Keeps every bump. Triangles stay in order, so texture coordinates still fit.
 
     edit: length, thickness, curl (factors), bend, splay (degrees), twist (turns).
     """
@@ -472,6 +514,16 @@ def reshape(piece, info, edit):
     # Bind against the rebuilt line, so edit={} returns the input exactly.
     ref = dict(main, c=old.at(np.linspace(0, 1, len(main["c"])))[0], frames=old.at(np.linspace(0, 1, len(main["c"])))[1])
     t, local, far = bind(ref, v, main.get("walk"))
+    # Where neighbours were bound to very different places on the line, ease the jump out over the mesh.
+    e = neighbours(piece["f"])
+    long = np.linalg.norm(v[e[:, 0]] - v[e[:, 1]], axis=1) + 1e-9
+    jump = np.abs(t[e[:, 0]] - t[e[:, 1]]) * main["length"] / long
+    torn = np.bincount(e[:, 0], weights=jump > 2.0, minlength=len(v)) > 0
+    if torn.any():
+        zone = soften(torn.astype(float), e, 6) > 0.004
+        t = soften(t, e, 40, zone)
+        c, fr = old.at(t)
+        local = np.einsum("nij,nj->ni", fr, v - c)
     exact = lambda tube, m, tt: v - carry(tube, tt, m, np.ones(len(v)), 0)
     rest = exact(old, local, t)
     out = carry(new, t, local, np.full(len(v), thick), twist) + rest
@@ -485,7 +537,7 @@ def reshape(piece, info, edit):
         grow = (edit or {}).get("branch", 1.0)
         base = b["c"][0]
         moved = ((v - base) * grow + (base - c0[0]) * thick) @ turn + c1[0]
-        w = smooth(-0.25, 0.55, far / 1.0 - near)[:, None]
+        w = soften(smooth(-0.25, 0.55, far - near), e, 8)[:, None]
         out = out * (1 - w) + moved * w
     return dict(v=out, f=piece["f"])
 

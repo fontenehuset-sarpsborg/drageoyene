@@ -17,6 +17,7 @@ def main():
     ap.add_argument("src"); ap.add_argument("dst")
     ap.add_argument("--voxel", type=float, default=0.022); ap.add_argument("--bumps", type=float, default=0.006)
     ap.add_argument("--triangles", type=int, default=3000); ap.add_argument("--crumbs", type=int, default=5); ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--open", action="store_true", help="remove the underside of every horn (needs horns that stand upright)")
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -34,6 +35,12 @@ def main():
         o.data.calc_loop_triangles()
         d = o.modifiers.new("d", "DECIMATE"); d.ratio = min(1, a.triangles / len(o.data.loop_triangles))
         bpy.ops.object.modifier_apply(modifier="d")
+        if a.open:
+            low = min(p.co.z for p in o.data.vertices)
+            drop = [p.index for p in o.data.polygons if p.normal.z < -0.8 and p.center.z < low + 0.05]
+            import bmesh
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drop], context="FACES"); bm.to_mesh(o.data); bm.free()
     for i in range(a.crumbs):
         at = objs[int(rng.integers(len(objs)))]
         where = at.matrix_world.translation + Vector(rng.uniform(-0.6, 0.6, 3) * size)

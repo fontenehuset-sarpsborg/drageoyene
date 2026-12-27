@@ -1,0 +1,554 @@
+[
+ {
+  "id": "ember-arc",
+  "family": "arc",
+  "show": {
+   "triangles": 4224,
+   "ms": 36,
+   "open": 0
+  },
+  "game": {
+   "triangles": 384,
+   "ms": 33,
+   "open": 0
+  },
+  "far": {
+   "triangles": 96,
+   "ms": 33,
+   "open": 0
+  },
+  "bytes": 13720,
+  "gap": 0.051,
+  "fold": 0.35,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.056,
+   "skull": 0.064,
+   "between": 0.148,
+   "eye": 0.139,
+   "wing": 1.423
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.047,
+   "skull": 0.102,
+   "between": 0.098,
+   "eye": 0.11,
+   "wing": 1.397
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.039,
+   "skull": 0.123,
+   "between": 0.057,
+   "eye": 0.086,
+   "wing": 1.292
+  }
+ },
+ {
+  "id": "titan-stub",
+  "family": "arc",
+  "show": {
+   "triangles": 4224,
+   "ms": 36,
+   "open": 0
+  },
+  "game": {
+   "triangles": 384,
+   "ms": 33,
+   "open": 0
+  },
+  "far": {
+   "triangles": 96,
+   "ms": 32,
+   "open": 0
+  },
+  "bytes": 13720,
+  "gap": 0.127,
+  "fold": 0.52,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.044,
+   "skull": 0.001,
+   "between": 0.105,
+   "eye": 0.119,
+   "wing": 1.4
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.033,
+   "skull": 0.096,
+   "between": 0.049,
+   "eye": 0.088,
+   "wing": 1.37
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.021,
+   "skull": 0.135,
+   "between": 0.002,
+   "eye": 0.063,
+   "wing": 1.346
+  }
+ },
+ {
+  "id": "strider-sabre",
+  "family": "arc",
+  "show": {
+   "triangles": 4128,
+   "ms": 36,
+   "open": 0
+  },
+  "game": {
+   "triangles": 360,
+   "ms": 32,
+   "open": 0
+  },
+  "far": {
+   "triangles": 84,
+   "ms": 32,
+   "open": 0
+  },
+  "bytes": 13108,
+  "gap": 0.041,
+  "fold": 0.19,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.069,
+   "skull": 0.046,
+   "between": 0.282,
+   "eye": 0.197,
+   "wing": 1.475
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.067,
+   "skull": 0.063,
+   "between": 0.253,
+   "eye": 0.175,
+   "wing": 1.32
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.065,
+   "skull": 0.081,
+   "between": 0.228,
+   "eye": 0.157,
+   "wing": 1.134
+  }
+ },
+ {
+  "id": "night-sickle",
+  "family": "arc",
+  "show": {
+   "triangles": 4128,
+   "ms": 36,
+   "open": 0
+  },
+  "game": {
+   "triangles": 360,
+   "ms": 32,
+   "open": 0
+  },
+  "far": {
+   "triangles": 84,
+   "ms": 32,
+   "open": 0
+  },
+  "bytes": 17316,
+  "gap": 0.032,
+  "fold": 0.45,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.056,
+   "skull": 0.072,
+   "between": 0.177,
+   "eye": 0.116,
+   "wing": 1.378
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.053,
+   "skull": 0.091,
+   "between": 0.132,
+   "eye": 0.083,
+   "wing": 0.89
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.047,
+   "skull": 0.117,
+   "between": 0.094,
+   "eye": 0.057,
+   "wing": 0.612
+  }
+ },
+ {
+  "id": "ram-coil",
+  "family": "coil",
+  "show": {
+   "triangles": 5952,
+   "ms": 38,
+   "open": 0
+  },
+  "game": {
+   "triangles": 1368,
+   "ms": 34,
+   "open": 0
+  },
+  "far": {
+   "triangles": 84,
+   "ms": 32,
+   "open": 0
+  },
+  "bytes": 38992,
+  "gap": 0.053,
+  "fold": 0.43,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.053,
+   "skull": 0.105,
+   "between": 0.146,
+   "eye": 0.112,
+   "wing": 1.268
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.046,
+   "skull": 0.127,
+   "between": 0.096,
+   "eye": 0.079,
+   "wing": 0.728
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.039,
+   "skull": 0.158,
+   "between": 0.054,
+   "eye": 0.052,
+   "wing": 0.624
+  }
+ },
+ {
+  "id": "storm-screw",
+  "family": "coil",
+  "show": {
+   "triangles": 4128,
+   "ms": 38,
+   "open": 0
+  },
+  "game": {
+   "triangles": 360,
+   "ms": 33,
+   "open": 0
+  },
+  "far": {
+   "triangles": 84,
+   "ms": 33,
+   "open": 0
+  },
+  "bytes": 23112,
+  "gap": 0.038,
+  "fold": 0.48,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.061,
+   "skull": 0.051,
+   "between": 0.197,
+   "eye": 0.168,
+   "wing": 1.449
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.057,
+   "skull": 0.063,
+   "between": 0.154,
+   "eye": 0.143,
+   "wing": 1.426
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.052,
+   "skull": 0.105,
+   "between": 0.119,
+   "eye": 0.122,
+   "wing": 1.408
+  }
+ },
+ {
+  "id": "storm-fork",
+  "family": "fork",
+  "show": {
+   "triangles": 6312,
+   "ms": 124,
+   "open": 0
+  },
+  "game": {
+   "triangles": 636,
+   "ms": 78,
+   "open": 0
+  },
+  "far": {
+   "triangles": 216,
+   "ms": 74,
+   "open": 0
+  },
+  "bytes": 30924,
+  "gap": 0.037,
+  "fold": 0.16,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.058,
+   "skull": 0.104,
+   "between": 0.164,
+   "eye": 0.149,
+   "wing": 1.432
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.051,
+   "skull": 0.123,
+   "between": 0.117,
+   "eye": 0.121,
+   "wing": 1.406
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.043,
+   "skull": 0.144,
+   "between": 0.078,
+   "eye": 0.098,
+   "wing": 1.385
+  }
+ },
+ {
+  "id": "grove-antler",
+  "family": "fork",
+  "show": {
+   "triangles": 8544,
+   "ms": 212,
+   "open": 0
+  },
+  "game": {
+   "triangles": 888,
+   "ms": 123,
+   "open": 0
+  },
+  "far": {
+   "triangles": 336,
+   "ms": 115,
+   "open": 0
+  },
+  "bytes": 28596,
+  "gap": 0.03,
+  "fold": 0.17,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.061,
+   "skull": 0.08,
+   "between": 0.197,
+   "eye": 0.168,
+   "wing": 1.449
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.057,
+   "skull": 0.1,
+   "between": 0.154,
+   "eye": 0.143,
+   "wing": 1.426
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.052,
+   "skull": 0.12,
+   "between": 0.119,
+   "eye": 0.122,
+   "wing": 1.408
+  }
+ },
+ {
+  "id": "dune-ibex",
+  "family": "arc",
+  "show": {
+   "triangles": 4512,
+   "ms": 37,
+   "open": 0
+  },
+  "game": {
+   "triangles": 1008,
+   "ms": 34,
+   "open": 0
+  },
+  "far": {
+   "triangles": 96,
+   "ms": 32,
+   "open": 0
+  },
+  "bytes": 29812,
+  "gap": 0.06,
+  "fold": 0.35,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.055,
+   "skull": 0.106,
+   "between": 0.163,
+   "eye": 0.115,
+   "wing": 1.403
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.051,
+   "skull": 0.132,
+   "between": 0.116,
+   "eye": 0.082,
+   "wing": 0.985
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.044,
+   "skull": 0.16,
+   "between": 0.076,
+   "eye": 0.056,
+   "wing": 0.577
+  }
+ },
+ {
+  "id": "tide-drill",
+  "family": "straight",
+  "show": {
+   "triangles": 4128,
+   "ms": 36,
+   "open": 0
+  },
+  "game": {
+   "triangles": 1008,
+   "ms": 33,
+   "open": 0
+  },
+  "far": {
+   "triangles": 84,
+   "ms": 32,
+   "open": 0
+  },
+  "bytes": 30208,
+  "gap": 0.031,
+  "fold": 0.03,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.063,
+   "skull": 0.105,
+   "between": 0.221,
+   "eye": 0.168,
+   "wing": 1.447
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.057,
+   "skull": 0.128,
+   "between": 0.183,
+   "eye": 0.143,
+   "wing": 1.424
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.051,
+   "skull": 0.15,
+   "between": 0.151,
+   "eye": 0.122,
+   "wing": 1.405
+  }
+ },
+ {
+  "id": "frost-prism",
+  "family": "straight",
+  "show": {
+   "triangles": 8304,
+   "ms": 153,
+   "open": 0
+  },
+  "game": {
+   "triangles": 912,
+   "ms": 62,
+   "open": 0
+  },
+  "far": {
+   "triangles": 348,
+   "ms": 55,
+   "open": 0
+  },
+  "bytes": 34848,
+  "gap": -0.093,
+  "fold": 0.02,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.064,
+   "skull": 0.087,
+   "between": 0.167,
+   "eye": 0.148,
+   "wing": 1.431
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.056,
+   "skull": 0.162,
+   "between": 0.12,
+   "eye": 0.119,
+   "wing": 1.406
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.047,
+   "skull": 0.19,
+   "between": 0.081,
+   "eye": 0.095,
+   "wing": 1.375
+  }
+ },
+ {
+  "id": "iron-scythe",
+  "family": "blade",
+  "show": {
+   "triangles": 4128,
+   "ms": 36,
+   "open": 0
+  },
+  "game": {
+   "triangles": 360,
+   "ms": 32,
+   "open": 0
+  },
+  "far": {
+   "triangles": 84,
+   "ms": 32,
+   "open": 0
+  },
+  "bytes": 18284,
+  "gap": 0.041,
+  "fold": 0.17,
+  "baby": {
+   "root_covered": true,
+   "root_show": -0.051,
+   "skull": 0.095,
+   "between": 0.35,
+   "eye": 0.153,
+   "wing": 1.44
+  },
+  "young": {
+   "root_covered": true,
+   "root_show": -0.041,
+   "skull": 0.143,
+   "between": 0.331,
+   "eye": 0.129,
+   "wing": 1.417
+  },
+  "adult": {
+   "root_covered": true,
+   "root_show": -0.032,
+   "skull": 0.172,
+   "between": 0.315,
+   "eye": 0.107,
+   "wing": 1.397
+  }
+ }
+]

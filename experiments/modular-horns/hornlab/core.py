@@ -10,6 +10,8 @@ import math
 
 import numpy as np
 
+from .coats import ONE_LINE
+
 FINE = 256  # samples used to integrate the centreline
 SINK = 0.75  # the horn continues this many root radii into the skull
 
@@ -381,7 +383,7 @@ def add_branch(mesh, parent, tube, b, count, sides):
     toward = B - A
     At = unit(E - A - np.sum((E - A) * An, -1, keepdims=True) * An)
     span = np.linalg.norm(toward, axis=-1, keepdims=True)
-    fil = 6 if count > 10 else 4
+    fil = 8 if count > 10 else 5
     x = np.linspace(0, 1, fil)[:, None, None]
     h = lambda a: (2*a**3-3*a**2+1, a**3-2*a**2+a, -2*a**3+3*a**2, a**3-a**2)
     h0, h1, h2, h3 = h(x)
@@ -410,6 +412,8 @@ def add_branch(mesh, parent, tube, b, count, sides):
     hh = np.broadcast_to(th, vv.shape)
     close = lambda a: np.concatenate([a, a[:, :1]], 1)
     uv = np.stack([np.concatenate([hh, np.full((len(hh), 1), 2 * np.pi)], 1) / (2 * np.pi), close(vv)], -1)
+    if mesh.coat in ONE_LINE:
+        uv[..., 0] = 0.02
     mesh.grid(close(pos), close(nor), uv, close(shade))
     return float(qt.min()), float(qt.max())
 
@@ -461,12 +465,27 @@ def place_rings(tube, rings, blocked):
 
 
 def clearance(tube, others=()):
-    """Smallest free gap between parts of the horn that should not touch, in head widths."""
+    """Smallest free gap between windings, or between a branch tip half and the horn, in head widths."""
     c, r = tube.c[::4], tube.axis_radius(tube.t[::4]) * max(1, tube.p["aspect"]) * (1 + tube.p["ridge"])
     s = tube.t[::4] * tube.p["length"]
     d = np.linalg.norm(c[:, None] - c[None], axis=-1) - r[:, None] - r[None]
     far = np.abs(s[:, None] - s[None]) > np.pi * 0.9 * (r[:, None] + r[None]) / 2 + (r[:, None] + r[None])
-    return float(d[far].min()) if far.any() else math.inf
+    gaps = [float(d[far].min())] if far.any() else []
+    bodies = [tube, *others]
+    for i, a in enumerate(others):  # the outer half of a branch against everything else
+        half = slice(FINE // 2, None, 4)
+        ca, ra = a.c[half], a.axis_radius(a.t[half])
+        for b in bodies[:i + 1] + bodies[i + 2:]:
+            cb, rb = b.c[::4], b.axis_radius(b.t[::4])
+            gaps.append(float((np.linalg.norm(ca[:, None] - cb[None], axis=-1) - ra[:, None] - rb[None]).min()))
+    return min(gaps, default=math.inf)
+
+
+def fold(tube):
+    """Radius times curvature. At 1 the inside of a bend starts to fold through itself."""
+    d = tube.f[:, 2]
+    k = np.linalg.norm(np.diff(d, axis=0), axis=1) * FINE / tube.p["length"]
+    return float((k * (tube.axis_radius(tube.t)[1:] * max(1, tube.p["aspect"]) * (1 + tube.p["ridge"])))[:int(FINE * 0.95)].max())
 
 
 DETAIL = dict(show=(40, 48, 20), game=(12, 12, 8), far=(4, 6, 4))  # rows, sides, branch rows
@@ -481,12 +500,14 @@ def build(recipe, detail="game", mirror=False):
     if detail == "game" and p["facets"]:
         sides = max(sides, p["facets"] * 2)
     if detail != "far" and p["flutes"]:
-        sides = max(sides, p["flutes"] * 4)
+        sides = max(sides, p["flutes"] * 6)
+    if detail == "game" and p["flutes"]:
+        nrows += int(9 * abs(p["twist"]))
     tube = Tube(p)
     horn = Mesh("horn", p["coat"])
     sink = SINK * p["radius"] / p["length"]
     add_tube(horn, tube, rows_for(tube, nrows), sides, sink)
-    blocked, skipped = [], []
+    blocked, skipped, kids = [], [], []
     for b in p["branches"]:
         f = tube.at(np.array([b["at"]]))
         c, fr = f[0][0], f[1][0]
@@ -501,6 +522,7 @@ def build(recipe, detail="game", mirror=False):
         child = Tube(q, c, np.array([e1, np.cross(d, e1), d]))
         try:
             blocked.append(add_branch(horn, tube, child, b, brow, max(6, sides * 3 // 4)))
+            kids.append(child)
         except ValueError as e:
             skipped.append(dict(at=b["at"], why=str(e)))
     parts = [horn.done()]
@@ -515,7 +537,7 @@ def build(recipe, detail="game", mirror=False):
             part["f"] = part["f"][:, ::-1]
     allv = np.concatenate([x["v"] for x in parts])
     report = dict(triangles=int(sum(len(x["f"]) for x in parts)), vertices=len(allv),
-                  size=np.ptp(allv, 0).round(4).tolist(), gap=clearance(tube), skipped=skipped,
+                  size=np.ptp(allv, 0).round(4).tolist(), gap=clearance(tube, kids), fold=fold(tube), skipped=skipped,
                   rings=[dict(at=at, note=note) for _, at, note in placed],
                   root=[p["radius"] * (1 + p["flare"]), p["radius"] * (1 + p["flare"]) * p["aspect"]],
                   tip=[float(x) * (-1 if mirror and i == 2 else 1) for i, x in enumerate(tube.c[-1])])
@@ -524,7 +546,7 @@ def build(recipe, detail="game", mirror=False):
 
 AGES = dict(
     # share of the adult value. Lengths are in head widths, so the head's own size is separate.
-    baby=dict(length=0.30, radius=0.78, tip=3.2, shape=0.42, turns=0.22, branch=0.0, rings=0),
+    baby=dict(length=0.30, radius=0.78, tip=3.2, shape=0.42, turns=0.22, branch=0.60, rings=0),
     young=dict(length=0.66, radius=0.90, tip=1.5, shape=0.78, turns=0.62, branch=0.72, rings=1),
     adult=dict(length=1.0, radius=1.0, tip=1.0, shape=1.0, turns=1.0, branch=1.0, rings=9),
 )
@@ -545,7 +567,12 @@ def for_age(recipe, age):
         p["ridges"] = max(2, round(p["ridges"] * (0.45 + 0.55 * a["length"]) * a["length"] ** 0.5)) if age != "adult" else p["ridges"]
     p["branches"] = [{**b, "length": min(1.5, b["length"] * a["branch"])} for b in p["branches"]] if a["branch"] else []
     p["rings"] = p["rings"][:a["rings"]]
+    if age == "baby":  # one stub shows the family. More would be clutter on so short a horn
+        p["branches"] = p["branches"][-1:]
     p.update(copy.deepcopy(recipe.get("ages", {}).get(age, {})))
+    for k, (low, high) in RANGES.items():
+        p[k] = min(high, max(low, p[k]))
+    p["branches"] = [{**b, "length": max(b["length"], BRANCH_RANGES["length"][0])} for b in p["branches"]]
     return complete(p)
 
 

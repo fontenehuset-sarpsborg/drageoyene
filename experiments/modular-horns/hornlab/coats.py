@@ -5,6 +5,7 @@ It knows nothing about the shape, so one coat fits every horn, age and branch.
 import numpy as np
 
 W, H = 128, 512
+ONE_LINE = ("night", "storm")  # patterns that belong on the main horn only, never on its branches
 
 
 def hexa(h):
@@ -32,7 +33,7 @@ def paint(name):
     if name == "ivory":
         c = ramp(v, [(0, "c99a62"), (.10, "e0bb84"), (.35, "efd4a4"), (.75, "f8e6c2"), (1, "fff4dc")])
     elif name == "sand":
-        c = ramp(v, [(0, "a8662f"), (.15, "c98a45"), (.55, "e6b56c"), (.85, "f6d99c"), (1, "fdeec4")])
+        c = ramp(v, [(0, "b98249"), (.15, "d3a066"), (.55, "e8c388"), (.85, "f6dfb0"), (1, "fdeec4")])
     elif name == "night":
         c = ramp(v, [(0, "3a1f4d"), (.4, "4f2b69"), (.8, "6b3d8c"), (1, "8a57ad")])
         # Broad half moons on both sides.
@@ -47,7 +48,8 @@ def paint(name):
         zig = np.abs(((v * 3.6) % 1.0) - .5) * 2
         d = np.abs(((u - .27 - (zig - .5) * .17 + .25) % .5) - .25)  # one on each side
         w = .062 * (1 - .45 * v)
-        k = (1 - ss(w, w + .025, d)) * ss(.06, .12, v)
+        w = w * ss(.05, .15, v)  # starts in a point
+        k = (1 - ss(w, w + .02, d)) * (v > .05)
         c = mix(c, hexa("ffe98a"), k)
         c = mix(c, hexa("fff3b0"), ss(.90, .97, v))
     elif name == "grove":
