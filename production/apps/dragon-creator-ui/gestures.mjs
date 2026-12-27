@@ -32,6 +32,7 @@ export function gestures(el, on) {
     fingers.set(e.pointerId, p)
     if (fingers.size === 2) {
       if (mode === 'shape') on.cancel()
+      el.classList.remove('shaping')
       mode = 'pinch'
       last = spread()
       gap = last.gap

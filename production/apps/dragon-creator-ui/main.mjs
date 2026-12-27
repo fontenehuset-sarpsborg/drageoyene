@@ -7,8 +7,11 @@ import {
   exportDraft,
   fresh,
   importDraft,
+  limits,
   read,
+  same,
   startFrom,
+  storeKey,
   surprise,
 } from './drafts.mjs'
 import { readFiles, shelf } from './files.mjs'
@@ -24,6 +27,8 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
   const library = createLibrary(storage)
   const files = new Map()
   const lines = new Map(profiles.map((p) => [p.id, createHistory(library.work(p.id))]))
+  // The named draft each age was opened from, to offer saving back into it.
+  const opened = new Map()
   const ui = {
     age: preferred[0],
     part: 'body',
@@ -42,12 +47,35 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
   const draft = () => ui.live ?? line().current
   const parts = () => partsFor(profile())
 
+  // An unknown or full library answers with words, never with silence.
+  const safe =
+    (act) =>
+    (...args) => {
+      commit()
+      try {
+        act(...args)
+      } catch (e) {
+        sheet(ui.sheet)
+        board.toast(e.message)
+      }
+    }
   const board = createBoard(root, {
     age: (id) => void open(id),
-    part: (id) => pick(id),
+    part(id) {
+      commit()
+      pick(id)
+      ui.tab = 'shape'
+      // Small parts need a closer look. Wings already fill the picture.
+      if (!stage?.profile || id === 'wing') stage?.zoom(1)
+      else stage.zoom(id === 'body' ? 1 : 1.45)
+      draw()
+      handle(true)
+    },
     tab(id) {
+      commit()
       if (id === 'mine') return sheet('mine')
       ui.tab = id
+      if (id === 'move') stage?.zoom(1)
       draw()
     },
     preview: (control, v) => preview(control, v),
@@ -61,27 +89,24 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
       apply(change(line().current, Object.fromEntries(part.controls.map((c) => [c, 0]))))
     },
     clearAll() {
-      if (apply(fresh(ui.age))) board.toast('Alt er tilbake til original', ['Angre', undo])
+      if (apply(fresh(ui.age), true)) board.toast('Alt er tilbake til original', ['Angre', undo], true)
     },
-    begin(id) {
-      apply(startFrom(line().current, id))
-    },
-    surprise: () => apply(surprise(line().current)),
+    begin: (id) => apply(startFrom(line().current, id), true),
+    surprise: () => apply(surprise(line().current), true),
     undo: () => undo(),
     redo() {
       const next = line().redo()
       if (next) settle(next)
     },
     original() {
+      commit()
       ui.original = !ui.original
-      cancel()
       stage?.original(ui.original)
       draw()
     },
     clay() {
       ui.clay = !ui.clay
       stage?.clay(ui.clay)
-      board.toast(ui.clay ? 'Uten farger, så formen vises' : 'Med farger')
       draw()
     },
     near() {
@@ -109,86 +134,106 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     },
     files: (list) => load(list),
     forget: async () => {
+      era++
       const gone = await remember.clear()
       files.clear()
       stage?.forget()
-      ui.stored = false
+      ui.stored = ui.busy = false
       ui.sheet = null
       await open(ui.age)
       board.toast(gone ? 'Modellene er fjernet fra denne enheten' : 'Modellene er lukket')
     },
-    sheet: (id) => sheet(id),
-    save(name) {
-      const it = library.add(name || `${ages[ui.age].long} ${library.list().length + 1}`, line().current)
-      sheet('mine')
-      board.toast(
-        library.saved
-          ? `${it.name} er lagret som utkast`
-          : 'Utkastet forsvinner når siden lukkes. Last det ned.',
-      )
+    sheet(id) {
+      commit()
+      sheet(id)
     },
+    save: safe((name) => {
+      const it = library.add(name || `${ages[ui.age].long} ${library.list().length + 1}`, line().current)
+      opened.set(ui.age, it.id)
+      sheet('mine')
+      kept(`${it.name} er lagret som utkast`)
+    }),
     async openDraft(id) {
-      const it = library.get(id)
+      commit()
+      const it = library.list().find((x) => x.id === id)
+      if (!it) return sheet('mine')
+      const age = it.draft.recipe.profile
       ui.sheet = null
-      await open(it.draft.recipe.profile)
-      if (ui.age !== it.draft.recipe.profile) return
+      await open(age)
+      if (ui.age !== age) return
       apply(it.draft)
+      opened.set(age, id)
       board.toast(`${it.name} er åpnet`)
     },
-    replace(id) {
+    replace: safe((id) => {
       const before = library.get(id)
       library.update(id, line().current)
+      opened.set(ui.age, id)
       sheet('mine')
-      board.toast(`${before.name} er oppdatert`, [
+      kept(`${before.name} er oppdatert`, [
         'Angre',
-        () => {
+        safe(() => {
           library.update(id, before.draft)
-          sheet('mine')
-        },
+          sheet(ui.sheet)
+        }),
       ])
-    },
-    duplicate(id) {
-      try {
-        library.duplicate(id)
-        sheet('mine')
-      } catch (e) {
-        board.toast(e.message)
-      }
-    },
-    rename(id, name) {
-      library.rename(id, name)
+    }),
+    duplicate: safe((id) => {
+      const it = library.duplicate(id)
       sheet('mine')
-    },
-    remove(id) {
+      kept(`${it.name} er laget`)
+    }),
+    rename: safe((id, name) => {
+      const now = library.rename(id, name)
+      sheet('mine')
+      kept(`Navnet er ${now}`)
+    }),
+    remove: safe((id) => {
       const { name } = library.get(id)
       const back = library.remove(id)
       sheet('mine')
-      board.toast(`${name} er slettet`, [
+      kept(`${name} er slettet`, [
         'Angre',
-        () => {
+        safe(() => {
           back()
-          sheet('mine')
-        },
+          sheet(ui.sheet)
+        }),
       ])
-    },
-    download(id) {
+    }),
+    download: safe((id) => {
       const it = library.get(id)
       board.download(`${it.name}.dragon.json`, exportDraft(it.name, it.draft))
-    },
+    }),
     async bring(list) {
+      const names = []
+      const problems = []
       for (const file of list) {
         try {
-          if (file.size > 65_536) throw new TypeError('Filen er for stor.')
+          if (file.size > limits.file) throw new TypeError('Filen er for stor.')
           const { name, draft: d } = importDraft(await file.text())
-          const it = library.add(name, d)
-          board.toast(`${it.name} er hentet inn som utkast`)
+          names.push(library.add(name, d).name)
         } catch (e) {
-          board.toast(e.message)
+          problems.push(list.length > 1 ? `${file.name}: ${e.message}` : e.message)
         }
       }
       sheet('mine')
+      const text = [names.length ? `${names.join(', ')} er hentet inn som utkast.` : '', ...problems]
+      if (problems.length) board.toast(text.filter(Boolean).join(' '))
+      else if (names.length) kept(text[0])
     },
   })
+
+  // Said once, when the browser stops keeping what is made here.
+  let warned = false
+  function kept(text = '', action) {
+    if (library.saved) warned = false
+    else if (!warned && !library.damaged) {
+      warned = true
+      board.toast('Nettleseren kunne ikke lagre dette. Last ned det du vil beholde.', action)
+      return
+    }
+    if (text) board.toast(text, action)
+  }
 
   let stage = null
   try {
@@ -199,6 +244,7 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
 
   const ready = () => !!stage?.profile && stage.profile.id === ui.age
   function draw() {
+    const items = library.list()
     board.draw({
       ...ui,
       parts: parts(),
@@ -213,26 +259,41 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
       near: (stage?.view.zoom ?? 1) > 1.05,
       color: !ready() || stage.hasColor,
       progress: ready() ? stage.progress : 0,
-      items: library.list(),
+      items,
+      changed: ui.sheet ? changed() : null,
       picture,
       saved: library.saved,
       damaged: library.damaged,
     })
     measure()
   }
+  // One picture per frame, so opening a long list never locks the page.
   const pictures = new Map()
-  function picture(d) {
-    const key = JSON.stringify(d)
-    if (!pictures.has(key)) {
-      const made = ready() ? stage.picture(d) : null
-      if (!made) return null
-      pictures.set(key, made)
-    }
-    return pictures.get(key)
+  const picture = (d) => pictures.get(JSON.stringify(d)) ?? null
+  let painting = 0
+  function paint() {
+    if (painting) return
+    painting = requestAnimationFrame(() => {
+      painting = 0
+      if (ui.sheet !== 'mine' || !ready()) return
+      const it = library.list().find((x) => x.draft.recipe.profile === ui.age && !picture(x.draft))
+      if (!it) return
+      const made = stage.picture(it.draft)
+      if (!made) return
+      if (pictures.size > limits.library) pictures.delete(pictures.keys().next().value)
+      pictures.set(JSON.stringify(it.draft), made)
+      board.picture(it.id, made)
+      paint()
+    })
+  }
+  function changed() {
+    const it = library.list().find((x) => x.id === opened.get(ui.age))
+    return it && !same(it.draft, draft()) ? { id: it.id, name: it.name } : null
   }
   function sheet(id) {
-    ui.sheet = id
+    ui.sheet = id ?? null
     draw()
+    if (id === 'mine') paint()
   }
 
   // Every change goes through the same three steps: show it, finish it, keep it.
@@ -252,7 +313,11 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     const next = ui.live
     ui.live = null
     stage?.calm(false)
-    if (line().commit(next)) library.keep(next)
+    if (line().commit(next)) {
+      board.untie()
+      library.keep(next)
+      kept()
+    }
     draw()
   }
   function cancel() {
@@ -262,7 +327,8 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     if (ready()) stage.set(line().current)
     draw()
   }
-  function settle(next) {
+  function settle(next, soft = false) {
+    board.untie()
     ui.live = null
     stage?.calm(false)
     if (ui.original) {
@@ -270,13 +336,14 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
       stage?.original(false)
     }
     library.keep(next)
-    if (ready()) stage.set(next)
+    kept()
+    if (ready()) stage.set(next, soft)
     draw()
   }
-  function apply(next) {
+  function apply(next, soft) {
     cancel()
     const moved = line().commit(next)
-    settle(line().current)
+    settle(line().current, soft)
     return moved
   }
   function undo() {
@@ -290,7 +357,6 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     if (!part) return
     if (ui.part !== id || !part.controls.includes(ui.control)) ui.control = part.controls[0]
     ui.part = id
-    ui.tab = 'shape'
     if (ready()) ui.vertex = stage.select(id, vertex, ui.control)
     draw()
     handle(true)
@@ -305,19 +371,28 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     }
     if (measureAgain || !way) way = stage.direction(ui.control, ui.vertex)
     const at = stage.where(ui.vertex)
-    board.handle({ ...at, way, control: ui.control, value: read(draft(), ui.control), held: !!ui.live })
+    board.handle({
+      ...at,
+      way,
+      control: ui.control,
+      vertex: ui.vertex,
+      value: read(draft(), ui.control),
+      held: !!ui.live,
+    })
   }
 
   let turn = 0
   async function open(id) {
     const mine = ++turn
-    cancel()
+    commit()
+    board.untie()
     if (!profiles.some((p) => p.id === id)) return
     const other = ui.age !== id
     ui.age = id
     ui.original = false
     stage?.original(false)
     if (other) {
+      stage?.zoom(1)
       ui.part = 'body'
       ui.control = 'size'
     }
@@ -327,37 +402,50 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
       try {
         await stage.prepare(id, files.get(id), files.get('texture'))
       } catch {
-        files.delete(id)
-        board.toast(`${ages[id].long} kunne ikke åpnes. Velg filen på nytt.`)
+        if (mine === turn) board.toast(`${ages[id].long} kunne ikke åpnes. Velg filen på nytt.`)
       }
       // A newer choice was made while this one was loading.
       if (mine !== turn) return
       ui.busy = false
     }
     ui.busy = false
+    if (files.has('texture') && id === 'adult-parts' && stage?.ready(id) && !stage.colored(id))
+      board.toast('Fargebildet kunne ikke leses. Dragen vises uten farger.')
     stage?.show(id, line().current)
     if (!parts().some((p) => p.id === ui.part)) ui.part = 'body'
     pick(ui.part)
   }
+  let era = 0
   async function load(list) {
     if (!list.length) return
+    const mine = era
     ui.busy = true
     draw()
-    const { found, problems } = await readFiles(list)
-    take(found)
-    const models = [...found.keys()].filter((k) => k !== 'texture')
-    ui.stored = models.length ? await remember.save(found) : ui.stored
-    ui.busy = false
-    if (models.length) {
+    let result = { found: new Map(), problems: ['Filene kunne ikke leses.'] }
+    try {
+      result = await readFiles(list)
+    } finally {
+      ui.busy = false
+    }
+    // The models were removed while these were being read.
+    if (mine !== era) return draw()
+    const { found, problems } = result
+    if (found.size) {
+      take(found)
+      const models = preferred.filter((id) => found.has(id))
       ui.sheet = null
-      await open(found.has(ui.age) ? ui.age : preferred.find((id) => found.has(id)))
-    } else draw()
+      await open(models.includes(ui.age) || !models.length ? ui.age : models[0])
+      const stored = await remember.save(found)
+      if (mine === era) ui.stored ||= stored
+      else await remember.clear()
+    }
+    draw()
     if (problems.length) board.toast(problems.join(' '))
-    else if (models.length) board.toast('Trykk på dragen, og dra for å forme')
+    else if (ready() && stage.hasColor) board.toast('Trykk på dragen, og dra for å forme')
   }
   function take(found) {
     // A picture that arrives after its model means the model is built again.
-    if (found.has('texture') && stage?.ready('adult-parts') && !files.has('texture')) {
+    if (found.has('texture') && stage?.ready('adult-parts') && !stage.colored('adult-parts')) {
       stage.show(null)
       stage.forget()
     }
@@ -386,32 +474,39 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
       return { ...hit, x }
     },
     tap(hit) {
-      if (hit?.part) pick(hit.part, hit.vertex)
-      else if (ui.original) board.toast('Skru av Original for å forme')
+      if (hit?.part) {
+        ui.tab = 'shape'
+        pick(hit.part, hit.vertex)
+      } else if (ui.original) board.toast('Skru av Original for å forme')
       else if (hit === 'body') board.toast('Denne delen kan ikke formes ennå')
     },
     grab(hit) {
       if (hit.part !== ui.part || ui.tab !== 'shape') pick(hit.part, hit.vertex)
       else ui.vertex = stage.select(hit.part, hit.vertex, ui.control)
+      ui.tab = 'shape'
       way = stage.direction(ui.control, ui.vertex)
       return {
         from: read(line().current, ui.control),
         side: hit.x < root.clientWidth / 2 ? -1 : 1,
         sure: false,
+        control: ui.control,
+        age: ui.age,
       }
     },
     pull(grip, dx, dy) {
+      // Another finger chose something else in the meantime.
+      if (grip.age !== ui.age || grip.control !== ui.control || ui.sheet || ui.original) return
       const far = Math.hypot(dx, dy)
       if (!grip.sure && far > 5) {
         grip.sure = true
         // Pulled across the arrow: outwards or upwards means more.
-        if (Math.abs(dx * way.x + dy * way.y) < far * 0.4)
+        if (!way?.length || Math.abs(dx * way.x + dy * way.y) < far * 0.4)
           way = Math.abs(dx) > Math.abs(dy) ? { x: grip.side, y: 0, length: 0 } : { x: 0, y: -1, length: 0 }
       }
       // The part follows the finger's direction. The reach is the same for
       // every part, so small ones are as easy to set as large ones.
       const raw = grip.from + (dx * way.x + dy * way.y) / 130
-      preview(ui.control, Math.abs(raw) < 0.035 ? 0 : raw)
+      preview(grip.control, Math.abs(raw) < 0.035 ? 0 : raw)
     },
     drop() {
       commit()
@@ -429,7 +524,11 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
     pinched: draw,
   })
   const keys = (e) => {
-    if (e.target.closest?.('input') || ui.sheet) return
+    if (ui.sheet) {
+      if (e.key === 'Escape') sheet(null)
+      return
+    }
+    if (e.target.closest?.('input:not([type=range])')) return
     const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key]
     if (step && e.target === board.canvas) {
       e.preventDefault()
@@ -446,11 +545,16 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
   addEventListener('keydown', keys)
   const leave = () => commit()
   addEventListener('pagehide', leave)
+  // Another tab changed the library.
+  const elsewhere = (e) => e.key === storeKey && library.refresh() && draw()
+  addEventListener('storage', elsewhere)
 
   const begun = (async () => {
     ui.busy = true
     draw()
+    const mine = era
     const known = packed ?? (await remember.load())
+    if (mine !== era) return
     take(known)
     ui.stored = !packed && known.size > 0
     ui.busy = false
@@ -474,6 +578,8 @@ export function start(root, { storage = safeStorage(), packed = null, remember =
       watch.disconnect()
       removeEventListener('keydown', keys)
       removeEventListener('pagehide', leave)
+      removeEventListener('storage', elsewhere)
+      cancelAnimationFrame(painting)
       stage?.dispose()
     },
   }

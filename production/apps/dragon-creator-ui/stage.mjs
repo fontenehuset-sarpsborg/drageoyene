@@ -9,6 +9,8 @@ const fov = 24
 const home = 0.98
 const settle = (dt, speed) => 1 - Math.exp(-dt * speed)
 const clamp = T.MathUtils.clamp
+// How strongly the chosen part stays marked.
+const lit = 0.2
 
 // Decode the picture inside the model without asking the network for a blob
 // address. Strict pages refuse that, and the bytes are already here.
@@ -43,8 +45,9 @@ async function build(bytes, profile, textureBytes) {
   const mesh = data.scene.getObjectByName('body')
   let map = mesh.material.map
   if (!map && textureBytes) {
-    map = await picture(textureBytes)
-    map.colorSpace = T.SRGBColorSpace
+    // A broken picture costs the colours, never the dragon.
+    map = await picture(textureBytes).catch(() => null)
+    if (map) map.colorSpace = T.SRGBColorSpace
   }
   return assemble(data.scene, mesh, data.animations, profile, map)
 }
@@ -82,7 +85,7 @@ export function assemble(scene, mesh, animations, profile, map = null) {
         .replace(
           '#include <opaque_fragment>',
           `float edge = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 1.6);
-          outgoingLight += vGlow * light * (0.1 + 0.95 * edge) * vec3(0.12, 0.78, 1.0);
+          outgoingLight += vGlow * light * (0.03 + 0.95 * edge) * vec3(0.12, 0.78, 1.0);
           #include <opaque_fragment>`,
         )
     }
@@ -97,6 +100,7 @@ export function assemble(scene, mesh, animations, profile, map = null) {
   mesh.castShadow = true
   mesh.receiveShadow = true
 
+  const hips = mesh.skeleton.bones.find((b) => b.name.startsWith('hips')) ?? mesh.skeleton.bones[0]
   const mixer = new T.AnimationMixer(scene)
   const actions = new Map(animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
 
@@ -137,7 +141,10 @@ export function assemble(scene, mesh, animations, profile, map = null) {
     light,
     color,
     clay,
+    hips,
+    rest: hips.getWorldPosition(new T.Vector3()).y,
     frames: new Map(),
+    moves: new Map(),
   }
 }
 
@@ -164,18 +171,27 @@ export function createStage(canvas, { reduced = false } = {}) {
   sun.shadow.bias = -0.0006
   sun.shadow.normalBias = 0.03
   sun.shadow.radius = 5
-  const rim = new T.DirectionalLight(0xffd9a8, 1.7)
+  const rim = new T.DirectionalLight(0xffd9a8, 2.4)
   const fill = new T.DirectionalLight(0xdcefff, 0.8)
   const lamps = new T.Group()
   lamps.add(rim, fill, rim.target, fill.target)
-  scene.add(new T.HemisphereLight(0xfffaf2, 0xb3bfe6, 1.75), sun, sun.target, lamps)
+  scene.add(new T.HemisphereLight(0xfffaf2, 0xb3bfe6, 1.35), sun, sun.target, lamps)
   const floor = new T.Mesh(
     new T.CircleGeometry(1, 72),
-    new T.ShadowMaterial({ color: 0x1d2550, opacity: 0.2 }),
+    new T.ShadowMaterial({ color: 0x1d2550, opacity: 0.13 }),
   )
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
   scene.add(floor)
+  // A soft dark spot under the belly ties the feet to the ground. It fades as the dragon lifts.
+  const contact = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.MeshBasicMaterial({ map: spotMap(), color: 0x1d2550, transparent: true, depthWrite: false }),
+  )
+  contact.rotation.x = -Math.PI / 2
+  contact.renderOrder = -1
+  contact.visible = false
+  scene.add(contact)
 
   const dragons = new Map()
   let dragon = null
@@ -196,11 +212,19 @@ export function createStage(canvas, { reduced = false } = {}) {
   let flash = 0
   let calm = false
   let dead = false
+  let ease = null
+  let era = 0
+  let measured = ''
   const events = { frame: null, clip: null }
 
   const pose = () => {
     dragon.controller.afterPose()
     dragon.wrapper.updateMatrixWorld(true)
+    dragon.hips.getWorldPosition(contact.position)
+    const lift = contact.position.y / (dragon.rest * dragon.wrapper.scale.x) - 1
+    contact.position.y = 0.004
+    contact.scale.setScalar(dragon.rest * dragon.wrapper.scale.x * 2.6)
+    contact.material.opacity = 0.34 * clamp(1 - lift * 1.4, 0, 1)
   }
   const repose = (dt = 0) => {
     dragon.controller.beforePose()
@@ -225,23 +249,18 @@ export function createStage(canvas, { reduced = false } = {}) {
       const { controller, mesh, wrapper, mixer, actions } = dragon
       const kept = controller.snapshot().values
       const scale = wrapper.scale.x
-      const times = [...actions].map(([k, a]) => [
-        k,
-        a.time,
-        a.enabled,
-        a.getEffectiveWeight(),
-        a.isRunning(),
-        a.paused,
-      ])
+      const current = actions.get(clip)
+      const time = current.time
       const out = []
       const v = new T.Vector3()
       const count = mesh.geometry.attributes.position.count
       const step = Math.max(1, Math.floor(count / 1400))
       wrapper.scale.setScalar(uniformScale(1))
       const ends = Object.fromEntries(dragon.profile.controls.map((k) => [k, k === 'wingFold' ? -1 : 1]))
+      controller.beforePose()
       mixer.stopAllAction()
       const action = actions.get(n)
-      action.reset().play()
+      action.reset().setEffectiveWeight(1).play()
       for (const set of [ends, { ...ends, hornWidth: -1, wingFold: 0, wingSpan: 0 }]) {
         controller.apply(Object.fromEntries(dragon.profile.controls.map((k) => [k, set[k]])))
         for (let i = 0; i < 9; i++) {
@@ -257,14 +276,8 @@ export function createStage(canvas, { reduced = false } = {}) {
       }
       controller.beforePose()
       mixer.stopAllAction()
-      for (const [k, time, enabled, weight, running, paused] of times) {
-        const a = actions.get(k)
-        if (!running && !paused) continue
-        a.reset().play()
-        a.enabled = enabled
-        a.setEffectiveWeight(weight)
-        a.time = time
-      }
+      current.reset().setEffectiveWeight(1).play()
+      current.time = time
       wrapper.scale.setScalar(scale)
       controller.apply(kept)
       mixer.update(0)
@@ -288,11 +301,11 @@ export function createStage(canvas, { reduced = false } = {}) {
     clip = name
     dragon.controller.beforePose()
     if (fade && old && old !== next && playing) {
-      next.reset().play()
+      next.reset().setEffectiveWeight(1).play()
       next.crossFadeFrom(old, 0.22, false)
     } else {
       dragon.mixer.stopAllAction()
-      next.reset().play()
+      next.reset().setEffectiveWeight(1).play()
       next.time = at
     }
     dragon.mixer.update(0)
@@ -379,6 +392,19 @@ export function createStage(canvas, { reduced = false } = {}) {
       if (Math.abs(drift) < 0.02) drift = 0
       dirty = true
     }
+    if (ease) {
+      ease.t = Math.min(1, ease.t + dt / 0.35)
+      const k = 1 - (1 - ease.t) ** 3
+      const mix = (a, b) => (ease.t === 1 ? b : a + (b - a) * k)
+      state = {
+        size: mix(ease.from.size, ease.to.size),
+        values: Object.fromEntries(
+          Object.entries(ease.to.values).map(([n, v]) => [n, mix(ease.from.values[n], v)]),
+        ),
+      }
+      if (ease.t === 1) ease = null
+      shape()
+    }
     if (playing) {
       const action = dragon.actions.get(clip)
       const before = action.time
@@ -389,7 +415,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     }
     flash = Math.max(0, flash - dt * 1.6)
     const goal =
-      selected && !original ? (selected.part === 'body' ? 0 : calm ? 0.08 : 0.34) + (calm ? 0 : flash) : 0
+      selected && !original ? (selected.part === 'body' ? 0 : calm ? 0.05 : lit) + (calm ? 0 : flash) : 0
     if (Math.abs(goal - light) > 0.003) {
       light += (goal - light) * (reduced ? 1 : settle(dt, 9))
       dirty = true
@@ -406,46 +432,53 @@ export function createStage(canvas, { reduced = false } = {}) {
     dirty = true
   })
 
-  const ray = new T.Raycaster()
-  const huge = new T.Sphere(new T.Vector3(), 1e4)
+  const hold = new T.Vector3()
+  /** The part under a finger, or the nearest one when the finger just missed. */
   function touch(x, y) {
     if (!dragon) return null
     const { mesh, region } = dragon
-    // The pose is current. A loose sphere skips a costly measurement per tap.
-    const box = [mesh.boundingSphere, mesh.boundingBox]
-    mesh.boundingSphere = huge
-    mesh.boundingBox = null
-    let hit = null
-    let any = false
-    for (const [dx, dy] of [
-      [0, 0],
-      [9, 0],
-      [-9, 0],
-      [0, 9],
-      [0, -9],
-      [13, 13],
-      [-13, 13],
-      [13, -13],
-      [-13, -13],
-    ]) {
-      ray.setFromCamera(
-        { x: ((x + dx) / canvas.clientWidth) * 2 - 1, y: 1 - ((y + dy) / canvas.clientHeight) * 2 },
-        camera,
-      )
-      const [h] = ray.intersectObject(mesh, false)
-      if (!h) continue
-      if (!dx && !dy) any = true
-      const face = [h.face.a, h.face.b, h.face.c]
-      const vertex = face.find((i) => region[i])
-      if (vertex !== undefined) {
-        hit = { part: region[vertex], vertex, body: true }
-        break
-      }
-      // A direct touch on the head or a paw means just that.
-      if (any) break
+    const count = region.length
+    const on = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      place(i, hold).project(camera)
+      on[i * 3] = ((hold.x + 1) / 2) * canvas.clientWidth - x
+      on[i * 3 + 1] = ((1 - hold.y) / 2) * canvas.clientHeight - y
+      on[i * 3 + 2] = hold.z
     }
-    ;[mesh.boundingSphere, mesh.boundingBox] = box
-    return hit ?? (any ? { part: null, vertex: -1, body: true } : null)
+    const index = mesh.geometry.index.array
+    let near = 1
+    let face = null
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i] * 3
+      const b = index[i + 1] * 3
+      const c = index[i + 2] * 3
+      // The finger is at 0, 0. Each value is the weight of the corner across from an edge.
+      const u = on[b] * on[c + 1] - on[c] * on[b + 1]
+      const v = on[c] * on[a + 1] - on[a] * on[c + 1]
+      const w = on[a] * on[b + 1] - on[b] * on[a + 1]
+      if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue
+      const sum = u + v + w
+      if (!sum) continue
+      const z = (u * on[a + 2] + v * on[b + 2] + w * on[c + 2]) / sum
+      if (z < -1 || z >= near) continue
+      near = z
+      face = [index[i], index[i + 1], index[i + 2]]
+    }
+    if (face) {
+      // A direct touch on the head or a paw means just that.
+      const vertex = face.find((i) => region[i]) ?? -1
+      return { part: region[vertex] ?? null, vertex }
+    }
+    let best = 16 ** 2
+    let vertex = -1
+    for (let i = 0; i < count; i++) {
+      const d = on[i * 3] ** 2 + on[i * 3 + 1] ** 2
+      if (d < best && region[i]) {
+        best = d
+        vertex = i
+      }
+    }
+    return vertex < 0 ? null : { part: region[vertex], vertex }
   }
 
   /** How far and which way the point under the finger goes on screen for a full step. */
@@ -476,22 +509,44 @@ export function createStage(canvas, { reduced = false } = {}) {
     return length < 1.5 ? { x: 0, y: -1, length: 0 } : { x: x / length, y: y / length, length }
   }
 
-  /** The most telling point of a part, on the side that faces the viewer. */
+  /** How far each point travels when a control goes from end to end. */
+  function travel(control) {
+    const { controller, mesh, moves } = dragon
+    if (moves.has(control)) return moves.get(control)
+    const p = mesh.geometry.attributes.position
+    const out = new Float32Array(p.count)
+    if (control === 'wingFold') for (let i = 0; i < p.count; i++) out[i] = Math.abs(p.getZ(i))
+    else {
+      const kept = controller.snapshot().values
+      controller.apply({ [control]: -1 })
+      const low = p.array.slice()
+      controller.apply({ [control]: 1 })
+      for (let i = 0; i < p.count; i++)
+        out[i] = Math.hypot(
+          p.array[i * 3] - low[i * 3],
+          p.array[i * 3 + 1] - low[i * 3 + 1],
+          p.array[i * 3 + 2] - low[i * 3 + 2],
+        )
+      controller.apply(kept)
+    }
+    moves.set(control, out)
+    return out
+  }
+  /** Where a part changes most, on the side that faces the viewer and inside the picture. */
   function anchor(part, control) {
     if (!dragon || part === 'body') return -1
-    const { mesh, region } = dragon
-    const p = mesh.geometry.attributes.position
-    const away = new T.Vector3(Math.sin(view.yaw), 0, Math.cos(view.yaw))
+    const { region } = dragon
+    const far = travel(control)
+    let most = 0
+    for (let i = 0; i < far.length; i++) if (region[i] === part) most = Math.max(most, far[i])
     const v = new T.Vector3()
     let best = -Infinity
     let at = -1
-    for (let i = 0; i < p.count; i += 3) {
-      if (region[i] !== part) continue
-      place(i, v)
-      const side = v.x * away.x + v.z * away.z
-      const reach = control === 'wingSpan' || control === 'wingFold' ? Math.abs(p.getZ(i)) * 5 : 0
-      const high = part === 'chest' || part === 'muscle' ? 0 : p.getY(i) * 0.7
-      const score = side + reach + high
+    for (let i = 0; i < far.length; i++) {
+      if (region[i] !== part || far[i] < most * 0.7) continue
+      place(i, v).project(camera)
+      const inside = Math.abs(v.x) < 0.76 && v.y < window.top - 0.06 && v.y > window.bottom + 0.06
+      const score = far[i] / (most || 1) - v.z * 8 + (inside ? 10 : 0)
       if (score > best) {
         best = score
         at = i
@@ -525,25 +580,31 @@ export function createStage(canvas, { reduced = false } = {}) {
     /** Resolves when the dragon is ready to show. Safe to call for several at once. */
     async prepare(id, bytes, texture) {
       if (dragons.has(id)) return
+      const mine = era
       const made = await build(
         bytes,
         profiles.find((p) => p.id === id),
         texture,
       )
-      if (dead || dragons.has(id)) drop(made)
+      if (dead || mine !== era || dragons.has(id)) drop(made)
       else dragons.set(id, made)
     },
     adopt: (id, made) => dragons.set(id, made),
     ready: (id) => dragons.has(id),
+    colored: (id) => !!dragons.get(id)?.color,
     forget() {
+      era++
+      ease = null
       if (dragon) scene.remove(dragon.wrapper)
       dragon = null
       for (const d of dragons.values()) drop(d)
       dragons.clear()
+      contact.visible = false
       dirty = true
     },
     show(id, draft) {
       const next = id && dragons.get(id)
+      ease = null
       if (next !== dragon) {
         if (dragon) {
           scene.remove(dragon.wrapper)
@@ -551,6 +612,7 @@ export function createStage(canvas, { reduced = false } = {}) {
           dragon.mixer.stopAllAction()
         }
         dragon = next || null
+        contact.visible = !!dragon
         selected = null
         jump = true
         if (dragon) {
@@ -576,9 +638,15 @@ export function createStage(canvas, { reduced = false } = {}) {
       }
       dirty = true
     },
-    set(draft) {
-      state = { size: draft.size, values: draft.recipe.values }
-      shape()
+    /** soft: glide there. Any later change, and still(), ends the glide. */
+    set(draft, soft = false) {
+      const to = { size: draft.size, values: draft.recipe.values }
+      ease = soft && !reduced && state ? { from: state, to, t: 0 } : null
+      if (!ease) {
+        state = to
+        shape()
+      }
+      dirty = true
     },
     /** Dim the marking while a part is being shaped, so its real look shows. */
     calm(on) {
@@ -588,11 +656,12 @@ export function createStage(canvas, { reduced = false } = {}) {
     /** A small picture of a draft for the list. It is drawn on demand and never stored. */
     picture(draft, side = 160) {
       if (!dragon || draft.recipe.profile !== dragon.profile.id) return null
-      const kept = { state, original, light: dragon.light.value }
+      const kept = { state, original, light: dragon.light.value, material: dragon.mesh.material }
       const ratio = renderer.getPixelRatio()
       const size = renderer.getSize(new T.Vector2())
-      const smooth = { ...seen, at: seen.at.clone(), focus: seen.focus.clone() }
+      const eye = { ...seen, at: seen.at.clone(), focus: seen.focus.clone() }
       original = false
+      dragon.mesh.material = dragon.color ?? dragon.clay
       state = { size: draft.size, values: draft.recipe.values }
       shape()
       dragon.light.value = 0
@@ -608,10 +677,11 @@ export function createStage(canvas, { reduced = false } = {}) {
       const copy = document.createElement('canvas')
       copy.width = copy.height = side
       copy.getContext('2d').drawImage(canvas, 0, 0)
-      Object.assign(seen, smooth)
+      Object.assign(seen, eye)
       state = kept.state
       original = kept.original
       dragon.light.value = kept.light
+      dragon.mesh.material = kept.material
       renderer.setPixelRatio(ratio)
       renderer.setSize(size.x, size.y, false)
       camera.aspect = aspect
@@ -639,14 +709,16 @@ export function createStage(canvas, { reduced = false } = {}) {
       dirty = true
       return selected?.vertex ?? -1
     },
-    anchor,
     touch,
     direction,
     where(vertex) {
       return dragon && vertex >= 0 ? toScreen(place(vertex)) : null
     },
     play(name) {
-      if (dragon && name !== clip) start(name)
+      if (!dragon) return
+      // Measure first. Measuring borrows the mixer, and would cut a fade short.
+      frame(name)
+      if (name !== clip) start(name)
       reframe()
     },
     run(on) {
@@ -689,7 +761,9 @@ export function createStage(canvas, { reduced = false } = {}) {
     },
     /** area: the free part of the picture in CSS pixels. */
     resize(width, height, area, ratio = 1) {
-      if (!width || !height) return
+      const key = JSON.stringify([width, height, area, ratio])
+      if (!width || !height || key === measured) return
+      measured = key
       renderer.setPixelRatio(Math.min(2, ratio))
       renderer.setSize(width, height, false)
       aspect = width / height
@@ -702,12 +776,15 @@ export function createStage(canvas, { reduced = false } = {}) {
         bottom: 1 - (area.bottom / height) * 2,
       }
       dirty = true
+      // A new size empties the picture. Fill it before the browser shows it.
+      step(0)
     },
     /** Skip the easing: one frame with the camera and the marking at rest. */
     still() {
       jump = dirty = true
       flash = drift = 0
-      light = selected && !original && selected.part !== 'body' ? 0.34 : 0
+      if (ease) ease.t = 1
+      light = selected && !original && selected.part !== 'body' ? lit : 0
       step(0)
     },
     /** For tests: a frame with an exact step, and the numbers behind it. */
@@ -720,9 +797,23 @@ export function createStage(canvas, { reduced = false } = {}) {
       dead = true
       cancelAnimationFrame(ticket)
       this.forget()
+      contact.material.map.dispose()
       renderer.dispose()
     },
   }
+}
+
+function spotMap() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const fade = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  fade.addColorStop(0, '#ffff')
+  fade.addColorStop(0.5, '#fff7')
+  fade.addColorStop(1, '#fff0')
+  g.fillStyle = fade
+  g.fillRect(0, 0, 128, 128)
+  return new T.CanvasTexture(c)
 }
 
 function drop(d) {

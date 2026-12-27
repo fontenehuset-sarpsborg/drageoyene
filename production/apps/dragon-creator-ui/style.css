@@ -22,7 +22,7 @@ body {
   overscroll-behavior: none;
 }
 body {
-  background: #cfe0f6;
+  background: #b5dcfb;
   color: var(--ink);
   font-size: 15px;
   -webkit-text-size-adjust: 100%;
@@ -63,7 +63,7 @@ svg {
 #app {
   position: fixed;
   inset: 0;
-  background: radial-gradient(90% 55% at 50% 38%, #f7fbff 0%, #dce9fa 48%, #b7cdee 100%);
+  background: linear-gradient(#e4f4ff 0%, #b5dcfb 52%, #8fc4f3 100%);
 }
 #view {
   position: absolute;
@@ -127,6 +127,9 @@ svg {
   left: 12px;
 }
 .side.right {
+  align-items: flex-end;
+}
+.side.right {
   right: 12px;
 }
 .side.tools {
@@ -147,14 +150,14 @@ svg {
   background: var(--ink);
   color: #fff;
 }
-.tools .round {
-  width: 58px;
+.round:has(span) {
+  width: 64px;
   height: 54px;
   border-radius: 18px;
   align-content: center;
   gap: 2px;
 }
-.tools span {
+.round span {
   font-size: 12px;
   font-weight: 650;
 }
@@ -180,12 +183,23 @@ svg {
 }
 .handle svg {
   position: absolute;
-  left: -46px;
-  top: -46px;
-  width: 92px;
-  height: 92px;
+  left: -33px;
+  top: -33px;
+  width: 66px;
+  height: 66px;
+  transition: opacity 0.15s;
   stroke: none;
   filter: drop-shadow(0 2px 3px #1b254766);
+}
+.handle .arrows {
+  transition: opacity 0.4s;
+}
+.handle.quiet .arrows,
+.handle.dot .arrows {
+  opacity: 0;
+}
+.handle.held svg {
+  opacity: 0.25;
 }
 .handle span {
   position: absolute;
@@ -210,7 +224,7 @@ svg {
   padding-bottom: env(safe-area-inset-bottom);
 }
 .body {
-  height: 164px;
+  height: 180px;
   padding-top: 10px;
 }
 .tabs {
@@ -239,8 +253,9 @@ svg {
   display: flex;
   gap: 7px;
   overflow-x: auto;
-  padding: 2px 14px 4px;
+  padding: 2px 32px 4px 14px;
   scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), #0003);
   overscroll-behavior-x: contain;
 }
 .strip::-webkit-scrollbar {
@@ -276,6 +291,24 @@ svg {
   background: var(--fire);
   color: #fff;
 }
+.chip.danger {
+  color: #b3170c;
+}
+.starts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.starts .chip {
+  padding: 0;
+  justify-content: center;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+.starts .chip[aria-pressed="true"] {
+  background: var(--pick);
+  box-shadow: none;
+}
 .chip.line {
   background: none;
   box-shadow: inset 0 0 0 2px var(--line);
@@ -284,8 +317,8 @@ svg {
 .rows {
   padding: 2px 14px 0;
   display: grid;
-  gap: 0;
-  height: 106px;
+  gap: 2px;
+  height: 122px;
   align-content: center;
 }
 .row {
@@ -387,7 +420,7 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  height: 106px;
+  height: 122px;
 }
 .play .go {
   width: 52px;
@@ -505,52 +538,77 @@ input[type="range"]::-moz-range-thumb {
   font-size: 16px;
   width: 100%;
 }
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 0;
+}
 .card {
-  border-top: 1px solid var(--line);
-  padding: 12px 0;
+  position: relative;
+  border-radius: 18px;
+  background: var(--well);
+  overflow: hidden;
+  min-width: 0;
+}
+.card.wide {
+  grid-column: 1 / -1;
+  padding-bottom: 6px;
 }
 .card .head {
-  display: grid;
-  grid-template-columns: 64px 1fr auto;
-  gap: 12px;
-  align-items: center;
+  display: block;
   width: 100%;
   text-align: left;
+  padding-bottom: 10px;
 }
 .card .shot {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: linear-gradient(#e9f1fc, #cddcf3);
+  aspect-ratio: 1;
+  background: linear-gradient(#e4f4ff, #a9d5f8);
   display: grid;
   place-items: center;
   font-weight: 700;
   color: var(--soft);
   overflow: hidden;
+  margin-bottom: 8px;
+}
+.card.wide .shot {
+  aspect-ratio: 2;
 }
 .card .shot img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
-.card strong {
+.card strong,
+.card small {
   display: block;
+  padding: 0 12px;
   overflow-wrap: anywhere;
 }
 .card small {
   color: var(--soft);
   font-size: 13px;
 }
-.card .open {
-  color: var(--fire-deep);
+.card .more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffffd9;
+  font-size: 22px;
   font-weight: 700;
+  line-height: 1;
 }
+.card .save,
 .card .actions {
-  padding: 8px 0 0;
+  padding: 4px 12px 8px;
 }
 .card .chip {
   padding: 0 12px;
+  background: #fff;
 }
 .icon {
   width: 46px;
@@ -621,6 +679,7 @@ input[type="range"]::-moz-range-thumb {
     padding-top: 14px;
   }
   .strip {
+    mask-image: none;
     flex-wrap: wrap;
   }
   .rows,
@@ -663,14 +722,11 @@ input[type="range"]::-moz-range-thumb {
     top: calc(env(safe-area-inset-top) + 66px);
   }
   .round,
-  .tools .round {
+  .round:has(span) {
     height: 44px;
     gap: 0;
   }
-  .side:not(.tools) .round {
-    width: 44px;
-  }
-  .tools svg {
+  .round:has(span) svg {
     width: 18px;
     height: 18px;
   }

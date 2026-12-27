@@ -150,7 +150,7 @@ async function main() {
   if (!only || only === 'flow') {
     // Without any model the panel still works, and says what is missing.
     page = await screen(390, 844)
-    assert.match(await page.textContent('.empty'), /mangler modell/)
+    assert.match(await page.textContent('.empty'), /Hent dragen din/)
     await page.click('[data-part=horn]')
     await page.locator('[data-control=hornLength]').fill('40')
     assert.equal(JSON.parse(await draft(page)).recipe.values.hornLength, 0.4)
@@ -225,6 +225,45 @@ async function main() {
     }
     log('touch and drag on wing, legs, chest and horn. The camera stays, undo is exact')
 
+    // A slider let go by the system still counts as one finished change.
+    await page.click('[data-part=chest]')
+    await page.evaluate(() => {
+      const s = document.querySelector('[data-control=chest]')
+      s.value = 30
+      s.dispatchEvent(new Event('input'))
+      s.dispatchEvent(new Event('pointercancel'))
+    })
+    assert.equal(await page.evaluate(() => app.ui.live), null)
+    assert.equal(JSON.parse(await draft(page)).recipe.values.chest, 0.3)
+    await page.click('[aria-label="Nullstill bryst"]')
+    assert.equal(JSON.parse(await draft(page)).recipe.values.chest, 0)
+    log('interrupted slider is kept, one part can be reset')
+
+    // Every movement picked while another one plays must take over completely.
+    await page.click('#tab-move')
+    await page.evaluate(() => app.stage.run(true))
+    const seenPoses = new Set()
+    for (const id of await page.evaluate(() => app.stage.clips)) {
+      await page.click(`[data-clip=${id}]`)
+      const weights = await page.evaluate(() => {
+        for (let i = 0; i < 8; i++) app.stage.step(0.05)
+        const { dragon } = app.stage.inspect()
+        return [...dragon.actions].map(([k, a]) => [k, a.isRunning() ? a.getEffectiveWeight() : 0])
+      })
+      const clip = await page.evaluate(() => app.stage.clip)
+      for (const [k, w] of weights) assert.ok(k === clip ? w > 0.99 : w < 0.01, `${id}: ${k} has weight ${w}`)
+      for (const t of [0.2, 0.6]) {
+        await page.evaluate((x) => app.stage.seek(x), t)
+        seenPoses.add(await figure(page))
+      }
+    }
+    assert.equal(seenPoses.size, 2 * (await page.evaluate(() => app.stage.clips.length)))
+    await page.click('[data-clip=idle]')
+    await page.click('#tab-shape')
+    await page.click('[data-part=body]')
+    await still(page)
+    log(`${seenPoses.size / 2} movements take over while playing, each with its own poses`)
+
     // The background only turns.
     const quiet = await draft(page)
     const was = await camera(page)
@@ -272,6 +311,7 @@ async function main() {
     await page.evaluate(() => {
       app.stage.run(false)
       app.stage.seek(0.37)
+      app.stage.still()
     })
     const saved = [await draft(page), await figure(page)]
     await page.click('#tab-mine')
@@ -282,7 +322,8 @@ async function main() {
     await page.click('[aria-label="Lukk"]')
     assert.equal(await figure(page), saved[1], 'the list pictures disturbed the dragon')
     await page.click('#tab-shape')
-    await page.click('text=Nullstill alt')
+    await page.click('[aria-label="Nullstill alt"]')
+    await still(page)
     assert.notEqual(await figure(page), saved[1])
     await page.click('#tab-mine')
     await page.click('[aria-label="Åpne Prøve"]')
@@ -301,11 +342,11 @@ async function main() {
     await page.click('[aria-label="Vis original"]')
     assert.equal(await figure(page), saved[1])
     // A model without its colour map can only be shown plain.
-    if (await page.isEnabled('[aria-label="Vis uten farger"]')) {
-      await page.click('[aria-label="Vis uten farger"]')
+    if (await page.isEnabled('[aria-label="Bare form"]')) {
+      await page.click('[aria-label="Bare form"]')
       await still(page)
       await shot(page, 'uten-farger')
-      await page.click('[aria-label="Vis uten farger"]')
+      await page.click('[aria-label="Bare form"]')
     }
     log('original and plain surface at the same moment and angle')
 
@@ -368,6 +409,17 @@ async function main() {
     await loaded(page)
     assert.equal(await page.evaluate(() => JSON.stringify(app.library.list())), kept)
     log('models and drafts return after a reload')
+
+    // Two open tabs add to one library.
+    const twin = await page.context().newPage()
+    await twin.goto(url)
+    await twin.waitForFunction(() => window.app)
+    await twin.evaluate(() => app.begun)
+    const size = await twin.evaluate(() => app.library.list().length)
+    await page.evaluate(() => app.library.add('Fane A', app.draft()))
+    await twin.evaluate(() => app.library.add('Fane B', app.draft()))
+    await page.waitForFunction((k) => app.library.list().length === k, size + 2)
+    log('two tabs keep each other’s drafts')
     await page.context().close()
   }
   if (!files.length) return finish()

@@ -7,14 +7,14 @@ export const ages = {
   'adult-parts': { name: 'Voksen +', long: 'Voksen med deler' },
 }
 export const parts = [
-  { id: 'body', name: 'Hele dragen', short: 'Hele', controls: ['size'] },
-  { id: 'muscle', name: 'Muskler', short: 'Muskler', controls: ['muscle'] },
-  { id: 'chest', name: 'Bryst', short: 'Bryst', controls: ['chest'] },
-  { id: 'wing', name: 'Vinger', short: 'Vinger', controls: ['wingSpan', 'wingFold'] },
-  { id: 'horn', name: 'Horn', short: 'Horn', controls: ['hornLength', 'hornWidth'] },
-  { id: 'mane', name: 'Manke', short: 'Manke', controls: ['maneLength'] },
-  { id: 'ridge', name: 'Rygg', short: 'Rygg', controls: ['ridgeHeight'] },
-  { id: 'barb', name: 'Halespiss', short: 'Hale', controls: ['barbLength'] },
+  { id: 'body', name: 'Hele dragen', controls: ['size'] },
+  { id: 'muscle', name: 'Muskler', controls: ['muscle'] },
+  { id: 'chest', name: 'Bryst', controls: ['chest'] },
+  { id: 'wing', name: 'Vinger', controls: ['wingSpan', 'wingFold'] },
+  { id: 'horn', name: 'Horn', controls: ['hornLength', 'hornWidth'] },
+  { id: 'mane', name: 'Manke', controls: ['maneLength'] },
+  { id: 'ridge', name: 'Rygg', controls: ['ridgeHeight'] },
+  { id: 'barb', name: 'Halespiss', controls: ['barbLength'] },
 ]
 export const controls = {
   size: { name: 'Størrelse', low: 'Liten', high: 'Stor' },

@@ -4,7 +4,7 @@ import { defaults, profiles, uniformScale, validateRecipe } from '../dragon-crea
 export const version = 1
 export const limits = { name: 40, file: 65_536, library: 200, history: 100 }
 const kind = 'dragon-creator-draft'
-const storeKey = 'dragon-creator-ui/1'
+export const storeKey = 'dragon-creator-ui/1'
 
 const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x)
 const only = (x, keys) =>
@@ -38,26 +38,26 @@ export const read = (draft, control) => (control === 'size' ? draft.size : draft
 const shapes = {
   original: {},
   agile: {
-    muscle: -0.6,
-    chest: -0.5,
-    wingSpan: 0.55,
-    wingFold: 0.25,
-    hornLength: 0.35,
-    hornWidth: -0.35,
-    maneLength: -0.25,
-    ridgeHeight: -0.3,
-    barbLength: 0.4,
+    muscle: -1,
+    chest: -0.9,
+    wingSpan: 1,
+    wingFold: 0.35,
+    hornLength: 0.6,
+    hornWidth: -0.6,
+    maneLength: -0.4,
+    ridgeHeight: -0.5,
+    barbLength: 0.8,
   },
   strong: {
-    muscle: 0.85,
-    chest: 0.75,
-    wingSpan: 0.2,
-    wingFold: -0.25,
-    hornLength: 0.3,
-    hornWidth: 0.5,
-    maneLength: 0.35,
-    ridgeHeight: 0.5,
-    barbLength: 0.3,
+    muscle: 1,
+    chest: 1,
+    wingSpan: 0.3,
+    wingFold: -0.4,
+    hornLength: 0.6,
+    hornWidth: 0.8,
+    maneLength: 0.6,
+    ridgeHeight: 0.9,
+    barbLength: 0.5,
   },
 }
 export const starts = [
@@ -71,6 +71,8 @@ export function startFrom(draft, id) {
   for (const k of Object.keys(values)) values[k] = shapes[id][k] ?? 0
   return change(draft, values)
 }
+/** The starting point a draft stands on right now, if any. */
+export const startOf = (draft) => starts.find(([id]) => same(startFrom(draft, id), draft))?.[0] ?? null
 export function surprise(draft, random = Math.random) {
   const values = defaults(draft.recipe.profile)
   // Two draws averaged: mostly moderate, now and then bold.
@@ -153,40 +155,57 @@ export function importDraft(text) {
   }
 }
 
-/** Named drafts and the working draft of every age, in one local record. */
+const parse = (text) => {
+  const data = JSON.parse(text)
+  if (data?.version !== version || !Array.isArray(data.items) || !plain(data.work)) throw new TypeError()
+  const items = data.items.map((it) => {
+    const name = cleanName(it.name)
+    if (typeof it.id !== 'string' || !name || !Number.isFinite(it.time)) throw new TypeError()
+    return { id: it.id, name, time: it.time, draft: checkDraft(it.draft) }
+  })
+  const work = {}
+  for (const [id, d] of Object.entries(data.work)) {
+    work[id] = checkDraft(d)
+    if (work[id].recipe.profile !== id) throw new TypeError()
+  }
+  return { items, work }
+}
+
+/**
+ * Named drafts and the working draft of every age, in one local record. The
+ * record is read again before each change, so two open tabs add to it instead
+ * of wiping out each other's work.
+ */
 export function createLibrary(storage) {
   let items = []
   let work = {}
   let saved = !!storage
   let damaged = false
-  try {
-    const text = storage?.getItem(storeKey)
-    if (text) {
-      const data = JSON.parse(text)
-      if (data?.version !== version || !Array.isArray(data.items) || !plain(data.work)) throw new TypeError()
-      items = data.items.map((it) => {
-        const name = cleanName(it.name)
-        if (typeof it.id !== 'string' || !name || !Number.isFinite(it.time)) throw new TypeError()
-        return { id: it.id, name, time: it.time, draft: checkDraft(it.draft) }
-      })
-      for (const [id, d] of Object.entries(data.work)) {
-        const clean = checkDraft(d)
-        if (clean.recipe.profile !== id) throw new TypeError()
-        work[id] = clean
-      }
+  let text = null
+  function refresh() {
+    // After a failed write the newest work exists only here.
+    if (!storage || damaged || !saved) return false
+    try {
+      const now = storage.getItem(storeKey)
+      if (!now || now === text) return false
+      ;({ items, work } = parse(now))
+      text = now
+      return true
+    } catch {
+      // Leave an unreadable record in place. Overwriting it could lose work
+      // made by a newer version of this page.
+      saved = false
+      damaged = true
+      return false
     }
-  } catch {
-    // Leave an unreadable record in place. Overwriting it could lose work
-    // made by a newer version of this page.
-    items = []
-    work = {}
-    saved = false
-    damaged = true
   }
+  refresh()
   const write = () => {
     if (damaged || !storage) return
     try {
-      storage.setItem(storeKey, JSON.stringify({ version, items, work }))
+      const next = JSON.stringify({ version, items, work })
+      storage.setItem(storeKey, next)
+      text = next
       saved = true
     } catch {
       saved = false
@@ -212,6 +231,7 @@ export function createLibrary(storage) {
     }
   }
   const add = (name, draft) => {
+    refresh()
     if (items.length >= limits.library) throw new RangeError('Biblioteket er fullt. Slett et utkast først.')
     const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
     const it = { id, name: free(cleanName(name) || 'Uten navn'), time: Date.now(), draft: checkDraft(draft) }
@@ -226,34 +246,44 @@ export function createLibrary(storage) {
     get damaged() {
       return damaged
     },
+    refresh,
     list: () => items.map(copy),
     get: (id) => copy(find(id)),
     add,
-    duplicate: (id) => add(find(id).name, find(id).draft),
+    duplicate(id) {
+      refresh()
+      return add(find(id).name, find(id).draft)
+    },
     update(id, draft) {
+      refresh()
       const it = find(id)
       it.draft = checkDraft(draft)
       it.time = Date.now()
       write()
     },
-    rename(id, text) {
+    rename(id, wanted) {
+      refresh()
       const it = find(id)
-      const name = cleanName(text)
+      const name = cleanName(wanted)
       if (name && name !== it.name) it.name = free(name, it)
       write()
       return it.name
     },
     remove(id) {
+      refresh()
       const at = items.indexOf(find(id))
       const [gone] = items.splice(at, 1)
       write()
       return () => {
-        items.splice(at, 0, gone)
+        refresh()
+        if (items.some((it) => it.id === gone.id)) return
+        items.splice(at, 0, { ...gone, name: free(gone.name) })
         write()
       }
     },
     work: (profile) => (work[profile] ? checkDraft(work[profile]) : fresh(profile)),
     keep(draft) {
+      refresh()
       const clean = checkDraft(draft)
       work[clean.recipe.profile] = clean
       write()

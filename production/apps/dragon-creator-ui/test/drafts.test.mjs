@@ -123,6 +123,43 @@ test('the library survives a reload, keeps ages apart and never overwrites what 
   assert.equal(D.createLibrary(null).saved, false)
 })
 
+test('two open tabs add to the same library instead of wiping it', () => {
+  const s = memory()
+  const [a, b] = [D.createLibrary(s), D.createLibrary(s)]
+  const one = a.add('En', D.fresh('baby'))
+  b.add('To', D.fresh('young'))
+  b.keep(D.change(D.fresh('adult'), { chest: 1 }))
+  a.keep(D.change(D.fresh('baby'), { chest: -1 }))
+  const c = D.createLibrary(s)
+  assert.deepEqual(
+    c.list().map((x) => x.name),
+    ['To', 'En'],
+  )
+  assert.equal(c.work('adult').recipe.values.chest, 1)
+  assert.equal(c.work('baby').recipe.values.chest, -1)
+  const back = a.remove(one.id)
+  b.refresh()
+  b.add('En', D.fresh('baby'))
+  back()
+  assert.deepEqual(
+    a
+      .list()
+      .map((x) => x.name)
+      .toSorted(),
+    ['En', 'En 2', 'To'],
+  )
+  assert.throws(() => a.rename('borte', 'x'), RangeError)
+})
+
+test('a starting point is recognised until something is changed', () => {
+  for (const p of profiles)
+    for (const [id] of D.starts) {
+      const d = D.startFrom(D.change(D.fresh(p.id), { size: 0.4 }), id)
+      assert.equal(D.startOf(d), id)
+      assert.equal(D.startOf(D.change(d, { muscle: 0.11 })), null)
+    }
+})
+
 test('the fallback hash agrees with Node, also around block edges', () => {
   for (const n of [0, 1, 55, 56, 63, 64, 65, 1000, 70001]) {
     const b = Uint8Array.from({ length: n }, (_, i) => (i * 31) & 255)

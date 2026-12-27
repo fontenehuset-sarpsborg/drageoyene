@@ -12,10 +12,11 @@ const base = (path) => path.split(/[\\/]/).pop()
 export async function readFiles(files) {
   const found = new Map()
   const problems = []
+  // Counted across every file and every ZIP inside a ZIP.
+  let total = 0
   const visit = async (name, bytes, depth) => {
     if (/\.zip$/i.test(name)) {
       if (depth > 1) return
-      let total = 0
       let inside
       try {
         inside = unzipSync(bytes, {
@@ -41,10 +42,14 @@ export async function readFiles(files) {
   }
   for (const file of files) {
     if (file.size > biggest) problems.push(`${file.name} er for stor.`)
-    else await visit(file.name, new Uint8Array(await file.arrayBuffer()), 0)
+    else
+      try {
+        await visit(file.name, new Uint8Array(await file.arrayBuffer()), 0)
+      } catch {
+        problems.push(`${file.name} kunne ikke leses.`)
+      }
   }
-  if (![...found.keys()].some((k) => k !== 'texture') && !problems.length)
-    problems.push('Fant ingen av de avtalte modellene i filen.')
+  if (!found.size && !problems.length) problems.push('Fant ingen av de avtalte modellene i filen.')
   return { found, problems }
 }
 
@@ -57,7 +62,14 @@ async function store(mode) {
   const open = globalThis.indexedDB.open('dragon-creator-models', 1)
   open.onupgradeneeded = () => open.result.createObjectStore('files')
   const db = await wait(open)
-  return { db, files: db.transaction('files', mode).objectStore('files') }
+  const work = db.transaction('files', mode)
+  // Only a finished transaction is really kept. A full disk shows up here.
+  const done = new Promise((ok, fail) => {
+    work.oncomplete = ok
+    work.onabort = work.onerror = () => fail(work.error)
+  })
+  done.catch(() => {})
+  return { db, files: work.objectStore('files'), done }
 }
 /** Each call answers false or an empty map where the browser has no lasting storage. */
 export const shelf = {
@@ -81,9 +93,9 @@ export const shelf = {
   },
   async save(found) {
     try {
-      const { db, files } = await store('readwrite')
-      await Promise.all([...found].map(([k, v]) => wait(files.put(v, k))))
-      db.close()
+      const { db, files, done } = await store('readwrite')
+      for (const [k, v] of found) files.put(v, k)
+      await done.finally(() => db.close())
       return true
     } catch {
       return false
@@ -91,9 +103,9 @@ export const shelf = {
   },
   async clear() {
     try {
-      const { db, files } = await store('readwrite')
-      await wait(files.clear())
-      db.close()
+      const { db, files, done } = await store('readwrite')
+      files.clear()
+      await done.finally(() => db.close())
       return true
     } catch {
       return false

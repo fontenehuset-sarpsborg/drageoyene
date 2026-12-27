@@ -1,4 +1,4 @@
-import { read, starts } from './drafts.mjs'
+import { read, startOf, starts } from './drafts.mjs'
 import { ages, clips, controls, show } from './labels.mjs'
 
 // Everything around the picture. It shows a state and reports taps. It keeps
@@ -22,6 +22,7 @@ const paths = {
   clay: 'M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 11v.01M11 7.500v.01M15.500 8.500v.01',
   near: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6',
   far: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6',
+  reset: 'M4 5v5h5M4.600 10a8 8 0 1 1-.6 4',
   close: 'M6 6l12 12M18 6 6 18',
   shape: 'M12 3l8 5v8l-8 5-8-5V8zM12 12l8-4M12 12v9M12 12 4 8',
   mine: 'M6 4h12v16l-6-4-6 4z',
@@ -62,20 +63,22 @@ export function createBoard(root, on) {
   const redo = round('redo', 'Gjør om', on.redo)
   const run = round('play', 'Spill av', on.run)
   const original = round('original', 'Vis original', on.original)
-  const clay = round('clay', 'Vis uten farger', on.clay)
+  const clay = round('clay', 'Bare form', on.clay)
   const near = round('near', 'Gå nærmere', on.near)
-  // A phone has no hover text, so these three say what they are.
+  const clear = round('reset', 'Nullstill delen', on.clearPart, { hidden: true })
+  // A phone has no hover text, so these say what they are.
   for (const [b, text] of [
     [near, 'Nær'],
-    [clay, 'Farger'],
+    [clay, 'Bare form'],
     [original, 'Original'],
+    [clear, 'Nullstill'],
   ])
     b.append(el('span', {}, text))
   const badge = el('div', { className: 'badge', role: 'status', hidden: true }, 'Original')
   const handle = el('div', { className: 'handle', hidden: true, 'aria-hidden': 'true' })
   const label = el('span')
   handle.innerHTML =
-    '<svg viewBox="-46 -46 92 92"><g><path d="M9-5H25V-14L42 0 25 14V5H9zM-9-5H-25V-14L-42 0-25 14V5H-9z" fill="#fff" stroke="#0b7fb0" stroke-width="3" stroke-linejoin="round"/></g><circle r="7" fill="#0b7fb0" stroke="#fff" stroke-width="3"/></svg>'
+    '<svg viewBox="-46 -46 92 92"><g class="arrows"><path d="M9-5H25V-14L42 0 25 14V5H9zM-9-5H-25V-14L-42 0-25 14V5H-9z" fill="#fff" stroke="#0b7fb0" stroke-width="3" stroke-linejoin="round"/></g><circle r="7" fill="#0b7fb0" stroke="#fff" stroke-width="3"/></svg>'
   handle.append(label)
   const arrows = handle.querySelector('g')
   const body = el('div', { className: 'body', role: 'tabpanel' })
@@ -117,16 +120,15 @@ export function createBoard(root, on) {
     className: 'sheet',
     hidden: true,
     onclick: (e) => e.target === cover && on.sheet(null),
-    onkeydown: (e) => e.key === 'Escape' && on.sheet(null),
   })
   const toast = el('div', { className: 'toast', role: 'status', hidden: true })
   root.append(
     canvas,
     handle,
     el('div', { className: 'top' }, ageRow),
-    el('div', { className: 'side left' }, undo, redo),
-    el('div', { className: 'side tools' }, near, clay, original),
-    el('div', { className: 'side right' }, run),
+    el('div', { className: 'side left' }, clear, undo, redo),
+    el('div', { className: 'side tools' }, near, clay),
+    el('div', { className: 'side right' }, original, run),
     badge,
     empty,
     panel,
@@ -165,10 +167,14 @@ export function createBoard(root, on) {
         rows.append(
           el(
             'div',
-            { className: 'strip', style: 'margin:0 -14px', role: 'group', 'aria-label': 'Utgangspunkt' },
-            ...starts.map(([id, name]) => chip(name, () => on.begin(id), { className: 'chip line' })),
-            chip('Overrask meg', on.surprise, { className: 'chip line' }),
-            chip('Nullstill alt', on.clearAll, { className: 'chip line' }),
+            { className: 'starts', role: 'group', 'aria-label': 'Utgangspunkt' },
+            ...starts.map(([id, name]) => {
+              const b = chip(name, () => on.begin(id), { className: 'chip line' })
+              b.dataset.start = id
+              return b
+            }),
+            chip('Overrask', on.surprise, { className: 'chip line' }),
+            chip('Nullstill', on.clearAll, { className: 'chip line', 'aria-label': 'Nullstill alt' }),
           ),
         )
       body.replaceChildren(strip, rows)
@@ -177,7 +183,7 @@ export function createBoard(root, on) {
       if (now) {
         const [l, r] = [
           now.offsetLeft - strip.offsetLeft - 40,
-          now.offsetLeft - strip.offsetLeft + now.offsetWidth + 40,
+          now.offsetLeft - strip.offsetLeft + now.offsetWidth + 64,
         ]
         if (l < strip.scrollLeft) strip.scrollLeft = l
         else if (r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = r - strip.clientWidth
@@ -190,6 +196,9 @@ export function createBoard(root, on) {
         part.controls.some((c) => read(s.draft, c) !== 0),
       )
     }
+    const start = startOf(s.draft)
+    for (const b of body.querySelectorAll('[data-start]'))
+      b.setAttribute('aria-pressed', b.dataset.start === start)
     for (const [c, r] of parts) r.write(read(s.draft, c), c === s.control)
   }
   function slider(c) {
@@ -201,7 +210,11 @@ export function createBoard(root, on) {
       step: 1,
       'aria-label': text.name,
       oninput: () => on.preview(c, input.valueAsNumber / 100),
-      onchange: () => on.settle(),
+      onchange: on.settle,
+      // A call or a system swipe can end a touch without any change event.
+      onpointercancel: on.settle,
+      ontouchcancel: on.settle,
+      onblur: on.settle,
     })
     input.dataset.control = c
     const value = el('button', {
@@ -287,99 +300,122 @@ export function createBoard(root, on) {
   })
   let openCard = null
   let shown = null
+  let typed = ''
+  const line = { className: 'chip line' }
+  function card(s, it) {
+    const id = it.draft.recipe.profile
+    const more = openCard === it.id
+    const src = s.picture(it.draft)
+    const shot = el('span', { className: 'shot' }, src ? el('img', { src, alt: '' }) : ages[id].name)
+    shot.dataset.shot = it.id
+    const options = el(
+      'button',
+      {
+        type: 'button',
+        className: 'more',
+        'aria-label': `Valg for ${it.name}`,
+        'aria-expanded': more,
+        onclick() {
+          openCard = more ? null : it.id
+          on.sheet('mine')
+        },
+      },
+      '⋯',
+    )
+    const node = el(
+      'div',
+      { className: `card${more ? ' wide' : ''}` },
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'head',
+          onclick: () => on.openDraft(it.id),
+          'aria-label': `Åpne ${it.name}`,
+        },
+        shot,
+        el('strong', {}, it.name),
+        el('small', {}, `${ages[id].name} · ${date.format(it.time)}`),
+      ),
+      options,
+    )
+    if (more) {
+      const field = el('input', { type: 'text', maxLength: 40, value: it.name, 'aria-label': 'Nytt navn' })
+      const rename = () => on.rename(it.id, field.value)
+      field.addEventListener('keydown', (e) => e.key === 'Enter' && rename())
+      node.append(
+        el('div', { className: 'save' }, field, chip('Gi nytt navn', rename, line)),
+        el(
+          'div',
+          { className: 'actions' },
+          s.age === id ? chip('Bytt ut med dragen du ser nå', () => on.replace(it.id), line) : null,
+          chip('Dupliser', () => on.duplicate(it.id), line),
+          chip('Last ned', () => on.download(it.id), line),
+          chip('Slett', () => on.remove(it.id), { className: 'chip line danger' }),
+        ),
+      )
+    }
+    return node
+  }
   function mineSheet(s) {
     const name = el('input', {
       type: 'text',
       maxLength: 40,
+      value: typed,
       placeholder: 'Gi dragen et navn',
       'aria-label': 'Navn på dragen',
+      oninput: () => {
+        typed = name.value
+      },
     })
-    const save = () => on.save(name.value)
-    const cards = s.items.map((it) => {
-      const id = it.draft.recipe.profile
-      const more = openCard === it.id
-      const title = el(
-        'span',
-        {},
-        el('strong', {}, it.name),
-        el('small', {}, `${ages[id].long} · Utkast · ${date.format(it.time)}`),
-      )
-      const card = el(
-        'div',
-        { className: 'card' },
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'head',
-            onclick: () => on.openDraft(it.id),
-            'aria-label': `Åpne ${it.name}`,
-          },
-          el(
-            'span',
-            { className: 'shot', 'aria-hidden': 'true' },
-            s.picture(it.draft) ? el('img', { src: s.picture(it.draft), alt: '' }) : ages[id].name,
-          ),
-          title,
-          el('span', { className: 'open' }, 'Åpne'),
-        ),
-      )
-      const flip = chip(
-        more ? 'Færre valg' : 'Flere valg',
-        () => {
-          openCard = more ? null : it.id
-          on.sheet('mine')
-        },
-        { className: 'chip line', 'aria-expanded': more },
-      )
-      const row = el(
-        'div',
-        { className: 'actions' },
-        chip('Dupliser', () => on.duplicate(it.id)),
-        flip,
-      )
-      card.append(row)
-      if (more) {
-        const field = el('input', { type: 'text', maxLength: 40, value: it.name, 'aria-label': 'Nytt navn' })
-        const rename = () => on.rename(it.id, field.value)
-        field.addEventListener('keydown', (e) => e.key === 'Enter' && rename())
-        card.append(
-          el('div', { className: 'save' }, field, chip('Gi nytt navn', rename)),
-          el(
-            'div',
-            { className: 'actions' },
-            s.age === id ? chip('Lagre dragen på skjermen her', () => on.replace(it.id)) : null,
-            chip('Last ned', () => on.download(it.id)),
-            chip('Slett', () => on.remove(it.id)),
-          ),
-        )
-      }
-      return card
-    })
+    const save = () => {
+      const wanted = typed
+      typed = ''
+      on.save(wanted)
+    }
     name.addEventListener('keydown', (e) => e.key === 'Enter' && save())
     return [
       'Mine drager',
-      el('div', { className: 'save' }, name, chip('Lagre', save, { className: 'chip fire' })),
+      s.changed
+        ? el(
+            'div',
+            { className: 'actions' },
+            chip(`Lagre endringer i ${s.changed.name}`, () => on.replace(s.changed.id), {
+              className: 'chip fire',
+            }),
+          )
+        : null,
+      el(
+        'div',
+        { className: 'save' },
+        name,
+        chip(s.changed ? 'Lagre som ny' : 'Lagre', save, {
+          className: s.changed ? 'chip line' : 'chip fire',
+        }),
+      ),
       s.damaged
         ? el(
             'p',
             { className: 'warn' },
             'Det lagrede biblioteket kunne ikke leses, og er ikke endret. Nye utkast forsvinner når siden lukkes. Last dem ned.',
           )
-        : s.saved || (!s.items.length && s.saved !== false)
-          ? el('p', {}, 'Utkastene ligger bare på denne enheten.')
+        : s.saved
+          ? null
           : el(
               'p',
               { className: 'warn' },
               'Nettleseren tar ikke vare på utkast her. Last ned det du vil beholde.',
             ),
+      s.items.length
+        ? el('div', { className: 'cards' }, ...s.items.map((it) => card(s, it)))
+        : el('p', {}, 'Ingen lagrede drager ennå.'),
       el(
         'div',
-        { className: 'actions' },
-        chip('Hent inn utkast', () => bring.click(), { className: 'chip line' }),
-        chip('Modellfiler', () => on.sheet('files'), { className: 'chip line' }),
+        { className: 'actions foot' },
+        chip('Hent inn utkast', () => bring.click(), line),
+        chip('Modellfiler', () => on.sheet('files'), line),
       ),
-      ...cards,
+      s.saved && s.items.length ? el('p', {}, 'Alt her er utkast, og ligger bare på denne enheten.') : null,
     ]
   }
   const filesSheet = (s) => [
@@ -411,7 +447,8 @@ export function createBoard(root, on) {
     const was = shown
     shown = s.sheet
     cover.hidden = !s.sheet
-    panel.inert = !!s.sheet
+    // Only the sheet and its messages can be reached while it is open.
+    for (const node of root.children) if (node !== cover && node !== toast) node.inert = !!s.sheet
     if (!s.sheet) {
       if (was) {
         cover.replaceChildren()
@@ -421,6 +458,8 @@ export function createBoard(root, on) {
       return
     }
     if (!was) before = document.activeElement
+    const named = (b) => b.getAttribute('aria-label') ?? b.textContent
+    const focused = cover.contains(document.activeElement) ? named(document.activeElement) : null
     const scroll = was === s.sheet ? (cover.querySelector('.scroll')?.scrollTop ?? 0) : 0
     const [title, ...rest] = s.sheet === 'mine' ? mineSheet(s) : filesSheet(s)
     const close = el(
@@ -438,18 +477,28 @@ export function createBoard(root, on) {
       ),
     )
     inside.scrollTop = scroll
-    if (was !== s.sheet) close.focus({ preventScroll: true })
+    // The sheet is rebuilt after each action. Focus stays on the same button.
+    const again =
+      was === s.sheet &&
+      focused &&
+      [...cover.querySelectorAll('button, input')].find((b) => named(b) === focused)
+    ;(again || close).focus({ preventScroll: true })
   }
 
   let ageKey = ''
   let emptyKey = ''
   let sheetKey = null
   let timer = 0
+  let told = ''
+  let rest = 0
+  let tied = false
   return {
     canvas,
     draw(s) {
-      const list = Object.keys(ages)
-      const key = list.map((id) => s.has(id)).join()
+      // Ages without a model only take up room once there is a dragon to show.
+      const all = Object.keys(ages)
+      const list = all.some(s.has) ? all.filter((id) => s.has(id) || id === s.age) : all
+      const key = list.map((id) => id + s.has(id)).join()
       if (key !== ageKey) {
         ageKey = key
         ageRow.replaceChildren(
@@ -477,10 +526,12 @@ export function createBoard(root, on) {
       swap(near, s.near ? 'far' : 'near', s.near ? 'Vis hele dragen' : 'Gå nærmere')
       original.setAttribute('aria-pressed', s.original)
       clay.setAttribute('aria-pressed', s.clay || !s.color)
-      clay.lastChild.textContent = s.clay || !s.color ? 'Uten' : 'Farger'
       near.lastChild.textContent = s.near ? 'Hele' : 'Nær'
       clay.disabled = !s.color
       badge.hidden = !s.original
+      const chosen = s.tab === 'shape' && s.part !== 'body' && s.parts.find((p) => p.id === s.part)
+      clear.hidden = !s.ready || !chosen || chosen.controls.every((c) => read(s.draft, c) === 0)
+      if (chosen) clear.setAttribute('aria-label', `Nullstill ${chosen.name.toLowerCase()}`)
       const missing = s.ready ? '' : s.busy ? 'busy' : `none/${s.age}`
       empty.hidden = s.ready
       if (missing !== emptyKey) {
@@ -488,20 +539,16 @@ export function createBoard(root, on) {
         if (missing === 'busy') empty.replaceChildren(el('h1', {}, 'Henter dragen …'))
         else if (missing)
           empty.replaceChildren(
-            el('h1', {}, `${ages[s.age].long} mangler modell`),
-            el(
-              'p',
-              {},
-              'Velg Dragon-Creator-Classic.zip. Filen blir på enheten din. Valgene under virker også uten modell.',
-            ),
-            chip('Velg modellfil', () => picker.click(), { className: 'chip fire' }),
+            el('h1', {}, all.some(s.has) ? `${ages[s.age].long} mangler modell` : 'Hent dragen din'),
+            el('p', {}, 'Velg filen Dragon-Creator-Classic.zip. Den blir på telefonen.'),
+            chip('Velg fil', () => picker.click(), { className: 'chip fire' }),
           )
       }
       if (s.tab === 'shape') shapePanel(s)
       else movePanel(s)
       for (const t of tabs.children) t.setAttribute('aria-selected', t.id === `tab-${s.tab}`)
       const nextSheet = s.sheet
-        ? JSON.stringify([s.sheet, s.items, s.saved, s.stored, key, openCard, s.age])
+        ? JSON.stringify([s.sheet, s.items, s.saved, s.stored, key, openCard, s.age, s.changed])
         : null
       if (nextSheet !== sheetKey) {
         sheetKey = nextSheet
@@ -511,9 +558,22 @@ export function createBoard(root, on) {
     progress,
     handle(h) {
       handle.hidden = !h
-      if (!h) return
+      if (!h) {
+        told = ''
+        return
+      }
       handle.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`
       const { x, y } = h.way
+      const key = `${h.control}/${h.vertex}/${h.held}`
+      if (key !== told) {
+        told = key
+        // The arrow explains itself once, then leaves the view to the dragon.
+        handle.classList.remove('quiet')
+        clearTimeout(rest)
+        rest = setTimeout(() => handle.classList.add('quiet'), 2600)
+      }
+      handle.classList.toggle('held', h.held)
+      handle.classList.toggle('dot', !h.way.length)
       arrows.setAttribute('transform', `rotate(${((Math.atan2(y, x) * 180) / Math.PI).toFixed(1)})`)
       label.hidden = !h.held
       label.textContent = `${controls[h.control].name} ${show(h.control, h.value)}`
@@ -521,6 +581,10 @@ export function createBoard(root, on) {
       const half = label.offsetWidth / 2 + 8
       label.style.left = `${Math.max(half - h.x, Math.min(root.clientWidth - half - h.x, 0))}px`
       label.style.top = h.y > 130 ? '-92px' : '54px'
+    },
+    picture(id, src) {
+      const shot = cover.querySelector(`[data-shot="${CSS.escape(id)}"]`)
+      shot?.replaceChildren(el('img', { src, alt: '' }))
     },
     area() {
       const r = root.getBoundingClientRect()
@@ -535,8 +599,10 @@ export function createBoard(root, on) {
         bottom: beside ? r.height - 14 : p.top - r.top - 12,
       }
     },
-    toast(text, action) {
+    /** tied: the button undoes the latest change, so it goes away with the next one. */
+    toast(text, action, tie = false) {
       clearTimeout(timer)
+      tied = tie
       toast.classList.toggle('high', !cover.hidden)
       toast.replaceChildren(
         text,
@@ -560,6 +626,10 @@ export function createBoard(root, on) {
         },
         action ? 6000 : 3600,
       )
+    },
+    untie() {
+      if (tied) toast.hidden = true
+      tied = false
     },
     download(name, text) {
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
