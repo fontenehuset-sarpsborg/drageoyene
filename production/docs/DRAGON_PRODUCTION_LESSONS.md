@@ -5,6 +5,16 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Se opp under kroppen og prøv fargene på innsiden av munnen. Avgrens en fargerettelse til de aktuelle områdene på modellen. Kontroller den ferdige GLB-filen på nytt.</summary>
+<p>Juvenile hadde tydelig cyan på innsiden av bakleggene og i munnen. Ved 78 UV-prøver per trekant falt antall tydelige treff fra 10 816 på originalen til null i begge statiske forhåndsvisningene. Dette fargekriteriet gjelder den røde Classic.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Kontroller diagonalen i eksporterte ansiktsflater. Skill tilsiktet overlapp mot hodet fra selvkryss i hver del. Prøv steglengde, poteløft og vingeslag per alder med samme klipp.</summary>
+<p>På Baby traff små flater i bakpotene hverandre under gange. Korrigert baksidetriangulering, lavere poteløft og justert vinge ga ingen selvkryss i 604 målepunkter på hver ferdige v1. Det samme sier ingenting om full flyging.</p>
+</details>
+
+<details>
 <summary>2026-12-26 · Virket · Vis tre aldre på samme grunnlinje. Skill dem også ved lik bredde gjennom hode, bryst, bein og holdning. Ved tvil om en ekstra kroppsdel, se på vingen bak brystet.</summary>
 <p>Classic Evolution Concept, andre utkast. I en sammenligning av svarte silhuetter ved 65 px var Young fortsatt langbeint etter at brystlinjen og potene ble ryddet. Vurderingen gjelder illustrasjonen.</p>
 </details>

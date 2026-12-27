@@ -2,6 +2,24 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-check-shaded-surfaces",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["juvenile", "young", "tripo", "tekstur", "munnhule", "bakbein", "smart mesh"],
+      "lesson": "Se opp under kroppen og prøv fargene på innsiden av munnen. Avgrens en fargerettelse til de aktuelle områdene på modellen. Kontroller den ferdige GLB-filen på nytt.",
+      "evidence": "Juvenile hadde tydelig cyan på innsiden av bakleggene og i munnen. Ved 78 UV-prøver per trekant falt antall tydelige treff fra 10 816 på originalen til null i begge statiske forhåndsvisningene. Dette fargekriteriet gjelder den røde Classic.",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "classic-exported-crossings",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["baby", "young", "juvenile", "vekting", "kryss", "vinger", "poter", "triangulering"],
+      "lesson": "Kontroller diagonalen i eksporterte ansiktsflater. Skill tilsiktet overlapp mot hodet fra selvkryss i hver del. Prøv steglengde, poteløft og vingeslag per alder med samme klipp.",
+      "evidence": "På Baby traff små flater i bakpotene hverandre under gange. Korrigert baksidetriangulering, lavere poteløft og justert vinge ga ingen selvkryss i 604 målepunkter på hver ferdige v1. Det samme sier ingenting om full flyging.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-evolution-readability",
       "date": "2026-12-26",
       "kind": "worked",
