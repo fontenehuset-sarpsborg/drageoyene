@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Prøv vingestilling og kroppsbredde samtidig i bevegelse for hver alder. La modellen oppgi hvilke valg som virker. Behold de opprinnelige vingeslagene der ekstra rotasjon treffer kroppen.</summary>
+<p>Classic Baby fikk treff ved ekstra vingerotasjon. Med den justeringen utelatt bestod fire profiler til sammen 4 620 stillingsprøver i apps/dragon-creator-model/integrity.mjs. Disse prøvene alene utelukker ikke overlapping.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Kontroller både festet og den delen av flammen som går inn i halen ved størst tillatt skala. Bruk to motstående animerte punkter på en myk spiss og mål på nytt ved ny eksport.</summary>
 <p>Classic 3.1 hadde feste innenfor huden, men ved 140 % kunne ild stikke ut 0,0478 enheter under Juvenile. Med kortere bunn var det minst 0,0109 enheter igjen til undersiden i 2 253 prøver.</p>
 </details>
