@@ -10,7 +10,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
-- [Classic Evolution 3.0](docs/CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) gir Baby og Juvenile v3 fem flyklipp hver i tillegg til de seks bakkeklippene fra v2. 927 prøver per alder, 18 skjøter og uavhengig kontroll ved skycritic. Begge er prøver med 2K. Privat oppskrift i rigged/2026-12-27-classic-flight. [Produksjonsstandarden](docs/DRAGON_PRODUCTION_STANDARD.md) gjelder begge assistenter.
+- [Classic Evolution 3.1](docs/CLASSIC_EVOLUTION.md#halefeste-for-neste-drage) legger levende haler på Baby v3, Juvenile v3 og Adult v8 i Playground. Originalene og [flyklippene](docs/CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) er bevart. 6 759 prøver. Ved nederlag i Kamp slukker bare målfigurens flamme. Egen fallbevegelse for de yngste og fysisk mobil gjenstår. Måleoppskrift i privat rigged/2026-12-27-classic-living-tails.
 - [Elementer 1.0](docs/ELEMENTS.md) i [Dev Studio](docs/DEVELOPMENT_CENTER.md) er et utkast for 18 typer og 171 profiler. Utseende viser formskisser. Classic viser Ild, Damp og Ild + Damp i 3D på samme v8. De 48 kandidatene og 15 anbefalingene er fortsatt tilgjengelige. Spill og eiersvar er urørt.
 - **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Utgangspunktet var en egen prøve utenfor Studio.
 - Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
@@ -51,9 +51,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Classic Evolution 3.1 · Hale og fester.** Prøv først ett målt halefeste på Baby v3. Sjekk at en levende flamme følger halen i hvile, sats og landing, og kan slukkes separat. Gjenta på Juvenile med egne mål. Sammenlign med Adult v8 og behold skillet mellom kropp, del og effekt for Species Creator. Kontroller eiersvar før bruk i andre ressurser. Ingen ny Tripo-bestilling.
-
-<!-- review classic-baby-base idle 0 -->
+**Classic Evolution 3.2 · Horn og ringer.** Prøv én felles bue, spiral og gaffel på Classic med egne fester per alder. Start med én bue og mål klaring til øyne, ører og vinger. Sammenlign Mørke og Lyn med lengde, tykkelse, krumning og en separat ring som kan slås av. Se [Species Creator](docs/SPECIES_CREATOR.md). Kontroller eiersvar før bruk i andre ressurser. Ingen ny Tripo-bestilling.
 
 Test også 2K mot 1K med ti ulike drager på telefon før vi velger en felles teksturstørrelse. Ingen versjon er endelig godkjent for spillet.
 

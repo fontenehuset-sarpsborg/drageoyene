@@ -64,8 +64,8 @@ function volume(shape: FlameShape) {
     // One round, unbroken tongue for a hatchling. Keep the foot sunk in the tip.
     sweep(
       [
-        [0, -0.14, 0, -0.14, 0],
-        [-0.18, 0.02, 0.14, 0.02, 0],
+        [0, -0.045, 0, -0.045, 0],
+        [-0.13, 0.05, 0.14, 0.04, 0],
         [-0.39, 0.23, 0.3, 0.18, 0],
         [-0.53, 0.5, 0.44, 0.39, 0.015],
         [-0.55, 0.77, 0.46, 0.68, 0.036],
@@ -82,8 +82,8 @@ function volume(shape: FlameShape) {
     // Overlapping bases keep the two tips joined through the entire beat.
     sweep(
       [
-        [0, -0.13, 0, -0.13, 0],
-        [-0.16, 0.01, 0.14, 0.02, 0],
+        [0, -0.025, 0, -0.025, 0],
+        [-0.11, 0.066, 0.14, 0.044, 0],
         [-0.36, 0.24, 0.35, 0.22, 0.025],
         [-0.41, 0.45, 0.47, 0.46, 0.066],
         [-0.27, 0.71, 0.5, 0.71, 0.089],

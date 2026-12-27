@@ -2,6 +2,12 @@
 
 I «3 mot 3» bruker vi seks kopier av Classic v8 med egne skjeletter og midlertidige farger. Den røde og den blå dragen i midten gjør trekket. De fire andre blunker og puster i ulik takt. Se etter om du kan følge angrepet i vanlig fart uten å miste oversikten over lagene. Dette er en prøve av uttrykket før valg av mål og samtidige handlinger. [Animasjonslagene](ANIMATION_LAYERS.md) fra 2.9 og vanlig Playground kan fortsatt kjøres separat.
 
+## Haleflamme fra Classic Evolution 3.1
+
+På Adult v8 følger ilden halen også i lagkamp. Bare den som taper alle livspoengene slukker. Prøv 37 og 38 i skade med 38 igjen. Prøv et blokkert treff, flygende mål og boss. Kontroller også når du spoler tilbake før treffet. Ved redusert bevegelse forsvinner ilden uten løse gnister. Kropp, skygge og andre drager blir i bildet.
+
+[Halefestet](CLASSIC_EVOLUTION.md#halefeste-for-neste-drage) krever at modellen kan identifiseres. En ukjent fil eller miljø uten Web Crypto beholder den opprinnelige halespissen. Ved direkte slukking i Playground kan du se effekten uten fall.
+
 ## Prøv selv
 
 Kjør fra production med de låste pakkene installert. Legg v8 og tilhørende rapport med samme grunnnavn i den private mappen. Velg én modell. Filen som bygges, inneholder den private modellen og skal bli i en privat mappe.

@@ -166,6 +166,47 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     assert.deepEqual(partial.wrong,[])
     assert.ok(['idle','takeoff','hover','landing'].every(n=>partial.available.includes(n)))
     assert.equal(partial.flight,false)
+    // The public sample has no measured tail socket, regardless of its clips.
+    assert.equal(await p.locator('.rig-tail').count(),0)
+    // Exercise the real controls with a local test double for the model viewer.
+    // The right-hand file alone supports the effect. No private model required.
+    await p.evaluate(async()=>{
+      const {tailControls}=await import('./production/playground.mjs')
+      const box={hasTail:()=>true,tailPanels:()=>[false,true],current:{textures:true},tailView:false,
+        tailDefaults:{size:1,motion:.75,intensity:.8,particles:.65},
+        view(name){this.tailView=name==='tail'},tailEvent(name){ui.el.dataset.event=name},
+        tail(change){ui.el.dataset.change=JSON.stringify(change)}}
+      const ui=tailControls(box,[{label:'Venstre',version:1},{label:'Høyre',version:2}],fn=>fn,()=>box.view('threequarter'))
+      document.querySelector('.rig-controls').prepend(ui.el)
+    })
+    const tails=p.locator('.rig-tail'),event=name=>tails.getByRole('button',{name,exact:true})
+    await tails.getByText('Kun Høyre · v2 har halekontroller.').waitFor()
+    await event('Hale').click()
+    await event('Hel figur').click()
+    await event('Slukk').click()
+    assert.equal(await tails.getAttribute('data-event'),'defeat')
+    await event('Tenn').click()
+    assert.equal(await tails.getAttribute('data-event'),'revive')
+    await event('Tilpass').click()
+    const sliders=tails.getByRole('slider')
+    assert.equal(await sliders.count(),4)
+    await sliders.first().press('ArrowRight')
+    assert.deepEqual(JSON.parse(await tails.getAttribute('data-change')),{size:1.05})
+    await noScroll()
+    const touch=await tails.locator('button,input,select').evaluateAll(nodes=>nodes.every(n=>n.offsetWidth>=44&&n.offsetHeight>=44))
+    assert.ok(touch)
+    await shot('tail-controls-320')
+    await p.setViewportSize({width:390,height:844})
+    await noScroll()
+    await shot('tail-controls-390')
+    for(const style of ['bare','original','fire']){
+      await tails.getByRole('combobox').selectOption(style)
+      assert.deepEqual(JSON.parse(await tails.getAttribute('data-change')),{style})
+      assert.equal(await event('Slukk').isDisabled(),style!=='fire')
+      assert.equal(await sliders.count(),style==='fire'?4:0)
+    }
+    await event('Lukk').click()
+    assert.equal(await sliders.count(),0)
     assert.equal(await p.evaluate(()=>localStorage.getItem('vindfarerne-save-1')),'untouched')
     assert.deepEqual(errors,[])
     console.log('PASS dashboard, archive, file identity, paired clips, private feedback, reload, approval isolation, frozen save')

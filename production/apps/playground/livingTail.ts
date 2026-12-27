@@ -1,7 +1,8 @@
 import * as T from 'three'
 import sockets from '../../data/tailSockets.json' with { type: 'json' }
+import type { CombatFrame } from './combat.ts'
 import { createEmber, type FlameShape } from './ember.ts'
-import { livingFrame, start } from './living.ts'
+import { extinguish, livingFrame, start } from './living.ts'
 import { preset, type Recipe } from './recipe.ts'
 import { reshapeTail } from './tail.ts'
 
@@ -24,6 +25,9 @@ export type TailCue = {
   event?: 'defeat' | 'revive'
   elapsed?: number
   air?: boolean
+  // A target uses the actual hit, pause and fall (including longer boss falls).
+  target?: CombatFrame
+  rest?: number
 }
 const { smoothstep: step, clamp } = T.MathUtils
 const seconds = (t: number) => (Number.isFinite(t) ? Math.max(0, t) : 0)
@@ -59,6 +63,19 @@ export function tailFrame(cue: TailCue, options: Partial<TailOptions> = {}) {
               ? 0.18
               : 0
   element.wind = wind
+  const hit = cue.target
+  if (hit?.landed) {
+    const t = hit.time + seconds(cue.rest ?? 0)
+    const since = t - hit.hitAt
+    element.shock = hit.impactStrength * (step(since, 0, 0.06) - step(since, 0.06, 0.47))
+    if (hit.lethal) {
+      const down = hit.hitAt + hit.hold + hit.recoverySeconds
+      const dying = extinguish(t, down, !!cue.reduced, hit.duration)
+      element.life = dying.life
+      element.out = dying.out
+      element.wind *= 1 - step(hit.reaction, 0, 0.66)
+    }
+  }
   element.time = seconds(cue.time)
   return element
 }

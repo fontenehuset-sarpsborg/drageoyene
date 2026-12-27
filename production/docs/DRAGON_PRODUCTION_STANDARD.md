@@ -61,6 +61,8 @@ Ved [kamp](COMBAT_MOTION.md) skilles kraft, mottatt skade og nederlag. Kontrolle
 
 Én art har én oppskrift. Arkitektur og alder bestemmer passform. Prøv horn, rygg, vinger og hale med korte, normale og lange varianter. Test krumning og tykkelse, med og uten ring. Sjekk øyne og vingerot i ytterstillingene. Test en bar hale, aktiv effekt og slukking. [Delplanen](SPECIES_CREATOR.md) beskriver videre arbeid. En god prøve på Classic beviser bare Classic.
 
+Ved en levende haledel følger du [kontrollen av feste og flamme](CLASSIC_EVOLUTION.md#halefeste-for-neste-drage). Mål både festepunktet og den lengste delen som stikker inn i kroppen ved maksimal størrelse. Test effekten i bevegelse, uten effekt, ved lite liv og ved nederlag. Kontroller at originalen kan vises igjen.
+
 ### 9. Kontroller den leverte filen
 
 Kjør `npm run check` og ved 3D-eksport `npm run assets -- <privat mappe>`. Åpne selve eksporten i Playground. Sammenlign forrige versjon ved samme tidspunkt. Be en annen agent undersøke stil, teknikk og bevegelse på nøyaktig den leverte revisjonen. Ny endring gir ny kontroll. Oppgi hva som faktisk ble undersøkt og hva som gjenstår.

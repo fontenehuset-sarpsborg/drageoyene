@@ -1,6 +1,6 @@
 # Classic Evolution · fra konsept til uttrykk
 
-**[Sammenlign Baby og Juvenile v3](../../docs/development-center/index.html#playground/classic-baby-base@3?mot=classic-young-base@3)** · [Flyging](#flyoppskrift-for-neste-drage) · [Kropp og ansikt](#oppskrift-for-neste-drage) · [Tilbake til v2](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2)
+**[Sammenlign Baby og Juvenile v3](../../docs/development-center/index.html#playground/classic-baby-base@3?mot=classic-young-base@3)** · [Haleflamme](#halefeste-for-neste-drage) · [Flyging](#flyoppskrift-for-neste-drage) · [Kropp og ansikt](#oppskrift-for-neste-drage) · [Tilbake til v2](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2)
 
 Begge er prøveversjoner. I helfigur fyller hver kropp omtrent like mye av sitt felt. Bruk samme målestokk ved vurdering av størrelsesforskjellen. Nærbildet følger hodet.
 
@@ -152,3 +152,34 @@ De fem nye klippene har 927 målepunkter per drage ved omtrent 96 Hz, med begge 
 Kontrolløren skycritic sammenlignet med stilarket, begge v2 og Adult v8 fra fem vinkler. I Three var største posisjonsforskjell ved de 18 skjøtene under 0,000002 modellenheter. Fra glid til aktiv flukt kan tempoet skifte merkbart. Kontroll ved endepunktene sier lite om avbrudd midt i et slag. De to 2K-teksturene må fortsatt sammenlignes med 1K på fysisk mobil.
 
 Privat arbeidsmappe er `rigged/2026-12-27-classic-flight/`. Bruk `Classic-Evolution-3.0.zip` med de to v2-filene og følg README. Profilene inneholder målene for hver kropp. Arkivet omfatter også måleverktøy og oppskrift på sammenligningsfilm. Adult v8 og vekstprøven 2.14 er bevart.
+
+## Classic Evolution 3.1 · levende haler
+
+Åpne [Baby mot Juvenile](../../docs/development-center/index.html#playground/classic-baby-base@3?mot=classic-young-base@3) eller [Juvenile mot Adult](../../docs/development-center/index.html#playground/classic-young-base@3?mot=classic-adult-base@8). Bruk **Hale** og la dragen gå, ta av og gli. Se etter at ilden dras bakover i fart og retter seg opp igjen ved landing. Nærbildet følger festet. I en blandet sammenligning blir en eldre drage uten et målt feste vist i helfigur.
+
+Velg **Tilpass** for størrelse, bevegelse, glød og partikler. Prøv «Bar spiss» og «Original». De to valgene ser like ut på de yngste. På Adult ser du forskjellen mellom en lukket spiss og den gamle, faste flammen. «Uten farger» skjuler effekten. Innstillingene gjelder paret du ser på og nullstilles når du åpner et nytt par.
+
+**Slukk** og **Tenn** viser halens reaksjon alene, også med kroppen satt på pause. I [Kamp](../../docs/development-center/index.html#classic/kamp) slukker Adult-flammen automatisk ved nederlag. Kroppen blir liggende. De yngre kroppene har foreløpig ingen egen fallanimasjon. Alle tre vises fra de samme filene som i 3.0. Endringen skjer i viseren.
+
+| Profil | Form og størrelse | Feste | Minste målte avstand innenfor huden |
+| --- | --- | --- | ---: |
+| Baby v3 | Én rund dråpe, 26 % | Midt mellom to punkter på spissen | 0,02149 |
+| Juvenile v3 | Delt flamme, 43 % | Eget punktpar på den slankere halen | 0,02009 |
+| Adult v8 | S-form fra stilarket, 100 % | På avslutningen under den opprinnelige flammen | 0,08232 |
+
+Størrelsen er en faktor på hver ildform før skyveknappen. Avstandene er i modellenheter. Med 140 % størrelse var det minst 0,0179, 0,0109 og 0,3265 enheter igjen fra nederste flammepunkt til hudens underside, målt nedover i de prøvde stillingene. Avstanden til nærmeste flate i en annen retning kan være mindre.
+
+### Halefeste for neste drage
+
+1. **Begynn med bar spiss.** Bruk den kontrollerte modellen i hvile. Se etter en hel hud med naturlig avslutning fra flere vinkler. Hvis pynten allerede er del av kroppen, må du måle overgangen og lukke åpningen i en visningskopi. [Adult-løsningen](CLASSIC_CREATOR.md#monteringen) er tilpasset én bestemt eksport.
+2. **Knytt passformen til filen.** Velg to motstående punkter nær spissen. Bruk de animerte posisjonene etter hudvektene, og regn gjennomsnittet om til modellens koordinater. Ved et fast feste kan du knytte punktet til et bestemt ledd i hvileposen. Mål på nytt etter endret topologi. Det gamle halefestet på Adult satt omtrent 1,8 enheter fra overgangen der ilden faktisk skulle starte.
+3. **Skill valg fra passform.** Form og mål ligger i [profilene](../data/tailSockets.json), sortert etter filens SHA-256. [Festet og styringen](../apps/playground/livingTail.ts) tar inn tid og klipp. [Flammen](../apps/playground/ember.ts) tegner volum, varme fargefelt, gnister og røyk. La Species Creator levere valgene. Bruk et eget feste hvis en fast haledel også må rotere med halen.
+4. **Se under halen ved største størrelse.** Første prøve holdt festet inne i kroppen, men nederste punkt på ilden kunne likevel stikke 0,0142 enheter gjennom Baby og 0,0478 gjennom Juvenile. Vi kortet inn bunnen og løftet neste ring. Mål både feste og geometri, også når flammen krymper. Sjekk full fart, landing og vingeslag med lav og høy intensitet.
+5. **La hendelsen styre lyset.** Ilden trenger en sammenhengende klokke gjennom klippskifter. Slukking følger treff, treffpause og den enkeltes falltid. Hold en egen klokke for de siste gnistene. Spol tilbake, prøv med ett livspoeng igjen og sammenlign vanlig fall med bossfall. Ved redusert bevegelse utelates flimring og løse partikler.
+6. **Gjenta kontrollen.** Kontroller samme modell både alene, i par og med roterte og skalerte foreldre. Bytt til original og tilbake, og lukk viseren. Sjekk at en ukjent fil eller gammel versjon fortsatt vises uten nye kontroller. La en annen person eller agent sjekke kropp, nærbilde og spillstørrelse mot stilarket.
+
+### Målinger og avgrensning
+
+Den private oppskriften ligger i `rigged/2026-12-27-classic-living-tails/`. Tre aldre × 11 klipp ga 6 759 prøver ved omtrent 96 Hz. Alle festene holdt seg inne i halen. Kontroll mot vingene fant rom for ildvolumet opptil 140 % i prøvene. Glød og partikler kan krysse silhuetten. Sekvensene i kamp ble kontrollert separat.
+
+På tre par med to flammestørrelser ble 1 584 visninger av helfigur undersøkt ved standardkameraet. Minste målte avstand fra kroppen til kanten var 5,5 CSS-piksler. Det gjelder de prøvde utsnittene i Mesa. Egen zoom og ytelse på fysisk mobil er ikke dekket.

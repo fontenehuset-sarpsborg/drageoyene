@@ -5,6 +5,16 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Kontroller både festet og den delen av flammen som går inn i halen ved størst tillatt skala. Bruk to motstående animerte punkter på en myk spiss og mål på nytt ved ny eksport.</summary>
+<p>Classic 3.1 hadde feste innenfor huden, men ved 140 % kunne ild stikke ut 0,0478 enheter under Juvenile. Med kortere bunn var det minst 0,0109 enheter igjen til undersiden i 2 253 prøver.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Knytt slukkingen til figurens eget treff og fall. Kontroller et nesten dødelig treff, et dødelig treff, røyk etter at kroppen ligger stille, og spoling tilbake.</summary>
+<p>I Classic 3.1 holdt flammen ved 37 av 38 i skade. Ved 38 slukket bare målets flamme. Åtte scenarioer i lagkamp og bossprøve ga samme bilde etter tilbakespoling.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Still inn lav, bred og høy vinge for hver kropp. Mål fri vinge mot hode, lår og gulv. Følg retningen mellom nære punkter på begge duker også rett etter toppunktet.</summary>
 <p>På Classic Baby v3 ga en bane lenger bak bedre plass til hodet. Høyre duk foldet seg fortsatt. Med kontroll på begge sider var minste klaring til hodet 0,030 modellenheter og ingen selvkryss ble målt i 927 prøver.</p>
 </details>
