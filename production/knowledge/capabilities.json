@@ -107,6 +107,55 @@
       "kind": "library",
       "status": "Brukes",
       "reason": "Aktiv 3D-motor, låst til 0.180.0; kildevurderingen overvåker en eventuell oppgradering."
+    },
+    {
+      "name": "Biome",
+      "url": "https://github.com/biomejs/biome",
+      "kind": "tool",
+      "status": "Brukes",
+      "reason": "Låst 2.6.11; lint og format i produksjonen."
+    },
+    {
+      "name": "TypeScript",
+      "url": "https://github.com/microsoft/TypeScript",
+      "kind": "library",
+      "status": "Brukes",
+      "reason": "Låst 5.9.3; typekontroll i produksjonen."
+    },
+    {
+      "name": "esbuild",
+      "url": "https://github.com/evanw/esbuild",
+      "kind": "tool",
+      "status": "Brukes",
+      "reason": "Låst 0.28.2; bygg av Dev Studio og produksjonsvisere."
+    },
+    {
+      "name": "@types/node",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "kind": "library",
+      "status": "Brukes",
+      "reason": "Låst 24.19.5; Node-typer i produksjonen."
+    },
+    {
+      "name": "@types/three",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/three",
+      "kind": "library",
+      "status": "Brukes",
+      "reason": "Låst 0.180.0; Three.js-typer i produksjonen."
+    },
+    {
+      "name": "Supabase JS",
+      "url": "https://github.com/supabase/supabase-js",
+      "kind": "library",
+      "status": "Fryst prototype",
+      "reason": "Låst 2.120.1 i den gamle prototypen; ikke ny infrastruktur."
+    },
+    {
+      "name": "GitHub Actions",
+      "url": "https://github.com/features/actions",
+      "kind": "tool",
+      "status": "Brukes",
+      "reason": "Versjonslåste arbeidsflyter for bygg, tester og ukentlig sjekk."
     }
   ],
   "usage": [
@@ -122,18 +171,48 @@
     },
     {
       "url": "https://github.com/mrdoob/three.js",
-      "lastUsed": "2026-12-26",
-      "evidence": "Classic 2.9, animasjonslag og overganger dokumentert i production/knowledge/lessons.json."
+      "lastUsed": "2026-12-27",
+      "evidence": "Produksjons- og portaltester med prosjektets Three.js 0.180.0 i PR #56."
     },
     {
       "url": "https://github.com/microsoft/playwright",
-      "lastUsed": "2026-12-25",
-      "evidence": "PR #18 dokumenterer portaltester i nettleser."
+      "lastUsed": "2026-12-27",
+      "evidence": "Chromium-test av External Capabilities på fire skjermstørrelser 27. desember; PR #56."
     },
     {
       "url": "https://drive.google.com",
       "lastUsed": "2026-12-26",
       "evidence": "Smart Sync 1.0: kopier av 2.7 kontrollert i privat Drive ifølge production/NOW.md."
+    },
+    {
+      "url": "https://github.com/biomejs/biome",
+      "lastUsed": "2026-12-27",
+      "evidence": "npm run check i production, lint bestått 27. desember (PR #56)."
+    },
+    {
+      "url": "https://github.com/microsoft/TypeScript",
+      "lastUsed": "2026-12-27",
+      "evidence": "npm run check i production, typekontroll bestått 27. desember (PR #56)."
+    },
+    {
+      "url": "https://github.com/evanw/esbuild",
+      "lastUsed": "2026-12-27",
+      "evidence": "npm run devcenter og npm run devcenter:check bestått 27. desember (PR #56)."
+    },
+    {
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "lastUsed": "2026-12-27",
+      "evidence": "Låst direkte typepakke, faktisk brukt ved production typekontroll 27. desember."
+    },
+    {
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/three",
+      "lastUsed": "2026-12-27",
+      "evidence": "Låst direkte typepakke, faktisk brukt ved production typekontroll 27. desember."
+    },
+    {
+      "url": "https://github.com/features/actions",
+      "lastUsed": "2026-12-27",
+      "evidence": "Produksjonskontroll bestått og portaljobber startet for PR #56 27. desember."
     }
   ]
 }
