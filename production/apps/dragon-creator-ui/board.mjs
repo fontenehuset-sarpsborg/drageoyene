@@ -493,6 +493,7 @@ export function createBoard(root, on) {
       for (const b of [run, wipe, move]) b.hidden = !s.ready
       keep.hidden = !s.unsaved
       panel.hidden = !s.ready && !s.busy && !pair
+      root.classList.toggle('bare', panel.hidden)
       ideas.hidden = !s.ready
       // The movement tray has its own.
       if (s.mode === 'move' && s.tray) run.hidden = true

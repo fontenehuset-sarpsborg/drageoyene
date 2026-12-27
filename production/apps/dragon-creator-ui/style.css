@@ -1179,6 +1179,13 @@ input[type="search"] {
     gap: 8px;
   }
 }
+/* No dragon yet, so no panel to make room for. */
+#app.bare {
+  --beside: 0px;
+}
+#app.bare .toast:not(.low) {
+  top: calc(env(safe-area-inset-top) + 62px);
+}
 #app [hidden] {
   display: none;
 }

@@ -809,6 +809,15 @@ async function main() {
       /ikke en av de avtalte/.test(document.querySelector('.toast').textContent),
     )
     await shot(page, 'uten-modell')
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.waitForTimeout(200)
+    const [note, low] = [
+      await page.locator('.toast').boundingBox(),
+      await page.locator('.empty h1').boundingBox(),
+    ]
+    assert.ok(note.y + note.height < low.y, 'sideways the message covers the welcome')
+    await shot(page, 'uten-modell-liggende')
+    await page.setViewportSize({ width: 390, height: 844 })
     log('nothing to shape without a model, wrong file refused')
     if (!files.length) {
       console.log('No models. The rest was not tried.')
