@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "preserve-wing-socket-on-swap",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["vingebytte", "vingepar", "bladvinge", "sigdvinge", "vingebredde"],
+      "lesson": "Lås skulderens punkter og den første ringen rundt dem. Del opp flater lenger ute på vingen. Test korte og brede kombinasjoner mot låret under vingeslaget.",
+      "evidence": "Classic med deler fikk først en åpning i Sigd, selvkontakt i Blad og treff mot låret på bred Klassisk. Etter retting var de to festeringene på 16 punkter lukket og 7 062 stikkprøver uten registrerte vingetreff. Se apps/classic-wings/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "gate-wing-adjustment-by-age",
       "date": "2026-12-27",
       "kind": "worked",

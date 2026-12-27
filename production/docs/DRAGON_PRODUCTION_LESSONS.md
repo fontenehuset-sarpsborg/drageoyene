@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Lås skulderens punkter og den første ringen rundt dem. Del opp flater lenger ute på vingen. Test korte og brede kombinasjoner mot låret under vingeslaget.</summary>
+<p>Classic med deler fikk først en åpning i Sigd, selvkontakt i Blad og treff mot låret på bred Klassisk. Etter retting var de to festeringene på 16 punkter lukket og 7 062 stikkprøver uten registrerte vingetreff. Se apps/classic-wings/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Prøv vingestilling og kroppsbredde samtidig i bevegelse for hver alder. La modellen oppgi hvilke valg som virker. Behold de opprinnelige vingeslagene der ekstra rotasjon treffer kroppen.</summary>
 <p>Classic Baby fikk treff ved ekstra vingerotasjon. Med den justeringen utelatt bestod fire profiler til sammen 4 620 stillingsprøver i apps/dragon-creator-model/integrity.mjs. Disse prøvene alene utelukker ikke overlapping.</p>
 </details>
