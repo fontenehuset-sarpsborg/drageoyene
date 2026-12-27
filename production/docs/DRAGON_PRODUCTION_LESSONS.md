@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Prøv lange manker både i bitt og ved landing. Behold festene og juster de enkelte lokkene som treffer ryggpynt eller lange horn. Kontroller ytterstillingene på begge deler samtidig.</summary>
+<p>Storm, Fjær og Bølge traff ryggen i tidlig prøve. Ved full lengde måtte også Fossefall begrenses. Ytterste Fjær ble senket for å gi plass til lange horn. Se apps/classic-manes/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · La farge, glans, relieff og glød bli jevne der hornet går sammen i en spiss eller deler seg. Fest mønsteret til grunnformen før den strekkes.</summary>
 <p>Gaffel hadde en mørk flik i delingen. Etter utjevning var alle åtte kanaler jevne der og i tuppene. 1 980 sammenligninger beholdt bevegelsen. Se apps/classic-horn-finish/README.md.</p>
 </details>

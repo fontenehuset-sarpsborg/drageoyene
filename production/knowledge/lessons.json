@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-mane-clearance",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["manke", "lokk", "svai", "ryggpynt", "klaring"],
+      "lesson": "Prøv lange manker både i bitt og ved landing. Behold festene og juster de enkelte lokkene som treffer ryggpynt eller lange horn. Kontroller ytterstillingene på begge deler samtidig.",
+      "evidence": "Storm, Fjær og Bølge traff ryggen i tidlig prøve. Ved full lengde måtte også Fossefall begrenses. Ytterste Fjær ble senket for å gi plass til lange horn. Se apps/classic-manes/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-horn-coat",
       "date": "2026-12-27",
       "kind": "worked",
