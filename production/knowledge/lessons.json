@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-muscles-pose",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["muskelspenning", "underarm", "muskelmasse", "lår", "kroppsform"],
+      "lesson": "Prøv minste bryst med største skuldre og underarmer i gange. Demp motsatte ytterverdier sammen og sjekk folden mellom bryst og forbein i nærbilde.",
+      "evidence": "En flate snudde seg i gange ved motsatte valg selv om alle tre forvalgene så hele ut. Etter retting fant vi ingen nye treff eller vrengte flater i 4 524 sammenligninger. Enkelte korte kanter strakk seg fortsatt opptil 79 %. Se apps/classic-muscles/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "preserve-wing-socket-on-swap",
       "date": "2026-12-27",
       "kind": "worked",

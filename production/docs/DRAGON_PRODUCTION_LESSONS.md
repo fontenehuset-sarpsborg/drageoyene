@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Prøv minste bryst med største skuldre og underarmer i gange. Demp motsatte ytterverdier sammen og sjekk folden mellom bryst og forbein i nærbilde.</summary>
+<p>En flate snudde seg i gange ved motsatte valg selv om alle tre forvalgene så hele ut. Etter retting fant vi ingen nye treff eller vrengte flater i 4 524 sammenligninger. Enkelte korte kanter strakk seg fortsatt opptil 79 %. Se apps/classic-muscles/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Lås skulderens punkter og den første ringen rundt dem. Del opp flater lenger ute på vingen. Test korte og brede kombinasjoner mot låret under vingeslaget.</summary>
 <p>Classic med deler fikk først en åpning i Sigd, selvkontakt i Blad og treff mot låret på bred Klassisk. Etter retting var de to festeringene på 16 punkter lukket og 7 062 stikkprøver uten registrerte vingetreff. Se apps/classic-wings/README.md.</p>
 </details>
