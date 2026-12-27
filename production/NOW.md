@@ -8,7 +8,7 @@ Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lage
 
 Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte voksne Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
 ## Sist levert
-- [Muskelsystem 2.0](apps/classic-muscles/README.md) beholder [alle tre vingepar](apps/classic-wings/README.md). Egen [prøve av overkropp](apps/classic-mantle/README.md) med av/på for øvre skuldre, rygg og nakke. Avventer eierens vurdering. Claude eier fortsatt grensesnittet.
+- [Muskelsystem 2.0](apps/classic-muscles/README.md) med [tre vingepar](apps/classic-wings/README.md). Eieren foretrekker [overkropp B](apps/classic-mantle/README.md). [Skjell og mønstre](apps/classic-surface/README.md) i privat prøve på tre kroppsformer. Mobiltest 5.0 avventer måling. Claude eier fortsatt grensesnittet.
 - [Dragon Creator](apps/dragon-creator-model/README.md) på egen gren. Classic i tre aldre og voksen med fire deler. 4 620 stillingsprøver. Claude eier kun dragon-creator-ui i denne fasen. Visuell gjennomgang og fysisk mobil gjenstår.
 - **External Capabilities**: Se Mer → Kunnskap. Egen datafeed-gren for Dot, kilder og konkrete forslag; utprøvingsvalg lagres privat. Ingen modellendring. Se [INTELLIGENCE](docs/INTELLIGENCE.md).
 

@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-fitted-scales",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["skjellkart", "skjellstørrelse", "hudstrekk", "mønsterstrekk"],
+      "lesson": "Tegn ekstra skjell på hver faste kroppsform i hvile. Test de malte mønstrene separat i bevegelse, særlig over forbeina.",
+      "evidence": "På Classic B Kraftig var grensen for 95 prosent av målt lengdeendring 22,41 % med egen hvilestilling mot 42,12 % med felles. Venom-flekkene endrer fortsatt form. Se apps/classic-surface/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-upper-body-clearance",
       "date": "2026-12-27",
       "kind": "worked",

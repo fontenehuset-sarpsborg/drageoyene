@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Tegn ekstra skjell på hver faste kroppsform i hvile. Test de malte mønstrene separat i bevegelse, særlig over forbeina.</summary>
+<p>På Classic B Kraftig var grensen for 95 prosent av målt lengdeendring 22,41 % med egen hvilestilling mot 42,12 % med felles. Venom-flekkene endrer fortsatt form. Se apps/classic-surface/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · La huden rundt vingefestet stå i ro også der vingen bare har svært liten innvirkning. La ryggens bredde avta før utsiden av låret og sjekk vingen en tredel ut i slaget.</summary>
 <p>På Classic fikk vi først treff ved vingefestet og senere mot låret. Etter retting ga 3 276 sammenligninger mot Muskelsystem 2.0 ingen nye treff. Se apps/classic-mantle/README.md.</p>
 </details>
