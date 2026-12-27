@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · La farge, glans, relieff og glød bli jevne der hornet går sammen i en spiss eller deler seg. Fest mønsteret til grunnformen før den strekkes.</summary>
+<p>Gaffel hadde en mørk flik i delingen. Etter utjevning var alle åtte kanaler jevne der og i tuppene. 1 980 sammenligninger beholdt bevegelsen. Se apps/classic-horn-finish/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Kontroller horn mot sammenfoldede vinger mens hodet snur. Prøv også innstillinger like under maks og ta tettere målinger rundt minste avstand.</summary>
 <p>Krok traff Seil omtrent en femtedel ut i Undrende mellom to vanlige målinger. Etter at spissen ble løftet, gikk den klar i 31 110 prøver med tre kroppsformer. Se apps/classic-horns/README.md.</p>
 </details>

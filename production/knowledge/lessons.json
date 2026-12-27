@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-horn-coat",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["hornmateriale", "hornfarge", "forgrening", "hornflate"],
+      "lesson": "La farge, glans, relieff og glød bli jevne der hornet går sammen i en spiss eller deler seg. Fest mønsteret til grunnformen før den strekkes.",
+      "evidence": "Gaffel hadde en mørk flik i delingen. Etter utjevning var alle åtte kanaler jevne der og i tuppene. 1 980 sammenligninger beholdt bevegelsen. Se apps/classic-horn-finish/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-horn-sweep",
       "date": "2026-12-27",
       "kind": "worked",
