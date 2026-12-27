@@ -16,6 +16,7 @@ const paths = {
   redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   play: 'M8 5v14l11-7z',
   pause: 'M8 5v14M16 5v14',
+  keep: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   move: 'M4 17c3 0 3-5 6-5s3 5 6 5 2-3 4-4M15 5l4 3-4 3M4 8h15',
   wipe: 'M12 3v18M8 7H4v10h4M16 7h4v10h-4',
   far: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',

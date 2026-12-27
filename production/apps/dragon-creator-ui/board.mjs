@@ -28,7 +28,8 @@ export function createBoard(root, on) {
   const run = round('play', 'Spill av', on.run)
   const ideas = round('dice', 'Seks forslag', () => on.sheet('suggest'), 'Forslag')
   ideas.classList.add('fire')
-  const left = el('div', { className: 'side left' }, undo, redo)
+  const keep = round('keep', 'Lagre dragen', () => on.keepNow(), 'Lagre')
+  const left = el('div', { className: 'side left' }, keep, undo, redo)
   const right = el('div', { className: 'side right' }, run, ideas)
   const tools = el('div', { className: 'side tools' }, wipe, move, far)
 
@@ -54,9 +55,14 @@ export function createBoard(root, on) {
     from,
     el('span', { className: 'tag now' }, 'Nå'),
   )
-  const slide = (x) => on.split(x / root.clientWidth)
+  // The grip stays clear of the buttons even when the line goes behind them,
+  // so the finger moves the line by as much as it moves itself.
+  let line0 = 0
+  let grab = 0
+  const slide = (x) => on.split((x - grab) / root.clientWidth)
   grip.addEventListener('pointerdown', (e) => {
     grip.setPointerCapture(e.pointerId)
+    grab = e.clientX - root.getBoundingClientRect().left - line0
     e.preventDefault()
   })
   grip.addEventListener('pointermove', (e) => {
@@ -64,7 +70,7 @@ export function createBoard(root, on) {
   })
   grip.addEventListener('keydown', (e) => {
     const step = { ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key]
-    if (step) on.split(Number(grip.getAttribute('aria-valuenow')) / 100 + step)
+    if (step) on.split(line0 / root.clientWidth + step)
   })
   const names = [0, 1].map(() => el('div', { className: 'tag pair', hidden: true }))
 
@@ -76,7 +82,8 @@ export function createBoard(root, on) {
   const arrows = handle.querySelector('g')
 
   const tray = el('div', { className: 'tray' })
-  const rail = el('nav', { className: 'rail', 'aria-label': 'Deler av dragen' })
+  const rail = el('nav', { className: 'rail', 'aria-label': 'Deler av dragen', onscroll: () => fade() })
+  const fade = () => rail.classList.toggle('on', rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 8)
   const panel = el('div', { className: 'panel' }, tray, rail)
   const empty = el('div', { className: 'empty', hidden: true })
   const cover = el('div', { className: 'cover', hidden: true })
@@ -134,6 +141,12 @@ export function createBoard(root, on) {
     })
     const pull = el('div', { className: 'pull' })
     let hold = null
+    // The finer steps are easy to miss, so they are told about once.
+    const teach = () => {
+      if (taught) return
+      taught = true
+      api.toast('Dra fingeren opp fra linjen for finere steg')
+    }
     const end = (e, lost) => {
       if (!hold || hold.id !== e.pointerId) return
       const { moved, x } = hold
@@ -144,6 +157,7 @@ export function createBoard(root, on) {
         on.preview(f.id, f.min + Math.max(0, Math.min(1, (x - box.left - 14) / (box.width - 28))) * span)
       }
       on.settle()
+      if (moved && !lost) teach()
     }
     pull.addEventListener('pointerdown', (e) => {
       if (hold || e.button) return
@@ -160,6 +174,7 @@ export function createBoard(root, on) {
       const up = hold.y - e.clientY
       const gain = up > 110 ? 0.1 : up > 44 ? 0.3 : 1
       pull.classList.toggle('fine', gain < 1)
+      if (gain < 1) taught = true
       hold.at += ((e.clientX - hold.last) / (pull.clientWidth - 28)) * span * gain
       hold.at = Math.max(f.min, Math.min(f.max, hold.at))
       hold.last = e.clientX
@@ -213,6 +228,7 @@ export function createBoard(root, on) {
     )
   }
 
+  let taught = false
   let built = ''
   let rows = new Map()
   function row(f) {
@@ -290,16 +306,16 @@ export function createBoard(root, on) {
           el(
             'div',
             { className: 'starts', role: 'group', 'aria-label': 'Utgangspunkt' },
+            chip('Original', on.clearAll, { className: 'chip line', data: { start: 'original' } }),
             starts.map(([id, name]) =>
               chip(name, () => on.begin(id), { className: 'chip line', data: { start: id } }),
             ),
-            chip('Nullstill', on.clearAll, { className: 'chip line', 'aria-label': 'Nullstill alt' }),
           ),
         )
       tray.replaceChildren(...list)
     }
     if (part.id === 'all') {
-      const start = startOf(s.draft)
+      const start = startOf(s.draft, s.locks)
       for (const b of tray.querySelectorAll('[data-start]'))
         b.setAttribute('aria-pressed', b.dataset.start === start)
     }
@@ -324,7 +340,7 @@ export function createBoard(root, on) {
         'aria-label': 'Tidspunkt i bevegelsen',
         oninput: () => on.seek(seek.valueAsNumber / 1000),
       })
-      const clay = chip('Bare form', on.clay, line)
+      const clay = chip('Uten farger', on.clay, line)
       tray.replaceChildren(strip, el('div', { className: 'play' }, go, seek, clay))
       bar = { go, seek, clay, strip }
     }
@@ -349,11 +365,11 @@ export function createBoard(root, on) {
   let picked = new Set()
   function pairTray(s) {
     const { a, b, diff } = s.pair
-    const key = `pair/${JSON.stringify([a.name, b.name, a.age, b.age, diff.map((d) => [d.feature.id, d.a, d.b])])}`
+    const key = `pair/${JSON.stringify([s.even, a.name, b.name, a.age, b.age, diff.map((d) => [d.feature.id, d.a, d.b])])}`
     if (built !== key) {
       if (!built.startsWith('pair/')) picked = new Set()
       built = key
-      const copy = chip(`Kopier til ${a.name}`, () => on.copy([...picked]), {
+      const copy = chip(a.id ? `Kopier til ${a.name}` : 'Kopier til dragen din', () => on.copy([...picked]), {
         className: 'chip fire',
         disabled: true,
       })
@@ -392,8 +408,8 @@ export function createBoard(root, on) {
                   'div',
                   { className: 'diff head' },
                   el('b', {}, 'Forskjeller'),
-                  el('span', {}, 'Øverst'),
-                  el('span', {}, 'Nederst'),
+                  el('span', {}, a.id ? a.name : 'Nå'),
+                  el('span', {}, b.id ? b.name : 'Nå'),
                 ),
                 ...list,
               ]
@@ -404,6 +420,9 @@ export function createBoard(root, on) {
           { className: 'actions' },
           list.length ? copy : null,
           chip('Bytt plass', on.swap, line),
+          a.age === b.age
+            ? null
+            : chip('Like store', on.even, { className: 'chip line', 'aria-pressed': s.even }),
           chip('Ferdig', on.endPair, line),
         ),
       )
@@ -452,7 +471,7 @@ export function createBoard(root, on) {
   let told = ''
   let rest = 0
   let tied = false
-  return {
+  const api = {
     canvas,
     draw(s) {
       // Ages without a model only take up room once there is a dragon to show.
@@ -465,11 +484,14 @@ export function createBoard(root, on) {
       }
       const pair = !!s.pair
       root.classList.toggle('pairing', pair)
+      root.classList.toggle('wiping', !!s.wipe)
       top.hidden = pair
       left.hidden = right.hidden = tools.hidden = rail.hidden = pair
       undo.disabled = !s.canUndo
       redo.disabled = !s.canRedo
       for (const b of [run, wipe, move]) b.hidden = !s.ready
+      keep.hidden = !s.unsaved
+      panel.hidden = !s.ready && !s.busy && !pair
       ideas.hidden = !s.ready
       // The movement tray has its own.
       if (s.mode === 'move' && s.tray) run.hidden = true
@@ -479,10 +501,9 @@ export function createBoard(root, on) {
       wipe.setAttribute('aria-pressed', !!s.wipe)
       curtain.hidden = !s.wipe
       if (s.wipe) {
-        from.textContent = s.wipe.from === 'saved' ? 'Før: lagret' : 'Før: original'
+        from.textContent = s.wipe.from === 'saved' ? 'Lagret' : 'Original'
         from.disabled = !s.wipe.choice
         from.classList.toggle('more', s.wipe.choice)
-        this.split(s.wipe.split)
       }
       const missing = s.ready ? '' : s.busy ? 'busy' : `none/${s.age}`
       empty.hidden = s.ready
@@ -505,16 +526,21 @@ export function createBoard(root, on) {
       else if (s.mode === 'move') moveTray(s)
       else shapeTray(s)
       drawRail(s)
+      fade()
       for (const node of root.children) if (node !== cover && node !== toast) node.inert = !!s.sheet
       if (cover.hidden && s.sheet) toast.hidden = true
       cover.hidden = !s.sheet
-      toast.classList.toggle('high', !!s.sheet)
+      toast.classList.toggle('low', !!s.sheet)
+      toast.classList.toggle('over', s.sheet === 'suggest')
       sheets.draw(s)
     },
     progress,
-    split(at) {
-      curtain.style.setProperty('--x', `${at * 100}%`)
-      grip.setAttribute('aria-valuenow', Math.round(at * 100))
+    /** x of the line, and the free part of the picture, in pixels. */
+    split(x, l, r) {
+      line0 = x
+      curtain.style.setProperty('--x', `${x}px`)
+      grip.style.left = `${Math.max(l + 80, Math.min(r - 98, x))}px`
+      grip.setAttribute('aria-valuenow', Math.round(((x - l) / (r - l)) * 100))
     },
     /** Names on the two pictures of a comparison. */
     pair(p, box) {
@@ -552,6 +578,13 @@ export function createBoard(root, on) {
       label.style.top = h.y > 130 ? '-92px' : '54px'
     },
     picture: sheets.picture,
+    flush: sheets.flush,
+    naming: () => cover.querySelector('[aria-label="Navn på dragen"]')?.focus(),
+    /** A message about one dragon does not follow along to the next. */
+    hush() {
+      toast.hidden = true
+      tied = false
+    },
     area() {
       const r = root.getBoundingClientRect()
       const p = panel.getBoundingClientRect()
@@ -570,7 +603,6 @@ export function createBoard(root, on) {
     toast(text, action, tie = false) {
       clearTimeout(timer)
       tied = tie
-      toast.classList.toggle('high', !cover.hidden)
       const button = action && {
         type: 'button',
         textContent: action[0],
@@ -599,4 +631,5 @@ export function createBoard(root, on) {
       setTimeout(() => URL.revokeObjectURL(url), 10_000)
     },
   }
+  return api
 }

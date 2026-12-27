@@ -16,6 +16,214 @@ const files = ids.map((id) => path.join(folder, `${id}.glb`))
 if (has('01-1024.jpg')) files.push(path.join(folder, '01-1024.jpg'))
 
 async function main() {
+  // One check for each fault the independent reviewers found.
+  async function repairs() {
+    const page = await screen(844, 390)
+    await page.setInputFiles('#model-files', files)
+    await loaded(page)
+    await four(page)
+    const now = () => page.evaluate(() => app.draft())
+    const free = () => page.evaluate(() => document.querySelector('.panel').getBoundingClientRect().left)
+    const edges = (which) =>
+      page.evaluate((w) => {
+        app.stage.still()
+        const { dragon, camera, canvas } = app.stage.inspect()
+        const d = w ? app.stage.inspect().versus.dragon : dragon
+        const v = new THREE.Vector3()
+        const out = [Infinity, -Infinity]
+        for (let i = 0; i < d.region.length; i += 5) {
+          d.mesh.getVertexPosition(i, v).applyMatrix4(d.mesh.matrixWorld)
+          // Sideways only, so the height of each half does not matter.
+          const t = app.stage.versus
+          camera.aspect = canvas.clientWidth / (t.mode === 'stack' ? t.tall : canvas.clientHeight)
+          camera.updateProjectionMatrix()
+          v.project(camera)
+          const x = ((v.x + 1) / 2) * canvas.clientWidth
+          out[0] = Math.min(out[0], x)
+          out[1] = Math.max(out[1], x)
+        }
+        return out
+      }, which)
+
+    // Sideways phone: the line and both dragons stay beside the panel.
+    await page.click('[data-start=strong]')
+    await page.click('[aria-label="Før og etter"]')
+    const right = await free()
+    const knob = await page.locator('.grip').boundingBox()
+    assert.ok(knob.x + 48 < right - 60, 'the grip is behind a button')
+    await drag(page, { x: knob.x + 24, y: knob.y + 24 }, { x: 800, y: knob.y + 24 })
+    assert.ok((await page.evaluate(() => app.stage.versus.split)) * 844 <= right)
+    // A quick change just before: both sides are finished shapes.
+    assert.equal(await page.evaluate(() => app.stage.inspect().state.values.chest), 1)
+    // Pictures are made while the line is up.
+    await page.click('[aria-label="Seks forslag"]')
+    await page.waitForFunction(() => document.querySelectorAll('.idea img').length >= 3)
+    await page.click('[aria-label=Lukk]')
+    await page.click('[aria-label="Før og etter"]')
+    await page.evaluate(() => app.library.add({ name: 'Rolig', draft: { ...app.draft(), size: -0.5 } }))
+    await page.click('text=Mine drager')
+    await page.click('[aria-label="Vis Rolig"]')
+    await page.click('text=Sammenlign med dragen din nå')
+    await page.waitForFunction(() => app.stage.versus?.mode === 'stack')
+    await shot(page, '844x390-sammenlign')
+    for (const w of [0, 1]) {
+      const [l, r] = await edges(w)
+      assert.ok(l > 0 && r < right, `dragon ${w} is cut: ${l} ${r} of ${right}`)
+    }
+    await page.click('text=Ferdig')
+    log(
+      'sideways: line, grip and both dragons stay clear of the panel, pictures work during before and after',
+    )
+
+    // Locks hold against starting points.
+    await page.click('[data-start=original]')
+    await page.click('[data-part=body]')
+    await page.click('[aria-label="Lås bryst"]')
+    await page.click('[data-part=all]')
+    await page.click('[data-start=strong]')
+    assert.deepEqual([(await now()).recipe.values.chest, (await now()).recipe.values.muscle], [0, 1])
+    // Saving from the main screen, and the tie to the saved dragon through undo and reload.
+    await page.click('[aria-label="Lagre dragen"]')
+    await page.keyboard.type('Ember')
+    await page.locator('.save .chip').dblclick()
+    await page.waitForTimeout(200)
+    assert.equal(await page.evaluate(() => app.library.list({ text: 'ember' }).length), 1)
+    assert.equal(await page.evaluate(() => app.library.size), 2)
+    await page.click('[aria-label=Lukk]')
+    assert.equal(await page.locator('[aria-label="Lagre dragen"]').isVisible(), false)
+    await page.click('[data-start=agile]')
+    await page.click('[aria-label="Angre"]')
+    await page.click('[aria-label="Gjør om"]')
+    await page.click('[aria-label="Lagre dragen"]')
+    const ember = () => page.evaluate(() => app.library.list({ text: 'ember' })[0])
+    assert.deepEqual((await ember()).draft, await now())
+    // Back to the first shape: the dragon on the screen follows, and undo takes both back.
+    await page.click('text=Mine drager')
+    await page.click('[aria-label="Vis Ember"]')
+    await page.fill('[aria-label=Mappe]', 'Ild')
+    await page.click('[aria-label=Tilbake]')
+    assert.equal((await ember()).folder, 'Ild')
+    await page.click('[aria-label="Vis Ember"]')
+    await page.click('.version .chip')
+    assert.deepEqual([(await now()).recipe.values.muscle, (await ember()).draft], [1, await now()])
+    await page.click('.toast button')
+    assert.deepEqual([(await now()).recipe.values.muscle, (await ember()).draft], [-1, await now()])
+    log(
+      'locks hold, saving is one tap, history moves the dragon on the screen too, facts are kept when leaving',
+    )
+
+    // A filter never hides its own way out.
+    await page.click('[aria-label=Tilbake]')
+    await page.selectOption('[aria-label=Mappe]', 'Ild')
+    assert.equal(await page.locator('.card').count(), 1)
+    await page.click('[aria-label="Vis Ember"]')
+    await page.locator('text=Slett').dblclick()
+    assert.equal(await page.evaluate(() => app.ui.sheet), 'mine')
+    assert.ok(await page.locator('[aria-label=Mappe]').isVisible())
+    await page.click('.toast button')
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 1)
+    await page.click('[aria-label=Lukk]')
+    await page.evaluate(() => app.library.settled())
+    // Another set of six can be taken back.
+    await page.click('[aria-label="Seks forslag"]')
+    const six = () => page.evaluate(() => JSON.stringify(app.ui.idea.list))
+    const [first, code] = [await six(), await page.inputValue('[aria-label=Kode]')]
+    await page.click('text=Nye seks')
+    assert.notEqual(await six(), first)
+    await page.click('[aria-label="Forrige seks"]')
+    assert.deepEqual([await six(), await page.inputValue('[aria-label=Kode]')], [first, code])
+    await page.click('text=Endre: Hele dragen')
+    await page.click('[data-choice=wing]')
+    await page.waitForFunction(() => document.querySelectorAll('.idea img').length >= 3)
+    await shot(page, '844x390-forslag-vinge')
+    await page.click('[aria-label=Lukk]')
+    log('filters keep their way out, and the last six come back')
+    if (ids.includes('adult-parts')) {
+      await page.waitForTimeout(300)
+      await page.reload()
+      await page.waitForFunction(() => window.app)
+      await loaded(page)
+      await page.click('[data-start=strong]')
+      await page.click('[aria-label="Lagre dragen"]')
+      await page.waitForTimeout(100)
+      assert.equal(
+        await page.evaluate(() => app.library.list({ text: 'ember' })[0].draft.recipe.values.muscle),
+        1,
+      )
+      assert.equal((await now()).recipe.values.chest, 0, 'the lock was lost in the reload')
+      log('locks and the tie to the saved dragon survive a reload')
+    }
+    // An age without a model: the code is refused before anything changes.
+    const few = await screen(390, 844)
+    await few.setInputFiles(
+      '#model-files',
+      files.filter((f) => /baby\.glb/.test(f)),
+    )
+    await loaded(few)
+    await few.click('[aria-label="Seks forslag"]')
+    await few.fill('[aria-label=Kode]', code)
+    await few.click('text=Bruk koden')
+    assert.match(await few.locator('.toast').textContent(), /mangler her/)
+    assert.equal(await few.evaluate(() => app.ui.age), 'baby')
+    await few.context().close()
+    await page.context().close()
+
+    // Modules: shapes on top of the model are kept, never doubled, and a broken one steps aside.
+    const mod = await screen(390, 844)
+    await mod.evaluate(() => {
+      const range = (id, category) => ({ id, category, type: 'range', name: id, min: -1, max: 1, neutral: 0 })
+      register({
+        id: 'lift',
+        version: 1,
+        replaces: ['chest'],
+        supports: (p) => p.id === 'adult',
+        features: [range('up', 'body')],
+        attach: ({ mesh, material }) => {
+          window.lift = { material }
+          return {
+            apply(v) {
+              const p = mesh.geometry.attributes.position
+              for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + v.up * 0.2)
+            },
+          }
+        },
+      })
+      register({
+        id: 'bad',
+        version: 1,
+        supports: (p) => p.id === 'adult',
+        features: [range('oops', 'effect')],
+        attach: () => ({
+          apply(v) {
+            if (v.oops > 0.5) throw new Error('broken on purpose')
+          },
+        }),
+      })
+    })
+    await mod.setInputFiles(
+      '#model-files',
+      files.filter((f) => /adult\.glb/.test(f)),
+    )
+    await loaded(mod)
+    const y = () => mod.evaluate(() => app.stage.inspect().dragon.mesh.geometry.attributes.position.getY(100))
+    const start = await y()
+    await mod.click('[data-part=body]')
+    assert.equal(await mod.locator('[data-control=chest]').count(), 0)
+    await mod.locator('[data-control="lift/up"]').fill('50')
+    await still(mod)
+    assert.ok(Math.abs((await y()) - start - 0.1) < 1e-5)
+    const pull = await mod.evaluate(() => app.stage.direction('lift/up', app.ui.vertex))
+    assert.ok(pull.length > 5 && pull.y < -0.9, JSON.stringify(pull))
+    assert.ok(Math.abs((await y()) - start - 0.1) < 1e-5)
+    assert.ok(await mod.evaluate(() => lift.material === app.stage.inspect().dragon.mesh.material))
+    await mod.click('[data-part=effect]')
+
+    await mod.waitForFunction(() => !document.querySelector('[data-part=effect]'))
+
+    assert.ok(Math.abs((await y()) - start - 0.1) < 1e-5)
+    await mod.context().close()
+    log('a module shapes on top of the model without adding up, and a broken module is switched off')
+  }
   async function library() {
     const page = await screen(390, 844)
     await page.setInputFiles('#model-files', files)
@@ -42,7 +250,7 @@ async function main() {
     assert.notEqual(await six(), first)
     await page.click('[aria-label="Forslag 4"]')
     const chosen = JSON.parse(await six())[3]
-    await page.click('text=Bygg videre på valgt')
+    await page.click('text=Bygg videre')
     assert.deepEqual(await page.evaluate(() => app.ui.idea.base), chosen)
     await page.fill('[aria-label=Kode]', code)
     await page.click('text=Bruk koden')
@@ -76,7 +284,7 @@ async function main() {
     await page.click('[aria-label=Lukk]')
     assert.equal(await figure(page), saved[1], 'the list pictures disturbed the dragon')
     await page.click('[data-part=all]')
-    await page.click('[aria-label="Nullstill alt"]')
+    await page.click('[data-start=original]')
     await still(page)
     assert.notEqual(await figure(page), saved[1])
     await page.click('text=Mine drager')
@@ -100,11 +308,11 @@ async function main() {
     await page.click('[aria-label="Vis Prøve"]')
     await page.fill('[aria-label=Mappe]', 'Ild')
     await page.fill('[aria-label=Merkelapper]', 'boss, rød')
-    await page.click('text=Lagre opplysninger')
+    await page.locator('[aria-label=Merkelapper]').blur()
     await shot(page, 'en-drage')
     await page.click('.version .chip')
     const item = () => page.evaluate(() => app.library.list({ text: 'prøve' })[0])
-    assert.deepEqual([JSON.stringify((await item()).draft), (await item()).versions], [saved[0], 2])
+    assert.deepEqual([JSON.stringify((await item()).draft), (await item()).versions], [saved[0], 1])
     await page.click('.toast button')
     assert.equal(JSON.stringify((await item()).draft), newer)
     assert.deepEqual([(await item()).folder, (await item()).tags], ['Ild', ['boss', 'rød']])
@@ -153,7 +361,7 @@ async function main() {
       )
       await page.click('text=Mine drager')
       await page.click('[aria-label="Vis Liten"]')
-      await page.click('text=Sammenlign med skjermen')
+      await page.click('text=Sammenlign med dragen din nå')
       await page.waitForFunction(() => app.stage.versus?.id === 'baby')
       await shot(page, 'sammenlign-aldre')
       assert.ok(await page.locator('[data-diff=hornLength] input').isDisabled())
@@ -322,7 +530,10 @@ async function main() {
     })
     const page = await context.newPage()
     page.on('pageerror', (e) => errors.push(e.stack))
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    page.on(
+      'console',
+      (m) => m.type() === 'error' && !/on purpose|bad/.test(m.text()) && errors.push(m.text()),
+    )
     await page.goto(url)
     await page.waitForFunction(() => window.app)
     await page.evaluate(() => app.begun)
@@ -449,11 +660,7 @@ async function main() {
     // Without any model the panel still works, and says what is missing.
     page = await screen(390, 844)
     assert.match(await page.textContent('.empty'), /Hent dragen din/)
-    await page.click('[data-part=horn]')
-    await page.locator('[data-control=hornLength]').fill('40')
-    assert.equal(JSON.parse(await draft(page)).recipe.values.hornLength, 0.4)
-    await page.click('[aria-label="Angre"]')
-    assert.equal(JSON.parse(await draft(page)).recipe.values.hornLength, 0)
+    assert.equal(await page.locator('.panel').isVisible(), false)
     await page.setInputFiles('#model-files', {
       name: 'feil.glb',
       mimeType: 'model/gltf-binary',
@@ -463,7 +670,7 @@ async function main() {
       /ikke en av de avtalte/.test(document.querySelector('.toast').textContent),
     )
     await shot(page, 'uten-modell')
-    log('menus without a model, wrong file refused')
+    log('nothing to shape without a model, wrong file refused')
     if (!files.length) {
       console.log('No models. The rest was not tried.')
       return finish()
@@ -720,6 +927,7 @@ async function main() {
   }
   if (!files.length) return finish()
   if (!only || only === 'library') await library()
+  if (!only || only === 'repairs') await repairs()
   // Smaller, sideways and wide screens. Buttons are large enough and stay inside.
   for (const [w, h] of [
     [320, 568],

@@ -20,7 +20,8 @@ export function cleanTags(tags) {
   return [...seen.values()].slice(0, most.tags)
 }
 const when = (n) => {
-  if (!Number.isFinite(n)) throw new TypeError('Ugyldig tidspunkt.')
+  // The last moment a date can hold.
+  if (!Number.isFinite(n) || n < 0 || n > 8.64e15) throw new TypeError('Ugyldig tidspunkt.')
   return n
 }
 /** A clean record, or an error. Runs on everything that comes from storage or a file. */
@@ -45,6 +46,8 @@ export function checkRecord(r) {
       if (ageOf(old) !== ageOf(draft)) throw new TypeError('Ukjent versjon.')
       return { time: when(x.time), draft: old }
     }),
+    // Counts the writes, so two tabs can tell that both have changed it.
+    rev: Number.isSafeInteger(r.rev) && r.rev >= 0 ? r.rev : 0,
     code: typeof r.code === 'string' && r.code.length <= 500 ? r.code : '',
   }
 }
@@ -53,33 +56,94 @@ export function checkRecord(r) {
 function readOld(text) {
   const data = JSON.parse(text)
   if (data?.version !== 1 || !Array.isArray(data.items) || !plain(data.work)) throw new TypeError()
-  const items = data.items.map((it) =>
+  let bad = 0
+  const each = (list, act) =>
+    list.flatMap((x) => {
+      try {
+        return [act(x)]
+      } catch {
+        bad++
+        return []
+      }
+    })
+  const items = each(data.items, (it) =>
     checkRecord({ ...it, v: version, made: it.time, favourite: false, folder: '', tags: [], versions: [] }),
   )
-  return { items, work: Object.values(data.work).map(checkDraft) }
+  return { items, work: each(Object.values(data.work), (d) => checkDraft(d)), bad }
+}
+/** Earlier shapes of one dragon: each shape once, never the present one, the newest last. */
+function historyOf(draft, ...lists) {
+  const seen = new Map()
+  for (const v of lists.flat().toSorted((a, b) => a.time - b.time)) {
+    const key = JSON.stringify(v.draft)
+    seen.delete(key)
+    seen.set(key, v)
+  }
+  seen.delete(JSON.stringify(draft))
+  return [...seen.values()].slice(-most.versions)
+}
+/** Two tabs changed the same dragon. The newest shape is shown, and the other one is kept as a version. */
+function merge(mine, there) {
+  const [first, last] = mine.time > there.time ? [there, mine] : [mine, there]
+  return {
+    ...mine,
+    time: last.time,
+    draft: last.draft,
+    code: last.code,
+    versions: historyOf(last.draft, there.versions, mine.versions, [
+      { time: first.time, draft: first.draft },
+    ]),
+  }
 }
 
 /**
- * store: { all, get, put, remove } per table, each a promise. Without a store
+ * store: { all, get, put, remove, edit } per table, each a promise. edit reads
+ * and writes one record in a single step. Without a store
  * everything still works until the page closes, and `saved` says so.
  */
 export async function openLibrary({ store = null, old = null, changed = () => {} } = {}) {
   const items = new Map()
   const work = new Map()
   let saved = !!store
-  let unread = 0
+  const unreadable = []
   let oldUnread = false
   // Tables and keys that still have to reach the store.
   const waiting = new Map()
+  // What this tab last saw of each record in the store, and those being written now.
+  const base = new Map()
+  const busy = new Set()
+  const again = new Set()
   let running = null
+  async function writeDraft(id, mine) {
+    let mixed = false
+    const written = await store.edit('drafts', id, (raw) => {
+      mixed = false
+      let there = null
+      try {
+        there = raw && checkRecord(raw)
+      } catch {}
+      if (!there) return { ...mine, rev: mine.rev + 1 }
+      mixed = there.rev !== base.get(id)
+      return { ...(mixed ? merge(mine, there) : mine), rev: there.rev + 1 }
+    })
+    // Something newer is waiting here. It meets the store in its own turn.
+    if (mixed && waiting.has(`drafts/${id}`)) return
+    base.set(id, written.rev)
+    if (mixed && items.has(id)) {
+      items.set(id, written)
+      changed('merged')
+    }
+  }
 
   async function flush() {
     while (waiting.size) {
       const batch = [...waiting]
       waiting.clear()
       for (const [i, [_key, [table, id, value]]] of batch.entries()) {
+        busy.add(_key)
         try {
           if (value === null) await store.remove(table, id)
+          else if (table === 'drafts') await writeDraft(id, value)
           else await store.put(table, id, value)
         } catch {
           for (const [k, job] of batch.slice(i)) if (!waiting.has(k)) waiting.set(k, job)
@@ -88,7 +152,10 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
             changed('storage')
           }
           return
+        } finally {
+          busy.delete(_key)
         }
+        if (again.delete(id)) await reread(id)
       }
     }
     if (!saved) {
@@ -108,15 +175,20 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
         try {
           const clean = checkRecord(r)
           items.set(clean.id, clean)
+          base.set(clean.id, clean.rev)
         } catch {
-          unread++
+          unreadable.push(r)
         }
       }
       for (const d of await store.all('work')) {
         try {
           const clean = checkDraft(d)
           work.set(ageOf(clean), clean)
-        } catch {}
+        } catch {
+          // The next change would write over it, so a copy is put aside first.
+          unreadable.push(d)
+          await store.put('meta', `unread/${JSON.stringify(d).slice(0, 300)}`, d).catch(() => {})
+        }
       }
     } catch {
       saved = false
@@ -125,7 +197,8 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
   }
   if (old) {
     try {
-      const { items: before, work: open } = readOld(old)
+      const { items: before, work: open, bad } = readOld(old)
+      oldUnread = bad > 0
       const taken = new Set(store ? ((await store.get('meta', 'taken')) ?? []) : [])
       for (const it of before) {
         if (taken.has(it.id) || items.has(it.id)) continue
@@ -169,6 +242,29 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
   }
   const newId = () =>
     globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  async function reread(id) {
+    const key = `drafts/${id}`
+    if (!store || waiting.has(key)) return
+    if (busy.has(key)) return void again.add(id)
+    let r
+    try {
+      r = await store.get('drafts', id)
+    } catch {
+      return
+    }
+    if (waiting.has(key) || busy.has(key)) return
+    try {
+      if (r === undefined) {
+        items.delete(id)
+        base.delete(id)
+      } else {
+        const clean = checkRecord(r)
+        items.set(id, clean)
+        base.set(id, clean.rev)
+      }
+      changed('other tab')
+    } catch {}
+  }
   function add({ name, draft, favourite = false, folder = '', tags = [], versions = [], code = '' }) {
     if (items.size >= most.drafts) throw new RangeError('Biblioteket er fullt. Slett et utkast først.')
     const time = Date.now()
@@ -195,10 +291,10 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
       checkRecord({
         ...r,
         draft,
-        time: Date.now(),
+        time: Math.max(Date.now(), r.time + 1),
         // The settings are no longer what the code gives.
         code: '',
-        versions: [...r.versions, { time: r.time, draft: r.draft }].slice(-most.versions),
+        versions: historyOf(checkDraft(draft), r.versions, [{ time: r.time, draft: r.draft }]),
       }),
     )
   }
@@ -208,7 +304,7 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
       return saved
     },
     get unread() {
-      return unread
+      return unreadable.length
     },
     get oldUnread() {
       return oldUnread
@@ -218,6 +314,11 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
     },
     get: (id) => copy(find(id)),
     has: (id) => items.has(id),
+    /** Is exactly this dragon saved already? */
+    holds(draft) {
+      const text = JSON.stringify(checkDraft(draft))
+      return [...items.values()].some((r) => JSON.stringify(r.draft) === text)
+    },
     /** Newest first unless another order is asked for. Returns light rows, not copies of the history. */
     list({ text = '', age = '', folder = null, tag = '', favourite = false, order = 'new' } = {}) {
       const words = fold(text).split(/\s+/).filter(Boolean)
@@ -233,7 +334,7 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
       rows.sort(
         order === 'name' ? byName : order === 'old' ? (a, b) => a.time - b.time : (a, b) => b.time - a.time,
       )
-      return rows.map(({ versions, ...r }) => ({ ...r, versions: versions.length }))
+      return rows.map(({ versions, rev, ...r }) => ({ ...r, versions: versions.length }))
     },
     folders: () =>
       [...new Set([...items.values()].map((r) => r.folder).filter(Boolean))].sort((a, b) =>
@@ -285,15 +386,15 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
       write('work', ageOf(clean), clean)
     },
     /** Another tab changed one record. Work not yet written here wins. */
-    async reread(id) {
-      if (!store || waiting.has(`drafts/${id}`)) return
-      const r = await store.get('drafts', id).catch(() => undefined)
-      if (waiting.has(`drafts/${id}`)) return
-      try {
-        if (r === undefined) items.delete(id)
-        else items.set(id, checkRecord(r))
-        changed('other tab')
-      } catch {}
+    reread,
+    /** The page was asleep and may have missed what other tabs did. */
+    async refresh() {
+      if (!store) return
+      const all = await store.all('drafts').catch(() => null)
+      if (!all) return
+      const there = new Set(all.map((r) => r?.id))
+      for (const r of all) if (r?.id && r.rev !== base.get(r.id)) await reread(r.id)
+      for (const id of [...items.keys()]) if (!there.has(id) && base.has(id)) await reread(id)
     },
     settled: async () => {
       while (running) {
@@ -307,9 +408,13 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
         kind,
         version,
         status: 'utkast',
-        items: [...items.values()].map(({ id, ...r }) => r),
+        items: [...items.values()].map(({ rev, ...r }) => r),
+        ...(unreadable.length ? { unread: unreadable } : {}),
       }),
-    /** Adds what is new. Never replaces a dragon that is already here. */
+    /**
+     * Adds what is new. A dragon that is already here is never replaced. Where
+     * the file has another shape of it, that shape is added to its history.
+     */
     bringBackup(text) {
       const data = JSON.parse(text)
       if (
@@ -319,19 +424,23 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
         !Array.isArray(data.items)
       )
         throw new TypeError('Filen har ukjent innhold.')
-      const clean = data.items.map((r) => checkRecord({ ...r, id: newId() }))
-      // A dragon that got a number behind its name here is still the same dragon.
-      const known = (name, draft) => JSON.stringify([name, draft])
-      const here = new Set(
-        [...items.values()].flatMap((r) => [
-          known(r.name, r.draft),
-          known(r.name.replace(/ \d+$/, ''), r.draft),
-        ]),
-      )
-      const news = clean.filter((r) => !here.has(known(r.name, r.draft)))
+      const clean = data.items.map((r) => checkRecord({ ...r, rev: 0 }))
+      const news = clean.filter((r) => !items.has(r.id))
       if (news.length > most.drafts - items.size)
         throw new RangeError('Det er ikke plass til alle utkastene i filen.')
-      for (const r of news) keep({ ...r, name: free(r.name) })
+      for (const r of clean) {
+        const here = items.get(r.id)
+        if (!here) keep({ ...r, name: free(r.name) })
+        else if (ageOf(here.draft) === ageOf(r.draft)) {
+          const versions = historyOf(
+            here.draft,
+            r.versions,
+            [{ time: r.time, draft: r.draft }],
+            here.versions,
+          )
+          if (JSON.stringify(versions) !== JSON.stringify(here.versions)) keep({ ...here, versions })
+        }
+      }
       return { added: news.length, known: clean.length - news.length }
     },
   }
@@ -350,27 +459,55 @@ const wait = (request) =>
 /** The browser's own database, or null where a page is not allowed one. */
 export async function browserStore(told = () => {}) {
   try {
-    const open = globalThis.indexedDB.open('dragon-creator-library', 1)
-    open.onupgradeneeded = () => {
-      for (const t of ['drafts', 'work', 'pictures', 'meta']) open.result.createObjectStore(t)
+    const connect = async () => {
+      const open = globalThis.indexedDB.open('dragon-creator-library', 1)
+      open.onupgradeneeded = () => {
+        for (const t of ['drafts', 'work', 'pictures', 'meta']) open.result.createObjectStore(t)
+      }
+      return wait(open)
     }
-    const db = await wait(open)
+    let db = await connect()
+    // A phone may close the database while the page sleeps. Then it is opened again.
+    const begin = async (table, mode) => {
+      try {
+        return db.transaction(table, mode)
+      } catch (e) {
+        if (e.name !== 'InvalidStateError') throw e
+        db = await connect()
+        return db.transaction(table, mode)
+      }
+    }
+    const from = async (table) => (await begin(table, 'readonly')).objectStore(table)
     const line = globalThis.BroadcastChannel ? new BroadcastChannel('dragon-creator-library') : null
     if (line) line.onmessage = (e) => typeof e.data === 'string' && told(e.data)
-    const edit = (table, act) =>
-      new Promise((done, fail) => {
-        const work = db.transaction(table, 'readwrite')
-        work.oncomplete = () => done()
+    const change = async (table, act) => {
+      const work = await begin(table, 'readwrite')
+      const done = new Promise((ok, fail) => {
+        work.oncomplete = ok
         work.onabort = work.onerror = () => fail(work.error)
-        act(work.objectStore(table))
       })
+      act(work.objectStore(table))
+      return done
+    }
     const tell = (table, id) => table === 'drafts' && line?.postMessage(id)
     return {
-      all: (table) => wait(db.transaction(table).objectStore(table).getAll()),
-      keys: (table) => wait(db.transaction(table).objectStore(table).getAllKeys()),
-      get: (table, id) => wait(db.transaction(table).objectStore(table).get(id)),
-      put: (table, id, value) => edit(table, (s) => s.put(value, id)).then(() => tell(table, id)),
-      remove: (table, id) => edit(table, (s) => s.delete(id)).then(() => tell(table, id)),
+      all: async (table) => wait((await from(table)).getAll()),
+      keys: async (table) => wait((await from(table)).getAllKeys()),
+      get: async (table, id) => wait((await from(table)).get(id)),
+      put: (table, id, value) => change(table, (s) => s.put(value, id)).then(() => tell(table, id)),
+      remove: (table, id) => change(table, (s) => s.delete(id)).then(() => tell(table, id)),
+      async edit(table, id, act) {
+        let next
+        await change(table, (s) => {
+          const now = s.get(id)
+          now.onsuccess = () => {
+            next = act(now.result)
+            s.put(next, id)
+          }
+        })
+        tell(table, id)
+        return next
+      },
       close() {
         line?.close()
         db.close()

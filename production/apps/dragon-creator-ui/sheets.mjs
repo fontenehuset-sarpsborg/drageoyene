@@ -1,4 +1,5 @@
-import { ages, featureOf, show } from './features.mjs'
+import { missingIn } from './drafts.mjs'
+import { ages, featureOf, inWords, show } from './features.mjs'
 import { strengths, styles } from './random.mjs'
 import { chip, choices, el, fire, icon, line, select, swap } from './ui.mjs'
 
@@ -21,21 +22,21 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       for (const e of seen)
         if (e.isIntersecting) {
           eyes.unobserve(e.target)
-          on.need(waiting.get(e.target))
+          on.need(...waiting.get(e.target))
         }
     },
     { root: null, rootMargin: '200px' },
   )
-  const shotKey = (draft) => JSON.stringify(draft)
-  function shot(s, draft) {
-    const src = s.picture(draft)
+  const shotKey = (draft, part) => (part ? `${part}/` : '') + JSON.stringify(draft)
+  function shot(s, draft, part = null) {
+    const src = s.picture(draft, part)
     const node = el(
       'span',
-      { className: 'shot', data: { shot: shotKey(draft) } },
+      { className: 'shot', data: { shot: shotKey(draft, part) } },
       src ? el('img', { src, alt: '' }) : ages[draft.recipe.profile].name,
     )
     if (!src) {
-      waiting.set(node, draft)
+      waiting.set(node, [draft, part])
       eyes.observe(node)
     }
     return node
@@ -71,6 +72,9 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       const kinds = s.categories.map((c) => ({ id: c.id, name: c.id === 'all' ? 'Hele dragen' : c.name }))
       const locked = (c) => c.features.every((f) => s.locks.includes(f.id))
       const partly = (c) => c.features.some((f) => s.locks.includes(f.id))
+      const part = i.scope === 'all' ? null : i.scope
+      const scope = kinds.find((k) => k.id === i.scope).name
+      const held = s.categories.filter(partly)
       const code = field('Kode', i.code, { spellcheck: false, autocapitalize: 'characters' })
       delete code.dataset.keep
       const grid = el(
@@ -84,9 +88,10 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
               className: 'idea',
               'aria-pressed': n === i.pick,
               'aria-label': `Forslag ${n + 1}`,
+              title: boldest(s.compare(i.base, d)),
               onclick: () => on.pickIdea(n),
             },
-            shot(s, d),
+            shot(s, d, part),
             el('b', {}, String(n + 1)),
             el('small', {}, boldest(s.compare(i.base, d))),
           ),
@@ -100,27 +105,54 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
             { className: 'scroll' },
             choices('Retning', styles, i.style, (style) => on.ideas({ style })),
             choices('Variasjon', strengths, i.strength, (strength) => on.ideas({ strength })),
+            el(
+              'div',
+              { className: 'asked' },
+              el(
+                'span',
+                { className: 'now' },
+                shot(s, i.base, part),
+                el('small', {}, JSON.stringify(i.base) === JSON.stringify(s.now) ? 'Nå' : 'Valgt'),
+              ),
+              el(
+                'div',
+                { className: 'wrap' },
+                chip(`Endre: ${scope}`, () => on.asking('scope'), {
+                  'aria-expanded': s.asking === 'scope',
+                  className: 'chip line open',
+                }),
+                chip(
+                  held.length
+                    ? `Låst: ${held.length === 1 ? (held[0].id === 'all' ? 'Størrelse' : held[0].name) : held.length}`
+                    : 'Lås noe',
+                  () => on.asking('locks'),
+                  { 'aria-expanded': s.asking === 'locks', className: 'chip line open' },
+                ),
+              ),
+            ),
+            s.asking === 'scope'
+              ? choices('Hva skal endres', kinds, i.scope, (scope) => on.ideas({ scope }))
+              : null,
+            s.asking === 'locks'
+              ? el(
+                  'div',
+                  { className: 'wrap locks', role: 'group', 'aria-label': 'Låste deler' },
+                  s.categories.map((c) => {
+                    const b = chip(c.id === 'all' ? 'Størrelse' : c.name, () => on.lockPart(c.id), {
+                      'aria-pressed': locked(c),
+                      className: `chip${partly(c) && !locked(c) ? ' part' : ''}`,
+                      data: { hold: c.id },
+                    })
+                    b.prepend(icon(partly(c) ? 'lock' : 'open'))
+                    return b
+                  }),
+                )
+              : null,
             i.list.length
               ? grid
               : el('p', { className: 'warn' }, 'Alt er låst her. Lås opp noe, eller velg en annen del.'),
-            el('h3', {}, 'Hva skal endres?'),
-            choices('Hva skal endres', kinds, i.scope, (scope) => on.ideas({ scope })),
-            el('h3', {}, 'Hold fast på'),
-            el(
-              'div',
-              { className: 'wrap', role: 'group', 'aria-label': 'Låste deler' },
-              s.categories.map((c) => {
-                const b = chip(c.id === 'all' ? 'Størrelse' : c.name, () => on.lockPart(c.id), {
-                  'aria-pressed': locked(c),
-                  className: `chip${partly(c) && !locked(c) ? ' part' : ''}`,
-                  data: { hold: c.id },
-                })
-                b.prepend(icon(partly(c) ? 'lock' : 'open'))
-                return b
-              }),
-            ),
             el('h3', {}, 'Kode'),
-            el('p', {}, 'Samme kode gir alltid de samme seks. Den husker også dragen du startet fra.'),
+            el('p', {}, 'Koden gir de samme seks igjen, også dragen du startet fra og det som var låst.'),
             el(
               'div',
               { className: 'save' },
@@ -132,8 +164,20 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
           el(
             'footer',
             {},
+            i.past.length
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'chip line back',
+                    'aria-label': 'Forrige seks',
+                    onclick: on.backIdea,
+                  },
+                  icon('undo'),
+                )
+              : null,
             chip('Nye seks', () => on.ideas({}), line),
-            chip('Bygg videre på valgt', on.evolve, { className: 'chip line', disabled: i.pick < 0 }),
+            chip('Bygg videre', on.evolve, { className: 'chip line', disabled: i.pick < 0 }),
             chip('Bruk', on.useIdea, { className: 'chip fire', disabled: i.pick < 0 }),
           ),
         ],
@@ -157,6 +201,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       const any = (label, list) => [{ id: '', name: label }, ...list.map((x) => ({ id: x, name: x }))]
       const cards = el('div', { className: 'cards' })
       const more = el('div', { className: 'more-below' })
+      const none = el('p')
       let shown = 0
       const add = () => {
         const next = s.items.slice(shown, shown + page)
@@ -164,8 +209,17 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         cards.append(...next.map((it) => card(s, it)))
         more.hidden = shown >= s.items.length
       }
-      add()
-      while (shown < Math.min(s.items.length, s.reach ?? 0)) add()
+      // Searching only changes the cards, so the keyboard is never disturbed.
+      const update = (now) => {
+        s = now
+        shown = 0
+        cards.replaceChildren()
+        do add()
+        while (shown < Math.min(s.items.length, s.reach ?? 0))
+        none.textContent = s.total ? 'Ingen drager passer med søket.' : 'Ingen lagrede drager ennå.'
+        none.hidden = s.items.length > 0
+      }
+      update(s)
       const below = new IntersectionObserver(
         (seen) => {
           if (!seen.some((e) => e.isIntersecting) || more.hidden) return
@@ -181,6 +235,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       const picking = s.picking?.name
       return {
         off: () => below.disconnect(),
+        update,
         nodes: [
           head(picking ? `Sammenlign ${picking} med …` : 'Mine drager'),
           el(
@@ -204,7 +259,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
                   ),
                 ],
             notes(s),
-            s.total > 1 || f.text
+            s.total > 1 || f.text || f.age || f.folder || f.tag || f.favourite
               ? el(
                   'div',
                   { className: 'find' },
@@ -224,16 +279,19 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
                       f.age,
                       (age) => on.filter({ age }),
                     ),
-                    s.folders.length
+                    s.folders.length || f.folder
                       ? select(
                           'Mappe',
-                          [...any('Alle mapper', s.folders), { id: '\n', name: 'Uten mappe' }],
+                          [
+                            ...any('Alle mapper', withNow(s.folders, f.folder)),
+                            { id: '\n', name: 'Uten mappe' },
+                          ],
                           f.folder,
                           (folder) => on.filter({ folder }),
                         )
                       : null,
-                    s.tags.length
-                      ? select('Merkelapp', any('Alle merkelapper', s.tags), f.tag, (tag) =>
+                    s.tags.length || f.tag
+                      ? select('Merkelapp', any('Alle merkelapper', withNow(s.tags, f.tag)), f.tag, (tag) =>
                           on.filter({ tag }),
                         )
                       : null,
@@ -250,16 +308,15 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
                   ),
                 )
               : null,
-            s.items.length
-              ? cards
-              : el('p', {}, s.total ? 'Ingen drager passer med søket.' : 'Ingen lagrede drager ennå.'),
+            cards,
+            none,
             more,
             picking
               ? null
               : el(
                   'div',
                   { className: 'actions foot' },
-                  chip('Hent inn utkast', pickDrafts, line),
+                  chip('Hent inn fra fil', pickDrafts, line),
                   s.total ? chip('Last ned alle', on.backup, line) : null,
                   chip('Modellfiler', () => on.sheet('files'), line),
                 ),
@@ -275,24 +332,54 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       const folder = field('Mappe', r.folder, { maxLength: 30, placeholder: 'Ingen mappe', list: 'folders' })
       folder.setAttribute('list', 'folders')
       const tags = field('Merkelapper', r.tags.join(', '), { placeholder: 'For eksempel ild, boss' })
-      const keep = () =>
+      const was = () => JSON.stringify([name.value, folder.value, tags.value])
+      let told = was()
+      // Kept as soon as a field is left. There is no button to forget.
+      const flush = () => {
+        if (was() === told) return
+        told = was()
         on.describe(r.id, { name: name.value, folder: folder.value, tags: tags.value.split(',') })
-      for (const f of [name, folder, tags]) enter(f, keep)
+      }
+      for (const f of [name, folder, tags]) {
+        f.removeAttribute('data-keep')
+        f.addEventListener('change', flush)
+        enter(f, () => f.blur())
+      }
+      const update = ({ item: now }) => {
+        for (const [f, v] of [
+          [name, now.name],
+          [folder, now.folder],
+          [tags, now.tags.join(', ')],
+        ])
+          if (f !== document.activeElement) f.value = v
+        told = was()
+        title.querySelector('h2').textContent = now.name
+      }
+      const title = head(r.name, () => on.sheet('mine'))
       const label = (text, node) => el('label', {}, el('span', {}, text), node)
       return {
+        update,
+        flush,
         nodes: [
-          head(r.name, () => on.sheet('mine')),
+          title,
           el(
             'div',
             { className: 'scroll' },
             el('div', { className: 'big' }, shot(s, r.draft)),
+            missingIn(r.draft).length
+              ? el(
+                  'p',
+                  { className: 'warn' },
+                  'Dragen bruker en del som mangler her. Valgene er tatt vare på.',
+                )
+              : null,
             el(
               'div',
               { className: 'actions' },
               chip('Åpne', () => on.openDraft(r.id), fire),
-              s.has(age) ? chip('Sammenlign med skjermen', () => on.pairScreen(r.id), line) : null,
+              s.has(age) ? chip('Sammenlign med dragen din nå', () => on.pairScreen(r.id), line) : null,
               s.total > 1 ? chip('Sammenlign med en annen', () => on.pickPair(r.id), line) : null,
-              s.age === age ? chip('Bytt ut med dragen du ser nå', () => on.replace(r.id), line) : null,
+              s.age === age ? chip('Lagre dragen din nå her', () => on.replace(r.id), line) : null,
             ),
             el(
               'div',
@@ -305,7 +392,6 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
                 { id: 'folders' },
                 s.folders.map((x) => el('option', { value: x })),
               ),
-              chip('Lagre opplysninger', keep, line),
             ),
             r.code
               ? [
@@ -374,13 +460,17 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
     }),
   }
   /** The two changes that show most, in a few words. */
+  const withNow = (list, now) => (now && now !== '\n' && !list.includes(now) ? [...list, now] : list)
   const boldest = (list) => {
     const size = (d) =>
       d.feature.type === 'range' ? Math.abs(d.a - d.b) / (d.feature.max - d.feature.min) : 0.5
     return list
       .toSorted((a, b) => size(b) - size(a))
       .slice(0, 2)
-      .map((d) => `${d.feature.name} ${show(d.feature, d.b)}`)
+      .map((d, i) => {
+        const text = inWords(d.feature, d.a, d.b)
+        return i ? text[0].toLowerCase() + text.slice(1) : text
+      })
       .join(', ')
   }
   function differ(now, then, s) {
@@ -435,16 +525,22 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
 
   let open = null
   let key = ''
+  let seen = ''
   let before = null
   let off = null
-  const named = (b) => b?.getAttribute?.('aria-label') || b?.textContent
+  let now = null
+  // The same words can stand in two groups, such as a part to change and a part to lock.
+  const named = (b) =>
+    `${b?.closest?.('[role=group]')?.getAttribute('aria-label') ?? ''}/${b?.getAttribute?.('aria-label') || b?.textContent}`
   return {
+    flush: () => now?.flush?.(),
     draw(s) {
       if (!s.sheet) {
         if (open) {
           off?.()
           off = null
           cover.replaceChildren()
+          now = null
           open = null
           key = ''
           before?.focus?.({ preventScroll: true })
@@ -452,17 +548,29 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         }
         return
       }
-      const now = JSON.stringify([
+      const facts = s.filter && { ...s.filter, text: '' }
+      const next = JSON.stringify([
         s.sheet,
         s.age,
         ...{
-          suggest: () => [s.idea, s.locks],
-          mine: () => [s.items, s.changed, s.filter, s.picking, s.saved, s.total, s.folders, s.tags],
-          item: () => [s.item, s.saved, s.total, s.ages],
+          suggest: () => [s.idea, s.locks, s.asking],
+          mine: () => [s.changed, facts, s.picking, s.saved, s.total, s.folders, s.tags],
+          item: () => [
+            { ...s.item, name: '', folder: '', tags: [], favourite: false, rev: 0 },
+            s.saved,
+            s.total,
+            s.ages,
+          ],
           files: () => [s.ages, s.stored],
         }[s.sheet](),
       ])
-      if (now === key) return
+      const light = JSON.stringify([s.items, s.item])
+      if (next === key) {
+        if (light !== seen) now.update?.(s)
+        seen = light
+        return
+      }
+      seen = light
       const about = `${s.sheet}/${s.sheet === 'item' ? s.item.id : ''}`
       const again = open === about
       if (!open) before = document.activeElement
@@ -478,10 +586,11 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
           : [],
       )
       off?.()
-      key = now
+      key = next
       open = about
       const made = makers[s.sheet](s)
       off = made.off ?? null
+      now = made
       cover.replaceChildren(
         el(
           'section',
@@ -510,9 +619,9 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         if (b) strip.scrollLeft = b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2
       }
     },
-    picture(draft, src) {
+    picture(key, src) {
       for (const node of cover.querySelectorAll('.shot'))
-        if (node.dataset.shot === shotKey(draft)) node.replaceChildren(el('img', { src, alt: '' }))
+        if (node.dataset.shot === key) node.replaceChildren(el('img', { src, alt: '' }))
     },
   }
 }
