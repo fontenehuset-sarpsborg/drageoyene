@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "lastChecked": null,
+  "findings": [
+    {
+      "id": "blender-pose-checks",
+      "date": "2026-12-25",
+      "origin": "previous",
+      "priority": "high",
+      "area": "3D og animasjon",
+      "title": "Stresstest av modulære dragedeler",
+      "source": "https://github.com/EL4CTEO/blender-skills",
+      "why": "Tidligere kildegjennomgang fremhevet kontroll av vanskelige stillinger og skjeve vekter. Det passer direkte til horn, hale, vinger og vekststadier.",
+      "proposal": "Prøv én utvidet kontroll med samme del på Baby, Juvenile og Adult i hvile, ytterstillinger og overganger. Mål klaring og deformasjon. Bruk eksisterende Blender-verktøy; ingen installasjon."
+    },
+    {
+      "id": "three-visual-layers",
+      "date": "2026-12-25",
+      "origin": "previous",
+      "priority": "high",
+      "area": "Grafikk og game art",
+      "title": "Kontroller effekter og former lag for lag",
+      "source": "https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills",
+      "why": "Kildegjennomgangen hentet ideen om å se formen uten farge og vurdere ett lag av gangen. Det kan gjøre feil i hornfester, haleflammer og elementeffekter lettere å finne.",
+      "proposal": "Sammenlign ett Classic-eksperiment i samme kamera: form, tekstur, lys og effekt hver for seg. Bevar stilarket og bruk bare egne assets."
+    },
+    {
+      "id": "gltf-transform-pilot",
+      "date": "2026-12-25",
+      "origin": "previous",
+      "priority": "medium",
+      "area": "Mobil og ytelse",
+      "title": "Forbered en avgrenset GLB-komprimeringsprøve",
+      "source": "https://github.com/donmccurdy/glTF-Transform",
+      "why": "Kilderegisteret peker på komprimering som relevant når biblioteket vokser. Store modeller og grafikkminne blir viktigere når mange drager er synlige.",
+      "proposal": "Etter mobilmålingen: vurder lisens, nøyaktig versjon og én isolert sammenligningsprøve, med mål på størrelse, visuell kvalitet og oppstart. Ingen installasjon eller oppgradering uten særskilt godkjenning."
+    }
+  ],
+  "tools": [
+    {
+      "name": "Blender / bpy",
+      "url": "https://www.blender.org",
+      "kind": "tool",
+      "status": "Brukes",
+      "reason": "Lokal modellering, rigging, animasjon og eksport."
+    },
+    {
+      "name": "Tripo 3D",
+      "url": "https://www.tripo3d.ai",
+      "kind": "service",
+      "status": "Brukes",
+      "reason": "3D-generering fra originale referanser. Kredittbruk krever eiers ja."
+    },
+    {
+      "name": "Meshy 3D",
+      "url": "https://www.meshy.ai",
+      "kind": "service",
+      "status": "Tilgjengelig",
+      "reason": "Tilgjengelig som plugin; faktisk bruk i nåværende produksjon er ikke registrert."
+    },
+    {
+      "name": "Playwright",
+      "url": "https://github.com/microsoft/playwright",
+      "kind": "tool",
+      "status": "Brukes",
+      "reason": "Automatiske nettleser- og mobiltester."
+    },
+    {
+      "name": "PostHog",
+      "url": "https://posthog.com",
+      "kind": "plugin",
+      "status": "Tilgjengelig",
+      "reason": "Tilgjengelig plugin; faktisk bruk i nåværende produksjon er ikke registrert."
+    },
+    {
+      "name": "Google Drive",
+      "url": "https://drive.google.com",
+      "kind": "service",
+      "status": "Brukes",
+      "reason": "Privat arbeidsflyt for modellfiler; ikke en kilde til nye spillregler."
+    }
+  ],
+  "usage": [
+    {
+      "url": "https://www.blender.org",
+      "lastUsed": "2026-12-26",
+      "evidence": "Classic 2.5–2.11: produksjonsnotater om geometri, rigging og eksport i production/NOW.md."
+    },
+    {
+      "url": "https://www.tripo3d.ai",
+      "lastUsed": "2026-12-26",
+      "evidence": "Classic 2.3 / Smart Mesh P2-prøven i production/NOW.md."
+    },
+    {
+      "url": "https://github.com/mrdoob/three.js",
+      "lastUsed": "2026-12-26",
+      "evidence": "Classic 2.9, animasjonslag og overganger dokumentert i production/knowledge/lessons.json."
+    },
+    {
+      "url": "https://github.com/microsoft/playwright",
+      "lastUsed": "2026-12-25",
+      "evidence": "PR #18 dokumenterer portaltester i nettleser."
+    },
+    {
+      "url": "https://drive.google.com",
+      "lastUsed": "2026-12-26",
+      "evidence": "Smart Sync 1.0: kopier av 2.7 kontrollert i privat Drive ifølge production/NOW.md."
+    }
+  ]
+}
