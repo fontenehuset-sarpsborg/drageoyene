@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": null,
+  "lastChecked": "2026-12-27T07:14:00.162Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -34,6 +34,28 @@
       "source": "https://github.com/donmccurdy/glTF-Transform",
       "why": "Kilderegisteret peker på komprimering som relevant når biblioteket vokser. Store modeller og grafikkminne blir viktigere når mange drager er synlige.",
       "proposal": "Etter mobilmålingen: vurder lisens, nøyaktig versjon og én isolert sammenligningsprøve, med mål på størrelse, visuell kvalitet og oppstart. Ingen installasjon eller oppgradering uten særskilt godkjenning."
+    },
+    {
+      "id": "blender-instanced-part-library",
+      "date": "2026-12-27",
+      "origin": "new",
+      "priority": "high",
+      "area": "Modulære 3D-deler",
+      "title": "Behold delvarianter som instanser inntil eksport",
+      "source": "https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/instances.html",
+      "why": "Blender beskriver at instanser deler geometridata, mens realisering kan øke minne og behandling. Det kan være nyttig når horn, ringer og andre deler skal prøves i mange varianter.",
+      "proposal": "Prøv ett originalt horn som gjenbrukbar instans på tre aldre, og realiser kun en separat eksportkopi der det trengs. Sammenlign GLB-størrelse, feste og materialer. Ikke endre grunnmodellene."
+    },
+    {
+      "id": "three-retarget-clip-comparison",
+      "date": "2026-12-27",
+      "origin": "new",
+      "priority": "high",
+      "area": "Rigging og animasjon",
+      "title": "Prøv animasjonsoverføring med samme beinroller",
+      "source": "https://threejs.org/docs/pages/module-SkeletonUtils",
+      "why": "Three.js har retargetClip for overføring mellom skjeletter med navnekart. Vi bruker allerede SkeletonUtils.clone, og retargetClip finnes i vår låste r180. Det er ikke bevis for at drageanimasjonene blir bedre.",
+      "proposal": "Sammenlign ett eksisterende gang- eller flyklipp på to godkjente, kompatible skjeletter: vår metode mot retargetClip, med potekontakt, vingspiss, deformasjon og overganger. Behold nåværende metode hvis den er bedre."
     }
   ],
   "tools": [
