@@ -78,6 +78,17 @@
       "source": "https://claude.com/changelog?product=claude-code",
       "why": "Anthropic meldte 18. desember 2026 at MCP-leverte ferdigheter ble generelt tilgjengelige og slått på som standard for Pro, Max og Ultra. Én repo-forankret sjekkliste kan være lettere å holde lik for Claude og Codex.",
       "proposal": "Hvis en godkjent intern MCP-server allerede tilbyr en slik ferdighet, sammenlign ett skrivebeskyttet oppslag av sjekklisten for modelleksport i Claude med samme sjekkliste lest fra repoet i Codex. Sjekk at revisjon og godkjenningskrav stemmer ordrett."
+    },
+    {
+      "id": "blender-korriger-vingefeste",
+      "date": "2026-12-27",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Skinning og deformasjon",
+      "title": "Prøv lokal korrigering av deformasjon ved vingefestet",
+      "source": "https://docs.blender.org/manual/en/4.4/modeling/modifiers/deform/corrective_smooth.html",
+      "why": "Blenders Smooth Corrective kan dempe forvrengning etter Armature-modifikatoren og avgrenses til en vertexgruppe. Det kan hjelpe ved vingefestet hvis hudvektene alene fortsatt gir en synlig fold.",
+      "proposal": "Sammenlign én kopi av et rigget Classic-vingefeste med og uten lokal korrigering i hvile og to ytterstillinger. Se etter mindre folding, bevart volum og tett overgang til kroppen. Sjekk samme stillinger i eksportert GLB før eventuell bruk."
     }
   ],
   "tools": [
