@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Kontroller horn mot sammenfoldede vinger mens hodet snur. Prøv også innstillinger like under maks og ta tettere målinger rundt minste avstand.</summary>
+<p>Krok traff Seil omtrent en femtedel ut i Undrende mellom to vanlige målinger. Etter at spissen ble løftet, gikk den klar i 31 110 prøver med tre kroppsformer. Se apps/classic-horns/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Begrens også samlet utslag når bryst, skuldre og nakke går samme vei. Ta vare på ønskede verdier separat, så dempingen slipper når det er plass. Mål mellomtrinnene i tillegg til endene.</summary>
 <p>På voksen Classic økte minste flate ved ytterverdiene fra 28 til 41 prosent av nøytral i samme stilling. Én kant på forbeinet ble likevel 75 prosent lengre i en mellomprøve. Se apps/classic-muscles-v3/README.md.</p>
 </details>
