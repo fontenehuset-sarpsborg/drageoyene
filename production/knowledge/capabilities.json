@@ -89,6 +89,17 @@
       "source": "https://docs.blender.org/manual/en/4.4/modeling/modifiers/deform/corrective_smooth.html",
       "why": "Blenders Smooth Corrective kan dempe forvrengning etter Armature-modifikatoren og avgrenses til en vertexgruppe. Det kan hjelpe ved vingefestet hvis hudvektene alene fortsatt gir en synlig fold.",
       "proposal": "Sammenlign én kopi av et rigget Classic-vingefeste med og uten lokal korrigering i hvile og to ytterstillinger. Se etter mindre folding, bevart volum og tett overgang til kroppen. Sjekk samme stillinger i eksportert GLB før eventuell bruk."
+    },
+    {
+      "id": "blender-las-uv-atlas",
+      "date": "2026-12-28",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Modulære 3D-deler og UV",
+      "title": "Lås eksisterende UV-øyer når nye mankedeler legges til",
+      "source": "https://docs.blender.org/api/current/bpy.ops.uv.html?highlight=smart_project#bpy.ops.uv.pack_islands",
+      "why": "Blender kan la festede UV-øyer ligge fast mens resten pakkes. Det kan bevare plasseringen av ferdige teksturer når flere originale mankedeler skal dele samme atlas.",
+      "proposal": "Bruk en kopi av to originale Classic-mankedeler. Lås UV-øyene til den ferdigteksturerte delen med Lock Pinned Islands og All, og pakk inn den nye. Sammenlign UV-koordinatene før og etter, kontroller overlapp og margin, og se etter teksturblødning på mobil i eksportert GLB."
     }
   ],
   "tools": [
