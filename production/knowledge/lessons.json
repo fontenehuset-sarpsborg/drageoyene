@@ -2,6 +2,33 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "fit-both-membranes",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["vingeduk", "vinge", "flyging", "flystart", "baby", "flight", "svev", "folde"],
+      "lesson": "Still inn lav, bred og høy vinge for hver kropp. Mål fri vinge mot hode, lår og gulv. Følg retningen mellom nære punkter på begge duker også rett etter toppunktet.",
+      "evidence": "På Classic Baby v3 ga en bane lenger bak bedre plass til hodet. Høyre duk foldet seg fortsatt. Med kontroll på begge sider var minste klaring til hodet 0,030 modellenheter og ingen selvkryss ble målt i 927 prøver.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "inspect-wing-bridge",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["vingefeste", "rygg", "strekk", "flyging", "juvenile", "vinger"],
+      "lesson": "Mål begge vinger i samme positur. Lokaliser den mest strukne kanten også mellom festene. Kontroller vingespennet etter hver endring.",
+      "evidence": "På Classic Juvenile v3 trakk vingene i samme ryggkant. Litt mindre avstand mellom festene i lav og bred stilling senket største strekk fra 2,12 til 1,86 ganger hvilelengden. Vingespennet nådde 3,71 i svev.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "measure-flight-joins",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["landing", "poteglid", "overgang", "svev", "glid", "flyging", "flight"],
+      "lesson": "Mål høyde og glid per pote mens dyret bærer vekt. Sjekk posisjon og hastighet på hver side av alle klippgrenser. Vent på grensen før ordinært bytte.",
+      "evidence": "På Classic Baby og Juvenile v3 var største posisjonsavvik under 0,000002 enheter ved 18 skjøter. Fra glid til aktiv flukt kunne endringen i fart tilsvare omtrent én piksel ved 65 pikslers kroppshøyde og 60 bilder/s.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "calibrate-age-eyes",
       "date": "2026-12-27",
       "kind": "worked",

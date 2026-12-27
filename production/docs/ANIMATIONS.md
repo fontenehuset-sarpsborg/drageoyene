@@ -39,6 +39,8 @@ I **Playground** åpnes v8 på bakken. Velg «Ta av» for å sveve. «Fly» elle
 | `glide` | 2,4 s | Vingene holdes ute og kroppen krenger svakt |
 | `landing` | 1,6 s | Fra samme stilling i lufta til fotkontakt og hvile |
 
+[Classic Evolution 3.0](CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) bruker de samme fem varighetene. Under svev gjør Baby tre slag og Juvenile to. I sammenligning skal én modell alene ha hele grunnsettet for at flyknappene skal vises. Den kan stå til venstre eller høyre.
+
 ### Slik gjenbruker vi styringen
 
 `flightRoute` i `apps/playground/flight.ts` styrer én drage per instans. Den krever `idle`, `takeoff`, `hover` og `landing`. Flyging og gliding er valgfrie. Eldre modeller beholder vanlig avspilling. Nye drager må ha kontrollert skjelett og kontakt med bakken. Delte navn alene beviser ikke at samme bevegelse passer på et annet skjelett.

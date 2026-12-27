@@ -141,6 +141,31 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await hit('Godkjenn')
     await p.locator('.rig-answer .tag.actual').waitFor()
     assert.equal(await p.getByText('Parkert etter tre forsøk').count(),0)
+    // The reference can be the only flyer. Its clips must still form a route.
+    await go('playground/strider-adult-base@1?mot=strider-adult-base@2')
+    await hit('Ta av')
+    await active('hover')
+    await p.getByText(/v1 mangler denne bevegelsen/).waitFor()
+    await hit('Land')
+    await active('idle')
+    assert.equal(await p.getByText(/mangler denne bevegelsen/).isVisible(),false)
+    await noScroll()
+    // Two incomplete sets must not jointly qualify for automatic flight.
+    const partial=await p.evaluate(async()=>{
+      const {openVersion,viewer}=await import('./pipeline/intake.mjs')
+      const {studio}=await import('./studio.mjs')
+      const ws=await studio(),v=ws.all('version').find(x=>x.productionKey==='strider-adult-base@2')
+      const pane=async missing=>{
+        const source=await openVersion(ws,v)
+        source.clips=source.clips.filter(c=>c.name!==missing)
+        return {name:missing,source}
+      }
+      const box=viewer(),wrong=box.show([await pane('takeoff'),await pane('landing')],{syncPhase:true})
+      return {wrong,available:box.clips(),flight:!!box.flight()}
+    })
+    assert.deepEqual(partial.wrong,[])
+    assert.ok(['idle','takeoff','hover','landing'].every(n=>partial.available.includes(n)))
+    assert.equal(partial.flight,false)
     assert.equal(await p.evaluate(()=>localStorage.getItem('vindfarerne-save-1')),'untouched')
     assert.deepEqual(errors,[])
     console.log('PASS dashboard, archive, file identity, paired clips, private feedback, reload, approval isolation, frozen save')

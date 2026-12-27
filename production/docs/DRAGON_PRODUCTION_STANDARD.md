@@ -53,6 +53,8 @@ For en ny alderskropp, følg [oppskriften med målepunkter og kontroller](CLASSI
 
 Prøv hvile, gange, bitt og relevante vingeslag før ekstra klipp. Bruk beinlengde, tyngde, tempo og blikk som egne justeringer. Kortere bein krever mindre senking før sats og landing. Kontroller [flyovergangene](ANIMATIONS.md) og [uttrykkslagene](ANIMATION_LAYERS.md) i sakte og vanlig fart, ved avbrudd og ved spoling bakover. Inspiser også mellom nøkkelbildene.
 
+Følg [flyoppskriften](CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) per kropp. Mål begge vingeduker, huden mellom festene og hver pote ved sats og landing. Del styring og klippgrenser. Dokumenter egne vingebaner og tempo per alder. Gjenta målinger og visuell vurdering på den endelige filen.
+
 Ved [kamp](COMBAT_MOTION.md) skilles kraft, mottatt skade og nederlag. Kontroller begge lag samtidig i 2,5D. Trefflys, livstap og rekyl må treffe samme bilde. Ved vanlig nederlag blir kroppen og skyggen liggende. Større kamerabevegelser er forbeholdt bosser.
 
 ### 8. Prøv Species Creator

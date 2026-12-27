@@ -45,6 +45,13 @@ export function createInspector(){
   // files would e.g. collapse "bite" and "bite-heavy" into a single move.
   const key=(n:string)=>syncPhase?n:move(n)
   const own=(p:Pane,n:string|null)=>n==null?null:p.names.includes(n)?n:p.names.find(x=>key(x)===key(n))??null
+  // The reference may be the only flyer. A whole route must belong to one model.
+  function flight(){
+    if(syncPhase)for(const p of panes){
+      const route=p&&flightRoute(p.names)
+      if(route)return route
+    }
+  }
   const still=matchMedia('(prefers-reduced-motion: reduce)');playing=!still.matches
   let listen:(p:number,playing:boolean)=>void=()=>{}
   const scenes=[0,1].map(()=>{
@@ -220,11 +227,11 @@ export function createInspector(){
       names.replaceChildren(...labels.map(t=>{const s=document.createElement('span');s.textContent=panes.length>1?t:'';return s}))
       canvas.setAttribute('aria-label',labels.filter(Boolean).join(' og ')+'. Dra for å snu, knip for å zoome.')
       if(!panes.some(Boolean))note.textContent='Modellen kan ikke vises.'
-      airspace=syncPhase&&panes.some(p=>p&&flightRoute(p.names))
+      airspace=!!flight()
       w=0;api.view('threequarter');dress();return wrong
     },
     get portrait(){return portrait},airborne:isAirClip,
-    flight:()=>syncPhase?flightRoute(panes[0]?.names||[]):undefined,
+    flight,
     onBoundary(fn:typeof atBoundary){atBoundary=fn},
     canBlink:()=>panes.some(p=>p?.blink),
     blink:()=>panes.forEach(p=>p?.blink?.trigger()),

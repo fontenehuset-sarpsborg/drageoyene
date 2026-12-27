@@ -1,6 +1,8 @@
 # Classic Evolution · fra konsept til uttrykk
 
-**[Åpne Baby og Juvenile v2 sammen](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2)** eller gå til [arbeidsoppskriften](#oppskrift-for-neste-drage). Begge er testversjoner. Nærbildet følger hodet. I helfigur får begge samme plass i bildet, slik at du kan sammenligne proporsjoner og kroppsspråk.
+**[Sammenlign Baby og Juvenile v3](../../docs/development-center/index.html#playground/classic-baby-base@3?mot=classic-young-base@3)** · [Flyging](#flyoppskrift-for-neste-drage) · [Kropp og ansikt](#oppskrift-for-neste-drage) · [Tilbake til v2](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2)
+
+Begge er prøveversjoner. I helfigur fyller hver kropp omtrent like mye av sitt felt. Bruk samme målestokk ved vurdering av størrelsesforskjellen. Nærbildet følger hodet.
 
 ## Konsept 1.0
 
@@ -117,4 +119,36 @@ npm run check
 
 Vi målte 1 326 tidspunkter per fil ved 96 Hz uten selvkryss inne i hvert skall. Baby har tilsiktet overlapp mellom ansiktsdeler og hode. Kontrollen omfatter skjelett og bryn i GLB. Blikk og blunk ble testet i viseren, der 24 bilder var identiske etter spoling frem og tilbake. Ingen lyse punkter var synlige i de fire målte øyefeltene ved fullt blunk. En annen agent gjentok 539 posisjoner per eksport og vurderte uttrykkene mot stilarket og v1.
 
-Lagre for hver ny revisjon hvilken fil som ble prøvd, hva som så feil ut, hva som ble endret, målingen før og etter, bilder i samme utsnitt, uavhengig vurdering og gjenværende spørsmål. Her gjenstår blant annet 2K mot 1K på telefon, flystart, svev, landing, haleflamme og fester. Behold Adult v8 og vekstprøven som sammenligning.
+Lagre for hver ny revisjon hvilken fil som ble prøvd, hva som så feil ut, hva som ble endret, målingen før og etter, bilder i samme utsnitt, uavhengig vurdering og gjenværende spørsmål. Etter v2 sto flyging, haleflamme, fester og 2K mot 1K på telefon igjen. Behold Adult v8 og vekstprøven som sammenligning.
+
+## Classic Evolution 3.0 · flyging
+
+**Se først én hel bevegelse.** Trykk «Ta av» og la begge sveve et par runder. Baby slår tre ganger mens Juvenile slår to. Velg «Fly», «Gli» og «Land». Neste valg gjelder ved klippgrensen. Begge flyr på stedet. Spillet kan senere styre retning og avstand. I sammenligning med v2 skal den eldre kroppen bli på bakken uansett hvilken side den står på.
+
+**Se så på detaljene.** Bruk «Forfra» for vingeutslag, «Fra siden» for poter og «Ansikt» med «Blikk opp» eller «Før landing» for bryn og blunk. Drei litt tilbake fra ren profil når Baby blir liten. I nedslaget kan vingen nesten forsvinne bak ryggen. Juvenile tåler et lengre svev. Prøv eventuelt mer bøy i frembeina under glid ved neste visuelle runde.
+
+| Måling på siste eksport | Baby v3 | Juvenile v3 |
+| --- | ---: | ---: |
+| Slag per 1,6 s svev / 2,4 s aktiv flukt | 3 / 5 | 2 / 4 |
+| Vingespenn i svev, modellenheter | 1,67–2,09 | 3,05–3,71 |
+| Minste avstand fra fri vinge til hode / lår | 0,030 / 0,042 | 0,028 / 0,194 |
+| Lengste strukne kant i forhold til egen hvilelengde | 1,851 × | 1,864 × |
+| Trekanter / GLB i byte | 14 600 / 1 976 044 | 13 450 / 1 889 464 |
+
+### Flyoppskrift for neste drage
+
+1. **Lås grunnlaget.** Registrer eksakt fil, alder, kroppslengde, ledd og kamera. Lag front, profil og trekvart i hvile og ved største vingeslag. Bruk [stilarket](../../docs/lab/ember/concept.webp) og forrige eksport. Behold snute, horn, blikk, krembuk og potenes tyngde mens du gir alderen sin egen rytme. Mål i samme skala før du fyller hvert felt med én drage.
+2. **Del klippene og styringen.** Bruk [klipptabellen](ANIMATIONS.md#flyging-i-classic-28). Start fra første hvilepose, finn én felles luftpose per kropp og avslutt i hvile. Del varigheter, navn og tidspunkt for kontakt der det passer. Gi hver alder egne mål for høyde, slag, kroppsvinkel, blikk, bøy i beina og tid til å hente inn balansen. På en annen anatomi må ledd og kontaktpunkter vurderes på nytt.
+3. **Finn vingebanene.** Marker spiss, forkant og bakkant i lav, bred og høy stilling. Tilpass overarm, underarm og spiler. Prøv mellomstillingene med forsinket vingeduk. Mål begge sider samtidig. På Baby kom den første banen for nær hodet. Vi trakk vingen bakover og begrenset bretten ved låret. En kort kant på høyre duk foldet seg fortsatt etter toppunktet. Vi la inn kontroll av retningen mellom nærliggende punkter på begge duker.
+4. **Se midt på ryggen.** Mål også huden mellom de to festene. På Juvenile dro hver vinge i sin ende av samme kant. En liten bevegelse innover ved lav og bred stilling reduserte største strekk fra 2,12 til 1,86 ganger hvilelengden. Vingespennet nådde fortsatt 3,71. Mål på nytt før du kopierer en vinkel eller forskyvning.
+5. **Lås potene når dyret bærer vekt.** På disse to er kroppen lavest etter 0,30 s. Potene holder til 0,46 s under sats og møter bakken ved 0,96 s i landingen. Brystet fortsetter litt ned før det retter seg opp. Baby bruker litt mer tid. Kontroller høyde og vannrett glid for hver pote for seg. Sjekk hale, kjeve, bryn og øyne mens hodet følger kroppen.
+6. **Kontroller eksporten.** Logg minste avstand fra fri vinge til hode, bein og gulv. Utelat selve festet fra denne avstandstesten. Mål likevel strekk og selvkryss over hele kroppen. Test alle 16 overganger fra flystart eller en luftsløyfe til en luftsløyfe eller landing, pluss de to møtene med hvile. Kontroller hastighet i tillegg til posisjon. Vent på klippgrensen under vanlig avspilling. Bruk enkeltklipp for spoling.
+7. **Gjenta etter siste endring.** Sammenlign de opprinnelige klippene, øyeprofilen for den nye filen og alle luftklippene i viseren. Prøv både to flygere og én flyger mot en bakkeversjon i begge rekkefølger. La en annen kontrollør se de samme filene i bevegelse og ved liten størrelse. Lagre inngangsfilens fingeravtrykk, måleprofil, mislykkede forsøk, ny eksport, målinger og vurdering sammen.
+
+### Hva kontrollen av v3 dekker
+
+De fem nye klippene har 927 målepunkter per drage ved omtrent 96 Hz, med begge ender. Ingen målte selvkryss i samme sammenhengende flate. Separate ansiktsdetaljer kan fortsatt ligge inn i hodet ved festene. De seks tidligere klippene og de opprinnelige modelldataene er uendret. Begge eksportene har samme glTF-varsel om plassering av det riggede objektet som v2 og ingen valideringsfeil.
+
+Kontrolløren skycritic sammenlignet med stilarket, begge v2 og Adult v8 fra fem vinkler. I Three var største posisjonsforskjell ved de 18 skjøtene under 0,000002 modellenheter. Fra glid til aktiv flukt kan tempoet skifte merkbart. Kontroll ved endepunktene sier lite om avbrudd midt i et slag. De to 2K-teksturene må fortsatt sammenlignes med 1K på fysisk mobil.
+
+Privat arbeidsmappe er `rigged/2026-12-27-classic-flight/`. Bruk `Classic-Evolution-3.0.zip` med de to v2-filene og følg README. Profilene inneholder målene for hver kropp. Arkivet omfatter også måleverktøy og oppskrift på sammenligningsfilm. Adult v8 og vekstprøven 2.14 er bevart.

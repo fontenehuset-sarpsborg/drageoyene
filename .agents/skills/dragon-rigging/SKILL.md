@@ -4,11 +4,11 @@ description: Give a finished Dragon Isles dragon mesh a skeleton, weights, socke
 metadata:
   status: experimental
   area: dragons
-  triggers: "young, juvenile, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, bryn, øyenbryn, ansikt, blikk, teeth, expression, portrait, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
+  triggers: "flight, hover, glide, takeoff, flyging, fly, flystart, svev, landing, vingeslag, young, juvenile, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, bryn, øyenbryn, ansikt, blikk, teeth, expression, portrait, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
   docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md production/docs/CLASSIC_EVOLUTION.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
-  limits: "Tested on four-legged winged bodies. Classic v8 has a jaw and flight. Baby and Juvenile v2 have separate bodies, six grounded clips and calibrated faces. Flight and mobile cost on these two remain untested. Strider v2 still has wing collisions."
+  limits: "Tested on four-legged winged bodies. Classic v8 has a jaw and flight. Baby and Juvenile v3 keep the six grounded clips and add five flight clips. Mid-beat interrupts and mobile cost remain untested. Strider v2 still has wing collisions."
   evaluated: "2026-12-27"
 ---
 
@@ -39,6 +39,10 @@ For repaired wing roots, export a separate candidate with `--collar` and run `py
 ## A new face
 
 Follow the [age and expression checklist](../../../production/docs/CLASSIC_EVOLUTION.md#oppskrift-for-neste-drage) before copying any parameters. Inspect the palate, brow islands and iris seams. Keep jaw, brow shapes and reaction timing in the GLB. Calibrate the eye profile and portraitFrame for the exact export. Test manual blinking, seek, neutral reset and full-body readability in the viewer. The private archive includes a verified rebuild of the two Classic faces.
+
+## Flight
+
+Use the [flight checklist](../../../production/docs/CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) and the private Classic Evolution 3.0 recipe. Keep timing in common where possible. Fit the wing paths to each body. Inspect both membranes, the strip between roots, head and leg clearance, foot slip, transition speeds and all 18 joins on the exported clips. Verify the previous clips and eye profile, then compare at small scale with an independent reviewer.
 
 ## A clip
 
