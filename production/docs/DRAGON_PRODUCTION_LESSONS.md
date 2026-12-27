@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Begrens også samlet utslag når bryst, skuldre og nakke går samme vei. Ta vare på ønskede verdier separat, så dempingen slipper når det er plass. Mål mellomtrinnene i tillegg til endene.</summary>
+<p>På voksen Classic økte minste flate ved ytterverdiene fra 28 til 41 prosent av nøytral i samme stilling. Én kant på forbeinet ble likevel 75 prosent lengre i en mellomprøve. Se apps/classic-muscles-v3/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Fest midten av hvert merke til den samme trekanten og tegn det ut fra avstanden på hver kroppsform. Behold båndet som går gjennom flere merker. Sjekk runde prikker i flukt og hvile.</summary>
 <p>For to prikker på Venoms forbein gikk median lengde delt på bredde fra 2,28 til 1,08 i bevegelse. Utvalget var 600 filmruter på hver av tre former. Se apps/classic-pattern-fit/README.md.</p>
 </details>

@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-collar-limits",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["nakkefold", "muskelgrenser", "skulderklem", "brystbredde"],
+      "lesson": "Begrens også samlet utslag når bryst, skuldre og nakke går samme vei. Ta vare på ønskede verdier separat, så dempingen slipper når det er plass. Mål mellomtrinnene i tillegg til endene.",
+      "evidence": "På voksen Classic økte minste flate ved ytterverdiene fra 28 til 41 prosent av nøytral i samme stilling. Én kant på forbeinet ble likevel 75 prosent lengre i en mellomprøve. Se apps/classic-muscles-v3/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-local-motifs",
       "date": "2026-12-27",
       "kind": "worked",
