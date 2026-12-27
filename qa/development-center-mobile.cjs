@@ -3,9 +3,10 @@ const assert=require('node:assert/strict')
 const {createServer}=require('node:http')
 const {readFile,mkdir}=require('node:fs/promises')
 const path=require('node:path')
+const feedURL='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/contents/production/knowledge/capabilities.json?ref=capabilities-feed'
 const playwright=require('playwright')
 const root=path.resolve(__dirname,'..'),out=path.join(root,'qa-results')
-const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png'}
+const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.webmanifest':'application/manifest+json','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png'}
 const server=createServer(async(q,r)=>{
   const file=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'))
   try{if(!file.startsWith(root+path.sep))throw 0;const body=await readFile(file);r.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});r.end(body)}catch{r.writeHead(404);r.end()}
@@ -37,16 +38,39 @@ const pixels=page=>page.evaluate(()=>new Promise(done=>{
   try{
     for(const [width,height] of [[320,568],[568,320],[390,844],[1280,800]]){
       const context=await browser.newContext({viewport:{width,height},hasTouch:width<900}),page=await context.newPage(),errors=[];await require('./portal-stage.cjs').quiet(context)
+      const feed=JSON.parse(await readFile(path.join(root,'production/knowledge/capabilities.json'),'utf8'))
+      const fixture={...feed,findings:[...feed.findings,{...feed.findings[0],id:'qa-new-capability',origin:'new',title:'Ny testanbefaling'}]}
+      let badFeed=false
+      await context.route(feedURL,r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(badFeed?{}:{encoding:'base64',content:Buffer.from(JSON.stringify(fixture)).toString('base64')})}))
       page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&errors.push(m.text()))
-      page.on('request',r=>/* only the public list of changes */r.url()==='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/pulls?state=all&base=main&sort=updated&direction=desc&per_page=60'||/^(blob:|data:)/.test(r.url())||r.url().startsWith(origin)||errors.push('external '+r.url()))
+      page.on('request',r=>/* only the public list of changes and capability feed */r.url()===feedURL||r.url()==='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/pulls?state=all&base=main&sort=updated&direction=desc&per_page=60'||/^(blob:|data:)/.test(r.url())||r.url().startsWith(origin)||errors.push('external '+r.url()))
       page.on('response',r=>r.status()<400||errors.push(r.status()+' '+r.url()))
       await page.goto(url);await page.waitForSelector('.rig-hero')
       await page.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
-      for(const route of routes){
+      for(const route of process.env.QA_CAPABILITIES_ONLY?['kunnskap']:routes){
         await page.evaluate(r=>{location.hash=r},route)
         await page.waitForSelector('main[data-page="'+route.split(/[/?]/)[0]+'"]')
         if(route==='arkiv')await page.waitForSelector('.formmap')
         if(route==='playground')await page.waitForSelector('.rig-play')
+        if(route==='kunnskap'){
+          const first=page.locator('.capability-finding').first()
+          await first.getByRole('heading',{name:'Ny testanbefaling'}).waitFor()
+          await page.screenshot({path:path.join(out,'capabilities-'+width+'x'+height+'-initial.png')})
+          await first.getByRole('button',{name:'Godkjenn utprøving'}).click()
+          await page.getByRole('button',{name:'Vis behandlede'}).click()
+          await first.getByRole('heading',{name:'Stresstest av modulære dragedeler'}).waitFor()
+          await page.getByText('Godkjent for utprøving',{exact:true}).waitFor()
+          await page.reload();await page.getByRole('button',{name:'Vis behandlede'}).click()
+          await page.getByText('Godkjent for utprøving',{exact:true}).waitFor()
+          await page.getByRole('button',{name:'Angre valget',exact:true}).click()
+          await page.locator('.capability-finding').first().getByRole('heading',{name:'Ny testanbefaling'}).waitFor()
+          const st=await page.evaluate(async()=>{const w=await (await import('/docs/development-center/studio.mjs')).studio();return {decisions:w.all('decision').filter(d=>d.scope==='external-capability').map(d=>d.state),approvals:w.all('approval').length}})
+          assert.deepEqual(st,{decisions:['pending'],approvals:0})
+          badFeed=true;await page.getByRole('button',{name:'Hent nye funn'}).click()
+          await page.getByText(/viser sist mottatte feed/).waitFor()
+          await page.locator('.capability-finding').first().getByRole('heading',{name:'Ny testanbefaling'}).waitFor()
+          badFeed=false
+        }
         if(live.test(route)){await page.waitForSelector('.screen canvas:visible');const seen=await pixels(page);assert.ok(seen?.n>60,route+' drew nothing at '+width)}
         if(route.startsWith('dok/'))await page.waitForSelector('.note h1')
         const bad=await page.evaluate(()=>{
@@ -64,6 +88,7 @@ const pixels=page=>page.evaluate(()=>new Promise(done=>{
         assert.deepEqual(bad,[],route+' at '+width+'x'+height)
         await page.screenshot({path:path.join(out,'devcenter-'+width+'x'+height+'-'+route.replace(/\W+/g,'-')+'.png')})
       }
+      if(process.env.QA_CAPABILITIES_ONLY){assert.deepEqual(errors,[]);await context.close();console.log('PASS capabilities',width+'x'+height);continue}
       // Architecture first, then species, age, part and back to the whole dragon.
       await page.goto(url+'#drager');await page.click('.plans .classic');await page.waitForSelector('.screen canvas:visible')
       const ember=await pixels(page)

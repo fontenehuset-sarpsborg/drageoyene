@@ -55,8 +55,12 @@ test('Everything opens inside the portal and the game save is left alone',()=>{
     if(name!=='live.mjs')assert.doesNotMatch(code,/serviceWorker/,name)
     else assert.match(code,/scope:new URL\('\.\/',import\.meta\.url\)\.pathname/,name)
     if(!/combat.index/.test(name))assert.doesNotMatch(code,/(src|href)(=|:)\s*["'`]https?:|url\(["']?https?:/,name)
-    // Only sync and the log call GitHub. The page policy names it, to allow it.
-    if(!['sync.mjs','log.mjs','index.html'].includes(name))assert.doesNotMatch(code,/https:\/\/api/,name)
+    // Only sync, log and the exact read-only public datafeed call GitHub.
+    if(name==='capabilities.mjs'){
+      const feed='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/contents/production/knowledge/capabilities.json?ref=capabilities-feed'
+      assert.ok(code.includes(feed));assert.doesNotMatch(code.replace(feed,''),/https:\/\/api/,name)
+      assert.match(code,/fetch\(feedURL,\{cache:'no-store',credentials:'omit'/)
+    }else if(!['sync.mjs','log.mjs','index.html'].includes(name))assert.doesNotMatch(code,/https:\/\/api/,name)
     if(!['studio.mjs','combat/lab.mjs'].includes(name))assert.doesNotMatch(code,/localStorage/,name)
   }
   for(const path of data.notes)assert.ok(existsSync(new URL(path,root)),path)
@@ -126,4 +130,33 @@ test('an AI approval does not clear the owner gate, and the approval is version 
   d.set('classic-adult-base@5',{source:'owner',status:'approved'});assert.equal(reuseGate(m,d),true)
   assert.equal(reuseGate({...m,version:6},d),false)
   d.set('classic-adult-base@5',{source:'owner',status:'changes'});assert.equal(reuseGate(m,d),false)
+})
+
+test('external capabilities feed validates input and binds each private decision to its exact recommendation',async()=>{
+  const {readFeed,findingIdentity,decisionRecord,joinSources}=await import('../docs/development-center/capabilities.mjs')
+  const raw=JSON.parse(readFileSync(new URL('../production/knowledge/capabilities.json',import.meta.url),'utf8'))
+  const feed=readFeed(raw)
+  assert.equal(feed.findings.length,3)
+  const f=feed.findings[0],key=await findingIdentity(f)
+  assert.match(key.id,/^capability-[0-9a-f]{48}$/)
+  assert.notEqual(key.id,(await findingIdentity({...f,proposal:f.proposal+' Endret.'})).id)
+  const d=decisionRecord(f,key,'trial-approved')
+  assert.equal(d.scope,'external-capability');assert.equal(d.state,'trial-approved')
+  assert.equal(d.context,'external-capabilities/'+f.id);assert.equal(d.version,key.version)
+  assert.throws(()=>decisionRecord(f,key,'installed'))
+  const {openWorkspace,memoryDriver,recordPath}=await import('../docs/development-center/workspace.mjs')
+  const ws=await openWorkspace(memoryDriver()),saved=await ws.save('decision',d)
+  assert.equal(recordPath(saved),'workspace/decision/'+key.id+'.json')
+  assert.equal(ws.get(key.id).state,'trial-approved')
+  assert.equal(ws.all('approval').length,0)
+  const sources=JSON.parse(readFileSync(new URL('../production/knowledge/sources.json',import.meta.url),'utf8')).sources
+  const all=joinSources(sources,feed)
+  assert.ok(all.length>=sources.length)
+  assert.match(all.find(s=>s.name==='Blender / bpy').usage.lastUsed,/^2026-/)
+  assert.equal(all.find(s=>s.name==='Meshy 3D').usage,undefined)
+  assert.deepEqual(all.find(s=>s.name==='Three.js').mark,['actual','Brukes · overvåker versjon'])
+  assert.throws(()=>readFeed({...raw,findings:[f,f]}))
+  assert.throws(()=>readFeed({...raw,findings:[{...f,source:'javascript:alert(1)'}]}))
+  assert.throws(()=>readFeed({...raw,lastChecked:'2099-01-01T12:00:00Z'}))
+  assert.throws(()=>readFeed({...raw,usage:[{url:f.source,lastUsed:'2026-02-31',evidence:'No'}]}))
 })
