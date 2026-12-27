@@ -489,6 +489,118 @@
       }
     },
     {
+      "id": "classic-baby-base",
+      "version": 1,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "baby",
+      "variant": "base",
+      "length": 2,
+      "file": {
+        "sha256": "403e8e40b57aacab5c86d85ad524ab4950c9c8812bcabcfc93c931183bc8b3d7",
+        "bytes": 1551972
+      },
+      "source": {
+        "sha256": "ee05152f2d954e53a760139594dd3244ebd53af8b0def59c2426a2f618a54198"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 14480,
+      "walkSpeed": 0.271,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 3,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ],
+      "review": {
+        "key": "classic-baby-base@1",
+        "sha256": "403e8e40b57aacab5c86d85ad524ab4950c9c8812bcabcfc93c931183bc8b3d7",
+        "author": "ChatGPT og ledd27",
+        "reviewer": "stil27 og uavhengig27",
+        "status": "approved",
+        "technical": true,
+        "visual": true,
+        "attempts": 3,
+        "reason": "Korte steg og mindre løft i bakpotene passer Baby. Godkjent for bevegelsesprøven. Bitt viser utfall med lukket munn. Full flyging og ansikt gjenstår.",
+        "evidence": "Fire klipp sammenlignet med stilark og kropp B. 604 posisjoner ved 96 Hz uten selvkryss i hvert skall. Ansiktsdelene overlapper hodet ved festene. Følg høyre vingerot og hake under bitt. 2K venter på mobilmåling."
+      }
+    },
+    {
+      "id": "classic-young-base",
+      "version": 1,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "young",
+      "variant": "base",
+      "length": 3.5,
+      "file": {
+        "sha256": "264209f38612e1f987c251f906ab44bfe89b37f3466bf60864571e334cebd445",
+        "bytes": 1508960
+      },
+      "source": {
+        "sha256": "f1484e132a6dc51a196e152c617888a7b4ce9ae8428ef80a1a0ba05b21adac1c"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 13126,
+      "walkSpeed": 0.554,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 3,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ],
+      "review": {
+        "key": "classic-young-base@1",
+        "sha256": "264209f38612e1f987c251f906ab44bfe89b37f3466bf60864571e334cebd445",
+        "author": "ChatGPT og ledd27",
+        "reviewer": "stil27 og uavhengig27",
+        "status": "approved",
+        "technical": true,
+        "visual": true,
+        "attempts": 1,
+        "reason": "Langbeint, slank ungdrage med større vinger. Fargen på bakbeina er rettet. Godkjent for bevegelsesprøven. Bitt viser utfall med lukket munn. Full flyging og ansikt gjenstår.",
+        "evidence": "Fire klipp sammenlignet med stilark og kropp B. 604 posisjoner ved 96 Hz uten selvkryss i hvert skall. Vingen møter kinnfinnen i profil. Prøv mer luft i hvile. 2K venter på mobilmåling."
+      }
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",
