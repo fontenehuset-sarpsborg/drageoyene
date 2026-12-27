@@ -7,6 +7,7 @@ import { createEffects } from './effects.ts'
 import type { Face } from './face.ts'
 import { createFighters } from './fighters.ts'
 import { load } from './herd.ts'
+import { attachLivingTail } from './livingTail.ts'
 import { bossScale, bossX, centerX, footing, framing, reserves, standby, tilt, type View } from './stage.ts'
 
 declare const PACKED: { glb: string; eyes?: Face; walkSpeed: number }[]
@@ -19,6 +20,11 @@ export async function createArena(canvas: HTMLCanvasElement) {
   const bytes = Uint8Array.from(atob(file.glb), (c) => c.charCodeAt(0))
   const dragon = await load(bytes.buffer, file.walkSpeed, file.eyes)
   requireDuelClips(dragon.clips.map((c) => c.name))
+  // A custom --duel file may share the clips without sharing the tail topology.
+  const digest = await globalThis.crypto?.subtle?.digest('SHA-256', bytes)
+  const hash = digest
+    ? Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+    : ''
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 100)
@@ -41,7 +47,7 @@ export async function createArena(canvas: HTMLCanvasElement) {
     if (x > 0) parent.rotation.y = Math.PI
     parent.add(root)
     scene.add(parent)
-    return { parent, root, shadow: footing(parent, role) }
+    return { parent, root, shadow: footing(parent, role), tail: attachLivingTail(root, hash) }
   }
   const left = player(-centerX, 0, 1, 'ally')
   const right = player(centerX, 0, 1, 'target')
@@ -98,7 +104,7 @@ export async function createArena(canvas: HTMLCanvasElement) {
     const idle = standby(actor.root, dragon.clips, phase)
     face(actor.root, idle, colors[i] ?? 0, true)
     actor.shadow(0)
-    return { parent: actor.parent, idle }
+    return { parent: actor.parent, idle, tail: actor.tail, phase }
   })
   const effects = createEffects(scene)
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -118,9 +124,19 @@ export async function createArena(canvas: HTMLCanvasElement) {
     left.shadow(f.air ? 1 : 0)
     right.shadow(f.air ? 1 - (f.lethal ? T.MathUtils.smoothstep(f.reaction, 0, fallContact) : 0) : 0)
     const time = priorSeconds + f.time + restSeconds
-    for (const { parent, idle } of wingmates) {
+    const cue = { clip: f.air ? 'hover' : 'idle', phase: 0, time, reduced: reduced.matches }
+    // Keep the flame upright through a recoil, but let each team's parent
+    // mirror the direction. No change to framing, actor state or damage.
+    left.tail?.root.quaternion.copy(left.root.quaternion).invert()
+    right.tail?.root.quaternion.copy(right.root.quaternion).invert()
+    left.tail?.pose(cue)
+    right.tail?.pose({ ...cue, target: f, rest: restSeconds })
+    for (const { parent, idle, tail, phase } of wingmates) {
       parent.visible = view === 'team' && !boss
-      if (parent.visible) idle.pose(reduced.matches ? 0 : time)
+      if (parent.visible) {
+        idle.pose(reduced.matches ? 0 : time)
+        tail?.pose({ ...cue, clip: 'idle', time: time + phase }, { intensity: 0.48, particles: 0 })
+      }
     }
     const { x, y, span, tall } = framing(
       boss ? 'boss' : view,

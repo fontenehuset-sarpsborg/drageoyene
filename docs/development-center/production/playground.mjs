@@ -29,6 +29,80 @@ function automatic(m,buttons){
   ]
 }
 
+// Preview controls are local to this pair. The inspector alone decides whether
+// an exact file has a measured attachment, even when it is in the second pane.
+export function tailControls(box,picks,reveal,body){
+  if(!box.hasTail?.())return
+  const support=box.tailPanels(),one=support.includes(false)?title(picks[support.indexOf(true)]):''
+  const values={...box.tailDefaults}
+  let style='fire',out=false,focused
+  const focus=button('Hale',reveal(()=>{
+    if(box.tailView)body()
+    else box.view('tail')
+    syncCamera()
+  }))
+  function syncCamera(){
+    if(focused===box.tailView)return
+    focused=box.tailView
+    focus.textContent=focused?'Hel figur':'Hale'
+  }
+  const event=button('Slukk',reveal(()=>{
+    if(box.portrait)box.view('tail')
+    syncCamera()
+    out=!out
+    box.tailEvent(out?'defeat':'revive')
+    event.textContent=out?'Tenn':'Slukk'
+  }))
+  const settings=[['size','Størrelse',55,140],['motion','Bevegelse',0,100],['intensity','Glød',0,100],['particles','Partikler',0,100]]
+  const ranges=el('div',{class:'rig-ranges'},settings.map(([key,name,min,max])=>{
+    const show=n=>n+' %'
+    const value=Math.round(values[key]*100)
+    const count=el('span',{'aria-hidden':true},show(value))
+    const slider=el('input',{type:'range',min,max,step:5,value,'aria-label':name,'aria-valuetext':show(value),oninput:()=>{
+      const n=Number(slider.value)
+      count.textContent=show(n)
+      slider.setAttribute('aria-valuetext',show(n))
+      values[key]=n/100
+      box.tail({[key]:values[key]})
+    }})
+    return el('label',{},name,slider,count)
+  }))
+  const styles={fire:'Flamme',bare:'Bar spiss',original:'Original'}
+  const select=el('select',{'aria-label':'Haletype',onchange:reveal(()=>{
+    style=select.value
+    box.tail({style})
+    out=false
+    event.textContent='Slukk'
+    sync()
+  })},Object.entries(styles).map(([value,text])=>el('option',{value},text)))
+  const id='rig-tail-settings'
+  const options=el('div',{id,hidden:true},el('label',{},'Haletype',select),ranges,
+    el('p',{class:'fine'},'«Slukk» og «Tenn» viser flammen ved nederlag og gjenoppliving. Kroppen følger valgt klipp. Velg «Original» for å se halen slik den er i filen.'))
+  const adjust=button('Tilpass',()=>{
+    options.hidden=!options.hidden
+    adjust.setAttribute('aria-expanded',String(!options.hidden))
+    adjust.textContent=options.hidden?'Tilpass':'Lukk'
+  })
+  adjust.setAttribute('aria-controls',id)
+  adjust.setAttribute('aria-expanded','false')
+  const paint=el('p',{class:'fine'},'Velg «Vis farger» for å se flammen.')
+  function sync(){
+    paint.hidden=style!=='fire'||box.current.textures
+    ranges.hidden=event.disabled=style!=='fire'||!box.current.textures
+  }
+  syncCamera()
+  sync()
+  const panel=el('div',{class:'rig-tail',role:'group','aria-label':'Haleflamme'},
+    el('div',{class:'actions'},focus,event,adjust),
+    one&&el('p',{class:'fine'},'Kun ',one,' har halekontroller.'),paint,options)
+  const context=()=>{
+    const changes=settings.filter(([key])=>style==='fire'&&values[key]!==box.tailDefaults[key])
+      .map(([key,name])=>name+' '+Math.round(values[key]*100)+' %')
+    return ['Hale'+(one?' på '+one:''),out?'Slukket':styles[style],...changes,!box.current.textures&&'Uten farger'].filter(Boolean).join(' · ')
+  }
+  return {el:panel,syncCamera,sync,context}
+}
+
 export function playground(q,id){
   const page=el('div',{class:'rig-play'},el('h1',{},'Playground'),el('p',{role:'status'},'Henter drager …'))
   let active=true,view=null
@@ -98,7 +172,8 @@ export function playground(q,id){
           let clip='',position=0
           const available=box.clips(),missing=el('p',{class:'fine',role:'status'})
           const flight=box.flight()
-          const body=()=>{box.view('threequarter');box.zoom(flight?1.12:1.18)}
+          const body=()=>{box.view('threequarter');box.zoom(flight?(box.hasTail?.()?1.2:1.12):1.18)}
+          const tail=tailControls(box,picks,reveal,body)
           const message=el('span',{class:'fine',role:'status'})
           const destinations=[['hover','Svev'],['flight','Fly'],['glide','Gli'],['idle','Land']].filter(([name])=>available.includes(name))
           const fly=flight&&el('div',{class:'actions rig-flight',role:'group','aria-label':'Flystyring'},destinations.map(([name,label])=>
@@ -120,6 +195,7 @@ export function playground(q,id){
             })
           }
           const slider=player({play:v=>box.play(v),seek:x=>box.seek(x),follow:f=>box.follow((x,on)=>{
+            tail?.syncCamera()
             position=Math.round(100*x);pct.textContent=position+' %';f(x,on)
           }),get playing(){return box.playing}},()=>box.seconds())
           fill(time,slider)
@@ -157,6 +233,7 @@ export function playground(q,id){
           const titleText=el('div',{class:'rig-title'},el('strong',{},other?'Felles tidslinje':title(m)),pct)
           const showPaint=textures=>{
             box.settings({textures})
+            tail?.sync()
             material.textContent=textures?'Uten farger':'Vis farger'
           }
           const material=button('Uten farger',reveal(()=>showPaint(!box.current.textures)))
@@ -165,7 +242,7 @@ export function playground(q,id){
               if(box.canFocusFace())portrait()
               select(x.clip,x.at)
             }))))
-          const controls=el('div',{class:'rig-controls'},titleText,fly,flight&&message,missing,time,moments,clipper,
+          const controls=el('div',{class:'rig-controls'},titleText,fly,flight&&message,missing,time,tail?.el,moments,clipper,
             choices('Hastighet',[[.25,'¼'],[.5,'½'],[1,'Vanlig']],1,x=>box.speed(Number(x))),
             el('div',{class:'actions'},box.canFocusFace()&&button('Ansikt',reveal(()=>box.view('face'))),
               box.canFocusFace()&&button('Hele dragen',reveal(body)),
@@ -183,7 +260,7 @@ export function playground(q,id){
               picks.some(x=>key(x)==='classic-adult-base@2')?' På Classic v2 legger viseren til øyne, smil og tenner. GLB-filen har originalteksturen på 2048 × 2048.':''))
           fill(panel,host,controls)
           const version=ready.get(m)
-          const context=()=>title(m)+' · '+labelFor(clip)+' · '+position+' %'+(other?' · mot '+title(other):'')
+          const context=()=>title(m)+' · '+labelFor(clip)+' · '+position+' %'+(other?' · mot '+title(other):'')+(tail?' · '+tail.context():'')
           await refresh(ws)
           if(!live())return
           const guard=()=>live()&&picks.every(model=>{

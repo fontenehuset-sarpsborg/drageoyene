@@ -4,7 +4,7 @@ description: Give a finished Dragon Isles dragon mesh a skeleton, weights, socke
 metadata:
   status: experimental
   area: dragons
-  triggers: "flight, hover, glide, takeoff, flyging, fly, flystart, svev, landing, vingeslag, young, juvenile, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, bryn, øyenbryn, ansikt, blikk, teeth, expression, portrait, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
+  triggers: "haleflamme, halefeste, halespiss, festepunkt, tail, flame, slukking, flight, hover, glide, takeoff, flyging, fly, flystart, svev, landing, vingeslag, young, juvenile, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, bryn, øyenbryn, ansikt, blikk, teeth, expression, portrait, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
   docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md production/docs/CLASSIC_EVOLUTION.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
@@ -43,6 +43,10 @@ Follow the [age and expression checklist](../../../production/docs/CLASSIC_EVOLU
 ## Flight
 
 Use the [flight checklist](../../../production/docs/CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) and the private Classic Evolution 3.0 recipe. Keep timing in common where possible. Fit the wing paths to each body. Inspect both membranes, the strip between roots, head and leg clearance, foot slip, transition speeds and all 18 joins on the exported clips. Verify the previous clips and eye profile, then compare at small scale with an independent reviewer.
+
+## Living tails
+
+Use the [socket checklist](../../../production/docs/CLASSIC_EVOLUTION.md#halefeste-for-neste-drage). Measure the anchor and the deepest point of the moving part independently at maximum size. Bind each profile to the exact export. Check the bare tip, untouched source, wing clearance and actual lethal versus surviving hits. Compare the whole silhouette with a close view of the underside.
 
 ## A clip
 

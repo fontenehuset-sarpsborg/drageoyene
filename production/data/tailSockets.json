@@ -1,0 +1,17 @@
+{
+  "b9ee9d84ef1768ae20e58808b0a968f152ca648c0e1487db64803f06b45d286b": {
+    "shape": "drop",
+    "scale": 0.26,
+    "points": [6198, 11800]
+  },
+  "3becaf835444a99e484eaca48a2dae999eea964a87616174521a370b7e19041d": {
+    "shape": "fork",
+    "scale": 0.43,
+    "points": [6112, 12514]
+  },
+  "d0807eed550cffe193ff8f6300f6dd91f99b4ba42a6e0de434c359fc00290c26": {
+    "shape": "curl",
+    "scale": 1,
+    "cap": "tail5"
+  }
+}

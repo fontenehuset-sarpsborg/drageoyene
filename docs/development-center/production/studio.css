@@ -53,6 +53,16 @@
 .rig-controls .rig-flight button{flex:1 1 44px;min-width:44px;min-height:44px;padding:0 6px}
 .rig-controls .player{gap:8px}
 .rig-controls .player button{min-width:88px}
+.rig-tail,#rig-tail-settings{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.rig-tail{border-block:1px solid var(--line);padding:10px 0}
+.rig-controls .rig-tail .actions button{flex:1;min-width:44px;min-height:44px;padding:0 5px}
+.rig-tail [aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+.rig-tail .fine{font-size:.85rem}
+.rig-tail label{display:grid;grid-template-columns:5.25rem minmax(0,1fr);align-items:center;gap:8px;color:var(--soft);font-size:.87rem}
+.rig-tail .rig-ranges label{grid-template-columns:5.25rem minmax(44px,1fr) 3.4rem}
+.rig-ranges span{font-variant-numeric:tabular-nums;text-align:right;color:var(--text)}
+.rig-ranges input{border:0;padding:0;min-width:0;min-height:44px;accent-color:var(--gold);background:none}
+.rig-tail select{min-width:0;font-size:1rem}
 .rig-answer .cards{display:block}
 .rig-answer article{padding:0;border:0;background:none;display:grid;gap:8px}
 .rig-answer h3{display:none}
@@ -66,6 +76,8 @@
 @media(max-width:760px){
  .rig-stage{grid-template-columns:minmax(0,1fr);gap:12px}
  .rig-stage .screen{height:min(42svh,410px);position:relative;top:auto}
+ .rig-stage:has(.rig-tail [aria-expanded=true]) .screen{position:sticky;top:0}
+ .rig-stage:has(.rig-tail [aria-expanded=true]) .rig-controls :is(input,select,button){scroll-margin-block:43svh 80px}
  .rig-chooser{gap:6px}
  .rig-filters .button{font-size:.85rem;padding:0 8px}
  .rig-stats span{font-size:clamp(.7rem,3vw,.85rem)}

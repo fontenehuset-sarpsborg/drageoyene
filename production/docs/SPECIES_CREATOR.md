@@ -24,6 +24,10 @@ Bygg først tre enkle kroppsstudier i samme utsnitt. Prøv å dele skjelett og a
 
 **To blindprøver.** Vis like store figurer og be en annen person eller agent sortere alderen. Bland så to arter med samme kropp, skjul navn, farger og pynt, og be kontrolløren sette sammen begge familiene. Hvis alle babyene ser like ut, la et annet kjennetegn komme tidligere. En kort sigdhale eller et hakk i vingekanten kan bære identiteten før hornene vokser ut.
 
+## Første levende del · Classic Evolution 3.1
+
+[Halen er prøvd på tre egne kropper](CLASSIC_EVOLUTION.md#halefeste-for-neste-drage). Et felles valg av ild henter riktig form og feste ut fra eksporten. Størrelse, glød, bevegelse og partikler kan prøves på to aldre samtidig. Den samme inndelingen passer for horn. Oppskriften beskriver for eksempel en spiral med ring. Hvert hode bestemmer hvor den starter og hvor langt den kan vokse før den møter øre eller vinge. Lagring av fleraldrende arter gjenstår.
+
 ## Tre hornformer først
 
 Modellér eller konstruer bare de grunnformene som mangler. Første forsøk har seks oppskrifter. På tre aldre blir det 18 visninger på Classic. Bruk uendret Classic som kontroll. Ingen ny art registreres.

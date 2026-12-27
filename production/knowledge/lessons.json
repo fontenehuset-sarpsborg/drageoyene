@@ -2,6 +2,24 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "measure-tail-insertion",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["hale", "haleflamme", "halespiss", "feste", "tail", "fire", "halefeste", "festepunkt"],
+      "lesson": "Kontroller både festet og den delen av flammen som går inn i halen ved størst tillatt skala. Bruk to motstående animerte punkter på en myk spiss og mål på nytt ved ny eksport.",
+      "evidence": "Classic 3.1 hadde feste innenfor huden, men ved 140 % kunne ild stikke ut 0,0478 enheter under Juvenile. Med kortere bunn var det minst 0,0109 enheter igjen til undersiden i 2 253 prøver.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "test-last-health-point",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["nederlag", "slukking", "lagkamp", "hale", "gjenoppliving", "boss", "sparks"],
+      "lesson": "Knytt slukkingen til figurens eget treff og fall. Kontroller et nesten dødelig treff, et dødelig treff, røyk etter at kroppen ligger stille, og spoling tilbake.",
+      "evidence": "I Classic 3.1 holdt flammen ved 37 av 38 i skade. Ved 38 slukket bare målets flamme. Åtte scenarioer i lagkamp og bossprøve ga samme bilde etter tilbakespoling.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "fit-both-membranes",
       "date": "2026-12-27",
       "kind": "worked",

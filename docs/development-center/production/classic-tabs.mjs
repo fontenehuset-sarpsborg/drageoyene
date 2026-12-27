@@ -6,7 +6,7 @@ export const isClassic=m=>m&&key(m)===model.key&&m.file.sha256===model.sha
 export const tabs=[
   ['deler','Deler','parts','2.12','Bytt horn, nakkekam, rygg og halespiss. Lagre kombinasjonen under Oppskrift.'],
   ['vekst','Vekst','growth','2.14','Sammenlign Baby, Young og Adult på samme Classic. Alle tre følger samme kamera og bevegelse.'],
-  ['kamp','Kamp','battle','2.10–2.11','Prøv Dash, vingeslag, treff og nederlag på grunnmodellen. Velg Effekter for å se den levende flammen.'],
+  ['kamp','Kamp','battle','2.10–2.11','Prøv Dash og vingeslag på bakken eller i lufta. Ved nederlag slukker flammen på den som faller.'],
   ['animasjon','Animasjon','motion','2.9','Prøv uttrykk, holdning og bevegelser som nikk og rop på grunnmodellen.'],
   ['elementer','Elementer','parts','1.0','Prøv Ild, Damp og Ild + Damp. Denne prøven har en egen oppskrift.'],
   ['effekter','Effekter','parts','2.13','Juster flammen og prøv Nederlag eller Reis opp. Velg 3 mot 3 for å se hele laget.']

@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {flightRoute,isAirClip} from '../../production/apps/playground/flight'
 import {attachFace,portraitFrame} from '../../production/apps/playground/face'
+import {attachLivingTail,tailDefaults,type TailOptions} from '../../production/apps/playground/livingTail'
 import eyes from '../../production/data/eyelids.json'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {makeDragon} from '../lab/bloodline/dragon'
@@ -13,7 +14,7 @@ import {facts} from './facts'
 import {dispose,type Opened} from './files'
 
 export type Source=({type:'file'}&Opened)|{type:'dragon',id:string,stage:number,small?:boolean}|{type:'building',id:string,level?:number}
-type Pane={framing:ReturnType<typeof portraitFrame>,blink?:ReturnType<typeof attachFace>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
+type Pane={tail?:ReturnType<typeof attachLivingTail>,framing:ReturnType<typeof portraitFrame>,blink?:ReturnType<typeof attachFace>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
 export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0,0],back:[180,0],left:[-90,0],right:[90,0],top:[0,89.9],under:[0,-60]}
 // "Fly", "Flight" and "flight_loop" are the same movement in two files.
 const moves:[string,RegExp][]=[['strike',/strike|attack|bite|angrep/i],['flight',/fl(y|ight)|glide|hover/i],['walk',/walk|gå\b/i],['idle',/idle|rest|stand|hvile/i]]
@@ -40,6 +41,8 @@ export function createInspector(){
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
   let syncPhase=false,portrait=false,airspace=false
+  let tailView=false,tailTime=0,tailOptions={...tailDefaults}
+  let cue:{event:'defeat'|'revive',elapsed:number,air:boolean}|undefined
   let atBoundary:((name:string)=>void)|undefined
   // The production timeline uses stable clip keys. Heuristics for imported
   // files would e.g. collapse "bite" and "bite-heavy" into a single move.
@@ -94,14 +97,17 @@ export function createInspector(){
     // Inside the same group, so they grow with the model.
     home.add(...helpers)
     if(bones){const k=new T.SkeletonHelper(root);k.name='bones';(k.material as T.LineBasicMaterial).depthTest=false;helpers.push(k)}
-    return {framing,blink,root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
+    // Attach after collecting the GLB bounds and facts. Effects belong to
+    // the calibrated Playground, never to ordinary file inspections.
+    const tail=syncPhase&&rigHash&&source.type==='file'?attachLivingTail(root,rigHash):undefined
+    return {tail,framing,blink,root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
   }
-  function drop(i:number){const p=panes[i];if(!p)return;look(p,true);scenes[i].s.remove(p.home,...p.helpers);for(const x of p.helpers)(x as any).dispose?.();p.free();panes[i]=null}
+  function drop(i:number){const p=panes[i];if(!p)return;look(p,true);scenes[i].s.remove(p.home,...p.helpers);for(const x of p.helpers)(x as any).dispose?.();p.tail?.dispose();p.free();panes[i]=null}
   // Swap materials for the wire and clay views, and always hand the own ones back.
   function look(p:Pane,back=false){
     for(const [m,mat] of p.saved)m.material=mat
     p.saved.clear()
-    p.root.traverse(o=>{const m=o as T.Mesh;if(!m.isMesh)return;const list=[m.material].flat() as any[]
+    p.root.traverse(o=>{const m=o as T.Mesh;if(!m.isMesh||o.parent===p.tail?.root)return;const list=[m.material].flat() as any[]
       // Compare the underlying skin alone. Remove the viewer's optional facial meshes.
       if(p.blink&&(m.name==='ClassicEyes'||m.name==='ClassicTeeth')){
         m.visible=back||set.textures
@@ -146,11 +152,26 @@ export function createInspector(){
       const selected=own(p,clip)
       if(syncPhase&&clip&&!selected)p.play(own(p,'idle'),0)
       else p.play(selected,selected&&phase!==null?phase*p.length(selected):clock)
+      if(p.tail){
+        const name=selected||'idle'
+        p.tail.pose({clip:name,phase:selected?(phase??clock/p.length(name)%1):0,
+          time:tailTime,reduced:still.matches,...cue},tailOptions)
+        if(!set.textures)p.tail.root.visible=false
+      }
       const ground=p.box.min.y*p.home.scale.x;S.floor.position.set(centre.x,ground,centre.z);S.floor.scale.setScalar(r*2);S.grid.position.set(0,ground+.0005*r,0)
       const step=10**Math.round(Math.log10(r/6));S.grid.scale.setScalar(step)
       // Follow the bone instead of keeping the original centre through a bite.
       let frame=reach,dist=d
-      if(portrait&&p.blink){
+      if(tailView&&p.tail){
+        // Follow the real socket. Keep the same camera after the flame
+        // vanishes, so the final spark and the bare skin remain visible.
+        const scale=p.home.scale.x*p.tail.scale
+        const height=max(1,tailOptions.size)
+        p.tail.root.getWorldPosition(centre)
+        centre.y+=.84*scale*height
+        frame=max(1.77,1.88/ratio)*scale*height
+        dist=frame/half+.35*scale
+      }else if(portrait&&p.blink){
         p.home.updateMatrixWorld(true)
         const skin=p.root.getObjectByProperty('isSkinnedMesh',true) as T.SkinnedMesh
         const {bones,boneInverses}=skin.skeleton,index=bones.findIndex(x=>x.name==='head')
@@ -181,9 +202,15 @@ export function createInspector(){
       p.blink.update(dt*speed)
       dirty=true
     }
+    // The explicit extinction preview also runs on a paused pose. Allow
+    // the smoke to finish, then stop drawing until the next user action.
+    if(cue&&cue.elapsed<(cue.event==='defeat'?3:1)){
+      cue.elapsed+=dt*speed
+      dirty=true
+    }
     if(!moving&&!dirty)return
     if(moving){
-      clock+=dt*speed
+      clock+=dt*speed;tailTime+=dt*speed
       if(clip&&atBoundary&&clock>=span()){
         const remainder=clock%span()
         atBoundary(clip)
@@ -222,6 +249,7 @@ export function createInspector(){
     // Each entry opens on its own, so one broken model leaves the other visible.
     show(list:({source:Source,name:string,rigHash?:string}|null)[],options:{syncPhase?:boolean}={}){
       syncPhase=!!options.syncPhase;atBoundary=undefined
+      tailTime=0;cue=undefined;tailOptions={...tailDefaults}
       panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
       list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source,x.rigHash)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
       names.replaceChildren(...labels.map(t=>{const s=document.createElement('span');s.textContent=panes.length>1?t:'';return s}))
@@ -232,16 +260,35 @@ export function createInspector(){
     },
     get portrait(){return portrait},airborne:isAirClip,
     flight,
+    get tailDefaults(){return {...tailDefaults}},
+    get tailView(){return tailView},
+    hasTail:()=>panes.some(p=>p?.tail),
+    tailPanels:()=>panes.map(p=>!!p?.tail),
+    tailCount:()=>panes.filter(p=>p?.tail).length,
+    tail(x:Partial<TailOptions>){
+      if(x.style)cue=undefined
+      tailOptions={...tailOptions,...x}
+      dirty=true
+    },
+    tailEvent(event:'defeat'|'revive'){
+      if(tailOptions.style!=='fire'||!api.hasTail())return
+      cue={event,elapsed:still.matches?3:0,air:isAirClip(clip)}
+      dirty=true
+    },
     onBoundary(fn:typeof atBoundary){atBoundary=fn},
     canBlink:()=>panes.some(p=>p?.blink),
     blink:()=>panes.forEach(p=>p?.blink?.trigger()),
     settings(x:Partial<Settings>){set={...set,...x};el.style.background='radial-gradient(circle at 50% 35%,'+(backgrounds[set.background]||backgrounds.sky).join(',')+')';dress();return set},
     get current(){return {...set}},
     canFocusFace:()=>panes.some(p=>p?.blink)&&panes.every(p=>!p||p.blink),
-    view(name:string){if(name==='face'||name==='threequarter')portrait=name==='face'&&api.canFocusFace()
-      ;[yaw,pitch]=portrait&&name==='face'?[34,3]:airspace&&name==='threequarter'?[42,19]:views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
+    view(name:string){
+      if(name==='face'||name==='threequarter'||name==='tail'){
+        portrait=name==='face'&&api.canFocusFace()
+        tailView=name==='tail'&&api.hasTail()
+      }
+      ;[yaw,pitch]=tailView&&name==='tail'?[-22,7]:portrait&&name==='face'?[34,3]:airspace&&name==='threequarter'?(api.hasTail()?[24,10]:[42,19]):views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
     clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>key(m)===key(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
-    clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
+    clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();tailTime=clock;playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,
     size:(i=0)=>panes[i]?.size.toArray()??null,
     // A square picture of the first model, for lists.
@@ -252,7 +299,7 @@ export function createInspector(){
       const g=c.getContext('2d')!,sky=g.createRadialGradient(120,90,10,120,110,170);sky.addColorStop(0,'#a8dcf7');sky.addColorStop(1,'#4f94cf');g.fillStyle=sky;g.fillRect(0,0,240,240);g.drawImage(canvas,0,0,240,240)
       yaw=y;pitch=q;zoom=z;pan.copy(v);panes=keep;set=old;w=W;h=H;w=0;dress();return c.toDataURL('image/webp',.8)
     },
-    close(){expand(false);panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
+    close(){cue=undefined;expand(false);panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
   }
   expand(false);api.settings({})
   return api

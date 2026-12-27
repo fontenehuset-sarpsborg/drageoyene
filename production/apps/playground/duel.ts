@@ -159,8 +159,9 @@ async function start() {
           begin()
         } else if (!next && (showing >= 0 || reduced.matches || (clip.lethal && clip.boss))) {
           showing = -1
-          if ((clip.lethal && clip.boss) || reduced.matches) state = 'ended'
-          mark()
+          // Let the final puff clear without extending the damage timeline.
+          if (reduced.matches || (clip.lethal && clip.boss && rest >= 1.27)) state = 'ended'
+          if (state === 'ended' || !clip.boss) mark()
         }
       }
       if (state === 'playing') schedule()
