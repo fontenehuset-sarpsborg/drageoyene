@@ -1,0 +1,290 @@
+{
+ "fire": {
+  "palette": [
+   "#e4462b",
+   "#ffa41e",
+   "#ffdf57"
+  ],
+  "head": "Lyse horn bøyer seg bakover over en spiss pannekam.",
+  "back": "Korte, mørke tagger følger nakken bak kinnene.",
+  "wing": "Gylne vingefelt med mørkerød kant.",
+  "tail": "En høy, delt flamme med lys kjerne.",
+  "motion": "Vekten vipper fremover før et raskt sprang.",
+  "effect": "Flammen bøyer seg i fart og sender ut glør.",
+  "hornPath": "M66 53C75 33 100 42 106 17Q111 47 78 58Z",
+  "wingPath": "M122 100Q121 36 157 43Q208 51 235 108Q206 92 194 114Q166 91 151 108Z",
+  "tailPath": "M281 73C255 64 265 48 279 41Q271 35 274 13Q282 29 303 28L295 38Q320 56 281 73Z"
+ },
+ "water": {
+  "palette": [
+   "#2174bb",
+   "#2dd3c9",
+   "#cffcf2"
+  ],
+  "head": "Flate horn bølger bakover som to strømmer.",
+  "back": "En sammenhengende finne løper langs ryggen.",
+  "wing": "Runde svømmehudsfelt har en bølget bakkant.",
+  "tail": "En bred finne deler seg i to myke fliker.",
+  "motion": "En rolig bølge går fra skuldrene til hoftene.",
+  "effect": "Vanndråper følger finnen gjennom luften.",
+  "hornPath": "M66 53C76 24 99 49 110 25C101 58 87 38 78 58Z",
+  "wingPath": "M122 100C122 12 193 69 209 42Q222 66 234 88Q217 112 196 100Q175 124 147 105Z",
+  "tailPath": "M281 74Q276 43 252 29Q277 26 286 46Q299 26 316 30Q318 55 281 74Z"
+ },
+ "nature": {
+  "palette": [
+   "#489b51",
+   "#a7d168",
+   "#ffd569"
+  ],
+  "head": "Korte gevir med to knopper ytterst.",
+  "back": "En krans av brede blader ligger rundt nakken.",
+  "wing": "To overlappende blad med tydelig midtnerve.",
+  "tail": "En knopp mellom to sprikende blad.",
+  "motion": "Hodet løftes langsomt mot lyset.",
+  "effect": "Bladene på halen folder seg ut og slipper pollen.",
+  "hornPath": "M66 53L79 36L80 23Q84 18 86 35L97 29L104 17Q110 17 104 31L113 33L95 41L78 58Z",
+  "wingPath": "M122 100Q139 30 218 37Q203 59 173 74Q211 62 237 87Q189 128 122 100Z",
+  "tailPath": "M280 74Q246 67 254 39Q272 42 277 53Q270 26 291 16Q299 37 288 50Q302 37 315 43Q309 71 280 74Z"
+ },
+ "electric": {
+  "palette": [
+   "#444ba2",
+   "#ffe542",
+   "#80eeff"
+  ],
+  "head": "To knekte spisser står med en smal glipe.",
+  "back": "Tynne plater står parvis opp langs ryggen.",
+  "wing": "Vingene har skarpe knekk som et lyn.",
+  "tail": "En flat lynkile med to små mothaker.",
+  "motion": "Hodet rykker til før kroppen følger etter.",
+  "effect": "Små lysbuer hopper mellom hakene på halen.",
+  "hornPath": "M66 53L88 23L88 34L113 14L95 45L88 43L78 58Z",
+  "wingPath": "M122 100L151 31L235 64L197 70L230 106L178 85L179 109Z",
+  "tailPath": "M278 76L284 52L260 56L286 14L280 37L306 32Z"
+ },
+ "smoke": {
+  "palette": [
+   "#716780",
+   "#a59ab8",
+   "#ffbd70"
+  ],
+  "head": "Krokete horn ruller innover som røyk.",
+  "back": "Rekker med løse skjell ligner små luker.",
+  "wing": "Avrundede fliker danner lag som røykskyer.",
+  "tail": "En hul spiss ender i en spiral av sot.",
+  "motion": "Kroppen siger sidelengs mens hodet ligger lavt.",
+  "effect": "Røyken velter sakte opp av ryggskjellene.",
+  "hornPath": "M66 53C78 35 98 51 94 29C120 42 95 62 78 58Z",
+  "wingPath": "M122 100C109 63 135 36 159 52Q179 29 201 60Q227 53 223 79Q248 100 222 109Q200 93 184 112Q152 96 122 100Z",
+  "tailPath": "M282 74C261 58 319 44 283 41C240 39 276 12 295 18C259 29 283 26 301 39Q320 50 282 74Z"
+ },
+ "dark": {
+  "palette": [
+   "#534477",
+   "#885087",
+   "#fc9bdc"
+  ],
+  "head": "Lange horn følger skallen tett før de bøyer ned.",
+  "back": "En myk krage skjermer sidene av halsen.",
+  "wing": "Dype buer skiller lange, draperte vingespisser.",
+  "tail": "En sigd med skarp innside.",
+  "motion": "Poter og skuldre senkes i et lydløst smygsteg.",
+  "effect": "En skygge følger vingekanten litt på etterskudd.",
+  "hornPath": "M66 53Q104 20 111 68Q97 43 78 58Z",
+  "wingPath": "M122 100Q127 23 170 37Q219 55 234 129Q201 79 190 118Q168 72 151 113Z",
+  "tailPath": "M281 75Q233 34 293 13Q264 45 312 54Q289 62 281 75Z"
+ },
+ "earth": {
+  "palette": [
+   "#ae5d3a",
+   "#d99755",
+   "#bdce7b"
+  ],
+  "head": "Butte horn med trinn som jordlag.",
+  "back": "Brede, flate ryggskjold ligger tett i tett.",
+  "wing": "Korte vinger med brede, vannrette felt.",
+  "tail": "En stamp med flat underside og grove lag.",
+  "motion": "Dragen skyver fra med hele foten og lav hofte.",
+  "effect": "Leirstøv drysser fra ryggplatene ved hvert steg.",
+  "hornPath": "M66 53L78 31L89 32L93 25L111 27L100 42L92 42L78 58Z",
+  "wingPath": "M122 100L135 53L164 45L212 64L211 81L222 95L186 107L164 101L146 108Z",
+  "tailPath": "M282 75L258 58L253 43L268 42L269 30L306 30L302 54Z"
+ },
+ "light": {
+  "palette": [
+   "#f9dfac",
+   "#ffc859",
+   "#fffada"
+  ],
+  "head": "Et par åpne hornbuer danner en krone.",
+  "back": "Lange nakkefjær står som en vifte rundt hodet.",
+  "wing": "Lyse fjær ender i en bred strålekrans.",
+  "tail": "En firspisset stjerne med rund kjerne.",
+  "motion": "Brystet løftes rolig og blikket søker opp.",
+  "effect": "Et lys vandrer fra haleroten ut i stjernen.",
+  "hornPath": "M66 53Q61 21 92 14Q72 28 80 44Q105 39 104 21Q118 49 78 58Z",
+  "wingPath": "M122 100Q124 45 201 21L179 47L225 41L193 66L236 66L199 84L229 98L169 102Z",
+  "tailPath": "M281 75L272 52L249 44L273 34L285 10L293 35L317 42L292 51Z"
+ },
+ "ice": {
+  "palette": [
+   "#579add",
+   "#a2ecfa",
+   "#f1fcff"
+  ],
+  "head": "Tre lange, kantede horn vokser i ulike vinkler.",
+  "back": "Høye isflak reiser seg mellom skuldrene.",
+  "wing": "Skarpe fasetter bryter lyset i trekanter.",
+  "tail": "Et knippe av lange iskrystaller.",
+  "motion": "Nakken står stille mens potene glir fremover.",
+  "effect": "Rim gror utover fra halekrystallene.",
+  "hornPath": "M66 53L73 22L81 37L104 8L94 39L116 29L78 58Z",
+  "wingPath": "M122 100L140 23L163 49L193 28L198 68L233 51L209 107L179 94L157 112Z",
+  "tailPath": "M281 75L249 43L262 32L276 53L271 26L284 10L294 31L290 49L310 26L314 44Z"
+ },
+ "wind": {
+  "palette": [
+   "#428fa0",
+   "#a3f4da",
+   "#ecffff"
+  ],
+  "head": "Smale vingehorn peker rett bakover.",
+  "back": "En lav fjærkam ligger flatt i fart.",
+  "wing": "Svært lange fjær med smale åpninger mellom.",
+  "tail": "Tre bånd vrir seg ut fra samme feste.",
+  "motion": "Tyngden flyttes til tåspissene før et lett hopp.",
+  "effect": "Luftstriper følger båndene i korte buer.",
+  "hornPath": "M66 53L124 22L102 42L117 42L78 58Z",
+  "wingPath": "M122 100Q143 44 243 22L178 59L242 45L179 80L232 71Q193 108 122 100Z",
+  "tailPath": "M281 74Q262 34 251 37Q265 33 279 50Q269 28 297 12Q282 30 287 51Q302 30 315 40Q293 43 281 74Z"
+ },
+ "steam": {
+  "palette": [
+   "#3c9a9b",
+   "#d3f1ee",
+   "#f7cf76"
+  ],
+  "head": "Runde mineralhorn med en myk bue.",
+  "back": "Avrundede nakkefinner og små ventiler med gullkant.",
+  "wing": "Perlemorsvinger har en jevn, avrundet kant.",
+  "tail": "En rund ventil med en lys ring rundt åpningen.",
+  "motion": "Brystet fylles og synker i lange drag.",
+  "effect": "Hvite dampskyer krøller seg over ryggen og halen.",
+  "hornPath": "M66 53Q73 31 92 29Q105 24 102 17Q118 38 96 46L78 58Z",
+  "wingPath": "M122 100C118 35 161 34 192 55Q227 68 231 98Q220 113 193 103Q180 117 159 106Z",
+  "tailPath": "M281 74L269 54Q268 47 283 46Q299 44 301 51L296 68Z"
+ },
+ "rock": {
+  "palette": [
+   "#788692",
+   "#a6b7c7",
+   "#ffcfc0"
+  ],
+  "head": "Tykke horn med flate bruddflater som basalt.",
+  "back": "Tre lave blokker dekker ryggsøylen.",
+  "wing": "Kompakte steinheller med kantede skjøter.",
+  "tail": "En sekskantet steinblokk med et avbrukket hjørne.",
+  "motion": "Tunge forbein lander før hoftene gynger etter.",
+  "effect": "Små steinbiter svever rundt haleblokken.",
+  "hornPath": "M66 53L76 29L103 20L112 33L97 48L78 58Z",
+  "wingPath": "M122 100L127 61L155 39L202 54L221 79L211 103L173 108L156 96Z",
+  "tailPath": "M281 74L258 59L255 33L281 20L295 25L296 35L312 38L307 63Z"
+ },
+ "metal": {
+  "palette": [
+   "#587899",
+   "#ccdce6",
+   "#f3aa66"
+  ],
+  "head": "Polerte horn med en skarp, rett egg.",
+  "back": "Smale plater glir over hverandre i nakken.",
+  "wing": "Leddelte stålfjær ligger i en forskjøvet vifte.",
+  "tail": "En dobbel økseform med en synlig nagle.",
+  "motion": "Leddene retter seg ut i to presise trinn.",
+  "effect": "Små gnister slår ut når stålfjærene møtes.",
+  "hornPath": "M66 53L89 23L119 17L102 36L78 58Z",
+  "wingPath": "M122 100L146 38L235 43L204 55L239 66L201 72L233 88L191 91L211 107L167 99L159 109Z",
+  "tailPath": "M281 74L273 53L251 62Q261 42 254 24L282 35L307 17Q303 47 317 55L294 51Z"
+ },
+ "sand": {
+  "palette": [
+   "#bd7d47",
+   "#f0c276",
+   "#fff1b9"
+  ],
+  "head": "Lave horn glir over i to myke bølger.",
+  "back": "Slake rygger ligger på skrå som små dyner.",
+  "wing": "Brede seil med en lang, glatt bue.",
+  "tail": "En tett, vifteformet dusk samler sandkorn.",
+  "motion": "Små sidesteg får buken til å sveipe lavt.",
+  "effect": "En tynn strøm av korn renner gjennom dusken.",
+  "hornPath": "M66 53Q78 25 89 38Q99 48 116 26Q106 56 78 58Z",
+  "wingPath": "M122 100Q170 14 234 96Q213 115 194 103Q172 93 159 106Z",
+  "tailPath": "M281 75Q277 46 251 37Q281 18 313 39Q296 44 281 75Z"
+ },
+ "lava": {
+  "palette": [
+   "#4e4149",
+   "#b55135",
+   "#ff8e27"
+  ],
+  "head": "Sprukne horn med glød i dype hakk.",
+  "back": "Hule steinkjegler reiser seg mellom vingene.",
+  "wing": "Mørke felt skilles av tykke, varme årer.",
+  "tail": "En klump basalt med synlig, flytende kjerne.",
+  "motion": "Skuldrene heves sakte før et brått utfall.",
+  "effect": "En varm stripe flyter rundt i halekulen.",
+  "hornPath": "M66 53L78 19L92 32L97 23L111 19L101 38L93 37L94 45L78 58Z",
+  "wingPath": "M122 100L134 43L171 44L180 59L191 51L212 71L204 76L231 102L185 98L175 111L151 100Z",
+  "tailPath": "M281 74Q248 61 262 30L274 32L279 21Q314 19 309 55L299 54L302 65Z"
+ },
+ "poison": {
+  "palette": [
+   "#773e86",
+   "#7fc14a",
+   "#e2fa68"
+  ],
+  "head": "Tynne horn ender i små mothaker.",
+  "back": "Myke blærer ligger i par langs nakken.",
+  "wing": "Flikete vinger har store øyeflekker på tuppene.",
+  "tail": "En krokete brodd med en blank blære under.",
+  "motion": "Hodet vipper på skrå mens ryggen skyter opp.",
+  "effect": "En dråpe vokser og henger ytterst på brodden.",
+  "hornPath": "M66 53L98 15L95 31L116 21L97 44L92 39L78 58Z",
+  "wingPath": "M122 100C129 34 160 23 185 42L183 57Q224 41 236 86L216 81Q221 128 184 101L156 114Z",
+  "tailPath": "M281 75C259 76 251 44 273 36Q288 30 303 10Q309 40 297 46Q307 65 281 75Z"
+ },
+ "psychic": {
+  "palette": [
+   "#9857bb",
+   "#d6adfc",
+   "#ffbad8"
+  ],
+  "head": "Ett fremtredende horn med en løs ring rundt.",
+  "back": "Halvmåner står opp langs nakken i stigende størrelse.",
+  "wing": "Vingefeltene krummer seg innover som en spiral.",
+  "tail": "En blank kule med to løse bøyler rundt.",
+  "motion": "Poter og hode løftes langsomt i samme takt.",
+  "effect": "Bøylene kretser i hver sin retning rundt kulen.",
+  "hornPath": "M66 53Q76 22 100 12Q93 40 78 58ZM66 30Q87 43 108 40Q86 52 66 30Z",
+  "wingPath": "M122 100C102 30 200 21 225 71C250 116 182 124 193 82Q184 109 163 97Z",
+  "tailPath": "M281 73C237 40 285 9 302 35Q318 56 281 73ZM253 54Q291 11 318 39Q284 22 253 54Z"
+ },
+ "chaos": {
+  "palette": [
+   "#5b356b",
+   "#fd6574",
+   "#5be8d4"
+  ],
+  "head": "Ett horn deler seg mens det andre ender i en knekk.",
+  "back": "Ulike tagger veksler mellom venstre og høyre side.",
+  "wing": "Hakk og lange utstikk gir en ujevn vifte.",
+  "tail": "En kløvet spiss med et løst skår i midten.",
+  "motion": "Et kort, skjevt steg følges av et langt.",
+  "effect": "Skåret skifter vinkel mellom de to spissene.",
+  "hornPath": "M66 53L72 19L83 34L110 13L97 36L117 36L78 58Z",
+  "wingPath": "M122 100L139 25L155 49L190 29L183 52L228 43L203 74L247 91L199 99L214 122L173 94L151 110Z",
+  "tailPath": "M281 75L254 28L282 50L306 15L300 48L314 47ZM279 17L289 26L277 40L271 25Z"
+ }
+}
