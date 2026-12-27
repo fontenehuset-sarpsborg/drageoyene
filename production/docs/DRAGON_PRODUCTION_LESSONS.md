@@ -5,6 +5,21 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Følg tekstursømmene gjennom iris. Ved flere øyer, flytt sammenfallende punkter likt i hvilekoordinater. Knytt øyeakse, lokkfarge og portrettutsnitt til nøyaktig eksport. Test med blikket tilbake i ro, også etter spoling.</summary>
+<p>På Classic Baby og Juvenile v2 ga forskyvning i teksturen hakk ved sømmene. Med lokal øyeakse var hvilebildet pikselidentisk med originalen i Mesa og ingen lyse punkter sto igjen i de fire målte øyefeltene ved blunk.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Finn ut om brynet er separat eller del av pannen. Flytt hele skallet når det er separat. Ved felles overflate, fordel bevegelsen mykt og mål både enkeltkanter og hele ansiktet ved maksimalt utslag.</summary>
+<p>I skvett på Juvenile v2 strakte én kant seg 2,016 ganger. En bredere overgang fra 0,066 til 0,081 ga en topp på 1,878 ved 96 Hz. Dette er mål for dette hodet.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Se etter faktisk munnrom i et snitt først. Mål hengslet og følg leppebuen. Flytt bare nødvendige hodevekter til kjeven. Fest overtennene i ganen og kontroller lukket smil, maksimal åpning og treff på den endelige filen.</summary>
+<p>Classic Baby og Juvenile v2 beholdt grunnmalingen. Kjevene åpnet 18° og 19° ved 31 prosent og lukket ved treff på 46 prosent. Ingen selvkryss innen hvert skall på 1 326 tidspunkter per modell. Kontroller tannfarge på nytt ved hudbytte.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Se opp under kroppen og prøv fargene på innsiden av munnen. Avgrens en fargerettelse til de aktuelle områdene på modellen. Kontroller den ferdige GLB-filen på nytt.</summary>
 <p>Juvenile hadde tydelig cyan på innsiden av bakleggene og i munnen. Ved 78 UV-prøver per trekant falt antall tydelige treff fra 10 816 på originalen til null i begge statiske forhåndsvisningene. Dette fargekriteriet gjelder den røde Classic.</p>
 </details>

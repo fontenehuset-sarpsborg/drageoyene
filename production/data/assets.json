@@ -545,6 +545,104 @@
       }
     },
     {
+      "id": "classic-baby-base",
+      "version": 2,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "baby",
+      "variant": "base",
+      "length": 2,
+      "file": {
+        "sha256": "9b4c03d25fff8d0fcbd6522cb9838ca8c0bfa7f9d49a10bb2d67e7bf84629d30",
+        "bytes": 1771252
+      },
+      "source": {
+        "sha256": "ee05152f2d954e53a760139594dd3244ebd53af8b0def59c2426a2f618a54198"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 14600,
+      "walkSpeed": 0.271,
+      "expressions": [
+        {
+          "label": "Undrende",
+          "clip": "curious",
+          "at": 0.48
+        },
+        {
+          "label": "Lytter",
+          "clip": "curious",
+          "at": 0.22
+        },
+        {
+          "label": "Skvett",
+          "clip": "startle",
+          "at": 0.24
+        },
+        {
+          "label": "Fokus",
+          "clip": "bite",
+          "at": 0.31
+        },
+        {
+          "label": "Treff",
+          "clip": "bite",
+          "at": 0.46
+        },
+        {
+          "label": "Blunk",
+          "clip": "idle",
+          "at": 0.325
+        }
+      ],
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "curious",
+          "seconds": 3,
+          "loop": false
+        },
+        {
+          "name": "startle",
+          "seconds": 1.5,
+          "loop": false
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ],
+      "review": {
+        "key": "classic-baby-base@2",
+        "sha256": "9b4c03d25fff8d0fcbd6522cb9838ca8c0bfa7f9d49a10bb2d67e7bf84629d30",
+        "author": "ChatGPT · Classic Evolution",
+        "reviewer": "finaleyes",
+        "attempts": 2,
+        "status": "approved",
+        "technical": true,
+        "visual": true,
+        "reason": "Rundt hode, melketann og smil holder formen når Baby titter opp og legger hodet på skakke. Blikk og tann leses best i nærbilde. Egne ansiktsdeler overlapper hodet ved festene.",
+        "evidence": "Seks klipp mot v1 og stilark i Three.js. Blunk, tre bittvinkler og helfigur. 1 326 målinger ved 96 Hz uten selvkryss i hvert skall, 539 gjentatt uavhengig. Største kantstrekk 1,931 × hvile. Ingen glTF-feil. 2K gjenstår på telefon."
+      }
+    },
+    {
       "id": "classic-young-base",
       "version": 1,
       "status": "draft",
@@ -598,6 +696,104 @@
         "attempts": 1,
         "reason": "Langbeint, slank ungdrage med større vinger. Fargen på bakbeina er rettet. Godkjent for bevegelsesprøven. Bitt viser utfall med lukket munn. Full flyging og ansikt gjenstår.",
         "evidence": "Fire klipp sammenlignet med stilark og kropp B. 604 posisjoner ved 96 Hz uten selvkryss i hvert skall. Vingen møter kinnfinnen i profil. Prøv mer luft i hvile. 2K venter på mobilmåling."
+      }
+    },
+    {
+      "id": "classic-young-base",
+      "version": 2,
+      "status": "draft",
+      "architecture": "classic",
+      "family": "quadruped-winged",
+      "stage": "young",
+      "variant": "base",
+      "length": 3.5,
+      "file": {
+        "sha256": "0df778e4eafb90fe56fe4006ed99f8d647d92bbd9e98f9f505c921097e535f92",
+        "bytes": 1706320
+      },
+      "source": {
+        "sha256": "f1484e132a6dc51a196e152c617888a7b4ce9ae8428ef80a1a0ba05b21adac1c"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 13450,
+      "walkSpeed": 0.554,
+      "expressions": [
+        {
+          "label": "Undrende",
+          "clip": "curious",
+          "at": 0.48
+        },
+        {
+          "label": "Lytter",
+          "clip": "curious",
+          "at": 0.22
+        },
+        {
+          "label": "Skvett",
+          "clip": "startle",
+          "at": 0.24
+        },
+        {
+          "label": "Fokus",
+          "clip": "bite",
+          "at": 0.31
+        },
+        {
+          "label": "Treff",
+          "clip": "bite",
+          "at": 0.46
+        },
+        {
+          "label": "Blunk",
+          "clip": "idle",
+          "at": 0.325
+        }
+      ],
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "curious",
+          "seconds": 3,
+          "loop": false
+        },
+        {
+          "name": "startle",
+          "seconds": 1.5,
+          "loop": false
+        },
+        {
+          "name": "walk",
+          "seconds": 1.167,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.083,
+          "loop": false,
+          "hitAt": 0.46
+        },
+        {
+          "name": "flap",
+          "seconds": 1,
+          "loop": true
+        }
+      ],
+      "review": {
+        "key": "classic-young-base@2",
+        "sha256": "0df778e4eafb90fe56fe4006ed99f8d647d92bbd9e98f9f505c921097e535f92",
+        "author": "ChatGPT · Classic Evolution",
+        "reviewer": "finaleyes",
+        "attempts": 2,
+        "status": "approved",
+        "technical": true,
+        "visual": true,
+        "reason": "Slankere hode og raskere retur gir et annet uttrykk enn Baby. To små tenner, blikk og bryn holder ved bitt og skvett. Se tennene i nærbilde. Mykere overgang i pannen reduserte lokal strekk.",
+        "evidence": "Seks klipp mot v1 og stilark i Three.js. Blunk, tre bittvinkler og helfigur. 1 326 målinger ved 96 Hz uten selvkryss i hvert skall, 539 gjentatt uavhengig. Største kantstrekk 1,878 × hvile. Ingen glTF-feil. 2K gjenstår på telefon."
       }
     },
     {

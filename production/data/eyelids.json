@@ -51,5 +51,27 @@
     "color": "#ce422c",
     "gaze": true,
     "browMotion": true
+  },
+  "9b4c03d25fff8d0fcbd6522cb9838ca8c0bfa7f9d49a10bb2d67e7bf84629d30": {
+    "center": [0.705, 1.295],
+    "side": 0.248,
+    "radii": [0.186, 0.145],
+    "slope": -0.09,
+    "color": "#ed2416",
+    "gaze": true,
+    "browMotion": true,
+    "portrait": [0.57, 1.33, 0.61],
+    "socket": [0.54, -0.84, 0.34, 0.06]
+  },
+  "0df778e4eafb90fe56fe4006ed99f8d647d92bbd9e98f9f505c921097e535f92": {
+    "center": [1.498, 2.135],
+    "side": 0.205,
+    "radii": [0.155, 0.093],
+    "slope": -0.29,
+    "color": "#eb2919",
+    "gaze": true,
+    "browMotion": true,
+    "portrait": [1.32, 2.12, 0.58],
+    "socket": [0.65, -0.76, 0.36, 0.08]
   }
 }

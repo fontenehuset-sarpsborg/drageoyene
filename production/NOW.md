@@ -6,11 +6,11 @@ Oppdatert 27. desember 2026. Høyst 80 linjer. Git har historikken.
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
-Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
+Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte voksne Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
 
 ## Sist levert
 
-- [Baby og Juvenile](docs/CLASSIC_EVOLUTION.md) har hver sin kropp og 41 bein. Playground v1 har hvile, gange, utfall og vingeslag på bakken. Sjekk 2K på telefon. [Produksjonsstandarden](docs/DRAGON_PRODUCTION_STANDARD.md) og erfaringsloggen gjelder begge assistenter.
+- [Classic Evolution 2.0](docs/CLASSIC_EVOLUTION.md#oppskrift-for-neste-drage) gir Baby og Juvenile egne kjever, tenner, bryn, blikk, blunk og seks klipp på bakken. Begge v2 er prøvd i 1 326 posisjoner hver. finaleyes har vurdert begge i samme lys mot v1. Privat oppskrift i rigged/2026-12-27-classic-personality. [Produksjonsstandarden](docs/DRAGON_PRODUCTION_STANDARD.md) gjelder begge assistenter.
 - [Elementer 1.0](docs/ELEMENTS.md) i [Dev Studio](docs/DEVELOPMENT_CENTER.md) er et utkast for 18 typer og 171 profiler. Utseende viser formskisser. Classic viser Ild, Damp og Ild + Damp i 3D på samme v8. De 48 kandidatene og 15 anbefalingene er fortsatt tilgjengelige. Spill og eiersvar er urørt.
 - **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Utgangspunktet var en egen prøve utenfor Studio.
 - Studio viser delingsstatus, egne køer for AI-svar og modellvurdering og retur til riktig bygg og nivå. Test med syntetiske data i qa/studio-flow-mobile.cjs.
@@ -51,9 +51,9 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Neste oppgave
 
-**Classic · Ansikt på Baby og Juvenile.** Sammenlign begge v1 i Playground. Prøv egen kjeve, tenner, øyne, smil og blunk på samme modell. Se særlig overgangen fra underleppen til halsen på Baby og avstanden mellom kinnfinne og vinge i profil på Juvenile. Sjekk nye eksporter ved 96 Hz. Deretter flukt, haleflamme og fester. Vekst 2.14 og Adult v8 beholdes. Ingen flere Tripo-forsøk er avtalt.
+**Classic · Flystart, svev og landing.** Begynn med Baby v2 på samme ressurs. Mål klaring fra vinger til kinn, lår og bakke før du overfører bevegelsen til Juvenile v2. Bevar blikk, kjeve og reaksjoner ved klippbytte. Prøv landing ved 96 Hz og sammenlign med Adult v8. Senere følger haleflamme og fester for Species Creator. Ingen flere Tripo-forsøk er avtalt.
 
-<!-- review classic-baby-base idle 0 -->
+<!-- review classic-baby-base curious 48 -->
 
 Test også 2K mot 1K med ti ulike drager på telefon før vi velger en felles teksturstørrelse. Ingen versjon er endelig godkjent for spillet.
 

@@ -3,7 +3,7 @@
 // is what a phone can afford.
 import * as T from 'three'
 import {flightRoute,isAirClip} from '../../production/apps/playground/flight'
-import {attachFace} from '../../production/apps/playground/face'
+import {attachFace,portraitFrame} from '../../production/apps/playground/face'
 import eyes from '../../production/data/eyelids.json'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {makeDragon} from '../lab/bloodline/dragon'
@@ -13,7 +13,7 @@ import {facts} from './facts'
 import {dispose,type Opened} from './files'
 
 export type Source=({type:'file'}&Opened)|{type:'dragon',id:string,stage:number,small?:boolean}|{type:'building',id:string,level?:number}
-type Pane={portraitY:number,blink?:ReturnType<typeof attachFace>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
+type Pane={framing:ReturnType<typeof portraitFrame>,blink?:ReturnType<typeof attachFace>,root:T.Object3D,home:T.Group,box:T.Box3,size:T.Vector3,centre:T.Vector3,names:string[],length:(n:string)=>number,play:(n:string|null,t:number)=>void,own:boolean,helpers:T.Object3D[],bones:number,saved:Map<T.Mesh,T.Material|T.Material[]>,facts:ReturnType<typeof facts>,free:()=>void}
 export const views:Record<string,[number,number]>={threequarter:[35,12],front:[0,0],back:[180,0],left:[-90,0],right:[90,0],top:[0,89.9],under:[0,-60]}
 // "Fly", "Flight" and "flight_loop" are the same movement in two files.
 const moves:[string,RegExp][]=[['strike',/strike|attack|bite|angrep/i],['flight',/fl(y|ight)|glide|hover/i],['walk',/walk|gå\b/i],['idle',/idle|rest|stand|hvile/i]]
@@ -53,7 +53,7 @@ export function createInspector(){
     s.add(sky,sun,sun.target,rim,floor,grid);return {s,sky,sun,rim,floor,grid}
   })
   function open(source:Source,rigHash?:string):Pane{
-    let portraitY=3.12
+    let framing=portraitFrame()
     let blink:ReturnType<typeof attachFace>|undefined
     let root:T.Object3D,play:Pane['play']=()=>{},list:string[]=[],length=(_:string)=>1,own=false,free=()=>{}
     if(source.type==='file'){
@@ -62,7 +62,7 @@ export function createInspector(){
       if(rigHash&&Object.hasOwn(eyes,rigHash)){
         const profile=eyes[rigHash as keyof typeof eyes]
         // Leave room for the lower jaw, measured from the painted eyes in the bind pose.
-        if('center' in profile)portraitY=profile.center[1]-.105
+        framing=portraitFrame(profile)
         blink=attachFace(root,profile)
         free=()=>{blink?.dispose();dispose(root)}
       }
@@ -87,7 +87,7 @@ export function createInspector(){
     // Inside the same group, so they grow with the model.
     home.add(...helpers)
     if(bones){const k=new T.SkeletonHelper(root);k.name='bones';(k.material as T.LineBasicMaterial).depthTest=false;helpers.push(k)}
-    return {portraitY,blink,root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
+    return {framing,blink,root,home,box,size:box.getSize(new T.Vector3()),centre:box.getCenter(new T.Vector3()),names:list,length,play,own,helpers,bones,saved:new Map(),facts:known,free}
   }
   function drop(i:number){const p=panes[i];if(!p)return;look(p,true);scenes[i].s.remove(p.home,...p.helpers);for(const x of p.helpers)(x as any).dispose?.();p.free();panes[i]=null}
   // Swap materials for the wire and clay views, and always hand the own ones back.
@@ -148,9 +148,9 @@ export function createInspector(){
         const skin=p.root.getObjectByProperty('isSkinnedMesh',true) as T.SkinnedMesh
         const {bones,boneInverses}=skin.skeleton,index=bones.findIndex(x=>x.name==='head')
         if(index>=0){
-          centre.set(2.2,p.portraitY,0).applyMatrix4(skin.bindMatrix).applyMatrix4(boneInverses[index]).applyMatrix4(bones[index].matrixWorld)
-          frame=max(1.02,1.26/ratio)*p.home.scale.x
-          dist=frame/half+.25
+          centre.set(p.framing.x,p.framing.y,0).applyMatrix4(skin.bindMatrix).applyMatrix4(boneInverses[index]).applyMatrix4(bones[index].matrixWorld)
+          frame=max(1.02,1.26/ratio)*p.home.scale.x*p.framing.scale
+          dist=frame/half+.25*p.framing.scale
         }
       }
       const look=centre.add(right.multiplyScalar(pan.x*r)).add(up.multiplyScalar(pan.y*r)),cam=set.projection==='ortho'?flat:eye

@@ -2,6 +2,33 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "calibrate-age-eyes",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["blunk", "blikk", "iris", "texture", "tekstursøm", "øyne", "portrett", "baby", "juvenile"],
+      "lesson": "Følg tekstursømmene gjennom iris. Ved flere øyer, flytt sammenfallende punkter likt i hvilekoordinater. Knytt øyeakse, lokkfarge og portrettutsnitt til nøyaktig eksport. Test med blikket tilbake i ro, også etter spoling.",
+      "evidence": "På Classic Baby og Juvenile v2 ga forskyvning i teksturen hakk ved sømmene. Med lokal øyeakse var hvilebildet pikselidentisk med originalen i Mesa og ingen lyse punkter sto igjen i de fire målte øyefeltene ved blunk.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "measure-brow-stretch",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["bryn", "øyenbryn", "ansikt", "mimikk", "panne", "skvett", "strekk", "young"],
+      "lesson": "Finn ut om brynet er separat eller del av pannen. Flytt hele skallet når det er separat. Ved felles overflate, fordel bevegelsen mykt og mål både enkeltkanter og hele ansiktet ved maksimalt utslag.",
+      "evidence": "I skvett på Juvenile v2 strakte én kant seg 2,016 ganger. En bredere overgang fra 0,066 til 0,081 ga en topp på 1,878 ved 96 Hz. Dette er mål for dette hodet.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "trace-jaw-through-bite",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["kjeve", "tenner", "smil", "bitt", "gane", "underleppe", "juvenile", "baby"],
+      "lesson": "Se etter faktisk munnrom i et snitt først. Mål hengslet og følg leppebuen. Flytt bare nødvendige hodevekter til kjeven. Fest overtennene i ganen og kontroller lukket smil, maksimal åpning og treff på den endelige filen.",
+      "evidence": "Classic Baby og Juvenile v2 beholdt grunnmalingen. Kjevene åpnet 18° og 19° ved 31 prosent og lukket ved treff på 46 prosent. Ingen selvkryss innen hvert skall på 1 326 tidspunkter per modell. Kontroller tannfarge på nytt ved hudbytte.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-check-shaded-surfaces",
       "date": "2026-12-27",
       "kind": "worked",

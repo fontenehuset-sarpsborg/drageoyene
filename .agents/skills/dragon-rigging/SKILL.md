@@ -4,12 +4,12 @@ description: Give a finished Dragon Isles dragon mesh a skeleton, weights, socke
 metadata:
   status: experimental
   area: dragons
-  triggers: "young, juvenile, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
-  docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md"
+  triggers: "young, juvenile, adult, voksen, vekst, growth, aldersstadium, kroppsspråk, rigg, skjelett, bein, beina, beinet, animasjon, animer, beveg, gange, løping, løpe, hopp, føtte, foten, glir, hull i, folde, vinge, wing, klipp, blender, landemerke, vekter, munn, munnen, munnhule, bitt, kjeve, blunk, øyelokk, bryn, øyenbryn, ansikt, blikk, teeth, expression, portrait, baby, ungdrage, playground, rig, rigge, rigging, skeleton, bone, bones, animat, clip, clips, walk, walking, sliding, feet, jaw, blink, eyelid, glb"
+  docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/ASSET_STANDARD.md production/docs/DRAGON_FACTORY.md production/docs/CLASSIC_EVOLUTION.md"
   norsk: "Gi en drage skjelett og bevegelser, kontrollere filen og vise den i Playground."
   evidence: "Classic, Titan and Strider rigged with one set of clips in 10 to 15 seconds each. An independent run gave identical files."
-  limits: "Tested on four-legged winged bodies. Classic v8 has a jaw and flight. Separate younger bodies are unproven. Strider v2 still has wing collisions."
-  evaluated: "2026-12-26"
+  limits: "Tested on four-legged winged bodies. Classic v8 has a jaw and flight. Baby and Juvenile v2 have separate bodies, six grounded clips and calibrated faces. Flight and mobile cost on these two remain untested. Strider v2 still has wing collisions."
+  evaluated: "2026-12-27"
 ---
 
 # Rigging a dragon
@@ -35,6 +35,10 @@ For repaired wing roots, export a separate candidate with `--collar` and run `py
 2. Copy the landmark file of the closest body in `data/rigs/` and move the points. Joints lie in the middle of the limb, not on the skin. Only the left side is written.
 3. Run it. `bones_inside` was 1.00 for all three good ones and 0.40 for one that was turned around.
 4. **Look at every picture.** Titan once had a hole in its neck while every test was green.
+
+## A new face
+
+Follow the [age and expression checklist](../../../production/docs/CLASSIC_EVOLUTION.md#oppskrift-for-neste-drage) before copying any parameters. Inspect the palate, brow islands and iris seams. Keep jaw, brow shapes and reaction timing in the GLB. Calibrate the eye profile and portraitFrame for the exact export. Test manual blinking, seek, neutral reset and full-body readability in the viewer. The private archive includes a verified rebuild of the two Classic faces.
 
 ## A clip
 

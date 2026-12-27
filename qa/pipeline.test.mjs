@@ -4,9 +4,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {analyse,openGLB} from '../docs/development-center/pipeline/gltf.mjs'
+import {rejudge} from '../docs/development-center/pipeline/intake.mjs'
 import {validate} from '../docs/development-center/pipeline/validate.mjs'
 import {profileFor,profiles,categories,limits} from '../docs/development-center/pipeline/categories.mjs'
-import {group,versionsFor,newest,playgroundLink,statusOf,refresh,architectures,assetLab,statuses} from '../docs/development-center/pipeline/model.mjs'
+import {reportOf,group,versionsFor,newest,playgroundLink,statusOf,refresh,architectures,assetLab,statuses} from '../docs/development-center/pipeline/model.mjs'
 import {buildJob} from '../docs/development-center/pipeline/job.mjs'
 import {assetPages,assetData} from '../docs/development-center/pipeline/ai.mjs'
 import {openWorkspace,memoryDriver,clean,filesOf} from '../docs/development-center/workspace.mjs'
@@ -171,6 +172,39 @@ test('legal but unusual files are read, and unusable ones are caught',async()=>{
 })
 test('a dragon of the wrong size gets a warning with the right factor',async()=>{
   const r=await check(tri());assert.match(r.findings.find(f=>f.id==='scale').text,/6 ganger større/);assert.equal((await check(real)).findings.find(f=>f.id==='scale').level,'passed')
+})
+
+test('only registered Classic age rigs use their own body length, even after rechecking limits',async()=>{
+  const catalogue=JSON.parse(readFileSync(new URL('../production/data/assets.json',import.meta.url))).assets
+  const ws=await openWorkspace(memoryDriver()),seed=await check(tri())
+  async function scale(age,x,patch={},bones=42){
+    const record={lab:'assets',category:'architecture',arch:'classic',age,productionKey:'classic-'+age+'-base@2',
+      files:[{hash:hash('a'),ext:'glb',role:'model'}],...patch}
+    const v=await ws.save('version',record)
+    const animations=['idle','walk','bite','flap'].map(name=>({name,seconds:1}))
+    const facts={...seed.facts,animations,bones,box:{min:[-x/2,0,-1],max:[x/2,2,1],size:[x,2,2],exact:true}}
+    await ws.save('evidence',{lab:'assets',version:v.id,kind:'auto',result:'pass',content:await contentHash(v),report:{...seed,facts}})
+    await refresh(ws)
+    assert.equal(await rejudge(ws,v,v.category),true)
+    await refresh(ws)
+    const {findings}=reportOf(ws,v)
+    if(bones)assert.equal(findings.some(f=>f.id==='moves'),!record.productionKey,'rechecking must keep the original clip requirements')
+    return findings.find(f=>f.id==='scale')
+  }
+  for(const age of ['baby','young']){
+    const rigs=catalogue.filter(m=>m.id==='classic-'+age+'-base')
+    assert.ok(rigs.length)
+    for(const m of rigs){
+      const result=await scale(age,m.length,{productionKey:m.id+'@'+m.version})
+      assert.equal(result.level,'passed')
+      assert.equal(result.limit,m.length)
+    }
+    for(const wrong of [1,6])assert.equal((await scale(age,wrong)).level,'warning')
+  }
+  assert.equal((await scale('baby',2,{},0)).level,'warning')
+  for(const patch of [{productionKey:''},{productionKey:'classic-young-base@2'},{arch:'titan'}])
+    assert.equal((await scale('baby',2,patch)).level,'warning')
+  assert.equal((await scale('adult',2)).level,'warning')
 })
 
 // ---- Made at Tripo, waiting for the owner ----------------------------------

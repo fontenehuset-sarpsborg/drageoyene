@@ -35,13 +35,22 @@ function inWorker(job){
     worker.postMessage(job,[job.bytes.buffer,...[...job.files.values()].map(b=>b.buffer)])
   }))
 }
+// Workers can check a rig offline. qa/pipeline.test.mjs verifies these targets
+// against every Classic age export in production/data/assets.json.
+function versionProfile(ws,v,cat){
+  const profile=profileFor(ws,cat)
+  if(v.productionKey)profile.animations=['idle','walk','bite','flap']
+  if(cat==='architecture'&&v.category===cat&&v.arch==='classic'&&!v.species&&
+    (v.age==='baby'||v.age==='young')&&/^classic-(baby|young)-base@[1-9]\d*$/.exec(v.productionKey)?.[1]===v.age&&
+    v.files?.length===1&&mainFile(v)?.ext==='glb')profile.rigLength=v.age==='baby'?2:3.5
+  return profile
+}
 // The numbers come from the file itself. Then the model is opened for real, as
 // a file can look right on paper and still not be possible to show. "use" gets
 // the opened model, so an import does not have to open it twice.
 export async function control(ws,v,cat,use){
   const format=formatOf(v);if(format==='source')return null
-  const {main,model,beside}=await filesFor(ws,v),profile=profileFor(ws,cat),ext=main.ext
-  if(v.productionKey)profile.animations=['idle','walk','bite','flap']
+  const {main,model,beside}=await filesFor(ws,v),profile=versionProfile(ws,v,cat),ext=main.ext
   const job=async()=>({ext,profile:JSON.parse(JSON.stringify(profile)),bytes:new Uint8Array(await model.arrayBuffer()),files:new Map(await Promise.all([...beside].map(async([n,b])=>[n,new Uint8Array(await b.arrayBuffer())])))})
   let report
   if(format==='direct')try{report=await inWorker(await job())}catch(e){if(e.message!=='worker')throw e;report=await validate(await job())}
@@ -63,7 +72,8 @@ async function keep(ws,v,report){
 // Limits or category changed: the facts are the same, only the verdict is new.
 export async function rejudge(ws,v,cat){
   const old=reportOf(ws,v);if(!old)return false
-  const profile=profileFor(ws,cat);await keep(ws,ws.get(v.id)||v,{...old,...judgeFacts(old.facts,profile,old.bytes),profile:profile.id,limits:Object.fromEntries(Object.keys(old.limits).map(k=>[k,profile[k]]))});return true
+  const current=ws.get(v.id)||v,profile=versionProfile(ws,current,cat)
+  await keep(ws,current,{...old,...judgeFacts(old.facts,profile,old.bytes),profile:profile.id,limits:Object.fromEntries(Object.keys(old.limits).map(k=>[k,profile[k]]))});return true
 }
 // What the model is said to be follows versions the owner has not approved.
 export async function describe(ws,id,patch){

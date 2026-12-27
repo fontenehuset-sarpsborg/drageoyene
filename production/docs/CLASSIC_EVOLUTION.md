@@ -1,4 +1,8 @@
-# Classic Evolution Concept 1.0
+# Classic Evolution · fra konsept til uttrykk
+
+**[Åpne Baby og Juvenile v2 sammen](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2)** eller gå til [arbeidsoppskriften](#oppskrift-for-neste-drage). Begge er testversjoner. Nærbildet følger hodet. I helfigur får begge samme plass i bildet, slik at du kan sammenligne proporsjoner og kroppsspråk.
+
+## Konsept 1.0
 
 **Egne 3D-kropper er tilgjengelige i Playground.** Det private bildet «Classic Evolution · Baby, Young og Adult» ligger under Inspirasjon i Dev Studio. Der kan eieren markere et punkt i bildet. Utkast 2 er en konseptillustrasjon. [Classic 2.14](CLASSIC_GROWTH.md) er fortsatt den separate, bevegelige prøven på v8. Voksenmodellen er uendret.
 
@@ -33,7 +37,7 @@ Bildesettene ligger i den private mappen under `workspace/version` med navnene `
 3. Ved bestått kontroll og eget svar på Juvenile, gjør samme prøve for Juvenile. Se særlig på de lange beina, brystbredden, knevinkelen og vingefestet. Ingen betalt ny runde er avtalt.
 4. Etter godkjent grunnlag følger egne mål, vekting, øyne og kjeve. Prøv samme bevegelser med tilpasset tempo og bakkekontakt, én oppskrift og ulike fester for horn og hale. Sammenlign med Adult og 2.14. Behold de tidligere modellene.
 
-## To nye 3D-kropper · 27. desember 2026
+## To nye 3D-kropper · v1 · 27. desember 2026
 
 Åpne [Baby og Ungdrage sammen](../../docs/development-center/index.html#playground/classic-baby-base@1?mot=classic-young-base@1) i Playground. Velg «Gå» eller «Vingeslag» og dra tidslinjen. Prøv også [Ungdrage mot Adult v8](../../docs/development-center/index.html#playground/classic-young-base@1?mot=classic-adult-base@8). Ungdrage, Young og Juvenile er samme stadium. Vekst 2.14 beholder den tidligere sammenligningen med én voksenmodell.
 
@@ -54,8 +58,63 @@ I Asset Pipeline finnes original og bearbeidet kropp under utviklingsstadiene. V
 - **Baby.** Lukket fire små spalter, justerte bakpotene og ga vingene plass over lårene. Første riggeksport hadde 204 åpne kanter på fem separate ansiktsdeler. Andre fikk tette baksider, men enkelte trekanter krysset hverandre i underleppen, bakpotene og ved vingeroten. Tredje bevarte kontrollert triangulering, senket løftet av bakpotene og justerte vingebanen. De separate ansiktsdelene overlapper fortsatt hodet ved festet.
 - **Juvenile.** Lukket seks spalter, glattet 20 punkter ved bakklørne, flyttet vingene bakover og justerte kontakten med bakken. Rettet blå områder i munnen og på innsiden av bakbeina. Beholdt lange legger, smalt bryst og større vinger. Første riggeksport besto.
 
-### Hva tåler de nå?
+### Hva tålte første versjon?
 
 Begge bruker de samme fire klippene med egne leddmål, vekter og utslag. Stilkontrolløren sammenlignet GLB-filene med B i flere vinkler. En annen kontrollør prøvde 154 nøkkelposisjoner og 450 mellomposisjoner per eksport ved 96 målinger i sekundet. Ingen selvkryss i kroppen eller i hver enkelt ansiktsdel ved disse målepunktene. Beina går under bakken med mindre enn 0,08 prosent av kroppslengden på det meste.
 
-«Bitt» viser et utfall med lukket munn. Flystart, svev, landing, bevegelig kjeve, blunk, utskiftbare deler og levende haleflamme gjenstår. Kraftigere nedsving og tette vingefolder krever ny kontroll før bruk. Ta vare på materialmasker, rene leddnavn og egen passform per alder i Species Creator. Bruk [arbeidsflyten](DRAGON_PRODUCTION_STANDARD.md) og kontroller alltid eksporten i tillegg til arbeidsfilen.
+«Bitt» viste et utfall med lukket munn i v1. Da gjensto blant annet kjeven og blunket. Kraftigere nedsving og tette vingefolder krever ny kontroll før bruk. Ta vare på materialmasker, rene leddnavn og egen passform per alder i Species Creator. Bruk [arbeidsflyten](DRAGON_PRODUCTION_STANDARD.md) og kontroller alltid eksporten i tillegg til arbeidsfilen.
+
+## Classic Evolution 2.0 · personlighet og uttrykk
+
+Baby prøver å forstå det den ser. Blikket leder bevegelsen, ett bryn går opp og hodet blir liggende på skakke. Juvenile sikter inn lyden raskere og finner tidligere tilbake til hvile. I begge klipp beveger nakke og hale seg sammen med hodet. Originalsmilet og malingen fra v1 er beholdt.
+
+Prøv «Undrende» og «Skvett» i [sammenligningen](../../docs/development-center/index.html#playground/classic-baby-base@2?mot=classic-young-base@2). Spill så «Bitt» fra «Fokus» til «Treff». Se først på munnen i nærbilde og deretter på silhuetten. Sammenlign også [Baby før og etter](../../docs/development-center/index.html#playground/classic-baby-base@1?mot=classic-baby-base@2) og [Juvenile før og etter](../../docs/development-center/index.html#playground/classic-young-base@1?mot=classic-young-base@2).
+
+| Måling i v2 | Baby | Juvenile |
+| --- | ---: | ---: |
+| Lengde langs X i hvile | 2,0 | 3,5 |
+| Trekanter / ledd | 14 600 / 42 | 13 450 / 42 |
+| Kjevens dreiepunkt i GLB, X og Y | 0,554 og 1,027 | 1,409 og 1,939 |
+| Åpning i bittet | 18° | 19° |
+| Tenner | Én melketann | To små hoggtenner |
+| Bryn | Egne lukkede former | Del av pannen |
+| Største målte kantlengde mot hvile | 1,931 × | 1,878 × |
+
+«Hvile» varer i seks sekunder, «Nysgjerrig» i tre og «Skvett» i halvannet. Begge beholder gange, vingeslag på bakken og bitt. Klippene og de tre formene for bryn følger GLB-en. Blikk, blunk og kamerautsnitt legges på av Studio og Playground. En ekstern GLB-viser viser derfor bare deler av ansiktsarbeidet.
+
+## Oppskrift for neste drage
+
+Start med [produksjonsstandarden](DRAGON_PRODUCTION_STANDARD.md). Velg den siste prøven av samme ressurs. Kontroller eierens svar før gjenbruk av materiale i en annen ressurs. Teknikk og kontroller kan gjenbrukes med nye mål.
+
+| Trinn | Dette kan brukes igjen | Dette må måles eller avgjøres på nytt |
+| --- | --- | --- |
+| Stil og referanser | Familie på samme grunnlinje, svarte silhuetter i 65 px, fire enkeltbilder per alder | Familietrekk, hodeandel, frie bein, avstand fra vinge til kinn og hale sett fra alle sider |
+| Kilde og overflate | Arkiver original, kontroller trådnett og ren form, sammenlign faktisk eksport med original i samme lys | Åpne kanter, separate skall, reell topologi, sømmer og lesbarhet i 1K og 2K |
+| Bevegelse | Samme leddnavn, klippnavn, fase og treffhendelse innen familien | Hvilelengde, leddposisjoner, vekter, skrittlengde, vingebane og kontakt med bakken |
+| Ansikt | Kjeve under hode, tre brynformer, blikk før hode, ny profil knyttet til filen | Munnrom, leppebue, tannfeste, dreiepunkt, øyeakser, brynform og portrett |
+| Levering | Før/etter i samme vinkel, testfil, målte data, uavhengig kontroll og historikk | Feil, justeringer, verdier ved ytterstillinger, risiko og neste forsøk |
+
+### Bygg ett ansikt om gangen
+
+1. **Se gjennom munnen i profil.** Finn gane, tunge og underleppe i et snitt. Ved en malt strek trengs først et hulrom. Begge Classic-kroppene hadde plass. Flytt kun aktuelle hodevekter til kjeven. Gi punkter på begge sider av samme tekstursøm lik vekt. La tenner følge overkjeven. Kontroller lukket smil, maksimal åpning rundt 31 % og lukking ved treff på 46 % i disse to bittene.
+2. **Velg brynmetode.** Flytt begge sider av et separat bryn sammen. På en hel panne må bevegelsen avta mykt før iris og tinning. Prøv venstre, høyre og fokus hver for seg. Juveniles første skvett strakte én kant 2,016 ganger. Vi utvidet overgangen fra 0,066 til 0,081 modellenheter og målte 1,878 ganger etterpå. Bruk forholdet til hvile for å lokalisere problemet.
+3. **Undersøk øynene før du flytter blikket.** Når iris krysser flere teksturøyer, kan en forskyvning i bildet hente farge fra et annet sted. Bruk da en lokal akse langs øyet og flytt sammenfallende punkter likt i hvilekoordinater. Mål sentrum, dybde, helning og radier. Still inn lokkfarge, pupillsenter og portrett i [øyefilene](../data/eyelids.json) under den ferdige filens SHA-256. Kontroller begge sider. La nærbildet følge hodet.
+4. **Lag én tydelig reaksjon.** Bestem hva dragen oppdager og når den roer seg. Juster rekkefølge og utslag i blikk, bryn, nakke, kjeve og hale. Hold første og siste positur nøytral. Prøv stillbilder, vanlig fart og spoling før og etter klippbytte. Hvis et uttrykk krever nærbilde, gi kroppen en lesbar bevegelse i tillegg.
+5. **Sjekk eksporten.** Sammenlign med forrige fil forfra og på skrå. Bruk identisk lys og kamera. Se hele figuren i liten størrelse, deretter munn og øyne. Prøv manuell blunk i pause. Spol i begge retninger og sjekk at utgangspunktet kommer tilbake. Ved hudbytte må tannfarge, munnhule, øyelokk og bryn testes på nytt.
+
+### Gjenta og dokumenter kontrollen
+
+De private oppskriftene ligger i modellarkivet. Start i `rigged/2026-12-27-classic-evolution/Classic-Ages-Rigging-QA.zip` for grunnriggen. For v1 til v2, åpne `rigged/2026-12-27-classic-personality/Classic-Evolution-2.0.zip`. Følg README for å bygge en kopi fra de to v1-filene. Oppskriften sjekker inngang og resultat. Ved en annen kropp må kjeve, masker og innstillinger kalibreres på nytt før bruk.
+
+Kjør fra `production` med eksportene og rapportene i samme private mappe.
+
+```sh
+npm run assets -- "$MODELS"
+npm run playground -- "$MODELS" private/playground.html
+node --test test/face.test.ts
+npm run check
+```
+
+Vi målte 1 326 tidspunkter per fil ved 96 Hz uten selvkryss inne i hvert skall. Baby har tilsiktet overlapp mellom ansiktsdeler og hode. Kontrollen omfatter skjelett og bryn i GLB. Blikk og blunk ble testet i viseren, der 24 bilder var identiske etter spoling frem og tilbake. Ingen lyse punkter var synlige i de fire målte øyefeltene ved fullt blunk. En annen agent gjentok 539 posisjoner per eksport og vurderte uttrykkene mot stilarket og v1.
+
+Lagre for hver ny revisjon hvilken fil som ble prøvd, hva som så feil ut, hva som ble endret, målingen før og etter, bilder i samme utsnitt, uavhengig vurdering og gjenværende spørsmål. Her gjenstår blant annet 2K mot 1K på telefon, flystart, svev, landing, haleflamme og fester. Behold Adult v8 og vekstprøven som sammenligning.
