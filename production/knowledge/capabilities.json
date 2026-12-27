@@ -78,6 +78,13 @@
       "kind": "service",
       "status": "Brukes",
       "reason": "Privat arbeidsflyt for modellfiler; ikke en kilde til nye spillregler."
+    },
+    {
+      "name": "Three.js",
+      "url": "https://github.com/mrdoob/three.js",
+      "kind": "library",
+      "status": "Brukes",
+      "reason": "Aktiv 3D-motor, låst til 0.180.0; kildevurderingen overvåker en eventuell oppgradering."
     }
   ],
   "usage": [
