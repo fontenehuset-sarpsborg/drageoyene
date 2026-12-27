@@ -153,6 +153,60 @@ async function main() {
       assert.equal((await now()).recipe.values.chest, 0, 'the lock was lost in the reload')
       log('locks and the tie to the saved dragon survive a reload')
     }
+    if (ids.includes('adult-parts')) {
+      // Another age while the line is up, and turning the phone.
+      await page.click('[aria-label="Før og etter"]')
+      for (const id of ['baby', 'adult-parts', 'young']) {
+        await page.selectOption('.age select', id)
+        await page.waitForFunction((x) => app.stage.profile?.id === x && !app.ui.busy, id)
+        assert.equal(await page.locator('.empty').isVisible(), false)
+      }
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.waitForTimeout(200)
+      const lines = await page.evaluate(() => [
+        app.stage.versus.split * innerWidth,
+        document.querySelector('.curtain b').getBoundingClientRect().left + 1.5,
+      ])
+      assert.ok(Math.abs(lines[0] - lines[1]) < 1, `line ${lines}`)
+      await page.click('[aria-label="Før og etter"]')
+      // A copy to the dragon on the screen, undone after the comparison is closed.
+      await page.click('[data-start=original]')
+      const set = () =>
+        page.evaluate(() => {
+          app.stage.run(false)
+          app.stage.seek(0.3)
+          app.stage.still()
+        })
+      await set()
+      const shape = await figure(page)
+      await page.evaluate(() =>
+        app.library.add({
+          name: 'Bred',
+          draft: {
+            size: 0,
+            recipe: {
+              version: 1,
+              profile: 'young',
+              values: { muscle: 0, chest: 1, wingSpan: 0, wingFold: 0 },
+            },
+          },
+        }),
+      )
+      await page.click('text=Mine drager')
+      await page.click('[aria-label="Vis Bred"]')
+      await page.click('text=Sammenlign med dragen din nå')
+      await page.waitForFunction(() => app.stage.versus?.mode === 'stack')
+      await page.click('[data-diff=chest] input')
+      await page.click('text=Kopier til dragen din')
+      await page.waitForFunction(() => app.draft().recipe.values.chest === 1)
+      await page.click('text=Ferdig')
+      await set()
+      assert.notEqual(await figure(page), shape)
+      await page.click('.toast button')
+      await set()
+      assert.deepEqual([(await now()).recipe.values.chest, await figure(page)], [0, shape])
+      log('age changes and turning during before and after, and a copy undone after the comparison')
+    }
     // An age without a model: the code is refused before anything changes.
     const few = await screen(390, 844)
     await few.setInputFiles(
@@ -165,6 +219,26 @@ async function main() {
     await few.click('text=Bruk koden')
     assert.match(await few.locator('.toast').textContent(), /mangler her/)
     assert.equal(await few.evaluate(() => app.ui.age), 'baby')
+    await few.click('[aria-label=Lukk]')
+    // Opened before its model is here: the dragon waits for the file.
+    await few.evaluate(() =>
+      app.library.add({
+        name: 'Venter',
+        draft: {
+          size: 0,
+          recipe: { version: 1, profile: 'young', values: { muscle: 1, chest: 0, wingSpan: 0, wingFold: 0 } },
+        },
+      }),
+    )
+    await few.click('text=Mine drager')
+    await few.click('[aria-label="Vis Venter"]')
+    await few.click('.chip:text-is("Åpne")')
+    await few.setInputFiles(
+      '#model-files',
+      files.filter((f) => /young\.glb/.test(f)),
+    )
+    await few.waitForFunction(() => app.stage.profile?.id === 'young' && !app.ui.busy)
+    assert.equal(await few.evaluate(() => app.stage.inspect().state.values.muscle), 1)
     await few.context().close()
     await page.context().close()
 
@@ -222,6 +296,66 @@ async function main() {
 
     assert.ok(Math.abs((await y()) - start - 0.1) < 1e-5)
     await mod.context().close()
+
+    // A module that owns the mesh, one that fails while it binds, and one that fails while moving.
+    const own = await screen(390, 844)
+    await own.evaluate(() => {
+      const knob = { id: 'x', category: 'body', type: 'range', name: 'x', min: -1, max: 1, neutral: 0 }
+      const base = {
+        version: 1,
+        supports: (p) => p.id === 'baby',
+        features: [knob],
+        attach: () => ({ apply() {} }),
+      }
+      window.bound = 0
+      register({
+        ...base,
+        id: 'a-owner',
+        replaces: ['muscle'],
+        bind({ mesh, profile, bindClassic }) {
+          bound++
+          const c = bindClassic(mesh, profile)
+          if (window.failBind) throw new Error('on purpose')
+          return c
+        },
+      })
+      register({
+        ...base,
+        id: 'shaky',
+        attach: () => ({
+          apply() {},
+          afterPose() {
+            if (window.failPose) throw new Error('on purpose')
+          },
+        }),
+      })
+    })
+    const baby = files.filter((f) => /baby\.glb/.test(f))
+    await own.setInputFiles('#model-files', baby)
+    await loaded(own)
+    await own.click('[data-part=body]')
+    assert.equal(await own.evaluate(() => bound), 1)
+    assert.equal(await own.locator('[data-control="a-owner/x"]').count(), 1)
+    await own.evaluate(() => {
+      window.failPose = true
+      app.stage.step(0.02)
+      app.stage.seek(0.3)
+      app.stage.step(0.02)
+    })
+    await own.waitForFunction(() => !document.querySelector('[data-control="shaky/x"]'))
+    await own.evaluate(() => {
+      window.failBind = true
+    })
+    await own.click('text=Mine drager')
+    await own.click('text=Modellfiler')
+    await own.click('text=Fjern fra denne enheten')
+    await own.waitForFunction(() => !app.stage.profile)
+    await own.setInputFiles('#model-files', baby)
+    await loaded(own)
+    await own.click('[data-part=leg]')
+    await own.locator('[data-control=muscle]').fill('100')
+    assert.equal(await own.evaluate(() => app.stage.inspect().dragon.controller.snapshot().values.muscle), 1)
+    await own.context().close()
     log('a module shapes on top of the model without adding up, and a broken module is switched off')
   }
   async function library() {
@@ -661,6 +795,11 @@ async function main() {
     page = await screen(390, 844)
     assert.match(await page.textContent('.empty'), /Hent dragen din/)
     assert.equal(await page.locator('.panel').isVisible(), false)
+    const [title, bar1] = [
+      await page.locator('.empty h1').boundingBox(),
+      await page.locator('.top').boundingBox(),
+    ]
+    assert.ok(title.y > bar1.y + bar1.height + 40, 'the welcome lies under the buttons')
     await page.setInputFiles('#model-files', {
       name: 'feil.glb',
       mimeType: 'model/gltf-binary',

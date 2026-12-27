@@ -212,10 +212,10 @@ export const clips = {
 export const follows = { takeoff: 'landing', landing: 'takeoff' }
 
 /** A change in words, for a caption. */
-export const inWords = (f, from, to) =>
-  f.type !== 'range'
-    ? `${f.name}: ${show(f, to)}`
-    : ((to > from ? f.more : f.less) ?? `${f.name} ${show(f, to)}`)
+export function inWords(f, from, to) {
+  if (f.type !== 'range' || f.id === 'size') return `${f.name}: ${show(f, to)}`
+  return (to > from ? f.more : f.less) ?? `${f.name} ${show(f, to)}`
+}
 export function show(f, v) {
   if (f.type === 'choice') return f.options.find((o) => o.id === v)?.name ?? '?'
   if (f.type === 'toggle') return v ? 'På' : 'Av'

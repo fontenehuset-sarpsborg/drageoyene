@@ -163,7 +163,11 @@ function natural(v, free, features) {
 
 /** The features a request may touch. */
 export const freeIn = ({ draft, scope = 'all', locks = [] }) =>
-  featuresOf(ageOf(draft)).filter((f) => (scope === 'all' || f.category === scope) && !locks.includes(f.id))
+  featuresOf(ageOf(draft)).filter((f) => {
+    // Size is a choice of its own. It only changes when it is asked for.
+    const asked = f.id === 'size' ? scope === 'size' : scope === 'all' || f.category === scope
+    return asked && !locks.includes(f.id)
+  })
 
 /** Six drafts that differ from each other, or an empty list when all is locked. */
 export function suggest(request, count = 6) {
@@ -233,6 +237,7 @@ const pack = (f, v) =>
 const unpack = (f, n) =>
   f.type === 'range' ? f.min + n / 100 : f.type === 'toggle' ? n === 1 : f.options[n]?.id
 
+const scopes = [...categories.map((c) => c.id), 'size']
 const flags = (list, locks) => {
   const out = []
   for (let i = 0; i < list.length; i += 8)
@@ -260,7 +265,7 @@ export function toCode({ draft, style = 'free', strength = 'medium', scope = 'al
     version,
     profiles.findIndex((p) => p.id === ageOf(draft)),
     styles.findIndex((s) => s.id === style) * 8 + strengths.findIndex((s) => s.id === strength),
-    categories.findIndex((c) => c.id === scope),
+    scopes.indexOf(scope),
     ...[24, 16, 8, 0].map((n) => (seed >>> n) & 255),
     own.length,
     ...values(own),
@@ -315,7 +320,7 @@ export function fromCode(text) {
   const age = profiles[bytes[1]]?.id
   const style = styles[bytes[2] >> 3]?.id
   const strength = strengths[bytes[2] & 7]?.id
-  const scope = categories[bytes[3]]?.id
+  const scope = scopes[bytes[3]]
   if (!age || !style || !strength || !scope) throw wrong()
   const seed = ((bytes[4] << 24) | (bytes[5] << 16) | (bytes[6] << 8) | bytes[7]) >>> 0
   const { own, added } = partsOf(age)

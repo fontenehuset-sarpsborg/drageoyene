@@ -245,6 +245,10 @@ test('one category changes alone, everything locked gives nothing, and styles di
         for (const f of featuresOf('adult-parts'))
           if (!mine.includes(f.id)) assert.equal(D.read(d, f.id), D.read(draft, f.id), `${c.id} ${f.id}`)
   }
+  const sizes = R.suggest({ draft, scope: 'size', seed: 3 })
+  assert.equal(new Set(sizes.map((d) => d.size)).size, 6)
+  assert.ok(sizes.every((d) => d.recipe.values.chest === 0.4))
+  assert.ok(R.suggest({ draft, seed: 3 }).every((d) => d.size === 0))
   const locks = featuresOf('adult-parts').map((f) => f.id)
   assert.deepEqual(R.suggest({ draft, locks, seed: 1 }), [])
   const mean = (style, id) => {
@@ -489,6 +493,31 @@ test('two tabs that change the same dragon lose nothing', async () => {
   const end = (await openLibrary({ store })).get(id)
   assert.deepEqual(end.draft, chest(-0.5))
   assert.deepEqual(end.versions.map((v) => v.draft.recipe.values.chest).toSorted(), [0, 0.5, 1])
+  // Each tab changes its own fact, and both stay.
+  a.describe(id, { name: 'Nytt navn' })
+  await a.settled()
+  b.describe(id, { tags: ['ild'] })
+  await b.settled()
+  assert.deepEqual([b.get(id).name, b.get(id).tags], ['Nytt navn', ['ild']])
+  // Word of the other tab's save arrives while this one stands in line to be written.
+  let held = null
+  const slow = { ...store, put: (...x) => new Promise((ok) => (held = () => ok(store.put(...x)))) }
+  const c = await openLibrary({ store: slow })
+  c.keep(chest(0.7), id)
+  c.update(id, chest(0.7))
+  await new Promise((r) => setTimeout(r, 3))
+  a.update(id, chest(0.9))
+  await a.settled()
+  await c.reread(id)
+  held()
+  await c.settled()
+  const all = (await openLibrary({ store })).get(id)
+  const shapes = [all.draft, ...all.versions.map((v) => v.draft)].map((d) => d.recipe.values.chest)
+  assert.ok(shapes.includes(0.7) && shapes.includes(0.9), String(shapes))
+  assert.equal((await openLibrary({ store })).note('baby'), id)
+  await b.refresh()
+  b.update(id, chest(-0.5))
+  await b.settled()
   await a.refresh()
   assert.deepEqual(a.get(id).draft, chest(-0.5))
 })
@@ -509,7 +538,7 @@ test('a backup brings a deleted dragon back, and keeps both shapes of a changed 
   const text = a.backup()
   a.remove(one.id)
   a.update(two.id, D.change(D.fresh('baby'), { chest: 1 }))
-  assert.deepEqual(a.bringBackup(text), { added: 1, known: 1 })
+  assert.deepEqual(a.bringBackup(text), { added: 1, known: 1, bad: 0 })
   assert.deepEqual([a.get(one.id).name, a.get(one.id).tags], ['Ember', ['ild']])
   const kept = a.get(two.id)
   assert.deepEqual([kept.draft.recipe.values.chest, kept.versions.length], [1, 1])
@@ -517,7 +546,7 @@ test('a backup brings a deleted dragon back, and keeps both shapes of a changed 
   assert.deepEqual([a.size, a.get(two.id)], [2, kept])
   const late = JSON.parse(text)
   late.items[0].time = 1e300
-  assert.throws(() => a.bringBackup(JSON.stringify(late)), TypeError)
+  assert.deepEqual(a.bringBackup(JSON.stringify(late)), { added: 0, known: 1, bad: 1 })
 })
 
 test('undo steps know which saved dragon they belong to', () => {
@@ -555,11 +584,11 @@ test('a thousand dragons are searched quickly, and a backup adds without replaci
   assert.ok(text.length < 1_200_000)
   const b = await openLibrary({ store: tables() })
   b.add({ name: 'Drage 7', draft: D.fresh('baby') })
-  assert.deepEqual(b.bringBackup(text), { added: 1000, known: 0 })
-  assert.deepEqual(b.bringBackup(text), { added: 0, known: 1000 })
+  assert.deepEqual(b.bringBackup(text), { added: 1000, known: 0, bad: 0 })
+  assert.deepEqual(b.bringBackup(text), { added: 0, known: 1000, bad: 0 })
   const evil = JSON.parse(text)
   evil.items[0].draft.size = 9
-  assert.throws(() => b.bringBackup(JSON.stringify(evil)))
+  assert.deepEqual(b.bringBackup(JSON.stringify(evil)), { added: 0, known: 999, bad: 1 })
   assert.throws(() => b.bringBackup(JSON.stringify({ ...JSON.parse(text), status: 'godkjent' })), TypeError)
 })
 

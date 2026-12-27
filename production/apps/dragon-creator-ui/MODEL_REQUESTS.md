@@ -46,15 +46,17 @@ What the page promises:
 - `material` is the one on screen. The page already uses `onBeforeCompile` to mark the chosen part. Call the earlier
   function from yours, and set your own `customProgramCacheKey`.
 - Range limits and neutral are whole hundredths, at most 2.55 wide.
-- A module that throws is switched off, and its saved values are kept.
+- A module that throws is switched off until the page is loaded again, and its saved values are kept.
+- Codes for suggestions name the modules that took part. A new module leaves old codes alone, unless it takes over a
+  classic control. Then old codes are refused with a message, because the same six dragons no longer exist.
 - A saved dragon whose module is missing or has another version keeps the values untouched.
 
 `bind({ mesh, profile, bindClassic, THREE })` is for a module that must own the mesh instead of adding to it. It returns an
 object with the classic controller's methods: `snapshot()`, `apply(values)`, `beforePose()`, `afterPose()`, `dispose()`. It
 gets the classic recipe through `apply` and its own values through `attach(...).apply`. At most one such module per model.
 
-Tested with small made-up modules only: a choice, a range, a toggle, one that moves points, one that breaks.
-**Not tested with the real muscle, wing or pattern modules.** `bind` has not been run at all.
+Tested with small made-up modules only: a choice, a range, a toggle, one that moves points, one that owns the mesh through
+`bind`, and ones that break. **Not tested with the real muscle, wing or pattern modules.**
 
 ## What we need, most important first
 

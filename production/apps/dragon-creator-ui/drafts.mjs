@@ -39,6 +39,11 @@ const sorted = (o) =>
       .toSorted()
       .map((k) => [k, o[k]]),
   )
+const sound = (values, mine) =>
+  only(
+    values,
+    mine.map((f) => f.key),
+  ) && mine.every((f) => fits(f, values[f.key]))
 /** The values of one module, brought up to its present version. null: not readable here. */
 function unpack(id, data, mine) {
   const m = moduleOf(id)
@@ -52,10 +57,7 @@ function unpack(id, data, mine) {
       return null
     }
   }
-  if (version !== m.version) return null
-  const keys = mine.map((f) => f.key)
-  if (!only(values, keys)) throw new TypeError('Ukjent innhold i utkastet.')
-  for (const f of mine) if (!fits(f, values[f.key])) throw new RangeError(`Ugyldig verdi: ${f.id}`)
+  if (version !== m.version || !sound(values, mine)) return null
   return Object.fromEntries(mine.map((f) => [f.key, tidy(f, values[f.key])]))
 }
 /**
@@ -91,8 +93,12 @@ export function checkDraft(draft, strict = false) {
   if (Object.keys(extras).length) out.extras = extras
   return out
 }
-const readable = (draft, id) =>
-  draft.extras?.[id]?.version === moduleOf(id)?.version ? draft.extras?.[id] : null
+const readable = (draft, id) => {
+  const data = draft.extras?.[id]
+  if (!data || data.version !== moduleOf(id)?.version) return null
+  const mine = featuresOf(ageOf(draft)).filter((f) => f.module === id)
+  return mine.length && sound(data.values, mine) ? data : null
+}
 /** Modules a draft uses that are missing here. */
 export const missingIn = (draft) => Object.keys(draft.extras ?? {}).filter((id) => !readable(draft, id))
 export const same = (a, b) => JSON.stringify(checkDraft(a)) === JSON.stringify(checkDraft(b))

@@ -83,7 +83,9 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
     try {
       controller = owner.bind({ mesh, profile, bindClassic, THREE: T })
     } catch (e) {
+      // It may have changed the mesh already. Start over from the untouched copy.
       retire(owner.id, e)
+      return assemble(plain, plain.getObjectByName(mesh.name), animations, profile, map, twin)
     }
   controller ??= bindClassic(mesh, profile)
   const geometry = mesh.geometry
@@ -133,7 +135,6 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
     } catch (e) {
       retire(m.id, e)
     }
-  const gone = modulesFor(profile).flatMap((m) => m.replaces ?? [])
   mesh.castShadow = true
   mesh.receiveShadow = true
 
@@ -171,8 +172,7 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
     mesh,
     controller,
     added,
-    // Controls a module has taken over stay neutral in the model below it.
-    still: Object.fromEntries(gone.map((id) => [id, 0])),
+    owner: owner?.id ?? null,
     clean: null,
     given: null,
     even: 1,
@@ -291,13 +291,23 @@ export function createStage(canvas, { reduced = false } = {}) {
         : { ...to, values: { ...to.values, [f.id]: v } }
   const valueIn = (to, f) =>
     f.id === 'size' ? to.size : f.module ? to.extras[f.module][f.key] : to.values[f.id]
+  const call = (d, step) => {
+    for (const [id, m] of [...d.added])
+      try {
+        m[step]?.()
+      } catch (e) {
+        retire(id, e)
+        d.added = d.added.filter((x) => x[0] !== id)
+        events.broken?.()
+      }
+  }
   const pose = (d = dragon) => {
     d.controller.afterPose()
-    for (const [, m] of d.added) m.afterPose?.()
+    call(d, 'afterPose')
     d.wrapper.updateMatrixWorld(true)
   }
   const unpose = (d = dragon) => {
-    for (const [, m] of d.added) m.beforePose?.()
+    call(d, 'beforePose')
     d.controller.beforePose()
   }
   const repose = (dt = 0) => {
@@ -326,7 +336,17 @@ export function createStage(canvas, { reduced = false } = {}) {
       position.needsUpdate = normal.needsUpdate = true
     }
     back()
-    d.controller.apply({ ...to.values, ...d.still })
+    // Controls a module has taken over stay neutral in the model below it.
+    const still = modulesFor(d.profile).flatMap((m) => m.replaces ?? [])
+    try {
+      d.controller.apply({ ...to.values, ...Object.fromEntries(still.map((id) => [id, 0])) })
+    } catch (e) {
+      if (!d.owner) throw e
+      // The whole figure belonged to that module, so it has to be built again.
+      retire(d.owner, e)
+      events.broken?.(true)
+      return
+    }
     if (!d.added.length) return
     d.clean = [position.array.slice(), normal.array.slice()]
     for (const [id, m] of [...d.added])
@@ -336,7 +356,9 @@ export function createStage(canvas, { reduced = false } = {}) {
         retire(id, e)
         d.added = d.added.filter((x) => x[0] !== id)
         back()
-        events.broken?.(id)
+        d.clean = null
+        events.broken?.()
+        return give(d, to)
       }
     position.needsUpdate = normal.needsUpdate = true
   }
@@ -930,6 +952,7 @@ export function createStage(canvas, { reduced = false } = {}) {
           dragon.mark(null)
           state = toState(draft)
           if (!dragon.actions.has(clip)) clip = 'idle'
+          give(dragon, state)
           start(clip, { fade: false })
           shape()
           reframe()
@@ -1057,7 +1080,8 @@ export function createStage(canvas, { reduced = false } = {}) {
       }
       versus.mode = other.mode
       versus.dragon.mesh.material = (clay ? null : versus.dragon.color) ?? versus.dragon.clay
-      const tall = (d) => frame('idle', d).reduce((most, y, i) => (i % 3 === 1 ? Math.max(most, y) : most), 0)
+      const high = (d) => frame('idle', d).reduce((most, y, i) => (i % 3 === 1 ? Math.max(most, y) : most), 0)
+      const tall = (d) => high(d) * uniformScale(d.given.size)
       give(versus.dragon, toState(other.draft))
       versus.dragon.even = other.even ? tall(dragon) / tall(versus.dragon) : 1
       give(versus.dragon, toState(other.draft))
@@ -1098,6 +1122,18 @@ export function createStage(canvas, { reduced = false } = {}) {
     },
     touch,
     direction,
+    /** The middle of a part, or of the whole dragon, across the screen. */
+    middle(part) {
+      if (!dragon) return 0
+      const flat = points(dragon.region.includes(part) ? part : null)
+      let [l, r] = [Infinity, -Infinity]
+      for (let i = 0; i < flat.length; i += 3) {
+        const { x } = toScreen(new T.Vector3(flat[i], flat[i + 1], flat[i + 2]))
+        l = Math.min(l, x)
+        r = Math.max(r, x)
+      }
+      return (l + r) / 2
+    },
     where(vertex) {
       return dragon && vertex >= 0 ? toScreen(place(vertex)) : null
     },

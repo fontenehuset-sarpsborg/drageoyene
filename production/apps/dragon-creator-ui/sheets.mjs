@@ -69,14 +69,19 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
   const makers = {
     suggest(s) {
       const i = s.idea
-      const kinds = s.categories.map((c) => ({ id: c.id, name: c.id === 'all' ? 'Hele dragen' : c.name }))
+      const kinds = [
+        ...s.categories.map((c) => ({ id: c.id, name: c.id === 'all' ? 'Hele dragen' : c.name })),
+        { id: 'size', name: 'Størrelse' },
+      ]
+      const nameOf = (c) => (c.id === 'all' ? 'Størrelse' : c.name)
       const locked = (c) => c.features.every((f) => s.locks.includes(f.id))
       const partly = (c) => c.features.some((f) => s.locks.includes(f.id))
-      const part = i.scope === 'all' ? null : i.scope
+      const part = ['all', 'size'].includes(i.scope) ? null : i.scope
       const scope = kinds.find((k) => k.id === i.scope).name
       const held = s.categories.filter(partly)
       const code = field('Kode', i.code, { spellcheck: false, autocapitalize: 'characters' })
       delete code.dataset.keep
+      const words = apart(i.list.map((d) => s.compare(i.base, d)))
       const grid = el(
         'div',
         { className: 'ideas' },
@@ -88,12 +93,12 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
               className: 'idea',
               'aria-pressed': n === i.pick,
               'aria-label': `Forslag ${n + 1}`,
-              title: boldest(s.compare(i.base, d)),
+              'aria-description': words[n],
               onclick: () => on.pickIdea(n),
             },
             shot(s, d, part),
             el('b', {}, String(n + 1)),
-            el('small', {}, boldest(s.compare(i.base, d))),
+            el('small', {}, words[n]),
           ),
         ),
       )
@@ -102,63 +107,71 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
           head('Forslag'),
           el(
             'div',
-            { className: 'scroll' },
-            choices('Retning', styles, i.style, (style) => on.ideas({ style })),
-            choices('Variasjon', strengths, i.strength, (strength) => on.ideas({ strength })),
+            { className: 'scroll six' },
             el(
               'div',
-              { className: 'asked' },
-              el(
-                'span',
-                { className: 'now' },
-                shot(s, i.base, part),
-                el('small', {}, JSON.stringify(i.base) === JSON.stringify(s.now) ? 'Nå' : 'Valgt'),
-              ),
+              { className: 'ask' },
+              choices('Retning', styles, i.style, (style) => on.ideas({ style })),
+              choices('Variasjon', strengths, i.strength, (strength) => on.ideas({ strength })),
               el(
                 'div',
-                { className: 'wrap' },
-                chip(`Endre: ${scope}`, () => on.asking('scope'), {
-                  'aria-expanded': s.asking === 'scope',
-                  className: 'chip line open',
-                }),
-                chip(
-                  held.length
-                    ? `Låst: ${held.length === 1 ? (held[0].id === 'all' ? 'Størrelse' : held[0].name) : held.length}`
-                    : 'Lås noe',
-                  () => on.asking('locks'),
-                  { 'aria-expanded': s.asking === 'locks', className: 'chip line open' },
+                { className: 'asked' },
+                el(
+                  'span',
+                  { className: 'now' },
+                  shot(s, i.base, part),
+                  el('small', {}, JSON.stringify(i.base) === JSON.stringify(s.now) ? 'Nå' : 'Valgt'),
+                ),
+                el(
+                  'div',
+                  { className: 'wrap' },
+                  chip(`Endre: ${scope}`, () => on.asking('scope'), {
+                    'aria-expanded': s.asking === 'scope',
+                    className: 'chip line open',
+                  }),
+                  chip(
+                    held.length
+                      ? `Låst: ${held.length < 3 ? held.map(nameOf).join(', ') : held.length}`
+                      : 'Lås noe',
+                    () => on.asking('locks'),
+                    { 'aria-expanded': s.asking === 'locks', className: 'chip line open' },
+                  ),
                 ),
               ),
+              s.asking === 'scope'
+                ? choices('Hva skal endres', kinds, i.scope, (scope) => on.ideas({ scope }))
+                : null,
+              s.asking === 'locks'
+                ? el(
+                    'div',
+                    { className: 'wrap locks', role: 'group', 'aria-label': 'Låste deler' },
+                    s.categories.map((c) => {
+                      const b = chip(c.id === 'all' ? 'Størrelse' : c.name, () => on.lockPart(c.id), {
+                        'aria-pressed': locked(c),
+                        className: `chip${partly(c) && !locked(c) ? ' part' : ''}`,
+                        data: { hold: c.id },
+                      })
+                      b.prepend(icon(partly(c) ? 'lock' : 'open'))
+                      return b
+                    }),
+                  )
+                : null,
             ),
-            s.asking === 'scope'
-              ? choices('Hva skal endres', kinds, i.scope, (scope) => on.ideas({ scope }))
-              : null,
-            s.asking === 'locks'
-              ? el(
-                  'div',
-                  { className: 'wrap locks', role: 'group', 'aria-label': 'Låste deler' },
-                  s.categories.map((c) => {
-                    const b = chip(c.id === 'all' ? 'Størrelse' : c.name, () => on.lockPart(c.id), {
-                      'aria-pressed': locked(c),
-                      className: `chip${partly(c) && !locked(c) ? ' part' : ''}`,
-                      data: { hold: c.id },
-                    })
-                    b.prepend(icon(partly(c) ? 'lock' : 'open'))
-                    return b
-                  }),
-                )
-              : null,
             i.list.length
               ? grid
               : el('p', { className: 'warn' }, 'Alt er låst her. Lås opp noe, eller velg en annen del.'),
-            el('h3', {}, 'Kode'),
-            el('p', {}, 'Koden gir de samme seks igjen, også dragen du startet fra og det som var låst.'),
             el(
               'div',
-              { className: 'save' },
-              enter(code, () => on.useCode(code.value)),
-              chip('Kopier', () => on.copyCode(i.code), line),
-              chip('Bruk koden', () => on.useCode(code.value), line),
+              { className: 'code' },
+              el('h3', {}, 'Del eller hent igjen'),
+              el('p', {}, 'Koden gir de samme seks igjen, også dragen du startet fra og det som var låst.'),
+              el(
+                'div',
+                { className: 'save' },
+                enter(code, () => on.useCode(code.value)),
+                chip('Kopier', () => on.copyCode(i.code), line),
+                chip('Bruk koden', () => on.useCode(code.value), line),
+              ),
             ),
           ),
           el(
@@ -251,12 +264,19 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
                         chip(`Lagre endringer i ${s.changed.name}`, () => on.replace(s.changed.id), fire),
                       )
                     : null,
-                  el(
-                    'div',
-                    { className: 'save' },
-                    enter(name, save),
-                    chip(s.changed ? 'Lagre som ny' : 'Lagre', save, s.changed ? line : fire),
-                  ),
+                  s.kin
+                    ? el(
+                        'div',
+                        { className: 'kin' },
+                        el('b', {}, `✓ ${s.kin.name} er lagret`),
+                        chip('Lag en kopi', () => on.duplicate(s.kin.id), line),
+                      )
+                    : el(
+                        'div',
+                        { className: 'save' },
+                        enter(name, save),
+                        chip(s.changed ? 'Lagre som ny' : 'Lagre', save, s.changed ? line : fire),
+                      ),
                 ],
             notes(s),
             s.total > 1 || f.text || f.age || f.folder || f.tag || f.favourite
@@ -332,13 +352,16 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       const folder = field('Mappe', r.folder, { maxLength: 30, placeholder: 'Ingen mappe', list: 'folders' })
       folder.setAttribute('list', 'folders')
       const tags = field('Merkelapper', r.tags.join(', '), { placeholder: 'For eksempel ild, boss' })
-      const was = () => JSON.stringify([name.value, folder.value, tags.value])
+      const fields = [name, folder, tags]
+      const was = () => fields.map((f) => f.value)
       let told = was()
       // Kept as soon as a field is left. There is no button to forget.
       const flush = () => {
-        if (was() === told) return
+        // Only what was written here is sent, so another tab keeps what it changed.
+        const [n, f, t] = was().map((v, i) => (v === told[i] ? undefined : v))
+        if (n === undefined && f === undefined && t === undefined) return
         told = was()
-        on.describe(r.id, { name: name.value, folder: folder.value, tags: tags.value.split(',') })
+        on.describe(r.id, { name: n, folder: f, tags: t?.split(',') })
       }
       for (const f of [name, folder, tags]) {
         f.removeAttribute('data-keep')
@@ -346,13 +369,8 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         enter(f, () => f.blur())
       }
       const update = ({ item: now }) => {
-        for (const [f, v] of [
-          [name, now.name],
-          [folder, now.folder],
-          [tags, now.tags.join(', ')],
-        ])
-          if (f !== document.activeElement) f.value = v
-        told = was()
+        for (const [i, v] of [now.name, now.folder, now.tags.join(', ')].entries())
+          if (fields[i] !== document.activeElement) told[i] = fields[i].value = v
         title.querySelector('h2').textContent = now.name
       }
       const title = head(r.name, () => on.sheet('mine'))
@@ -379,7 +397,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
               chip('Åpne', () => on.openDraft(r.id), fire),
               s.has(age) ? chip('Sammenlign med dragen din nå', () => on.pairScreen(r.id), line) : null,
               s.total > 1 ? chip('Sammenlign med en annen', () => on.pickPair(r.id), line) : null,
-              s.age === age ? chip('Lagre dragen din nå her', () => on.replace(r.id), line) : null,
+              s.age === age ? chip('Erstatt med dragen din nå', () => on.replace(r.id), line) : null,
             ),
             el(
               'div',
@@ -459,19 +477,27 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       ],
     }),
   }
-  /** The two changes that show most, in a few words. */
   const withNow = (list, now) => (now && now !== '\n' && !list.includes(now) ? [...list, now] : list)
-  const boldest = (list) => {
-    const size = (d) =>
-      d.feature.type === 'range' ? Math.abs(d.a - d.b) / (d.feature.max - d.feature.min) : 0.5
-    return list
-      .toSorted((a, b) => size(b) - size(a))
-      .slice(0, 2)
-      .map((d, i) => {
-        const text = inWords(d.feature, d.a, d.b)
-        return i ? text[0].toLowerCase() + text.slice(1) : text
-      })
-      .join(', ')
+  /** For each suggestion, the two changes that set it most apart from the other ones. */
+  function apart(lists) {
+    const place = (d, v) => (d.feature.type === 'range' ? v / (d.feature.max - d.feature.min) : 0)
+    const sum = new Map()
+    for (const d of lists.flat()) sum.set(d.feature.id, (sum.get(d.feature.id) ?? 0) + place(d, d.b - d.a))
+    const score = (d) =>
+      d.feature.type === 'range'
+        ? Math.abs(place(d, d.b - d.a) - sum.get(d.feature.id) / lists.length) +
+          Math.abs(place(d, d.b - d.a)) / 4
+        : 1
+    return lists.map((list) =>
+      list
+        .toSorted((a, b) => score(b) - score(a))
+        .slice(0, 2)
+        .map((d, i) => {
+          const text = inWords(d.feature, d.a, d.b)
+          return i ? text[0].toLowerCase() + text.slice(1) : text
+        })
+        .join(', '),
+    )
   }
   function differ(now, then, s) {
     const list = s.compare(now, then)
@@ -554,7 +580,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         s.age,
         ...{
           suggest: () => [s.idea, s.locks, s.asking],
-          mine: () => [s.changed, facts, s.picking, s.saved, s.total, s.folders, s.tags],
+          mine: () => [s.changed, s.kin, facts, s.picking, s.saved, s.total, s.folders, s.tags],
           item: () => [
             { ...s.item, name: '', folder: '', tags: [], favourite: false, rev: 0 },
             s.saved,

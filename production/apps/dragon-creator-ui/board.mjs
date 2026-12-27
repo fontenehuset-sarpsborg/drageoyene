@@ -486,7 +486,8 @@ export function createBoard(root, on) {
       root.classList.toggle('pairing', pair)
       root.classList.toggle('wiping', !!s.wipe)
       top.hidden = pair
-      left.hidden = right.hidden = tools.hidden = rail.hidden = pair
+      right.hidden = tools.hidden = rail.hidden = pair
+      left.hidden = pair || !s.ready
       undo.disabled = !s.canUndo
       redo.disabled = !s.canRedo
       for (const b of [run, wipe, move]) b.hidden = !s.ready
@@ -589,14 +590,14 @@ export function createBoard(root, on) {
       const r = root.getBoundingClientRect()
       const p = panel.getBoundingClientRect()
       const t = top.hidden ? 12 : top.getBoundingClientRect().bottom - r.top
-      const beside = p.left - r.left > 40
-      const css = beside ? '0px' : `${r.bottom - p.top}px`
+      const beside = !panel.hidden && p.left - r.left > 40
+      const css = beside || panel.hidden ? '0px' : `${r.bottom - p.top}px`
       if (root.style.getPropertyValue('--panel') !== css) root.style.setProperty('--panel', css)
       return {
         left: 8,
         right: beside ? p.left - r.left - 8 : r.width - 8,
         top: t + 8,
-        bottom: beside ? r.height - 12 : p.top - r.top - 10,
+        bottom: beside || panel.hidden ? r.height - 12 : p.top - r.top - 10,
       }
     },
     /** tied: the button undoes the latest change, so it goes away with the next one. */

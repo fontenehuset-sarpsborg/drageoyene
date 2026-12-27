@@ -10,6 +10,7 @@ import {
   fresh,
   importDraft,
   limits,
+  missingIn,
   read,
   same,
   startFrom,
@@ -38,7 +39,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
   // Bytes are only held here when the browser cannot keep them for us.
   const files = new Map()
   const known = new Set()
-  const lines = new Map(profiles.map((p) => [p.id, createHistory(library.work(p.id))]))
+  const lines = new Map(profiles.map((p) => [p.id, createHistory(library.work(p.id), library.note(p.id))]))
   const ui = {
     age: preferred[0],
     part: 'all',
@@ -57,8 +58,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     picking: null,
     reach: 0,
     filter: { text: '', age: '', folder: '', tag: '', favourite: false, order: 'new' },
-    // Size is a choice of its own, so chance leaves it alone until asked.
-    locks: new Map(profiles.map((p) => [p.id, ['size']])),
+    locks: new Map(profiles.map((p) => [p.id, []])),
     asking: null,
     even: true,
     idea: { past: [], style: 'free', strength: 'medium', scope: 'all', list: [], pick: -1, code: '' },
@@ -72,21 +72,18 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     const id = line().note
     return id && library.has(id) ? library.get(id) : null
   }
-  // Locks, and which saved dragon each age belongs to, are kept beside the work.
-  function noteDown() {
-    const open = Object.fromEntries([...lines].map(([age, l]) => [age, l.note]))
-    disk?.put('meta', 'desk', { locks: Object.fromEntries(ui.locks), open }).catch(() => {})
+  function keepLocks() {
+    disk?.put('meta', 'locks', Object.fromEntries(ui.locks)).catch(() => {})
   }
   async function takeUp() {
-    const desk = await disk?.get('meta', 'desk').catch(() => null)
-    for (const [age, l] of lines) {
-      const id = desk?.open?.[age]
-      if (typeof id === 'string' && library.has(id) && ageOf(library.get(id).draft) === age) l.open(id)
-      const kept = desk?.locks?.[age]
+    const all = await disk?.get('meta', 'locks').catch(() => null)
+    for (const age of lines.keys()) {
+      const kept = all?.[age]
       if (Array.isArray(kept)) ui.locks.set(age, kept.filter((x) => typeof x === 'string').slice(0, 200))
     }
   }
-  // A second tap in the same moment is the same wish, not a new one.
+  // A second tap in the same moment is the same wish, not a new one. Saving and
+  // copying count as one, because the button changes under the finger.
   const last = new Map()
   const once =
     (name, act) =>
@@ -155,7 +152,13 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     },
     clearAll() {
       commit()
-      if (apply(fresh(ui.age), true)) board.toast('Alt er tilbake til original', ['Angre', undo], true)
+      const now = line().current
+      const kept = locks().filter((id) => featureOf(ui.age, id))
+      const next = change(fresh(ui.age), Object.fromEntries(kept.map((id) => [id, read(now, id)])))
+      const text = same(next, fresh(ui.age))
+        ? 'Alt er tilbake til original'
+        : 'Tilbake til original, uten det som er låst'
+      if (apply(next, true)) board.toast(text, ['Angre', undo], true)
     },
     begin(id) {
       commit()
@@ -165,11 +168,11 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       const now = locks()
       const on = !now.includes(id)
       ui.locks.set(ui.age, on ? [...now, id] : now.filter((x) => x !== id))
-      noteDown()
+      keepLocks()
       draw()
       if (on)
         board.toast(
-          `${featureOf(ui.age, id).name} er låst. Forslag lar den være, du kan fortsatt endre den selv.`,
+          `${featureOf(ui.age, id).name} er låst. Forslag, Smidig, Kraftig og Original endrer den ikke.`,
         )
     },
     lockPart(id) {
@@ -179,7 +182,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       const now = locks()
       const all = ids.every((x) => now.includes(x))
       ui.locks.set(ui.age, all ? now.filter((x) => !ids.includes(x)) : [...new Set([...now, ...ids])])
-      noteDown()
+      keepLocks()
       ideas({ seed: ui.idea.seed, quiet: true })
     },
     undo,
@@ -279,7 +282,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       if (!ready()) return
       ui.locks.set(age, found.locks)
       const { draft: base, style, strength, scope, seed } = found
-      noteDown()
+      keepLocks()
       ideas({ base, style, strength, scope, seed })
       sheet('suggest')
     },
@@ -336,13 +339,15 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       else sheet('mine', true)
     },
     save: once(
-      'save',
+      'make',
       safe((name) => {
         const now = line().current
         const code = ui.made && same(ui.made.draft, now) ? ui.made.code : ''
         const it = library.add({ name: name || `${ages[ui.age].name} ${library.size + 1}`, draft: now, code })
-        line().name(it.id)
-        noteDown()
+        // A new dragon made from a saved one starts here. Otherwise all the steps led to it.
+        if (line().note) line().open(it.id)
+        else line().name(it.id)
+        keepWork()
         // A search must not hide what was just saved.
         ui.filter = { ...ui.filter, text: '', age: '', folder: '', tag: '', favourite: false }
         draw()
@@ -359,8 +364,9 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       if (!(await open(age))) return
       const moved = apply(it.draft)
       line().open(id)
-      noteDown()
+      keepWork()
       draw()
+      if (!ready()) return board.toast(`${it.name} er klar når du har valgt modellen`)
       board.toast(`${it.name} er åpnet`, moved ? ['Angre', undo] : undefined, true)
     },
     replace: safe((id) => {
@@ -368,7 +374,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       if (same(before.draft, line().current)) return board.toast(`${before.name} er allerede helt lik`)
       library.update(id, line().current)
       line().name(id)
-      noteDown()
+      keepWork()
       draw()
       kept(`${before.name} er lagret`, [
         'Angre',
@@ -395,7 +401,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       ])
     }),
     duplicate: once(
-      'duplicate',
+      'make',
       safe((id) => {
         const it = library.duplicate(id)
         ui.item = it.id
@@ -432,8 +438,9 @@ export async function start(root, { store, old, remember = shelf } = {}) {
           if (file.size > biggestBackup) throw new TypeError('Filen er for stor.')
           const text = await file.text()
           if (text.length > limits.file || isBackupText(text)) {
-            const { added, known: had } = library.bringBackup(text)
+            const { added, known: had, bad } = library.bringBackup(text)
             names.push(`${added} drager${had ? ` (${had} fantes fra før)` : ''}`)
+            if (bad) problems.push(`${bad} kunne ikke leses.`)
           } else names.push(library.add(importDraft(text)).name)
         } catch (e) {
           const text = e instanceof SyntaxError ? 'Filen er ikke et lesbart utkast.' : e.message
@@ -481,13 +488,14 @@ export async function start(root, { store, old, remember = shelf } = {}) {
         ])
       } else {
         line().commit(next)
-        library.keep(next)
+        keepWork()
         kept(text, [
           'Angre',
           () => {
             if (!same(line().current, next)) return
+            if (!ui.pair) return undo()
             line().undo()
-            library.keep(line().current)
+            keepWork()
             refresh()
           },
         ])
@@ -572,6 +580,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       folders: ui.sheet ? library.folders() : [],
       tags: ui.sheet ? library.tags() : [],
       changed: changedFrom(),
+      kin: savedDraft() && !changedFrom() ? { id: line().note, name: savedDraft().name } : null,
       unsaved: ready() && !kin(),
       now: line().current,
       picture,
@@ -628,7 +637,8 @@ export async function start(root, { store, old, remember = shelf } = {}) {
         if (made) {
           show(key, made)
           // Suggestions come and go. Only pictures of saved dragons are kept.
-          if (ui.sheet !== 'suggest' && stage.hasColor) disk?.put('pictures', key, made).catch(() => {})
+          if (ui.sheet !== 'suggest' && stage.hasColor && !missingIn(d).length)
+            disk?.put('pictures', key, made).catch(() => {})
         }
       }
     }
@@ -664,7 +674,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     Object.assign(ui.idea, patch, { seed })
     if (base) ui.idea.base = base
     // A category this age does not have falls back to everything.
-    if (!cats().some((c) => c.id === ui.idea.scope)) ui.idea.scope = 'all'
+    if (ui.idea.scope !== 'size' && !cats().some((c) => c.id === ui.idea.scope)) ui.idea.scope = 'all'
     const { style, strength, scope } = ui.idea
     const from = ageOf(ui.idea.base ?? draft()) === ui.age ? (ui.idea.base ?? draft()) : draft()
     const request = { draft: from, style, strength, scope, locks: locks(), seed }
@@ -689,7 +699,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     const { left, right } = board.area()
     const w = root.clientWidth
     if (ui.wipe.split === null) {
-      const x = ui.part !== 'all' && ui.vertex >= 0 ? stage.where(ui.vertex).x : (left + right) / 2
+      const x = stage.middle(stage.view.zoom > 1.05 ? ui.part : 'all')
       ui.wipe.split = Math.max(left + 70, Math.min(right - 90, x)) / w
     }
     const at = Math.max(left + 4, Math.min(right - 4, ui.wipe.split * w))
@@ -744,6 +754,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     if (ready()) stage.set(ui.live)
     draw()
   }
+  const keepWork = () => library.keep(line().current, line().note)
   let changes = 0
   function commit() {
     if (!ui.live) return
@@ -753,7 +764,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     stage?.calm(false)
     if (line().commit(next)) {
       board.untie()
-      library.keep(next)
+      keepWork()
       kept()
     }
     draw()
@@ -771,7 +782,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     board.untie()
     ui.live = null
     stage?.calm(false)
-    library.keep(next)
+    keepWork()
     kept()
     if (ready()) stage.set(next, soft)
     draw()
@@ -786,13 +797,11 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     cancel()
     const next = line().undo()
     if (next) settle(next)
-    noteDown()
   }
   function redo() {
     cancel()
     const next = line().redo()
     if (next) settle(next)
-    noteDown()
   }
 
   function pick(id, vertex = -1) {
@@ -877,7 +886,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     rewipe()
     stage?.trim()
     draw()
-    return ready()
+    return true
   }
 
   let era = 0
@@ -928,6 +937,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
   }
   const watch = new ResizeObserver(() => {
     measure()
+    if (ui.wipe) split()
     if (ui.pair && stage?.versus) board.pair(ui.pair, stage.versus)
   })
   watch.observe(root)
@@ -937,8 +947,13 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       handle()
     }
     stage.events.clip = () => started && draw()
-    stage.events.broken = () => {
-      queueMicrotask(() => started && draw())
+    stage.events.broken = (whole) => {
+      queueMicrotask(() => {
+        if (whole) {
+          stage.forget()
+          void open(ui.age)
+        } else if (started) draw()
+      })
       board.toast('En tilleggsdel virker ikke og er slått av. Dragen er som før.')
     }
   }

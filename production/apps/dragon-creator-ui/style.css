@@ -97,6 +97,7 @@ svg {
   pointer-events: auto;
 }
 .pill {
+  white-space: nowrap;
   min-height: 44px;
   padding: 0 16px;
   border: 0;
@@ -716,7 +717,7 @@ input[type="checkbox"] {
   position: relative;
   flex: 1;
   overflow-y: auto;
-  padding: 2px 16px 18px;
+  padding: 2px 16px 84px;
   overscroll-behavior: contain;
 }
 .cover .strip {
@@ -789,6 +790,17 @@ input[type="search"] {
   grid-template-columns: 108px 1fr;
   align-items: center;
   font-weight: 650;
+}
+.kin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+}
+.kin b {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .find {
   padding: 6px 0 2px;
@@ -1011,7 +1023,7 @@ input[type="search"] {
 .toast.low.over {
   bottom: calc(env(safe-area-inset-bottom) + 78px);
 }
-.pairing .toast {
+.pairing .toast:not(.low) {
   top: auto;
   bottom: calc(var(--panel) + 10px);
 }
@@ -1044,6 +1056,9 @@ input[type="search"] {
   }
   .row .name b {
     font-size: 13px;
+  }
+  .age select {
+    max-width: 46vw;
   }
   .pill,
   .age select {
@@ -1125,7 +1140,7 @@ input[type="search"] {
   }
   .tag {
     top: auto;
-    bottom: 10px;
+    bottom: 72px;
   }
   .tag.pair {
     bottom: auto;
@@ -1136,6 +1151,27 @@ input[type="search"] {
   .toast:not(.low),
   .wiping .toast:not(.low) {
     top: calc(env(safe-area-inset-top) + 112px);
+  }
+  .pairing .toast:not(.low) {
+    top: auto;
+  }
+  .cover section {
+    max-width: none;
+  }
+  .six {
+    display: grid;
+    grid-template-columns: minmax(270px, 2fr) 3fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+  }
+  .six .ideas {
+    grid-area: 1 / 2 / 3 / 3;
+    align-content: start;
+  }
+  .ask .strip {
+    flex-wrap: wrap;
+    mask-image: none;
+    padding-right: 0;
   }
   .empty {
     top: 60px;
