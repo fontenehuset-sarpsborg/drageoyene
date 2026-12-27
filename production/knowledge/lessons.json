@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-local-motifs",
+      "date": "2026-12-27",
+      "kind": "worked",
+      "words": ["forbeinsprikker", "runde prikker", "mønsterfeste", "prikkestrekk"],
+      "lesson": "Fest midten av hvert merke til den samme trekanten og tegn det ut fra avstanden på hver kroppsform. Behold båndet som går gjennom flere merker. Sjekk runde prikker i flukt og hvile.",
+      "evidence": "For to prikker på Venoms forbein gikk median lengde delt på bredde fra 2,28 til 1,08 i bevegelse. Utvalget var 600 filmruter på hver av tre former. Se apps/classic-pattern-fit/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-fitted-scales",
       "date": "2026-12-27",
       "kind": "worked",

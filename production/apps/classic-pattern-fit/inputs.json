@@ -1,0 +1,14 @@
+{
+  "paint/paint.cpp": "f593639e1c20817de8e7b18f7cb6bf5aa8f47f519699be0cf11cdc1e5d76ab91",
+  "paint/motif.h": "423989ab27705b18788d8e5d265aac26e6b672277462f5e62dd658c215cb2343",
+  "paint/patterns.h": "6ba2c922ec987326cd267c317ec48e6aab7404a6d1b0c5f09d1a527ab5ff1a1d",
+  "paint/tones.h": "52587af0009da4abd78f0610c89f7283de5115a55d4e4a0cf4511d48d372e14e",
+  "paint/compile.sh": "d8af00d079e1c019cc822b2ff21054701108b180327be7a2a7fc396a03f61aec",
+  "paint/prep.mjs": "09150e0aba3d29c06ef35c2086f15332fa3622f7bd7ba0acd68b333dd241dfb0",
+  "qa/source.jpg": "7c851c53561a8fd9e2c14f55e4e28ff42ba34058424945738d527a17b742999a",
+  "inputs/ranges.json": "492bbe29d2760358693b83438f6e39738c5aa878633c44f219524833238eebf5",
+  "inputs/Classic-manke.glb": "c13d4a134e45e5ff4b2d1b8726e51259687c7cd202f7fdcaf0546af97fba874c",
+  "parts/build.mjs": "fa1fc6d92023bdc139d4455f6cb9f70f53ba9c64b4d2fcdcbdff907644fba61e",
+  "parts/parts.cpp": "1b2a294266220e80ba09856fa8ccca129412d86ee3a8343a009d3cdaa3c5661c",
+  "palettes.json": "1f5ab5dab1e9dba44c8b17bf908e6509461a7c3b8c58e87a91cf0e14fd5e4d76"
+}

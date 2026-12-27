@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-27 · Virket · Fest midten av hvert merke til den samme trekanten og tegn det ut fra avstanden på hver kroppsform. Behold båndet som går gjennom flere merker. Sjekk runde prikker i flukt og hvile.</summary>
+<p>For to prikker på Venoms forbein gikk median lengde delt på bredde fra 2,28 til 1,08 i bevegelse. Utvalget var 600 filmruter på hver av tre former. Se apps/classic-pattern-fit/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Tegn ekstra skjell på hver faste kroppsform i hvile. Test de malte mønstrene separat i bevegelse, særlig over forbeina.</summary>
 <p>På Classic B Kraftig var grensen for 95 prosent av målt lengdeendring 22,41 % med egen hvilestilling mot 42,12 % med felles. Venom-flekkene endrer fortsatt form. Se apps/classic-surface/README.md.</p>
 </details>
