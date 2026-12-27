@@ -10,6 +10,8 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 
 ## Sist levert
 
+- **External Capabilities**: Se Mer → Kunnskap. Egen datafeed-gren for Dot, kilder og konkrete forslag; utprøvingsvalg lagres privat. Ingen modellendring. Se [INTELLIGENCE](docs/INTELLIGENCE.md).
+
 - [Classic Evolution 3.1](docs/CLASSIC_EVOLUTION.md#halefeste-for-neste-drage) legger levende haler på Baby v3, Juvenile v3 og Adult v8 i Playground. Originalene og [flyklippene](docs/CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) er bevart. 6 759 prøver. Ved nederlag i Kamp slukker bare målfigurens flamme. Egen fallbevegelse for de yngste og fysisk mobil gjenstår. Måleoppskrift i privat rigged/2026-12-27-classic-living-tails.
 - [Elementer 1.0](docs/ELEMENTS.md) i [Dev Studio](docs/DEVELOPMENT_CENTER.md) er et utkast for 18 typer og 171 profiler. Utseende viser formskisser. Classic viser Ild, Damp og Ild + Damp i 3D på samme v8. De 48 kandidatene og 15 anbefalingene er fortsatt tilgjengelige. Spill og eiersvar er urørt.
 - **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Utgangspunktet var en egen prøve utenfor Studio.
