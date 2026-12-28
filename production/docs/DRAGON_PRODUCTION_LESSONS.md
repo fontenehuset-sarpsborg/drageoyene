@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Virket · Skill planlagte aldre og deler fra testede fester per fil. Bruk samme formvalg med separate mål og egen nullstilling for hver alder. Bygde kropper får bare voksen og egne moduler.</summary>
+<p>To Classic-sett på tre aldre ga to tegnekall med påbygg. 198 prøver i elleve bevegelser. Tunge antrekk med lettere pynt og vinger ga 0 av 1 440 over 25 000 trekanter før effekter. Telefon gjenstår.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Fallgruve · Start med docs/ARCHITECTURE_START.md og kroppens delkort. Mål alle par av tunge deler med synlig utstyr. En god måling av faste antrekk gjelder bare det utvalget.</summary>
 <p>På ti Classic-antrekk i Dragon Creator ved 0,31 s i flukt var 0 av 10 originaler og 263 av 1 440 kombinasjoner av horn og vinger over 25 000 trekanter før effekter. Direkte telling i motsatt rekkefølge bekreftet resultatet. Ingen måling av bildeflyt.</p>
 </details>

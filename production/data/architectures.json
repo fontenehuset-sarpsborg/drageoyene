@@ -7,7 +7,21 @@
       "proposal": "Truewing",
       "family": "quadruped-winged",
       "mesh": "delivered",
-      "needs": "The template for the family."
+      "needs": "The template for the family.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "wing", "foot"],
+      "concept": {
+        "order": 1,
+        "tag": "Vinger og fire bein",
+        "cuts": [28, 60.7],
+        "views": {
+          "baby": "Rund panne og små vinger",
+          "young": "Lengre kropp og åpne vinger",
+          "adult": "Bred brystkasse og markerte horn"
+        },
+        "ask": "Hva vil du ta med fra Classic til de andre familiene?"
+      }
     },
     {
       "id": "titan",
@@ -15,7 +29,21 @@
       "proposal": "Bulwark",
       "family": "quadruped-winged",
       "mesh": "delivered",
-      "needs": "Back plates. Air between mane and wing root in the next mesh."
+      "needs": "Back plates. Air between mane and wing root in the next mesh.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "wing", "foot"],
+      "concept": {
+        "order": 4,
+        "tag": "Tung og bred",
+        "cuts": [25.5, 57.2],
+        "views": {
+          "baby": "Lave skuldre og runde poter",
+          "young": "Bredere rygg og korte vinger",
+          "adult": "Massive skuldre og store ryggplater"
+        },
+        "ask": "Virker Titan tung nok uten bladene?"
+      }
     },
     {
       "id": "strider",
@@ -23,7 +51,21 @@
       "proposal": "Courser",
       "family": "quadruped-winged",
       "mesh": "delivered",
-      "needs": "Air between mane and wing root in the next mesh."
+      "needs": "Air between mane and wing root in the next mesh.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "wing", "foot"],
+      "concept": {
+        "order": 5,
+        "tag": "Bygd for fart",
+        "cuts": [28, 63.5],
+        "views": {
+          "baby": "Lett kropp i et lite sprang",
+          "young": "Lange bein og smal midje",
+          "adult": "Langt steg med halen som motvekt"
+        },
+        "ask": "Er gangen og kroppsformen forskjellige nok fra Classic?"
+      }
     },
     {
       "id": "drake",
@@ -31,7 +73,21 @@
       "proposal": "Trailjaw",
       "family": "quadruped-winged",
       "mesh": "none",
-      "needs": "Whether it has wings is open. Without them, add without: [wings]."
+      "needs": "Whether it has wings is open. Without them, add without: [wings].",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "flank", "foot"],
+      "concept": {
+        "order": 6,
+        "tag": "Lavt tyngdepunkt",
+        "cuts": [28, 59.3],
+        "views": {
+          "baby": "Korte bein og liten ryggkam",
+          "young": "Bredere kjeve og markert haletipp",
+          "adult": "Sterke frambein og lang, lav rygg"
+        },
+        "ask": "Skal Drake være helt uten vinger som på skissen?"
+      }
     },
     {
       "id": "sprite",
@@ -39,7 +95,21 @@
       "proposal": "Flitling",
       "family": "quadruped-winged",
       "mesh": "none",
-      "needs": "Hovering clips, a large head, perhaps a second pair of wings."
+      "needs": "Hovering clips, a large head, perhaps a second pair of wings.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "wing", "foot"],
+      "concept": {
+        "order": 7,
+        "tag": "Lett kropp og store vinger",
+        "cuts": [28, 59],
+        "views": {
+          "baby": "Liten kropp og krøllete følehorn",
+          "young": "Høyere kropp og større vingeflate",
+          "adult": "Lange følehorn og brede, tynne vinger"
+        },
+        "ask": "Skal Sprite ha ett vingepar som her, eller to?"
+      }
     },
     {
       "id": "mech",
@@ -47,7 +117,19 @@
       "proposal": "Gearhide",
       "family": "quadruped-winged",
       "mesh": "none",
-      "needs": "Separate hard parts with one bone each instead of soft weights."
+      "needs": "Adult only, assembled last. Design large interchangeable rigid modules and check clearance at the joints before construction.",
+      "lifecycle": "built",
+      "stages": ["adult"],
+      "slots": ["cockpit", "chassis", "wingpack", "legset", "tailunit", "core"],
+      "concept": {
+        "order": 10,
+        "tag": "Bygges ferdig som voksen",
+        "cuts": [],
+        "views": {
+          "adult": "Utskiftbare hoveddeler med synlige ledd"
+        },
+        "ask": "Hvilke store deler bør kunne byttes som én enhet?"
+      }
     },
     {
       "id": "hydra",
@@ -55,7 +137,21 @@
       "proposal": "Manycrown",
       "family": "quadruped-winged",
       "mesh": "none",
-      "needs": "A new module for extra necks, each with a head and a mouth socket. Number of heads is open."
+      "needs": "A new module for extra necks, each with a head and a mouth socket. Number of heads is open.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "wing", "foot", "necks"],
+      "concept": {
+        "order": 9,
+        "tag": "Flere halser, én kropp",
+        "cuts": [26.4, 59.4],
+        "views": {
+          "baby": "Tette hoder og korte halser",
+          "young": "Mer plass mellom hodene",
+          "adult": "Bred brystkasse og tre høye halser"
+        },
+        "ask": "Er tre hoder riktig, og er det nok plass til vingene?"
+      }
     },
     {
       "id": "wyvern",
@@ -63,7 +159,21 @@
       "proposal": "Hookwing",
       "family": "biped-wingarm",
       "mesh": "partial",
-      "needs": "A new mesh. Two legs, and the arms are the wings."
+      "needs": "A new mesh. Two legs, and the arms are the wings.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "wingarm", "foot"],
+      "concept": {
+        "order": 2,
+        "tag": "Går på vingene",
+        "cuts": [27, 59],
+        "views": {
+          "baby": "Lave vingehåndledd",
+          "young": "Lengre bakbein og høyere bryst",
+          "adult": "Kraftige vingearmer som bærer vekten"
+        },
+        "ask": "Ser du tydelig at vingene også er frambeina?"
+      }
     },
     {
       "id": "cockatrice",
@@ -71,7 +181,21 @@
       "proposal": "Plumeclaw",
       "family": "biped-wingarm",
       "mesh": "none",
-      "needs": "Beak, comb and feather wings. Separate wings or wing arms is open."
+      "needs": "Beak, comb and feather wings. Separate wings or wing arms is open.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "wing", "foot", "beak"],
+      "concept": {
+        "order": 8,
+        "tag": "Nebb, kam og fjær",
+        "cuts": [28, 61],
+        "views": {
+          "baby": "Lite nebb og kort fjærhale",
+          "young": "Lengre bein og tydelig kam",
+          "adult": "Høy holdning og vifte av halefjær"
+        },
+        "ask": "Skal vingene være egne vinger eller også brukes som armer?"
+      }
     },
     {
       "id": "serpent",
@@ -79,7 +203,21 @@
       "proposal": "Coilback",
       "family": "chain",
       "mesh": "none",
-      "needs": "A mesh made stretched out. The coil is made by the bones."
+      "needs": "A mesh made stretched out. The coil is made by the bones.",
+      "lifecycle": "growth",
+      "stages": ["baby", "young", "adult"],
+      "slots": ["horn", "mane", "ridge", "tip", "hood", "belly"],
+      "concept": {
+        "order": 3,
+        "tag": "Lang kropp uten bein",
+        "cuts": [29.5, 61.5],
+        "views": {
+          "baby": "Kort kveil og stor panne",
+          "young": "Høyere hals og større nakkekrage",
+          "adult": "Lang bue og en kraftig halefinne"
+        },
+        "ask": "Hvor stor skal kragen bli når dragen reiser seg?"
+      }
     }
   ]
 }

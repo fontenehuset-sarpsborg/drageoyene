@@ -2,6 +2,7 @@
 // numbers intact. Rebuild the two wing panels only when their design changes.
 import { BufferAttribute, BufferGeometry } from 'three'
 import { controlAt, profiles } from '../dragon-creator-model/index.mjs'
+import { setPanel } from './detail.mjs'
 export const wingIds = Object.freeze(['classic', 'sail', 'swift'])
 const active = new WeakSet()
 const supported = profiles.find((p) => p.id === 'adult-parts')
@@ -93,14 +94,15 @@ function split(mesh, src) {
 
 // Subdivide selected edges once, consistently on both incident triangles.
 // The collar stays at the original resolution so there are no T junctions.
-function refine(src, cut, id, design) {
+function refine(src, cut, id, design, keep) {
   if (id === 'classic') return { added: [], indices: Array.from(src.index.array) }
   const p = src.attributes.position,
     cache = new Map(),
     added = [],
-    indices = cut.body.slice()
+    indices = keep ? [] : cut.body.slice()
   const mid = (a, b) => {
     const k = Math.min(a, b) * p.count + Math.max(a, b)
+    if (keep) return keep.get(k) ?? -1
     if (cache.has(k)) return cache.get(k)
     const x = p.getX(a),
       y = p.getY(a),
@@ -226,7 +228,37 @@ function panel(src, cut, id, design) {
     geo.computeBoundingBox()
     geo.computeBoundingSphere()
   }
-  return { geo, refresh }
+  // Each retained midpoint costs at most two triangles. Prefer bends over
+  // flat spans. Equal scores are kept or dropped together across UV seams.
+  const detail = added.length
+    ? {
+        faces: indices.slice(cut.body.length),
+        base: cut.patch.length,
+        reduce(capacity) {
+          const ranked = added
+            .map(([a, b], i) => {
+              const index = count + i
+              let error = 0
+              for (let j = 0; j < 3; j++) {
+                const x = p.getComponent(a, j),
+                  y = p.getComponent(b, j)
+                const delta = p.getComponent(index, j) - (x + y) / 2
+                error += delta * delta
+              }
+              return { key: Math.min(a, b) * count + Math.max(a, b), index, error }
+            })
+            .sort((a, b) => b.error - a.error)
+          const keep = new Map()
+          const cutoff = ranked[capacity]?.error ?? -1
+          for (const edge of ranked) {
+            if (edge.error <= cutoff) break
+            keep.set(edge.key, edge.index)
+          }
+          return refine(src, cut, id, design, keep).indices
+        },
+      }
+    : null
+  return { geo, refresh, detail }
 }
 
 export function bindWings(mesh, profile) {
@@ -266,6 +298,7 @@ export function bindWingFamily(mesh, profile, designs = new Map()) {
     const next = original ? null : current === id && part ? part : panel(src, cut, id, designs.get(id))
     next?.refresh(l, b)
     install(next?.geo ?? src)
+    setPanel(mesh, next?.detail)
     if (part !== next) part?.geo.dispose()
     part = next
     current = id
@@ -307,6 +340,7 @@ export function bindWingFamily(mesh, profile, designs = new Map()) {
       if (part && mesh.geometry === part.geo) install(src)
       part?.geo.dispose()
       part = null
+      setPanel(mesh, null)
       active.delete(mesh)
       live = false
     },

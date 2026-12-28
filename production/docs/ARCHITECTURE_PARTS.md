@@ -140,21 +140,6 @@ Utstyr kan være knoppbøyle, lett skulderduk og liten bringerosett. Se etter fl
 
 Utstyr kan være kamspenne, brystbånd og sporevern. Test lukket og åpen fjærvifte før gjennomsiktige materialer.
 
-## Mech
-
-**Kjennetegn** er store ledd mellom stive skall med myke ytterformer. Baby har kompakte plater. Ung viser hengslene. Voksen får lange, kontrollerte bevegelser. Prøv ett skulderhengsel med stive plater før hele kroppen. Hold det vennlige blikket.
-
-| Del | A | B | C |
-| --- | --- | --- | --- |
-| Horn | Todelt antennebøyle | Teleskop med rund hette | Pannegaffel med tverrstykke |
-| Manke | Vifte av kjøleribber | To roterbare øreskiver | Oppdelt krage med luftspalter |
-| Rygg | Forskjøvne panserluker | Ribbet sylinder | Kort bevegelig bro |
-| Halespiss | Todelt gripekjeft | Rullende hjul | Utbrettbar paraply |
-| Vinger | Tre hengslede paneler | Uttrekkbare ribber | Delt skjold med fri leddaksel |
-| Føtter | Støtdemper med runde tær | Tre gripeplater | Delt såle med vippehæl |
-
-Utstyr kan være akselring, kort kabeltrekk og utskiftbar brystluke. Fest hver stiv bit til ett ledd. Test klaring ved full bøy. Bruk malt glans innenfor dagens matte filstandard.
-
 ## Hydra
 
 **Kjennetegn** er flere halser som springer ut fra én bred kropp. Antall hoder må avklares før bygging. Prøv to bevegelige halser lokalt for å måle plass. Baby lar hodene følge hverandre. Ung ser i ulike retninger. Voksen varsler med ett hode mens de andre følger etter.
@@ -169,6 +154,21 @@ Utstyr kan være akselring, kort kabeltrekk og utskiftbar brystluke. Fest hver s
 | Føtter | Forankret bred forpote | Stor hælpute med sidespor | Tåskjold som danner en bue |
 
 Utstyr kan være individuelle halsbånd, delt ryggduk og brystskjold med halsåpninger. Gi hvert hode egen munn, kjeve, blikk og effektfeste. Kontroller alle hodepar ved samtidige bitt. En krone kopiert til tre hoder teller fortsatt én gang.
+
+## Mech
+
+**Bare voksen. Bygges sist.** Mech får store utskiftbare enheter med egne fester. Ingen aldersvarianter og ingen automatisk overføring av de vanlige delene. Dette er tre ideer per enhet til en egen runde. Ikke start produksjon etter en skisse.
+
+| Enhet | A | B | C |
+| --- | --- | --- | --- |
+| Hode | Rundt visir med antennebøyle | Delt hjelm med optikk | Lavt førerhus med gripekjeve |
+| Hovedramme | Kort ramme med skulderbro | Bredt bryst med to sidehus | Lang ramme med ledd i midjen |
+| Vingepar | Hengslede plater | Uttrekkbare ribber | To skjold som foldes ut |
+| Beinsett | Støtdempere og runde tær | Gripebein med tre klør | Delt såle med vippehæl |
+| Hale | Gripearm | Motvekt på kjede | Vifte av styreplater |
+| Kraftkjerne | Rund brystkapsel | To sylindre | Høy kassett med kjøleribber |
+
+Prøv et skulderhengsel før hele kroppen. Fest hver stiv plate til ett ledd og test klaring ved full bøy. Bevar det vennlige blikket. Spørsmål om hvordan spilleren får og bygger Mech venter.
 
 ## Når vi åpner for flere former
 

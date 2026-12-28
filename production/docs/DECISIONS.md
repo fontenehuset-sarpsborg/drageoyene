@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Arkitekturer i Dev Studio · 28. desember 2026
+
+Eieren vil se og kommentere alle planlagte familier og aldre før oppstart. Mech bygges, finnes bare som voksen og får store utskiftbare deler som skiller seg fra de øvrige. Den tas sist som egen oppgave. ChatGPT foreslår [seks moduler](ARCHITECTURE_PARTS.md#mech). Skissene er åpne forslag. Valg av antall hoder, vinger og de konkrete modulene gjenstår. Kommentarer er ikke eiersvar i Asset Pipeline.
+
 ## Oppstart av flere kroppsbygninger · 28. desember 2026
 
 Eieren ønsker særpregede former for hver arkitektur og foreslo tre til seks per del. ChatGPT foreslår [én prøve og deretter tre former per aktuell del](ARCHITECTURE_PARTS.md), med utvidelse ved behov. [Arbeidsplanen](ARCHITECTURE_START.md) følger fasekravene. Rekkefølge, delskisser og åpne anatomivalg er forslag. Ingen modellbestilling, nytt eiersvar eller endring av spillregler.

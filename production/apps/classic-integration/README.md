@@ -82,3 +82,23 @@ node apps/classic-integration/verify.mjs /sti/til/classic.glb
 - Før samling av utstyr brukte flokken 41 tegnekall med effekter. Samme trekanter etter samling. I to hele flokkbilder med effekter hadde høyst fire piksler et fargeavvik over 8 av 255 i en kanal.
 - Den raske prøven ble kjørt i Chromium med programvaretegning. De lengre prøveforløpene ble kontrollert med korte runder og simulert klokke. Faktisk bildeflyt på fysisk iPhone og Safari gjenstår. Start med sammenligningen og se etter forskjeller mellom A, B og C før langtidsmålingen.
 
+
+## Mobilmål for valg i Dragon Creator · 28.12.2026
+
+På voksen Classic med deler velges enklere smykker i spillvisning hvis kroppen, klærne, rustningen og smykkene sammen går over 25 000 trekanter. Er det fortsatt for mange, får de mest buede vingekantene beholde ekstra punkter først. Den opprinnelige vingen, skulderen og alle valgte deler beholdes. Når utstyr tas av, kommer detaljene tilbake. Bare trekantene som tegnes blir færre. Modellfilen og antallet lagrede punkter er uendret.
+
+Prøven omfatter ti antrekk med alle kombinasjoner av tolv vingepar og tolv hornpar. Ved 96 valg uten plass til ring på bladhorn beholdes ringen i oppskriften. Den samme regelen gjelder før og etter.
+
+| Måling før effekter | Før | Etter |
+| --- | ---: | ---: |
+| Valg over 25 000 av 1 440 | 263 | 0 |
+| Høyeste antall trekanter | 27 054 | 24 998 |
+| Solvakt med gevir og sommerfuglvinger | 27 054 | 24 920 |
+
+1 177 valg beholdt samme antall trekanter. 263 fikk enklere smykker. Av dem trengte 83 også enklere vinger. De ti opprinnelige antrekkene er uendret. Tallene omfatter hverken andre kombinasjoner av utstyr, effekter eller en måling på telefon. Ved helt fritt utstyrsvalg gjelder fortsatt advarselen i Dragon Creator.
+
+Kjør fra production med den private originalen. Prøven eksporterer og leser tilbake utkastet i minnet for hvert valg. Den kontrollerer også at delte vingekanter henger sammen ved redusert detalj og at den fulle vingen kommer tilbake på Solvakt.
+
+```sh
+node apps/classic-integration/verify-budget.mjs /privat/sti/adult-parts.glb
+```

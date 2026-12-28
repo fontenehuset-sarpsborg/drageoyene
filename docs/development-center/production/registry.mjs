@@ -12,11 +12,12 @@ export const pilot=m=>['classic','titan','strider'].includes(m.architecture)&&m.
 export const route=(m,second)=>'#playground/'+key(m)+(second?'?mot='+key(second):'')
 export function catalogue(manifest,plans,note){
   if(manifest.version!==1||!Array.isArray(manifest.assets)||!Array.isArray(plans.list))throw Error('Ukjent register')
+  const stages=new Map(plans.list.map(x=>[x.id,x.stages??Object.keys(ages)]))
   const bodies=new Map(plans.list.map(x=>[x.id,x.name||cap(x.id)]))
   const latest=new Map(),all=[],seen=new Set()
   for(const raw of manifest.assets){
     const {id,architecture,stage,variant,version,status,file,clips}=raw
-    if(!slug(architecture)||!bodies.has(architecture)||!slug(variant)||!Object.hasOwn(ages,stage)||
+    if(!slug(architecture)||!bodies.has(architecture)||!slug(variant)||!Object.hasOwn(ages,stage)||!stages.get(architecture).includes(stage)||
       id!==[architecture,stage,variant].join('-')||!Number.isSafeInteger(version)||version<1||
       !validHash(file.sha256)||!Number.isSafeInteger(file.bytes)||file.bytes<=0||file.bytes>95000000||
       !['draft','approved','retired'].includes(status)||!Array.isArray(clips)||seen.has(key(raw)))throw Error('Ugyldig modell i registeret')

@@ -1,4 +1,5 @@
 import data from '../../data/architectures.json' with { type: 'json' }
+import { type Stage, stages } from '../assets/manifest.ts'
 import { families } from './families.ts'
 
 export type Architecture = {
@@ -12,6 +13,9 @@ export type Architecture = {
   without: string[]
   mesh: 'delivered' | 'partial' | 'none'
   needs: string
+  lifecycle: 'growth' | 'built'
+  stages: Stage[]
+  slots: string[]
 }
 
 export function readArchitectures(raw: unknown): Architecture[] {
@@ -35,7 +39,34 @@ export function readArchitectures(raw: unknown): Architecture[] {
       return fail('goes without a module the family does not have')
     }
     if (mesh !== 'delivered' && mesh !== 'partial' && mesh !== 'none') return fail('unknown mesh state')
-    return { id, name, proposal, family, without: without.map(String), mesh, needs }
+    const { lifecycle = 'growth', stages: ages = [...stages].reverse(), slots = [] } = entry
+    if (lifecycle !== 'growth' && lifecycle !== 'built') return fail('unknown lifecycle')
+    if (
+      !Array.isArray(ages) ||
+      !ages.includes('adult') ||
+      new Set(ages).size !== ages.length ||
+      ages.some((age) => !stages.includes(age)) ||
+      (lifecycle === 'built' && ages.length !== 1)
+    )
+      return fail('invalid stages')
+    if (
+      !Array.isArray(slots) ||
+      new Set(slots).size !== slots.length ||
+      slots.some((s) => typeof s !== 'string' || !/^[a-z][a-z0-9-]*$/.test(s))
+    )
+      return fail('invalid slots')
+    return {
+      id,
+      name,
+      proposal,
+      family,
+      without: without.map(String),
+      mesh,
+      needs,
+      lifecycle,
+      stages: [...ages],
+      slots: [...slots],
+    }
   })
 }
 

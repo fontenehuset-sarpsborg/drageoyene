@@ -1,9 +1,14 @@
+import { installAges } from '../age-parts/index.mjs'
+import { fitById } from '../architecture-foundation/classic.mjs'
 import { categoriesFor } from '../dragon-creator-ui/features.mjs'
 import { start } from '../dragon-creator-ui/main.mjs'
 import { el, icon } from '../dragon-creator-ui/ui.mjs'
+import { installFace } from '../face-fit/index.mjs'
 import { examples, install } from './bridge.mjs'
 
 install()
+installAges()
+installFace()
 const root = document.getElementById('app')
 const embedded = parent !== window && location.protocol !== 'file:' && location.origin !== 'null'
 const post = (type) => {
@@ -30,16 +35,19 @@ root.append(open, note)
 const dialog = el('dialog', { className: 'atlas', 'aria-label': 'Deler og planer' })
 document.body.append(dialog)
 const plan = [
-  ['Hode', 'Form på snute, kjeve og øyne.'],
   ['Nakke og vinger', 'Egen krage, vingekant og vingehud som kan byttes hver for seg.'],
   ['Smykker', 'Flytte ringer langs hornene.'],
-  ['Flere aldre', 'Tilpasse biblioteket til Baby og Ung. Prøve samme utseende gjennom oppveksten.'],
-  ['Andre kropper', 'Prøve deler på flere dragefamilier, blant annet Wyvern og Serpent.'],
+  ['Flere aldre', 'Flere former, overflater og utstyr til Baby og Ung.'],
+  [
+    'Andre kropper',
+    'Se skisser under Drager → Arkitekturer. Wyvern og Serpent får egne fester. Mech bygges sist, bare som voksen.',
+  ],
 ]
 const item = (name, info) => el('div', {}, el('strong', {}, name), el('small', {}, info))
 function show() {
   const current = app.ui.age
-  const full = current === 'adult-parts' && app.features().some((f) => f.id === 'classic/wing')
+  const body = fitById(current)
+  const full = body?.adapter === 'classic' && app.features().some((f) => f.id === 'classic/wing')
   const loaded = app.stage?.profile?.id === current
   const close = () => dialog.close()
   const pages = el('div', { className: 'atlas-pages' })
@@ -87,6 +95,42 @@ function show() {
         ),
         ...rows,
       )
+    } else if (loaded && body?.adapter === 'growth') {
+      const looks = [
+        [
+          'Hornbue',
+          'Fjærkrone, fjellkam, blad, sigd og brede poter',
+          ['arch', 'plume', 'crest', 'leaf', 'sickle', 'broad'],
+        ],
+        [
+          'Spir',
+          'Vindstrøk, seil, viftehale, vingevifte og lange klør',
+          ['spire', 'sweep', 'sail', 'fork', 'fan', 'talon'],
+        ],
+        ['Original', 'Ta av de seks formene og ringen', Array(6).fill('original')],
+      ]
+      box.replaceChildren(
+        el(
+          'p',
+          {},
+          'Prøv samme sett på Baby, Ung og Voksen. Velg settet på hver alder for seg. Låste valg beholdes.',
+        ),
+        ...looks.map(([name, info, values]) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              onclick: () => {
+                close()
+                const patch = Object.fromEntries(body.slots.map((slot, i) => ['growth/' + slot, values[i]]))
+                app.preset({ ...patch, 'growth/ring': values[0] !== 'original' }, name)
+              },
+            },
+            item(name, info),
+            icon('next'),
+          ),
+        ),
+      )
     } else {
       if (!full || !loaded) {
         box.replaceChildren(
@@ -122,7 +166,11 @@ function show() {
       )
     }
   }
-  for (const [i, label] of ['10 drager', 'Deler', 'Planlagt'].entries())
+  for (const [i, label] of [
+    body?.adapter === 'growth' ? 'Alderssett' : '10 drager',
+    'Deler',
+    'Planlagt',
+  ].entries())
     pages.append(el('button', { type: 'button', onclick: () => tab(i) }, label))
   dialog.replaceChildren(
     el(
@@ -134,7 +182,7 @@ function show() {
     pages,
     box,
   )
-  tab(loaded && full ? 0 : 1)
+  tab(loaded && body ? 0 : 1)
   dialog.showModal()
 }
 setInterval(() => {

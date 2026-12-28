@@ -1,3 +1,4 @@
+import { fitFor } from '../architecture-foundation/classic.mjs'
 import { roster } from '../classic-integration/roster.mjs'
 import { register } from '../dragon-creator-ui/features.mjs'
 import { attachEffects, effectFeatures } from './effect.mjs'
@@ -27,7 +28,7 @@ export function install() {
     id: 'classic',
     version: 1,
     name: 'Classic',
-    supports: (p) => p.id === 'adult-parts',
+    supports: (p) => fitFor(p)?.adapter === 'classic',
     replaces,
     hides,
     adopt,

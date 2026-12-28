@@ -50,10 +50,12 @@ Navnene er arbeidsnavn. Data ligger i `production/data/architectures.json`.
 | Strider | Courser | Firbent med vinger | Ja, rigget som prøve |
 | Drake | Trailjaw | Firbent, kanskje uten vingemodulen | Nei |
 | Sprite | Flitling | Firbent med vinger | Nei |
-| Mech | Gearhide | Firbent med vinger, harde deler | Nei |
+| Mech | Gearhide | Bygges bare som voksen. Egne store moduler | Nei |
 | Hydra | Manycrown | Firbent med vinger, flere halser | Nei |
 | Wyvern | Hookwing | Tobent med vingearmer | Delvis |
 | Cockatrice | Plumeclaw | Tobent med vingearmer | Nei |
 | Serpent | Coilback | Kjede | Nei |
+
+Mech følger ingen aldersrekke. Hvordan den bygges i spillet avgjøres i en egen runde til slutt.
 
 **Åpent:** Har Drake vinger? Hvor mange hoder har Hydra? Har Cockatrice vingearmer eller egne vinger? Har Sprite to eller fire vinger?
