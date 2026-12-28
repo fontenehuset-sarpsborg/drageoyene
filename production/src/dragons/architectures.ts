@@ -32,10 +32,13 @@ export function readArchitectures(raw: unknown): Architecture[] {
     if (name !== null && typeof name !== 'string') return fail('name must be text or null')
     if (typeof proposal !== 'string' || typeof needs !== 'string')
       return fail('proposal and needs must be text')
-    if (typeof family !== 'string' || !(family in families))
+    if (typeof family !== 'string' || !Object.hasOwn(families, family))
       return fail(`unknown rig family ${String(family)}`)
     const modules = families[family]?.modules ?? {}
-    if (!Array.isArray(without) || without.some((m) => m === 'body' || !(String(m) in modules))) {
+    if (
+      !Array.isArray(without) ||
+      without.some((m) => typeof m !== 'string' || m === 'body' || !Object.hasOwn(modules, m))
+    ) {
       return fail('goes without a module the family does not have')
     }
     if (mesh !== 'delivered' && mesh !== 'partial' && mesh !== 'none') return fail('unknown mesh state')

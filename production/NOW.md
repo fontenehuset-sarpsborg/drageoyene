@@ -53,7 +53,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - **Parkert etter 3 av 3 forsøk.** Strider er ikke godkjent i bevegelse. Vingene krysser nakken på toppen av vingeslaget og under bitt. Neste forsøk krever en annen løsning. Juster vingebevegelse og vekter, behold det lukkede festet og sammenlign topposisjon og bitt ved 25 %. Ikke fortsett med flere varianter av samme lapping.
 
 ## Neste oppgave
-**Se gjennom arkitekturene i Dev Studio.** Les kommentarer til familie og alder før nye modeller. Sjekk alle aldre i lik høyde. Prøv krok, pannehorn og styrehale i [kortprøven for Wyvern](docs/ARCHITECTURE_START.md#kortprøven-for-wyvern). Avklar Hydras hoder og de åpne valgene i [delkortene](docs/ARCHITECTURE_PARTS.md). Prøv Classic i Dragon Creator, sjekk horn mot øyne og vinger, bakbein og gjenbruk mot Titan. Kontroller eiersvar før bruk i nye ressurser. Ingen bestilling.
+**Se gjennom arkitekturene i Dev Studio.** Les kommentarer til familie og alder før nye modeller. Sjekk alle aldre i lik høyde. I [kortprøven for Wyvern](docs/ARCHITECTURE_START.md#kortprøven-for-wyvern) er krok, pannehorn og styrehale prøvd privat. Sjekk kraftigere bryst og større vingearmer før videre utvidelse. Avklar Hydras hoder og de åpne valgene i [delkortene](docs/ARCHITECTURE_PARTS.md). Prøv Classic i Dragon Creator, sjekk horn mot øyne og vinger, bakbein og gjenbruk mot Titan. Kontroller eiersvar før bruk i nye ressurser. Ingen bestilling.
 
 Første korte 1K/2K-sammenligning på telefon gjaldt ti drager før de nye bibliotekene. Ta mobiltest 7.0 med utstyr når det passer. Sammenlign 1K og 2K på ny med ferdig utvalg før endelig valg.
 

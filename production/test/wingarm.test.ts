@@ -55,7 +55,9 @@ test('wing arms carry the body and cannot be removed as extra wings', () => {
   const body = architectures.find((a) => a.slots.includes('wingarm'))
   assert.ok(body)
   assert.equal(body.family, family.id)
-  assert.throws(() => readArchitectures([{ ...body, without: ['wings'] }]), /goes without/)
+  for (const without of [['wings'], ['body'], [['body']], ['constructor']])
+    assert.throws(() => readArchitectures([{ ...body, without }]), /goes without/)
+  assert.throws(() => readArchitectures([{ ...body, family: 'constructor' }]), /unknown rig family/)
   assert.deepEqual(errors(), [])
   const extra = ['tail2', 'tail4', 'toes.L', 'toes.R', 'web.L', 'web.R']
   assert.deepEqual(
