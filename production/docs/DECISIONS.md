@@ -4,7 +4,7 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 ## Aldersskisser 2.0 · 28. desember 2026
 
-Eieren ber om samme forskjell i kroppsform som i Classic Evolution for hver familie som vokser, og tydeligere mekanikk i Mech. Forslaget om ett, to og tre hoder på Hydra vises til vurdering. ChatGPT la inn sammenligning i lik høyde for å vise proporsjonene. Ingen nye beslutninger om modellene, spillet eller godkjenning av skissene.
+Eieren ber om samme forskjell i kroppsform som i Classic Evolution for hver familie som vokser, og tydeligere mekanikk i Mech. Forslaget om ett, to og tre hoder på Hydra vises til vurdering. ChatGPT la inn sammenligning i lik høyde for å vise proporsjonene. Etter sammenligning på tvers av familier har ChatGPT revidert særlig de yngste i Titan, Sprite, Strider, Drake og Wyvern. Ingen nye beslutninger om modellene, spillet eller godkjenning av skissene.
 
 ## Arkitekturer i Dev Studio · 28. desember 2026
 

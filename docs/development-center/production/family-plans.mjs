@@ -63,27 +63,27 @@ export const plans = [
     "order": 2,
     "tag": "Går på vingene",
     "cuts": [
-      21.28,
-      58.07
+      21.15,
+      58.09
     ],
     "views": {
-      "baby": "Hviler lavt mellom korte vingearmer",
-      "young": "Tar sats på lange bakbein og én vingearm",
+      "baby": "Korte vingearmer støtter en rund kropp",
+      "young": "Prøver et vingeslag på to lange bein",
       "adult": "Bærer brystet høyt mellom to sterke vingearmer"
     },
-    "ask": "Ser du tydelig at vingene også er frambeina?",
+    "ask": "Skal Wyvern øve på vingeslag før den klarer å fly?",
     "crops": [
       [
-        50.6,
-        93
+        48.1,
+        93.7
       ],
       [
-        21.8,
-        95.1
+        8.9,
+        96.5
       ],
       [
         0,
-        99.6
+        99.8
       ]
     ],
     "ratio": 2.59769
@@ -151,27 +151,27 @@ export const plans = [
     "order": 4,
     "tag": "Tung og bred",
     "cuts": [
-      21.32,
-      54.75
+      23.74,
+      54.57
     ],
     "views": {
-      "baby": "Rund buk og en liten spire",
-      "young": "Lange bein og lette bladvinger",
+      "baby": "Titter fram under et lite bladskjold",
+      "young": "Lave skuldre, grove poter og en bue av blader",
       "adult": "Tunge skuldre under flere lag med blader"
     },
-    "ask": "Virker Titan tung nok uten bladene?",
+    "ask": "Kjennes Titan tung nok allerede som ung?",
     "crops": [
       [
-        51.1,
-        90.7
+        46.3,
+        91
       ],
       [
-        17.8,
-        93.1
+        25,
+        92.6
       ],
       [
         1.1,
-        93.5
+        93.6
       ]
     ],
     "ratio": 2.59897
@@ -195,26 +195,26 @@ export const plans = [
     "order": 5,
     "tag": "Bygd for fart",
     "cuts": [
-      21.7,
-      56.83
+      21.75,
+      56.95
     ],
     "views": {
-      "baby": "Korte poter og små vingeknopper",
+      "baby": "Sitter på rumpa og leker med halen",
       "young": "Ligger lavt, klar til sprang med halen i bue",
       "adult": "Høy hals, åpne vinger og langt steg"
     },
     "ask": "Skal Strider beholde den lave starten som ung?",
     "crops": [
       [
-        50.8,
-        93.4
+        45,
+        92.5
       ],
       [
         29,
         94.5
       ],
       [
-        3.2,
+        3,
         95
       ]
     ],
@@ -239,27 +239,27 @@ export const plans = [
     "order": 6,
     "tag": "Lavt tyngdepunkt",
     "cuts": [
-      22.39,
-      55.74
+      23.58,
+      58.07
     ],
     "views": {
-      "baby": "Buken i bakken og små runde ryggplater",
-      "young": "Løfter en stor gravepote på spinkle bein",
+      "baby": "Bred snute, små ryggplater og store poter",
+      "young": "Lav gravestilling og tydelig nesehorn",
       "adult": "Bred kjeve, tunge frambein og spadeformet hale"
     },
-    "ask": "Skal Drake være helt uten vinger som på skissen?",
+    "ask": "Kjenner du igjen Drake på nesehornet og gravepotene?",
     "crops": [
       [
-        53.7,
-        87
+        53.2,
+        88.7
       ],
       [
-        23.8,
-        88.4
+        33.8,
+        89.2
       ],
       [
-        12.2,
-        89.8
+        12,
+        90
       ]
     ],
     "ratio": 2.59769
@@ -283,27 +283,27 @@ export const plans = [
     "order": 7,
     "tag": "Lett kropp og store vinger",
     "cuts": [
-      20.24,
-      56.36
+      21.45,
+      56.56
     ],
     "views": {
-      "baby": "Små knopper og vinger tett inntil kroppen",
-      "young": "Letter med store vinger og dinglende bein",
+      "baby": "Krøllete følehorn og forpoter tett mot brystet",
+      "young": "Svever framover med smale vinger",
       "adult": "Lang hals, buede følehorn og hale i blomst"
     },
     "ask": "Skal de store vingene komme allerede når Sprite lærer å fly?",
     "crops": [
       [
-        55,
-        94.1
+        39.2,
+        96.1
       ],
       [
-        0.6,
-        97.9
+        17.3,
+        97.1
       ],
       [
         0,
-        99.2
+        100
       ]
     ],
     "ratio": 2.59769

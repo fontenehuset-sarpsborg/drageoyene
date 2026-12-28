@@ -23,7 +23,7 @@ Ved oppstart av en ny arkitektur, bruk [arbeidsplanen](ARCHITECTURE_START.md) og
 
 Velg arkitektur, alderstrekk og det som skal kjennes igjen gjennom livet. Start med silhuett, deretter ansikt, utskiftbare deler og overflate. Vis Baby, Young og Adult med samme grunnlinje, lys og blikkretning. Bruk Classic Evolution som aldersreferanse for hver familie som vokser. Baby har stort hode, kort hals og rund buk. Ung strekker seg, får lettere bryst og prøver en ny bevegelse. Voksen bærer vekten stødig. Oversett dette til familiens egen anatomi. Sammenlign også i lik høyde, slik at proporsjonene må vise alderen. Gi hvert stadium en egen holdning. Ta vare på voksen som sammenligningsgrunnlag.
 
-Vis også like brede, svarte silhuetter ved 65 piksler i blandet rekkefølge. Be en annen agent finne alderen og forklare hva den så. Ved tvil endres kroppen eller posituren før mer detaljering. Prøv senere å sortere to familier uten navn, farge, effekter og pynt. Hvis alle babyene ser like ut, innfør et tydelig familietrekk tidligere.
+Vis også like brede, svarte silhuetter ved 65 piksler i blandet rekkefølge. Be en annen agent finne alderen og forklare hva den så. Ved tvil endres kroppen eller posituren før mer detaljering. Prøv senere å sortere to familier uten navn, farge, effekter og pynt. Se alle babyene sammen og deretter alle ungdragene. Hvis to familier får samme uttrykk, gi den ene et særtrekk tidligere. Eksempelvis kan en ung Titan bære et bladskjold på korte bein mens Classic traver på lange bein.
 
 ### 2. Gjør uttrykket byggbart
 

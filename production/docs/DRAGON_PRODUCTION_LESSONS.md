@@ -5,8 +5,8 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
-<summary>2026-12-28 · Fallgruve · Sammenlign aldrene i lik høyde mot Classic Evolution. Endre andelen hode, bein, bryst og holdning før pynt. Vis byggbare moduler på Mech med tydelige ledd.</summary>
-<p>Første Strider-utkast beholdt nesten samme løpesteg hos Ung og Voksen. I andre utkast ligger Ung klar til sprang med bøyde bein, korte horn og små vinger.</p>
+<summary>2026-12-28 · Fallgruve · Sammenlign aldrene i lik høyde mot Classic Evolution. Sammenlign også én alder på tvers av familier. Varier hode, bein, bryst og holdning før pynt. Vis byggbare moduler på Mech med tydelige ledd.</summary>
+<p>Første Strider-utkast beholdt nesten samme løpesteg hos Ung og Voksen. Ung ligger nå klar til sprang. Tre uavhengige vurderinger pekte også på likt trav hos unge Titan og Classic. Titan fikk lav brystkasse, bred støtte og bladskjold.</p>
 </details>
 
 <details>
