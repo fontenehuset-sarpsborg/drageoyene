@@ -36,7 +36,7 @@ function hero(c,m){
       gallery?action('#familier','Åpne skissene'):growth?action('#classic/vekst','Sammenlign i 3D'):
       elements?action('#elementer','Åpne elementer'):c.unmatched?el('a',{href:'#factory'},'Se alle modeller ›'):c.separate?(m&&el('a',{class:'rig-alternative',href:route(m)},'Se grunnmodellen i Playground ›')):
       isClassic(m)?action('#classic','Åpne Classic'):m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
-    !gallery&&m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept',title:'Stilreferanse'},portrait(m)))
+    m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept',title:'Stilreferanse'},portrait(m)))
 }
 function overview(c,d,ws){
   const metrics=['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
