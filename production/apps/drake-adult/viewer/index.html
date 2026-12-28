@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><title>Drake i 3D</title>
+<meta name="claude:search" content="Interactive 3D viewer and builder for a stylised orange, blue or green four-legged dragon on a blue studio ground. Turn it with a finger, open its mouth, change colours and swap horns, cheek leaves, crown, back plates, shoulders, claws, tail tip and mouth. A character configurator or model preview, in Norwegian.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#8cc4f5,#16304d);--floor:light-dark(#5b9fe0,#0d2036);--bg:light-dark(#ffffff,#0f1a27);--ink:light-dark(#14263a,#eef5fc);--soft:light-dark(#e4f0fb,#1d3147);--hot:#ff8a2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#stage{position:relative;background:linear-gradient(var(--sky),var(--floor));touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-3px}
+h1{position:absolute;left:16px;top:10px;margin:0;font:800 34px/1 'Baloo 2',Nunito,sans-serif;pointer-events:none}
+#tri{position:absolute;left:16px;top:46px;margin:0;font-size:14px;font-weight:500;pointer-events:none}
+#load{position:absolute;inset:auto 16px 16px;text-align:center}
+#tools{padding:12px 16px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px;max-height:52dvh;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--soft);color:inherit;font:inherit;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--hot)}
+button[aria-pressed=true],#mix{background:var(--hot);color:#231000}
+.row{align-items:center}.row b{width:100%;font-size:14px;margin-bottom:-4px}#act button,#pre button,#pal button{padding:0 11px}#pre,#pal{gap:6px}
+#slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#slots button{padding:4px 6px;line-height:1.15;font-size:14px;min-height:52px}
+#slots small{display:block;font-weight:500;font-size:13px}
+@media(min-width:900px){body{grid-template:minmax(0,1fr)/minmax(0,1fr) 380px}#tools{max-height:none;align-content:center;padding:24px}#slots{grid-template-columns:1fr 1fr}h1{font-size:46px;top:18px}#tri{top:68px}}
+</style></head><body>
+<main id="stage"><canvas id="c" tabindex="0" aria-label="Draken i 3D. Dra for å snu, bruk to fingre for å zoome."></canvas><h1>Drake</h1><p id="tri">Dra for å snu</p><p id="load" role="status">Henter modellen</p></main>
+<section id="tools" aria-label="Bytt deler">
+<div class="row"><b>Ferdige</b><span class="row" id="pre"></span></div>
+<div id="slots"></div>
+<div class="row"><b>Farge</b><span class="row" id="pal"></span></div>
+<div class="row" id="act"><button type="button" id="mix">Bland</button><button type="button" id="jaw" aria-pressed="false">Åpne munnen</button><button type="button" id="bare">Naken</button><button type="button" id="spin" aria-pressed="true">Snurr</button></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const SLOTS=[['horn','Horn',['Nesehorn','Oksehorn','Tre horn']],['ear','Kinn',['Blader','Pigger','Vifte']],['crown','Krone',['Bladkrone','To plater']],['ridge','Rygg',['Bladplater','Knauser','Seil']],['flank','Skulder',['Tak','Pigger','Skjold']],['claw','Klør',['Vanlige','Korte','Lange']],['tip','Hale',['Finne','Klubbe','Blad']],['mouth','Munn',['Støttenner','Små tenner']]];
+const PAL=[['amber','Rav'],['glacier','Isbre'],['thicket','Kratt'],['dusk','Skumring']];
+const PRE=[['Rav','aaaaaaaa','amber'],['Isbre','bbbbbbbb','glacier'],['Kratt','cc-cccca','thicket']];
+let pick=[...'aaaaaaaa'],pal='amber',open=0,want=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches,spin=!still;
+const parts={},tex={};let body;
+const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true,preserveDrawingBuffer:false});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,80),o=new THREE.OrbitControls(cam,r.domElement);
+o.target.set(0,1.6,0);cam.position.set(9.6,3.6,8.6);o.enableDamping=true;o.enablePan=false;o.minDistance=5;o.maxDistance=24;o.maxPolarAngle=1.62;
+s.add(new THREE.HemisphereLight(0xdcecff,0x6a8fc0,.72));
+const sun=new THREE.DirectionalLight(0xfff0dc,.85);sun.position.set(5,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=6;Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;
+const rim=new THREE.DirectionalLight(0xffd9b0,.35);rim.position.set(-6,5,-5);
+const lights=new THREE.Group();lights.add(sun,rim);s.add(lights);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(12,48),new THREE.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
+const mat=new THREE.MeshStandardMaterial({roughness:.8,metalness:0});
+const TL=new THREE.TextureLoader();
+function colour(p){pal=p;if(!tex[p]){tex[p]=TL.load(`${p}.jpg`,()=>{if(pal===p){mat.map=tex[p];mat.needsUpdate=true}});tex[p].flipY=false;tex[p].encoding=THREE.sRGBEncoding;tex[p].anisotropy=4}else{mat.map=tex[p];mat.needsUpdate=true}}
+function size(){const b=$('stage').getBoundingClientRect();r.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.fov=cam.aspect<1.25?28*Math.min(1.12/cam.aspect,1.6):28;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe($('stage'));
+function draw(){
+ $('pre').innerHTML=PRE.map(([n,k,p],i)=>`<button type="button" data-i="${i}" aria-pressed="${k===pick.join('')&&p===pal}">${n}</button>`).join('');
+ $('slots').innerHTML=SLOTS.map(([k,n,v],i)=>`<button type="button" data-i="${i}">${n}<small>${pick[i]==='-'?'Ingen':v['abc'.indexOf(pick[i])]}</small></button>`).join('');
+ $('pal').innerHTML=PAL.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===pal}">${n}</button>`).join('');
+ $('jaw').setAttribute('aria-pressed',want>0);$('spin').setAttribute('aria-pressed',spin);
+ if(!body)return;let t=body.geometry.index.count/3;
+ for(const k in parts){const [a,b]=k.split('.');const on=pick[SLOTS.findIndex(x=>x[0]===a)]===b;parts[k].visible=on;if(on)t+=parts[k].geometry.index.count/3}
+ $('tri').textContent=`${t.toLocaleString('no')} trekanter. Dra for å snu.`;
+}
+function on(id,f){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const key=b.dataset.i??b.dataset.k;f(b);draw();if(key!==undefined)$(id).querySelector(`[data-i="${key}"],[data-k="${key}"]`)?.focus()})}
+on('pre',b=>{const p=PRE[b.dataset.i];pick=[...p[1]];colour(p[2])});
+on('pal',b=>colour(b.dataset.k));
+on('slots',b=>{const i=+b.dataset.i,l=['a','b','c'].slice(0,SLOTS[i][2].length).concat('-');pick[i]=l[(l.indexOf(pick[i])+1)%l.length]});
+on('mix',()=>{pick=SLOTS.map((x,i)=>{const l=['a','b','c'].slice(0,x[2].length);if(i===2||i===4)l.push('-');return l[Math.floor(Math.random()*l.length)]});colour(PAL[Math.floor(Math.random()*4)][0])});
+on('jaw',()=>{want=want?0:1});on('bare',()=>{pick=[...'--------']});on('spin',()=>{spin=!spin});
+$('c').addEventListener('keydown',e=>{const d={ArrowLeft:-.15,ArrowRight:.15}[e.key];if(d){const v=cam.position.clone().sub(o.target).applyAxisAngle(new THREE.Vector3(0,1,0),d);cam.position.copy(o.target).add(v);e.preventDefault()}});
+colour('amber');draw();
+new THREE.GLTFLoader().load('drake.glb',g=>{
+ const all=[];g.scene.traverse(m=>{if(m.isMesh)all.push(m)});
+ for(const m of all){m.material=mat;m.castShadow=m.receiveShadow=true;const n=m.name.replace(/[._]/g,'').replace(/^drake/,'');if(n.startsWith('body'))body=m;else parts[`${n.slice(0,-1)}.${n.slice(-1)}`]=m}
+ s.add(g.scene);$('load').remove();draw();
+},e=>{$('load').textContent=`Henter modellen, ${Math.round(e.loaded/1024)} KB`},()=>{$('load').textContent='Modellen kunne ikke hentes. Last siden på nytt.'});
+let last=0;
+function tick(t){const d=Math.min((t-last)/1000,.05);last=t;o.autoRotate=spin;o.autoRotateSpeed=1.6;o.update();
+ lights.rotation.y=Math.atan2(cam.position.x,cam.position.z)-.85;
+ open=still?want:open+(want-open)*Math.min(1,d*9);for(const m of[body,parts['mouth.a'],parts['mouth.b']])if(m?.morphTargetInfluences)m.morphTargetInfluences[0]=open;
+ r.render(s,cam);requestAnimationFrame(tick)}
+size();requestAnimationFrame(tick);
+</script></body></html>
