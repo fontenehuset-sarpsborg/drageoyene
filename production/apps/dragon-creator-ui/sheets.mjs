@@ -546,11 +546,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         el(
           'div',
           { className: 'scroll' },
-          el(
-            'p',
-            {},
-            'Velg Dragon-Creator-Classic.zip, eller GLB-filene hver for seg. Filene leses her og sendes ikke noe sted.',
-          ),
+          el('p', {}, 'Velg en Classic-pakke eller enkeltfiler. Filene åpnes på enheten.'),
           el('div', { className: 'actions' }, chip('Velg filer', pickModels, fire)),
           s.ages.map((a) => el('p', {}, `${a.has ? '✓' : '–'} ${a.name}${a.has ? '' : ' mangler'}`)),
           s.extraFiles.map((x) =>

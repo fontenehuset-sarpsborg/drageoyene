@@ -9,7 +9,16 @@ const embedded = parent !== window && location.protocol !== 'file:' && location.
 const post = (type) => {
   if (embedded) parent.postMessage({ type }, location.origin)
 }
-const app = await start(root, { studio: embedded })
+// Studio owns its verified cache. A standalone page on this origin may have
+// remembered only Baby. Never let that cache pick the first model, overwrite
+// Studio's package, or be cleared by Studio. Saved drafts stay available.
+const sessionFiles = {
+  names: async () => [],
+  one: async () => undefined,
+  save: async () => false,
+  clear: async () => false,
+}
+const app = await start(root, { studio: embedded, remember: embedded ? sessionFiles : undefined })
 const open = el(
   'button',
   { type: 'button', className: 'parts-link', onclick: show },
