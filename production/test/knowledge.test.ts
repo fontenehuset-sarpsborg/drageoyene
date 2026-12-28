@@ -167,10 +167,40 @@ test('dragon tasks route to the production standard in both languages', () => {
     'Nye dragedeler',
     'Bytt deler',
     'Lag nye horn',
+    'Modellering',
+    'Modellér en Drake',
+    'Modeller Drake',
+    'Lag en Drake',
+    'Forbedre samme modell',
+    'Forbedre modellen av Wyvern',
+    'Forbedre Draken',
+    'Fire visninger av en arkitektur',
+    'Rett sideprofil',
+    'Side view',
+    'Sculpt a new head',
+    'Retopologi og LOD',
+    '3D modelling',
+    'Multiview references',
   ]) {
     const docs = route(task, skills, lessons).skills.flatMap((s) => s.docs)
     assert.ok(docs.includes(standard), task)
   }
+})
+
+test('modelling and rigging briefs give the same learning loop and relevant evidence', () => {
+  for (const task of ['side view', 'front view', 'skråbilder', 'rett fra siden', '3/4 view']) {
+    const result = brief(task)
+    assert.ok(result.includes(standard), task)
+    assert.match(result, /90°/, task)
+    assert.doesNotMatch(result, /Quick Fight/, task)
+  }
+  for (const result of [brief('modellering'), brief('rigge en wyvern')]) {
+    assert.ok(result.includes(standard))
+    assert.match(result, /knowledge\/lessons\.json/)
+    assert.match(result, /npm run skills -- --write/)
+    assert.match(result, /npm run check/)
+  }
+  assert.doesNotMatch(brief('Flytt menyen i portalen'), /npm run skills -- --write/)
 })
 
 test('the brief lists the shared standard once before optional reading and only for dragon work', () => {

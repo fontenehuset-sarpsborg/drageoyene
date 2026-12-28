@@ -11,7 +11,9 @@ Det nye fundamentet. Fellesreglene står i [AGENTS.md i roten](../AGENTS.md) og 
 | `npm run playground -- <mappe> private/playground.html` | Lager siden der dragene beveger seg |
 | `npm run skills -- --write` | Etter endring i en ferdighet |
 
-Ved arbeid med drager følger Claude og ChatGPT [Dragon Production Standard](docs/DRAGON_PRODUCTION_STANDARD.md). Les gjeldende trinn før arbeidet starter. Ved ny erfaring oppdaterer den ansvarlige agenten loggen og eventuelt trinnet i samme endring. Kjør `npm run skills -- --write` i `production` etterpå.
+Claude og ChatGPT følger [Dragon Production Standard](docs/DRAGON_PRODUCTION_STANDARD.md) for referansebilder, modellering, deler, teksturer, rigg og animasjon. Start med «Arbeidsmåte for hvert forsøk» og berørte trinn. Sjekk også om det finnes et relevant privat oppdrag i `knowledge/` på hovedgrenen i referanserepoet. Hold kostnadsrammer og referansefiler private.
+
+Før nye funn med bevis i [erfaringsloggen](knowledge/lessons.json). Følg «Slik oppdateres praksisen» i standarden i samme endring. Kjør `npm run skills -- --write`, `npm run check` og deretter `npm run brief -- "oppgaven"` med ord fra oppdraget. Kontroller at neste økt finner læringen.
 
 ## Koden
 

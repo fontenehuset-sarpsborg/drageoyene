@@ -5,7 +5,7 @@ Oppdatert 28. desember 2026. Høyst 80 linjer. Git har historikken.
 ## Der vi er
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
-
+Begge assistentene følger [samme arbeidsmåte for modellering](docs/DRAGON_PRODUCTION_STANDARD.md#arbeidsmåte-for-hvert-forsøk). Oppstart og erfaringslogg er prøvd med norske og engelske oppdrag. Ingen modell ble endret. Neste modelloppdrag skal også prøve gjenfinning av nye funn.
 Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte voksne Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
 ## Sist levert
 - [Dragon Architecture Foundation 2.0](docs/ARCHITECTURE_START.md) viser 28 nye aldersskisser under Drager → Arkitekturer. «Vis i lik høyde» sammenligner kroppsformene. Forslaget for Hydra er ett, to og tre hoder. Mech har stive ledd, bygges sist og finnes bare som voksen. Classic har tre ansiktsvalg og [to alderssett](apps/age-parts/README.md). Ny [utstyrskontroll](apps/classic-integration/README.md) ga 0 av 1 440 over 25 000 før effekter. Telefonprøve gjenstår.
