@@ -3,8 +3,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { bindClassic, controlAt, profiles, uniformScale } from '../dragon-creator-model/index.mjs'
 import { basis, fit, hull } from './camera.mjs'
-import { read } from './drafts.mjs'
-import { categoryOf, featureOf, featuresOf, follows, modulesFor, retire } from './features.mjs'
+import { read, valuesOf } from './drafts.mjs'
+import {
+  categoryOf,
+  featureOf,
+  featuresOf,
+  follows,
+  modulesFor,
+  placeOf,
+  placesOf,
+  retire,
+} from './features.mjs'
 
 const fov = 24
 // Three quarters from the front: narrow enough to fill an upright phone.
@@ -54,8 +63,54 @@ async function picture(bytes, type = 'image/jpeg') {
   return map
 }
 
+/**
+ * The extra files of the modules. A picture is given at once and filled in when
+ * it has been read, so only those in use take up memory.
+ */
+function openFiles(files = new Map(), told = () => {}) {
+  const made = new Map()
+  let waiting = 0
+  let closed = false
+  return {
+    get waiting() {
+      return waiting
+    },
+    bytes: (id) => files.get(id) ?? null,
+    texture(id, { color = true } = {}) {
+      const key = `${id}/${color}`
+      if (made.has(key)) return made.get(key)
+      if (!files.has(id)) return null
+      const map = new T.Texture()
+      map.flipY = false
+      map.wrapS = map.wrapT = T.RepeatWrapping
+      if (color) map.colorSpace = T.SRGBColorSpace
+      made.set(key, map)
+      waiting++
+      picture(files.get(id), '')
+        .then((read) => {
+          if (closed) return read.image.close()
+          map.image = read.image
+          map.needsUpdate = true
+        })
+        .catch((e) => console.error(`Dragon Creator: ${id}`, e))
+        .finally(() => {
+          waiting--
+          told()
+        })
+      return map
+    },
+    dispose() {
+      closed = true
+      for (const map of made.values()) {
+        map.image?.close?.()
+        map.dispose()
+      }
+    },
+  }
+}
+
 /** One dragon with its own skeleton, controller and mixer. */
-async function build(bytes, profile, textureBytes) {
+async function build(bytes, profile, textureBytes, files) {
   const loader = new GLTFLoader().register(localPictures)
   const data = await loader.parseAsync(bytes, '')
   const mesh = data.scene.getObjectByName('body')
@@ -65,10 +120,17 @@ async function build(bytes, profile, textureBytes) {
     map = await picture(textureBytes).catch(() => null)
     if (map) map.colorSpace = T.SRGBColorSpace
   }
-  return assemble(data.scene, mesh, data.animations, profile, map)
+  return assemble(data.scene, mesh, data.animations, profile, map, files)
 }
 
-export function assemble(scene, mesh, animations, profile, map = null, twin = false) {
+/** What a dragon looks like on the screen depends on these choices, so what is measured does too. */
+const choicesIn = (profile, given) =>
+  featuresOf(profile.id)
+    .filter((f) => f.module && f.type !== 'range' && !flat.includes(f.category))
+    .map((f) => given.extras[f.module][f.key])
+    .join('/')
+
+export function assemble(scene, mesh, animations, profile, map = null, files = openFiles(), twin = false) {
   // An untouched copy, made before the model is bound. A second figure for
   // comparisons grows from it without reading the file again.
   const plain = clone(scene)
@@ -81,44 +143,98 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
   const owner = modules.find((m) => m.bind)
   if (owner)
     try {
+      // The other figure of the same age shares the points of the file.
+      mesh.geometry = mesh.geometry.clone()
       controller = owner.bind({ mesh, profile, bindClassic, THREE: T })
     } catch (e) {
       // It may have changed the mesh already. Start over from the untouched copy.
       retire(owner.id, e)
-      return assemble(plain, plain.getObjectByName(mesh.name), animations, profile, map, twin)
+      return assemble(plain, plain.getObjectByName(mesh.name), animations, profile, map, files, twin)
     }
   controller ??= bindClassic(mesh, profile)
-  const geometry = mesh.geometry
-  const count = geometry.attributes.position.count
-  const region = Array.from({ length: count }, (_, i) => categoryOf(controlAt(mesh, profile.id, i)))
-  const glow = new T.BufferAttribute(new Float32Array(count), 1)
-  glow.setUsage(T.DynamicDrawUsage)
-  geometry.setAttribute('glow', glow)
 
+  // Which part each point belongs to, and what lies next to what. A module may
+  // swap the whole mesh, for other wings or horns, so this is worked out anew
+  // whenever the mesh is another one than last time.
+  const layouts = new WeakMap()
+  let firstRegion = null
+  function layoutOf() {
+    const { geometry } = mesh
+    const count = geometry.attributes.position.count
+    const key = d.added.map(([, m]) => m.layout ?? '').join('|')
+    const known = layouts.get(geometry)
+    if (known && known.index === geometry.index && known.count === count && known.key === key) return known
+    const made = {
+      count,
+      key,
+      index: geometry.index,
+      region: regionOf(count),
+      first: null,
+      glow: null,
+      part: null,
+    }
+    layouts.set(geometry, made)
+    return made
+  }
+  const askers = () =>
+    [...d.added.map(([id, m]) => [id, m]), ...(d.owner ? [[d.owner, controller]] : [])].filter(
+      ([, m]) => m.controlAt,
+    )
+  function regionOf(count) {
+    const region = Array.from({ length: count }, (_, i) => categoryOf(controlAt(mesh, profile.id, i)))
+    firstRegion ??= region.slice()
+    // The model only knows its own mesh. On a swapped one the body keeps its
+    // numbers, and new points belong to the part they are joined to.
+    if (!region.some(Boolean)) {
+      const old = firstRegion.length
+      for (let i = 0; i < Math.min(count, old); i++) region[i] = firstRegion[i]
+      const index = mesh.geometry.index.array
+      for (let round = 0; round < 4; round++)
+        for (let i = 0; i < index.length; i += 3) {
+          const face = [index[i], index[i + 1], index[i + 2]]
+          const near = face.find((k) => region[k])
+          if (near !== undefined) for (const k of face) if (k >= old) region[k] ??= region[near]
+        }
+    }
+    // A module knows its own points best.
+    for (const [id, m] of askers().reverse())
+      for (let i = 0; i < count; i++) {
+        const name = m.controlAt(i)
+        if (name) region[i] = placeOf(profile.id, name, id)
+      }
+    return region
+  }
   // Neighbours across texture seams count as one point, so the marking has no cracks.
-  const first = new Int32Array(count)
-  const seen = new Map()
-  const p = geometry.attributes.position
-  for (let i = 0; i < count; i++) {
-    const key = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`
-    if (!seen.has(key)) seen.set(key, i)
-    first[i] = seen.get(key)
+  function seams(p) {
+    const first = new Int32Array(p.count)
+    const seen = new Map()
+    for (let i = 0; i < p.count; i++) {
+      const key = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`
+      if (!seen.has(key)) seen.set(key, i)
+      first[i] = seen.get(key)
+    }
+    return first
   }
   const light = { value: 0 }
+  // The marking goes on top of any material, also one a module brings.
+  const painted = new WeakSet()
   const paint = (material) => {
-    material.onBeforeCompile = (shader) => {
+    if (painted.has(material)) return material
+    painted.add(material)
+    const before = material.onBeforeCompile
+    const named = Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey : null
+    const text = before.toString()
+    material.customProgramCacheKey = () => `${named ? named.call(material) : text}/marked`
+    material.onBeforeCompile = (shader, renderer) => {
+      before.call(material, shader, renderer)
       shader.uniforms.light = light
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;')
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float light;\nvarying float vGlow;')
-        .replace(
-          '#include <opaque_fragment>',
-          `float edge = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 1.6);
+      shader.vertexShader = `attribute float glow;\nvarying float vGlow;\n${shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;')}`
+      shader.fragmentShader = `uniform float light;\nvarying float vGlow;\n${shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `float edge = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 1.6);
           outgoingLight += vGlow * light * (0.03 + 0.95 * edge) * vec3(0.12, 0.78, 1.0);
           #include <opaque_fragment>`,
-        )
+      )}`
     }
     return material
   }
@@ -128,13 +244,6 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
   const clay = paint(new T.MeshStandardMaterial({ color: 0xc9c4bd, roughness: 0.82, side: T.DoubleSide }))
   if (!twin) mesh.material.dispose()
   mesh.material = color ?? clay
-  const added = []
-  for (const m of modulesFor(profile))
-    try {
-      added.push([m.id, m.attach({ mesh, profile, scene, material: mesh.material, controller, THREE: T })])
-    } catch (e) {
-      retire(m.id, e)
-    }
   mesh.castShadow = true
   mesh.receiveShadow = true
 
@@ -142,12 +251,18 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
   const mixer = new T.AnimationMixer(scene)
   const actions = new Map(animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
 
-  function mark(id) {
-    const a = glow.array
+  function mark(id, layout) {
+    const { count, region } = layout
+    layout.glow ??= new T.BufferAttribute(new Float32Array(count), 1).setUsage(T.DynamicDrawUsage)
+    if (layout.part === id) return
+    layout.part = id
+    const a = layout.glow.array
     if (!id || id === 'all') a.fill(0)
     else {
+      layout.first ??= seams(mesh.geometry.attributes.position)
+      const { first } = layout
       let from = Float32Array.from(region, (r) => (r === id ? 1 : 0))
-      const index = geometry.index.array
+      const index = layout.index.array
       for (let round = 0; round < 3; round++) {
         const sum = new Float32Array(count)
         const n = new Float32Array(count)
@@ -163,29 +278,50 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
       }
       a.set(from)
     }
-    glow.needsUpdate = true
+    layout.glow.needsUpdate = true
   }
-  return {
+  const d = {
     profile,
     wrapper,
     scene,
     mesh,
     controller,
-    added,
+    added: [],
     owner: owner?.id ?? null,
     clean: null,
     given: null,
     even: 1,
     twin,
+    files,
     spare: () => {
       const copy = clone(plain)
-      return assemble(copy, copy.getObjectByName(mesh.name), animations, profile, map, true)
+      return assemble(copy, copy.getObjectByName(mesh.name), animations, profile, map, files, true)
     },
     animations,
     mixer,
     actions,
-    region,
-    mark,
+    /** The part each point belongs to, as the mesh is right now. */
+    get region() {
+      return layoutOf().region
+    },
+    /** The part that is lit up. */
+    part: null,
+    /** Our marking is never on the mesh while a module works with it. It would be copied along. */
+    bare: () => mesh.geometry.deleteAttribute('glow'),
+    dress() {
+      const layout = layoutOf()
+      mark(d.part, layout)
+      if (mesh.geometry.attributes.glow !== layout.glow) mesh.geometry.setAttribute('glow', layout.glow)
+    },
+    /** The material of the last module that brings one, or the model's own colours. */
+    skin(plainly) {
+      if (plainly) return clay
+      const own = d.added.findLast(([, m]) => m.material)?.[1].material
+      return own ? paint(own) : (color ?? clay)
+    },
+    get coloured() {
+      return d.skin(false) !== clay
+    },
     light,
     color,
     clay,
@@ -193,7 +329,33 @@ export function assemble(scene, mesh, animations, profile, map = null, twin = fa
     rest: hips.getWorldPosition(new T.Vector3()).y,
     frames: new Map(),
     moves: new Map(),
+    /** What was measured last: other choices or another mesh means measuring again. */
+    shape: '',
   }
+  // The module that owns the mesh comes first. The others build on what it made.
+  const inOrder = [...modulesFor(profile)].sort((a, b) => (b === owner) - (a === owner))
+  for (const m of inOrder)
+    try {
+      const own = {
+        bytes: (id) => files.bytes(`${m.id}/${id}`),
+        texture: (id, how) => files.texture(`${m.id}/${id}`, how),
+      }
+      const part = m.attach({
+        mesh,
+        profile,
+        scene,
+        material: mesh.material,
+        controller,
+        files: own,
+        THREE: T,
+      })
+      d.added.push([m.id, part])
+    } catch (e) {
+      retire(m.id, e)
+    }
+  // Read once on the untouched mesh, before any choice is put on it.
+  layoutOf()
+  return d
 }
 
 /**
@@ -268,18 +430,26 @@ export function createStage(canvas, { reduced = false } = {}) {
   let ease = null
   // What a close look is aimed at. A drag on the dragon never moves it.
   let aim = null
+  // The part the camera went to by itself. It goes there again when that part gets another shape.
+  let closeTo = null
+  let stale = false
   let era = 0
   let measured = ''
   let sized = ''
-  const events = { frame: null, clip: null }
+  const events = { frame: null, clip: null, broken: null, reshaped: null }
 
   // A draft as the figure needs it: every module gets all of its values.
   const toState = (draft) => {
     const extras = {}
     for (const f of featuresOf(draft.recipe.profile)) {
       if (!f.module) continue
-      extras[f.module] ??= {}
-      extras[f.module][f.key] = read(draft, f.id)
+      extras[f.module] ??=
+        valuesOf(draft, f.module) ??
+        Object.fromEntries(
+          featuresOf(draft.recipe.profile)
+            .filter((x) => x.module === f.module)
+            .map((x) => [x.key, read(draft, x.id)]),
+        )
     }
     return { size: draft.size, values: draft.recipe.values, extras }
   }
@@ -325,21 +495,32 @@ export function createStage(canvas, { reduced = false } = {}) {
   }
   // The only way settings reach a figure. Modules shape on top of the model, so
   // they always start from what the model made, never from their own last try.
+  // The one that owns the mesh looks after its own points.
   function give(d, to) {
     d.given = to
     d.wrapper.scale.setScalar(uniformScale(to.size) * d.even)
-    const { position, normal } = d.mesh.geometry.attributes
+    d.bare()
     const back = () => {
       if (!d.clean) return
-      position.array.set(d.clean[0])
-      normal.array.set(d.clean[1])
-      position.needsUpdate = normal.needsUpdate = true
+      const { position, normal } = d.mesh.geometry.attributes
+      // The mesh may have been swapped since the copy was made.
+      if (d.clean.position === position && d.clean.normal === normal) {
+        position.array.set(d.clean.p)
+        normal.array.set(d.clean.n)
+        position.needsUpdate = normal.needsUpdate = true
+      }
+      d.clean = null
     }
     back()
     // Controls a module has taken over stay neutral in the model below it.
     const still = modulesFor(d.profile).flatMap((m) => m.replaces ?? [])
+    const mine = d.added.find((x) => x[0] === d.owner)
     try {
-      d.controller.apply({ ...to.values, ...Object.fromEntries(still.map((id) => [id, 0])) })
+      d.controller.apply({
+        ...to.values,
+        ...Object.fromEntries(still.filter((id) => id in to.values).map((id) => [id, 0])),
+      })
+      mine?.[1].apply(to.extras[d.owner])
     } catch (e) {
       if (!d.owner) throw e
       // The whole figure belonged to that module, so it has to be built again.
@@ -347,26 +528,61 @@ export function createStage(canvas, { reduced = false } = {}) {
       events.broken?.(true)
       return
     }
-    if (!d.added.length) return
-    d.clean = [position.array.slice(), normal.array.slice()]
-    for (const [id, m] of [...d.added])
-      try {
-        m.apply(to.extras[id])
-      } catch (e) {
-        retire(id, e)
-        d.added = d.added.filter((x) => x[0] !== id)
-        back()
-        d.clean = null
-        events.broken?.()
-        return give(d, to)
-      }
-    position.needsUpdate = normal.needsUpdate = true
+    const rest = d.added.filter((x) => x !== mine)
+    if (rest.length) {
+      const whole = d.mesh.geometry
+      const { position, normal } = d.mesh.geometry.attributes
+      d.clean = { position, normal, p: position.array.slice(), n: normal.array.slice() }
+      for (const [id, m] of rest)
+        try {
+          m.apply(to.extras[id])
+          if (d.mesh.geometry !== whole) {
+            d.mesh.geometry = whole
+            throw new Error('Only the module with bind may swap the mesh')
+          }
+        } catch (e) {
+          retire(id, e)
+          d.added = d.added.filter((x) => x[0] !== id)
+          back()
+          events.broken?.()
+          return give(d, to)
+        }
+      const now = d.mesh.geometry.attributes
+      now.position.needsUpdate = now.normal.needsUpdate = true
+    }
+    d.mesh.material = d.skin(clay)
   }
-  function shape() {
-    if (!dragon || !state) return
+  function mould() {
     give(dragon, state)
     repose()
     dirty = true
+  }
+  function shape() {
+    if (!dragon || !state) return
+    mould()
+    noticed()
+  }
+  /** Other wings or horns: what was measured on the old ones is worked out again. */
+  function noticed() {
+    const { geometry } = dragon.mesh
+    const now = [
+      choicesIn(dragon.profile, dragon.given),
+      geometry.attributes.position.count,
+      geometry.index.count,
+      ...dragon.added.map(([, m]) => m.layout ?? ''),
+    ].join('|')
+    if (now === dragon.shape) return
+    const before = dragon.shape
+    dragon.shape = now
+    dragon.moves.clear()
+    if (!before) return
+    stale = true
+    reframe()
+    if (!selected) return
+    // The same point still means the same place, unless it is gone or belongs to something else.
+    if (dragon.region[selected.vertex] !== selected.part)
+      selected.vertex = anchor(selected.part, selected.control)
+    events.reshaped?.(selected.vertex)
   }
   // The second dragon always stands at the same point of the same movement.
   function follow() {
@@ -383,42 +599,47 @@ export function createStage(canvas, { reduced = false } = {}) {
     pose(d)
   }
 
-  /** The shapes that need the most room, all at the largest size. */
-  function extremes(profile) {
+  /**
+   * The shapes that need the most room with the choices the dragon has now, all
+   * at the largest size. Other choices are measured when they are made, so a
+   * library may have any number of them.
+   */
+  function extremes(profile, given) {
     const own = Object.fromEntries(profile.controls.map((k) => [k, k === 'wingFold' ? -1 : 1]))
     const less = { ...own, hornWidth: -1, wingFold: 0, wingSpan: 0 }
-    const extras = {}
-    const more = []
-    for (const f of featuresOf(profile.id)) {
-      if (!f.module) continue
-      extras[f.module] ??= {}
-      extras[f.module][f.key] = f.type === 'range' && !flat.includes(f.category) ? f.max : f.neutral
-      if (f.type === 'choice' && !flat.includes(f.category)) more.push(...f.options.map((o) => [f, o.id]))
-    }
-    const all = { size: 1, extras, values: own }
     const pick = (values) => Object.fromEntries(profile.controls.map((k) => [k, values[k]]))
-    return [all, { ...all, values: pick(less) }, ...more.slice(0, 12).map(([f, v]) => patched(all, f, v))]
+    const ends = (side) => {
+      const extras = structuredClone(given.extras)
+      for (const f of featuresOf(profile.id))
+        if (f.module && f.type === 'range' && !flat.includes(f.category)) extras[f.module][f.key] = f[side]
+      return extras
+    }
+    const all = { size: 1, extras: ends('max'), values: own }
+    const sets = [all, { ...all, values: pick(less) }]
+    if (Object.keys(given.extras).length) sets.push({ ...all, extras: ends('min') })
+    return sets
   }
   // The frame for a movement is fixed: largest size, widest wings, longest
   // parts. A size change is then visible instead of being zoomed away.
   function frame(name, dragon) {
     const both = [name, follows[name]].filter((n) => n && dragon.actions.has(n))
     const all = both.map((n) => {
-      if (dragon.frames.has(n)) return dragon.frames.get(n)
+      const key = `${n}|${choicesIn(dragon.profile, dragon.given)}`
+      if (dragon.frames.has(key)) return dragon.frames.get(key)
       const { mesh, mixer, actions, given, even } = dragon
       const current = actions.get(clip) ?? actions.get('idle')
       const time = current.time
       const out = []
       const v = new T.Vector3()
-      const count = mesh.geometry.attributes.position.count
-      const step = Math.max(1, Math.floor(count / 1400))
       dragon.even = 1
       unpose(dragon)
       mixer.stopAllAction()
       const action = actions.get(n)
       action.reset().setEffectiveWeight(1).play()
-      for (const set of extremes(dragon.profile)) {
+      for (const set of extremes(dragon.profile, given)) {
         give(dragon, set)
+        const count = mesh.geometry.attributes.position.count
+        const step = Math.max(1, Math.floor(count / 1400))
         for (let i = 0; i < 9; i++) {
           unpose(dragon)
           action.time = (action.getClip().duration * i) / 9
@@ -439,7 +660,8 @@ export function createStage(canvas, { reduced = false } = {}) {
       mixer.update(0)
       pose(dragon)
       const points = hull(out)
-      dragon.frames.set(n, points)
+      if (dragon.frames.size > 60) dragon.frames.delete(dragon.frames.keys().next().value)
+      dragon.frames.set(key, points)
       return points
     })
     return all.length === 1 ? all[0] : Float32Array.from([...all[0], ...all[1]])
@@ -450,6 +672,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     const v = new T.Vector3()
     const action = d.actions.get(clip) ?? d.actions.get('idle')
     const time = action.time
+    const count = d.mesh.geometry.attributes.position.count
     unpose(d)
     d.mixer.stopAllAction()
     action.reset().setEffectiveWeight(1).play()
@@ -458,7 +681,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       action.time = (action.getClip().duration * i) / 12
       d.mixer.update(0)
       pose(d)
-      for (let k = i % 9; k < d.region.length; k += 9) {
+      for (let k = i % 9; k < count; k += 9) {
         d.mesh.getVertexPosition(k, v).applyMatrix4(d.mesh.matrixWorld)
         out.push(v.x, v.y, v.z)
       }
@@ -593,6 +816,8 @@ export function createStage(canvas, { reduced = false } = {}) {
     ground(d)
   }
   function draw() {
+    dragon.dress()
+    versus?.dragon.dress()
     if (!versus) {
       only(dragon)
       renderer.render(scene, camera)
@@ -654,8 +879,17 @@ export function createStage(canvas, { reduced = false } = {}) {
       ease.t = Math.min(1, ease.t + dt / 0.35)
       const k = 1 - (1 - ease.t) ** 3
       const mix = (a, b) => (ease.t === 1 ? b : a + (b - a) * k)
+      const extras = {}
+      for (const [id, values] of Object.entries(ease.to.extras))
+        extras[id] = Object.fromEntries(
+          Object.entries(values).map(([n, v]) => {
+            const from = ease.from.extras[id]?.[n]
+            return [n, Number.isFinite(v) && Number.isFinite(from) ? mix(from, v) : v]
+          }),
+        )
       state = {
         ...ease.to,
+        extras,
         size: mix(ease.from.size, ease.to.size),
         values: Object.fromEntries(
           Object.entries(ease.to.values).map(([n, v]) => [n, mix(ease.from.values[n], v)]),
@@ -742,7 +976,7 @@ export function createStage(canvas, { reduced = false } = {}) {
   /** How far and which way the point under the finger goes on screen for a full step. */
   function direction(control, vertex) {
     const f = dragon && featureOf(dragon.profile.id, control)
-    if (vertex < 0 || f?.type !== 'range') return null
+    if (!(vertex >= 0) || f?.type !== 'range') return null
     const { given } = dragon
     const now = valueIn(given, f)
     const half = (f.max - f.min) / 4
@@ -752,6 +986,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       unpose()
       give(dragon, patched(given, f, v))
       pose()
+      if (vertex >= dragon.mesh.geometry.attributes.position.count) return { x: NaN, y: NaN }
       return toScreen(place(vertex))
     }
     const a = at(lo)
@@ -762,7 +997,8 @@ export function createStage(canvas, { reduced = false } = {}) {
     const x = (b.x - a.x) / (hi - lo)
     const y = (b.y - a.y) / (hi - lo)
     const length = Math.hypot(x, y)
-    return length < 1.5 ? { x: 0, y: -1, length: 0 } : { x: x / length, y: y / length, length }
+    // A point that is gone at one end has no direction.
+    return !(length >= 1.5) ? { x: 0, y: -1, length: 0 } : { x: x / length, y: y / length, length }
   }
 
   /** A light outline of the figure, or of one part, as it stands now. */
@@ -781,15 +1017,18 @@ export function createStage(canvas, { reduced = false } = {}) {
   function travel(f) {
     const { mesh, moves, given } = dragon
     if (moves.has(f.id)) return moves.get(f.id)
-    const p = mesh.geometry.attributes.position
-    const out = new Float32Array(p.count)
+    const out = new Float32Array(mesh.geometry.attributes.position.count)
     // The wing position turns the bones, so the points themselves stay.
-    if (f.id === 'wingFold') for (let i = 0; i < p.count; i++) out[i] = Math.abs(p.getZ(i))
-    else {
+    if (f.id === 'wingFold') {
+      const p = mesh.geometry.attributes.position
+      for (let i = 0; i < p.count; i++) out[i] = Math.abs(p.getZ(i))
+    } else {
       give(dragon, patched(given, f, f.min))
-      const low = p.array.slice()
+      const low = mesh.geometry.attributes.position.array.slice()
       give(dragon, patched(given, f, f.max))
-      for (let i = 0; i < p.count; i++)
+      // The mesh may be another one now than it was at the other end.
+      const p = mesh.geometry.attributes.position
+      for (let i = 0; i < Math.min(out.length, p.count, low.length / 3); i++)
         out[i] = Math.hypot(
           p.array[i * 3] - low[i * 3],
           p.array[i * 3 + 1] - low[i * 3 + 1],
@@ -831,9 +1070,13 @@ export function createStage(canvas, { reduced = false } = {}) {
     view.pitch = pitch
     drift = 0
   }
+  const sideOf = (part) =>
+    best[part] ?? (dragon && placesOf(dragon.profile.id).find((c) => c.id === part)?.view)
   /** Move in on one part, sized to fit. turn: also walk round to its best side. */
   function focus(part, turn = true) {
-    const side = { ...best[part] }
+    const side = { ...sideOf(part) }
+    closeTo = part
+    stale = false
     if (!dragon || part === 'all' || !dragon.region.includes(part)) {
       view.zoom = 1
       aim = null
@@ -891,20 +1134,23 @@ export function createStage(canvas, { reduced = false } = {}) {
       return dragon ? [...dragon.actions.keys()] : []
     },
     get hasColor() {
-      return !!dragon?.color
+      return !!dragon?.coloured
     },
     get progress() {
       const a = dragon?.actions.get(clip)
       return a ? a.time / a.getClip().duration : 0
     },
     /** Resolves when the dragon is ready to show. Safe to call for several at once. */
-    async prepare(id, bytes, texture) {
+    async prepare(id, bytes, texture, files) {
       if (dragons.has(id)) return
       const mine = era
       const made = await build(
         bytes,
         profiles.find((p) => p.id === id),
         texture,
+        openFiles(files, () => {
+          dirty = true
+        }),
       )
       if (dead || mine !== era || dragons.has(id)) return drop(made)
       dragons.set(id, made)
@@ -948,8 +1194,7 @@ export function createStage(canvas, { reduced = false } = {}) {
         jump = true
         if (dragon) {
           scene.add(dragon.wrapper)
-          dragon.mesh.material = (clay ? null : dragon.color) ?? dragon.clay
-          dragon.mark(null)
+          dragon.part = null
           state = toState(draft)
           if (!dragon.actions.has(clip)) clip = 'idle'
           give(dragon, state)
@@ -987,12 +1232,13 @@ export function createStage(canvas, { reduced = false } = {}) {
     },
     /** A small picture of a draft, or of one part of it, drawn on demand. All of them share one pose. */
     picture(draft, part = null, wide = 280, high = 240) {
+      if (dragon?.files.waiting) return undefined
       if (!dragon || draft.recipe.profile !== dragon.profile.id) return null
-      const kept = { state, light: dragon.light.value, material: dragon.mesh.material }
+      let missed = false
+      const kept = { state, light: dragon.light.value }
       const ratio = renderer.getPixelRatio()
       const size = renderer.getSize(new T.Vector2())
       const eye = { ...seen, at: seen.at.clone(), focus: seen.focus.clone() }
-      dragon.mesh.material = dragon.color ?? dragon.clay
       state = toState(draft)
       const lead = dragon.actions.get(clip)
       const time = lead.time
@@ -1000,7 +1246,9 @@ export function createStage(canvas, { reduced = false } = {}) {
       unpose()
       dragon.mixer.stopAllAction()
       calmly.reset().setEffectiveWeight(1).play()
-      shape()
+      mould()
+      dragon.mesh.material = dragon.skin(false)
+      if (dragon.files.waiting) missed = true
       dragon.light.value = 0
       only(dragon)
       renderer.setPixelRatio(1)
@@ -1009,7 +1257,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       camera.updateProjectionMatrix()
       // Closer than the frame for movements, so small differences can be seen.
       const close = part && dragon.region.includes(part)
-      const { yaw, pitch } = (close && best[part]) || { yaw: home, pitch: 0.13 }
+      const { yaw, pitch } = (close && sideOf(part)) || { yaw: home, pitch: 0.13 }
       const near = fit(points(close ? part : null), yaw, pitch, fov, wide / high, {
         left: close ? -0.8 : -0.94,
         right: close ? 0.8 : 0.94,
@@ -1019,6 +1267,8 @@ export function createStage(canvas, { reduced = false } = {}) {
       camera.position.fromArray(near.position)
       camera.rotation.set(-pitch, yaw, 0, 'YXZ')
       camera.updateMatrixWorld()
+      // The lamps follow the view. Every picture gets them from the same side.
+      lamps.rotation.y = yaw
       renderer.render(scene, camera)
       const copy = document.createElement('canvas')
       copy.width = wide
@@ -1033,7 +1283,6 @@ export function createStage(canvas, { reduced = false } = {}) {
       Object.assign(seen, eye)
       state = kept.state
       dragon.light.value = kept.light
-      dragon.mesh.material = kept.material
       renderer.setPixelRatio(ratio)
       renderer.setSize(size.x, size.y, false)
       camera.aspect = aspect
@@ -1042,9 +1291,10 @@ export function createStage(canvas, { reduced = false } = {}) {
       dragon.mixer.stopAllAction()
       lead.reset().setEffectiveWeight(1).play()
       lead.time = time
-      shape()
+      mould()
       step(0)
-      return copy.toDataURL('image/jpeg', 0.84)
+      // Its colours were still being read, so it is asked for again.
+      return missed ? undefined : copy.toDataURL('image/jpeg', 0.84)
     },
     /**
      * A second dragon: { draft, mode }. wipe shows it to the left of a line, at
@@ -1079,7 +1329,6 @@ export function createStage(canvas, { reduced = false } = {}) {
         scene.add(d.wrapper)
       }
       versus.mode = other.mode
-      versus.dragon.mesh.material = (clay ? null : versus.dragon.color) ?? versus.dragon.clay
       const high = (d) => frame('idle', d).reduce((most, y, i) => (i % 3 === 1 ? Math.max(most, y) : most), 0)
       const tall = (d) => high(d) * uniformScale(d.given.size)
       give(versus.dragon, toState(other.draft))
@@ -1106,15 +1355,18 @@ export function createStage(canvas, { reduced = false } = {}) {
     },
     clay(on) {
       clay = on
-      for (const d of [dragon, versus?.dragon]) if (d) d.mesh.material = (on ? null : d.color) ?? d.clay
+      for (const d of [dragon, versus?.dragon]) if (d) d.mesh.material = d.skin(on)
       dirty = true
     },
     select(part, vertex = -1, control) {
       const changed = selected?.part !== part
-      selected = part && dragon ? { part, vertex: vertex >= 0 ? vertex : anchor(part, control) } : null
-      if (selected && vertex < 0) aim = selected.vertex < 0 ? null : place(selected.vertex)
+      selected =
+        part && dragon ? { part, control, vertex: vertex >= 0 ? vertex : anchor(part, control) } : null
+      // A colour has no point of its own. The view stays on the part.
+      if (selected && vertex < 0 && (changed || selected.vertex >= 0))
+        aim = selected.vertex < 0 ? null : place(selected.vertex)
       if (dragon && changed) {
-        dragon.mark(selected ? part : null)
+        dragon.part = selected ? part : null
         flash = selected ? 0.75 : 0
       }
       dirty = true
@@ -1122,6 +1374,23 @@ export function createStage(canvas, { reduced = false } = {}) {
     },
     touch,
     direction,
+    /** After a finished change: look at the part again if it is another one now. */
+    refocus() {
+      if (!stale) return
+      stale = false
+      if (closeTo && closeTo !== 'all' && view.zoom > 1.001) focus(closeTo, false)
+    },
+    /** Features the model itself holds back right now, so the page can say so. */
+    get held() {
+      const out = []
+      for (const [id, m] of dragon?.added ?? [])
+        try {
+          for (const k of m.limited?.() ?? []) out.push(`${id}/${k}`)
+        } catch (e) {
+          console.error(`Dragon Creator: ${id}`, e)
+        }
+      return out
+    },
     /** The middle of a part, or of the whole dragon, across the screen. */
     middle(part) {
       if (!dragon) return 0
@@ -1176,8 +1445,10 @@ export function createStage(canvas, { reduced = false } = {}) {
       view.pitch = seen.pitch
       view.zoom = seen.zoom
       if (seen.zoom > 1.001) aim = seen.focus.clone()
+      closeTo = null
     },
     zoom(to) {
+      closeTo = null
       view.zoom = clamp(to, 1, 4)
       dirty = true
     },
@@ -1250,7 +1521,8 @@ function spotMap() {
 }
 
 function drop(d) {
-  for (const [, m] of d.added) m.dispose?.()
+  d.bare()
+  for (const [, m] of d.added.toReversed()) m.dispose?.()
   d.controller.dispose()
   d.mixer.stopAllAction()
   d.mixer.uncacheRoot(d.scene)
@@ -1258,6 +1530,7 @@ function drop(d) {
   if (!d.twin) {
     d.color?.map?.image?.close?.()
     d.color?.map?.dispose()
+    d.files.dispose()
   }
   d.color?.dispose()
   d.clay.dispose()

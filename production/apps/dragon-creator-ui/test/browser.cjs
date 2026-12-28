@@ -1,9 +1,9 @@
 // Real clicks and drags in Chromium against private files on this machine.
-// The last word runs one part alone: flow, library or a size such as 320x568. Parts can run side by side.
+// The last word runs one part alone: flow, library, repairs, modules, textures or a size such as 320x568. Parts can run side by side.
 // Usage: node apps/dragon-creator-ui/test/browser.cjs <folder with models> [folder for pictures] [part]
 // This is a simulated screen. It says nothing about speed on a physical phone.
 const assert = require('node:assert/strict')
-const { existsSync } = require('node:fs')
+const { existsSync, readFileSync } = require('node:fs')
 const http = require('node:http')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
@@ -14,6 +14,14 @@ const has = (n) => folder && existsSync(path.join(folder, n))
 const ids = ['baby', 'young', 'adult', 'adult-parts'].filter((id) => has(`${id}.glb`))
 const files = ids.map((id) => path.join(folder, `${id}.glb`))
 if (has('01-1024.jpg')) files.push(path.join(folder, '01-1024.jpg'))
+
+const sizes = [
+  [320, 568],
+  [360, 640],
+  [390, 844],
+  [844, 390],
+  [1280, 800],
+]
 
 async function main() {
   // One check for each fault the independent reviewers found.
@@ -250,6 +258,7 @@ async function main() {
         id: 'lift',
         version: 1,
         replaces: ['chest'],
+        adopt: (old) => ({ up: old.chest }),
         supports: (p) => p.id === 'adult',
         features: [range('up', 'body')],
         attach: ({ mesh, material }) => {
@@ -273,7 +282,38 @@ async function main() {
           },
         }),
       })
+      // Only the owner may swap the mesh.
+      register({
+        id: 'thief',
+        version: 1,
+        supports: (p) => p.id === 'adult',
+        features: [range('steal', 'more')],
+        attach: ({ mesh }) => ({
+          apply(v) {
+            if (v.steal) mesh.geometry = mesh.geometry.clone()
+          },
+        }),
+      })
     })
+    // One that would lose what the owner has shaped is refused.
+    assert.match(
+      await mod.evaluate(() => {
+        try {
+          register({
+            id: 'greedy',
+            version: 1,
+            replaces: ['hornLength'],
+            supports: () => true,
+            attach: () => ({ apply() {} }),
+            features: [{ id: 'y', category: 'horn', type: 'range', name: 'y', min: -1, max: 1, neutral: 0 }],
+          })
+          return 'taken'
+        } catch (e) {
+          return e.message
+        }
+      }),
+      /hornLength går tapt/,
+    )
     await mod.setInputFiles(
       '#model-files',
       files.filter((f) => /adult\.glb/.test(f)),
@@ -295,6 +335,9 @@ async function main() {
     await mod.waitForFunction(() => !document.querySelector('[data-part=effect]'))
 
     assert.ok(Math.abs((await y()) - start - 0.1) < 1e-5)
+    // It was tried and taken out when the dragon was measured.
+    assert.equal(await mod.locator('[data-part=more]').count(), 0)
+    assert.ok(Math.abs((await y()) - start - 0.1) < 1e-5, 'the swap shaped the dragon twice')
     await mod.context().close()
 
     // A module that owns the mesh, one that fails while it binds, and one that fails while moving.
@@ -312,6 +355,7 @@ async function main() {
         ...base,
         id: 'a-owner',
         replaces: ['muscle'],
+        adopt: (old) => ({ x: old.muscle }),
         bind({ mesh, profile, bindClassic }) {
           bound++
           const c = bindClassic(mesh, profile)
@@ -638,6 +682,569 @@ async function main() {
     log('a new module brings its own category and controls without a change in the page')
   }
 
+  // The picture is known by its content, when it is picked and when it is read back.
+  async function textures() {
+    if (!ids.includes('adult-parts') || !has('01-1024.jpg')) return log('NB: no real colours to try')
+    const page = await screen(390, 844)
+    const model = files.filter((f) => /adult-parts/.test(f))
+    await page.setInputFiles('#model-files', [
+      { name: 'adult-parts.glb', mimeType: 'model/gltf-binary', buffer: readFileSync(model[0]) },
+      { name: '01-1024.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('dette er ikke et bilde') },
+    ])
+    await page.waitForFunction(() =>
+      /01-1024\.jpg har feil innhold/.test(document.querySelector('.toast').textContent),
+    )
+    await loaded(page)
+    assert.equal(await page.evaluate(() => app.stage.hasColor), false)
+    const kept = () =>
+      page.evaluate(
+        () =>
+          new Promise((ok) => {
+            const open = indexedDB.open('dragon-creator-models', 1)
+            open.onsuccess = () => {
+              const all = open.result.transaction('files').objectStore('files').getAllKeys()
+              all.onsuccess = () => {
+                open.result.close()
+                ok(all.result)
+              }
+            }
+          }),
+      )
+    await page.waitForTimeout(300)
+    assert.deepEqual(await kept(), ['adult-parts'])
+    // The right picture under another name is taken.
+    await page.setInputFiles('#model-files', {
+      name: 'farger.jpg',
+      mimeType: 'image/jpeg',
+      buffer: readFileSync(path.join(folder, '01-1024.jpg')),
+    })
+    await page.waitForFunction(() => app.stage.hasColor && !app.ui.busy)
+    await page.waitForTimeout(300)
+    // Damaged on the device: the dragon still opens, and the owner is told.
+    await page.evaluate(
+      () =>
+        new Promise((ok) => {
+          const open = indexedDB.open('dragon-creator-models', 1)
+          open.onsuccess = () => {
+            const work = open.result.transaction('files', 'readwrite')
+            work.objectStore('files').put(new TextEncoder().encode('tekst').buffer, 'texture')
+            work.oncomplete = () => {
+              open.result.close()
+              ok()
+            }
+          }
+        }),
+    )
+    await page.reload()
+    await page.waitForFunction(() => window.app)
+    await page.waitForFunction(() => /skadet/.test(document.querySelector('.toast').textContent))
+    await loaded(page)
+    assert.deepEqual(await page.evaluate(() => [app.stage.profile.id, app.stage.hasColor]), [
+      'adult-parts',
+      false,
+    ])
+    await page.context().close()
+    log('the colour picture is checked by content, when it is picked and when it is read back')
+  }
+
+  // Made-up libraries that behave like the real ones: the mesh is swapped, with
+  // more points, and going back copies every attribute from the first mesh.
+  async function modules() {
+    const id = ids.includes('adult-parts') ? 'adult-parts' : ids.at(-1)
+    const page = await screen(390, 844, { reducedMotion: 'reduce' })
+    await page.setInputFiles('#model-files', files)
+    await loaded(page)
+    await page.evaluate((x) => app.open(x), id)
+    // A dragon shaped with the classic controls, and one from a page in the future.
+    await page.evaluate((x) => {
+      const values = Object.fromEntries(app.stage.profile.controls.map((k) => [k, 0]))
+      const recipe = { version: 1, profile: x, values: { ...values, chest: 0.86 } }
+      app.library.add({ name: 'Gammel', draft: { size: 0, recipe } })
+      app.library.add({
+        name: 'Fremtid',
+        draft: { size: 0, recipe, extras: { parts: { version: 2, values: { pair: 'x9', wrists: 0.4 } } } },
+      })
+      return app.library.settled()
+    }, id)
+    await page.addInitScript(made, id)
+    await page.reload()
+    await page.waitForFunction(() => window.app)
+    await loaded(page)
+    const now = () => page.evaluate(() => app.draft())
+    const openIt = async (name) => {
+      await page.click('text=Mine drager')
+      await page.click(`[aria-label="Vis ${name}"]`)
+      await page.click('.chip:text-is("Åpne")')
+      await page.waitForFunction(() => !app.ui.sheet)
+    }
+
+    // 1. The old value is there the first time the new control is seen, and in every comparison.
+    await openIt('Gammel')
+    await page.click('[data-part=body]')
+    assert.equal(await page.locator('[data-control="parts/chest"]').inputValue(), '86')
+    assert.equal(
+      await page.evaluate(() => app.stage.inspect().dragon.added[0][1].last.chest),
+      0.86,
+      'the figure did not get the old value',
+    )
+    await page.click('text=Mine drager')
+    await page.evaluate((x) => {
+      const values = Object.fromEntries(app.stage.profile.controls.map((k) => [k, 0]))
+      app.library.add({ name: 'Ren', draft: { size: 0, recipe: { version: 1, profile: x, values } } })
+      app.draw()
+    }, id)
+    await page.click('[aria-label="Vis Ren"]')
+    await page.click('text=Sammenlign med dragen din nå')
+    await page.waitForFunction(() => app.stage.versus?.mode === 'stack')
+    assert.match(await page.locator('[data-diff="parts/chest"]').textContent(), /\+86/)
+    await page.click('text=Ferdig')
+    log('a new control starts at the old value 0.86, on the slider, on the figure and in a comparison')
+
+    // 2. Settings from a newer version are locked, kept through every kind of change, and copied on request.
+    await openIt('Fremtid')
+    const kept = { version: 2, values: { pair: 'x9', wrists: 0.4 } }
+    await page.click('[data-part=horn]')
+    assert.ok(await page.locator('[data-closed=parts]').isVisible())
+    assert.equal(await page.locator('[data-browse]').count(), 0)
+    await shot(page, 'laast-del')
+    await page.click('[data-part=wing]')
+    await page.locator('[data-control=wingSpan]').fill('40')
+    await page.click('[data-part=all]')
+    await page.click('[data-start=strong]')
+    await page.click('[data-start=original]')
+    await page.click('[aria-label="Seks forslag"]')
+    await page.click('[aria-label="Forslag 1"]')
+    await page.click('footer .fire')
+    assert.deepEqual((await now()).extras.parts, kept)
+    await page.click('[aria-label="Lagre dragen"]')
+    await page.evaluate(() => app.library.settled())
+    await page.reload()
+    await page.waitForFunction(() => window.app)
+    await loaded(page)
+    assert.deepEqual((await now()).extras.parts, kept)
+    const future = () => page.evaluate(() => app.library.list({ text: 'fremtid' })[0].draft)
+    assert.deepEqual(await future(), await now())
+    await page.click('[data-part=horn]')
+    await page.click('.chip:text-is("Lag en kopi")')
+    await page.click('[aria-label="Neste: hornpar"]')
+    assert.equal((await now()).extras.parts.values.pair, 'h1')
+    assert.deepEqual((await future()).extras.parts, kept, 'the saved dragon was changed')
+    assert.ok(await page.locator('[aria-label="Lagre dragen"]').isVisible())
+    await page.click('[aria-label="Angre"]')
+    await page.click('[aria-label="Angre"]')
+    assert.deepEqual((await now()).extras.parts, kept)
+    log('settings from a newer version stay locked and untouched, and a copy can be shaped')
+
+    // 3. Another mesh: touch areas, marking, arrow, camera and stored measures follow.
+    await openIt('Gammel')
+    await still(page)
+    const facts = () =>
+      page.evaluate(() => {
+        app.stage.still()
+        const { dragon } = app.stage.inspect()
+        const { attributes } = dragon.mesh.geometry
+        return {
+          points: attributes.position.count,
+          known: dragon.region.length,
+          marking: attributes.glow.count,
+          lit: attributes.glow.array.filter((x) => x > 0.5).length,
+          mine: dragon.region.filter((r) => r === app.ui.part).length,
+          at: dragon.region[app.ui.vertex],
+          moves: [...dragon.moves.values()].every((m) => m.length === attributes.position.count),
+          eye: app.stage.inspect().camera.position.toArray(),
+        }
+      })
+    await page.click('[data-part=all]')
+    await page.click('[data-part=horn]')
+    assert.equal(await page.evaluate(() => document.querySelector('.handle').hidden), false)
+    const seen = []
+    for (const [n, step] of ['', 'Neste', 'Forrige', 'Neste', 'Neste', 'Forrige', 'Forrige'].entries()) {
+      if (step) await page.click(`[aria-label="${step}: hornpar"]`)
+      const f = await facts()
+      assert.deepEqual([f.known, f.marking], [f.points, f.points], `step ${n}`)
+      assert.ok(f.lit > 0.8 * f.mine && f.mine > 50, `step ${n}: ${f.lit} of ${f.mine} marked`)
+      assert.equal(f.at, 'horn', `step ${n}: the chosen point is on ${f.at}`)
+      assert.ok(f.moves)
+      seen.push(f)
+    }
+    assert.ok(seen[1].points > seen[0].points && seen[1].mine > seen[0].mine)
+    assert.deepEqual(
+      [seen[2].points, seen[2].lit, seen[2].eye.map((x) => x.toFixed(2))],
+      [seen[0].points, seen[0].lit, seen[0].eye.map((x) => x.toFixed(2))],
+    )
+    assert.notDeepEqual(
+      seen[1].eye.map((x) => x.toFixed(2)),
+      seen[0].eye.map((x) => x.toFixed(2)),
+      'the camera did not follow',
+    )
+    // A new point can be touched, and pulled.
+    await page.click('[aria-label="Neste: hornpar"]')
+    const hit = await page.evaluate((first) => {
+      const { dragon, canvas } = app.stage.inspect()
+      for (let i = first; i < dragon.region.length; i++) {
+        const p = app.stage.where(i)
+        const [x, y] = [Math.round(p.x), Math.round(p.y)]
+        if (document.elementFromPoint(x, y) !== canvas) continue
+        if (app.stage.touch(x, y)?.part === 'horn' && app.stage.touch(x, y).vertex >= first) return { x, y }
+      }
+      return null
+    }, seen[0].points)
+    assert.ok(hit, 'the new points cannot be touched')
+    await drag(page, hit, { x: hit.x, y: hit.y - 60 })
+    assert.notEqual((await now()).extras.parts.values.reach, 0)
+    // A point that is gone with other horns has no direction, and leaves the figure alone.
+    const steady = await figure(page)
+    assert.equal(
+      await page.evaluate(() => {
+        const { position } = app.stage.inspect().dragon.mesh.geometry.attributes
+        return app.stage.direction('parts/reach', position.count + 5).length
+      }),
+      0,
+    )
+    assert.equal(await figure(page), steady)
+    // Pictures do not depend on where the owner stands.
+    assert.ok(
+      await page.evaluate(() => {
+        const one = app.stage.picture(app.draft())
+        app.stage.turn(400, 0)
+        app.stage.still()
+        const two = app.stage.picture(app.draft())
+        app.stage.turn(-400, 0)
+        app.stage.still()
+        return one === two
+      }),
+      'the picture changed with the view',
+    )
+    // Undo, redo, saving, before and after, and pictures over the swap.
+    const swapped = [await draft(page), await figure(page)]
+    for (let i = 0; i < 3; i++) await page.click('[aria-label="Angre"]')
+    for (let i = 0; i < 3; i++) await page.click('[aria-label="Gjør om"]')
+    assert.deepEqual([await draft(page), await figure(page)], swapped)
+    await page.click('[aria-label="Før og etter"]')
+    assert.ok((await facts()).lit)
+    await page.click('[aria-label="Før og etter"]')
+    for (const clip of await page.evaluate(() => app.stage.clips))
+      await page.evaluate((c) => {
+        app.stage.play(c)
+        for (let i = 0; i < 4; i++) app.stage.step(0.05)
+      }, clip)
+    await page.evaluate(() => {
+      app.stage.play('idle')
+      app.stage.run(false)
+      app.stage.seek(0.3)
+      app.stage.still()
+    })
+    const saved = [await draft(page), await figure(page)]
+    await page.evaluate((d) => app.library.add({ name: 'Byttet', draft: JSON.parse(d) }), saved[0])
+    await page.click('[data-part=all]')
+    await page.click('[data-start=original]')
+    await openIt('Byttet')
+    await page.evaluate(() => {
+      app.stage.seek(0.3)
+      app.stage.still()
+    })
+    assert.deepEqual([await draft(page), await figure(page)], saved)
+    // Another age and back.
+    if (ids.includes('baby')) {
+      for (const age of ['baby', id]) {
+        await page.selectOption('.age select', age)
+        await page.waitForFunction((x) => app.stage.profile?.id === x && !app.ui.busy, age)
+      }
+      await page.click('[data-part=all]')
+      await page.click('[data-part=horn]')
+      const f = await facts()
+      assert.deepEqual([f.points, f.lit > 0, f.at], [seen[1].points, true, 'horn'])
+    }
+    log('another mesh and back again: touch, marking, arrow, camera, undo, saving and ages follow')
+
+    // 4. The same mesh change without a word from the module about its points.
+    await page.evaluate(() => {
+      window.silent = true
+    })
+    await page.evaluate(() => app.stage.forget())
+    await page.evaluate((x) => app.open(x), id)
+    await page.click('[data-part=all]')
+    await page.click('[data-part=horn]')
+    const quiet = await facts()
+    assert.deepEqual([quiet.points, quiet.at], [seen[1].points, 'horn'])
+    assert.ok(quiet.lit > 0.8 * quiet.mine)
+    await page.evaluate(() => {
+      window.silent = false
+    })
+    log('new points without a map get the part they are joined to')
+
+    // 5. A material from a module and the marking are on at the same time.
+    const horns = () =>
+      page.evaluate(() => {
+        app.stage.still()
+        const { dragon } = app.stage.inspect()
+        const low = document.querySelector('.panel').getBoundingClientRect().top
+        let inside = 0
+        let all = 0
+        for (let i = 0; i < dragon.region.length; i += 5) {
+          if (dragon.region[i] !== 'horn') continue
+          const p = app.stage.where(i)
+          all++
+          if (p.x > 0 && p.x < innerWidth && p.y > 60 && p.y < low) inside++
+        }
+        return inside / all
+      })
+    assert.ok((await horns()) > 0.95)
+    await page.focus('[data-group=Materiale]')
+    await page.keyboard.press('Enter')
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.group), 'Materiale')
+    await page.waitForTimeout(200)
+    const left = await horns()
+    if (left <= 0.95) await shot(page, 'feil')
+    assert.ok(left > 0.95, `only ${left} of the horns in view when choosing a material`)
+    await page.locator('input[type=color]').fill('#123456')
+    assert.ok(await page.locator('input[type=color].chosen').count(), 'an own colour does not look chosen')
+    await page.click('[aria-label="Neste: lakk"]')
+    const skin = await page.evaluate(() => {
+      app.stage.still()
+      const { dragon, renderer } = app.stage.inspect()
+      return [
+        dragon.mesh.material.userData.mine,
+        dragon.light.value > 0,
+        !!renderer.info.programs.find((p) => /lacquer.*marked/.test(p.cacheKey)),
+      ]
+    })
+    assert.deepEqual(skin, [true, true, true])
+    await shot(page, 'materiale-og-markering')
+    log('a material brought by a module is shown together with the marking')
+
+    // 6. Many choices: pictures, search, groups, categories nobody has named, at every size.
+    await page.click('[data-group=""]')
+    await page.click('[data-browse="parts/pair"]')
+    await page.waitForFunction(() => document.querySelectorAll('.card img').length >= 6)
+    assert.ok((await page.locator('.card').count()) < 100)
+    await shot(page, 'stort-bibliotek')
+    await page.fill('[aria-label=Søk]', 'horn 23')
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 11)
+    await page.click('[data-option="parts/pair/h237"]')
+    assert.equal((await now()).extras.parts.values.pair, 'h237')
+    assert.match(await page.locator('.row.choice .name span').first().textContent(), /238\/240/)
+    // Opened again, the list stands at the choice.
+    await page.click('[data-browse="parts/pair"]')
+    assert.match(await page.locator('.scroll > .chosen').textContent(), /Horn 237/)
+    assert.ok(await whole(page, '.card [aria-pressed=true]'), 'the chosen one is out of view')
+    await page.click('[aria-label=Lukk]')
+    await page.click('[data-part=claws]')
+    assert.ok(await page.locator('[data-option="parts/claw/b"]').isVisible())
+    await page.click('[aria-label="Seks forslag"]')
+    await page.click('[data-choice=large]')
+    const pairs = await page.evaluate(() => app.ui.idea.list.map((d) => d.extras?.parts.values.pair))
+    assert.ok(new Set(pairs).size > 2, `suggestions ${pairs}`)
+    await page.waitForFunction(() => document.querySelectorAll('.idea img').length === 6)
+    const code = await page.inputValue('[aria-label=Kode]')
+    // The old chest value lies under the new control and is no part of what the code says.
+    const ideas = () =>
+      page.evaluate(() =>
+        JSON.stringify(app.ui.idea.list, (k, v) => (k === 'recipe' ? { ...v.values, chest: 0 } : v)),
+      )
+    const six = await ideas()
+    await page.click('text=Nye seks')
+    await page.fill('[aria-label=Kode]', code)
+    await page.click('text=Bruk koden')
+    assert.equal(await ideas(), six)
+    await page.click('[aria-label=Lukk]')
+    // Locked choices hold.
+    await page.click('[data-part=horn]')
+    await page.click('[aria-label="Lås hornpar"]')
+    await page.click('[aria-label="Seks forslag"]')
+    for (const p of await page.evaluate(() => app.ui.idea.list.map((d) => d.extras?.parts.values.pair)))
+      assert.equal(p, 'h237')
+    await page.click('[aria-label=Lukk]')
+    await page.evaluate(() => {
+      window.long = true
+    })
+    for (const [w, h] of sizes) {
+      await page.setViewportSize({ width: w, height: h })
+      await page.waitForTimeout(150)
+      for (const part of await page.$$eval('.rail [data-part]', (l) => l.map((b) => b.dataset.part))) {
+        await page.evaluate((x) => {
+          const b = document.querySelector(`[data-part=${x}]`)
+          if (b.getAttribute('aria-expanded') !== 'true') b.click()
+        }, part)
+        const wrong = await misplaced(page)
+        if (wrong.length) await shot(page, 'feil')
+        assert.deepEqual(wrong, [], `${w}x${h} ${part}`)
+        if (part === 'body') await shot(page, `${w}x${h}-lang`)
+        const free = await page.evaluate(() => {
+          const r = document.querySelector('.panel').getBoundingClientRect()
+          return r.left > 40 ? 1 : r.top / innerHeight
+        })
+        assert.ok(free > 0.35, `${w}x${h} ${part}: only ${free} left for the dragon`)
+      }
+      await page.click('[data-part=horn]')
+      await shot(page, `${w}x${h}-bibliotek`)
+      await page.click('[data-browse="parts/pair"]')
+      await page.waitForTimeout(100)
+      assert.deepEqual(await misplaced(page), [], `${w}x${h} all choices`)
+      await page.click('[aria-label=Lukk]')
+    }
+    await page.context().close()
+    log('240 choices with pictures and search, new categories, codes and locks, on all five screens')
+  }
+  /** Runs in the page before it starts. */
+  function made(id) {
+    const range = (id, category, name, more) => ({
+      id,
+      category,
+      type: 'range',
+      name,
+      min: -1,
+      max: 1,
+      neutral: 0,
+      ...more,
+    })
+    const list = Array.from({ length: 240 }, (_, i) => ({
+      id: `h${i}`,
+      name: `Horn ${i}`,
+      group: i % 2 ? 'Buet' : 'Rett',
+    }))
+    window.waitingModules = [
+      {
+        id: 'parts',
+        version: 1,
+        name: 'Prøvedeler',
+        supports: (p) => p.id === id,
+        replaces: ['chest'],
+        categories: [{ id: 'claws', name: 'Klør', after: 'leg' }],
+        features: [
+          range('chest', 'body', 'Bryst'),
+          ...['neck', 'back', 'shoulders', 'hips', 'belly', 'ribs', 'loin', 'throat'].map((k) =>
+            range(k, 'body', k),
+          ),
+          { id: 'pair', category: 'horn', type: 'choice', name: 'Hornpar', neutral: 'h0', options: list },
+          range('reach', 'horn', 'Rekkevidde'),
+          {
+            id: 'coat',
+            category: 'horn',
+            group: 'Materiale',
+            type: 'choice',
+            name: 'Lakk',
+            neutral: 'c0',
+            options: Array.from({ length: 12 }, (_, i) => ({
+              id: `c${i}`,
+              name: `Lakk ${i}`,
+              colors: ['#442211', '#ffcc88'],
+            })),
+          },
+          {
+            id: 'tint',
+            category: 'horn',
+            group: 'Materiale',
+            type: 'color',
+            name: 'Farge',
+            neutral: '#ffffff',
+            swatches: ['#aa3300', '#33aa00', '#0033aa'],
+          },
+          {
+            id: 'claw',
+            category: 'claws',
+            type: 'choice',
+            name: 'Klør',
+            neutral: 'a',
+            options: [
+              { id: 'a', name: 'Korte' },
+              { id: 'b', name: 'Lange' },
+            ],
+          },
+          { id: 'mist', category: 'glimmer', type: 'toggle', name: 'Tåke', neutral: false },
+        ],
+        bind({ mesh, profile, bindClassic, THREE }) {
+          const classic = bindClassic(mesh, profile)
+          const first = mesh.geometry
+          const count = first.attributes.position.count
+          const horns = Array.from({ length: count }, (_, i) => i).filter((i) => i >= 8795 && i < 10547)
+          const inHorns = new Set(horns)
+          let live = null
+          let shape = ''
+          return {
+            ...classic,
+            controlAt: (i) => (window.silent ? null : i >= count || inHorns.has(i) ? 'reach' : null),
+            wear(pair, reach) {
+              const next = `${pair}/${reach}`
+              if (next === shape) return
+              shape = next
+              const n = Number(pair.slice(1))
+              if (!n) {
+                // As the real horns do it: every attribute there is, is copied from the first mesh.
+                if (live)
+                  for (const [k, a] of Object.entries(live.attributes))
+                    a.array.set(first.attributes[k].array.subarray(0, 1))
+                if (!reach) {
+                  mesh.geometry = first
+                  live?.dispose()
+                  live = null
+                  return
+                }
+              }
+              const extra = n ? horns : []
+              const made = new THREE.BufferGeometry()
+              for (const [k, a] of Object.entries(first.attributes)) {
+                const array = new a.array.constructor((count + extra.length) * a.itemSize)
+                array.set(a.array)
+                for (const [e, i] of extra.entries())
+                  for (let c = 0; c < a.itemSize; c++)
+                    array[(count + e) * a.itemSize + c] = a.array[i * a.itemSize + c]
+                made.setAttribute(k, new THREE.BufferAttribute(array, a.itemSize, a.normalized))
+              }
+              const place = new Map(extra.map((i, e) => [i, count + e]))
+              const index = [...first.index.array]
+              // One corner is shared, so the new points hang together with the old ones.
+              for (let i = 0; i < first.index.count; i += 3) {
+                const face = [0, 1, 2].map((k) => first.index.array[i + k])
+                if (face.every((v) => place.has(v)))
+                  index.push(...face.map((v, k) => (k === 0 && i % 9 === 0 ? v : place.get(v))))
+              }
+              made.setIndex(index)
+              made.morphAttributes = {}
+              const p = made.attributes.position
+              for (const i of [...horns, ...place.values()])
+                p.setY(i, p.getY(i) + Math.max(0, p.getY(i) - 4) * (0.5 * reach + (i >= count ? 0.7 : 0)))
+              const old = live
+              live = made
+              mesh.geometry = made
+              old?.dispose()
+            },
+            dispose() {
+              mesh.geometry = first
+              live?.dispose()
+              classic.dispose()
+            },
+          }
+        },
+        attach({ controller, material, THREE }) {
+          let skin = null
+          const own = new THREE.MeshStandardMaterial({ map: material.map, roughness: 0.2 })
+          own.userData.mine = true
+          own.customProgramCacheKey = () => 'lacquer'
+          own.onBeforeCompile = (s) => {
+            s.fragmentShader = s.fragmentShader.replace(
+              '#include <opaque_fragment>',
+              'outgoingLight *= vec3(1.1, 0.9, 1.0);\n#include <opaque_fragment>',
+            )
+          }
+          return {
+            last: null,
+            get material() {
+              return skin
+            },
+            limited: () => ['neck'],
+            apply(v) {
+              this.last = v
+              controller.wear(v.pair, v.reach)
+              skin = v.coat === 'c0' ? null : own
+            },
+            dispose: () => own.dispose(),
+          }
+        },
+      },
+    ]
+  }
+
   const { page: make } = await import(pathToFileURL(path.join(__dirname, '../build.mjs')))
   const html = await make('test/harness.mjs')
   const server = http
@@ -666,7 +1273,8 @@ async function main() {
     page.on('pageerror', (e) => errors.push(e.stack))
     page.on(
       'console',
-      (m) => m.type() === 'error' && !/on purpose|bad/.test(m.text()) && errors.push(m.text()),
+      (m) =>
+        m.type() === 'error' && !/on purpose|bad|may swap the mesh/.test(m.text()) && errors.push(m.text()),
     )
     await page.goto(url)
     await page.waitForFunction(() => window.app)
@@ -718,6 +1326,42 @@ async function main() {
     }, part)
   const shot = async (page, name) => shots && page.screenshot({ path: path.join(shots, `${name}.png`) })
   const log = (text) => console.log(`✓ ${text}`)
+
+  /** Buttons that are too small, outside the screen or under something else. */
+  const misplaced = (page) =>
+    page.evaluate(() => {
+      const out = []
+      if (document.documentElement.scrollWidth > innerWidth) out.push('page scrolls sideways')
+      const list = document.querySelector('.scroll')
+      if (list && list.scrollWidth > list.clientWidth) out.push('sheet scrolls sideways')
+      // A tray with more rows than there is room for scrolls inside itself.
+      const tray = [...document.querySelectorAll('.tray, .panel')].some(
+        (n) => n.scrollHeight > n.clientHeight + 1,
+      )
+      if (tray && !window.long) out.push('the tray has to be scrolled')
+      for (const b of document.querySelectorAll('button')) {
+        const r = b.getBoundingClientRect()
+        const text = b.textContent || b.ariaLabel
+        if (b.closest('[inert]')) continue
+        if (!r.width) continue
+        if (r.height < 40 || r.width < 40) out.push(`${text} ${r.width}x${r.height}`)
+        if (tray && b.closest('.tray')) continue
+        if (
+          !b.closest('.strip, .rail, .scroll') &&
+          (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight)
+        )
+          out.push(`${text} outside`)
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        if (!b.closest('.strip, .rail, .scroll') && !b.disabled && !b.contains(top))
+          out.push(`${text} covered`)
+      }
+      return out
+    })
+  const whole = (page, selector) =>
+    page.evaluate((x) => {
+      const r = document.querySelector(x).getBoundingClientRect()
+      return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
+    }, selector)
 
   // The whole figure at its largest, in every movement, from all sides.
   const frames = async (p, name) => {
@@ -1048,8 +1692,6 @@ async function main() {
     assert.equal(await figure(page), keptFigure, 'before and after disturbed the dragon')
     log('before and after stand in the same pose, the line can be moved')
 
-    await frames(page, '390 x 844')
-
     // Files and drafts come back after a reload.
     await page.evaluate(() => app.library.add({ name: 'Etter omstart', draft: app.draft() }))
     await page.evaluate(() => app.library.settled())
@@ -1076,24 +1718,69 @@ async function main() {
   if (!files.length) return finish()
   if (!only || only === 'library') await library()
   if (!only || only === 'repairs') await repairs()
-  // Smaller, sideways and wide screens. Buttons are large enough and stay inside.
-  for (const [w, h] of [
-    [320, 568],
-    [360, 640],
-    [844, 390],
-    [1280, 800],
-  ]) {
+  if (!only || only === 'modules') await modules()
+  if (!only || only === 'textures') await textures()
+  // Upright, sideways and wide screens, with every real model and its colours.
+  for (const [w, h] of sizes) {
     if (only && only !== `${w}x${h}`) continue
+    const name = `${w}x${h}`
     page = await screen(w, h, { reducedMotion: 'reduce' })
-    await page.setInputFiles(
-      '#model-files',
-      files.filter((f) => !/adult-parts|jpg/.test(f)),
-    )
+    await page.setInputFiles('#model-files', files)
     await loaded(page)
+    await four(page)
     assert.equal(await page.evaluate(() => app.stage.playing), false, 'reduced motion must start still')
-    for (const tab of ['shape', 'move', 'suggest', 'mine', 'item']) {
-      if (tab === 'shape') await page.click('[data-part=wing]')
-      if (tab === 'move') await page.click('[aria-label=Bevegelse]')
+    for (const id of ids) {
+      await page.selectOption('.age select', id)
+      await page.waitForFunction((x) => app.stage.profile?.id === x && !app.ui.busy, id)
+      if (id === 'adult-parts' && files.some((f) => /jpg$/.test(f)))
+        assert.equal(await page.evaluate(() => app.stage.hasColor), true, 'the colours are missing')
+      // Every part in the menu, then the movements.
+      for (const part of await page.$$eval('.rail [data-part]', (l) => l.map((b) => b.dataset.part))) {
+        await page.evaluate((x) => {
+          const b = document.querySelector(`[data-part=${x}]`)
+          if (b.getAttribute('aria-expanded') !== 'true') b.click()
+        }, part)
+        assert.deepEqual(await misplaced(page), [], `${name} ${id} ${part}`)
+      }
+      await page.click('[aria-label=Bevegelse]')
+      await page.waitForTimeout(60)
+      assert.deepEqual(await misplaced(page), [], `${name} ${id} movements`)
+      for (const b of ['.play .go', '.play .chip'])
+        assert.ok(await whole(page, b), `${name} ${id}: ${b} is cut`)
+      if (id === 'adult-parts') await shot(page, `${name}-move`)
+      await page.click('[data-part=all]')
+    }
+    log(`${name}: every button inside and at least 40 px, for ${ids.join(', ')}`)
+    // Two very different dragons: the way out of the comparison is always there.
+    await page.evaluate(() => {
+      const d = app.draft()
+      const values = Object.fromEntries(Object.keys(d.recipe.values).map((k, i) => [k, i % 2 ? 1 : -1]))
+      app.library.add({ name: 'Helt annerledes', draft: { size: 1, recipe: { ...d.recipe, values } } })
+      app.draw()
+    })
+    await page.click('text=Mine drager')
+    await page.click('[aria-label="Vis Helt annerledes"]')
+    await page.click('text=Sammenlign med dragen din nå')
+    await page.waitForFunction(() => app.stage.versus?.mode === 'stack')
+    const out = await page.$$eval('.actions button', (l) =>
+      l
+        .map((b) => [b.textContent, b.getBoundingClientRect()])
+        .filter(([, r]) => r.top < 0 || r.bottom > innerHeight)
+        .map(([text]) => text),
+    )
+    await shot(page, `${name}-pair`)
+    assert.deepEqual(out, [], `${name}: outside in the comparison`)
+    // And so are the first differences, above the buttons.
+    const seen = await page.evaluate(() => {
+      const low = document.querySelector('.actions').getBoundingClientRect().top
+      return [...document.querySelectorAll('[data-diff]')].filter(
+        (n) => n.getBoundingClientRect().bottom <= low,
+      ).length
+    })
+    assert.ok(seen >= 2, `${name}: only ${seen} differences in view`)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !app.ui.pair && !app.ui.busy)
+    for (const tab of ['suggest', 'mine', 'item']) {
       if (tab === 'suggest') await page.click('[aria-label="Seks forslag"]')
       if (tab === 'mine') {
         await page.click('[aria-label=Lukk]')
@@ -1108,38 +1795,16 @@ async function main() {
         await page.click('text=Mine drager')
       }
       if (tab === 'item') await page.click('.card .head')
-      await page.waitForTimeout(500)
-      await shot(page, `${w}x${h}-${tab}`)
-      const bad = await page.evaluate(() => {
-        const out = []
-        if (document.documentElement.scrollWidth > innerWidth) out.push('page scrolls sideways')
-        const list = document.querySelector('.scroll')
-        if (list && list.scrollWidth > list.clientWidth) out.push('sheet scrolls sideways')
-        for (const b of document.querySelectorAll('button')) {
-          const r = b.getBoundingClientRect()
-          if (b.closest('[inert]')) continue
-          if (!r.width) continue
-          if (r.height < 40 || r.width < 40)
-            out.push(`${b.textContent || b.ariaLabel} ${r.width}x${r.height}`)
-          if (
-            !b.closest('.strip, .rail, .scroll') &&
-            (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight)
-          )
-            out.push(`${b.textContent || b.ariaLabel} outside`)
-          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-          if (!b.closest('.strip, .rail, .scroll, .panel') && !b.disabled && !b.contains(top))
-            out.push(`${b.textContent || b.ariaLabel} covered`)
-        }
-        return out
-      })
-      assert.deepEqual(bad, [], `${w}x${h} ${tab}`)
+      await page.waitForTimeout(400)
+      await shot(page, `${name}-${tab}`)
+      assert.deepEqual(await misplaced(page), [], `${name} ${tab}`)
     }
     await still(page)
     await page.click('[aria-label=Lukk]')
     await page.click('[data-part=wing]')
     await still(page)
-    await shot(page, `${w}x${h}`)
-    if (w !== 360) await frames(page, `${w} x ${h}`)
+    await shot(page, name)
+    await frames(page, name)
     await page.context().close()
   }
   await finish()

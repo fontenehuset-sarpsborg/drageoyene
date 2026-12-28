@@ -1,8 +1,8 @@
 import { defaults, profiles, uniformScale, validateRecipe } from '../dragon-creator-model/index.mjs'
-import { featureOf, featuresOf, moduleOf } from './features.mjs'
+import { adopted, featureOf, featuresOf, fits, moduleOf, modulesFor, tidy } from './features.mjs'
 
 // Settings only. Nothing here knows about meshes, pictures or approvals.
-export const limits = { name: 40, file: 65_536, history: 100 }
+export const limits = { name: 40, file: 262_144, history: 100 }
 const kind = 'dragon-creator-draft'
 
 export const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -12,26 +12,18 @@ export const only = (x, keys) =>
 export const fresh = (profile) => ({ size: 0, recipe: { version: 1, profile, values: defaults(profile) } })
 export const ageOf = (draft) => draft.recipe.profile
 
-export function fits(f, v) {
-  if (f.type === 'choice') return f.options.some((o) => o.id === v)
-  if (f.type === 'toggle') return typeof v === 'boolean'
-  return Number.isFinite(v) && v >= f.min && v <= f.max
-}
-const tidy = (f, v) =>
-  f.type === 'range' ? Math.round(Math.min(f.max, Math.max(f.min, v)) * 100) / 100 || 0 : v
-
 // Settings for a module this page lacks, or has in another version. They are
 // carried along untouched, so nothing is lost while the module is away.
 const parcel = (id, data) =>
-  /^[a-z][a-z-]{0,23}$/.test(id) &&
+  /^[a-z][a-z0-9-]{0,31}$/.test(id) &&
   only(data, ['version', 'values']) &&
   Number.isInteger(data.version) &&
   plain(data.values) &&
-  Object.keys(data.values).length <= 64 &&
+  Object.keys(data.values).length <= 512 &&
   Object.entries(data.values).every(
     ([k, v]) =>
       /^[a-z]\w{0,31}$/i.test(k) &&
-      (typeof v === 'boolean' || Number.isFinite(v) || (typeof v === 'string' && v.length <= 64)),
+      (typeof v === 'boolean' || Number.isFinite(v) || (typeof v === 'string' && v.length <= 120)),
   )
 const sorted = (o) =>
   Object.fromEntries(
@@ -39,13 +31,13 @@ const sorted = (o) =>
       .toSorted()
       .map((k) => [k, o[k]]),
   )
-const sound = (values, mine) =>
-  only(
-    values,
-    mine.map((f) => f.key),
-  ) && mine.every((f) => fits(f, values[f.key]))
-/** The values of one module, brought up to its present version. null: not readable here. */
-function unpack(id, data, mine) {
+const ofModule = (age, id) => featuresOf(age).filter((f) => f.module === id)
+/**
+ * The values of one module, brought up to its present version. A feature that is
+ * newer than the dragon starts where the classic values put it, so a control
+ * taken over later is carried along too. null: not readable here.
+ */
+function unpack(id, data, mine, classic) {
   const m = moduleOf(id)
   let { version, values } = data
   if (!m || !mine.length) return null
@@ -57,8 +49,17 @@ function unpack(id, data, mine) {
       return null
     }
   }
-  if (version !== m.version || !sound(values, mine)) return null
-  return Object.fromEntries(mine.map((f) => [f.key, tidy(f, values[f.key])]))
+  if (version !== m.version || !plain(values)) return null
+  // Something this page has never heard of was made in a newer one.
+  if (!Object.keys(values).every((k) => mine.some((f) => f.key === k))) return null
+  const start = mine.every((f) => Object.hasOwn(values, f.key)) ? {} : adopted(id, classic).values
+  const out = {}
+  for (const f of mine) {
+    const v = Object.hasOwn(values, f.key) ? values[f.key] : start[f.key]
+    if (!fits(f, v)) return null
+    out[f.key] = tidy(f, v)
+  }
+  return out
 }
 /**
  * Returns a clean copy in a fixed key order, or throws. strict: also refuses
@@ -76,38 +77,78 @@ export function checkDraft(draft, strict = false) {
   if (draft.extras === undefined) return out
   if (!plain(draft.extras)) throw new TypeError('Ukjent innhold i utkastet.')
   const extras = {}
-  const known = featuresOf(ageOf(draft))
   for (const id of Object.keys(draft.extras).toSorted()) {
     const data = draft.extras[id]
     if (!parcel(id, data)) throw new TypeError('Ukjent innhold i utkastet.')
-    const mine = known.filter((f) => f.module === id)
-    const values = unpack(id, data, mine)
+    const mine = ofModule(ageOf(draft), id)
+    const values = unpack(id, data, mine, recipe.values)
     if (!values) {
       if (strict) throw new TypeError('Utkastet bruker en del denne siden ikke har.')
       extras[id] = { version: data.version, values: sorted(data.values) }
     }
     // Untouched modules are left out, so plain drafts stay readable in 1.0.
-    else if (mine.some((f) => values[f.key] !== f.neutral))
-      extras[id] = { version: moduleOf(id).version, values }
+    // Untouched means what the classic values below it already say.
+    else {
+      const start = adopted(id, recipe.values).values
+      if (mine.some((f) => values[f.key] !== start[f.key]))
+        extras[id] = { version: moduleOf(id).version, values }
+    }
   }
   if (Object.keys(extras).length) out.extras = extras
   return out
 }
-const readable = (draft, id) => {
+/** Every value of one module as this dragon has it, or null when they cannot be read here. */
+export function valuesOf(draft, id) {
   const data = draft.extras?.[id]
-  if (!data || data.version !== moduleOf(id)?.version) return null
-  const mine = featuresOf(ageOf(draft)).filter((f) => f.module === id)
-  return mine.length && sound(data.values, mine) ? data : null
+  return data
+    ? unpack(id, data, ofModule(ageOf(draft), id), draft.recipe.values)
+    : moduleOf(id)
+      ? adopted(id, draft.recipe.values).values
+      : null
 }
-/** Modules a draft uses that are missing here. */
-export const missingIn = (draft) => Object.keys(draft.extras ?? {}).filter((id) => !readable(draft, id))
-export const same = (a, b) => JSON.stringify(checkDraft(a)) === JSON.stringify(checkDraft(b))
+/** Modules this dragon uses that are missing here, or that were made in another version. */
+export const missingIn = (draft) => Object.keys(draft.extras ?? {}).filter((id) => !valuesOf(draft, id))
+/** Those of them that are here, but too old or too new to be changed. */
+export const closedIn = (draft) =>
+  missingIn(draft).filter((id) => featuresOf(ageOf(draft)).some((f) => f.module === id))
+/** What the dragon looks like. A classic value that a module has taken over no longer counts. */
+export const look = (draft) => {
+  const clean = checkDraft(draft)
+  const away = missingIn(clean)
+  return JSON.stringify([
+    ageOf(clean),
+    featuresOf(ageOf(clean)).map((f) => (away.includes(f.module) ? null : [f.id, read(clean, f.id)])),
+    away.map((id) => [id, clean.extras[id]]),
+  ])
+}
+export const same = (a, b) => look(a) === look(b)
+/** Settings this page cannot read follow along to a new shape of the same dragon. */
+export function carry(next, from) {
+  if (ageOf(next) !== ageOf(from)) return next
+  const kept = missingIn(from).filter((id) => !next.extras?.[id])
+  if (!kept.length) return next
+  return checkDraft({
+    ...next,
+    extras: { ...next.extras, ...Object.fromEntries(kept.map((id) => [id, from.extras[id]])) },
+  })
+}
+/** The same dragon without one module's settings, for a copy that can be shaped here. */
+export function without(draft, id) {
+  const { [id]: _, ...extras } = draft.extras ?? {}
+  return checkDraft({ size: draft.size, recipe: draft.recipe, extras })
+}
+/** The name of a picture of this dragon. New modules draw new pictures. */
+export function pictureKey(draft, part = null) {
+  const profile = profiles.find((p) => p.id === ageOf(draft))
+  const with_ = modulesFor(profile).map((m) => `${m.id}@${m.version}`)
+  return [part ?? '', ...with_].map((x) => x && `${x}/`).join('') + JSON.stringify(draft)
+}
 
 export function read(draft, id) {
   if (id === 'size') return draft.size
-  if (Object.hasOwn(draft.recipe.values, id)) return draft.recipe.values[id]
   const f = featureOf(ageOf(draft), id)
-  return (f?.module && readable(draft, f.module)?.values[f.key]) ?? f?.neutral
+  if (!f?.module) return draft.recipe.values[id]
+  return (valuesOf(draft, f.module) ?? adopted(f.module, draft.recipe.values).values)[f.key]
 }
 /** One flat patch over every kind of feature. Unknown names are refused. */
 export function change(draft, patch) {
@@ -120,33 +161,53 @@ export function change(draft, patch) {
     if (id === 'size') next.size = clean
     else if (!f.module) next.recipe.values[id] = clean
     else {
+      const values = valuesOf(next, f.module)
+      if (!values) throw new RangeError(`${f.name} er laget i en annen utgave og kan ikke endres her.`)
       next.extras ??= {}
-      if (!readable(next, f.module))
-        next.extras[f.module] = {
-          version: moduleOf(f.module).version,
-          values: Object.fromEntries(
-            featuresOf(ageOf(draft))
-              .filter((x) => x.module === f.module)
-              .map((x) => [x.key, x.neutral]),
-          ),
-        }
-      next.extras[f.module].values[f.key] = clean
+      next.extras[f.module] = {
+        version: moduleOf(f.module).version,
+        values: { ...values, [f.key]: clean },
+      }
     }
   }
   return checkDraft(next)
+}
+/** Some features only make sense together with another choice, such as the gloss of a material. */
+export const shown = (draft, f) => {
+  if (!f.when) return true
+  try {
+    return !!f.when(valuesOf(draft, f.module) ?? {})
+  } catch {
+    return true
+  }
 }
 export const neutral = (f, v) => v === f.neutral
 
 /** Features where two drafts differ, or that only one of them has. */
 export function compare(a, b) {
   const [fa, fb] = [featuresOf(ageOf(a)), featuresOf(ageOf(b))]
-  const ids = [...fa, ...fb.filter((f) => !fa.some((x) => x.id === f.id))]
-  return ids
-    .map((f) => {
-      const [inA, inB] = [fa, fb].map((list) => list.some((x) => x.id === f.id))
-      return { feature: f, a: inA ? read(a, f.id) : null, b: inB ? read(b, f.id) : null, shared: inA && inB }
-    })
-    .filter((d) => d.a !== d.b)
+  const [ca, cb] = [missingIn(a), missingIn(b)]
+  const away = [...new Set([...ca, ...cb])]
+  const out = []
+  for (const f of [...fa, ...fb.filter((f) => !fa.some((x) => x.trait === f.trait))]) {
+    if (away.includes(f.module)) continue
+    const [x, y] = [fa, fb].map((list) => list.find((g) => g.trait === f.trait))
+    if (away.includes(x?.module) || away.includes(y?.module)) continue
+    out.push({ feature: f, a: x ? read(a, x.id) : null, b: y ? read(b, y.id) : null, shared: !!x && !!y })
+  }
+  // Settings that cannot be read are never called alike when they are not.
+  for (const id of away) {
+    const [x, y] = [a, b].map((d) => JSON.stringify(d.extras?.[id] ?? null))
+    if (x !== y)
+      out.push({
+        feature: { id: `closed/${id}`, name: moduleOf(id)?.name ?? id, type: 'closed', category: 'more' },
+        a: ca.includes(id) ? 'annen utgave' : 'denne utgaven',
+        b: cb.includes(id) ? 'annen utgave' : 'denne utgaven',
+        shared: false,
+        closed: true,
+      })
+  }
+  return out.filter((d) => d.closed || d.a !== d.b)
 }
 /** Copies chosen features. What the other age cannot do is left alone. */
 export function copyTo(target, source, ids) {
@@ -182,18 +243,57 @@ export const starts = [
   ['agile', 'Smidig'],
   ['strong', 'Kraftig'],
 ]
+/**
+ * Aims for the classic controls, put in the words this age has now. A module
+ * that has taken a control over gets its share of the aim.
+ */
+export function aimsFor(draft, goal, locks = []) {
+  const age = ageOf(draft)
+  const closed = closedIn(draft)
+  const out = {}
+  for (const f of featuresOf(age)) if (!f.module && f.id in goal) out[f.id] = goal[f.id]
+  for (const m of modulesFor(profiles.find((p) => p.id === age))) {
+    if (!m.replaces?.length || closed.includes(m.id)) continue
+    const { values, set } = adopted(m.id, { ...defaults(age), ...goal })
+    for (const k of set) out[`${m.id}/${k}`] = values[k]
+  }
+  for (const id of locks) delete out[id]
+  return out
+}
+const aimOf = (draft, id, locks) => {
+  const goal = Object.fromEntries(Object.keys(defaults(ageOf(draft))).map((k) => [k, shapes[id][k] ?? 0]))
+  return aimsFor(draft, goal, locks)
+}
 /** A starting point sets the shape. Size, material, pattern and locked traits stay. */
-export function startFrom(draft, id, locks = []) {
-  const values = defaults(ageOf(draft))
-  for (const k of Object.keys(values))
-    if (locks.includes(k) || !featureOf(ageOf(draft), k)) delete values[k]
-    else values[k] = shapes[id][k] ?? 0
-  return change(draft, values)
+export const startFrom = (draft, id, locks = []) => change(draft, aimOf(draft, id, locks))
+/** The plain dragon, with what is locked or cannot be read here still in place. */
+export function original(draft, locks = []) {
+  const age = ageOf(draft)
+  const closed = closedIn(draft)
+  const kept = featuresOf(age).filter((f) => locks.includes(f.id) && !closed.includes(f.module))
+  return carry(change(fresh(age), Object.fromEntries(kept.map((f) => [f.id, read(draft, f.id)]))), draft)
+}
+/**
+ * Locks as they are named now. A lock on a control that a module has taken over
+ * follows to the features that control decides.
+ */
+export function locksNow(age, list) {
+  const profile = profiles.find((p) => p.id === age)
+  const zero = defaults(age)
+  const heir = (id) => {
+    const m = modulesFor(profile).find((x) => x.replaces?.includes(id))
+    if (!m || !(id in zero)) return [id]
+    const [at, ...ends] = [0, -1, 1].map((v) => adopted(m.id, { ...zero, [id]: v }).values)
+    return Object.keys(at)
+      .filter((k) => ends.some((x) => x[k] !== at[k]))
+      .map((k) => `${m.id}/${k}`)
+  }
+  return [...new Set(list.flatMap(heir))]
 }
 /** The starting point a draft stands on right now, if any. */
 export function startOf(draft, locks = []) {
-  if (same(draft, fresh(ageOf(draft)))) return 'original'
-  if (Object.keys(draft.recipe.values).every((k) => locks.includes(k))) return null
+  if (same(draft, original(draft))) return 'original'
+  if (!Object.keys(aimOf(draft, starts[0][0], locks)).length) return null
   return starts.find(([id]) => same(startFrom(draft, id, locks), draft))?.[0] ?? null
 }
 /**
@@ -234,13 +334,14 @@ export function createHistory(draft, note = null) {
     get canRedo() {
       return future.length > 0
     },
-    commit(next) {
+    /** note: the saved dragon it belongs to from here on. The same one unless told. */
+    commit(next, note = now.note) {
       const clean = checkDraft(next)
       if (ageOf(clean) !== ageOf(now.draft)) throw new RangeError('Utkastet hører til en annen alder.')
-      if (same(clean, now.draft)) return false
+      if (JSON.stringify(clean) === JSON.stringify(now.draft)) return false
       past = [...past, now].slice(-limits.history)
       future = []
-      now = { draft: clean, note: now.note }
+      now = { draft: clean, note }
       return true
     },
     undo: () => move(past, future),

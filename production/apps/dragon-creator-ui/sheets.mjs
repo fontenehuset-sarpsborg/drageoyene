@@ -1,7 +1,8 @@
-import { missingIn } from './drafts.mjs'
+import { change, missingIn, pictureKey, read } from './drafts.mjs'
 import { ages, featureOf, inWords, show } from './features.mjs'
+import { fold } from './library.mjs'
 import { strengths, styles } from './random.mjs'
-import { chip, choices, el, fire, icon, line, select, swap } from './ui.mjs'
+import { chip, choices, dots, el, fire, icon, line, select, swap } from './ui.mjs'
 
 const date = new Intl.DateTimeFormat('nb', {
   day: 'numeric',
@@ -27,13 +28,12 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
     },
     { root: null, rootMargin: '200px' },
   )
-  const shotKey = (draft, part) => (part ? `${part}/` : '') + JSON.stringify(draft)
   function shot(s, draft, part = null) {
     const src = s.picture(draft, part)
     const node = el(
       'span',
-      { className: 'shot', data: { shot: shotKey(draft, part) } },
-      src ? el('img', { src, alt: '' }) : ages[draft.recipe.profile].name,
+      { className: 'shot', data: { shot: pictureKey(draft, part) } },
+      src ? el('img', { src, alt: '' }) : 'Henter …',
     )
     if (!src) {
       waiting.set(node, [draft, part])
@@ -64,6 +64,43 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
   const enter = (node, act) => {
     node.addEventListener('keydown', (e) => e.key === 'Enter' && act())
     return node
+  }
+
+  /** A list of cards that is built a page at a time, as far as it is scrolled. */
+  function growing(one) {
+    const cards = el('div', { className: 'cards' })
+    const more = el('div', { className: 'more-below' })
+    let items = []
+    let shown = 0
+    const add = () => {
+      const next = items.slice(shown, shown + page)
+      shown += next.length
+      cards.append(...next.map(one))
+      more.hidden = shown >= items.length
+    }
+    const below = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting) || more.hidden) return
+        add()
+        on.reach(shown)
+        // Watch again: the end may still be in view.
+        below.unobserve(more)
+        below.observe(more)
+      },
+      { rootMargin: '600px' },
+    )
+    below.observe(more)
+    return {
+      nodes: [cards, more],
+      off: () => below.disconnect(),
+      show(list, reach) {
+        items = list
+        shown = 0
+        cards.replaceChildren()
+        do add()
+        while (shown < Math.min(items.length, reach))
+      },
+    }
   }
 
   const makers = {
@@ -197,6 +234,78 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       }
     },
 
+    /** Every choice of one feature, each shown on the dragon as it is now. */
+    choose(s) {
+      const f = featureOf(s.age, s.choose.id)
+      const now = read(s.now, f.id)
+      const part = s.categories.find((c) => c.id === f.category)
+      const view = part && part.id !== 'all' ? part.id : null
+      const groups = [...new Set(f.options.map((o) => o.group).filter(Boolean))]
+      const search = field('Søk', s.choose.text, {
+        type: 'search',
+        placeholder: `Søk i ${f.options.length}`,
+        oninput: () => on.sift({ text: search.value }),
+      })
+      delete search.dataset.keep
+      const none = el('p', {}, 'Ingen passer med søket.')
+      const one = (o) =>
+        el(
+          'div',
+          { className: 'card' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'head',
+              'aria-pressed': o.id === now,
+              'aria-label': o.name,
+              data: { option: `${f.id}/${o.id}` },
+              onclick: () => on.choosePicked(o.id),
+            },
+            shot(s, change(s.now, { [f.id]: o.id }), view),
+            el('strong', {}, ...dots(o.colors), o.name),
+            o.line ? el('small', {}, o.line) : null,
+          ),
+        )
+      const list = growing(one)
+      const find = ({ choose }) => {
+        const text = fold(choose.text)
+        const all = f.options.filter(
+          (o) =>
+            (!choose.group || o.group === choose.group) && fold(`${o.name} ${o.line ?? ''}`).includes(text),
+        )
+        none.hidden = all.length > 0
+        return all
+      }
+      list.show(find(s), Math.max(s.reach ?? 0, f.options.findIndex((o) => o.id === now) + 1))
+      return {
+        off: list.off,
+        update(next) {
+          s = next
+          list.show(find(s), 0)
+        },
+        nodes: [
+          head(f.name),
+          el(
+            'div',
+            { className: 'scroll' },
+            el('p', { className: 'chosen' }, `Valgt: ${show(f, now)}`),
+            f.options.length > 12 ? el('div', { className: 'find' }, search) : null,
+            groups.length > 1
+              ? choices(
+                  'Gruppe',
+                  [{ id: '', name: 'Alle' }, ...groups.map((id) => ({ id, name: id }))],
+                  s.choose.group,
+                  (group) => on.sift({ group }),
+                )
+              : null,
+            list.nodes,
+            none,
+          ),
+        ],
+      }
+    },
+
     mine(s) {
       const name = field('Navn på dragen', '', { maxLength: 40, placeholder: 'Gi dragen et navn' })
       const save = () => {
@@ -212,42 +321,19 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
       })
       delete search.dataset.keep
       const any = (label, list) => [{ id: '', name: label }, ...list.map((x) => ({ id: x, name: x }))]
-      const cards = el('div', { className: 'cards' })
-      const more = el('div', { className: 'more-below' })
       const none = el('p')
-      let shown = 0
-      const add = () => {
-        const next = s.items.slice(shown, shown + page)
-        shown += next.length
-        cards.append(...next.map((it) => card(s, it)))
-        more.hidden = shown >= s.items.length
-      }
+      const list = growing((it) => card(s, it))
       // Searching only changes the cards, so the keyboard is never disturbed.
       const update = (now) => {
         s = now
-        shown = 0
-        cards.replaceChildren()
-        do add()
-        while (shown < Math.min(s.items.length, s.reach ?? 0))
+        list.show(s.items, s.reach ?? 0)
         none.textContent = s.total ? 'Ingen drager passer med søket.' : 'Ingen lagrede drager ennå.'
         none.hidden = s.items.length > 0
       }
       update(s)
-      const below = new IntersectionObserver(
-        (seen) => {
-          if (!seen.some((e) => e.isIntersecting) || more.hidden) return
-          add()
-          on.reach(shown)
-          // Watch again: the end may still be in view.
-          below.unobserve(more)
-          below.observe(more)
-        },
-        { rootMargin: '600px' },
-      )
-      below.observe(more)
       const picking = s.picking?.name
       return {
-        off: () => below.disconnect(),
+        off: list.off,
         update,
         nodes: [
           head(picking ? `Sammenlign ${picking} med …` : 'Mine drager'),
@@ -328,9 +414,9 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
                   ),
                 )
               : null,
-            cards,
+            list.nodes[0],
             none,
-            more,
+            list.nodes[1],
             picking
               ? null
               : el(
@@ -467,6 +553,13 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
           ),
           el('div', { className: 'actions' }, chip('Velg filer', pickModels, fire)),
           s.ages.map((a) => el('p', {}, `${a.has ? '✓' : '–'} ${a.name}${a.has ? '' : ' mangler'}`)),
+          s.extraFiles.map((x) =>
+            el(
+              'p',
+              {},
+              `${x.missing ? '–' : '✓'} ${x.name}${x.missing ? ` mangler ${x.missing} av ${x.total} filer` : ''}`,
+            ),
+          ),
           s.stored
             ? [
                 el('p', {}, 'Modellene huskes på denne enheten.'),
@@ -502,9 +595,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
   function differ(now, then, s) {
     const list = s.compare(now, then)
     if (!list.length) return 'Lik dagens utgave'
-    const text = list
-      .slice(0, 2)
-      .map((d) => `${featureOf(then.recipe.profile, d.feature.id).name} ${show(d.feature, d.b)}`)
+    const text = list.slice(0, 2).map((d) => `${d.feature.name} ${show(d.feature, d.b)}`)
     return text.join(', ') + (list.length > 2 ? ` og ${list.length - 2} til` : '')
   }
   function notes(s) {
@@ -587,10 +678,11 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
             s.total,
             s.ages,
           ],
-          files: () => [s.ages, s.stored],
+          files: () => [s.ages, s.stored, s.extraFiles],
+          choose: () => [{ ...s.choose, text: '' }, s.now],
         }[s.sheet](),
       ])
-      const light = JSON.stringify([s.items, s.item])
+      const light = JSON.stringify([s.items, s.item, s.choose?.text])
       if (next === key) {
         if (light !== seen) now.update?.(s)
         seen = light
@@ -632,7 +724,14 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         n.defaultValue = n.value
         if (typed.has(n.dataset.keep)) n.value = typed.get(n.dataset.keep)
       }
-      cover.querySelector('.scroll').scrollTop = scroll
+      const box = cover.querySelector('.scroll')
+      box.scrollTop = scroll
+      // A long list opens where the choice is.
+      const at = !again && s.sheet === 'choose' && cover.querySelector('.card [aria-pressed=true]')
+      if (at) {
+        const [a, b] = [at.getBoundingClientRect(), box.getBoundingClientRect()]
+        if (a.bottom > b.bottom) box.scrollTop += a.top - b.top - (b.height - a.height) / 2
+      }
       const same =
         again &&
         focused &&

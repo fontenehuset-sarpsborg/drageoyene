@@ -2,7 +2,9 @@ import { profiles } from '../dragon-creator-model/index.mjs'
 import { createBoard } from './board.mjs'
 import {
   ageOf,
+  carry,
   change,
+  closedIn,
   compare,
   copyTo,
   createHistory,
@@ -10,12 +12,26 @@ import {
   fresh,
   importDraft,
   limits,
+  locksNow,
   missingIn,
+  original,
+  pictureKey,
   read,
   same,
+  shown,
   startFrom,
+  without,
 } from './drafts.mjs'
-import { ages, categoriesFor, categoryOf, clips, featureOf, featuresOf } from './features.mjs'
+import {
+  ages,
+  categoriesFor,
+  categoryOf,
+  clips,
+  featureOf,
+  featuresOf,
+  moduleFiles,
+  moduleOf,
+} from './features.mjs'
 import { readFiles, shelf } from './files.mjs'
 import { gestures } from './gestures.mjs'
 import { browserStore, isBackup, oldKey, openLibrary } from './library.mjs'
@@ -60,13 +76,25 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     filter: { text: '', age: '', folder: '', tag: '', favourite: false, order: 'new' },
     locks: new Map(profiles.map((p) => [p.id, []])),
     asking: null,
+    choose: null,
     even: true,
     idea: { past: [], style: 'free', strength: 'medium', scope: 'all', list: [], pick: -1, code: '' },
   }
+  const beside = matchMedia('(max-height: 520px), (min-width: 900px)')
   const line = () => lines.get(ui.age)
   const draft = () => ui.live ?? line().current
   const cats = () => categoriesFor(ui.age)
   const locks = () => ui.locks.get(ui.age)
+  /** What a suggestion must leave alone: the owner's locks, and what cannot be read here. */
+  const held = (d) => {
+    const closed = closedIn(d)
+    return [
+      ...locks(),
+      ...featuresOf(ageOf(d))
+        .filter((f) => closed.includes(f.module))
+        .map((f) => f.id),
+    ]
+  }
   /** The saved dragon that the one on the screen belongs to. */
   const savedDraft = () => {
     const id = line().note
@@ -79,7 +107,8 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     const all = await disk?.get('meta', 'locks').catch(() => null)
     for (const age of lines.keys()) {
       const kept = all?.[age]
-      if (Array.isArray(kept)) ui.locks.set(age, kept.filter((x) => typeof x === 'string').slice(0, 200))
+      if (Array.isArray(kept))
+        ui.locks.set(age, locksNow(age, kept.filter((x) => typeof x === 'string').slice(0, 5000)))
     }
   }
   // A second tap in the same moment is the same wish, not a new one. Saving and
@@ -114,7 +143,8 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       commit()
       const again = ui.mode === 'shape' && ui.part === id
       ui.mode = 'shape'
-      ui.tray = !(again && ui.tray)
+      // Beside the dragon there is nothing to win by folding it away.
+      ui.tray = !(again && ui.tray) || beside.matches
       if (!again) {
         pick(id)
         measure()
@@ -143,6 +173,44 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       ui.control = id
       apply(change(line().current, { [id]: v }))
     },
+    /** All the choices of one feature, with pictures. */
+    browse(id) {
+      commit()
+      ui.control = id
+      ui.choose = { id, text: '', group: '' }
+      sheet('choose')
+    },
+    sift(patch) {
+      Object.assign(ui.choose, patch)
+      ui.reach = 0
+      draw()
+    },
+    choosePicked(v) {
+      const { id } = ui.choose
+      const f = featureOf(ui.age, id)
+      sheet(null)
+      if (apply(change(line().current, { [id]: v })))
+        board.toast(`${f.name}: ${f.options.find((o) => o.id === v).name}`, ['Angre', undo], true)
+    },
+    group(name) {
+      const first = cats()
+        .find((c) => c.id === ui.part)
+        ?.features.find((f) => (f.group ?? '') === name)
+      if (first) pick(ui.part, -1, first.id)
+    },
+    /** A dragon with settings from another version is shaped here as a copy. The saved one stays. */
+    reopen(id) {
+      commit()
+      const name = savedDraft()?.name
+      const next = without(line().current, id)
+      if (!line().commit(next, null)) return
+      settle(line().current)
+      board.toast(
+        name ? `Dette er nå en kopi. ${name} er ikke endret.` : 'Delen kan formes her igjen.',
+        ['Angre', undo],
+        true,
+      )
+    },
     settle: () => commit(),
     clear(id) {
       commit()
@@ -152,9 +220,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     },
     clearAll() {
       commit()
-      const now = line().current
-      const kept = locks().filter((id) => featureOf(ui.age, id))
-      const next = change(fresh(ui.age), Object.fromEntries(kept.map((id) => [id, read(now, id)])))
+      const next = original(line().current, locks())
       const text = same(next, fresh(ui.age))
         ? 'Alt er tilbake til original'
         : 'Tilbake til original, uten det som er låst'
@@ -183,7 +249,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       const all = ids.every((x) => now.includes(x))
       ui.locks.set(ui.age, all ? now.filter((x) => !ids.includes(x)) : [...new Set([...now, ...ids])])
       keepLocks()
-      ideas({ seed: ui.idea.seed, quiet: true })
+      ideas({ seed: ui.idea.seed, sizes: ui.idea.sizes, quiet: true })
     },
     undo,
     redo,
@@ -255,8 +321,9 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       draw()
     },
     useIdea() {
-      const next = ui.idea.list[ui.idea.pick]
-      if (!next) return
+      const chosen = ui.idea.list[ui.idea.pick]
+      if (!chosen) return
+      const next = carry(chosen, line().current)
       const code = ui.idea.code
       sheet(null)
       if (apply(next, true)) board.toast('Forslaget er på dragen', ['Angre', undo], true)
@@ -281,9 +348,9 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       if (age !== ui.age && !(await open(age))) return
       if (!ready()) return
       ui.locks.set(age, found.locks)
-      const { draft: base, style, strength, scope, seed } = found
+      const { draft: base, style, strength, scope, sizes, seed } = found
       keepLocks()
-      ideas({ base, style, strength, scope, seed })
+      ideas({ base, style, strength, scope, sizes, seed })
       sheet('suggest')
     },
 
@@ -507,11 +574,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       const { a, b } = ui.pair
       void pair(a, b)
     },
-    endPair() {
-      ui.pair = null
-      board.pair(null)
-      void open(ui.age)
-    },
+    endPair: leavePair,
   })
 
   let stage = null
@@ -550,6 +613,17 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     if (text) board.toast(text, action)
   }
 
+  /** The extra files each module asks for, and how many are missing. */
+  function filesHere() {
+    const all = new Map()
+    for (const f of moduleFiles()) {
+      const now = all.get(f.module) ?? { name: moduleOf(f.module).name ?? f.module, total: 0, missing: 0 }
+      now.total++
+      if (!known.has(f.id)) now.missing++
+      all.set(f.module, now)
+    }
+    return [...all.values()]
+  }
   const ready = () => !!stage?.profile && stage.profile.id === ui.age
   const has = (id) => known.has(id) || !!stage?.ready(id)
   function draw() {
@@ -563,6 +637,9 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       categories: cats(),
       draft: draft(),
       locks: locks(),
+      closed: closedIn(draft()),
+      dimmed: ready() ? stage.held : [],
+      extraFiles: filesHere(),
       canUndo: line().canUndo && !ui.live,
       canRedo: line().canRedo && !ui.live,
       ready: ready() || !!ui.pair,
@@ -612,7 +689,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
   // on the device, so a list can be shown without loading the models behind it.
   const pictures = new Map()
   const queue = new Map()
-  const keyOf = (d, part) => (part ? `${part}/` : '') + JSON.stringify(d)
+  const keyOf = pictureKey
   const picture = (d, part) => pictures.get(keyOf(d, part)) ?? null
   let painting = 0
   function need(d, part) {
@@ -634,10 +711,14 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       if (typeof old === 'string' && old.startsWith('data:image/jpeg')) show(key, old)
       else {
         const made = ready() && ageOf(d) === ui.age ? stage.picture(d, part) : null
-        if (made) {
+        // Its colours are still being read. It gets a new turn after the others.
+        if (made === undefined) queue.set(key, job)
+        else if (made) {
           show(key, made)
           // Suggestions come and go. Only pictures of saved dragons are kept.
-          if (ui.sheet !== 'suggest' && stage.hasColor && !missingIn(d).length)
+          const whole =
+            stage.hasColor && !missingIn(d).length && moduleFiles(stage.profile).every((f) => known.has(f.id))
+          if (whole && !['suggest', 'choose'].includes(ui.sheet))
             disk?.put('pictures', key, made).catch(() => {})
         }
       }
@@ -667,17 +748,17 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     if (naming) board.naming()
   }
 
-  function ideas({ base, seed = newSeed(), quiet: same6 = false, ...patch }) {
+  function ideas({ base, seed = newSeed(), sizes, quiet: same6 = false, ...patch }) {
     const { past, ...was } = ui.idea
     if (was.list.length && ui.sheet === 'suggest' && !same6) ui.idea.past = [...past, was].slice(-20)
     else if (ui.sheet !== 'suggest') ui.idea.past = []
-    Object.assign(ui.idea, patch, { seed })
+    Object.assign(ui.idea, patch, { seed, sizes })
     if (base) ui.idea.base = base
     // A category this age does not have falls back to everything.
     if (ui.idea.scope !== 'size' && !cats().some((c) => c.id === ui.idea.scope)) ui.idea.scope = 'all'
     const { style, strength, scope } = ui.idea
     const from = ageOf(ui.idea.base ?? draft()) === ui.age ? (ui.idea.base ?? draft()) : draft()
-    const request = { draft: from, style, strength, scope, locks: locks(), seed }
+    const request = { draft: from, style, strength, scope, locks: held(from), sizes, seed }
     ui.idea.base = from
     ui.idea.list = suggest(request)
     ui.idea.code = toCode(request)
@@ -746,6 +827,12 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     draw()
   }
 
+  function leavePair() {
+    ui.pair = null
+    board.pair(null)
+    void open(ui.age)
+  }
+
   // Every change goes through the same three steps: show it, finish it, keep it.
   function preview(id, v) {
     ui.control = id
@@ -784,7 +871,10 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     stage?.calm(false)
     keepWork()
     kept()
-    if (ready()) stage.set(next, soft)
+    if (ready()) {
+      stage.set(next, soft)
+      if (!soft) stage.refocus()
+    }
     draw()
   }
   function apply(next, soft) {
@@ -804,10 +894,18 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     if (next) settle(next)
   }
 
-  function pick(id, vertex = -1) {
+  function pick(id, vertex = -1, control = null) {
     const part = cats().find((c) => c.id === id)
     if (!part) return
-    if (ui.part !== id || !part.features.some((f) => f.id === ui.control)) ui.control = part.features[0].id
+    if (control) ui.control = control
+    else if (ui.part !== id || !part.features.some((f) => f.id === ui.control)) {
+      // One that can be pulled, so the arrow has something to show.
+      const [first] = part.features
+      const near = part.features.filter((f) => f.group === first.group && f.type === 'range')
+      // Some have nothing to act on with the choices the dragon has now.
+      const works = ready() && near.find((f) => stage.select(id, vertex, f.id) >= 0)
+      ui.control = (works || near[0] || first).id
+    }
     ui.part = id
     if (ready()) ui.vertex = stage.select(id, vertex, ui.control)
     draw()
@@ -821,6 +919,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       !ready() ||
       ui.part === 'all' ||
       ui.vertex < 0 ||
+      featureOf(ui.age, ui.control)?.type !== 'range' ||
       ui.mode !== 'shape' ||
       ui.sheet ||
       ui.pair ||
@@ -841,15 +940,31 @@ export async function start(root, { store, old, remember = shelf } = {}) {
   }
 
   let turn = 0
+  let spoiled = false
   async function prepare(id) {
     if (!stage || stage.ready(id) || !known.has(id)) return true
     ui.busy = true
     draw()
     try {
       const bytes = files.get(id) ?? (await remember.one(id))
-      const texture =
-        files.get('texture') ?? (known.has('texture') ? await remember.one('texture') : undefined)
-      await stage.prepare(id, bytes, texture)
+      // Without its colours or a pattern the dragon still opens. The file is asked for again.
+      const extra = async (name) => {
+        if (!known.has(name)) return undefined
+        try {
+          return files.get(name) ?? (await remember.one(name))
+        } catch {
+          known.delete(name)
+          spoiled = true
+          return undefined
+        }
+      }
+      const texture = id === 'adult-parts' ? await extra('texture') : undefined
+      const added = new Map()
+      for (const f of moduleFiles(profiles.find((p) => p.id === id))) {
+        const got = await extra(f.id)
+        if (got) added.set(f.id, got)
+      }
+      await stage.prepare(id, bytes, texture, added)
     } catch {
       return false
     } finally {
@@ -877,8 +992,11 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     if (mine !== turn) return false
     if (!fine) known.delete(id)
     if (!fine) board.toast(`${ages[id].name} kunne ikke åpnes. Velg filen på nytt.`)
-    if (known.has('texture') && id === 'adult-parts' && stage?.ready(id) && !stage.colored(id))
+    if (spoiled)
+      board.toast('Et bilde på enheten er skadet og blir ikke brukt. Velg filen på nytt under Modellfiler.')
+    else if (known.has('texture') && id === 'adult-parts' && stage?.ready(id) && !stage.colored(id))
       board.toast('Fargebildet kunne ikke leses. Dragen vises uten farger.')
+    spoiled = false
     stage?.show(id, line().current)
     if (ready()) stage.set(line().current)
     if (!cats().some((c) => c.id === ui.part)) ui.part = 'all'
@@ -922,9 +1040,13 @@ export async function start(root, { store, old, remember = shelf } = {}) {
   }
   function take(found) {
     // A picture that arrives after its model means the model is built again.
-    if (found.has('texture') && known.has('adult-parts') && stage && !stage.colored('adult-parts')) {
+    const late = [...found.keys()].some((k) => k.includes('/'))
+    const colours = found.has('texture') && known.has('adult-parts') && !stage?.colored('adult-parts')
+    if (stage && (late || colours)) {
       stage.show(null)
       stage.forget()
+      // The small pictures lacked it too.
+      pictures.clear()
     }
     for (const [k, v] of found) {
       files.set(k, v)
@@ -945,6 +1067,11 @@ export async function start(root, { store, old, remember = shelf } = {}) {
     stage.events.frame = () => {
       board.progress(stage.progress)
       handle()
+    }
+    // Other wings or horns are on: the arrow finds its place again.
+    stage.events.reshaped = (vertex) => {
+      ui.vertex = vertex
+      way = null
     }
     stage.events.clip = () => started && draw()
     stage.events.broken = (whole) => {
@@ -985,9 +1112,16 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       else ui.vertex = stage.select(hit.part, hit.vertex, ui.control)
       draw()
       // Two choices in one part, such as length and spread: the first pull decides.
+      const closed = closedIn(line().current)
+      const group = featureOf(ui.age, ui.control)?.group
       const list = cats()
         .find((c) => c.id === hit.part)
-        .features.filter((f) => f.type === 'range')
+        .features.filter(
+          (f) =>
+            f.type === 'range' && f.group === group && !closed.includes(f.module) && shown(line().current, f),
+        )
+        .sort((a, b) => (b.id === ui.control) - (a.id === ui.control))
+        .slice(0, 4)
         .map((f) => ({ id: f.id, way: stage.direction(f.id, hit.vertex) }))
         .filter((x) => x.way)
       return { list, side: hit.x < root.clientWidth / 2 ? -1 : 1, age: ui.age, changes, control: null }
@@ -1037,6 +1171,7 @@ export async function start(root, { store, old, remember = shelf } = {}) {
       if (e.key === 'Escape') sheet(null)
       return
     }
+    if (ui.pair && e.key === 'Escape') return leavePair()
     if (e.target.closest?.('input:not([type=range]), select')) return
     const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key]
     if (step && e.target === board.canvas) {

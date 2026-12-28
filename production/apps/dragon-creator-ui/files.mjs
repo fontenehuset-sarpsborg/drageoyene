@@ -1,17 +1,30 @@
 import { unzipSync } from 'three/examples/jsm/libs/fflate.module.js'
 import { profiles } from '../dragon-creator-model/index.mjs'
+import { moduleFiles } from './features.mjs'
 import { digest } from './sha256.mjs'
 
 // Models stay on this device: read from a file the owner picks, checked by
 // content, and optionally remembered in the browser's own database.
 const biggest = 80 * 2 ** 20
-const texture = '01-1024.jpg'
+const texture = {
+  id: 'texture',
+  name: '01-1024.jpg',
+  sha256: '14fe90c12b678cd022159901b7b243f4d02ce7c3afc9bf894daf19b15d88422b',
+}
+/** Everything the page may take in. A name is only a hint, the content decides. */
+const agreed = () => [
+  ...profiles.map((p) => ({ id: p.id, name: `${p.id}.glb`, sha256: p.sha256 })),
+  texture,
+  ...moduleFiles(),
+]
 const base = (path) => path.split(/[\\/]/).pop()
 
 /** Every known model in the picked files. ZIP files are opened, one inside another at most. */
 export async function readFiles(files) {
   const found = new Map()
   const problems = []
+  const wanted = agreed()
+  const known = (name) => wanted.some((w) => w.name === base(name))
   // Counted across every file and every ZIP inside a ZIP.
   let total = 0
   const visit = async (name, bytes, depth) => {
@@ -21,7 +34,10 @@ export async function readFiles(files) {
       try {
         inside = unzipSync(bytes, {
           filter(f) {
-            if (!/\.(glb|zip)$/i.test(f.name) && base(f.name) !== texture) return false
+            const sure = /\.(glb|zip)$/i.test(f.name) || known(f.name)
+            // A picture may have another name here. It is looked at when there is room.
+            if (!sure && !(/\.(jpe?g|png|webp)$/i.test(f.name) && total + f.originalSize < biggest))
+              return false
             total += f.originalSize
             if (total > 2 * biggest) throw new RangeError()
             return true
@@ -32,13 +48,17 @@ export async function readFiles(files) {
         return
       }
       for (const [n, b] of Object.entries(inside)) await visit(n, b, depth + 1)
-    } else if (/\.glb$/i.test(name)) {
+    } else {
       const sha256 = await digest(bytes)
-      const profile = profiles.find((p) => p.sha256 === sha256)
-      if (profile) found.set(profile.id, bytes.slice().buffer)
-      else if (!depth) problems.push(`${base(name)} er ikke en av de avtalte modellene.`)
-    } else if (base(name) === texture) found.set('texture', bytes.slice().buffer)
-    else if (!depth) problems.push(`${base(name)} kan ikke brukes. Velg en ZIP- eller GLB-fil.`)
+      const all = wanted.filter((w) => w.sha256 === sha256)
+      // Two modules may want the same file.
+      for (const file of all) found.set(file.id, bytes.slice().buffer)
+      if (all.length) return
+      if (/\.glb$/i.test(name)) {
+        if (!depth) problems.push(`${base(name)} er ikke en av de avtalte modellene.`)
+      } else if (known(name)) problems.push(`${base(name)} har feil innhold og er ikke tatt i bruk.`)
+      else if (!depth) problems.push(`${base(name)} kan ikke brukes. Velg en ZIP- eller GLB-fil.`)
+    }
   }
   for (const file of files) {
     if (file.size > biggest) problems.push(`${file.name} er for stor.`)
@@ -79,7 +99,8 @@ export const shelf = {
       const { db, files } = await store('readonly')
       const keys = await wait(files.getAllKeys())
       db.close()
-      return keys.filter((k) => k === 'texture' || profiles.some((p) => p.id === k))
+      const wanted = agreed()
+      return keys.filter((k) => wanted.some((w) => w.id === k))
     } catch {
       return []
     }
@@ -90,8 +111,8 @@ export const shelf = {
     const bytes = await wait(files.get(id))
     db.close()
     if (!bytes) throw new RangeError('Missing file')
-    const sha256 = profiles.find((p) => p.id === id)?.sha256
-    if (sha256 && sha256 !== (await digest(new Uint8Array(bytes)))) throw new RangeError('Changed file')
+    const file = agreed().find((w) => w.id === id)
+    if (file?.sha256 !== (await digest(new Uint8Array(bytes)))) throw new RangeError('Changed file')
     return bytes
   },
   async save(found) {

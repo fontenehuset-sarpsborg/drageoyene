@@ -1,4 +1,5 @@
-import { ageOf, checkDraft, cleanName, fresh, limits, plain, same } from './drafts.mjs'
+import { ageOf, checkDraft, cleanName, fresh, limits, look, plain, same } from './drafts.mjs'
+import { editionNow } from './features.mjs'
 
 // The library keeps settings only, one small record per dragon. A thousand
 // records are about a megabyte. Models and pictures are never part of it.
@@ -8,7 +9,7 @@ const version = 2
 const kind = 'dragon-creator-library'
 
 // For searching: no accents, and o finds ø.
-const fold = (text) =>
+export const fold = (text) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ø', 'o').replaceAll('æ', 'ae')
 const low = (text) => text.toLowerCase()
 export function cleanTags(tags) {
@@ -48,7 +49,7 @@ export function checkRecord(r) {
     }),
     // Counts the writes, so two tabs can tell that both have changed it.
     rev: Number.isSafeInteger(r.rev) && r.rev >= 0 ? r.rev : 0,
-    code: typeof r.code === 'string' && r.code.length <= 500 ? r.code : '',
+    code: typeof r.code === 'string' && r.code.length <= 9000 ? r.code : '',
   }
 }
 
@@ -124,17 +125,33 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
   let running = null
   async function writeDraft(id, mine) {
     let mixed = false
+    let strange = null
     const written = await store.edit('drafts', id, (raw) => {
       mixed = false
+      strange = null
       let there = null
       try {
         there = raw && checkRecord(raw)
-      } catch {}
+      } catch {
+        // A newer page has written something this one cannot read. It stays as it is.
+        strange = raw
+        return raw
+      }
       const seen = base.get(id)
       if (!there) return { ...mine, rev: Math.max(mine.rev, seen?.rev ?? 0) + 1 }
       mixed = there.rev !== seen?.rev
       return { ...(mixed ? merge(mine, there, seen) : mine), rev: there.rev + 1 }
     })
+    if (strange) {
+      unreadable.push(strange)
+      waiting.delete(`drafts/${id}`)
+      const here = items.get(id) ?? mine
+      items.delete(id)
+      base.delete(id)
+      // What was done here goes into a dragon of its own.
+      keep({ ...here, id: newId(), name: free(here.name), rev: 0 })
+      return changed('merged')
+    }
     // Something newer is waiting here. It meets the store in its own turn.
     if (mixed && waiting.has(`drafts/${id}`)) return
     base.set(id, written)
@@ -230,6 +247,15 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
   }
 
   const copy = (r) => structuredClone(r)
+  // Asked for on every small movement of a slider, over the whole library.
+  const looks = new WeakMap()
+  const lookOf = (d) => {
+    const had = looks.get(d)
+    if (had?.edition === editionNow()) return had.text
+    const text = look(d)
+    looks.set(d, { edition: editionNow(), text })
+    return text
+  }
   const find = (id) => {
     const r = items.get(id)
     if (!r) throw new RangeError('Fant ikke utkastet. Det kan være slettet i en annen fane.')
@@ -328,8 +354,8 @@ export async function openLibrary({ store = null, old = null, changed = () => {}
     has: (id) => items.has(id),
     /** Is exactly this dragon saved already? */
     holds(draft) {
-      const text = JSON.stringify(checkDraft(draft))
-      return [...items.values()].some((r) => JSON.stringify(r.draft) === text)
+      const text = look(draft)
+      return [...items.values()].some((r) => ageOf(r.draft) === ageOf(draft) && lookOf(r.draft) === text)
     },
     /** Newest first unless another order is asked for. Returns light rows, not copies of the history. */
     list({ text = '', age = '', folder = null, tag = '', favourite = false, order = 'new' } = {}) {

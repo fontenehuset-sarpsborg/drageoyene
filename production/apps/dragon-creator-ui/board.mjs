@@ -1,7 +1,7 @@
-import { read, startOf, starts } from './drafts.mjs'
-import { clips, show } from './features.mjs'
+import { read, shown, startOf, starts } from './drafts.mjs'
+import { clips, featureOf, show } from './features.mjs'
 import { createSheets } from './sheets.mjs'
-import { chip, el, icon, line, round, select, swap } from './ui.mjs'
+import { chip, dots, el, icon, line, round, select, swap } from './ui.mjs'
 
 // Everything around the picture. It shows a state and reports taps. It keeps
 // no settings of its own.
@@ -243,6 +243,7 @@ export function createBoard(root, on) {
     const lock = el('button', { type: 'button', className: 'lock', onclick: () => on.lock(f.id) })
     let body
     let paint
+    let says = null
     if (f.type === 'range') {
       const { input, pull } = slider(f, held)
       const zero = ((f.neutral - f.min) / (f.max - f.min)) * 100
@@ -268,10 +269,72 @@ export function createBoard(root, on) {
         input.style.setProperty('--b', `${Math.max(zero, p)}%`)
         input.setAttribute('aria-valuetext', show(f, v))
       }
+    } else if (f.type === 'choice' && f.options.length > 6) {
+      // A large library: one step at a time here, all of them with pictures behind the name.
+      let at = 0
+      const go = (way) => {
+        const n = f.options.length
+        on.choose(f.id, f.options[(at + way + n) % n].id)
+      }
+      const arrow = (way) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'step',
+            'aria-label': `${way < 0 ? 'Forrige' : 'Neste'}: ${f.name.toLowerCase()}`,
+            onclick: () => go(way),
+          },
+          icon(way < 0 ? 'back' : 'next'),
+        )
+      const all = el('button', {
+        type: 'button',
+        className: 'chip open',
+        data: { browse: f.id },
+        onclick: () => on.browse(f.id),
+      })
+      body = el('div', { className: 'dial' }, arrow(-1), all, arrow(1))
+      paint = (v) => {
+        at = f.options.findIndex((o) => o.id === v)
+        const o = f.options[at]
+        all.replaceChildren(...dots(o.colors), el('span', {}, o.name))
+        all.setAttribute('aria-label', `${f.name}: ${o.name}. Vis alle ${f.options.length}.`)
+      }
+      says = () => `${at + 1}/${f.options.length}`
+    } else if (f.type === 'color') {
+      const own = el('input', {
+        type: 'color',
+        'aria-label': `${f.name}: egen farge`,
+        oninput: () => on.preview(f.id, own.value),
+        onchange: on.settle,
+      })
+      const spots = (f.swatches ?? []).map((c, n) => {
+        const b = el('button', {
+          type: 'button',
+          className: 'spot',
+          'aria-label': `${f.name} ${n + 1} av ${f.swatches.length}`,
+          onclick: () => on.choose(f.id, c),
+        })
+        b.style.setProperty('--c', c)
+        return [c, b]
+      })
+      body = el(
+        'div',
+        { className: 'strip', role: 'group', 'aria-label': f.name },
+        own,
+        spots.map((x) => x[1]),
+      )
+      paint = (v) => {
+        own.value = v
+        for (const [c, b] of spots) b.setAttribute('aria-pressed', c === v)
+        own.classList.toggle('chosen', v !== f.neutral && !spots.some(([c]) => c === v))
+      }
     } else {
       const list = f.type === 'toggle' ? [false, true].map((id) => ({ id, name: show(f, id) })) : f.options
       const buttons = list.map((o) =>
-        chip(o.name, () => on.choose(f.id, o.id), { data: { option: `${f.id}/${o.id}` } }),
+        chip([...dots(o.colors), o.name], () => on.choose(f.id, o.id), {
+          data: { option: `${f.id}/${o.id}` },
+        }),
       )
       body = el('div', { className: 'strip', role: 'group', 'aria-label': f.name }, buttons)
       paint = (v) => {
@@ -280,11 +343,13 @@ export function createBoard(root, on) {
     }
     const node = el('div', { className: `row ${f.type}` }, name, body, lock)
     rows.set(f.id, {
-      write(v, active, locked) {
+      write(v, active, locked, dimmed) {
         held.now = () => v
         paint(v)
         const changed = v !== f.neutral
-        value.textContent = f.type === 'range' ? show(f, v) : changed ? 'Endret' : 'Original'
+        value.textContent = says?.() ?? (f.type === 'range' ? show(f, v) : changed ? 'Endret' : 'Original')
+        // The model holds this one back, so that neighbouring parts fit together.
+        if (dimmed) value.textContent += ' dempet'
         name.disabled = !changed
         name.setAttribute('aria-label', `${f.name} ${show(f, v)}. Trykk for original.`)
         node.classList.toggle('active', active)
@@ -296,13 +361,43 @@ export function createBoard(root, on) {
   }
   function shapeTray(s) {
     const part = s.categories.find((c) => c.id === s.part)
-    const key = `shape/${s.age}/${part.features.map((f) => f.id)}`
-    if (built !== key) {
+    // Many features are split into groups, such as shape, material and colour.
+    const groups = [...new Set(part.features.map((f) => f.group ?? ''))]
+    const open = groups.length > 1 ? (featureOf(s.age, s.control)?.group ?? '') : null
+    const inside = part.features.filter((f) => open === null || (f.group ?? '') === open)
+    const closed = s.closed.filter((id) => inside.some((f) => f.module === id))
+    const list = inside.filter((f) => !closed.includes(f.module) && shown(s.draft, f))
+    const key = `shape/${s.age}/${part.id}/${open}/${closed}/${list.map((f) => f.id)}`
+    const anew = built !== key
+    if (anew) {
       built = key
       rows = new Map()
-      const list = part.features.map(row)
+      const rowsNow = list.map(row)
+      for (const id of closed)
+        rowsNow.push(
+          el(
+            'div',
+            { className: 'closed', data: { closed: id } },
+            el(
+              'p',
+              {},
+              'Laget i en annen utgave. Lag en kopi for å endre den. Den lagrede dragen blir ikke rørt.',
+            ),
+            chip('Lag en kopi', () => on.reopen(id), line),
+          ),
+        )
+      if (groups.length > 1)
+        rowsNow.unshift(
+          el(
+            'div',
+            { className: 'strip groups', role: 'group', 'aria-label': 'Hva vil du endre' },
+            groups.map((g) =>
+              chip(g || 'Form', () => on.group(g), { 'aria-pressed': g === open, data: { group: g } }),
+            ),
+          ),
+        )
       if (part.id === 'all')
-        list.push(
+        rowsNow.push(
           el(
             'div',
             { className: 'starts', role: 'group', 'aria-label': 'Utgangspunkt' },
@@ -312,14 +407,29 @@ export function createBoard(root, on) {
             ),
           ),
         )
-      tray.replaceChildren(...list)
+      const focus = tray.contains(document.activeElement) ? document.activeElement : null
+      tray.replaceChildren(...rowsNow)
+      // The keyboard goes on from the same button, or from the first one.
+      if (focus)
+        (
+          [...tray.querySelectorAll('[data-group]')].find((b) => b.dataset.group === focus.dataset.group) ??
+          tray.querySelector('button:not(:disabled), input')
+        )?.focus({ preventScroll: true })
+      tray.scrollTop = 0
     }
     if (part.id === 'all') {
       const start = startOf(s.draft, s.locks)
       for (const b of tray.querySelectorAll('[data-start]'))
         b.setAttribute('aria-pressed', b.dataset.start === start)
     }
-    for (const [id, r] of rows) r.write(read(s.draft, id), id === s.control, s.locks.includes(id))
+    for (const [id, r] of rows)
+      r.write(read(s.draft, id), id === s.control, s.locks.includes(id), s.dimmed.includes(id))
+    // The chosen one in a row of choices is brought into view.
+    if (anew)
+      for (const strip of tray.querySelectorAll('.strip')) {
+        const b = strip.querySelector('[aria-pressed=true]')
+        if (b) strip.scrollLeft = b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2
+      }
   }
 
   let bar = null
@@ -386,7 +496,7 @@ export function createBoard(root, on) {
             copy.disabled = !picked.size
           },
         })
-        const text = (v) => (v === null ? 'har ikke' : show(f, v))
+        const text = (v) => (v === null ? 'har ikke' : f.type === 'color' ? dots([v]) : show(f, v))
         return el(
           'label',
           { className: 'diff', data: { diff: f.id } },
@@ -431,7 +541,7 @@ export function createBoard(root, on) {
 
   let railKey = ''
   function drawRail(s) {
-    const key = s.categories.map((c) => c.id).join()
+    const key = s.categories.map((c) => `${c.id}/${c.name}`).join()
     if (key !== railKey) {
       railKey = key
       rail.replaceChildren(

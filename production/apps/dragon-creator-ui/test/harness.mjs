@@ -6,6 +6,8 @@ import { register } from '../features.mjs'
 import { start } from '../main.mjs'
 import { assemble } from '../stage.mjs'
 
+// Made-up modules a test wants in place before the page starts.
+for (const m of window.waitingModules ?? []) register(m)
 window.app = await start(document.getElementById('app'))
 window.THREE = T
 window.register = register

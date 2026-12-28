@@ -23,6 +23,7 @@ const paths = {
   dice: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.500 8.500v.01M15.500 8.500v.01M12 12v.01M8.500 15.500v.01M15.500 15.500v.01',
   close: 'M6 6l12 12M18 6 6 18',
   back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
   mine: 'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z',
   lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   open: 'M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 6.500-2',
@@ -49,7 +50,8 @@ export const icon = (name) => {
   svg.setAttribute('viewBox', '0 0 24 24')
   svg.setAttribute('aria-hidden', 'true')
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  path.setAttribute('d', paths[name])
+  // A category brought by a module has no drawing here.
+  path.setAttribute('d', paths[name] ?? paths.effect)
   svg.append(path)
   return svg
 }
@@ -62,7 +64,22 @@ export const swap = (button, name, label) => {
   if (label) button.setAttribute('aria-label', label)
 }
 export const chip = (name, act, props = {}) =>
-  el('button', { type: 'button', className: 'chip', onclick: act, ...props }, name)
+  el('button', { type: 'button', className: 'chip', onclick: act, ...props }, ...[name].flat())
+/** The colours of a choice, as small dots before its name. */
+export const dots = (colors = []) =>
+  colors.length
+    ? [
+        el(
+          'span',
+          { className: 'dots', 'aria-hidden': 'true' },
+          colors.slice(0, 4).map((c) => {
+            const dot = el('i')
+            dot.style.background = c
+            return dot
+          }),
+        ),
+      ]
+    : []
 export const line = { className: 'chip line' }
 export const fire = { className: 'chip fire' }
 export const round = (name, label, act, text) =>

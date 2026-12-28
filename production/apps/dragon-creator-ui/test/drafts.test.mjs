@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
+import { zipSync } from 'three/examples/jsm/libs/fflate.module.js'
 import { profiles } from '../../dragon-creator-model/index.mjs'
 import { fit, hull } from '../camera.mjs'
 import * as D from '../drafts.mjs'
@@ -145,6 +146,7 @@ test('a module can take over controls, move old values along, and be away for a 
     id: 'wings',
     version: 1,
     replaces: ['wingSpan'],
+    adopt: (old) => ({ length: old.wingSpan }),
     supports: (p) => p.id === 'adult',
     attach: () => ({ apply() {} }),
     features: [
@@ -167,6 +169,7 @@ test('a module can take over controls, move old values along, and be away for a 
   const next = D.change(b.work('adult'), { chest: 1 })
   assert.equal(next.extras.wings.values.length, 0.5)
   assert.deepEqual(D.startFrom(next, 'strong').extras, next.extras)
+  assert.deepEqual(D.original(next).extras, next.extras)
   // Back in a new version, with and without a way to move values along.
   stop = register({ ...wings, version: 2 })
   assert.deepEqual(D.missingIn(D.checkDraft(next)), ['wings'])
@@ -181,6 +184,10 @@ test('a module can take over controls, move old values along, and be away for a 
     { features: [wings.features[0], wings.features[0]] },
     { features: [{ ...wings.features[0], max: 0.125 }] },
     { features: [{ ...wings.features[0], id: '' }] },
+    // A takeover that would lose what is already shaped.
+    { adopt: undefined },
+    { adopt: () => ({ length: 0.5 }) },
+    { files: [{ id: 'a', name: 'a.png', sha256: 'nei' }] },
   ])
     assert.throws(() => register({ ...wings, ...bad }), TypeError)
   const quiet = console.error
@@ -194,6 +201,256 @@ test('a module can take over controls, move old values along, and be away for a 
   assert.equal(featuresOf('adult').length, 5)
   console.error = quiet
   register(wings)()
+})
+
+// Shaped like the real libraries: muscles that take over two controls, and many parts.
+const range = (id, category, more = {}) => ({
+  id,
+  category,
+  type: 'range',
+  name: id,
+  min: -1,
+  max: 1,
+  neutral: 0,
+  ...more,
+})
+const options = (n) => Array.from({ length: n }, (_, i) => ({ id: `n${i}`, name: `Nummer ${i}` }))
+const muscles = (more = {}) => ({
+  id: 'muscles',
+  version: 1,
+  name: 'Muskler',
+  replaces: ['chest', 'muscle'],
+  adopt: (old) => ({ chest: old.chest, forearms: old.muscle, thighs: old.muscle }),
+  supports: (p) => p.id === 'adult-parts',
+  attach: () => ({ apply() {} }),
+  features: [range('chest', 'body'), range('neck', 'body'), range('forearms', 'leg'), range('thighs', 'leg')],
+  ...more,
+})
+const quietly = (act) => {
+  const loud = console.error
+  console.error = () => {}
+  try {
+    return act()
+  } finally {
+    console.error = loud
+  }
+}
+
+test('a new control starts at the value the old one had', async () => {
+  const old = D.change(D.fresh('adult-parts'), { chest: 0.86, muscle: -0.4 })
+  const store = tables()
+  const a = await openLibrary({ store })
+  const { id } = a.add({ name: 'Gammel', draft: old })
+  await a.settled()
+  const stop = register(muscles())
+  try {
+    const d = (await openLibrary({ store })).get(id).draft
+    const now = (x) => ['chest', 'neck', 'forearms', 'thighs'].map((k) => D.read(x, `muscles/${k}`))
+    assert.deepEqual(now(d), [0.86, 0, -0.4, -0.4])
+    // The first touch keeps the others, and the old value is still stored below.
+    const touched = D.change(d, { 'muscles/neck': 0.5 })
+    assert.deepEqual(now(touched), [0.86, 0.5, -0.4, -0.4])
+    assert.equal(touched.recipe.values.chest, 0.86)
+    // Set to zero is not the same as never touched.
+    const zero = D.change(d, { 'muscles/chest': 0 })
+    assert.deepEqual(now(D.checkDraft(JSON.parse(JSON.stringify(zero)))), [0, 0, -0.4, -0.4])
+    assert.deepEqual(D.importDraft(D.exportDraft('x', zero)).draft, zero)
+    // Seen by comparing, copying, suggestions, codes and starting points.
+    const diff = D.compare(D.fresh('adult-parts'), d)
+    assert.deepEqual(
+      diff.map((x) => [x.feature.id, x.b]),
+      [
+        ['muscles/chest', 0.86],
+        ['muscles/forearms', -0.4],
+        ['muscles/thighs', -0.4],
+      ],
+    )
+    assert.equal(D.read(D.copyTo(D.fresh('adult-parts'), d, ['muscles/chest']), 'muscles/chest'), 0.86)
+    for (const x of R.suggest({ draft: d, scope: 'horn', seed: 2 })) assert.deepEqual(now(x), now(d))
+    assert.deepEqual(now(R.fromCode(R.toCode({ draft: d, seed: 2 })).draft), now(d))
+    const strong = D.startFrom(d, 'strong', ['muscles/chest'])
+    assert.deepEqual(now(strong), [0.86, 0, 1, 1])
+    assert.equal(D.startOf(strong, ['muscles/chest']), 'strong')
+    assert.deepEqual(now(D.original(d)), [0, 0, 0, 0])
+    assert.equal(D.startOf(D.original(d)), 'original')
+    const mean = (style) =>
+      R.suggest({ draft: D.fresh('adult-parts'), style, strength: 'large', seed: 8 }).reduce(
+        (n, x) => n + D.read(x, 'muscles/thighs'),
+        0,
+      )
+    assert.ok(mean('strong') > mean('elegant') + 2)
+    // Cleared by hand looks like the original, whatever lies below.
+    const cleared = D.change(d, { 'muscles/chest': 0, 'muscles/forearms': 0, 'muscles/thighs': 0 })
+    assert.ok(D.same(cleared, D.fresh('adult-parts')))
+  } finally {
+    stop()
+  }
+  // The control has the same name here, so an age that still has the old one shares it.
+  const same = register(
+    muscles({ replaces: ['chest'], adopt: undefined, features: [range('chest', 'body')] }),
+  )
+  try {
+    const young = D.change(D.fresh('young'), { chest: 0.3 })
+    assert.equal(D.read(D.copyTo(old, young, ['muscles/chest']), 'muscles/chest'), 0.3)
+    assert.equal(D.copyTo(young, old, ['chest']).recipe.values.chest, 0.86)
+  } finally {
+    same()
+  }
+  const broken = register(
+    muscles({
+      adopt(v) {
+        if (v.chest === 0.86) throw new Error('on purpose')
+        return { chest: v.chest, forearms: v.muscle }
+      },
+    }),
+  )
+  quietly(() => assert.equal(D.read(old, 'muscles/chest'), 0))
+  broken()
+})
+
+test('settings from a newer version are never written over', async () => {
+  const store = tables()
+  // Version 2, with a feature this page has never heard of.
+  const newer = {
+    ...D.fresh('adult-parts'),
+    extras: { muscles: { version: 2, values: { chest: 0.7, wrists: 0.2 } } },
+  }
+  const stop = register(muscles())
+  try {
+    const a = await openLibrary({ store })
+    const { id } = a.add({ name: 'Ny', draft: newer })
+    const kept = newer.extras.muscles
+    let d = a.get(id).draft
+    assert.deepEqual([d.extras.muscles, D.closedIn(d)], [kept, ['muscles']])
+    assert.throws(() => D.change(d, { 'muscles/chest': 0.1 }), /annen utgave/)
+    // Other parts, starting points, the original and suggestions leave it alone.
+    d = D.change(d, { hornLength: 0.5 })
+    for (const x of [
+      d,
+      D.startFrom(d, 'strong'),
+      D.original(d),
+      ...R.suggest({ draft: d, strength: 'large', seed: 4 }),
+      D.carry(R.suggest(R.fromCode(R.toCode({ draft: d, seed: 4 })))[0], d),
+    ])
+      assert.deepEqual(x.extras.muscles, kept)
+    a.update(id, d)
+    await a.settled()
+    const again = (await openLibrary({ store })).get(id)
+    assert.deepEqual([again.draft.extras.muscles, again.draft.recipe.values.hornLength], [kept, 0.5])
+    // The same number, but with a choice or a feature from a later library.
+    for (const values of [{ chest: 0.7, wrists: 0.2 }, { chest: 'bred' }]) {
+      const odd = { ...D.fresh('adult-parts'), extras: { muscles: { version: 1, values } } }
+      assert.deepEqual(D.checkDraft(odd).extras.muscles.values, values)
+      assert.deepEqual(D.closedIn(odd), ['muscles'])
+    }
+    // Not called alike, and not copied.
+    const diff = D.compare(D.fresh('adult-parts'), d)
+    assert.ok(diff.some((x) => x.closed && !x.shared && x.b === 'annen utgave'))
+    assert.equal(D.copyTo(D.fresh('adult-parts'), d, ['closed/muscles', 'muscles/chest']).extras, undefined)
+    // A copy may be shaped here, and undo brings both the settings and the name back.
+    const h = D.createHistory(d, id)
+    h.commit(D.without(h.current, 'muscles'), null)
+    h.commit(D.change(h.current, { 'muscles/chest': 0.2 }))
+    assert.equal(h.note, null)
+    h.undo()
+    assert.deepEqual([h.undo().extras.muscles, h.note], [kept, id])
+  } finally {
+    stop()
+  }
+})
+
+test('libraries of any size grow without a new version, and old codes still give the same six', () => {
+  const parts = (n, extra = []) => ({
+    id: 'horns',
+    version: 1,
+    supports: (p) => p.id === 'adult-parts',
+    attach: () => ({ apply() {} }),
+    categories: [{ id: 'spike', name: 'Pigger', after: 'horn' }],
+    features: [
+      { id: 'pair', category: 'horn', type: 'choice', name: 'Hornpar', neutral: 'n0', options: options(n) },
+      {
+        id: 'tint',
+        category: 'horn',
+        group: 'Farge',
+        type: 'color',
+        name: 'Farge',
+        neutral: '#ffffff',
+        swatches: ['#aa0000', '#00aa00'],
+      },
+      {
+        id: 'gloss',
+        category: 'spike',
+        type: 'range',
+        name: 'Glans',
+        min: 0,
+        max: 50,
+        neutral: 0,
+        when: (v) => v.pair !== 'n0',
+      },
+      ...extra,
+    ],
+  })
+  let stop = register(parts(300))
+  const d = D.change(D.fresh('adult-parts'), {
+    'horns/pair': 'n299',
+    'horns/tint': '#12ab34',
+    'horns/gloss': 49.5,
+  })
+  const ask = { draft: d, seed: 77, strength: 'large' }
+  const [code, six] = [R.toCode(ask), R.suggest(ask)]
+  assert.deepEqual(R.fromCode(code).draft, d)
+  assert.ok(new Set(six.map((x) => D.read(x, 'horns/pair'))).size > 2)
+  const ids = categoriesFor('adult-parts').map((c) => c.id)
+  assert.equal(ids.indexOf('spike'), ids.indexOf('horn') + 1)
+  const tint = R.fromCode(R.toCode({ ...ask, scope: 'spike' }))
+  assert.equal(tint.scope, 'spike')
+  // Hidden until it means something, but its value is kept.
+  const plain = D.change(d, { 'horns/pair': 'n0' })
+  assert.ok(
+    D.shown(d, featureOf('adult-parts', 'horns/gloss')) &&
+      !D.shown(plain, featureOf('adult-parts', 'horns/gloss')),
+  )
+  assert.ok(!R.freeIn({ draft: plain }).some((f) => f.id === 'horns/gloss'))
+  assert.throws(() => D.change(d, { 'horns/tint': 'red' }))
+  stop()
+  // Two hundred more horns and one more feature, still version 1.
+  stop = register(parts(500, [range('ringed', 'effect')]))
+  const later = R.fromCode(code)
+  assert.deepEqual([later.draft.extras.horns.values.pair, D.read(later.draft, 'horns/ringed')], ['n299', 0])
+  assert.ok(later.locks.includes('horns/ringed'))
+  assert.deepEqual(
+    R.suggest(later).map((x) => D.read(x, 'horns/pair')),
+    six.map((x) => D.read(x, 'horns/pair')),
+  )
+  assert.equal(R.toCode(later), code)
+  assert.deepEqual(D.closedIn(D.checkDraft(d)), [])
+  stop()
+  // A page with the smaller library keeps a dragon with a newer horn as it is.
+  stop = register(parts(100))
+  assert.deepEqual([D.closedIn(d), D.checkDraft(d)], [['horns'], d])
+  assert.throws(() => R.fromCode(code), /annen utgave/)
+  stop()
+  // Many features, each asked for on every movement of a finger.
+  const many = register({
+    ...parts(12),
+    features: Array.from({ length: 80 }, (_, i) => ({
+      id: `c${i}`,
+      category: 'material',
+      type: 'choice',
+      name: `C${i}`,
+      neutral: 'n0',
+      options: options(60),
+    })),
+  })
+  const from = performance.now()
+  let x = D.fresh('adult-parts')
+  for (let i = 0; i < 40; i++) {
+    x = D.change(x, { [`horns/c${i}`]: 'n59' })
+    for (const f of featuresOf('adult-parts')) D.read(x, f.id)
+  }
+  const each = (performance.now() - from) / 40
+  many()
+  assert.ok(each < 25, `${each.toFixed(1)} ms`)
 })
 
 test('locked traits are kept by starting points', () => {
@@ -619,8 +876,154 @@ test('wrong files are named and nothing is taken in', async () => {
     assert.equal(found.size, 0)
     assert.equal(problems.length, 1)
   }
+  // The right name with the wrong content, alone and inside a ZIP.
+  const text = 'dette er ikke et bilde'
+  const zip = zipSync({ 'mappe/01-1024.jpg': new TextEncoder().encode(text) })
+  for (const f of [
+    file('01-1024.jpg', text),
+    { name: 'a.zip', size: zip.length, arrayBuffer: async () => zip.slice().buffer },
+  ]) {
+    const { found, problems } = await readFiles([f])
+    assert.equal(found.size, 0)
+    assert.match(problems.join(), /01-1024\.jpg har feil innhold/)
+  }
+  // A module's own file is known by its content, whatever it is called.
+  const stop = register(
+    muscles({
+      files: [{ id: 'coat', name: 'coat.png', sha256: createHash('sha256').update(text).digest('hex') }],
+    }),
+  )
+  const { found } = await readFiles([file('noe annet.png', text)])
+  assert.deepEqual([...found.keys()], ['muscles/coat'])
+  stop()
   const { problems } = await readFiles([{ name: 'stor.zip', size: 2 ** 30 }])
   assert.match(problems[0], /for stor/)
+})
+
+test('faults found by the reviewers of 2.1 stay mended', async () => {
+  const knob = (id, more) => ({
+    id,
+    category: 'body',
+    type: 'range',
+    name: id,
+    min: -1,
+    max: 1,
+    neutral: 0,
+    ...more,
+  })
+  const module = (more) => ({
+    id: 'm',
+    version: 1,
+    supports: () => true,
+    attach: () => ({ apply() {} }),
+    ...more,
+  })
+  const classic = (values) => D.change(D.fresh('adult'), values)
+
+  // A dragon that has used a module, which later takes over one more control.
+  let stop = register(module({ replaces: ['chest'], features: [knob('chest'), knob('neck')] }))
+  const early = D.change(classic({ muscle: 0.86 }), { 'm/neck': 0.5 })
+  stop()
+  for (const version of [1, 2]) {
+    stop = register(
+      module({
+        version,
+        migrate: (v) => v,
+        replaces: ['chest', 'muscle'],
+        features: [knob('chest'), knob('neck'), knob('muscle')],
+      }),
+    )
+    assert.deepEqual([D.read(early, 'm/muscle'), D.read(early, 'm/neck')], [0.86, 0.5])
+    // A lock set before the takeover holds the new control.
+    assert.deepEqual(D.locksNow('adult', ['chest', 'hornLength']), ['m/chest', 'hornLength'])
+    // Two modules cannot own one control.
+    assert.throws(
+      () => register(module({ id: 'n', replaces: ['muscle'], features: [knob('muscle')] })),
+      /muscle er allerede/,
+    )
+    stop()
+  }
+
+  // A control without effect is hidden, and its value kept.
+  const parts = (values) => D.change(D.fresh('adult-parts'), values)
+  stop = register(module({ hides: ['barbLength'], features: [knob('x')] }))
+  const quiet = D.change(parts({}), { 'm/x': 0.2 })
+  assert.equal(featureOf('adult-parts', 'barbLength'), undefined)
+  assert.ok(!categoriesFor('adult-parts').some((c) => c.id === 'tail'))
+  stop()
+  const long = parts({ barbLength: 0.7 })
+  stop = register(module({ hides: ['barbLength'], features: [knob('x')] }))
+  assert.equal(D.change(long, { 'm/x': 0.2 }).recipe.values.barbLength, 0.7)
+  assert.ok(D.same(quiet, D.change(quiet, { 'm/x': 0.2 })))
+  stop()
+  assert.throws(
+    () => register(module({ hides: ['chest'], replaces: ['chest'], features: [knob('chest')] })),
+    /hides/,
+  )
+
+  // Codes: more colours, and a new category in the middle of the menu.
+  const paint = (n) =>
+    module({
+      features: [
+        knob('a'),
+        {
+          id: 'c',
+          category: 'horn',
+          type: 'color',
+          name: 'c',
+          neutral: '#ffffff',
+          swatches: ['#110000', '#220000', '#330000', '#440000', '#550000'].slice(0, n),
+        },
+      ],
+    })
+  stop = register(paint(3))
+  const request = {
+    draft: D.fresh('adult'),
+    style: 'free',
+    strength: 'large',
+    scope: 'all',
+    locks: [],
+    seed: 7,
+  }
+  const [code, six] = [R.toCode(request), R.suggest(request)]
+  stop()
+  stop = register(paint(5))
+  const other = register(
+    module({
+      id: 'z',
+      categories: [{ id: 'horn-tip', name: 'Tupp', after: 'all' }],
+      features: [knob('t', { category: 'horn-tip' })],
+    }),
+  )
+  assert.deepEqual(R.suggest(R.fromCode(code)), six)
+  other()
+  stop()
+
+  // Two modules that want the same file both get it, also from a ZIP under another name.
+  const text = new TextEncoder().encode('mønster')
+  const files = [{ id: 'coat', name: 'coat.png', sha256: createHash('sha256').update(text).digest('hex') }]
+  const stops = ['aa', 'bb'].map((id) => register(module({ id, files, features: [knob('x')] })))
+  const zip = zipSync({ 'b/annet navn.png': text })
+  const { found } = await readFiles([
+    { name: 'a.zip', size: zip.length, arrayBuffer: async () => zip.slice().buffer },
+  ])
+  assert.deepEqual([...found.keys()].sort(), ['aa/coat', 'bb/coat'])
+  for (const f of stops) f()
+
+  // A record written by a newer page is never written over by an older tab.
+  const store = tables()
+  const library = await openLibrary({ store })
+  const mine = library.add({ name: 'Delt', draft: D.fresh('adult') })
+  await library.settled()
+  const newer = { ...(await store.get('drafts', mine.id)), v: 3, wings: [1, 2, 3] }
+  await store.put('drafts', mine.id, newer)
+  library.describe(mine.id, { favourite: true })
+  await library.settled()
+  assert.deepEqual(await store.get('drafts', mine.id), newer)
+  const [copy] = library.list()
+  assert.deepEqual([library.size, copy.name, copy.favourite, library.unread], [1, 'Delt', true, 1])
+  assert.notEqual(copy.id, mine.id)
+  assert.equal((await store.get('drafts', copy.id)).favourite, true)
 })
 
 test('framing keeps every point inside an off-centre window', () => {
