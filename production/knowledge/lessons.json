@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-foot-finish-samplers",
+      "date": "2026-12-28",
+      "kind": "worked",
+      "words": ["fot", "klør", "poter", "skygge", "teksturer", "mobil", "materialer"],
+      "lesson": "Tell aktive teksturer med skygge på og med separate kart for tre kroppsformer. Del ett skjellkart når det er det samme. Pakk like detaljkart for horn, manke og rygg i én tabell når alle kroppskartene trengs.",
+      "evidence": "Classic med én skygge brukte først 17 teksturplasser i fragmentprogrammet. Etter endringen brukte den 15 med separate kart og 13 i visningen. Målt i WebGL 2 i Chromium. Fysisk mobil gjenstår. Se apps/classic-foot-finish/README.md.",
+      "lives": "docs/ASSET_STANDARD.md"
+    },
+    {
       "id": "classic-mane-clearance",
       "date": "2026-12-27",
       "kind": "worked",

@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Virket · Tell aktive teksturer med skygge på og med separate kart for tre kroppsformer. Del ett skjellkart når det er det samme. Pakk like detaljkart for horn, manke og rygg i én tabell når alle kroppskartene trengs.</summary>
+<p>Classic med én skygge brukte først 17 teksturplasser i fragmentprogrammet. Etter endringen brukte den 15 med separate kart og 13 i visningen. Målt i WebGL 2 i Chromium. Fysisk mobil gjenstår. Se apps/classic-foot-finish/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Prøv lange manker både i bitt og ved landing. Behold festene og juster de enkelte lokkene som treffer ryggpynt eller lange horn. Kontroller ytterstillingene på begge deler samtidig.</summary>
 <p>Storm, Fjær og Bølge traff ryggen i tidlig prøve. Ved full lengde måtte også Fossefall begrenses. Ytterste Fjær ble senket for å gi plass til lange horn. Se apps/classic-manes/README.md.</p>
 </details>
