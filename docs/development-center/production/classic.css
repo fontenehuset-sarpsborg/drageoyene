@@ -4,7 +4,7 @@
 .classic-quick .rig-link strong{font-size:.94rem}
 .classic-quick .rig-link small{display:block;color:var(--soft);font-size:.8rem}
 .classic-quick .rig-link .ico{color:var(--gold)}
-.classic-quick .rig-link[href="#classic/vekst"]{grid-column:1/-1;flex-direction:row}
+.classic-quick .rig-link:is([href="#creator"],[href="#classic/vekst"]){grid-column:1/-1;flex-direction:row}
 main[data-page=classic]{padding:6px max(8px,env(safe-area-inset-right)) 18px max(8px,env(safe-area-inset-left))}
 .classic-studio{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 .classic-studio>[hidden],.classic-source [hidden],.classic-top [hidden]{display:none}
@@ -55,3 +55,16 @@ main[data-page=classic]{padding:6px max(8px,env(safe-area-inset-right)) 18px max
 .classic-studio[data-view=growth].expanded{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 .classic-studio[data-view=growth].expanded .classic-tabs{display:none}
 body:has(.classic-studio[data-view=growth].expanded){overflow:hidden}
+
+/* Keep Studio navigation and notes reachable before import. Give the live editor the viewport. */
+.creator-page{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.creator-page .classic-source{overflow-wrap:anywhere}
+.creator-page .classic-top{justify-content:start;gap:12px}
+.creator-page .classic-top h1{margin:0}
+.creator-page.editing{position:fixed;inset:0;z-index:46;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);grid-template-rows:auto minmax(0,1fr);background:var(--bg);gap:0}
+.creator-page.editing .classic-top{padding-inline:4px}
+.creator-page iframe{border:0;display:block;width:100%;height:100%;min-height:0}
+.creator-page.editing .classic-source{position:absolute;top:calc(48px + env(safe-area-inset-top));justify-self:center;max-width:92%}
+.creator-page .classic-source[hidden]{display:none}
+body:has(.creator-page.editing){overflow:hidden}
+body:has(.creator-page.editing) :is(header,nav,.skip,main>.ideas){display:none}

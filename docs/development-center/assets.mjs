@@ -67,7 +67,7 @@ export function dragons(params){
     address('drager',Object.keys(query).length?query:null)
   }
   queueMicrotask(draw)
-  return [head('Drager'),el('div',{class:'find'},el('div',{class:'wide'},el('label',{for:'sok'},'Søk etter en drage'),search),selects),status,results,browse]
+  return [head('Drager'),el('a',{class:'button gold',href:'#creator?fra=drager'},'Åpne Dragon Creator'),el('div',{class:'find'},el('div',{class:'wide'},el('label',{for:'sok'},'Søk etter en drage'),search),selects),status,results,browse]
 }
 
 export function architecture(params,plan){

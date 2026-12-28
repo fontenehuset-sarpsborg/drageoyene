@@ -5,6 +5,86 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Virket · Prøv samme sluttvalg fra to redigeringsrekkefølger. Sammenlign både punkter og lys på modellen. Fest utstyret etter at alle ledd er flyttet, også ved sammenligning og i miniatyrbilder.</summary>
+<p>Vingebytte hentet frem en tidligere nakke. Endring av bein og føtter ga ulikt lys. Etter retting fikk to Classic-figurer samme resultat gjennom 120 bytter. Se apps/creator-bridge/shape.test.mjs.</p>
+</details>
+
+<details>
+<summary>2026-12-28 · Virket · Mål kropp og alt utstyr sammen. Flytt og roter hele dragen før kontroll av festene. Sjekk at feste for hver effekt ligger på en trekant som faktisk tegnes etter bytte av horn eller halespiss. Gi brede ryggfinner plass uten kappe.</summary>
+<p>Flere nye halespisser og horn brukte ikke de gamle festepunktene. På ti utvalgte Classic-drager fikk vi 14 tegnekall med delt utstyr mot 41 med separat tegning og samme antall trekanter. Se apps/classic-integration/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-28 · Virket · Prøv beinskinnene når bakbeinet bøyes mest i gange. Senk kanten foran på bakbeinet og løft den litt fra huden. Mål yttersiden av platen og den innbøyde kanten hver for seg. Sjekk at innfatningen fortsatt berører platen når steinen flyttes.</summary>
+<p>Etter justeringen gikk huden klar av yttersidene i 330 prøver på standardkroppen. Alle 3 300 steinfester hadde kontakt. Enkelte innbøyde kanter berørte huden. Se apps/classic-armor/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-28 · Virket · Prøv kappen med lukkede vinger før flukt. Hold den smal ved festet og gi ryggpynten plass mellom to fliker. Kontroller mansjettene ved flere tidspunkter i steget. Tilpass kanten på forbein og bakbein hver for seg.</summary>
+<p>Første kappe traff foldede vinger ved hoften. Etter justering ga 330 prøver ingen vingetreff. På spillavstand falt antall prøver med kontakt mellom mansjett og bein fra 26 av 165 til null. Se apps/classic-clothes/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-28 · Virket · Kontroller opphenget både med og uten en egen halspryd. Mål kontakt med kjedet fra siden i bevegelse. På krumme horn må hengende pynt gå klar av hornspissen ved ytterstillingene.</summary>
+<p>Stjernebro traff spissen på værehorn før ringene ble flyttet langs buen. Det tynne kjedet hadde en glippe mot anhenget. Etter nytt feste var det kontakt i 99 prøver med tynt kjede og 336 med valgt halspryd. Se apps/classic-jewelry/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-28 · Virket · Tell aktive teksturer med skygge på og med separate kart for tre kroppsformer. Del ett skjellkart når det er det samme. Pakk like detaljkart for horn, manke og rygg i én tabell når alle kroppskartene trengs.</summary>
+<p>Classic med én skygge brukte først 17 teksturplasser i fragmentprogrammet. Etter endringen brukte den 15 med separate kart og 13 i visningen. Målt i WebGL 2 i Chromium. Fysisk mobil gjenstår. Se apps/classic-foot-finish/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Prøv lange manker både i bitt og ved landing. Behold festene og juster de enkelte lokkene som treffer ryggpynt eller lange horn. Kontroller ytterstillingene på begge deler samtidig.</summary>
+<p>Storm, Fjær og Bølge traff ryggen i tidlig prøve. Ved full lengde måtte også Fossefall begrenses. Ytterste Fjær ble senket for å gi plass til lange horn. Se apps/classic-manes/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · La farge, glans, relieff og glød bli jevne der hornet går sammen i en spiss eller deler seg. Fest mønsteret til grunnformen før den strekkes.</summary>
+<p>Gaffel hadde en mørk flik i delingen. Etter utjevning var alle åtte kanaler jevne der og i tuppene. 1 980 sammenligninger beholdt bevegelsen. Se apps/classic-horn-finish/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Kontroller horn mot sammenfoldede vinger mens hodet snur. Prøv også innstillinger like under maks og ta tettere målinger rundt minste avstand.</summary>
+<p>Krok traff Seil omtrent en femtedel ut i Undrende mellom to vanlige målinger. Etter at spissen ble løftet, gikk den klar i 31 110 prøver med tre kroppsformer. Se apps/classic-horns/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Begrens også samlet utslag når bryst, skuldre og nakke går samme vei. Ta vare på ønskede verdier separat, så dempingen slipper når det er plass. Mål mellomtrinnene i tillegg til endene.</summary>
+<p>På voksen Classic økte minste flate ved ytterverdiene fra 28 til 41 prosent av nøytral i samme stilling. Én kant på forbeinet ble likevel 75 prosent lengre i en mellomprøve. Se apps/classic-muscles-v3/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Fest midten av hvert merke til den samme trekanten og tegn det ut fra avstanden på hver kroppsform. Behold båndet som går gjennom flere merker. Sjekk runde prikker i flukt og hvile.</summary>
+<p>For to prikker på Venoms forbein gikk median lengde delt på bredde fra 2,28 til 1,08 i bevegelse. Utvalget var 600 filmruter på hver av tre former. Se apps/classic-pattern-fit/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Tegn ekstra skjell på hver faste kroppsform i hvile. Test de malte mønstrene separat i bevegelse, særlig over forbeina.</summary>
+<p>På Classic B Kraftig var grensen for 95 prosent av målt lengdeendring 22,41 % med egen hvilestilling mot 42,12 % med felles. Venom-flekkene endrer fortsatt form. Se apps/classic-surface/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · La huden rundt vingefestet stå i ro også der vingen bare har svært liten innvirkning. La ryggens bredde avta før utsiden av låret og sjekk vingen en tredel ut i slaget.</summary>
+<p>På Classic fikk vi først treff ved vingefestet og senere mot låret. Etter retting ga 3 276 sammenligninger mot Muskelsystem 2.0 ingen nye treff. Se apps/classic-mantle/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Prøv minste bryst med største skuldre og underarmer i gange. Demp motsatte ytterverdier sammen og sjekk folden mellom bryst og forbein i nærbilde.</summary>
+<p>En flate snudde seg i gange ved motsatte valg selv om alle tre forvalgene så hele ut. Etter retting fant vi ingen nye treff eller vrengte flater i 4 524 sammenligninger. Enkelte korte kanter strakk seg fortsatt opptil 79 %. Se apps/classic-muscles/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Lås skulderens punkter og den første ringen rundt dem. Del opp flater lenger ute på vingen. Test korte og brede kombinasjoner mot låret under vingeslaget.</summary>
+<p>Classic med deler fikk først en åpning i Sigd, selvkontakt i Blad og treff mot låret på bred Klassisk. Etter retting var de to festeringene på 16 punkter lukket og 7 062 stikkprøver uten registrerte vingetreff. Se apps/classic-wings/README.md.</p>
+</details>
+
+<details>
+<summary>2026-12-27 · Virket · Prøv vingestilling og kroppsbredde samtidig i bevegelse for hver alder. La modellen oppgi hvilke valg som virker. Behold de opprinnelige vingeslagene der ekstra rotasjon treffer kroppen.</summary>
+<p>Classic Baby fikk treff ved ekstra vingerotasjon. Med den justeringen utelatt bestod fire profiler til sammen 4 620 stillingsprøver i apps/dragon-creator-model/integrity.mjs. Disse prøvene alene utelukker ikke overlapping.</p>
+</details>
+
+<details>
 <summary>2026-12-27 · Virket · Kontroller både festet og den delen av flammen som går inn i halen ved størst tillatt skala. Bruk to motstående animerte punkter på en myk spiss og mål på nytt ved ny eksport.</summary>
 <p>Classic 3.1 hadde feste innenfor huden, men ved 140 % kunne ild stikke ut 0,0478 enheter under Juvenile. Med kortere bunn var det minst 0,0109 enheter igjen til undersiden i 2 253 prøver.</p>
 </details>

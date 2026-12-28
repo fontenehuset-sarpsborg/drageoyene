@@ -50,6 +50,18 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     for(const [width,height] of [[320,568],[1280,800],[390,844]]){
       await p.setViewportSize({width,height});await noScroll();await shot('home-'+width)
     }
+    // Creator can be reached before connecting a private workspace. Invalid files stay outside it.
+    await p.click('nav a[href="#factory"]')
+    await p.click('.rig-hub a[href="#creator"]')
+    await p.waitForSelector('.creator-page .filebutton')
+    await p.setViewportSize({width:320,height:568});await noScroll()
+    await p.locator('.creator-page input').setInputFiles({name:'Dragon-Creator-Studio.zip',mimeType:'application/zip',buffer:Buffer.from('wrong')})
+    await p.getByText(/Pakken stemmer ikke/).waitFor()
+    assert.equal(await p.locator('.creator-page iframe').count(),0)
+    await p.click('.creator-page .classic-top a')
+    await p.waitForSelector('.rig-hub a[href="#creator"]')
+    assert.equal(new URL(p.url()).hash,'#factory')
+    await p.setViewportSize({width:390,height:844})
     await go('arkiv');await p.waitForSelector('.formmap')
     const older=meta(a,1),latest=meta(b,2)
     latest.clips.push(...additions.map(name=>({name})))

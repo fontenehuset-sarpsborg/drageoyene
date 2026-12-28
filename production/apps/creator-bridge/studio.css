@@ -1,0 +1,194 @@
+.parts-link,
+.fit-note {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 64px);
+  left: 10px;
+  border-radius: 22px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 750;
+  min-height: 42px;
+  background: #fffffff2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 3px 12px #22305c20;
+}
+.parts-link svg {
+  width: 17px;
+}
+.fit-note {
+  top: auto;
+  left: 65px;
+  right: 70px;
+  bottom: calc(var(--panel) + 10px);
+  pointer-events: none;
+  font-size: 12px;
+  color: #75380e;
+  background: #fff2d9;
+  padding: 7px 12px;
+  text-align: center;
+  justify-content: center;
+}
+.pairing .parts-link,
+.wiping .parts-link,
+#app:has(.cover:not([hidden])) .parts-link {
+  display: none;
+}
+.atlas {
+  color: var(--ink);
+  border: 0;
+  border-radius: 24px;
+  padding: 16px;
+  width: min(94vw, 440px);
+  max-height: 88dvh;
+  overflow: hidden;
+  box-shadow: 0 20px 80px #10214442;
+}
+.atlas::backdrop {
+  background: #0a1e405e;
+}
+.atlas header,
+:where(.atlas) button,
+.atlas-pages,
+.examples span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.atlas h2 {
+  font-size: 22px;
+  margin: 0 6px;
+}
+:where(.atlas header) button,
+:where(.atlas-pages) button {
+  height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  border-radius: 24px;
+  background: var(--well);
+}
+.atlas-pages {
+  margin: 12px 0;
+}
+:where(.atlas-pages) button {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+}
+button:where(.atlas-pages [aria-pressed="true"]) {
+  color: white;
+  background: #224268;
+}
+.atlas-box {
+  max-height: calc(88dvh - 150px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.atlas-box p {
+  margin: 6px 5px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.atlas-box > div:not(.examples),
+:where(.atlas-box) button {
+  border-radius: 15px;
+  background: #f0f5fb;
+  padding: 12px;
+  margin-bottom: 6px;
+  text-align: left;
+  width: 100%;
+}
+.atlas small,
+.atlas strong {
+  display: block;
+  font-size: 15px;
+}
+.atlas small {
+  font-size: 13px;
+  line-height: 1.42;
+  color: #4a607d;
+  margin-top: 3px;
+}
+.examples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+:where(.examples) button {
+  display: block;
+  margin: 0;
+}
+.examples span {
+  justify-content: flex-start;
+  margin-bottom: 6px;
+  gap: 3px;
+}
+.examples i {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #20345522;
+  border-radius: 50%;
+}
+.atlas-box button:active {
+  background: #d3e6fb;
+}
+@media (max-height: 520px), (min-width: 900px) {
+  .fit-note {
+    right: calc(var(--beside) + 75px);
+  }
+  .parts-link {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .parts-link svg {
+    display: none;
+  }
+}
+
+.atlas button svg {
+  flex-shrink: 0;
+}
+#app:not(.wiping, .pairing):has(.parts-link) .toast:not(.low) {
+  top: auto;
+  bottom: calc(var(--panel) + 8px);
+  left: 74px;
+  max-width: calc(100% - 155px);
+  font-size: 13px;
+  padding: 5px 10px;
+}
+#app:has(.toast:not([hidden])) .fit-note {
+  display: none;
+}
+@media (max-height: 520px), (min-width: 900px) {
+  #app:not(.wiping, .pairing):has(.parts-link) .toast:not(.low) {
+    max-width: calc(100% - var(--beside) - 155px);
+  }
+}
+.row .name b {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.dial .chip.open {
+  flex-direction: column;
+  white-space: normal;
+  min-height: 46px;
+  padding: 5px 3px;
+  line-height: 1.15;
+}
+.dial .chip.open > span:last-child {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow: visible;
+}
+.dial .chip.open::after {
+  display: none;
+}
+.dial .chip.open .dots i {
+  width: 12px;
+  height: 12px;
+}
+.dial .chip.open .dots {
+  margin: auto;
+}
