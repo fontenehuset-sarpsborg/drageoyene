@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-28T15:33:46.000Z",
+  "lastChecked": "2026-12-28T19:33:29.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -133,6 +133,17 @@
       "source": "https://docs.blender.org/manual/en/5.0/modeling/modifiers/modify/data_transfer.html",
       "why": "Blender kan overføre tilpassede flatenormaler fra en annen mesh og avgrense overføringen med en punktgruppe. Det kan dempe en synlig lyskant mellom separate deler med samme materiale.",
       "proposal": "Kopier én original hudkledd halsdel på Classic. Bruk Data Transfer til å hente normaler fra kroppen med Nearest Face Interpolated, begrenset til kanten ved festet. Sammenlign GLB med og uten endringen i sidelys, i hvile og i én bøyd stilling. Se etter lyskant og bevarte detaljer."
+    },
+    {
+      "id": "three-faste-tider-riggtest",
+      "date": "2026-12-28",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Rigging og visuell regresjonstest",
+      "title": "Sammenlign riggversjoner på samme animasjonstid",
+      "source": "https://github.com/mrdoob/three.js/blob/r180/src/animation/AnimationMixer.js",
+      "why": "AnimationMixer.setTime finnes i Three.js r180 og lar Dev Studio vise en fast tid i klippet. Det gjør det enklere å skille endringer i potekontakt og vingefeste fra forskjeller i når bildet ble tatt.",
+      "proposal": "Bruk ett eksisterende Classic-gangklipp og to eksportversjoner med samme klippvarighet. Gjengi begge ved midt i støttefasen og idet poten løftes, med samme kamera, lys og avspillingshastighet. Gjenta opptaket og sammenlign potens høyde over bakken og vingefestets silhuett."
     }
   ],
   "tools": [
