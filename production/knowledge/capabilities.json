@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-28T03:33:33.000Z",
+  "lastChecked": "2026-12-28T11:33:22.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -111,6 +111,17 @@
       "source": "https://docs.blender.org/manual/en/5.1/addons/import_export/scene_gltf2.html#scene",
       "why": "Blenders glTF-eksport kan ta med resultatet fra scenen slik animasjonen vises i Blender. Det gir en referanse for å sjekke om kontaktjusteringer fra et eget NLA-spor kommer med i modellen som vises i Dev Studio.",
       "proposal": "Bruk en kopi av ett Classic-klipp med et eget lag for potekontakt. Sammenlign dagens GLB-eksport med Animation Mode → Scene. Sjekk poteglidning gjennom kontaktfasen og klippets varighet i samme visning."
+    },
+    {
+      "id": "three-lod-hysterese",
+      "date": "2026-12-28",
+      "origin": "new",
+      "priority": "medium",
+      "area": "LOD og mobilrendering",
+      "title": "Prøv avstandsmargin mellom detaljnivåer for Classic",
+      "source": "https://github.com/mrdoob/three.js/blob/dev/docs/pages/LOD.html.md",
+      "why": "Three.js lar detaljnivåene skifte ved ulike avstander på vei inn og ut. Det kan dempe gjentatte bytter når kameraet ligger nær grensen, særlig hvis vingene eller manken får en enklere silhuett på avstand.",
+      "proposal": "Hvis prosjektets Three.js-versjon støtter hysterese, bruk én Classic og en egen lavdetaljert kopi i en separat mobilprøve. Kjør samme kamerabane rundt grensen med og uten margin. Tell nivåbytter, mål bildetid og sjekk vingesilhuett og animasjonsfase."
     }
   ],
   "tools": [
