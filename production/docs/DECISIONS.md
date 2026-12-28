@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Oppstart av flere kroppsbygninger · 28. desember 2026
+
+Eieren ønsker særpregede former for hver arkitektur og foreslo tre til seks per del. ChatGPT foreslår [én prøve og deretter tre former per aktuell del](ARCHITECTURE_PARTS.md), med utvidelse ved behov. [Arbeidsplanen](ARCHITECTURE_START.md) følger fasekravene. Rekkefølge, delskisser og åpne anatomivalg er forslag. Ingen modellbestilling, nytt eiersvar eller endring av spillregler.
+
 ## Dragon Creator i Dev Studio · 28. desember 2026
 
 Eieren ba om Claudes bygger med nye og planlagte deler i Studio. ChatGPT har lagt inn [en prøvevisning](../apps/creator-bridge/README.md) med arbeidskopier på enheten. Den store delmenyen gjelder voksen Classic med deler. Planer står i egen fane uten aktive kontroller. Originalmodellene forblir private. Ingen versjon av en drage får eiersvar gjennom byggeren.

@@ -4,6 +4,8 @@ Felles arbeidsmåte for Claude og ChatGPT i Dragon Isles. Gjelder fra 26. desemb
 
 **Start med beslutningen som skal tas.** Finn siste versjon, oppdrag og forsøk i [NOW](../NOW.md). Åpne [det faktiske stilarket](../../docs/lab/ember/concept.webp) og [stilreglene](DESIGN_BIBLE.md). Kjør `npm run brief -- "oppgaven"` i `production`. For en endring på en eksisterende drage, gå til berørt trinn og gjenta prøvene som endringen påvirker.
 
+Ved oppstart av en ny arkitektur, bruk [arbeidsplanen](ARCHITECTURE_START.md) og [delkortet for kroppen](ARCHITECTURE_PARTS.md). Skill passform fra ny form. Prøv også tyngste tillatte kombinasjoner med utstyr før biblioteket utvides.
+
 **Første bruk** er [Classic Evolution Concept](CLASSIC_EVOLUTION.md). Baby, Young og Adult skal vises sammen før eieren tar stilling til betalt arbeid. [Vekst i Studio](CLASSIC_GROWTH.md) viser fortsatt én v8 i tre aldersformer.
 
 ## Hvem kan gå videre?
