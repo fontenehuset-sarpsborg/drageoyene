@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Virket · Mål kropp og alt utstyr sammen. Flytt og roter hele dragen før kontroll av festene. Sjekk at feste for hver effekt ligger på en trekant som faktisk tegnes etter bytte av horn eller halespiss. Gi brede ryggfinner plass uten kappe.</summary>
+<p>Flere nye halespisser og horn brukte ikke de gamle festepunktene. På ti utvalgte Classic-drager fikk vi 14 tegnekall med delt utstyr mot 41 med separat tegning og samme antall trekanter. Se apps/classic-integration/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Virket · Prøv beinskinnene når bakbeinet bøyes mest i gange. Senk kanten foran på bakbeinet og løft den litt fra huden. Mål yttersiden av platen og den innbøyde kanten hver for seg. Sjekk at innfatningen fortsatt berører platen når steinen flyttes.</summary>
 <p>Etter justeringen gikk huden klar av yttersidene i 330 prøver på standardkroppen. Alle 3 300 steinfester hadde kontakt. Enkelte innbøyde kanter berørte huden. Se apps/classic-armor/README.md.</p>
 </details>

@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-integration-equipment",
+      "date": "2026-12-28",
+      "kind": "worked",
+      "words": ["flokk", "utstyr", "rustning", "kappe", "feste", "effekt", "horn", "hale"],
+      "lesson": "Mål kropp og alt utstyr sammen. Flytt og roter hele dragen før kontroll av festene. Sjekk at feste for hver effekt ligger på en trekant som faktisk tegnes etter bytte av horn eller halespiss. Gi brede ryggfinner plass uten kappe.",
+      "evidence": "Flere nye halespisser og horn brukte ikke de gamle festepunktene. På ti utvalgte Classic-drager fikk vi 14 tegnekall med delt utstyr mot 41 med separat tegning og samme antall trekanter. Se apps/classic-integration/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-armor-motion",
       "date": "2026-12-28",
       "kind": "worked",
