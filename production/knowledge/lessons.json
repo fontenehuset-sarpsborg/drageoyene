@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-clothing-flight",
+      "date": "2026-12-28",
+      "kind": "worked",
+      "words": ["klær", "kappe", "skjerf", "vinger", "bein", "gange"],
+      "lesson": "Prøv kappen med lukkede vinger før flukt. Hold den smal ved festet og gi ryggpynten plass mellom to fliker. Kontroller mansjettene ved flere tidspunkter i steget. Tilpass kanten på forbein og bakbein hver for seg.",
+      "evidence": "Første kappe traff foldede vinger ved hoften. Etter justering ga 330 prøver ingen vingetreff. På spillavstand falt antall prøver med kontakt mellom mansjett og bein fra 26 av 165 til null. Se apps/classic-clothes/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-jewelry-hangers",
       "date": "2026-12-28",
       "kind": "worked",
