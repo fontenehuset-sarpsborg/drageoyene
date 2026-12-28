@@ -20,8 +20,12 @@ test('nine growing families, then one built adult with its own modules', () => {
     assert.deepEqual(Object.keys(p.concept.views), p.stages)
     const cuts = [0, ...p.concept.cuts, 100]
     assert.equal(cuts.length, p.stages.length + 1)
+    assert.equal(p.concept.crops.length, p.stages.length)
+    assert.ok(Number.isFinite(p.concept.ratio) && p.concept.ratio > 0)
     for (const [k, age] of p.stages.entries()) {
       assert.ok(cuts[k + 1] - cuts[k] > 20)
+      const [top, bottom] = p.concept.crops[k]
+      assert.ok(0 <= top && top < bottom && bottom <= 100, `${p.id} ${age}`)
       assert.deepEqual(layout(p.id, age).slots, p.slots)
     }
   }
@@ -29,6 +33,15 @@ test('nine growing families, then one built adult with its own modules', () => {
   assert.ok(!layout('serpent', 'baby').slots.some((s) => ['wing', 'foot'].includes(s)))
   assert.ok(!layout('mech', 'adult').slots.some((s) => layout('classic', 'adult').slots.includes(s)))
   for (const age of ['baby', 'young']) assert.throws(() => layout('mech', age), /Unsupported/)
+})
+
+test('Hydra proposes one more head per age and the built adult keeps its entire sheet', () => {
+  const concept = (id) => plans.find((p) => p.id === id).concept
+  const hydra = concept('hydra').views
+  assert.match(hydra.baby, /ett hode/i)
+  assert.match(hydra.young, /to halser/i)
+  assert.match(hydra.adult, /tre hoder/i)
+  assert.deepEqual(concept('mech').crops, [[0, 100]])
 })
 
 test('Studio sketches match the plans when the Studio checkout is present', async (t) => {

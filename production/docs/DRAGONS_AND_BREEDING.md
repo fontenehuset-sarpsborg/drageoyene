@@ -51,11 +51,11 @@ Navnene er arbeidsnavn. Data ligger i `production/data/architectures.json`.
 | Drake | Trailjaw | Firbent, kanskje uten vingemodulen | Nei |
 | Sprite | Flitling | Firbent med vinger | Nei |
 | Mech | Gearhide | Bygges bare som voksen. Egne store moduler | Nei |
-| Hydra | Manycrown | Firbent med vinger, flere halser | Nei |
+| Hydra | Manycrown | Firbent med vinger, flere halser som voksen | Nei |
 | Wyvern | Hookwing | Tobent med vingearmer | Delvis |
 | Cockatrice | Plumeclaw | Tobent med vingearmer | Nei |
 | Serpent | Coilback | Kjede | Nei |
 
 Mech følger ingen aldersrekke. Hvordan den bygges i spillet avgjøres i en egen runde til slutt.
 
-**Åpent:** Har Drake vinger? Hvor mange hoder har Hydra? Har Cockatrice vingearmer eller egne vinger? Har Sprite to eller fire vinger?
+**Åpent:** Har Drake vinger? Skal Hydra gå fra ett hode som baby til to som ung og tre som voksen, slik [skissen foreslår](ARCHITECTURE_PARTS.md#hydra)? Har Cockatrice vingearmer eller egne vinger? Har Sprite to eller fire vinger?

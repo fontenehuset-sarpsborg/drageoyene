@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Fallgruve · Sammenlign aldrene i lik høyde mot Classic Evolution. Endre andelen hode, bein, bryst og holdning før pynt. Vis byggbare moduler på Mech med tydelige ledd.</summary>
+<p>Første Strider-utkast beholdt nesten samme løpesteg hos Ung og Voksen. I andre utkast ligger Ung klar til sprang med bøyde bein, korte horn og små vinger.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Virket · Skill planlagte aldre og deler fra testede fester per fil. Bruk samme formvalg med separate mål og egen nullstilling for hver alder. Bygde kropper får bare voksen og egne moduler.</summary>
 <p>To Classic-sett på tre aldre ga to tegnekall med påbygg. 198 prøver i elleve bevegelser. Tunge antrekk med lettere pynt og vinger ga 0 av 1 440 over 25 000 trekanter før effekter. Telefon gjenstår.</p>
 </details>

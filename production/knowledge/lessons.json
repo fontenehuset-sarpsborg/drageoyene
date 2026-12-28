@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "architecture-growth-sheets",
+      "date": "2026-12-28",
+      "kind": "trap",
+      "words": ["skisse", "arkitektur", "Classic", "alder", "Baby", "Ung", "Hydra", "Mech"],
+      "lesson": "Sammenlign aldrene i lik høyde mot Classic Evolution. Endre andelen hode, bein, bryst og holdning før pynt. Vis byggbare moduler på Mech med tydelige ledd.",
+      "evidence": "Første Strider-utkast beholdt nesten samme løpesteg hos Ung og Voksen. I andre utkast ligger Ung klar til sprang med bøyde bein, korte horn og små vinger.",
+      "lives": "docs/DRAGON_PRODUCTION_STANDARD.md"
+    },
+    {
       "id": "architecture-fitted-ages",
       "date": "2026-12-28",
       "kind": "worked",

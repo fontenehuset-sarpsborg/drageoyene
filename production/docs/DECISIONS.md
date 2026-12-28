@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Aldersskisser 2.0 · 28. desember 2026
+
+Eieren ber om samme forskjell i kroppsform som i Classic Evolution for hver familie som vokser, og tydeligere mekanikk i Mech. Forslaget om ett, to og tre hoder på Hydra vises til vurdering. ChatGPT la inn sammenligning i lik høyde for å vise proporsjonene. Ingen nye beslutninger om modellene, spillet eller godkjenning av skissene.
+
 ## Arkitekturer i Dev Studio · 28. desember 2026
 
 Eieren vil se og kommentere alle planlagte familier og aldre før oppstart. Mech bygges, finnes bare som voksen og får store utskiftbare deler som skiller seg fra de øvrige. Den tas sist som egen oppgave. ChatGPT foreslår [seks moduler](ARCHITECTURE_PARTS.md#mech). Skissene er åpne forslag. Valg av antall hoder, vinger og de konkrete modulene gjenstår. Kommentarer er ikke eiersvar i Asset Pipeline.

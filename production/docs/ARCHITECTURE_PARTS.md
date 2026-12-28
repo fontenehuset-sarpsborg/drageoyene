@@ -142,7 +142,7 @@ Utstyr kan være kamspenne, brystbånd og sporevern. Test lukket og åpen fjærv
 
 ## Hydra
 
-**Kjennetegn** er flere halser som springer ut fra én bred kropp. Antall hoder må avklares før bygging. Prøv to bevegelige halser lokalt for å måle plass. Baby lar hodene følge hverandre. Ung ser i ulike retninger. Voksen varsler med ett hode mens de andre følger etter.
+**Forslag til vekst** i andre skisserunde. Baby har ett hode tett på en rund kropp. Ung har to halser med felles smalt bryst og kan rette blikket hver sin vei. Voksen får tre hoder i vifte over brede skuldre. Avklar forslaget før bygging. Mål plass mellom to bevegelige halser først. Test deretter tre hoder mot hverandre og vingene. Avklar hvilket hode som følger blikk, bitt og utstyr mellom aldrene.
 
 | Del | A | B | C |
 | --- | --- | --- | --- |
