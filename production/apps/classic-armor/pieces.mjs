@@ -1,0 +1,92 @@
+// Rows follow the gallery order. Each piece owns its palette.
+const sets = [
+  [
+    'helmet',
+    'dawn',
+    'Solhjelm',
+    'dawn',
+    '3a3644 f8b337 fe482b',
+    'Gullvinger på en mørk hjelm med en rød solstein.',
+  ],
+  [
+    'helmet',
+    'ice',
+    'Iskrone',
+    'glacier',
+    '113972 a3cee8 00cdee',
+    'Tre spisser og en lys krystall over pannen.',
+  ],
+  [
+    'helmet',
+    'eclipse',
+    'Månemaske',
+    'nebula',
+    '39205b eeb45c ea7cff',
+    'Buet panser med ametyst og gylne månesigd.',
+  ],
+  [
+    'shoulders',
+    'bastion',
+    'Bastion',
+    'thunder',
+    '423643 ffab2c ef2824',
+    'Brede skulderplater med gullrygger og rød stein.',
+  ],
+  [
+    'shoulders',
+    'shards',
+    'Isflak',
+    'surf',
+    '103564 a3ceeb 00c8fc',
+    'Skarpe blå fliker og en frostblå stein på hver side.',
+  ],
+  ['shoulders', 'dusk', 'Nattfjær', 'nebula', '351a55 eab55d d578ff', 'Mørke fjærplater med en lys ametyst.'],
+  [
+    'chest',
+    'lion',
+    'Solbrynje',
+    'dawn',
+    '413441 f8ad2c f52f19',
+    'Brystplate med en sol i gull og en fasettslipt rubin.',
+  ],
+  [
+    'chest',
+    'rime',
+    'Frostvern',
+    'glacier',
+    '142d62 a9cef8 00caf1',
+    'Spiss brystplate med isblå kiler i sølv.',
+  ],
+  [
+    'chest',
+    'luna',
+    'Månehjerte',
+    'silk',
+    '381c56 f7b854 c041ff',
+    'Buede skjøter rundt en fiolett hjertestein.',
+  ],
+  ['legs', 'forge', 'Glør', 'caldera', '473337 ffb12d fc3725', 'Gylne skinner med rød stein over hver pote.'],
+  [
+    'legs',
+    'tundra',
+    'Brekant',
+    'glacier',
+    '123762 a7d5ef 00d3ef',
+    'Isskjær, sølvkanter og kalde blå steiner.',
+  ],
+  ['legs', 'raven', 'Ravneklør', 'nebula', '40305d f8c260 f295ff', 'Mørke, buede skinner med små ametyster.'],
+]
+export const slots = Object.freeze(['helmet', 'shoulders', 'chest', 'legs'])
+export const pieces = Object.freeze(
+  sets.map(([slot, id, name, look, colors, description], i) =>
+    Object.freeze({
+      slot,
+      id,
+      name,
+      look,
+      description,
+      style: i % 3,
+      colors: Object.freeze(colors.split(' ').map((x) => `#${x}`)),
+    }),
+  ),
+)

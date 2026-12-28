@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-armor-motion",
+      "date": "2026-12-28",
+      "kind": "worked",
+      "words": ["rustning", "stein", "hjelm", "horn", "bakbein", "hud"],
+      "lesson": "Prøv beinskinnene når bakbeinet bøyes mest i gange. Senk kanten foran på bakbeinet og løft den litt fra huden. Mål yttersiden av platen og den innbøyde kanten hver for seg. Sjekk at innfatningen fortsatt berører platen når steinen flyttes.",
+      "evidence": "Etter justeringen gikk huden klar av yttersidene i 330 prøver på standardkroppen. Alle 3 300 steinfester hadde kontakt. Enkelte innbøyde kanter berørte huden. Se apps/classic-armor/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-clothing-flight",
       "date": "2026-12-28",
       "kind": "worked",

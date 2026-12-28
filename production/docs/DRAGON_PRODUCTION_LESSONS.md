@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Virket · Prøv beinskinnene når bakbeinet bøyes mest i gange. Senk kanten foran på bakbeinet og løft den litt fra huden. Mål yttersiden av platen og den innbøyde kanten hver for seg. Sjekk at innfatningen fortsatt berører platen når steinen flyttes.</summary>
+<p>Etter justeringen gikk huden klar av yttersidene i 330 prøver på standardkroppen. Alle 3 300 steinfester hadde kontakt. Enkelte innbøyde kanter berørte huden. Se apps/classic-armor/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Virket · Prøv kappen med lukkede vinger før flukt. Hold den smal ved festet og gi ryggpynten plass mellom to fliker. Kontroller mansjettene ved flere tidspunkter i steget. Tilpass kanten på forbein og bakbein hver for seg.</summary>
 <p>Første kappe traff foldede vinger ved hoften. Etter justering ga 330 prøver ingen vingetreff. På spillavstand falt antall prøver med kontakt mellom mansjett og bein fra 26 av 165 til null. Se apps/classic-clothes/README.md.</p>
 </details>
