@@ -2,6 +2,14 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Dragon Creator i Dev Studio · 28. desember 2026
+
+Eieren ba om Claudes bygger med nye og planlagte deler i Studio. ChatGPT har lagt inn [en prøvevisning](../apps/creator-bridge/README.md) med arbeidskopier på enheten. Den store delmenyen gjelder voksen Classic med deler. Planer står i egen fane uten aktive kontroller. Originalmodellene forblir private. Ingen versjon av en drage får eiersvar gjennom byggeren.
+
+## Classic · Føtter og klør · 28. desember 2026
+
+Eieren ba om å beholde alle tolv [fotvariantene](../apps/classic-feet/README.md). ChatGPT har skilt materialet på huden fra materialet på klørne, slik at begge kan byttes uten å endre formen. De tolv [materialparene](../apps/classic-foot-finish/README.md) venter på eierens vurdering.
+
 ## Classic · Baby og Juvenile · 26. desember 2026
 
 Etter å ha sett familien sammen ba eieren om videre arbeid med begge yngre aldre. Juvenile er samme alder som Young. Vi beholder `young` i data. Eieren valgte ett forsøk med Baby først og deretter ett med Juvenile bare dersom Baby består kontrollen. Ingen betalte omforsøk. Før hver bestilling må både gjeldende eiersvar på de fire bildene i Asset Pipeline og fullmakten for selve bestillingen være på plass. Se [arbeidsplan og kontroll](CLASSIC_EVOLUTION.md).

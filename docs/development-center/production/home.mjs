@@ -11,6 +11,7 @@ const portrait=m=>ref(m)?el('span',{class:'rig-art '+ref(m),role:'img','aria-lab
 const tile=(id,name,icon,sub)=>el('a',{class:'rig-link',href:'#'+id},glyph(icon),el('span',{},el('strong',{},name),el('small',{},sub)))
 const action=(link,text)=>el('a',{class:'button gold',href:link},text)
 const growthTask=(c,m)=>isClassic(m)&&!c.unmatched&&!c.separate&&/2\.14|vekst|Baby.*Young/i.test(c.heading)
+const creatorTile=()=>tile('creator','Dragon Creator','assets','Bygg din egen Classic')
 const growthTile=()=>tile('classic/vekst','Vekst 2.14','progression','Baby · Young · Adult')
 const back=()=>el('a',{class:'back',href:'#oversikt'},'‹ Oversikt')
 function item(m,d){
@@ -39,7 +40,7 @@ function overview(c,d,ws){
   const metrics=['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
   return [hero(c,c.focus),
     el('div',{class:'classic-quick'},
-      !growthTask(c,c.focus)&&growthTile(),
+      creatorTile(),!growthTask(c,c.focus)&&growthTile(),
       tile('classic','Classic 2.9–2.14','assets','Prøv i 3D'),
       tile('typer','Typer','star','Alle 48 forslag'),
       tile('elementer','Elementer 1.0','combat','18 typer · balanse'),
@@ -52,7 +53,7 @@ function overview(c,d,ws){
 }
 function factory(c,d){
   const groups=Array.from(c.bodies,([id,name])=>({id,name,items:c.current.filter(m=>m.architecture===id)}))
-  return [back(),el('h1',{},'Dragon Factory'),
+  return [back(),el('h1',{},'Dragon Factory'),creatorTile(),
     el('p',{class:'fine'},groups.filter(g=>g.items.length).length+' av '+groups.length+' kroppstyper har riggede modeller. Hver rad viser siste aktive versjon.'),
     el('div',{class:'rig-list'},c.current.map(m=>item(m,d))),
     el('details',{},el('summary',{},'Uten registrert rigg'),el('p',{},groups.filter(g=>!g.items.length).map(g=>g.name).join(', ')||'Alle har en rigg.')),
@@ -100,7 +101,7 @@ export function productionPage(mode,q){
       if(c.cached)void live.tick(true).catch(()=>{})
       addEventListener('hashchange',()=>{off();live.stop();unsubscribe();auto.watch.delete(watch)},{once:true})
     }catch{
-      fill(box,el('h1',{},'Dragon Factory'),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
+      fill(box,el('h1',{},'Dragon Factory'),mode!=='review'&&creatorTile(),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
         el('div',{class:'actions'},el('button',{onclick:load},'Prøv igjen'),el('a',{href:'#arkiv'},'Åpne arkivet')))
     }
   }

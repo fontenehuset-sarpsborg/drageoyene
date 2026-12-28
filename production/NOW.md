@@ -1,17 +1,17 @@
 # Nå
 
-Oppdatert 27. desember 2026. Høyst 80 linjer. Git har historikken.
+Oppdatert 28. desember 2026. Høyst 80 linjer. Git har historikken.
 
 ## Der vi er
 
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
 
 Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte voksne Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
-
 ## Sist levert
-
+- [Dragon Creator i Dev Studio](apps/creator-bridge/README.md) kobler Claudes 2.1 og alle Classic-bibliotekene til Drager. Voksen med deler har ti utgangspunkt. Planer er synlige i egen fane. Prøvd i Chromium med privat pakke. Telefon og [mobiltest 7.0](apps/classic-integration/README.md) gjenstår. Kontroller også bakbeina ved gange.
+- [Mankebibliotek 1.0](apps/classic-manes/README.md) i privat prøve på voksen Classic. Én opprinnelig og elleve nye manker med svai. Eier vil beholde alle tolv [hornmaterialer](apps/classic-horn-finish/README.md) og alle tolv [hornpar](apps/classic-horns/README.md). Telefonmåling med de nye delene gjenstår. Bygger på [Muskelsystem 3.0](apps/classic-muscles-v3/README.md) med seks justeringer på [Classic B](apps/classic-mantle/README.md), [de tre opprinnelige vingeparene](apps/classic-wings/README.md) og [mønstre 1.1](apps/classic-pattern-fit/README.md). Eierens mobiltest 6.0 med ti kroppsformer ga 60,0 bilder/s i fem minutter. Ingen av de nye hornene var med.
+- Baby, Ung og vanlig Voksen har bare grunnvalgene i Dragon Creator. Ingen nye eiersvar eller endringer i spillet. Kontroller gjennomslag, særlig ved kombinasjoner av brede deler og utstyr.
 - **External Capabilities**: Se Mer → Kunnskap. Egen datafeed-gren for Dot, kilder og konkrete forslag; utprøvingsvalg lagres privat. Ingen modellendring. Se [INTELLIGENCE](docs/INTELLIGENCE.md).
-
 - [Classic Evolution 3.1](docs/CLASSIC_EVOLUTION.md#halefeste-for-neste-drage) legger levende haler på Baby v3, Juvenile v3 og Adult v8 i Playground. Originalene og [flyklippene](docs/CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) er bevart. 6 759 prøver. Ved nederlag i Kamp slukker bare målfigurens flamme. Egen fallbevegelse for de yngste og fysisk mobil gjenstår. Måleoppskrift i privat rigged/2026-12-27-classic-living-tails.
 - [Elementer 1.0](docs/ELEMENTS.md) i [Dev Studio](docs/DEVELOPMENT_CENTER.md) er et utkast for 18 typer og 171 profiler. Utseende viser formskisser. Classic viser Ild, Damp og Ild + Damp i 3D på samme v8. De 48 kandidatene og 15 anbefalingene er fortsatt tilgjengelige. Spill og eiersvar er urørt.
 - **Classic 2.12 og 2.13** gir [utskiftbare deler og levende haleflamme](docs/CLASSIC_CREATOR.md) i separat Playground med `--creator`. Samme v8. Fire valg av kroppsdeler, fargestudier, 11 handlinger, seks i bildet og JSON-utkast for Species Creator. artcritic fant klipping og overlapp i tidlige utsnitt. Siste kameraprøve viste hele dragen i 264 av 264 bilder. Utgangspunktet var en egen prøve utenfor Studio.
