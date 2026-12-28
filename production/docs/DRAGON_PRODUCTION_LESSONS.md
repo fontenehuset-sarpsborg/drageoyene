@@ -10,6 +10,16 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 </details>
 
 <details>
+<summary>2026-12-28 · Fallgruve · Se på selve vinkelen. Bruk rett front, begge profiler og bakside med 90° mellom som målegrunnlag. Behold skråbilder til å vurdere dybde og uttrykk.</summary>
+<p>I ett kontrollert sett viste frontbildet både brystet og én kroppsside. Den ene sidefilen viste mye av ryggen. Filnavnene alene identifiserte dermed ingen rett profil. Effekten på kvaliteten til en ny råmodell er ikke målt.</p>
+</details>
+
+<details>
+<summary>2026-12-28 · Fallgruve · Sjekk hvilke varianter, nivåer og mellomstillinger prøven faktisk åpner. Last sluttfilen inn igjen og skill visningsfunksjoner fra det som følger med eksporten.</summary>
+<p>I én prøve viste bildearket to av tre varianter, og kjeveprøven viste bare én ved 0° og 20°. Viseren brukte en egen formnøkkel mens de leverte modellene var statiske. Dette ble funnet ved lesing av oppskriften.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Fallgruve · Sammenlign aldrene i lik høyde mot Classic Evolution. Sammenlign også én alder på tvers av familier. Varier hode, bein, bryst og holdning før pynt. Vis byggbare moduler på Mech med tydelige ledd.</summary>
 <p>Første Strider-utkast beholdt nesten samme løpesteg hos Ung og Voksen. Ung ligger nå klar til sprang. Tre uavhengige vurderinger pekte også på likt trav hos unge Titan og Classic. Titan fikk et bladskjold som baby og prøver å reise seg på kraftige bakbein som ung.</p>
 </details>
