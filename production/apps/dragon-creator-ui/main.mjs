@@ -34,7 +34,7 @@ import {
 } from './features.mjs'
 import { readFiles, shelf } from './files.mjs'
 import { gestures } from './gestures.mjs'
-import { browserStore, isBackup, oldKey, openLibrary } from './library.mjs'
+import { browserStore, isBackup, openLibrary } from './library.mjs'
 import { fromCode, newSeed, suggest, toCode } from './random.mjs'
 import { createStage } from './stage.mjs'
 
@@ -48,7 +48,7 @@ export async function start(root, { store, old, remember = shelf, studio = false
   const disk = store === undefined ? await browserStore((id) => library?.reread(id)) : store
   library = await openLibrary({
     store: disk,
-    old: old === undefined ? readOldText() : old,
+    old,
     changed: () => started && draw(),
   })
   let started = false
@@ -1261,13 +1261,5 @@ export async function start(root, { store, old, remember = shelf, studio = false
       disk?.close()
       stage?.dispose()
     },
-  }
-}
-
-function readOldText() {
-  try {
-    return globalThis.localStorage.getItem(oldKey)
-  } catch {
-    return null
   }
 }

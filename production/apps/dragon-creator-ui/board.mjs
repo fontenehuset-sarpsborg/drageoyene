@@ -76,10 +76,24 @@ export function createBoard(root, on) {
 
   const handle = el('div', { className: 'handle', hidden: true, 'aria-hidden': 'true' })
   const label = el('span')
-  handle.innerHTML =
-    '<svg viewBox="-46 -46 92 92"><g class="arrows"><path d="M9-5H25V-14L42 0 25 14V5H9zM-9-5H-25V-14L-42 0-25 14V5H-9z" fill="#fff" stroke="#0b7fb0" stroke-width="3" stroke-linejoin="round"/></g><circle r="7" fill="#0b7fb0" stroke="#fff" stroke-width="3"/></svg>'
-  handle.append(label)
-  const arrows = handle.querySelector('g')
+  const shape = (tag, attrs) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
+    return node
+  }
+  const svg = shape('svg', { viewBox: '-46 -46 92 92' })
+  const arrows = shape('g', { class: 'arrows' })
+  arrows.append(
+    shape('path', {
+      d: 'M9-5H25V-14L42 0 25 14V5H9zM-9-5H-25V-14L-42 0-25 14V5H-9z',
+      fill: '#fff',
+      stroke: '#0b7fb0',
+      'stroke-width': 3,
+      'stroke-linejoin': 'round',
+    }),
+  )
+  svg.append(arrows, shape('circle', { r: 7, fill: '#0b7fb0', stroke: '#fff', 'stroke-width': 3 }))
+  handle.append(svg, label)
 
   const tray = el('div', { className: 'tray' })
   const rail = el('nav', { className: 'rail', 'aria-label': 'Deler av dragen', onscroll: () => fade() })

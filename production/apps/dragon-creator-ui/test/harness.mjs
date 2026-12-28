@@ -3,12 +3,13 @@
 import * as T from 'three'
 import { profiles } from '../../dragon-creator-model/index.mjs'
 import { register } from '../features.mjs'
+import { readOldText } from '../library.mjs'
 import { start } from '../main.mjs'
 import { assemble } from '../stage.mjs'
 
 // Made-up modules a test wants in place before the page starts.
 for (const m of window.waitingModules ?? []) register(m)
-window.app = await start(document.getElementById('app'))
+window.app = await start(document.getElementById('app'), { old: readOldText() })
 window.THREE = T
 window.register = register
 

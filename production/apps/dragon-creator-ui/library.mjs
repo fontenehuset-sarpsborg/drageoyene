@@ -566,3 +566,12 @@ export async function browserStore(told = () => {}) {
     return null
   }
 }
+
+// Only the standalone editor imports drafts from its previous local version.
+export function readOldText() {
+  try {
+    return globalThis.localStorage.getItem(oldKey)
+  } catch {
+    return null
+  }
+}
