@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Fallgruve · Start med docs/ARCHITECTURE_START.md og kroppens delkort. Mål alle par av tunge deler med synlig utstyr. En god måling av faste antrekk gjelder bare det utvalget.</summary>
+<p>På ti Classic-antrekk i Dragon Creator ved 0,31 s i flukt var 0 av 10 originaler og 263 av 1 440 kombinasjoner av horn og vinger over 25 000 trekanter før effekter. Direkte telling i motsatt rekkefølge bekreftet resultatet. Ingen måling av bildeflyt.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Virket · Prøv samme sluttvalg fra to redigeringsrekkefølger. Sammenlign både punkter og lys på modellen. Fest utstyret etter at alle ledd er flyttet, også ved sammenligning og i miniatyrbilder.</summary>
 <p>Vingebytte hentet frem en tidligere nakke. Endring av bein og føtter ga ulikt lys. Etter retting fikk to Classic-figurer samme resultat gjennom 120 bytter. Se apps/creator-bridge/shape.test.mjs.</p>
 </details>
