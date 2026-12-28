@@ -1,8 +1,10 @@
 # Fra Classic til neste dragekropp
 
-Arbeidsplan 1.0 · 28. desember 2026 · ChatGPT. Plan for modellarbeidet. Ingen nye modellvalg, bestillinger eller fasegodkjenninger. [Produksjonsstandard](DRAGON_PRODUCTION_STANDARD.md) · [Fasekrav](ROADMAP.md#fase-2) · [Deler for alle ti kropper](ARCHITECTURE_PARTS.md) · [Kontroll av Classic](#hva-classic-faktisk-viser).
+Arbeidsplan 2.0 · 28. desember 2026 · ChatGPT. Plan for modellarbeidet. Ingen nye grunnmodeller, bestillinger eller fasegodkjenninger. [Produksjonsstandard](DRAGON_PRODUCTION_STANDARD.md) · [Fasekrav](ROADMAP.md#fase-2) · [Deler for alle ti kropper](ARCHITECTURE_PARTS.md) · [Kontroll av Classic](#hva-classic-faktisk-viser).
 
-**Første prøve når modellarbeidet starter igjen.** Kontroller eiersvar for de aktuelle filene før gjenbruk. Vis samme enkle hornbue på Baby, Ung og Voksen Classic. Bruk tre egne fester. Vis ringen av og på, og prøv bitt og vingeslag. Vis også originalene. Det avslører om formen kan deles før vi bruker tid på hele biblioteket. Telefonprøven kan tas senere.
+**Før nye modeller.** Gå gjennom [de ti familiene i Dev Studio](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/development-center/#familier). Se tilbakemeldinger for både hele familien og den enkelte alderen. Mech er eneste unntak fra veksttrinnene i denne planen. Den bygges sist som voksen med egne moduler. La den vente til en egen gjennomgang.
+
+**Prøve i Dragon Creator.** To sett ligger under Deler og planer på Baby, Ung og vanlig Voksen. Se [avgrensninger og målinger](../apps/age-parts/README.md). Kontroller eiersvar for de aktuelle filene før gjenbruk. Vis samme enkle hornbue på Baby, Ung og Voksen Classic. Bruk tre egne fester. Vis ringen av og på, og prøv bitt og vingeslag. Vis også originalene. Det avslører om formen kan deles før vi bruker tid på hele biblioteket. Telefonprøven kan tas senere.
 
 **Første nye kroppsbygning blir etter planen Wyvern.** Start med vingearmen som bærer vekt. Serpent kommer etter at vi har vist at metoden virker på flere kropper. Bruk Titan og Strider til avgrensede prøver før vi tar dem videre som egne familier av drager.
 
@@ -18,7 +20,7 @@ Rekkefølgen er et forslag. Kravene i [veikartet](ROADMAP.md) gjelder fortsatt. 
 | 3 · Wyvern | Vis tre alderssilhuetter. Bygg først en enkel voksen med to bakbein og to vingearmer. Se kortprøven under. | Vingearmen tåler vekten på bakken og virker i lufta. Egen skjelettfamilie er prøvd på en ekte kropp. |
 | 4 · Fasekontroll | Kryss av mot hvert punkt i fase 2, inkludert ansikt, uavhengig visuell kontroll, gjenbruk, tre rene elementer, telefon og målt ressursbruk. | Manglende bevis står åpne. Vi kan undersøke uavhengige problemer. Ingen masseproduksjon. |
 | 5 · Serpent | Prøv et sammenhengende skjelett på en utstrakt kropp. Mål lengde langs ryggen, bakkekontakt, kveiling og vending før pynt. | Samme bygger håndterer en kropp uten vanlige bein og vinger. Test sovestilling, utfall og retur uten at kroppen går gjennom seg selv. |
-| 6 · Videre | Etter prøvene foreslås Titan → Strider → Drake → Sprite → Cockatrice → Mech → Hydra. Les [delkortene](ARCHITECTURE_PARTS.md) før hver start. | Først gjenbruk av den firbeinte kroppen, så bortvalg eller ekstra vinger, fjær og nebb, stive ledd og til sist flere uavhengige halser. |
+| 6 · Videre | Etter prøvene foreslås Titan → Strider → Drake → Sprite → Cockatrice → Hydra → Mech. Les [delkortene](ARCHITECTURE_PARTS.md) før hver start. | Først gjenbruk av den firbeinte kroppen, så bortvalg eller ekstra vinger, fjær og nebb, flere uavhengige halser og til sist Mech med stive ledd. |
 
 ### Kortprøven for Wyvern
 
@@ -34,7 +36,7 @@ Rekkefølgen er et forslag. Kravene i [veikartet](ROADMAP.md) gjelder fortsatt. 
 
 - Les [NOW](../NOW.md), [beslutninger](DECISIONS.md), [arkitekturregisteret](../data/architectures.json), åpne grener og tidligere forsøk. Kjør `npm run brief -- "ny arkitektur <navn>"` i production. Avtal hvem som eier modellen og hvem som eier byggerens grensesnitt. Lever modellendringer gjennom én modul per kropp. Hold Claudes arbeidsgren i fred.
 - Åpne [konseptarket](../../docs/lab/ember/concept.webp) og [stilreglene](DESIGN_BIBLE.md). Tegn tre forskjellige omriss uten utstyr. Velg ett hovedtrekk og ett støttetrekk. Behold vennlig blikk, tydelige bryn, kort snute der anatomien tillater det, lys hake og buk, store rolige flater. Unngå elementnavn på kroppsbygningen.
-- Vis Baby, Ung og Voksen sammen i riktig målestokk. Bland deretter like brede svarte figurer på 65 piksler med nærmeste slektning. En annen person eller agent sorterer kropp og alder uten navn. Logg forvekslinger. Ved feil, endre holdning og omriss før pels eller pynt.
+- For familier som vokser, vis Baby, Ung og Voksen sammen i riktig målestokk. Bland deretter like brede svarte figurer på 65 piksler med nærmeste slektning. En annen person eller agent sorterer kropp og alder uten navn. Logg forvekslinger. Ved feil, endre holdning og omriss før pels eller pynt.
 - Bestem antall lemmer, tær, hoder og vingefester, hva som bærer vekt og hva som kan byttes. Avklar åpne anatomivalg før de låses i fire bilder. Egg følger element, uten egen kroppsmodell her.
 
 ### 2. Velg hvordan formen skal lages
@@ -95,7 +97,7 @@ Logg enhet, versjon, oppløsning, utjevning, temperaturtegn, oppvarming, faktisk
 
 - **Prøve** betyr at én revisjon kan vises. **Teknisk kontrollert** krever filkontroll, relevante målinger og uavhengig kontroll av samme versjon mot konseptarket og forrige utgave. Kontrolløren ser resultatet før konklusjonen.
 - **Til gjenbruk** krever et ekte, gjeldende eiersvar i Asset Pipeline på hver versjon og hvert filinnhold som skal bli grunnlag for en annen ressurs. Sjekk dette før hvert avhengige steg, også mellom bilder og råmodell. Arbeid på samme ressurs eller en uavhengig oppgave mens et svar mangler.
-- **Ferdig arkitektur** krever dokumenterte tre aldre, lesbart særpreg, fungerende klipp og uttrykk, riktig passform i byggeren, avklarte kombinasjoner, reell mobilmåling og sporbare kilder og rettigheter. Registrer særskilt hva som er klart for spill. Grønt verktøy gir ingen automatisk status til en drage.
+- **Ferdig arkitektur** krever alle planlagte aldre (kun Voksen for Mech), lesbart særpreg, fungerende klipp og uttrykk, riktig passform i byggeren, avklarte kombinasjoner, reell mobilmåling og sporbare kilder og rettigheter. Registrer særskilt hva som er klart for spill. Grønt verktøy gir ingen automatisk status til en drage.
 - Oppbevar original, redigerbar kopi, eksport, rapport og sammenligningsbilder privat. Registrer modellversjon og avhengigheter. La forrige fungerende versjon stå. Ved feil, velg den igjen og behold utkastene. Etter tre mislykkede forsøk på samme problem parkeres metoden med årsak og krav til neste forsøk.
 
 **Kopier ved oppstart og oppdater ved overlevering**
@@ -145,6 +147,8 @@ Hold de ti [utgangspunktene](../apps/creator-bridge/bridge.mjs) faste. Bruk alle
 | Alle par av horn og vinger | 263 av 1 440 |
 
 Radene overlapper. I 96 av parene skjules hornringer på bladhorn. Tyngst i utvalget var **Solvakt med Gevir og Sommerfugl**. 23 310 for kroppen med deler, 1 584 for rustning, 480 for klær og 1 680 for smykker gir 27 054. For å nå dagens mål må denne kombinasjonen spare 2 054. Prøv en lettere innside på pynten og enklere flater inne på vingen først. Bevar omriss og fold. Mål igjen før en variant velges bort.
+
+**Ny kontroll i Foundation 2.0.** [Samme 1 440 kombinasjoner](../apps/classic-integration/README.md) med mindre detaljer på smykkene i 263 tilfeller og på vingene i 83 av disse ga maksimalt 24 998. Solvakt med Gevir og Sommerfugl endte på 24 920. De ti faste antrekkene beholdt samme antall. Prøv de tyngste i bevegelse på telefonen. Ikke bruk målingen for å godkjenne frie kombinasjoner.
 
 Dette måler form i dette utvalget. Det måler verken fart eller gjennomslag. Dagens varselgrenser er 25 000 trekanter, tre tegnekall uten skygge, 1K og 2 MB. Mål også den sammensatte dragen i spillets viser. Flokkens 14 tegnekall med effekter kan ikke brukes som måling av én drage. Mobiltest 6.0 manglet det nye utstyret. Fysisk mobiltest 7.0 står åpen ved denne gjennomgangen.
 

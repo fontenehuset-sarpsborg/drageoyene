@@ -13,6 +13,12 @@ Dette kobler [Claudes brukerflate](../dragon-creator-ui/HANDOVER.md) fra PR 60, 
 | Effekter | Ti lette forhåndsvisninger med tre styrker og av. Egne partikler for et kamera som kan snus. Den private flokkprøven bruker fremdeles Classic Effects 2.0 |
 | Baby, Ung og vanlig Voksen | Egne grunnvalg. Ingen voksenutstyr på yngre modeller |
 
+## Architecture Foundation 2.0
+
+Under **Hode** kan snute, kjeve og øyne justeres på alle fire Classic-modellene. **Deler og planer → Alderssett** viser [to felles utgangspunkt og tilbakeføring](../age-parts/README.md) på de tre vanlige aldersmodellene. Velg settet på hver alder for seg. Hvert utkast og hver angrehistorikk beholdes separat. Bruk menyen for påsatte detaljer. Den fulle voksenmodellen beholder de tolv valgene per gruppe.
+
+[Registeret](../../data/architectures.json) styrer aldersrekke, planlagte deler og skisser. [Passform](../architecture-foundation/index.mjs) krever riktig kropp, alder, fil og kompatible fester. Bare Classic er koblet til modellene. Skisser i Drager → Arkitekturer kan kommenteres per familie eller alder. De er ikke nye 3D-modeller. Tre hoder på Hydra og vingevalgene på Drake, Sprite og Cockatrice er forslag.
+
 ## Hva er til prøve?
 
 Deler kan overlappe i frie kombinasjoner. Rustning går foran plagg på bryst og bein, skjerf foran halssmykker, bladhorn foran ringer, og tre brede rygger foran kapper. Underliggende valg er bevart. Byggeren varsler når kropp og utstyr passerer 25 000 trekanter. Dette er ingen måling av bildeflyt. [Planene](../../docs/SPECIES_CREATOR.md) og [ønskene fra Claude](../dragon-creator-ui/MODEL_REQUESTS.md) vises separat fra valgene som virker.

@@ -20,6 +20,7 @@ const fov = 24
 const home = 0.98
 // The side each part is best seen from when it is picked in the menu.
 const best = {
+  head: { yaw: 0.63, pitch: 0.06 },
   tail: { yaw: 2.35, pitch: 0.2 },
   ridge: { yaw: -0.55, pitch: 0.54 },
   mane: { yaw: -0.32, pitch: 0.22 },
@@ -780,7 +781,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       const goal = new T.Vector3()
       if (aim) goal.copy(aim)
       else goal.set(0, dragon.profile.id === 'baby' ? 1 : dragon.profile.id === 'young' ? 1.4 : 2.4, 0)
-      seen.focus.lerp(goal, quick ? 1 : settle(dt, 4))
+      seen.focus.lerp(goal, quick ? 1 : settle(dt, closeTo === 'head' ? 14 : 4))
       const midX = (window.left + window.right) / 2
       const midY = (window.top + window.bottom) / 2
       const depth = seen.at.dot(back) - seen.focus.dot(back)
@@ -1118,7 +1119,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     const wide = (high * aspect * (window.right - window.left)) / 2
     const tall = (high * (window.top - window.bottom)) / 2
     const most = Math.min(wide / (span[1] - span[0]), tall / (span[3] - span[2]))
-    view.zoom = clamp((share[part] ?? 0.54) * most, 1, 2.3)
+    view.zoom = clamp((share[part] ?? 0.54) * most, 1, part === 'head' ? 2.08 : 2.3)
     aim = box.getCenter(new T.Vector3())
     drift = 0
     dirty = true

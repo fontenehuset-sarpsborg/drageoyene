@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "architecture-fitted-ages",
+      "date": "2026-12-28",
+      "kind": "worked",
+      "words": ["arkitektur", "Mech", "alder", "feste", "ansikt", "hornring", "bygger"],
+      "lesson": "Skill planlagte aldre og deler fra testede fester per fil. Bruk samme formvalg med separate mål og egen nullstilling for hver alder. Bygde kropper får bare voksen og egne moduler.",
+      "evidence": "To Classic-sett på tre aldre ga to tegnekall med påbygg. 198 prøver i elleve bevegelser. Tunge antrekk med lettere pynt og vinger ga 0 av 1 440 over 25 000 trekanter før effekter. Telefon gjenstår.",
+      "lives": "docs/DRAGON_PRODUCTION_STANDARD.md"
+    },
+    {
       "id": "architecture-paired-load",
       "date": "2026-12-28",
       "kind": "trap",

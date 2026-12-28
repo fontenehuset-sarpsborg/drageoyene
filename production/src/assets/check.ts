@@ -45,6 +45,8 @@ export function checkDragon(
   const family = families[architecture?.family ?? '']
   if (!architecture || !family) throw new Error(`Unknown architecture ${report.architecture}`)
   const identity = rigIdentity(report)
+  if (!architecture.stages.includes(identity.stage))
+    throw new Error(`Unsupported stage ${identity.stage} for ${architecture.id}`)
   const facts = readGlb(bytes)
   const clips = Object.entries(report.clips ?? {})
   const findings = validateDragon(

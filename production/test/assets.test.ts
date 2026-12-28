@@ -333,3 +333,16 @@ test('expression shortcuts select an actual frame on the exact revision', () => 
     assert.equal(result.entry.expressions, undefined)
   }
 })
+
+test('built bodies accept only adult in authoring and intake', () => {
+  const built = architectures.find((a) => a.lifecycle === 'built')
+  assert.ok(built)
+  assert.throws(() => readArchitectures([{ ...built, stages: ['young', 'adult'] }]), /invalid stages/)
+  for (const stage of ['baby', 'young']) {
+    assert.throws(
+      () =>
+        checkDragon(makeGlb(), 'a'.repeat(64), { ...report, architecture: built.id, stage }, architectures),
+      /Unsupported stage/,
+    )
+  }
+})

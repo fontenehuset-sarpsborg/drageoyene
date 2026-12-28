@@ -1,4 +1,5 @@
 import { BufferGeometry, Mesh } from 'three'
+import { fullCount } from '../classic-wings/detail.mjs'
 import { headParts } from './head.mjs'
 import { build, palette, polished } from './metal.mjs'
 import { neckMount, neckParts } from './neck.mjs'
@@ -46,12 +47,21 @@ export function bindJewelry(mesh, controller, { detail = 'studio' } = {}) {
   const alive = () => {
     if (dead) throw new Error('Disposed jewelry')
   }
+  function reserved() {
+    let indices = fullCount(mesh)
+    for (const obj of mesh.children) {
+      if (!obj.visible || !obj.geometry?.index) continue
+      const { plate, cloth } = obj.geometry.attributes
+      if (plate || cloth) indices += obj.geometry.index.count
+    }
+    return indices
+  }
   function assemble(next, swatches, compact = false) {
     const b = build(detail === 'game', compact)
     const top = headParts(b, mesh, controller, next)
     const bottom = neckParts(b, mesh, next, mount)
     const made = b.finish(swatches)
-    const base = mesh.geometry.index.count
+    const base = detail === 'game' ? reserved() : 0
     if (detail === 'game' && !compact && base + made.g.index.count > maxIndices) {
       made.g.dispose()
       return assemble(next, swatches, true)
@@ -74,7 +84,7 @@ export function bindJewelry(mesh, controller, { detail = 'studio' } = {}) {
     if (!object.visible) return
     if (
       (selection.horn && controller.horns.snapshot() !== horn) ||
-      (detail === 'game' && mesh.geometry.index.count !== bodyIndices)
+      (detail === 'game' && reserved() !== bodyIndices)
     )
       assemble(selection, colors)
     head(time)

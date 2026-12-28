@@ -1,5 +1,7 @@
 import { Matrix4, Vector3 } from 'three'
 
+import { fitPanel } from '../classic-wings/detail.mjs'
+
 // Plates and cloth share the same indexed, tightly packed triangle layout.
 // Match BufferGeometry.computeVertexNormals including Float32 accumulation.
 function surfaceNormals() {
@@ -70,7 +72,12 @@ export function fastGear(mesh, rigs) {
       matrices[i].multiplyMatrices(bones[i].matrixWorld, boneInverses[i])
     mesh.applyBoneTransform = skin
     try {
-      for (const rig of rigs) rig.update(time)
+      let spare = 25_000 * 3
+      for (const rig of rigs) {
+        rig.update(time)
+        if (rig.object.visible) spare -= rig.object.geometry.index.count
+      }
+      fitPanel(mesh, spare)
     } finally {
       mesh.applyBoneTransform = base
     }

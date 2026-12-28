@@ -7,7 +7,7 @@ import {fetchAgents} from './office/page.mjs'
 import {view,stateName} from './office/status.mjs'
 
 const labels={note:'Notat',queued:'Merket for AI',review:'Venter på deg',question:'AI spør',confirmed:'Forståelse bekreftet'}
-const names={bygg:'Bygninger',drager:'Drager',lab:'Spillfunksjoner',oversikt:'Oversikt',deler:'Deler',gameplay:'Gameplay',mechanics:'Mechanics',resources:'Resources'}
+const names={familier:'Arkitekturer',young:'Ung',adult:'Voksen',bygg:'Bygninger',drager:'Drager',lab:'Spillfunksjoner',oversikt:'Oversikt',deler:'Deler',gameplay:'Gameplay',mechanics:'Mechanics',resources:'Resources'}
 const title=s=>Object.hasOwn(names,s)?names[s]:s.replaceAll('-',' ').replace(/^./,x=>x.toUpperCase())
 const link=(href,text)=>el('a',{href:'#'+href},text)
 const button=(text,onclick)=>el('button',{type:'button',onclick},text)
@@ -78,6 +78,7 @@ function sourcePath(r){
   if(isTopic(r.context))return 'ideer/'+r.context
   const [page,id,detail]=r.context.split('/')
   if(typeof r.origin==='string'&&r.origin.split(/[/?]/)[0]===page&&!/[#\s]/.test(r.origin))return r.origin
+  if(id&&page==='familier')return 'familier/'+id+(detail?'?alder='+encodeURIComponent(detail):'')
   if(id&&page==='bygg')return 'bygg?modell='+encodeURIComponent(id)
   if(id&&page==='deler')return 'deler?del='+encodeURIComponent(id)
   if(id&&['drager','egg','animasjoner','effekter'].includes(page)){
@@ -203,7 +204,7 @@ export function mountNotes(main,page){
       const detail=[q.get('alder'),q.get('angrep')].filter(Boolean).join('/')
       const specific=page==='bygg'?state.data.buildings.find(x=>x.id===id)?.name:id
       const contexts=[[page,page==='bygg'?'Alle bygninger':title(page)]]
-      if(id)contexts.unshift([[page,id,detail].filter(Boolean).join('/'),[specific||id,detail].filter(Boolean).join(' · ')])
+      if(id)contexts.unshift([[page,id,detail].filter(Boolean).join('/'),[specific||id,detail].filter(Boolean).map(t=>page==='familier'?title(t):t).join(' · ')])
       const count=ws.all('thought',r=>contexts.some(([key])=>key===r.context)).length
       summary.textContent='Kommentarer'+(count?' ('+count+')':'')
       const here=contexts[0][0]
@@ -213,7 +214,7 @@ export function mountNotes(main,page){
         if(!contexts[index])index=0
         const [key,label]=contexts[index]
         current=thread(ws,key,label)
-        const options=page==='bygg'?['Denne bygningen','Alle bygninger']:['Valgt objekt','Hele kategorien']
+        const options=page==='familier'?[title(id)+(detail?' · '+title(detail):''),'Alle familier']:page==='bygg'?['Denne bygningen','Alle bygninger']:['Valgt objekt','Hele kategorien']
         const scope=contexts.length>1&&el('div',{class:'idea-scope',role:'group','aria-label':'Kommenter på'},options.map((s,i)=>el('button',{type:'button','aria-pressed':i===index,onclick:()=>{
           index=i;current=null;draw();remember();body.querySelector('[aria-pressed="true"]').focus({preventScroll:true})
         }},s)))

@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import '../architecture-foundation/build.mjs'
 import { page } from '../dragon-creator-ui/build.mjs'
 
 const path = new URL('../../../docs/development-center/creator/', import.meta.url)

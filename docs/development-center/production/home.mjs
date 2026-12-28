@@ -11,6 +11,7 @@ const portrait=m=>ref(m)?el('span',{class:'rig-art '+ref(m),role:'img','aria-lab
 const tile=(id,name,icon,sub)=>el('a',{class:'rig-link',href:'#'+id},glyph(icon),el('span',{},el('strong',{},name),el('small',{},sub)))
 const action=(link,text)=>el('a',{class:'button gold',href:link},text)
 const growthTask=(c,m)=>isClassic(m)&&!c.unmatched&&!c.separate&&/2\.14|vekst|Baby.*Young/i.test(c.heading)
+const familyTile=()=>tile('familier','Arkitekturer','inspiration','Se og kommenter alle aldrene')
 const creatorTile=()=>tile('creator','Dragon Creator','assets','Bygg din egen Classic')
 const growthTile=()=>tile('classic/vekst','Vekst 2.14','progression','Baby · Young · Adult')
 const back=()=>el('a',{class:'back',href:'#oversikt'},'‹ Oversikt')
@@ -22,16 +23,17 @@ function item(m,d){
 }
 function hero(c,m){
   const elements=c.heading.includes('18 typer')&&c.heading.includes('Classic')
+  const gallery=c.heading.startsWith('Se gjennom arkitekturene')
   const growth=growthTask(c,m)
   return el('div',{class:'rig-hero'},
     el('div',{class:'rig-description'},
       el('p',{class:'rig-kicker'},'NESTE OPPGAVE'),
       c.cached&&el('p',{class:'fine',role:'status'},'Lokal oversikt · sjekker etter nyere versjoner.'),
       el('h1',{},c.heading.replace(/\.$/,'')),
-      growth?el('p',{class:'fine'},'Se Baby, Young og Adult side om side.'):
+      gallery?el('p',{},'Se hver alder og legg igjen en kommentar før vi bygger videre.'):growth?el('p',{class:'fine'},'Se Baby, Young og Adult side om side.'):
       elements?el('p',{class:'fine'},'Prøv balansen og utseendet før vi velger regler.'):isClassic(m)&&!c.unmatched&&!c.separate?el('p',{class:'fine'},'Åpne Classic for å prøve bevegelse, kamp, deler og effekter.'):c.separate?el('p',{},'Åpne den lokale testfilen. Denne prøven finnes ikke i Studio.'):
         c.unmatched?el('p',{},'Ingen test er koblet til oppgaven.'):m&&el('p',{},m.label+' · modell v'+m.version+' · '+m.clips.length+' bevegelser'),
-      growth?action('#classic/vekst','Sammenlign i 3D'):
+      gallery?action('#familier','Åpne skissene'):growth?action('#classic/vekst','Sammenlign i 3D'):
       elements?action('#elementer','Åpne elementer'):c.unmatched?el('a',{href:'#factory'},'Se alle modeller ›'):c.separate?(m&&el('a',{class:'rig-alternative',href:route(m)},'Se grunnmodellen i Playground ›')):
       isClassic(m)?action('#classic','Åpne Classic'):m?action(route(m),'Åpne Playground'):action('#pipeline','Åpne Asset Pipeline')),
     m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept',title:'Stilreferanse'},portrait(m)))
@@ -40,7 +42,7 @@ function overview(c,d,ws){
   const metrics=['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
   return [hero(c,c.focus),
     el('div',{class:'classic-quick'},
-      creatorTile(),!growthTask(c,c.focus)&&growthTile(),
+      familyTile(),creatorTile(),!growthTask(c,c.focus)&&growthTile(),
       tile('classic','Classic 2.9–2.14','assets','Prøv i 3D'),
       tile('typer','Typer','star','Alle 48 forslag'),
       tile('elementer','Elementer 1.0','combat','18 typer · balanse'),
@@ -53,7 +55,7 @@ function overview(c,d,ws){
 }
 function factory(c,d){
   const groups=Array.from(c.bodies,([id,name])=>({id,name,items:c.current.filter(m=>m.architecture===id)}))
-  return [back(),el('h1',{},'Dragon Factory'),creatorTile(),
+  return [back(),el('h1',{},'Dragon Factory'),familyTile(),creatorTile(),
     el('p',{class:'fine'},groups.filter(g=>g.items.length).length+' av '+groups.length+' kroppstyper har riggede modeller. Hver rad viser siste aktive versjon.'),
     el('div',{class:'rig-list'},c.current.map(m=>item(m,d))),
     el('details',{},el('summary',{},'Uten registrert rigg'),el('p',{},groups.filter(g=>!g.items.length).map(g=>g.name).join(', ')||'Alle har en rigg.')),
@@ -101,7 +103,7 @@ export function productionPage(mode,q){
       if(c.cached)void live.tick(true).catch(()=>{})
       addEventListener('hashchange',()=>{off();live.stop();unsubscribe();auto.watch.delete(watch)},{once:true})
     }catch{
-      fill(box,el('h1',{},'Dragon Factory'),mode!=='review'&&creatorTile(),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
+      fill(box,el('h1',{},'Dragon Factory'),mode!=='review'&&familyTile(),mode!=='review'&&creatorTile(),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
         el('div',{class:'actions'},el('button',{onclick:load},'Prøv igjen'),el('a',{href:'#arkiv'},'Åpne arkivet')))
     }
   }
