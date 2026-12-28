@@ -2,7 +2,7 @@
 
 Felles arbeidsmåte for Claude og ChatGPT i Dragon Isles. Gjelder fra 26. desember 2026. [Eierens beslutninger](DECISIONS.md) og [fullmakten](AUTOMATION.md) gjelder foran arbeidsmetoden.
 
-**Start med beslutningen som skal tas.** Finn siste versjon, oppdrag og forsøk i [NOW](../NOW.md). Åpne [det faktiske stilarket](../../docs/lab/ember/concept.webp) og [stilreglene](DESIGN_BIBLE.md). Kjør `npm run brief -- "oppgaven"` i `production`. For en endring på en eksisterende drage, gå til berørt trinn og gjenta prøvene som endringen påvirker.
+**Start med beslutningen som skal tas.** Les «Arbeidsmåte for hvert forsøk» ved all modellering, også når du bare endrer en del. På en eldre arbeidsgren, sjekk siste felles praksis på `main` uten å overskrive pågående arbeid. Finn siste versjon, oppdrag og forsøk i [NOW](../NOW.md). Åpne [det faktiske stilarket](../../docs/lab/ember/concept.webp) og [stilreglene](DESIGN_BIBLE.md). Kjør `npm run brief -- "oppgaven"` i `production`. For en endring på en eksisterende drage, gå til berørt trinn og gjenta prøvene som endringen påvirker.
 
 Ved oppstart av en ny arkitektur, bruk [arbeidsplanen](ARCHITECTURE_START.md) og [delkortet for kroppen](ARCHITECTURE_PARTS.md). Skill passform fra ny form. Prøv også tyngste tillatte kombinasjoner med utstyr før biblioteket utvides.
 

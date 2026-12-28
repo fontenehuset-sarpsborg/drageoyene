@@ -173,6 +173,7 @@ test('dragon tasks route to the production standard in both languages', () => {
     'Lag en Drake',
     'Forbedre samme modell',
     'Forbedre modellen av Wyvern',
+    'Forbedre Draken',
     'Fire visninger av en arkitektur',
     'Rett sideprofil',
     'Side view',
@@ -187,10 +188,13 @@ test('dragon tasks route to the production standard in both languages', () => {
 })
 
 test('modelling and rigging briefs give the same learning loop and relevant evidence', () => {
-  const views = brief('side view')
-  assert.match(views, /90°/)
-  assert.doesNotMatch(views, /Quick Fight/)
-  for (const result of [views, brief('modellering'), brief('rigge en wyvern')]) {
+  for (const task of ['side view', 'front view', 'skråbilder', 'rett fra siden', '3/4 view']) {
+    const result = brief(task)
+    assert.ok(result.includes(standard), task)
+    assert.match(result, /90°/, task)
+    assert.doesNotMatch(result, /Quick Fight/, task)
+  }
+  for (const result of [brief('modellering'), brief('rigge en wyvern')]) {
     assert.ok(result.includes(standard))
     assert.match(result, /knowledge\/lessons\.json/)
     assert.match(result, /npm run skills -- --write/)
