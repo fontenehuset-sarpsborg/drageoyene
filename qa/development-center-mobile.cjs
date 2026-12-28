@@ -89,6 +89,30 @@ const pixels=page=>page.evaluate(()=>new Promise(done=>{
         await page.screenshot({path:path.join(out,'devcenter-'+width+'x'+height+'-'+route.replace(/\W+/g,'-')+'.png')})
       }
       if(process.env.QA_CAPABILITIES_ONLY){assert.deepEqual(errors,[]);await context.close();console.log('PASS capabilities',width+'x'+height);continue}
+      // Comparing proportions is a display choice. It must not switch the
+      // comment target or make a younger Mech available.
+      await page.goto(url+'#familier/hydra')
+      const compare=page.getByRole('checkbox',{name:'Vis i lik høyde'})
+      const figures=page.locator('.family-strip img')
+      await compare.waitFor()
+      assert.equal(await figures.count(),1)
+      await page.locator('.family-question button').click()
+      const draft=page.locator('main details.ideas textarea')
+      await draft.fill('Hydra i lik høyde')
+      await compare.check()
+      await figures.evaluateAll(list=>Promise.all(list.map(img=>img.decode())))
+      assert.equal(await figures.count(),3)
+      const heights=await page.locator('.family-strip .single').evaluateAll(list=>list.map(box=>box.offsetHeight))
+      assert.ok(Math.min(...heights)>35&&Math.max(...heights)-Math.min(...heights)<=1)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await compare.uncheck()
+      assert.equal(await figures.count(),1)
+      assert.equal(await draft.inputValue(),'Hydra i lik høyde')
+      assert.equal(new URL(page.url()).hash,'#familier/hydra')
+      await draft.fill('')
+      await page.goto(url+'#familier/mech?alder=baby')
+      await page.waitForFunction(()=>location.hash==='#familier/mech')
+      assert.equal(await page.locator('.family-ages, .family-compare').count(),0)
       // Architecture first, then species, age, part and back to the whole dragon.
       await page.goto(url+'#drager');await page.click('.plans .classic');await page.waitForSelector('.screen canvas:visible')
       const ember=await pixels(page)

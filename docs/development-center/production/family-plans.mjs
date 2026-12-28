@@ -328,30 +328,30 @@ export const plans = [
     "order": 8,
     "tag": "Nebb, kam og fjær",
     "cuts": [
-      21.42,
-      57.46
+      21.93,
+      54.96
     ],
     "views": {
       "baby": "Rund kylling med kort kam og haledusk",
-      "young": "Lange løpebein og øyeflekker på halen",
+      "young": "Lange løpebein, korte vinger og litt dun",
       "adult": "Høy holdning, bred kam og full fjærvifte"
     },
     "ask": "Skal vingene være egne vinger eller også brukes som armer?",
     "crops": [
       [
-        49.5,
-        93.1
+        49.7,
+        93.3
       ],
       [
-        18.4,
-        95.1
+        17.3,
+        95.7
       ],
       [
         0,
-        99.3
+        99.5
       ]
     ],
-    "ratio": 2.60489
+    "ratio": 2.60618
   },
   {
     "id": "hydra",
