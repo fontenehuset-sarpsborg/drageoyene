@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-28T19:33:29.000Z",
+  "lastChecked": "2026-12-28T23:33:11.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -144,6 +144,17 @@
       "source": "https://github.com/mrdoob/three.js/blob/r180/src/animation/AnimationMixer.js",
       "why": "AnimationMixer.setTime finnes i Three.js r180 og lar Dev Studio vise en fast tid i klippet. Det gjør det enklere å skille endringer i potekontakt og vingefeste fra forskjeller i når bildet ble tatt.",
       "proposal": "Bruk ett eksisterende Classic-gangklipp og to eksportversjoner med samme klippvarighet. Gjengi begge ved midt i støttefasen og idet poten løftes, med samme kamera, lys og avspillingshastighet. Gjenta opptaket og sammenlign potens høyde over bakken og vingefestets silhuett."
+    },
+    {
+      "id": "three-batchedmesh-oydekor",
+      "date": "2026-12-29",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Mobilrendering og modulære 3D-deler",
+      "title": "Prøv samlet tegning av ulike øydekorasjoner",
+      "source": "https://threejs.org/docs/pages/BatchedMesh",
+      "why": "Three.js BatchedMesh grupperer ulike geometrier som deler materiale og kan hoppe over enkeltobjekter utenfor kamerautsnittet. Det kan gi færre tegnekall når mange ulike øydeler bruker samme materiale.",
+      "proposal": "Hvis prosjektets Three.js-versjon støtter BatchedMesh, bruk to originale, ugjennomsiktige øydeler med samme materiale og 20 plasseringer. Sammenlign separate objekter og én gruppe langs samme kamerabane på én mobil. Mål tegnekall og 95-persentilen for bildetid, og sjekk at alle synlige deler tegnes."
     }
   ],
   "tools": [
