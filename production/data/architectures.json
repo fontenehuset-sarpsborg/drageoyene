@@ -38,14 +38,14 @@
       "concept": {
         "order": 4,
         "tag": "Tung og bred",
-        "cuts": [23.74, 54.57],
+        "cuts": [22.8, 53.71],
         "views": {
           "baby": "Titter fram under et lite bladskjold",
-          "young": "Lave skuldre, grove poter og en bue av blader",
+          "young": "Reiser seg på kraftige bakbein for første gang",
           "adult": "Tunge skuldre under flere lag med blader"
         },
         "ask": "Kjennes Titan tung nok allerede som ung?",
-        "crops": [[46.3, 91], [25, 92.6], [1.1, 93.6]],
+        "crops": [[46.3, 91.1], [16.2, 92.5], [0.9, 93.9]],
         "ratio": 2.59897
       }
     },
@@ -110,14 +110,14 @@
       "concept": {
         "order": 7,
         "tag": "Lett kropp og store vinger",
-        "cuts": [21.45, 56.56],
+        "cuts": [20.31, 56.8],
         "views": {
           "baby": "Krøllete følehorn og forpoter tett mot brystet",
-          "young": "Svever framover med smale vinger",
+          "young": "Flyr med runde vinger og en lukket haleknopp",
           "adult": "Lang hals, buede følehorn og hale i blomst"
         },
-        "ask": "Skal de store vingene komme allerede når Sprite lærer å fly?",
-        "crops": [[39.2, 96.1], [17.3, 97.1], [0, 100]],
+        "ask": "Skal haleknoppen først åpne seg når Sprite blir voksen?",
+        "crops": [[39.1, 96.2], [20.9, 96.7], [0, 100]],
         "ratio": 2.59769
       }
     },
