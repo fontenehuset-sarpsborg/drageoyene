@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Fallgruve · Mål begge hender og bakføtter hver for seg. Mål også vingens fart på begge sider av en klippskjøt. Samme sluttstilling kan skjule at vingen snur brått.</summary>
+<p>To yngre kropper fikk brå vending fra flukt til landing med identiske endestillinger. Etter endret slagretning ble hoppet i vingefart mindre enn innenfor et vanlig slag. Tre aldre bestod filkontrollen.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Fallgruve · Se på selve vinkelen. Bruk rett front, begge profiler og bakside med 90° mellom som målegrunnlag. Behold skråbilder til å vurdere dybde og uttrykk.</summary>
 <p>I ett kontrollert sett viste frontbildet både brystet og én kroppsside. Den ene sidefilen viste mye av ryggen. Filnavnene alene identifiserte dermed ingen rett profil. Effekten på kvaliteten til en ny råmodell er ikke målt.</p>
 </details>

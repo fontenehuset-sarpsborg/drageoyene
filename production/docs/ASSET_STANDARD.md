@@ -22,6 +22,14 @@ glTF anbefaler +Z framover. Vi bruker +X fordi alle eksisterende modeller, skulp
 - En familie består av moduler. En arkitektur uten vinger skriver `"without": ["wings"]`, og kontrollen krever da verken vingebein eller vingeslag.
 - Ny riggfamilie: legg den til som `planned`, bevis den på én ekte modell, og sett den så til `proven`. Kontrollen avviser familier som ikke er bevist.
 
+### Bærende vingearmer
+
+I `biped-wingarm` hviler dragen på to bakbein og begge vingehendene. Vingearmene er derfor del av den faste kroppen. De kan ikke velges bort med `without`. En eksport skal ha ledd fra skulder gjennom håndledd på begge sider og to vingefingre per side. Kjeven er påkrevd, også når rapporten ikke oppgir valgfrie moduler. Se [navn og klipp](../src/dragons/families.ts).
+
+Prøv begge håndledd og haser i gange, sats og landing. Bruk gangfarten for den aktuelle kroppen. Mål også endring i bevegelsesretning over klippskjøter. Kontroller plassering per alder før nye deler settes på. Ekstra mellomledd for bein, hale og vingeduk er tillatt. Antall ledd og avstand fra håndledd til håndflate kan variere.
+
+Tre aldersmodeller av Wyvern bestod filkontrollen med 25 felles ledd, fem festepunkter og åtte enkeltklipp. Sammendraget er valgfritt. Dette viser at familien fungerer for kontroll av eksportene. Visuell vurdering og telefonmåling følger hver modell for seg.
+
 ### Bevegelig underkjeve
 
 En riggrapport med `"modules": ["jaw"]` ber om en ekstra kontroll. Eldre filer kan fremdeles ha fast kjeve. Listen kan bare inneholde kjente, valgfrie moduler, hver én gang.

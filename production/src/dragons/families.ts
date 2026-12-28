@@ -39,7 +39,37 @@ export const families: Record<string, Family> = {
       wings: { bones: sides('wingarm', 'wingfore', ...numbered('wingfinger', 3)), clips: ['flap'] },
     },
   },
-  'biped-wingarm': { id: 'biped-wingarm', state: 'planned', modules: {} },
+  'biped-wingarm': {
+    id: 'biped-wingarm',
+    state: 'proven',
+    modules: {
+      // The wrists bear weight on the ground. Wings cannot be removed from this body.
+      // Younger exports can add intermediate tail, leg and membrane joints.
+      body: {
+        bones: [
+          'root',
+          'chest',
+          'sternum',
+          'neck2',
+          'head',
+          'jaw',
+          'tail1',
+          'tail3',
+          'tail5',
+          ...sides(
+            'shoulder',
+            'hock',
+            'wingarm',
+            'wingfore',
+            'leading',
+            'wrist',
+            ...numbered('wingfinger', 2),
+          ),
+        ],
+        clips: ['idle', 'walk', 'bite', 'takeoff', 'hover', 'flight', 'glide', 'landing'],
+      },
+    },
+  },
   chain: { id: 'chain', state: 'planned', modules: {} },
 }
 

@@ -52,7 +52,7 @@ export function validateDragon(facts: GlbFacts, expected: Expected, rig: RigMeas
 
   const bones = missing(needs.bones, facts.skinned)
   if (bones.length) error('bones', `Missing bones: ${bones.join(', ')}`)
-  if (enabled.includes('jaw') && facts.skinned.includes('jaw')) {
+  if (needs.bones.includes('jaw') && facts.skinned.includes('jaw')) {
     if (!facts.jaw?.underHead) error('jaw-parent', 'The jaw must be a direct child of the head')
     if (!facts.jaw?.weighted) error('jaw-weights', 'No points follow the jaw')
     if (!facts.jaw?.bites) error('jaw-bite', 'The bite must rotate the jaw')

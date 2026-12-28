@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Bærende vingearmer · 28. desember 2026
+
+ChatGPT registrerte felles ledd og bevegelser for tobeinte drager som støtter seg på vingene. Tre aldre av Wyvern ble prøvd med egne proporsjoner. Mellomledd kan variere. [Filkravene](ASSET_STANDARD.md#bærende-vingearmer) gjelder også senere eksporter i familien. Ingen andre kroppsformer eller faser er vurdert gjennom denne endringen.
+
 ## Felles modelleringspraksis · 28. desember 2026
 
 Eieren ba Claude og ChatGPT bruke samme arbeidsmåte og holde den oppdatert etter nye erfaringer. Begge bruker [produksjonsstandarden](DRAGON_PRODUCTION_STANDARD.md) og [erfaringsloggen](DRAGON_PRODUCTION_LESSONS.md). ChatGPT har skilt rette målebilder fra skrå vurderingsbilder. Hvilket bildesett som gir best råmodell må vurderes per forsøk. Kostnadsrammer og eiersvar gjelder fortsatt det konkrete oppdraget.
