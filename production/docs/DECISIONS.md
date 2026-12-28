@@ -6,6 +6,10 @@ Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tek
 
 Eieren ber om samme forskjell i kroppsform som i Classic Evolution for hver familie som vokser, og tydeligere mekanikk i Mech. Forslaget om ett, to og tre hoder på Hydra vises til vurdering. ChatGPT la inn sammenligning i lik høyde for å vise proporsjonene. Etter sammenligning på tvers av familier har ChatGPT revidert særlig de yngste i Titan, Sprite, Strider, Drake og Wyvern. Ingen nye beslutninger om modellene, spillet eller godkjenning av skissene.
 
+## Bærende vingearmer · 28. desember 2026
+
+ChatGPT registrerte felles ledd og bevegelser for tobeinte drager som støtter seg på vingene. Tre aldre av Wyvern ble prøvd med egne proporsjoner. Mellomledd kan variere. [Filkravene](ASSET_STANDARD.md#bærende-vingearmer) gjelder også senere eksporter i familien. Ingen andre kroppsformer eller faser er vurdert gjennom denne endringen.
+
 ## Arkitekturer i Dev Studio · 28. desember 2026
 
 Eieren vil se og kommentere alle planlagte familier og aldre før oppstart. Mech bygges, finnes bare som voksen og får store utskiftbare deler som skiller seg fra de øvrige. Den tas sist som egen oppgave. ChatGPT foreslår [seks moduler](ARCHITECTURE_PARTS.md#mech). Skissene er åpne forslag. Valg av antall hoder, vinger og de konkrete modulene gjenstår. Kommentarer er ikke eiersvar i Asset Pipeline.

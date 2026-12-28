@@ -99,10 +99,10 @@ Classic 2.5 har blunk i viserne og en bevegelig underkjeve i GLB-filen. Arbeidet
 | Familie | Arkitekturer | Status |
 | --- | --- | --- |
 | `quadruped-winged` | Classic, Titan, Strider, Drake, Sprite, Mech, Hydra | Bevist på tre |
-| `biped-wingarm` | Wyvern, Cockatrice | Ikke prøvd |
+| `biped-wingarm` | Wyvern, Cockatrice | Prøvd på Wyvern i tre aldre. Cockatrice er uavklart. |
 | `chain` | Serpent, og halser til Hydra | Ikke prøvd |
 
-Bare Classic, Titan og Strider er bevist. At de fire andre passer i den firbente familien, er **antatt**. Mech trenger harde deler med ett bein hver, og Hydra en ny modul for flere halser.
+Den firbente familien er prøvd på Classic, Titan og Strider. De fire andre er **antatt** å passe. Mech trenger harde deler med ett bein hver, og Hydra en ny modul for flere halser.
 
 ## Rekkefølge
 

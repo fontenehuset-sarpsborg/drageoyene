@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "wingarm-floor-and-turn",
+      "date": "2026-12-28",
+      "kind": "trap",
+      "words": ["Wyvern", "vingearm", "håndledd", "landing", "flyging", "støtte"],
+      "lesson": "Mål begge hender og bakføtter hver for seg. Mål også vingens fart på begge sider av en klippskjøt. Samme sluttstilling kan skjule at vingen snur brått.",
+      "evidence": "To yngre kropper fikk brå vending fra flukt til landing med identiske endestillinger. Etter endret slagretning ble hoppet i vingefart mindre enn innenfor et vanlig slag. Tre aldre bestod filkontrollen.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "architecture-growth-sheets",
       "date": "2026-12-28",
       "kind": "trap",

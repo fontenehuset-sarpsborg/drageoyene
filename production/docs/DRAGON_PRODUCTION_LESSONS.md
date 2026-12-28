@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Fallgruve · Mål begge hender og bakføtter hver for seg. Mål også vingens fart på begge sider av en klippskjøt. Samme sluttstilling kan skjule at vingen snur brått.</summary>
+<p>To yngre kropper fikk brå vending fra flukt til landing med identiske endestillinger. Etter endret slagretning ble hoppet i vingefart mindre enn innenfor et vanlig slag. Tre aldre bestod filkontrollen.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Fallgruve · Sammenlign aldrene i lik høyde mot Classic Evolution. Sammenlign også én alder på tvers av familier. Varier hode, bein, bryst og holdning før pynt. Vis byggbare moduler på Mech med tydelige ledd.</summary>
 <p>Første Strider-utkast beholdt nesten samme løpesteg hos Ung og Voksen. Ung ligger nå klar til sprang. Tre uavhengige vurderinger pekte også på likt trav hos unge Titan og Classic. Titan fikk et bladskjold som baby og prøver å reise seg på kraftige bakbein som ung.</p>
 </details>
