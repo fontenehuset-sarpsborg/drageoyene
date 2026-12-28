@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-28T11:33:22.000Z",
+  "lastChecked": "2026-12-28T15:33:46.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -122,6 +122,17 @@
       "source": "https://github.com/mrdoob/three.js/blob/dev/docs/pages/LOD.html.md",
       "why": "Three.js lar detaljnivåene skifte ved ulike avstander på vei inn og ut. Det kan dempe gjentatte bytter når kameraet ligger nær grensen, særlig hvis vingene eller manken får en enklere silhuett på avstand.",
       "proposal": "Hvis prosjektets Three.js-versjon støtter hysterese, bruk én Classic og en egen lavdetaljert kopi i en separat mobilprøve. Kjør samme kamerabane rundt grensen med og uten margin. Tell nivåbytter, mål bildetid og sjekk vingesilhuett og animasjonsfase."
+    },
+    {
+      "id": "blender-normaler-for-delfester",
+      "date": "2026-12-28",
+      "origin": "new",
+      "priority": "medium",
+      "area": "3D og modulære deler",
+      "title": "Prøv normaloverføring langs synlige delfester",
+      "source": "https://docs.blender.org/manual/en/5.0/modeling/modifiers/modify/data_transfer.html",
+      "why": "Blender kan overføre tilpassede flatenormaler fra en annen mesh og avgrense overføringen med en punktgruppe. Det kan dempe en synlig lyskant mellom separate deler med samme materiale.",
+      "proposal": "Kopier én original hudkledd halsdel på Classic. Bruk Data Transfer til å hente normaler fra kroppen med Nearest Face Interpolated, begrenset til kanten ved festet. Sammenlign GLB med og uten endringen i sidelys, i hvile og i én bøyd stilling. Se etter lyskant og bevarte detaljer."
     }
   ],
   "tools": [
