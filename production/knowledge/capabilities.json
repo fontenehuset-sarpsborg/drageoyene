@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-27T11:33:08.000Z",
+  "lastChecked": "2026-12-28T03:33:33.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -100,6 +100,17 @@
       "source": "https://docs.blender.org/api/current/bpy.ops.uv.html?highlight=smart_project#bpy.ops.uv.pack_islands",
       "why": "Blender kan la festede UV-øyer ligge fast mens resten pakkes. Det kan bevare plasseringen av ferdige teksturer når flere originale mankedeler skal dele samme atlas.",
       "proposal": "Bruk en kopi av to originale Classic-mankedeler. Lås UV-øyene til den ferdigteksturerte delen med Lock Pinned Islands og All, og pakk inn den nye. Sammenlign UV-koordinatene før og etter, kontroller overlapp og margin, og se etter teksturblødning på mobil i eksportert GLB."
+    },
+    {
+      "id": "blender-gltf-scene-paw-contact",
+      "date": "2026-12-28",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Animasjonslag og glTF-eksport",
+      "title": "Kontroller potekontakt ved eksport av blandede animasjonslag",
+      "source": "https://docs.blender.org/manual/en/5.1/addons/import_export/scene_gltf2.html#scene",
+      "why": "Blenders glTF-eksport kan ta med resultatet fra scenen slik animasjonen vises i Blender. Det gir en referanse for å sjekke om kontaktjusteringer fra et eget NLA-spor kommer med i modellen som vises i Dev Studio.",
+      "proposal": "Bruk en kopi av ett Classic-klipp med et eget lag for potekontakt. Sammenlign dagens GLB-eksport med Animation Mode → Scene. Sjekk poteglidning gjennom kontaktfasen og klippets varighet i samme visning."
     }
   ],
   "tools": [
