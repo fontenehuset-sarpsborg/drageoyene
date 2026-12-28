@@ -1,4 +1,4 @@
-import { bindWings, wingIds } from '../classic-wings/index.mjs'
+import { bindWings, wingIds } from '../classic-wings-v2/index.mjs'
 import { bindClassic, profiles } from '../dragon-creator-model/index.mjs'
 import { muscleField } from './field.mjs'
 import { createLighting } from './lighting.mjs'

@@ -33,7 +33,7 @@ const sourceRim = [
   [0.56, 1.86],
   [0.74, 1.74],
 ]
-function lower(x) {
+export function lowerRim(x) {
   for (let i = 1; i < sourceRim.length; i++) {
     const [x1, y1] = sourceRim[i]
     if (x > x1) continue
@@ -56,7 +56,7 @@ function sculpt(id, x, y, z) {
     const arc = 1.46 + 0.36 * (x + 0.52) ** 2
     return [
       x - 0.155 * outer - 0.045 * back,
-      y + 0.45 * high + 0.2 * outer * ease(1.91, 2.82, y) + rim * (arc - lower(x)),
+      y + 0.45 * high + 0.2 * outer * ease(1.91, 2.82, y) + rim * (arc - lowerRim(x)),
       z + side * (0.23 * outer + 0.14 * rim + 0.037 * vein),
     ]
   }
@@ -93,7 +93,7 @@ function split(mesh, src) {
 
 // Subdivide selected edges once, consistently on both incident triangles.
 // The collar stays at the original resolution so there are no T junctions.
-function refine(src, cut, id) {
+function refine(src, cut, id, design) {
   if (id === 'classic') return { added: [], indices: Array.from(src.index.array) }
   const p = src.attributes.position,
     cache = new Map(),
@@ -107,7 +107,8 @@ function refine(src, cut, id) {
       u = p.getX(b),
       v = p.getY(b)
     const threshold = id === 'sail' ? 0.151 : 0.19
-    if (Math.max(x, u) > 0.15 || Math.hypot(x - u, y - v) < threshold) return -1
+    if (design ? !design.split(x, y, u, v) : Math.max(x, u) > 0.15 || Math.hypot(x - u, y - v) < threshold)
+      return -1
     const n = p.count + added.length
     added.push([a, b])
     cache.set(k, n)
@@ -145,9 +146,9 @@ function interpolate(to, from, added) {
   to.needsUpdate = true
 }
 
-function panel(src, cut, id) {
+function panel(src, cut, id, design) {
   const geo = new BufferGeometry()
-  const { added, indices } = refine(src, cut, id)
+  const { added, indices } = refine(src, cut, id, design)
   function expand(from) {
     const arr = new from.array.constructor((from.count + added.length) * from.itemSize)
     const to = new BufferAttribute(arr, from.itemSize, from.normalized)
@@ -180,7 +181,7 @@ function panel(src, cut, id) {
   const refresh = (length, width) => {
     // Split the controls along the local span and chord of the folded model.
     function point(x, y, z) {
-      const q = sculpt(id, x, y, z)
+      const q = design ? design.point(x, y, z) : sculpt(id, x, y, z)
       if (length) q[0] -= length * 0.27 * ease(0.6, -1.16, x)
       if (width) q[1] += width * 0.15 * (q[1] - 2.5) * ease(0.6, -0.34, x)
       // A shortened or widened classic tip normally falls into the thigh
@@ -229,6 +230,12 @@ function panel(src, cut, id) {
 }
 
 export function bindWings(mesh, profile) {
+  return bindWingFamily(mesh, profile)
+}
+
+// Optional designs share the exact same binding, refinement, weights and lifecycle.
+// The original library has no dependency on an extension.
+export function bindWingFamily(mesh, profile, designs = new Map()) {
   if (
     profile?.sha256 !== supported.sha256 ||
     !mesh?.isSkinnedMesh ||
@@ -256,7 +263,7 @@ export function bindWings(mesh, profile) {
     width = 0
   function update(id, l, b) {
     const original = id === 'classic' && !l && !b
-    const next = original ? null : current === id && part ? part : panel(src, cut, id)
+    const next = original ? null : current === id && part ? part : panel(src, cut, id, designs.get(id))
     next?.refresh(l, b)
     install(next?.geo ?? src)
     if (part !== next) part?.geo.dispose()
@@ -278,7 +285,7 @@ export function bindWings(mesh, profile) {
     },
     select(id) {
       check()
-      if (!wingIds.includes(id)) throw new RangeError('Unsupported wing pair')
+      if (!wingIds.includes(id) && !designs.has(id)) throw new RangeError('Unsupported wing pair')
       if (id === current) return
       update(id, length, width)
     },

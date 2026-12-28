@@ -1,7 +1,7 @@
 // Optional composition with Classic Muscles 3.0. Each controller owns
 // its geometry, so let the wing controller work on its own mesh first.
 import { bindShape } from '../classic-muscles-v3/index.mjs'
-import { wingIds } from '../classic-wings/index.mjs'
+import { wingIds } from '../classic-wings-v2/index.mjs'
 import { bindHorns } from './index.mjs'
 
 export function bindClassic(mesh, profile) {

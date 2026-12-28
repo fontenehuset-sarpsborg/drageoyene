@@ -4,7 +4,10 @@ import { readFileSync } from 'node:fs'
 import { AnimationMixer, LoopOnce, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { bindClassic, identify } from '../dragon-creator-model/index.mjs'
-import { bindWings, wingIds } from './index.mjs'
+
+// Exercise the extended family with the same invariants as the originals.
+const { bindWings, wingIds } =
+  process.argv[3] === '--v2' ? await import('../classic-wings-v2/index.mjs') : await import('./index.mjs')
 
 assert(process.argv[2], 'Usage: node verify.mjs <adult-parts.glb>')
 const bytes = readFileSync(process.argv[2])
