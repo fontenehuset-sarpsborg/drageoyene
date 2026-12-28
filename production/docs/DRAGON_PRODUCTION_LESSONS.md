@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Fallgruve · Prøv kraftig bryst i hele svevet og landingen. Sammenlign med originalen i samme stilling. Slå av muskelspillet for å skille feil i kroppsformen fra feil i bevegelsen.</summary>
+<p>Et utvalg av bilder overså en fold i brystet på Young. Vi fant kryss i tre målinger under svev og én under landing. Folden i svevet bestod uten muskelspill. Etter litt mindre utslag i ett punkt fant vi ingen kryss i 2 451 prøver på Young. Lokalt strekk gjenstår.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Fallgruve · Mål begge hender og bakføtter hver for seg. Mål også vingens fart på begge sider av en klippskjøt. Samme sluttstilling kan skjule at vingen snur brått.</summary>
 <p>To yngre kropper fikk brå vending fra flukt til landing med identiske endestillinger. Etter endret slagretning ble hoppet i vingefart mindre enn innenfor et vanlig slag. Tre aldre bestod filkontrollen.</p>
 </details>
