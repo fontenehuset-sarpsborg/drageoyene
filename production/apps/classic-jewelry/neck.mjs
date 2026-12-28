@@ -63,7 +63,7 @@ function anchors(mesh) {
 }
 
 function chain(b, frames, delta, radius, dye, depth) {
-  const sides = 7
+  const sides = b.compact ? 2 : b.game ? 4 : 7
   let first, prev
   for (const frame of frames) {
     b.use(frame)
@@ -72,7 +72,13 @@ function chain(b, frames, delta, radius, dye, depth) {
       const a = (tau * i) / sides,
         cos = Math.cos(a),
         sin = Math.sin(a)
-      row.push(b.vertex(vec(0, delta + radius * cos, depth + radius * sin), vec(0, cos, sin), dye))
+      row.push(
+        b.vertex(
+          vec(0, delta + radius * cos, depth + radius * sin),
+          b.compact ? vec(0, 0, 1) : vec(0, cos, sin),
+          dye,
+        ),
+      )
     }
     if (prev) b.join(prev, row)
     else first = row
@@ -171,18 +177,23 @@ function pendant(b, id) {
   }
 }
 
-export function neckParts(b, mesh, { neck, pendant: id }) {
-  if (!neck && !id) return () => {}
+export function neckMount(mesh) {
   const { sample, refresh } = anchors(mesh)
   const steps = 32
   const points = Array.from({ length: steps }, (_, i) => {
     const t = (tau * i) / steps
     return sample(t, 2.264 + 0.397 * (1 - Math.exp(-1.85 * (1 - Math.cos(t)))))
   })
+  return { points, refresh, low: sample(0, 1.825) }
+}
+
+export function neckParts(b, mesh, { neck, pendant: id }, mount) {
+  if (!neck && !id) return () => {}
+  const { points, refresh, low } = mount ?? neckMount(mesh)
+  const steps = points.length
   const frames = points.map(() => new Matrix4()),
     medal = new Matrix4(),
     roll = new Matrix4()
-  const low = sample(0, 1.825)
   b.part('neck', neck ? 'neck' : 'pendant', () => necklace(b, frames, neck))
   if (id)
     b.part('pendant', 'pendant', () => {

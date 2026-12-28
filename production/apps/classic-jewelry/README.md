@@ -38,6 +38,20 @@ function pose(seconds) {
 - `snapshot()` returnerer en kopi med versjon, valgte deler og paletter. Gjenopprett først med `equip(saved.selection)`, deretter `paint(slot, colors)` for hvert felt i `saved.colors`.
 - Kall `jewels.dispose()` før `c.dispose()` ved modellbytte. Modellen eier ikke smykkematerialet.
 
+## To visningsavstander
+
+Filmen og den private visningen bruker standardvalget `studio`. Der blir festet tilpasset den aktuelle kroppsformen når et smykke settes på. Bytte midt i en bevegelse kan derfor gi små forskjeller ved halsen.
+
+I spillet brukes `bindJewelry(mesh, c, { detail: 'game' })`. Bind i hvilestilling før første animasjon. Da får kjedet samme feste gjennom et vingebytte. Antall trekanter for kropp og smykker sjekkes ved bytte. Når summen ville passert 25 000, får lenkene flatere kanter og perlene færre sider. Denne utgaven er beregnet for spillavstand. Den endrer ingen lagrede smykkevalg.
+
+| Classic med pynt | Høyeste antall trekanter totalt | Valg med smykker prøvd |
+| --- | ---: | ---: |
+| Nærbilde, sweep og classic | 32 846 | 255 |
+| Spillavstand, sweep og classic | 24 082 | 255 |
+| Spillavstand, antler og moth | 24 994 | 255 |
+
+Tallene gjelder voksen Classic med den vanlige halespissen, rygg og manke. Endrer kroppens grunnkostnad seg må grensen prøves på nytt. Grensen og målemetoden står i [modellstandarden](../../docs/ASSET_STANDARD.md).
+
 ## Fester og bevegelse
 
 Hornringene følger tverrsnittet på det valgte hornet. De bygges på nytt når hornvalget endres. På værehorn sitter ringene lenger ut på buen for å gå klar av spissen. Ørepynten følger hodet og vipper i festet. Kjedet følger 32 punkter rundt halsen. Et punkt lenger ned på brystet gir retningen til anhenget, som har begrenset svai. Stjernebro følger hornet stivt. Det er ingen simulering av frie ledd eller kollisjoner.
@@ -55,8 +69,8 @@ node apps/classic-jewelry/verify.mjs /sti/til/classic.glb
 
 - Kontrollert med modellen mot en kopi uten smykker. Kroppens punkter, egenskaper og skjelett samsvarte i 396 stillinger fordelt på 12 enkeltsmykker, 11 bevegelser og tre tidspunkter. I tillegg ble alle 36 par av hornform og hornpynt og 256 valg medregnet tomt sett kontrollert teknisk.
 - Uavhengig prøve av festet mellom oppheng og kjede ga kontakt i 99 stillinger med tynt kjede og 336 med valgt halspryd. Stjernebro gikk klar av hornspissene i de prøvde ytterstillingene etter justering på værehorn.
-- Nettleserprøven med én Classic ga ett tegnekall uten pynt og to med ett eller fire smykker, uten andre effekter. Det tyngste settet la til 13 508 trekanter. Testen dekker ikke ytelse med en flokk på fysisk mobil.
+- Nettleserprøven med én Classic ga ett tegnekall uten pynt og to med ett eller fire smykker, uten andre effekter. Det tyngste settet i nærbilde la til 13 508 trekanter. I spillutgaven holdt festet til anhenget også i 396 prøver med antler og moth. Testen dekker ikke ytelse med en flokk på fysisk mobil.
 
 ## Før neste steg
 
-Se særlig på nr. 03 fra siden, nr. 06 med vingen oppe og nr. 09 sammen med nr. 12 ved bitt. Små detaljer trenger nærbilde. Deler av halspryden kan skjules i manken og huden. Alle kombinasjoner er ikke vurdert visuelt. Mål kostnaden på mobil før bruk på mange drager. Prøv en enklere utgave av kjedet på avstand først. Klær og rustning ligger utenfor prøven.
+Se særlig på nr. 03 fra siden, nr. 06 med vingen oppe og nr. 09 sammen med nr. 12 ved bitt. Små detaljer trenger nærbilde. Deler av halspryden kan skjules i manken og huden. Alle kombinasjoner er ikke vurdert visuelt. Mål kostnaden på mobil før bruk på mange drager. Bruk spillutgaven til den målingen. Klær og rustning ligger utenfor prøven.

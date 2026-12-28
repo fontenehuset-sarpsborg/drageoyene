@@ -80,7 +80,7 @@ export function palette(colors) {
     metal.clone().lerp(pearl, 0.33),
   ]
 }
-export function build() {
+export function build(game = false, compact = false) {
   const p = [],
     n = [],
     index = [],
@@ -102,7 +102,8 @@ export function build() {
     index.push(vertex(a, q, t), vertex(b, q, t), vertex(c, q, t))
   }
   function join(a, b) {
-    for (let i = 0; i < a.length; i++) {
+    // Two edges define a double-sided ribbon. Do not duplicate its back face.
+    for (let i = 0; i < (a.length === 2 ? 1 : a.length); i++) {
       const j = (i + 1) % a.length
       index.push(a[i], a[j], b[i], a[j], b[j], b[i])
     }
@@ -115,6 +116,15 @@ export function build() {
   // A curved wire with regular sections. The tilt rotates a link along
   // its long axis, making it possible to alternate links in a chain.
   function link(x, y, z, rx, ry, r, t = 0, tilt = 0, div = 16, sides = 6) {
+    // Keep link centres and openings at a distance, with fewer wire faces.
+    if (game) {
+      div = r < 0.011 ? 4 : rx > 0.14 ? 12 : rx > 0.07 ? 8 : 6
+      sides = r < 0.018 ? 3 : 4
+    }
+    if (compact) {
+      div = rx < 0.05 ? 4 : rx < 0.14 ? 6 : 10
+      sides = 2
+    }
     const u = vec(1, 0, 0),
       v = vec(0, Math.cos(tilt), Math.sin(tilt)),
       w = u.clone().cross(v)
@@ -135,7 +145,7 @@ export function build() {
       for (let j = 0; j < sides; j++) {
         const b = (tau * j) / sides
         const d = side.clone().multiplyScalar(Math.cos(b)).addScaledVector(w, Math.sin(b))
-        row.push(vertex(center.clone().addScaledVector(d, r), d, t))
+        row.push(vertex(center.clone().addScaledVector(d, r), compact ? w : d, t))
       }
       if (prev) join(prev, row)
       else first = row
@@ -144,6 +154,14 @@ export function build() {
     join(prev, first)
   }
   function bead(x, y, z, r, t = 2, div = 10, steps = 6) {
+    if (game) {
+      div = r >= 0.08 ? 7 : r >= 0.05 ? 6 : 5
+      steps = r >= 0.08 ? 4 : r >= 0.05 ? 3 : 2
+    }
+    if (compact) {
+      div = 4
+      steps = 2
+    }
     const top = vertex(vec(x, y + r, z), vec(0, 1, 0), t)
     const bottom = vertex(vec(x, y - r, z), vec(0, -1, 0), t)
     let prev
@@ -170,6 +188,12 @@ export function build() {
       base = vec(x, y, z - depth * 0.72)
     for (let i = 0; i < points.length; i++) {
       const j = (i + 1) % points.length
+      // Preserve the outline and both faces of every stone at game distance.
+      if (game) {
+        face(crown, rim[i], rim[j], t)
+        if (!compact) face(base, rim[j], rim[i], t)
+        continue
+      }
       face(crown, front[i], front[j], t)
       face(front[i], rim[i], rim[j], t)
       face(front[i], rim[j], front[j], t)
@@ -228,7 +252,7 @@ export function build() {
     }
     return { g, paint, transform, ranges: Object.freeze(ranges.map(Object.freeze)) }
   }
-  return { use, vertex, face, join, part, link, bead, cut, finish }
+  return { game, compact, use, vertex, face, join, part, link, bead, cut, finish }
 }
 
 export function star(r, points = 4, inner = 0.52, h = 1, turn = 0) {

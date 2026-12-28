@@ -77,6 +77,7 @@ function rings(g, id) {
 }
 function cuff(b, section, d, width, thickness, tint, trim) {
   const rows = []
+  const sides = b.compact ? 10 : b.game ? 14 : 20
   // Faceted bevels and a closed inner rim. Slight overlap keeps the setting seated.
   for (const [depth, r, slope] of [
     [-0.49, -0.007, -0.89],
@@ -86,10 +87,11 @@ function cuff(b, section, d, width, thickness, tint, trim) {
     [0.5, 0.6 * thickness, 0.71],
     [0.49, -0.007, 0.89],
   ]) {
+    if (b.compact && Math.abs(depth) === 0.5) continue
     const cut = section(d + depth * width)
     const ids = []
-    for (let i = 0; i < 20; i++) {
-      const { point, normal, axis } = cut((i * tau) / 20)
+    for (let i = 0; i < sides; i++) {
+      const { point, normal, axis } = cut((i * tau) / sides)
       ids.push(
         b.vertex(
           point.addScaledVector(normal, r),
@@ -101,7 +103,7 @@ function cuff(b, section, d, width, thickness, tint, trim) {
     if (rows.length) b.join(rows.at(-1), ids)
     rows.push(ids)
   }
-  b.join(rows.at(-1), rows[0])
+  if (!b.compact) b.join(rows.at(-1), rows[0])
 }
 const orient = (p, x, y, z) => new Matrix4().makeBasis(x, y, z).setPosition(p)
 function horns(b, frame, g, id, kind) {
@@ -221,15 +223,17 @@ function ears(b, frame, g, id) {
     } else if (id === 'crescent') {
       // Taper a curved crescent towards both ends.
       let prev
-      for (let i = 0; i <= 23; i++) {
-        const a = 0.83 + ((tau - 1.66) * i) / 23,
-          r = 0.006 + 0.048 * Math.sin((Math.PI * i) / 23)
+      const steps = b.compact ? 10 : b.game ? 12 : 23,
+        sides = b.compact ? 3 : b.game ? 5 : 8
+      for (let i = 0; i <= steps; i++) {
+        const a = 0.83 + ((tau - 1.66) * i) / steps,
+          r = 0.006 + 0.048 * Math.sin((Math.PI * i) / steps)
         const row = []
-        for (let k = 0; k < 8; k++) {
+        for (let k = 0; k < sides; k++) {
           const n = vec(
-            Math.cos(a) * Math.cos((tau * k) / 8),
-            Math.sin(a) * Math.cos((tau * k) / 8),
-            Math.sin((tau * k) / 8),
+            Math.cos(a) * Math.cos((tau * k) / sides),
+            Math.sin(a) * Math.cos((tau * k) / sides),
+            Math.sin((tau * k) / sides),
           )
           row.push(
             b.vertex(

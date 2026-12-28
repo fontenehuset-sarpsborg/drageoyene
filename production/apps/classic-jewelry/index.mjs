@@ -1,18 +1,21 @@
 import { BufferGeometry, Mesh } from 'three'
 import { headParts } from './head.mjs'
 import { build, palette, polished } from './metal.mjs'
-import { neckParts } from './neck.mjs'
+import { neckMount, neckParts } from './neck.mjs'
 import { pieces } from './pieces.mjs'
 
 export { pieces }
 
+// Total per dragon at play distance, including the current horn and wing geometry.
+const maxIndices = 25_000 * 3
 const active = new WeakSet()
 function item(id) {
   const piece = pieces.find((x) => x.id === id)
   if (!piece) throw new RangeError('Unknown jewelry')
   return piece
 }
-export function bindJewelry(mesh, controller) {
+export function bindJewelry(mesh, controller, { detail = 'studio' } = {}) {
+  if (detail !== 'studio' && detail !== 'game') throw new RangeError('Unknown jewelry detail')
   if (
     !mesh?.isSkinnedMesh ||
     !mesh.skeleton ||
@@ -22,6 +25,9 @@ export function bindJewelry(mesh, controller) {
   )
     throw new TypeError('Expected a bound adult Classic')
   if (active.has(mesh)) throw new Error('Jewelry already attached')
+  // Lock game anchors in the bind pose so an automatic switch during a
+  // breath or bite does not shift the necklace. Studio fits the current sculpt.
+  const mount = detail === 'game' ? neckMount(mesh) : undefined
   const object = new Mesh(new BufferGeometry(), polished())
   object.name = 'Classic jewelry'
   object.frustumCulled = false
@@ -35,15 +41,22 @@ export function bindJewelry(mesh, controller) {
     neck,
     dead = false,
     seconds = 0,
+    bodyIndices,
     horn
   const alive = () => {
     if (dead) throw new Error('Disposed jewelry')
   }
-  function assemble(next, swatches) {
-    const b = build()
+  function assemble(next, swatches, compact = false) {
+    const b = build(detail === 'game', compact)
     const top = headParts(b, mesh, controller, next)
-    const bottom = neckParts(b, mesh, next)
+    const bottom = neckParts(b, mesh, next, mount)
     const made = b.finish(swatches)
+    const base = mesh.geometry.index.count
+    if (detail === 'game' && !compact && base + made.g.index.count > maxIndices) {
+      made.g.dispose()
+      return assemble(next, swatches, true)
+    }
+    bodyIndices = base
     object.geometry.dispose()
     object.geometry = made.g
     batch = made
@@ -59,7 +72,11 @@ export function bindJewelry(mesh, controller) {
     if (!Number.isFinite(time)) throw new RangeError('Expected finite animation time')
     seconds = time
     if (!object.visible) return
-    if (selection.horn && controller.horns.snapshot() !== horn) assemble(selection, colors)
+    if (
+      (selection.horn && controller.horns.snapshot() !== horn) ||
+      (detail === 'game' && mesh.geometry.index.count !== bodyIndices)
+    )
+      assemble(selection, colors)
     head(time)
     neck(time)
     batch.transform()

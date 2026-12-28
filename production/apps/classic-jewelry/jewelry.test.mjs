@@ -34,8 +34,8 @@ test('Reject bad colors and incompatible models without side effects', () => {
   mesh.material.dispose()
 })
 const swatches = ['#112233', '#446688', '#ff0011']
-function pair() {
-  const b = build(),
+function pair(...detail) {
+  const b = build(...detail),
     hinge = new Matrix4(),
     body = new Matrix4()
   b.part('ear', 'ear', () => {
@@ -99,4 +99,24 @@ test('A standalone pendant owns its carrier. Recoloring affects both and leaves 
   )
   shader.dispose()
   g.dispose()
+})
+
+test('Distance versions preserve each part and reduce triangle count without removing color channels', () => {
+  const modes = [pair(), pair(true), pair(true, true)]
+  const sizes = modes.map(({ g }) => g.index.count)
+  assert.ok(sizes[0] > sizes[1] && sizes[1] > sizes[2])
+  for (const { ranges, g } of modes) {
+    assert.deepEqual(
+      ranges.map((r) => r.slot),
+      ['ear', 'neck', 'pendant'],
+    )
+    const { position, normal, alloy } = g.attributes
+    assert.ok(position.array.every(Number.isFinite) && normal.array.every(Number.isFinite))
+    assert.deepEqual(
+      new Set(Array.from({ length: alloy.count }, (_, i) => alloy.getW(i))),
+      new Set([0, 1, 2]),
+    )
+    assert.ok(g.index.array.every((i) => i < position.count))
+    g.dispose()
+  }
 })

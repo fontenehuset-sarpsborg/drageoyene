@@ -27,13 +27,22 @@ const control = rig(clone(scene)),
   wearer = rig(scene),
   both = [control, wearer]
 const { mesh, c } = wearer
-const accessory = bindJewelry(mesh, c),
+let accessory = bindJewelry(mesh, c),
   object = accessory.object
 const slots = ['horn', 'ear', 'neck', 'pendant']
 let outfits = 0,
   poses = 0,
   refits = 0,
   maxTriangles = 0
+function recipe(mask) {
+  const state = {}
+  for (const [j, slot] of slots.entries()) {
+    const n = (mask >> (2 * j)) & 3
+    if (n) state[slot] = pieces.filter((p) => p.slot === slot)[n - 1].id
+  }
+  return state
+}
+const gameTotals = {}
 function check() {
   const g = object.geometry
   assert.ok(object.visible && mesh.children.includes(object))
@@ -74,11 +83,7 @@ try {
   }
   // Four choices per slot including empty. Only the 255 nonempty recipes draw.
   for (let mask = 0; mask < 256; mask++) {
-    const state = {}
-    for (const [j, slot] of slots.entries()) {
-      const n = (mask >> (2 * j)) & 3
-      if (n) state[slot] = pieces.filter((p) => p.slot === slot)[n - 1].id
-    }
+    const state = recipe(mask)
     accessory.equip(state)
     assert.deepEqual(accessory.snapshot().selection, state)
     assert.equal(object.visible, mask !== 0)
@@ -131,6 +136,52 @@ try {
   accessory.equip({})
   assert.equal(object.visible, false)
   assert.equal(object.geometry.index.count, 0)
+  accessory.dispose()
+  assert.equal(object.parent, null)
+  accessory = bindJewelry(mesh, c, { detail: 'game' })
+  object = accessory.object
+  const total = () => (mesh.geometry.index.count + object.geometry.index.count) / 3
+  for (const [horn, wing] of [
+    ['sweep', 'classic'],
+    ['antler', 'moth'],
+  ]) {
+    for (const { c } of both) {
+      c.horns.select(horn)
+      c.selectWing(wing)
+    }
+    let highest = 0
+    for (let i = 1; i < 256; i++) {
+      accessory.equip(recipe(i))
+      check()
+      highest = Math.max(highest, total())
+      assert.ok(total() <= 25000)
+    }
+    gameTotals[horn] = highest
+    unchanged()
+  }
+  // Changing wings alone must adapt the triangle count and retain painted pieces.
+  for (const { c } of both) {
+    c.horns.select('sweep')
+    c.selectWing('classic')
+  }
+  accessory.equip({ horn: 'arc', ear: 'crescent', neck: 'links', pendant: 'seal' })
+  accessory.paint('ear', colors)
+  accessory.update(0.25)
+  const rest = object.geometry.attributes.position.array.slice()
+  const normal = object.geometry.index.count
+  for (const wing of ['moth', 'classic']) {
+    for (const { c } of both) c.selectWing(wing)
+    accessory.update(0.25)
+    assert.ok(total() <= 25000)
+    if (wing === 'moth') assert.ok(object.geometry.index.count < normal)
+    else {
+      assert.equal(object.geometry.index.count, normal)
+      assert.deepEqual(object.geometry.attributes.position.array, rest)
+    }
+    assert.deepEqual(accessory.snapshot().colors.ear, colors)
+    check()
+    unchanged()
+  }
 } finally {
   accessory.dispose()
   accessory.dispose()
@@ -142,4 +193,4 @@ try {
     assert.equal(mesh.geometry, original)
   }
 }
-console.log('PASS', { outfits, refits, poses, clips: animations.length, maxTriangles })
+console.log('PASS', { outfits, refits, poses, clips: animations.length, maxTriangles, gameTotals })
