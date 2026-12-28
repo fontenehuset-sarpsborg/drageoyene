@@ -18,6 +18,10 @@ main[data-page=familier]{gap:14px}
 .family-reader{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;max-width:820px;width:100%;margin:auto}
 .family-reader .family-art{border-radius:18px}
 .family-reader .single{max-width:min(100%,390px);margin:auto}
+.family-strip.equal{display:flex;align-items:flex-start;gap:3px;overflow:hidden;border-radius:16px}
+.family-strip.equal .single{flex:var(--shape) 1 0%;min-width:0;max-width:none;margin:0;border-radius:0}
+.family-compare{display:flex;align-items:center;gap:9px;justify-self:center;min-height:44px;margin:-7px 0;cursor:pointer;color:var(--text);font-size:.94rem;font-weight:650}
+.family-compare input{width:20px;height:20px;accent-color:var(--gold);margin:0}
 .family-nav{justify-content:space-between}
 .family-nav .back{min-height:44px;display:inline-flex;align-items:center;margin:0}
 .family-ages{border-radius:16px;padding:4px;gap:2px;background:#091e35;border:1px solid var(--rim)}

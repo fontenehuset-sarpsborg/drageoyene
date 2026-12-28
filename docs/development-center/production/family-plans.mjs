@@ -19,15 +19,30 @@ export const plans = [
     "order": 1,
     "tag": "Vinger og fire bein",
     "cuts": [
-      28,
-      60.7
+      22.28,
+      59.38
     ],
     "views": {
-      "baby": "Rund panne og små vinger",
-      "young": "Lengre kropp og åpne vinger",
-      "adult": "Bred brystkasse og markerte horn"
+      "baby": "Stor panne, korte bein og små vinger",
+      "young": "Lange bein, store poter og smalt bryst",
+      "adult": "Bredt bryst, kraftig hals og store horn"
     },
-    "ask": "Hva vil du ta med fra Classic til de andre familiene?"
+    "ask": "Ser du forskjell på alderen når alle tre er like høye?",
+    "crops": [
+      [
+        52.8,
+        91
+      ],
+      [
+        16.3,
+        92.9
+      ],
+      [
+        0.3,
+        95.2
+      ]
+    ],
+    "ratio": 2.5964
   },
   {
     "id": "wyvern",
@@ -48,15 +63,30 @@ export const plans = [
     "order": 2,
     "tag": "Går på vingene",
     "cuts": [
-      27,
-      59
+      21.15,
+      58.09
     ],
     "views": {
-      "baby": "Lave vingehåndledd",
-      "young": "Lengre bakbein og høyere bryst",
-      "adult": "Kraftige vingearmer som bærer vekten"
+      "baby": "Korte vingearmer støtter en rund kropp",
+      "young": "Prøver et vingeslag på to lange bein",
+      "adult": "Bærer brystet høyt mellom to sterke vingearmer"
     },
-    "ask": "Ser du tydelig at vingene også er frambeina?"
+    "ask": "Skal Wyvern øve på vingeslag før den klarer å fly?",
+    "crops": [
+      [
+        48.1,
+        93.7
+      ],
+      [
+        8.9,
+        96.5
+      ],
+      [
+        0,
+        99.8
+      ]
+    ],
+    "ratio": 2.59769
   },
   {
     "id": "serpent",
@@ -77,15 +107,30 @@ export const plans = [
     "order": 3,
     "tag": "Lang kropp uten bein",
     "cuts": [
-      29.5,
-      61.5
+      24.01,
+      61.62
     ],
     "views": {
-      "baby": "Kort kveil og stor panne",
-      "young": "Høyere hals og større nakkekrage",
-      "adult": "Lang bue og en kraftig halefinne"
+      "baby": "Stor panne, kort hale og nesten ingen hals",
+      "young": "Smal kropp i en åpen bølge",
+      "adult": "Tung kveil og bred nakkekrage"
     },
-    "ask": "Hvor stor skal kragen bli når dragen reiser seg?"
+    "ask": "Hvor stor skal kragen bli når dragen reiser seg?",
+    "crops": [
+      [
+        55.3,
+        94.7
+      ],
+      [
+        26.9,
+        96.1
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "ratio": 2.59897
   },
   {
     "id": "titan",
@@ -106,15 +151,30 @@ export const plans = [
     "order": 4,
     "tag": "Tung og bred",
     "cuts": [
-      25.5,
-      57.2
+      22.8,
+      53.71
     ],
     "views": {
-      "baby": "Lave skuldre og runde poter",
-      "young": "Bredere rygg og korte vinger",
-      "adult": "Massive skuldre og store ryggplater"
+      "baby": "Titter fram under et lite bladskjold",
+      "young": "Reiser seg på kraftige bakbein for første gang",
+      "adult": "Tunge skuldre under flere lag med blader"
     },
-    "ask": "Virker Titan tung nok uten bladene?"
+    "ask": "Kjennes Titan tung nok allerede som ung?",
+    "crops": [
+      [
+        46.3,
+        91.1
+      ],
+      [
+        16.2,
+        92.5
+      ],
+      [
+        0.9,
+        93.9
+      ]
+    ],
+    "ratio": 2.59897
   },
   {
     "id": "strider",
@@ -135,15 +195,30 @@ export const plans = [
     "order": 5,
     "tag": "Bygd for fart",
     "cuts": [
-      28,
-      63.5
+      21.75,
+      56.95
     ],
     "views": {
-      "baby": "Lett kropp i et lite sprang",
-      "young": "Lange bein og smal midje",
-      "adult": "Langt steg med halen som motvekt"
+      "baby": "Sitter på rumpa og leker med halen",
+      "young": "Ligger lavt, klar til sprang med halen i bue",
+      "adult": "Høy hals, åpne vinger og langt steg"
     },
-    "ask": "Er gangen og kroppsformen forskjellige nok fra Classic?"
+    "ask": "Skal Strider beholde den lave starten som ung?",
+    "crops": [
+      [
+        45,
+        92.5
+      ],
+      [
+        29,
+        94.5
+      ],
+      [
+        3,
+        95
+      ]
+    ],
+    "ratio": 2.59769
   },
   {
     "id": "drake",
@@ -164,15 +239,30 @@ export const plans = [
     "order": 6,
     "tag": "Lavt tyngdepunkt",
     "cuts": [
-      28,
-      59.3
+      23.58,
+      58.07
     ],
     "views": {
-      "baby": "Korte bein og liten ryggkam",
-      "young": "Bredere kjeve og markert haletipp",
-      "adult": "Sterke frambein og lang, lav rygg"
+      "baby": "Bred snute, små ryggplater og store poter",
+      "young": "Lav gravestilling og tydelig nesehorn",
+      "adult": "Bred kjeve, tunge frambein og spadeformet hale"
     },
-    "ask": "Skal Drake være helt uten vinger som på skissen?"
+    "ask": "Kjenner du igjen Drake på nesehornet og gravepotene?",
+    "crops": [
+      [
+        53.2,
+        88.7
+      ],
+      [
+        33.8,
+        89.2
+      ],
+      [
+        12,
+        90
+      ]
+    ],
+    "ratio": 2.59769
   },
   {
     "id": "sprite",
@@ -193,15 +283,30 @@ export const plans = [
     "order": 7,
     "tag": "Lett kropp og store vinger",
     "cuts": [
-      28,
-      59
+      20.31,
+      56.8
     ],
     "views": {
-      "baby": "Liten kropp og krøllete følehorn",
-      "young": "Høyere kropp og større vingeflate",
-      "adult": "Lange følehorn og brede, tynne vinger"
+      "baby": "Krøllete følehorn og forpoter tett mot brystet",
+      "young": "Flyr med runde vinger og en lukket haleknopp",
+      "adult": "Lang hals, buede følehorn og hale i blomst"
     },
-    "ask": "Skal Sprite ha ett vingepar som her, eller to?"
+    "ask": "Skal haleknoppen først åpne seg når Sprite blir voksen?",
+    "crops": [
+      [
+        39.1,
+        96.2
+      ],
+      [
+        20.9,
+        96.7
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "ratio": 2.59769
   },
   {
     "id": "cockatrice",
@@ -223,15 +328,30 @@ export const plans = [
     "order": 8,
     "tag": "Nebb, kam og fjær",
     "cuts": [
-      28,
-      61
+      21.93,
+      54.96
     ],
     "views": {
-      "baby": "Lite nebb og kort fjærhale",
-      "young": "Lengre bein og tydelig kam",
-      "adult": "Høy holdning og vifte av halefjær"
+      "baby": "Rund kylling med kort kam og haledusk",
+      "young": "Lange løpebein, korte vinger og litt dun",
+      "adult": "Høy holdning, bred kam og full fjærvifte"
     },
-    "ask": "Skal vingene være egne vinger eller også brukes som armer?"
+    "ask": "Skal vingene være egne vinger eller også brukes som armer?",
+    "crops": [
+      [
+        49.7,
+        93.3
+      ],
+      [
+        17.3,
+        95.7
+      ],
+      [
+        0,
+        99.5
+      ]
+    ],
+    "ratio": 2.60618
   },
   {
     "id": "hydra",
@@ -251,17 +371,32 @@ export const plans = [
     ],
     "lifecycle": "growth",
     "order": 9,
-    "tag": "Flere halser, én kropp",
+    "tag": "Ett, to og tre hoder",
     "cuts": [
-      26.4,
-      59.4
+      20.05,
+      57.55
     ],
     "views": {
-      "baby": "Tette hoder og korte halser",
-      "young": "Mer plass mellom hodene",
-      "adult": "Bred brystkasse og tre høye halser"
+      "baby": "Ett hode tett på den runde kroppen",
+      "young": "To halser deler et smalt bryst",
+      "adult": "Tre hoder i vifte over brede skuldre"
     },
-    "ask": "Er tre hoder riktig, og er det nok plass til vingene?"
+    "ask": "Skal Hydra få ett nytt hode for hver alder?",
+    "crops": [
+      [
+        52.7,
+        91.5
+      ],
+      [
+        17.1,
+        94.2
+      ],
+      [
+        0,
+        96.5
+      ]
+    ],
+    "ratio": 2.5964
   },
   {
     "id": "mech",
@@ -278,11 +413,18 @@ export const plans = [
     ],
     "lifecycle": "built",
     "order": 10,
-    "tag": "Bygges ferdig som voksen",
+    "tag": "Bygd av utskiftbare moduler",
     "cuts": [],
     "views": {
-      "adult": "Utskiftbare hoveddeler med synlige ledd"
+      "adult": "Hengslede vinger, stempelbein og leddelt hale"
     },
-    "ask": "Hvilke store deler bør kunne byttes som én enhet?"
+    "ask": "Hvilke store moduler vil du kunne bytte ut?",
+    "crops": [
+      [
+        0,
+        100
+      ]
+    ],
+    "ratio": 2.59769
   }
 ]
