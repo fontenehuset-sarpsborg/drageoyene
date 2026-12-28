@@ -19,7 +19,6 @@ _c = {}
 
 def part(slot, k):
     if (slot, k) not in _c:
-
         f = f"/tmp/parts_{slot}_{k}.npz"
         g = P.tusks if slot == "teeth" else P.SETS[slot][k]
         V, Q, t = P.tip(g) if slot == "tip" else P.join(g())

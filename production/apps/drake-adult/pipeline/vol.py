@@ -10,11 +10,7 @@ import prep
 t0 = time.time()
 d = np.load("st.npz")
 lab = d["lab"]
-loose = (
-    sum(prep.G[k] for k in ("horn", "claw", "ear", "crown", "ridge", "flank", "tip") if True if k)
-    if False
-    else [i for k in ("horn", "claw", "ear", "crown", "ridge", "flank", "tip") for i in prep.G[k]]
-)
+loose = [i for k in ("horn", "claw", "ear", "crown", "ridge", "flank", "tip") for i in prep.G[k]]
 m = ~np.isin(lab, loose) & (d["c"][:, 1] > -0.01)
 c, n, a = d["c"][m], d["n"][m], d["ar"][m] / 2
 m2 = ~((np.isin(lab[m], prep.G["tip"] + [10, 20, 44])) & (c[:, 0] < -1.75))

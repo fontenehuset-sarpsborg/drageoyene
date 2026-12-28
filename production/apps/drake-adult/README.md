@@ -2,6 +2,8 @@
 
 Isolert produksjonsforsøk fra 28. desember 2026. Modellen er en **kandidat som venter på eierens vurdering**. Ingen fil her er registrert i spillet eller i Dev Studio, og Classic og Wyvern er ikke rørt. Modeller og bilder ligger privat i `sculpts/2026-12-28-drake-adult/` i `dragon-isles-references`. Her ligger bare oppskriften.
 
+[Alle steg forklart for ChatGPT](STEPS.md) · [Forslag til standarden](PROPOSALS.md)
+
 ## Dette er laget
 
 - Én kropp uten pynt. 12 200 trekanter, lukket og helt symmetrisk, med munnhule og en kjeve som kan åpnes.
