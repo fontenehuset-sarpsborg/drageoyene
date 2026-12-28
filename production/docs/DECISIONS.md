@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Felles modelleringspraksis · 28. desember 2026
+
+Eieren ba Claude og ChatGPT bruke samme arbeidsmåte og holde den oppdatert etter nye erfaringer. Begge bruker [produksjonsstandarden](DRAGON_PRODUCTION_STANDARD.md) og [erfaringsloggen](DRAGON_PRODUCTION_LESSONS.md). ChatGPT har skilt rette målebilder fra skrå vurderingsbilder. Hvilket bildesett som gir best råmodell må vurderes per forsøk. Kostnadsrammer og eiersvar gjelder fortsatt det konkrete oppdraget.
+
 ## Aldersskisser 2.0 · 28. desember 2026
 
 Eieren ber om samme forskjell i kroppsform som i Classic Evolution for hver familie som vokser, og tydeligere mekanikk i Mech. Forslaget om ett, to og tre hoder på Hydra vises til vurdering. ChatGPT la inn sammenligning i lik høyde for å vise proporsjonene. Etter sammenligning på tvers av familier har ChatGPT revidert særlig de yngste i Titan, Sprite, Strider, Drake og Wyvern. Ingen nye beslutninger om modellene, spillet eller godkjenning av skissene.

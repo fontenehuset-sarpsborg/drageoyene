@@ -21,7 +21,9 @@ Kan du ikke kjøre kommandoer, åpne [production/NOW.md](production/NOW.md) og b
 | Hva spillet er, og hva som er bestemt | [visjon](production/docs/GAME_VISION.md), [beslutninger](production/docs/DECISIONS.md) |
 | Alt annet | [oversikten](production/docs/README.md) |
 
-Ved arbeid med drager følger Claude og ChatGPT [Dragon Production Standard](production/docs/DRAGON_PRODUCTION_STANDARD.md). Les gjeldende trinn før arbeidet starter. Ved ny erfaring oppdaterer den ansvarlige agenten loggen og eventuelt trinnet i samme endring. Kjør `npm run skills -- --write` i `production` etterpå.
+Ved all modellering, også en liten endring av en eksisterende drage, følger Claude og ChatGPT [Dragon Production Standard](production/docs/DRAGON_PRODUCTION_STANDARD.md). Les «Arbeidsmåte for hvert forsøk» og berørte trinn før start. Kjør `npm run brief -- "oppgaven"` i `production`. På en eldre arbeidsgren, sjekk siste felles praksis på `main` uten å overskrive pågående arbeid.
+
+Før overlevering dokumenterer den ansvarlige agenten nye funn med bevis i [erfaringsloggen](production/knowledge/lessons.json). Oppdater berørte trinn og tester når metoden endres. Kjør `npm run skills -- --write` og `npm run check` i `production` og prøv samme spørsmål i `brief` igjen. Behold privat materiale i det private repoet.
 
 ## Ferdigheter
 

@@ -8,6 +8,17 @@ Ved oppstart av en ny arkitektur, bruk [arbeidsplanen](ARCHITECTURE_START.md) og
 
 **Første bruk** er [Classic Evolution Concept](CLASSIC_EVOLUTION.md). Baby, Young og Adult skal vises sammen før eieren tar stilling til betalt arbeid. [Vekst i Studio](CLASSIC_GROWTH.md) viser fortsatt én v8 i tre aldersformer.
 
+## Arbeidsmåte for hvert forsøk
+
+Gjelder både Claude og ChatGPT. Start med den faktiske skissen, forrige beste versjon og relevante funn fra `npm run brief -- "oppgaven"`. Bevar originalen. Sjekk gjeldende oppdrag, filversjoner, åpne endringer og hvem som arbeider på dem. Skill generelle erfaringer fra mål og begrensninger som gjelder én kropp.
+
+1. **Beskriv feilen før du retter den.** Vis hvor den synes i spillstørrelse. Skriv en mulig årsak, en liten prøve og hva som vil avkrefte den. Ved en ny kropp beskriver du først særtrekket spilleren skal kjenne igjen.
+2. **Endre én ting om gangen.** Lås kamera, lys, bakke, målestokk og tidspunkt. Skjul én del om gangen før du endrer kroppen. Går haken i ett med skulderen, prøv å flytte hodet fram og å senke skulderpynten hver for seg. Mål hodeandelen på nytt før du vurderer å forstørre hodet. Sammenlign også en eventuell kombinasjon med originalen.
+3. **Se hva som faktisk hjelper.** Sammenlign omriss i 65 px, grå kropp uten og med deler, maling og spilllys i den rekkefølgen. Test både lik bildebredde og fast målestokk. Ved et visuelt valg får en uavhengig kontrollør blandede bilder uten din favoritt eller versjonsnavn. Vis den svakeste vinkelen. Behold forrige versjon ved uavklart gevinst.
+4. **Kontroller leveransen og før erfaringen videre.** Gjenta de berørte prøvene på nøyaktig den eksporten som skal leveres. Vis før og etter på mobil, med navn og tydelige markeringer som kan forstås i gråtoner. Oppgi det som gjenstår. Avslutt med [oppdatering og gjenfinning](#slik-oppdateres-praksisen).
+
+**Verktøy.** Sjekk [kilderegisteret](../knowledge/sources.json) og [hva som er prøvd](../knowledge/capabilities.json). Bruk prosjektets låste versjoner. Blender med `bpy` gir repeterbare bilder og formprøver. Bruk lokal Khronos glTF-Validator for format, Three.js for faktisk visning og Playwright for betjening i nettleser. Skill mellom nettleserprøve og fysisk telefon. Les Blender- og Three.js-eksemplene i registeret som faglige råd. Bruk avgrensede tester og uavhengig kontroll fra Superpowers. Hvis Context7 er godkjent og tilgjengelig, spør bare om offentlige API-er for riktig versjon. Behold private filer lokalt. Nye verktøy krever egen vurdering og fullmakt.
+
 ## Hvem kan gå videre?
 
 | Situasjon | Handling |
@@ -27,6 +38,10 @@ Vis også like brede, svarte silhuetter ved 65 piksler i blandet rekkefølge. Be
 
 ### 2. Gjør uttrykket byggbart
 
+**Målebilder og vurderingsbilder har ulike oppgaver.** Lag rett front, venstre profil, rett bak og høyre profil i 90° trinn rundt samme figur. Lås ortografisk kamera, høyde og fotlinje. Kontroller faktisk vinkel og hva mottakeren mener med venstre og høyre. En fil kalt «side» kan vise ryggen skrått. Sammenlign snute til halespiss i profil og bredde, hæler og symmetri forfra og bakfra. Bruk skråbilder i tillegg for dybde, blikk, overlapp og spillkamera.
+
+Har du en god 3D-kilde, lag referansene fra én justerbar kopi. Rett felles feil i den og lag hele settet på nytt. Ved sammenligning av to bildesett, vurder råmodell mot råmodell før reparasjon, deretter ferdig resultat mot ferdig resultat. Logg andre endringer i form, innstillinger og etterarbeid. Én generering kan ikke isolere effekten av kameravinkelen.
+
 Etter avklart retning lager vi fire samsvarende bilder **per ny kropp**. Forfra, venstre, bakfra og høyre. Samme målestokk, nøytral positur, parallell projeksjon og jevnt lys. Skill beina, strekk ut halen og gi luft mellom nakke, horn og halvåpne vinger. Vis munnlinje og øyne. En lett åpnet munn må prøves før den blir fast praksis.
 
 Tegn utskiftbare deler for seg med festet synlig. Vis også den bare halespissen uten flamme. Kontroller antall tær, vingefeste, farger og landemerker på tvers av vinklene. Se etter hæler bakfra, sjekk hvilke forbein som skal synes mellom bakbeina og sammenlign halens høyde med profilene. Match fotlinje og høyde uten å strekke bildet. Lagre fire kontrollerte filer samlet som én versjon per alder i Asset Pipeline. La en uavhengig kontrollør sammenligne mot originalarket i samme vinkel. Et familieportrett har bare én synsvinkel og kan ikke sendes direkte som fire referanser.
@@ -38,6 +53,8 @@ For Classic er utgangspunktet **Smart Mesh, Game Mode og 4K arbeidsoriginal**, s
 Sammenlign med beste tidligere kandidat i samme lys, vinkel og høyde. Vis også uten tekstur. Behold en god kropp med lokale feil som kan repareres. Hvis hodet, proporsjonene eller leddplasseringen er grunnleggende feil, gå tilbake til referansene før mer riggarbeid.
 
 ### 4. Reparer i Blender
+
+Kontroller først grensevolum, midtlinje og hvor nettet beholder detaljer ved forenkling. Etter flytting av hodet må soner for iris, lepper og tenner følge med. Sjekk feste mot den endelige huden, særlig der en del er fjernet. Bevar silhuetten ved å forenkle skjulte flater først. Gjenbruk målemetoden, og mål landemerker, segmenter og fester på nytt for hver kilde.
 
 Tell firkanter og trekanter i kildefilen før triangulering. Sjekk løse flater, sømmer og normalsretning. Mål åpningene og se på **begge** vingedukene fra siden. Glatt bulker lokalt. Bevar blikk, munnviker, kroppens volum og overgangen til potene. Se på nøyaktig hvilke trekanter som krysser hverandre under bøying. Like mange kryss kan skjule en ny feil.
 
@@ -61,20 +78,38 @@ Ved [kamp](COMBAT_MOTION.md) skilles kraft, mottatt skade og nederlag. Kontrolle
 
 ### 8. Prøv Species Creator
 
+Prøv alle delpar i nabosoner og de vanskeligste kombinasjonene samtidig. Sjekk kinn mot skulder ved åpen munn og skulder mot rygg. Skill tilsiktet feste i huden fra synlig gjennomslag. Prøv A → B → A og samme sluttvalg i motsatt rekkefølge. Sammenlign faktiske synlige deler, fester og farger. Mål tyngste gyldige kombinasjon med utstyr. [Classic-prøven](ARCHITECTURE_START.md#motprøve-på-voksen-classic) viste hvorfor faste antrekk alene gir for lite dekning.
+
 Én art har én oppskrift. Arkitektur og alder bestemmer passform. Prøv horn, rygg, vinger og hale med korte, normale og lange varianter. Test krumning og tykkelse, med og uten ring. Sjekk øyne og vingerot i ytterstillingene. Test en bar hale, aktiv effekt og slukking. [Delplanen](SPECIES_CREATOR.md) beskriver videre arbeid. En god prøve på Classic beviser bare Classic.
 
 Ved en levende haledel følger du [kontrollen av feste og flamme](CLASSIC_EVOLUTION.md#halefeste-for-neste-drage). Mål både festepunktet og den lengste delen som stikker inn i kroppen ved maksimal størrelse. Test effekten i bevegelse, uten effekt, ved lite liv og ved nederlag. Kontroller at originalen kan vises igjen.
 
 ### 9. Kontroller den leverte filen
 
-Kjør `npm run check` og ved 3D-eksport `npm run assets -- <privat mappe>`. Åpne selve eksporten i Playground. Sammenlign forrige versjon ved samme tidspunkt. Be en annen agent undersøke stil, teknikk og bevegelse på nøyaktig den leverte revisjonen. Ny endring gir ny kontroll. Oppgi hva som faktisk ble undersøkt og hva som gjenstår.
+Kjør `npm run check`. Åpne alle leverte GLB-filer på nytt, også lette utgaver. Kontroller format, akser, bakkenivå, mål, lukkede skall og normaler. Ved kontroll av sømmer kan du sveise sammenfallende posisjoner per del i en kontrollkopi med oppgitt toleranse. Bevar UV-sømmene i originalen. Kontroller også målerapporten dersom eksportskriptet kan fullføre med feil.
+
+| Kontroll | Hva må kunne etterprøves? |
+| --- | --- |
+| Ansikt og deler | Begge profiler, front og spillvinkel. Se lukket, halvåpen og åpen munn i begge retninger. Sjekk tenner, leppe, pupiller, strekk og vrengte flater også mellom ytterstillingene. |
+| Dekning | Før en oversikt over varianter, detaljnivåer og tilstander. Prøv bytter av nivå og farge. Skill funksjoner i viseren fra formnøkler og klipp i sluttfilen. |
+| Rigg | Kjør `npm run assets -- <privat mappe>` på riggede filer med rapport og åpne eksporten i Playground. For en statisk prøve oppgis riggkontrollen som gjenstående. Den kreves før registrering som rigget. |
+| Ytelse | Tell trekanter, filstørrelse, tekstur og faktiske tegnekall. Mål deleviser og sammensatt eksport separat. Oppgi skygger og testmiljø. Bruk [foreløpige budsjetter](ASSET_STANDARD.md#foreløpige-grenser). |
+| Gjentakelse | Ved endret byggeoppskrift, bygg fra tom mappe med egne midlertidige filer. Sammenlign mål og utseende. Identifiser hver vurdert fil med eget fingeravtrykk. |
+
+Sammenlign forrige versjon ved samme tidspunkt. Be en annen agent undersøke stil, teknikk og bevegelse på nøyaktig den leverte revisjonen. Ny endring gir ny kontroll. Oppgi hva som faktisk ble undersøkt og hva som gjenstår.
 
 Arkiver kilder, bilder, GLB og rapport privat etter [Smart Sync](SMART_SYNC.md). Følg [filstandarden](ASSET_STANDARD.md) og registrer vurdering med versjon og SHA-256. En konsepttegning har ingen GLB, rigg eller mobilmåling. Avslutt trinnet med en bildesammenligning og åpne spørsmål.
 
 ## Slik oppdateres praksisen
 
+**Begge assistentene gjør dette i hver modelleringsøkt.** Let etter nye funn ved hvert forsøk. Før også mislykkede grep som neste økt bør unngå. Ved gjentakelse av et kjent funn, oppdater eksisterende bevis hvis det tilfører noe. Bevar relevante moteksempler og tidligere avgrensninger. Ved ingen nye funn holder det å si hva som ble kontrollert i overleveringen.
+
+Bruk én stabil `id` per erfaring, dato, `kind` (`worked`, `failed` eller `trap`), `words` med vanlige norske og engelske søkeord, et kort råd i `lesson` og etterprøvbar sammenligning med begrensninger i `evidence`. Beskriv observasjon, endring og resultat. Hold originaler, detaljerte bevis, private oppdrag og eiersvar privat. Behold et enkeltfunn som en avgrenset observasjon til det finnes grunnlag for en felles regel.
+
 Ved ny erfaring fører den ansvarlige agenten dato, konkret observasjon, bevis og avgrensning i [erfaringsloggen](../knowledge/lessons.json). Velg søkeord for oppgaven. Sett `lives` til `dragon-references` for utforming og `dragon-rigging` for rigg og bevegelse. Bruk en dokumentsti når erfaringen hører til én konkret prøve. Kjør `npm run skills -- --write` i `production` og kontroller [den oppdaterte oversikten](DRAGON_PRODUCTION_LESSONS.md). `npm run check` varsler om utdaterte oppføringer. Begge assistentene får relevante erfaringer i senere oppgaver.
 
 Endrer funnet metoden, rett også det aktuelle trinnet og legg til en test som ville oppdaget feilen. Før beslutninger med opphav, oppdater NOW og be om ny kontroll i samme endring. En enkelt observasjon har avgrenset gyldighet. Bare eieren kan endre spillvisjon, kostnadsfullmakt og egne svar.
 
-**Overlevering per forsøk** · Oppgave og versjon · original og sammenligning · observert feil · endring · måleresultat og visuell vurdering · kontrollør · gjenstående risiko · neste handling.
+Prøv til slutt `npm run brief -- "kort søk med ord fra oppdraget"` på nytt. Bekreft at neste økt får riktig trinn og relevant erfaring. Hvis funnet mangler, juster søkeord eller plassering og gjenta kontrollene. Kontroller fersk hovedgren før sammenslåing slik at parallelle erfaringer bevares.
+
+**Overlevering per forsøk** · Oppgave og versjon · original og sammenligning · observert feil · endring · måleresultat og visuell vurdering · kontrollør · ny erfaring eller ingen nye funn · gjenstående risiko · neste handling.

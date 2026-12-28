@@ -2,6 +2,24 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "check-camera-axes",
+      "date": "2026-12-28",
+      "kind": "trap",
+      "words": ["side view", "sideprofil", "fire visninger", "multiview", "modellering", "Tripo"],
+      "lesson": "Se på selve vinkelen. Bruk rett front, begge profiler og bakside med 90° mellom som målegrunnlag. Behold skråbilder til å vurdere dybde og uttrykk.",
+      "evidence": "I ett kontrollert sett viste frontbildet både brystet og én kroppsside. Den ene sidefilen viste mye av ryggen. Filnavnene alene identifiserte dermed ingen rett profil. Effekten på kvaliteten til en ny råmodell er ikke målt.",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "check-export-coverage",
+      "date": "2026-12-28",
+      "kind": "trap",
+      "words": ["kjevetest", "detaljnivå", "LOD", "samme modell", "visningsfil", "eksport", "GLB"],
+      "lesson": "Sjekk hvilke varianter, nivåer og mellomstillinger prøven faktisk åpner. Last sluttfilen inn igjen og skill visningsfunksjoner fra det som følger med eksporten.",
+      "evidence": "I én prøve viste bildearket to av tre varianter, og kjeveprøven viste bare én ved 0° og 20°. Viseren brukte en egen formnøkkel mens de leverte modellene var statiske. Dette ble funnet ved lesing av oppskriften.",
+      "lives": "docs/DRAGON_PRODUCTION_STANDARD.md"
+    },
+    {
       "id": "architecture-growth-sheets",
       "date": "2026-12-28",
       "kind": "trap",

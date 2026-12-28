@@ -71,4 +71,6 @@ A jaw, a membrane or a second neck touches five places: the points in `data/rigs
 
 ## Before you say it is done
 
+Replay the exact export and compare it with the previous revision in matched side and three-quarter views. Separate viewer-only effects and shape keys from clips in the delivered file. Record new evidence in `knowledge/lessons.json`, update the relevant step of the shared standard when justified and run `npm run skills -- --write`. Repeat `npm run brief -- "<task>"` to check that the finding reaches the next session.
+
 `npm run check` and `npm run assets` are green, you have seen all pictures and every clip, and an independent reviewer has checked the exported file against the concept sheet and any previous version. Record the AI decision and evidence for this exact file. Respect owner overrides. Follow the three-attempt rule in `AGENTS.md`. Add `--manifest data/assets.json` only for files that are to be kept, and store those in the private repository.

@@ -19,7 +19,7 @@ const score = (task: string, words: string[]) => {
 // An architecture name alone says little about a specific fix. Keep those
 // lessons when someone asks about the body itself, e.g. "What do we know about X?".
 const bodyNames = new Set(bodies.list.map((b) => b.id))
-const generic = new Set(['test', 'kontroll', 'check', 'ferdig'])
+const generic = new Set(['test', 'kontroll', 'check', 'ferdig', 'front', 'side'])
 
 /** More than three skills at once helps less than two or three, so three is the most. */
 export function route(

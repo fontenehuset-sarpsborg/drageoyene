@@ -38,7 +38,11 @@ if (task) {
   for (const s of found.skills)
     console.log(`  .agents/skills/${s.name}/SKILL.md  (${s.status}, ${s.lines} lines)`)
   const standard = 'production/docs/DRAGON_PRODUCTION_STANDARD.md'
-  if (docs.delete(standard)) console.log(`\nFollow ${standard} and record new findings with evidence.`)
+  if (docs.delete(standard)) {
+    console.log(`\nFollow ${standard} before modelling. Compare one change at a time with the original.`)
+    console.log('Record new findings with evidence in production/knowledge/lessons.json.')
+    console.log('Update changed steps. In production run npm run skills -- --write and npm run check.')
+  }
   if (docs.size) console.log(`\nOpen only if you need more:\n${[...docs].map((d) => `  ${d}`).join('\n')}`)
   if (found.lessons.length) {
     console.log('\nWe have learned:')

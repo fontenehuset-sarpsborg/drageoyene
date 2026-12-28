@@ -1,10 +1,10 @@
 ---
 name: dragon-references
-description: Make reference pictures of a Dragon Isles dragon from four sides, review them independently, and turn them into a 3D model at Tripo. Use when a new or changed dragon body, head, wing or other part is to be designed, drawn, generated or fetched, or when somebody mentions the concept sheet, Tripo or credits.
+description: Design, model, compare and refine Dragon Isles dragons. Use when creating references or meshes, revising an existing model, checking silhouettes, parts, textures or LODs, or working with the concept sheet, Tripo or credits.
 metadata:
   status: experimental
   area: dragons
-  triggers: "drageproduksjon, dragon production, produksjonsstandard, stilark, concept sheet, evolution concept, species creator, dragedel, delbibliotek, lag deler, bytt deler, nye deler, dragon parts, tekstur, texture, tail tip, referanse, dragebilde, bilde av classic, bilder av classic, bilder av en drage, bilde av en drage, bilde av drage, 3d prosess, 3d model, aldersmodell, lag en drage, bygg en drage, lag drager, tegn en drage, classic evolution, draw a dragon, make a dragon, design a dragon, dragon design, create a dragon, build a dragon, model a dragon, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, øye, øyne, blikk, eye, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
+  triggers: "modellering, modellere, modellér, modeller en, modeller drage, modeller drake, lag en drake, modelling, modeling, samme modell, forbedre modellen, dragemodell, ny drake, videreutvikle modellen, 3d skulpt, skulpter, sculpt, retopolog, lod, fire visninger, sideprofil, side view, rett fra siden, skråvisning, silhuett, multiview, multi view, character model, head shape, modell av, drageproduksjon, dragon production, produksjonsstandard, stilark, concept sheet, evolution concept, species creator, dragedel, delbibliotek, lag deler, bytt deler, nye deler, dragon parts, tekstur, texture, tail tip, referanse, dragebilde, bilde av classic, bilder av classic, bilder av en drage, bilde av en drage, bilde av drage, 3d prosess, 3d model, aldersmodell, lag en drage, bygg en drage, lag drager, tegn en drage, classic evolution, draw a dragon, make a dragon, design a dragon, dragon design, create a dragon, build a dragon, model a dragon, konseptark, i stil, stilen, tegn, tripo, meshy, kreditt, generer, ny drage, nye drager, ny kropp, ny modell, nye modeller, ny wyvern, ny serpent, ny sprite, ny arkitektur, nye vinger, nytt hode, hode, horn, øye, øyne, blikk, eye, design av drage, designe drage, design en drage, reference, concept, new dragon, new model, generate"
   docs: "production/docs/DRAGON_PRODUCTION_STANDARD.md production/docs/DESIGN_BIBLE.md production/docs/DRAGON_FACTORY.md"
   norsk: "Lage referansebilder av en drage, få en uavhengig vurdering og gjøre dem om til en 3D-modell."
   evidence: "Classic, Titan v2 and Strider, 25 December 2026. The first round was rejected as too far from the sheet, the second was approved."
@@ -16,6 +16,8 @@ metadata:
 
 Follow [Dragon Production Standard](../../../production/docs/DRAGON_PRODUCTION_STANDARD.md) at the start of dragon work. Compare Baby, Young and Adult together before preparing individual views. An independent review is an AI assessment. Before another asset can build on this one, check the current owner decision for the exact version and content in Asset Pipeline. Confirm any paid scope and price with the owner separately.
 
+Run `npm run brief -- "<task>"` in `production/`. Apply the standard's modelling checks to the current revision. Compare one change at a time against the preserved original. At handover record new evidence in `production/knowledge/lessons.json`, update the affected step if justified, then run `npm run skills -- --write` and `npm run check` in `production/`.
+
 ## 1. Look before you draw
 
 All paths and commands here are from the root of the repository.
@@ -26,7 +28,7 @@ Write down the ten largest differences between the sheet and your picture. Fix t
 
 ## 2. What the pictures must show
 
-- Front, left, back and right. Same scale, 1024 px, plain ground, no perspective.
+- Front, left, back and right at 90° intervals. Same pose, scale, 1024 px, plain ground, orthographic camera. Inspect the actual views and confirm the side convention of the destination. Keep three-quarter views separately for depth, expression and gameplay checks.
 - All feet flat on the ground, legs apart, tail stretched out. A serpent lies straight. The bones make the coil.
 - Wings half open and clear of the body. Air between mane, horns and wing root. On Titan and Strider they had grown together, and it cost 141 and 248 cut faces.
 - Keep the mouth seam readable and eyes large and facing forward. Try a small opening as a separate experiment before making it standard.
