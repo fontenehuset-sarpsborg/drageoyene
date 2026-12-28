@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "classic-jewelry-hangers",
+      "date": "2026-12-28",
+      "kind": "worked",
+      "words": ["smykker", "horn", "anheng", "kjede", "feste", "bevegelse"],
+      "lesson": "Kontroller opphenget både med og uten en egen halspryd. Mål kontakt med kjedet fra siden i bevegelse. På krumme horn må hengende pynt gå klar av hornspissen ved ytterstillingene.",
+      "evidence": "Stjernebro traff spissen på værehorn før ringene ble flyttet langs buen. Det tynne kjedet hadde en glippe mot anhenget. Etter nytt feste var det kontakt i 99 prøver med tynt kjede og 336 med valgt halspryd. Se apps/classic-jewelry/README.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "classic-foot-finish-samplers",
       "date": "2026-12-28",
       "kind": "worked",

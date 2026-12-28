@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-28 · Virket · Kontroller opphenget både med og uten en egen halspryd. Mål kontakt med kjedet fra siden i bevegelse. På krumme horn må hengende pynt gå klar av hornspissen ved ytterstillingene.</summary>
+<p>Stjernebro traff spissen på værehorn før ringene ble flyttet langs buen. Det tynne kjedet hadde en glippe mot anhenget. Etter nytt feste var det kontakt i 99 prøver med tynt kjede og 336 med valgt halspryd. Se apps/classic-jewelry/README.md.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Virket · Tell aktive teksturer med skygge på og med separate kart for tre kroppsformer. Del ett skjellkart når det er det samme. Pakk like detaljkart for horn, manke og rygg i én tabell når alle kroppskartene trengs.</summary>
 <p>Classic med én skygge brukte først 17 teksturplasser i fragmentprogrammet. Etter endringen brukte den 15 med separate kart og 13 i visningen. Målt i WebGL 2 i Chromium. Fysisk mobil gjenstår. Se apps/classic-foot-finish/README.md.</p>
 </details>
