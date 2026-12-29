@@ -1,9 +1,7 @@
 # Nå
-
 Oppdatert 29. desember 2026. Høyst 80 linjer. Git har historikken.
 
 ## Der vi er
-
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md). [Dragon Production Standard 1.1](docs/DRAGON_PRODUCTION_STANDARD.md) gjelder for begge assistentene. Finn råd om form, fester, avbrudd og samtidige bygg med `npm run brief -- "oppgaven"` i production.
 Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte voksne Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
 ## Sist levert

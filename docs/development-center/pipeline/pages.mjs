@@ -1,5 +1,7 @@
 // Asset Pipeline: the list, the import, one model, the comparison and the
 // architectures. Loaded only when one of them is opened.
+import {board} from './board.mjs'
+import {families} from './milestones.mjs'
 import {state,el,fill,tag,head,block,facts,date,choices,multi,field,sheet,said,dial} from '../ui.mjs'
 import {studio,megabytes,isShared,fetchFile,syncBar,quietSync} from '../studio.mjs'
 import {loadEngine} from '../assets.mjs'
@@ -108,10 +110,12 @@ function fromGame(ws,done){
 // ---- The list -------------------------------------------------------------
 const view={q:'',cat:'',status:'',archived:false}
 const open=r=>{location.hash='#modell/'+r.asset.id}
-export function pipeline(params){
+export function pipeline(params,id){
   const views=params?.get('views')
   if(views)return [head('Modellreferanser'),page(ws=>[back('#pipeline','Asset Pipeline'),turnaroundPage(ws,views),syncBar(ws)])]
-  return [head('Asset Pipeline','Alle 3D-modeller på vei mot spillet, fra første fil til din godkjenning.'),page(ws=>{
+  const plan=families.find(p=>p.id===id)
+  if(plan)return board(plan,params?.get('age'))
+  return [...board(),el('h2',{id:'ap-library',tabindex:-1},'Modellbibliotek'),page(ws=>{
     const refs=el('div'),grid=el('div',{class:'mood'}),count=el('p',{class:'count',role:'status'})
     const done=out=>{if(out.length===1)open(out[0]);else draw()}
     function draw(){

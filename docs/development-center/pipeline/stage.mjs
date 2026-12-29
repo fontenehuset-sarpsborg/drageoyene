@@ -1,0 +1,159 @@
+// Use the same GLB reader, verified private storage and one shared WebGL
+// inspector as Playground. Looking at a file must never register or approve it.
+import {el,fill,player} from '../ui.mjs'
+import {loadEngine} from '../assets.mjs'
+import {studio,connection,lockedConnection,openConnection} from '../studio.mjs'
+import {github} from '../sync.mjs'
+import {verify,privateFile} from '../production/registry.mjs'
+import {inspector} from './intake.mjs'
+import {ages,title,forStage} from './milestones.mjs'
+
+const actions=[
+  ['Uttrykk',{idle:'Hvile',curious:'Nysgjerrig',startle:'Skvett',shift:'Vektskifte',flare:'Vis krage',gape:'Gap',neck:'Nakkebevegelse',tail:'Haleslag',sleep:'Søvn'}],
+  ['På bakken',{walk:'Gange',turn:'Vending',lift:'Løft',bite:'Bitt',strike:'Angrep',flap:'Vingeslag'}],
+  ['I luft og vann',{takeoff:'Avgang',flight:'Flyging',hover:'Sveving',glide:'Glideflukt',landing:'Landing',rise:'Stig',swim:'Svøm',settle:'Ned igjen'}],
+  ['Serie',{wyvern:'Hele serien'}]
+]
+const button=(label,onclick,props={})=>el('button',{type:'button',onclick,...props},label)
+export function sketch(p,age,card=false){
+  const i=p.stages.indexOf(age),cuts=[0,...p.cuts,100],left=cuts[i],span=cuts[i+1]-left
+  const [top,end]=p.crops[i],ratio=p.ratio*span/(end-top)
+  const img=el('img',{src:'production/families/'+p.id+'.webp?v=2',loading:card?'lazy':'eager',decoding:'async',
+    alt:card?'':title(p)+' · '+ages[age]+' · '+p.views[age],
+    style:'width:'+10000/span+'%;margin-left:'+(-100*left/span)+'%;transform:translateY(-'+top+'%)'})
+  const frame=el('div',{class:'ap-crop',style:'--shape:'+ratio},img)
+  img.onerror=()=>fill(frame,el('p',{},p.views[age]))
+  return el('div',{class:'ap-sketch'},frame)
+}
+
+// A serpent is modelled straight. Measure the actual resting coil before
+// fitting the camera. The mixer still owns every subsequent pose.
+function coil(source){
+  const pose=source.clips.find(c=>c.name==='idle')
+  for(const t of pose?.tracks||[]){
+    const [name,property]=t.name.split('.')
+    if(['quaternion','scale','position'].includes(property))source.root.getObjectByName(name)?.[property]?.fromArray(t.values)
+  }
+  source.root.updateMatrixWorld(true)
+}
+
+function controls(box,p,state){
+  const clips=box.clips(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const row=el('div',{class:'ap-choices'})
+  const sides=p.id==='sprite'?['right','front','left']:['front','right','back']
+  const views=[['threequarter','Skrått'],[sides[0],'Profil'],[sides[1],'Rett på'],[sides[2],'Motsatt side'],['top','Ovenfra']]
+  if(box.canFocusFace())views.push(['face','Ansikt'])
+  const angle=el('select',{'aria-label':'Kameravinkel',onchange:()=>reset()},views.map(([k,n])=>el('option',{value:k},n)))
+  function reset(){
+    box.view(angle.value)
+    if(angle.value==='threequarter')box.zoom(p.id==='classic'||p.id==='wyvern'?1.12:1.06)
+  }
+  const field=(name,node)=>el('label',{},el('span',{},name),node)
+  const bottom=el('div',{class:'ap-playback'})
+  if(clips.length){
+    const select=el('select',{'aria-label':'Animasjon'})
+    const remaining=new Set(clips)
+    for(const [group,items] of actions){
+      const children=Object.entries(items).filter(([key])=>remaining.delete(key)).map(([key,name])=>el('option',{value:key},key==='walk'&&p.id==='serpent'?'Åle':name))
+      if(children.length)select.append(el('optgroup',{label:group},children))
+    }
+    for(const name of remaining)select.append(el('option',{value:name},name))
+    select.value=clips.includes(state.clip)?state.clip:clips.includes('idle')?'idle':clips[0]
+    const speed=el('select',{'aria-label':'Hastighet',onchange:()=>{state.speed=Number(speed.value);box.speed(state.speed)}},
+      [.25,.5,1,1.5].map(x=>el('option',{value:x,selected:x===state.speed},String(x).replace('.',',')+'×')))
+    const set=()=>{state.clip=select.value;box.clip(state.clip);box.play(!paused)}
+    set();box.speed(state.speed);select.onchange=set
+    row.append(field('Animasjon',select),field('Fart',speed))
+    bottom.append(player(box,()=>box.seconds()))
+  }else row.append(el('p',{class:'ap-muted'},'3D-modell uten animasjoner.'))
+  row.append(field('Kamera',angle),button('Sentrer',reset))
+  reset()
+  return [row,bottom]
+}
+
+export function preview(p,initial,request){
+  const stage=el('div',{class:'ap-stage'}),tools=el('div',{class:'ap-tools'})
+  const note=el('div',{class:'ap-note',role:'status'}),actions=el('div',{class:'ap-links'})
+  const tabs=el('div',{class:'ap-ages',role:'group','aria-label':'Alder'})
+  const hold={clip:'idle',speed:1}
+  let mine=0,owner,age=p.stages.includes(initial)?initial:p.stages.at(-1),catalogue
+  const root=el('div',{class:'ap-preview'},tabs,stage,note,tools,actions)
+  function close(){
+    ++mine
+    if(owner&&stage.contains(owner.el))owner.close()
+    owner=null
+  }
+  addEventListener('hashchange',close,{once:true})
+  function fallback(text,m){
+    fill(note,text)
+    if(!m)return
+    const locked=lockedConnection()
+    if(locked||connection())actions.append(button(locked?'Lås opp 3D':'Prøv 3D igjen',()=>show(age,{unlock:!!locked})))
+    else actions.append(el('a',{class:'button',href:'#lagring'},'Koble til 3D'))
+    const input=el('input',{type:'file',hidden:true,accept:'.glb',onchange:()=>{if(input.files?.[0])show(age,{local:input.files[0]})}})
+    actions.append(input,button('Velg GLB-fil',()=>input.click()))
+  }
+  async function show(selected,{unlock=false,local}={}){
+    close();age=selected
+    const token=mine,active=()=>mine===token&&root.isConnected
+    const m=forStage(p.id,age,catalogue),label=title(p)+' · '+ages[age]
+    for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.value===age))
+    fill(stage,sketch(p,age));fill(tools);fill(actions)
+    if(!m){fallback('Stilreferanse · '+ages[age]+' har ingen 3D-modell ennå.');return}
+    fill(note,'Stilreferanse · Åpner '+label+' i 3D …')
+    let opened,reader,passed=false,invalid=false
+    try{
+      if(unlock)await openConnection()
+      if(!active())return
+      const ws=local?null:await studio()
+      if(!active())return
+      const cached=local||await ws.file(m.file.sha256)
+      let blob=cached
+      if(!active())return
+      if(!blob){
+        const c=connection()
+        if(!c){fallback('Stilreferanse · 3D-filen ligger i den private mappen.',m);return}
+        blob=await privateFile(github(c.repo,c.key),m.entry||{architecture:p.id,stage:age,variant:'base',version:m.label==='v1'?1:null,file:m.file})
+        if(!active())return
+      }
+      invalid=true
+      await verify({...m,version:m.entry?.version||1,label},blob)
+      invalid=false
+      if(!active())return
+      if(ws&&!cached)await ws.keepFile(m.file.sha256,blob).catch(()=>{})
+      if(!active())return
+      reader=await (await loadEngine()).openFiles()
+      if(!active())return
+      opened=await reader.openModel(blob,'x.glb',new Map())
+      if(!active())return
+      if(p.id==='serpent')coil(opened)
+      const box=await inspector()
+      if(!active())return
+      owner=box
+      fill(stage,el('div',{class:'screen'},box.el))
+      const wrong=box.show([{source:{type:'file',...opened},name:'',rigHash:m.file.sha256}],{syncPhase:true})
+      passed=true
+      if(wrong.length)throw Error('3D')
+      box.settings({light:'game',background:'dark',textures:true,ground:true,same:true,wireframe:false,box:false,bones:false,projection:'perspective'})
+      box.el.querySelector('canvas')?.setAttribute('aria-label',label+' i 3D')
+      fill(tools,controls(box,p,hold))
+      fill(note,'3D · '+m.label+' · Dra for å snu')
+    }catch{
+      if(!active())return
+      close()
+      fill(stage,sketch(p,age));fill(tools)
+      fallback('Stilreferanse · '+(invalid?'Filen stemmer ikke med denne versjonen.':'Kunne ikke åpne 3D. Kontroller tilgang og nett.'),m)
+    }finally{if(opened&&!passed)reader.dispose(opened.root)}
+  }
+  for(const key of p.stages){
+    tabs.append(button(ages[key],()=>show(key),{value:key,'aria-pressed':key===age}))
+  }
+  queueMicrotask(()=>{if(root.isConnected)show(age)})
+  request.then(next=>{
+    if(!root.isConnected||!next)return
+    const old=forStage(p.id,age,catalogue)
+    catalogue=next
+    if(forStage(p.id,age,catalogue)?.file.sha256!==old?.file.sha256)show(age)
+  })
+  return root
+}

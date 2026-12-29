@@ -150,3 +150,32 @@ test('parking takes three tries and either kind of failed check, private choices
     assert.equal(after.get(key(approved)).comment,'Se på nytt.')
   }
 })
+
+import {families,progress,forStage} from '../docs/development-center/pipeline/milestones.mjs'
+
+test('Each architecture has its own denominator, six additional shapes and a 100 point ceiling',()=>{
+  assert.deepEqual(families.map(f=>f.id).sort(),plans.list.map(f=>f.id).sort())
+  for(const p of families){
+    const row=progress(p)
+    assert.equal(row.names.length,6)
+    assert.equal(row.steps.reduce((n,s)=>n+s.weight,0),100)
+    assert.equal(row.steps.at(-1).weight,12)
+    assert.equal(row.steps.find(s=>s.label==='Grunnformer').max,12*p.slots.length)
+    for(const age of p.stages){
+      const m=forStage(p.id,age)
+      if(m){assert.match(m.file.sha256,/^[0-9a-f]{64}$/);assert.ok(m.file.bytes>0)}
+    }
+  }
+  const mech=families.find(p=>p.id==='mech')
+  assert.deepEqual(mech.stages,['adult'])
+  assert.equal(forStage('mech','baby'),undefined)
+  const m={architecture:'mech',file:{sha256:'0'.repeat(64),bytes:123},stage:'adult',variant:'base',version:1,clips:Array.from({length:11},(_,i)=>({name:'clip'+i}))}
+  const registry={current:[m]}
+  const full={signature:2,base:72,creator:3,surface:3,checks:[true,true,true],baseIds:['original']}
+  assert.equal(progress(mech,registry,full).percent,88)
+  assert.equal(progress(mech,registry,{...full,extraIds:['original','b','b','c','d','e']}).percent,96)
+  full.extraIds=['a','b','c','d','e','f']
+  assert.equal(progress(mech,registry,full).percent,100)
+  assert.equal(progress(mech,registry,{...full,base:71}).percent,99)
+  assert.equal(progress(mech,registry,{...full,base:0}).percent,85)
+})
