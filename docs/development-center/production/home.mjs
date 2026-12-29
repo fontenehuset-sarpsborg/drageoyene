@@ -13,6 +13,9 @@ const action=(link,text)=>el('a',{class:'button gold',href:link},text)
 const growthTask=(c,m)=>isClassic(m)&&!c.unmatched&&!c.separate&&/2\.14|vekst|Baby.*Young/i.test(c.heading)
 const familyTile=()=>tile('familier','Arkitekturer','inspiration','Se og kommenter alle aldrene')
 const creatorTile=()=>tile('creator','Dragon Creator','assets','Bygg din egen Classic')
+const wyvernTrials=()=>el('div',{class:'rig-links'},
+  el('a',{class:'rig-link',href:'production/wyvern.html'},glyph('progression'),el('span',{},el('strong',{},'Wyvern · mobiltest'),el('small',{},'Ti drager i flukt · 48 s eller 5 min'))),
+  el('a',{class:'rig-link',href:'production/wyvern.html#horn'},glyph('assets'),el('span',{},el('strong',{},'Månesigd'),el('small',{},'Prøv Classic-horn på tre aldre'))))
 const growthTile=()=>tile('classic/vekst','Vekst 2.14','progression','Baby · Young · Adult')
 const back=()=>el('a',{class:'back',href:'#oversikt'},'‹ Oversikt')
 function item(m,d){
@@ -55,7 +58,7 @@ function overview(c,d,ws){
 }
 function factory(c,d){
   const groups=Array.from(c.bodies,([id,name])=>({id,name,items:c.current.filter(m=>m.architecture===id)}))
-  return [back(),el('h1',{},'Dragon Factory'),familyTile(),creatorTile(),
+  return [back(),el('h1',{},'Dragon Factory'),familyTile(),creatorTile(),wyvernTrials(),
     el('p',{class:'fine'},groups.filter(g=>g.items.length).length+' av '+groups.length+' kroppstyper har riggede modeller. Hver rad viser siste aktive versjon.'),
     el('div',{class:'rig-list'},c.current.map(m=>item(m,d))),
     el('details',{},el('summary',{},'Uten registrert rigg'),el('p',{},groups.filter(g=>!g.items.length).map(g=>g.name).join(', ')||'Alle har en rigg.')),
@@ -103,7 +106,7 @@ export function productionPage(mode,q){
       if(c.cached)void live.tick(true).catch(()=>{})
       addEventListener('hashchange',()=>{off();live.stop();unsubscribe();auto.watch.delete(watch)},{once:true})
     }catch{
-      fill(box,el('h1',{},'Dragon Factory'),mode!=='review'&&familyTile(),mode!=='review'&&creatorTile(),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
+      fill(box,el('h1',{},'Dragon Factory'),mode!=='review'&&familyTile(),mode!=='review'&&creatorTile(),mode==='factory'&&wyvernTrials(),el('p',{role:'alert'},'Kunne ikke lese drageoversikten. Sjekk nettet og prøv igjen.'),
         el('div',{class:'actions'},el('button',{onclick:load},'Prøv igjen'),el('a',{href:'#arkiv'},'Åpne arkivet')))
     }
   }
