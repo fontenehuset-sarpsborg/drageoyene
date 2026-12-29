@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Fallgruve · Prøv en delt hornform på hver alder. Mål hele randen nederst ved korteste valg, selv når midten sitter inne. Kontroller også åpningen mellom spissene forfra.</summary>
+<p>Månesigd fra Classic viste en del av bunnkanten på Baby og voksen Wyvern. Et dypere feste løste det i prøven med tre aldre, tre kroppsformer og tre høyder. Se docs/PART_FITTING.md.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Prøv alle materialer med samme farger i nærbilde. Sjekk så hele dragen med standardfargene i liten størrelse. Bruk form eller større fargeforskjell når overflatene ser like ut.</summary>
 <p>På tre balanserte Wyvern-aldre ga tolv overflater målbare forskjeller på ni former i nærbilder med felles palett. Ved 65 piksler lignet Perlemor og Månestein på Baby. Ti drager fikk 24 tegnekall med begge oppsett i nettleseren. Telefonmåling gjenstår.</p>
 </details>
