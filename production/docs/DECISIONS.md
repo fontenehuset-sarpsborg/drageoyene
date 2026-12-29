@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Dragon Production Standard 1.1 · 29. desember 2026
+
+Eieren ba om en oppdatert arbeidsmåte og kontroll av Wyvern. ChatGPT har samlet erfaringer fra to kroppsbygg i [standarden](DRAGON_PRODUCTION_STANDARD.md). Begge assistentene skal kunne finne dem ved oppstart. [Wyvern-prøven](WYVERN_AUDIT.md) skiller observasjoner på de leverte filene fra forsøk på kopier. Modellvalg og eiersvar står uendret.
+
 ## Ett utviklingsrepo · 29. desember 2026
 
 Eieren ba om ny gjennomgang og gjennomføring av samlingsplanen. Claude og ChatGPT fortsetter i [drageoyene](REPOSITORY.md). ChatGPT beholder den private lagringen og eksisterende adresser. PR #80 samlet Creator og Classic. Den erstatter en ny fletting av utkastene. Den gamle spillkoden forblir fryst. Ingen endring av spillregler, modeller eller eiersvar.

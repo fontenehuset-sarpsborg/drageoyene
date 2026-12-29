@@ -5,6 +5,36 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Avklar proporsjonene på én figur, ta så alle fire bildene. Sammenlign skisse, råform og ferdig modell hver for seg.</summary>
+<p>I en blind sammenligning av en voksen kropp ble den nye utgaven valgt på fem av fem ark fra 65 pikslers omriss til fargelagt hode. Flere grep ble endret samtidig. Vi vet derfor ikke hvor mye kameravinkelen bidro.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Mislyktes · Sammenlign delen mot omrisset i skissen selv om den tekniske prøven går gjennom. Tegn den på nytt hvis reparasjonen beholder feil form.</summary>
+<p>En hul halefinne bestod kontrollen, men så ut som en skål. Fylling ga soppform. En ny kontur med to spisser og en ribbe fulgte skissen i den visuelle prøven.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Fallgruve · Kontroller at målingen ser flatene. Prøv så en kjent feil på en kopi og bekreft at utslaget forsvinner når feilen fjernes.</summary>
+<p>En prøve av ni par mellom skulder og rygg hoppet over alle punktene som skjult. En flyttet plate avslørte feilen. Ny avstandsmåling fant fem kryss. Wyvern-prøven fant også alle de 18 påførte feilene.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Virket · Gi samtidige bygg hver sin tomme arbeidsmappe. Sammenlign avtrykket til hver fil i begge leveranser.</summary>
+<p>To bygg brukte samme mellomfil og ett stoppet. Etter adskillelse var alle elleve modellfiler parvis like. På Wyvern ble bare den ferdige hornviseren pakket to ganger med samme resultat.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Fallgruve · Bytt til hvile med åpen munn. Sammenlign kjeven og innsiden av munnen i aller første bilde med uavbrutt bitt.</summary>
+<p>Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. I avbruddsprøven ved 31 prosent gikk alle kjevevinklene til null på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Fallgruve · Se samme svev med og uten del i profil og skrått. Mål om delen øker tiden foran øyet og kontroller deretter et bilde.</summary>
+<p>Ved vanlig størrelse dekket Håndskjold et målepunkt i profilen til Young i åtte ekstra stillinger av 59. Forfra og ved 45 grader fant vi ingen ekstra treff. Dette sier ikke at hele øyet forsvant.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Prøv en delt hornform på hver alder. Mål hele randen nederst ved korteste valg, selv når midten sitter inne. Kontroller også åpningen mellom spissene forfra.</summary>
 <p>Månesigd fra Classic viste en del av bunnkanten på Baby og voksen Wyvern. Et dypere feste løste det i prøven med tre aldre, tre kroppsformer og tre høyder. Se docs/PART_FITTING.md.</p>
 </details>

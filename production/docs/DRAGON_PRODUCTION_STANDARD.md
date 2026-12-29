@@ -1,6 +1,6 @@
-# Dragon Production Standard 1.0
+# Dragon Production Standard 1.1
 
-Felles arbeidsmåte for Claude og ChatGPT i Dragon Isles. Gjelder fra 26. desember 2026. [Eierens beslutninger](DECISIONS.md) og [fullmakten](AUTOMATION.md) gjelder foran arbeidsmetoden.
+Felles arbeidsmåte for Claude og ChatGPT i Dragon Isles. Versjon 1.1 fra 29. desember 2026. [Eierens beslutninger](DECISIONS.md) og [fullmakten](AUTOMATION.md) gjelder foran arbeidsmetoden.
 
 **Start med beslutningen som skal tas.** Les «Arbeidsmåte for hvert forsøk» ved all modellering, også når du bare endrer en del. På en eldre arbeidsgren, sjekk siste felles praksis på `main` uten å overskrive pågående arbeid. Finn siste versjon, oppdrag og forsøk i [NOW](../NOW.md). Åpne [det faktiske stilarket](../../docs/lab/ember/concept.webp) og [stilreglene](DESIGN_BIBLE.md). Kjør `npm run brief -- "oppgaven"` i `production`. For en endring på en eksisterende drage, gå til berørt trinn og gjenta prøvene som endringen påvirker.
 
@@ -16,6 +16,8 @@ Gjelder både Claude og ChatGPT. Start med den faktiske skissen, forrige beste v
 2. **Endre én ting om gangen.** Lås kamera, lys, bakke, målestokk og tidspunkt. Skjul én del om gangen før du endrer kroppen. Går haken i ett med skulderen, prøv å flytte hodet fram og å senke skulderpynten hver for seg. Mål hodeandelen på nytt før du vurderer å forstørre hodet. Sammenlign også en eventuell kombinasjon med originalen.
 3. **Se hva som faktisk hjelper.** Sammenlign omriss i 65 px, grå kropp uten og med deler, maling og spilllys i den rekkefølgen. Test både lik bildebredde og fast målestokk. Ved et visuelt valg får en uavhengig kontrollør blandede bilder uten din favoritt eller versjonsnavn. Vis den svakeste vinkelen. Behold forrige versjon ved uavklart gevinst.
 4. **Kontroller leveransen og før erfaringen videre.** Gjenta de berørte prøvene på nøyaktig den eksporten som skal leveres. Vis før og etter på mobil, med navn og tydelige markeringer som kan forstås i gråtoner. Oppgi det som gjenstår. Avslutt med [oppdatering og gjenfinning](#slik-oppdateres-praksisen).
+
+**Nytt i 1.1.** Avklar formen i én figur før de fire visningene. Tegn om en feil silhuett før småreparasjoner. Prøv avbrutte bevegelser og synlige festekanter. Vis at en kontroll oppdager en kjent feil, og bygg parallelt i adskilte mapper. Se [prøven på Wyvern](WYVERN_AUDIT.md).
 
 **Verktøy.** Sjekk [kilderegisteret](../knowledge/sources.json) og [hva som er prøvd](../knowledge/capabilities.json). Bruk prosjektets låste versjoner. Blender med `bpy` gir repeterbare bilder og formprøver. Bruk lokal Khronos glTF-Validator for format, Three.js for faktisk visning og Playwright for betjening i nettleser. Skill mellom nettleserprøve og fysisk telefon. Les Blender- og Three.js-eksemplene i registeret som faglige råd. Bruk avgrensede tester og uavhengig kontroll fra Superpowers. Hvis Context7 er godkjent og tilgjengelig, spør bare om offentlige API-er for riktig versjon. Behold private filer lokalt. Nye verktøy krever egen vurdering og fullmakt.
 
@@ -40,6 +42,8 @@ Vis også like brede, svarte silhuetter ved 65 piksler i blandet rekkefølge. Be
 
 **Målebilder og vurderingsbilder har ulike oppgaver.** Lag rett front, venstre profil, rett bak og høyre profil i 90° trinn rundt samme figur. Lås ortografisk kamera, høyde og fotlinje. Kontroller faktisk vinkel og hva mottakeren mener med venstre og høyre. En fil kalt «side» kan vise ryggen skrått. Sammenlign snute til halespiss i profil og bredde, hæler og symmetri forfra og bakfra. Bruk skråbilder i tillegg for dybde, blikk, overlapp og spillkamera.
 
+Finn først forholdet mellom hode, kjeve, hals og bryst i én arbeidsfigur. Se den i profil og spillvinkel før du binder formen til fire bilder. Gjem løse deler og sjekk om uttrykket holder. Endres flere ting samtidig, oppgi hva som fortsatt er en antakelse.
+
 Har du en god 3D-kilde, lag referansene fra én justerbar kopi. Rett felles feil i den og lag hele settet på nytt. Ved sammenligning av to bildesett, vurder råmodell mot råmodell før reparasjon, deretter ferdig resultat mot ferdig resultat. Logg andre endringer i form, innstillinger og etterarbeid. Én generering kan ikke isolere effekten av kameravinkelen.
 
 Etter avklart retning lager vi fire samsvarende bilder **per ny kropp**. Forfra, venstre, bakfra og høyre. Samme målestokk, nøytral positur, parallell projeksjon og jevnt lys. Skill beina, strekk ut halen og gi luft mellom nakke, horn og halvåpne vinger. Vis munnlinje og øyne. En lett åpnet munn må prøves før den blir fast praksis.
@@ -53,6 +57,8 @@ For Classic er utgangspunktet **Smart Mesh, Game Mode og 4K arbeidsoriginal**, s
 Sammenlign med beste tidligere kandidat i samme lys, vinkel og høyde. Vis også uten tekstur. Behold en god kropp med lokale feil som kan repareres. Hvis hodet, proporsjonene eller leddplasseringen er grunnleggende feil, gå tilbake til referansene før mer riggarbeid.
 
 ### 4. Reparer i Blender
+
+**Er omrisset riktig?** En tett og hel modell kan fortsatt ha feil form. Følg kanten fra feste til spiss mot skissen. Prøv lokal reparasjon ved en defekt i riktig form. Hvis en fold fortsatt gir feil omriss eller antall spisser, tegn delen om på en kopi og sammenlign i grått før mer arbeid på malingen.
 
 Kontroller først grensevolum, midtlinje og hvor nettet beholder detaljer ved forenkling. Etter flytting av hodet må soner for iris, lepper og tenner følge med. Sjekk feste mot den endelige huden, særlig der en del er fjernet. Bevar silhuetten ved å forenkle skjulte flater først. Gjenbruk målemetoden, og mål landemerker, segmenter og fester på nytt for hver kilde.
 
@@ -72,6 +78,8 @@ For en ny alderskropp, følg [oppskriften med målepunkter og kontroller](CLASSI
 
 Prøv hvile, gange, bitt og relevante vingeslag før ekstra klipp. Bruk beinlengde, tyngde, tempo og blikk som egne justeringer. Kortere bein krever mindre senking før sats og landing. Kontroller [flyovergangene](ANIMATIONS.md) og [uttrykkslagene](ANIMATION_LAYERS.md) i sakte og vanlig fart, ved avbrudd og ved spoling bakover. Inspiser også mellom nøkkelbildene.
 
+Avbryt bittet mens munnen er helt åpen. Sammenlign siste bilde før byttet, første bilde etter og resten av overgangen med et uavbrutt bitt i samme tempo. Følg kjeve, munnens innside, bryst og støttende føtter sammen. Prøv begge retninger, ny start og lagene av og på. Et rent enkeltklipp kan skjule et hopp i styringen.
+
 Følg [flyoppskriften](CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) per kropp. Mål begge vingeduker, huden mellom festene og hver pote ved sats og landing. Del styring og klippgrenser. Dokumenter egne vingebaner og tempo per alder. Gjenta målinger og visuell vurdering på den endelige filen.
 
 Ved [kamp](COMBAT_MOTION.md) skilles kraft, mottatt skade og nederlag. Kontroller begge lag samtidig i 2,5D. Trefflys, livstap og rekyl må treffe samme bilde. Ved vanlig nederlag blir kroppen og skyggen liggende. Større kamerabevegelser er forbeholdt bosser.
@@ -80,6 +88,8 @@ Ved [kamp](COMBAT_MOTION.md) skilles kraft, mottatt skade og nederlag. Kontrolle
 
 Slå opp mottakerens arkitektur og alder i [delguiden](PART_FITTING.md) før du lager eller låner en del. Behold én form-ID ved tilpasning. Mål festet på nytt for hver alder og sjekk hele bøyen fram til spissen. Oppdater rådene etter prøven. Behold konkrete modellmål privat.
 
+Se hele bunnkanten på begge sider ved korteste og lengste valg. Når flaten i bunnen krysser huden, se etter direkte innsyn fra flere vinkler. Mål spiss og bakkeklaring igjen ved endring. For et skjult blikk, sammenlign samme stilling med og uten del, i profil, forfra og ved 45°. Skill blokkert målepunkt fra tildekket øye og fra fysisk kollisjon.
+
 Prøv alle delpar i nabosoner og de vanskeligste kombinasjonene samtidig. Sjekk kinn mot skulder ved åpen munn og skulder mot rygg. Skill tilsiktet feste i huden fra synlig gjennomslag. Prøv A → B → A og samme sluttvalg i motsatt rekkefølge. Sammenlign faktiske synlige deler, fester og farger. Mål tyngste gyldige kombinasjon med utstyr. [Classic-prøven](ARCHITECTURE_START.md#motprøve-på-voksen-classic) viste hvorfor faste antrekk alene gir for lite dekning.
 
 Én art har én oppskrift. Arkitektur og alder bestemmer passform. Prøv horn, rygg, vinger og hale med korte, normale og lange varianter. Test krumning og tykkelse, med og uten ring. Sjekk øyne og vingerot i ytterstillingene. Test en bar hale, aktiv effekt og slukking. [Delplanen](SPECIES_CREATOR.md) beskriver videre arbeid. En god prøve på Classic beviser bare Classic.
@@ -87,6 +97,10 @@ Prøv alle delpar i nabosoner og de vanskeligste kombinasjonene samtidig. Sjekk 
 Ved en levende haledel følger du [kontrollen av feste og flamme](CLASSIC_EVOLUTION.md#halefeste-for-neste-drage). Mål både festepunktet og den lengste delen som stikker inn i kroppen ved maksimal størrelse. Test effekten i bevegelse, uten effekt, ved lite liv og ved nederlag. Kontroller at originalen kan vises igjen.
 
 ### 9. Kontroller den leverte filen
+
+**Prøv selve kontrollen.** Tell forventede flater, par og stillinger. Manglende prøver skal gi en tydelig feil. Kjør en kjent feilfri situasjon, flytt så en del løs eller inn i en annen på en kopi og krev utslag på riktig sted. Fjern feilen og gjenta. En tom liste over treff er bare nyttig når kontrollen faktisk ser det som skal prøves.
+
+**Gjenta bygg som kan påvirke hverandre.** Lås kilder, verktøy, innstillinger og eventuell startverdi for tilfeldighet. Gi hver jobb en egen tom arbeidsmappe, også til mellomfiler. Kjør to samtidig. Sammenlign filliste og SHA-256 per leveranse. Undersøk avvik i tid og metadata separat fra form, maling og bevegelse. Oppgi om prøven dekker modellbygging, eksport eller bare pakking.
 
 Kjør `npm run check`. Åpne alle leverte GLB-filer på nytt, også lette utgaver. Kontroller format, akser, bakkenivå, mål, lukkede skall og normaler. Ved kontroll av sømmer kan du sveise sammenfallende posisjoner per del i en kontrollkopi med oppgitt toleranse. Bevar UV-sømmene i originalen. Kontroller også målerapporten dersom eksportskriptet kan fullføre med feil.
 
