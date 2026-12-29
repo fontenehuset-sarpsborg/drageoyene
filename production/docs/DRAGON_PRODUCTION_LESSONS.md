@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Hent samme eksport i tilkoblet Studio. Ved autorisert lokal prøve uten synk, bruk bare den uendrede leveringsposten. Sammenlign byteantall og SHA-256. Bruk eiersvaret på den synkroniserte versjonen.</summary>
+<p>Serpent Adult lot seg ikke hente direkte i PC-prosessen. Nettleseren manglet privat synk. En isolert prøve med «Hent inn kopi», «Hent» og «Last ned sikkerhetskopi» ga en FBX som kunne åpnes i Blender. Byteantall og SHA-256 var identiske med den ordinære leveransen. De lokale ID-ene var ulike. Bare én eksport ble sammenlignet.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Bruk Tripo Studio MCP først. En utlogget nettleser sier ingenting om koblingen. Sjekk eiersvar og avtalt pris. Hent samme jobb med ID eller bestillingsnøkkel etter avbrudd.</summary>
 <p>Ved Adult-prøven viste nettleseren innlogging. Den tilkoblede kontoen tok imot fire kontrollerte PNG-filer. Én jobb ble fullført på 108 sekunder og én FBX-eksport ble klar. Faktisk trekk var ikke synlig i koblingen.</p>
 </details>

@@ -26,6 +26,7 @@ test('both modelling workflows lead to the current standard', () => {
 })
 for (const [id, no, en] of [
   ['tripo-connected-account', 'Bruk Tripo-koblingen', 'Tripo connector recovery'],
+  ['tripo-private-delivery', 'Hent Tripo FBX fra privat levering', 'Fetch Tripo FBX from Studio backup'],
   ['serpent-silhouette-order', 'Serpent aldersprøve', 'Serpent silhouette age test'],
   ['shape-the-reference-first', 'Avklar proporsjonene på én figur', 'Set head shape before reference views'],
   ['redraw-a-wrong-shape', 'Tegn om halefinnen med feil omriss', 'Redraw the bent tail fin'],

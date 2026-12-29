@@ -2,6 +2,26 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "tripo-private-delivery",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "tripo levering",
+        "hent tripo",
+        "privat levering",
+        "hent inn kopi",
+        "fbx",
+        "sikkerhetskopi",
+        "tripo delivery",
+        "fetch tripo",
+        "private delivery",
+        "studio backup"
+      ],
+      "lesson": "Hent samme eksport i tilkoblet Studio. Ved autorisert lokal prøve uten synk, bruk bare den uendrede leveringsposten. Sammenlign byteantall og SHA-256. Bruk eiersvaret på den synkroniserte versjonen.",
+      "evidence": "Serpent Adult lot seg ikke hente direkte i PC-prosessen. Nettleseren manglet privat synk. En isolert prøve med «Hent inn kopi», «Hent» og «Last ned sikkerhetskopi» ga en FBX som kunne åpnes i Blender. Byteantall og SHA-256 var identiske med den ordinære leveransen. De lokale ID-ene var ulike. Bare én eksport ble sammenlignet.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "tripo-connected-account",
       "date": "2026-12-29",
       "kind": "worked",
