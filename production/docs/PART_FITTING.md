@@ -30,9 +30,11 @@ Finn kroppen og alderen som skal få delen. Les nedover for å se hva som endres
 
 | Alder | Lag en ny del | Tilpass en del fra en annen kropp |
 | --- | --- | --- |
-| Baby | Bygg en kort krok på oversiden av hvert håndledd. Se fra bakken at begge støtteputene fortsatt treffer først. | Prøv en felles hornform fra Classic på den lave pannen. Flytt roten bak brynet og sjekk klaring til kinnet når vingene lukkes. |
-| Young | La styrebladet følge det siste haleleddet. Se ovenfra om det går klar av vingene i sprang og landing. | Bruk oppdelingen fra en Classic-manke. Avslutt lokkene over skulderen og sjekk begge sider når vingearmene løftes. |
-| Adult | Rett håndleddsdelen bort fra albuen. Se fra siden når armen går fra å bære brystet til å slå ut i flukt. | Lån ytterkanten fra en felles Classic-vinge. Behold Wyverns skulder, håndledd, fingre og støttepute. Prøv full fold og vekt på hendene. |
+| Baby | Bygg en kort krok på oversiden av hvert håndledd. Se fra bakken at begge støtteputene fortsatt treffer først. | Prøvd med Månesigd fra Classic. Senk hele roten bak brynet på den runde pannen. Løft buen til det er luft over den blå kammen sett forfra. Sjekk korteste valg fra siden. |
+| Young | La styrebladet følge det siste haleleddet. Se ovenfra om det går klar av vingene i sprang og landing. | Prøvd med Månesigd fra Classic. Bruk smalere bue enn på Baby. Mål begge kantene ved pannen på nytt og se at spissene fortsatt har luft mellom seg i flukt. For manke kan du prøve oppdelingen fra Classic. Avslutt lokkene over skulderen og sjekk begge sider når vingearmene løftes. |
+| Adult | Rett håndleddsdelen bort fra albuen. Se fra siden når armen går fra å bære brystet til å slå ut i flukt. | Prøvd med Månesigd fra Classic. Flytt festet litt tilbake og ned, særlig ved kort bue. Sjekk bittet og se begge hornpar på skrå. Ved vingeprøve kan du låne ytterkanten fra Classic. Behold Wyverns skulder, håndledd, fingre og støttepute. Prøv full fold og vekt på hendene. |
+
+**Prøvd 29. desember 2026.** [Månesigd](../apps/part-transfer/README.md) beholder samme ID, `moon`, på alle tre aldre. Dette er ett delt pannepar i tillegg til hornene bak på grunnmodellen. Wyverns seks egne former blir på Wyvern. Først var deler av bunnkanten synlig på Baby og voksen selv om midten satt inne. Etter justering av festene gikk hele kanten klar av utsiden i de målte stillingene. Se buen forfra og på skrå. Rett fra siden ser spissene ut som én.
 
 **Prøvd.** [Tolv overflater](../apps/part-surfaces/README.md) fra Classic er prøvd på tre aldre. Behold festet til Wyvern. På Baby bør vi sjekke fargene i liten størrelse. På Young må vi se om vingehånden dekker øyet i svev. På voksen må lys og maling holdes unna munnen når delene tegnes sammen under bitt.
 
