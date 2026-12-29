@@ -70,7 +70,26 @@ export const families: Record<string, Family> = {
       },
     },
   },
-  chain: { id: 'chain', state: 'planned', modules: {} },
+  chain: {
+    id: 'chain',
+    state: 'proven',
+    modules: {
+      body: {
+        bones: [
+          'Root',
+          ...Array.from({ length: 40 }, (_, i) => 'Body' + String(i).padStart(2, '0')),
+          'Tip',
+          'head',
+          'jaw',
+          'EyeL',
+          'EyeR',
+          'HoodL',
+          'HoodR',
+        ],
+        clips: ['idle', 'walk', 'bite', 'flare', 'tail', 'rise', 'swim', 'settle'],
+      },
+    },
+  },
 }
 
 /** An architecture can leave out wings. Individual exports can add a hinged jaw. */

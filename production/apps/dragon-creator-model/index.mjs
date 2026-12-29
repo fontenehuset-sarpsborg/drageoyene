@@ -24,7 +24,7 @@ const classicProfiles = Object.freeze(
   ),
 )
 // The standalone Classic editor must keep its original profile contract.
-// Only the Studio entry point installs the additional verified Wyvern reader.
+// Only the Studio entry point installs the additional verified readers.
 export let profiles = classicProfiles
 export const wyvernProfiles = Object.freeze(
   [
@@ -33,13 +33,24 @@ export const wyvernProfiles = Object.freeze(
     ['wyvern-adult', 'a6a7e7b109864f4c1190fc63698b7c8dbafef85bb1f2e5e6699e0ec0773a6ba3'],
   ].map(([id, sha256]) => Object.freeze({ id, sha256, controls: Object.freeze([]) })),
 )
-export function registerWyvernProfiles() {
-  if (profiles !== classicProfiles) throw new Error('Wyvern profiles already active')
-  const next = Object.freeze([...classicProfiles, ...wyvernProfiles])
-  profiles = next
+export function addProfiles(family) {
+  const next = [...profiles, ...family]
+  if (
+    new Set(next.map((p) => p.id)).size !== next.length ||
+    new Set(next.map((p) => p.sha256)).size !== next.length
+  )
+    throw new Error('Duplicate dragon profile')
+  profiles = Object.freeze(next)
+  let active = true
   return () => {
-    if (profiles === next) profiles = classicProfiles
+    if (!active) return
+    active = false
+    const keep = profiles.filter((p) => !family.includes(p))
+    profiles = keep.length === classicProfiles.length ? classicProfiles : Object.freeze(keep)
   }
+}
+export function registerWyvernProfiles() {
+  return addProfiles(wyvernProfiles)
 }
 
 export function defaults(id) {

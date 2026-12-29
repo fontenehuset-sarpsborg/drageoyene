@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {measurement,reportOf,versions} from '../docs/development-center/pipeline/classic-proof.mjs'
 import {prepareTests,pathFor} from '../docs/development-center/pipeline/phone-results.mjs'
-import {families,progress} from '../docs/development-center/pipeline/milestones.mjs'
+import {families,progress,forStage} from '../docs/development-center/pipeline/milestones.mjs'
 
 function sample(family,at=1000,frames=590){
-  return {...measurement(['walk','flight','landing'].map(clip=>
+  const clips=family==='serpent'?['walk','swim','settle']:['walk','flight','landing']
+  return {...measurement(clips.map(clip=>
     ({clip,ms:10000,frames,p95:19,worst:36,triangles:24000})),true,family),at}
 }
 const payload=(family,...reports)=>({schema:1,version:versions[family],family,reports})
@@ -46,6 +47,28 @@ test('Two devices keep distinct reports and retries do not write again',async()=
   assert.equal(again.length,0)
   assert.deepEqual(tests.wyvern.latest,c)
 })
+test('Only a complete Sjøkrone phone run can be shared for this three-age release',async()=>{
+  const id='serpent'
+  const row=sample(id)
+  const models=['adult','baby','young'].map(age=>forStage(id,age).file.sha256.slice(0,8))
+  assert.equal(versions[id],'serpent-'+models.join('-')+'-sjokrone-1')
+  assert.deepEqual(reportOf(row,id),row)
+  const wrong=[{...row,phone:false},{...row,version:'coilback-1'},{...row,clips:sample('classic').clips},
+    {...row,clips:[...row.clips].reverse()},sample('classic'),sample('wyvern')]
+  for(const change of [{ms:9999},{frames:549},{worst:151},{p95:35},{triangles:0}]){
+    const copy=sample(id)
+    Object.assign(copy.clips[2],change)
+    wrong.push(copy)
+  }
+  const rejected=await plan({serpent:wrong})
+  assert.equal(rejected.tree.length,0)
+  assert.equal(rejected.tests.serpent.latest,undefined)
+  const {tree}=await plan({serpent:[row,row],wyvern:[row],classic:[row]})
+  assert.deepEqual(tree.map(t=>t.path),[pathFor(id)])
+  assert.deepEqual(JSON.parse(tree[0].content),payload(id,row))
+  const {tests}=await plan({}, {serpent:payload(id,row)})
+  assert.deepEqual(tests.serpent.latest,row)
+})
 test('Unknown or damaged files are preserved and never unlock progress',async()=>{
   const row=sample('classic'),good=payload('classic',row)
   for(const file of ['broken',{}, {...good,schema:2},{...good,model:'other'},{...good,family:'wyvern'},
@@ -62,8 +85,10 @@ test('An accepted phone test only completes the matching asset version',()=>{
     const family=families.find(f=>f.id===id)
     assert.equal(progress(family,null,undefined,false).percent,98)
     assert.equal(progress(family,null,undefined,true).percent,100)
-    const current=[{architecture:id,variant:'base',stage:'adult',file:{sha256:'changed'},clips:Array.from({length:11},(_,i)=>({name:String(i)}))}]
-    assert.ok(progress(family,{current},undefined,true).percent<100)
+    for(const stage of family.stages){
+      const current=[{architecture:id,variant:'base',stage,file:{sha256:'changed'},clips:Array.from({length:11},(_,i)=>({name:String(i)}))}]
+      assert.ok(progress(family,{current},undefined,true).percent<100)
+    }
   }
 })
 test('An inaccessible blob does not replace the file or obstruct the other family',async()=>{

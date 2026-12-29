@@ -6,6 +6,8 @@ import { type Finding, validateDragon } from './validate.ts'
 
 /** What tools/blender/rig.py writes beside every dragon. */
 export type RigReport = {
+  /** Older reports were all produced from Tripo models. */
+  method?: 'procedural'
   /** Additional modules enabled on this export, independent of older versions of the body. */
   modules?: string[]
   expressions?: AssetEntry['expressions']
@@ -129,8 +131,14 @@ export function checkDragon(
       length: report.length,
       file: { sha256, bytes: facts.bytes },
       source: report.source,
-      origin: 'Tripo, from our own reference pictures',
-      licence: 'To be confirmed with the terms of the owner’s Tripo plan',
+      origin:
+        report.method === 'procedural'
+          ? 'Original procedural model'
+          : 'Tripo, from our own reference pictures',
+      licence:
+        report.method === 'procedural'
+          ? 'Internal project asset, no external model used'
+          : 'To be confirmed with the terms of the owner’s Tripo plan',
       triangles: facts.triangles,
       walkSpeed: report.walkSpeed,
       ...(!invalidPoses && expressions?.length

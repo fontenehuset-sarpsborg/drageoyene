@@ -2,6 +2,7 @@ import {el} from '../ui.mjs'
 import {studio,connection,lockedConnection,openConnection} from '../studio.mjs'
 import {digest,filePath} from '../workspace.mjs'
 import {github} from '../sync.mjs'
+import {serpentRelease} from '../pipeline/classic-proof.mjs'
 
 // Pinned private packages, never an arbitrary path provided by the URL or the editor.
 const pack={name:'Dragon-Creator-Studio.zip',ext:'zip',bytes:9107659,hash:'af3a5b92cf7bfaf91ad5083c246c9f3a93d3101e0381ec350c18abafa95f01d0'}
@@ -10,29 +11,36 @@ const havbris=[
   {name:'wyvern-baby.glb',ext:'glb',bytes:1725284,hash:'b577ed56ad785b3628f1414693ad375829d083353dc4dfbadfc0eb0d2e448d6a'},
   {name:'wyvern-young.glb',ext:'glb',bytes:1720340,hash:'ad003233f1b8de297b193224832e08af4be284251c6fc8be0382865a27997170'}
 ]
+const sjokrone=serpentRelease.map(m=>({name:'serpent-'+m.age+'.glb',ext:'glb',bytes:m.bytes,hash:m.sha256}))
+const models={
+  classic:{name:'Classic',specs:[pack]},
+  wyvern:{name:'Wyvern',specs:havbris,edition:'Havbris 2.1'},
+  serpent:{name:'Serpent',specs:sjokrone,edition:'Sjøkrone 1.0'}
+}
 const valid=async (blob,spec)=>blob?.size===spec.bytes&&await digest(blob)===spec.hash
 
 export function creator(q){
-  const wyvern=(q.get('test')||q.get('set')||q.get('family'))==='wyvern'
-  const family=wyvern?'wyvern':'classic',name=wyvern?'Wyvern':'Classic'
-  const specs=wyvern?havbris:[pack]
+  const requested=q.get('test')||q.get('set')||q.get('family')
+  const family=Object.hasOwn(models,requested)?requested:'classic'
+  const {name,specs,edition}=models[family]
+  const multiple=specs.length>1
   const url=new URL('../creator/index.html',import.meta.url)
-  if(wyvern)url.searchParams.set('family',family)
+  if(multiple)url.searchParams.set('family',family)
   const status=el('p',{role:'status'},'Ser etter '+name+' på denne enheten …')
   const ask=el('button',{type:'button',class:'gold',onclick:()=>load(null,true)})
-  const input=el('input',{type:'file',multiple:wyvern,accept:wyvern?'.glb,model/gltf-binary':'.zip,application/zip','aria-label':wyvern?'Velg tre Havbris-filer':'Velg privat modellpakke',onchange:()=>{
+  const input=el('input',{type:'file',multiple,accept:multiple?'.glb,model/gltf-binary':'.zip,application/zip','aria-label':multiple?'Velg tre '+edition.split(' ')[0]+'-filer':'Velg privat modellpakke',onchange:()=>{
     const files=Array.from(input.files)
     input.value=''
     if(files.length)void load(files)
   }})
-  const actions=el('div',{class:'actions',hidden:true},ask,el('label',{class:'filebutton'},wyvern?'Velg tre GLB-filer':'Velg ZIP-fil',input))
+  const actions=el('div',{class:'actions',hidden:true},ask,el('label',{class:'filebutton'},multiple?'Velg tre GLB-filer':'Velg ZIP-fil',input))
   const settings=el('a',{href:'#lagring?koble',hidden:true},'Koble til privat mappe')
   const source=el('div',{class:'classic-source'},status,actions,settings)
   const test=q.get('test')===family,parts=q.get('set')===family
   const back=(test||parts)?el('a',{href:'#pipeline/'+family},'‹ '+name):el('a',{href:q.get('fra')==='drager'?'#drager':'#factory'},'‹ Drager')
-  const change=el('button',{type:'button','aria-label':'Bytt dragearkitektur',onclick:()=>{
-    location.hash='#creator?family='+(wyvern?'classic':'wyvern')+(q.get('fra')==='drager'?'&fra=drager':'')
-  }},wyvern?'Classic →':'Wyvern →')
+  const change=el('select',{'aria-label':'Bytt dragearkitektur',onchange:()=>{
+    location.hash='#creator?family='+change.value+(q.get('fra')==='drager'?'&fra=drager':'')
+  }},Object.entries(models).map(([id,m])=>el('option',{value:id,selected:id===family},m.name)))
   const page=el('div',{class:'creator-page'},
     el('div',{class:'classic-top'},back,el('h1',{},'Dragon Creator'),change),source)
 
@@ -49,7 +57,7 @@ export function creator(q){
   async function load(picked,unlock=false){
     actions.hidden=settings.hidden=true
     status.textContent='Kontrollerer '+name+' …'
-    const wrong=wyvern?'Velg alle tre aldrene av Havbris 2.1 samtidig. Filene må tilhøre samme utgave.':'Pakken stemmer ikke med denne utgaven. Velg '+pack.name+'.'
+    const wrong=multiple?'Velg alle tre aldrene av '+edition+' samtidig. Filene må tilhøre samme utgave.':'Pakken stemmer ikke med denne utgaven. Velg '+pack.name+'.'
     try{
       const ws=await studio()
       if(!page.isConnected)return
@@ -57,9 +65,10 @@ export function creator(q){
       if(picked){
         if(picked.length!==specs.length)return prompt(wrong)
         for(const file of picked){
-          const spec=specs.find(s=>s.bytes===file.size)
-          if(!spec||found.has(spec.hash)||!await valid(file,spec))return prompt(wrong)
-          found.set(spec.hash,file)
+          if(!specs.some(s=>s.bytes===file.size))return prompt(wrong)
+          const hash=await digest(file)
+          if(found.has(hash)||!specs.some(s=>s.hash===hash&&s.bytes===file.size))return prompt(wrong)
+          found.set(hash,file)
         }
       }else{
         for(const spec of specs){
@@ -69,7 +78,7 @@ export function creator(q){
         if(!page.isConnected)return
         if(found.size===specs.length)return show(found)
         const c=connection()||(unlock&&await openConnection())
-        if(!c)return prompt(wyvern?'Wyvern ligger privat. Koble til mappen eller velg Baby, Young og Adult fra Havbris 2.1.':'Classic ligger privat. Koble til mappen eller velg '+pack.name+' fra enheten.')
+        if(!c)return prompt(multiple?name+' ligger privat. Koble til mappen eller velg Baby, Young og Adult fra '+edition+'.':'Classic ligger privat. Koble til mappen eller velg '+pack.name+' fra enheten.')
         if(!page.isConnected)return
         const hub=github(c.repo,c.key)
         await hub.inspect()
@@ -116,7 +125,7 @@ export function creator(q){
         if(e.source.location.href!==url.href)return
         if(!sent&&e.data?.type==='creator-ready'){
           sent=true
-          const files=specs.map(s=>new File([found.get(s.hash)],s.name,{type:wyvern?'model/gltf-binary':'application/zip'}))
+          const files=specs.map(s=>new File([found.get(s.hash)],s.name,{type:multiple?'model/gltf-binary':'application/zip'}))
           e.source.postMessage({type:'creator-files',files,trial:test?family:undefined,parts:parts?family:undefined},location.origin)
         }else if(sent&&e.data?.type==='creator-loaded'){
           stop()

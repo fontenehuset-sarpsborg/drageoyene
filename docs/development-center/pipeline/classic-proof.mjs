@@ -1,10 +1,23 @@
-// The version and original keys are shared by the old phone app and Studio.
-export const versions=Object.freeze({classic:'classic-af3a5b92-kronesett-1',wyvern:'wyvern-a6a7e7b1-b577ed56-ad003233-havbris-1'})
+// One manifest pins the editor, the viewer and the phone report to the same files.
+export const serpentRelease=Object.freeze([
+  ['adult',997476,'60b074c278ccd98c661d3ad8e086fdb6fdd0012b4715113b0626fd735dabbfe0'],
+  ['baby',1045436,'9547e9542b9df9220f0db7fefb87e7e7687328c4b7b9859355c8057ba25719e7'],
+  ['young',1063424,'fc415d0af3f40923d841f263ba05738c7329f9a076827dc3c7a7ed73f28c852a']
+].map(([age,bytes,sha256])=>Object.freeze({age,bytes,sha256})))
+// Keep the original keys on phones which tested Classic or Wyvern before sync.
+export const versions=Object.freeze({
+  classic:'classic-af3a5b92-kronesett-1',
+  wyvern:'wyvern-a6a7e7b1-b577ed56-ad003233-havbris-1',
+  serpent:'serpent-'+serpentRelease.map(m=>m.sha256.slice(0,8)).join('-')+'-sjokrone-1'
+})
+const flight=Object.freeze({walk:'Gange',flight:'Flyging',landing:'Landing og avgang'})
+const water=Object.freeze({walk:'Åling',swim:'Svømming',settle:'Tilbake på bakken'})
+export const testLabels=family=>family==='serpent'?water:flight
 export function passes(row,family='classic'){
   const key=versions[family]
   if(typeof key!=='string')return false
   return row?.version===key && row.phone===true && Number.isSafeInteger(row.at) && row.at>0 && row.at<=Date.now()
-    && Array.isArray(row.clips) && row.clips.length===3 && ['walk','flight','landing'].every((clip,i)=>{
+    && Array.isArray(row.clips) && row.clips.length===3 && Object.keys(testLabels(family)).every((clip,i)=>{
       const r=row.clips[i]
       return r?.clip===clip&&Number.isFinite(r.ms)&&r.ms>=10000&&Number.isSafeInteger(r.frames)&&r.frames*1000>=55*r.ms
         &&Number.isFinite(r.p95)&&r.p95>0&&r.p95<=34&&Number.isFinite(r.worst)&&r.worst>=r.p95&&r.worst<=150
@@ -54,7 +67,7 @@ export function savedTests(){
   return database(false,store=>{
     const keys=store.getAllKeys(),values=store.getAll()
     return ()=>{
-      const saved={classic:[],wyvern:[]}
+      const saved=Object.fromEntries(Object.keys(versions).map(family=>[family,[]]))
       keys.result.forEach((key,i)=>{
         const id=Array.isArray(key)&&key[0]==='history'?key[1]:key
         for(const [family,version] of Object.entries(versions))if(id===version){

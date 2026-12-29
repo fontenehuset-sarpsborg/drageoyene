@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Fallgruve · På en nesten loddrett hals må siden følge kroppen. Hold et sideplan gjennom svingen og kontroller buken fra begge sider under bevegelse.</summary>
+<p>I første Sjøkrone-prøve skiftet buken side ved hals og hale når tangent og verdensaksen var nesten parallelle. Separate retninger i kveil og hals fjernet fargeskiftet i profil.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Behold de opprinnelige nøklene når du deler mobilprøver. Les begge arkitekturer ved oppstart og etter lagring. Knytt resultatet til modellutgaven.</summary>
 <p>Bekreftede prøver lå i et eget lager på telefonen. Den vanlige arbeidsmappen så ingen endring, og en kontroll av bare siste Git-versjon ville hoppet over dem.</p>
 </details>

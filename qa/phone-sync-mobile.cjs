@@ -11,7 +11,7 @@ const families=Object.keys(versions)
 const file=family=>'measurements/'+versions[family]+'.json'
 const sample=(family,fps,at)=>({
   version:versions[family],phone:true,at,
-  clips:['walk','flight','landing'].map((clip,i)=>({clip,ms:10000,frames:10*(fps-i),p95:18+i,worst:42+i,triangles:21900+i}))
+  clips:(family==='serpent'?['walk','swim','settle']:['walk','flight','landing']).map((clip,i)=>({clip,ms:10000,frames:10*(fps-i),p95:18+i,worst:42+i,triangles:21900+i}))
 })
 const read=(git,family)=>JSON.parse(git.blobs.get(git.files().get(file(family))).toString())
 const overview=async p=>{
@@ -32,6 +32,10 @@ const details=async(p,family,report)=>{
   await section.filter({hasText:'Synkronisert'}).locator(stamp(report)).waitFor()
   const text=await section.innerText()
   assert.match(text,/Mobiltest bestått/)
+  if(family==='serpent'){
+    for(const title of ['Åling','Svømming','Tilbake på bakken'])assert.ok(text.includes(title),text)
+    assert.doesNotMatch(text,/Flyging|Landing og avgang/)
+  }
   for(const {frames,p95} of report.clips){
     assert.ok(text.includes((frames/10)+' b/s'),text)
     assert.ok(text.includes('95 % innen '+p95+' ms'),text)
@@ -118,6 +122,9 @@ const details=async(p,family,report)=>{
     await unrelated.context().close()
     console.log('PASS other private folder receives no measurements')
     const phone=await open(Object.values(original))
+    versions.serpent=(await import('../docs/development-center/pipeline/classic-proof.mjs')).versions.serpent
+    assert.equal(await phone.locator('.ap-card[href="#pipeline/serpent"] [role="progressbar"]').getAttribute('aria-valuenow'),'98')
+    assert.ok(!git.files().has(file('serpent')))
     for(const family of families){
       await details(phone,family,original[family])
       assert.deepEqual(read(git,family),{schema:1,family,version:versions[family],reports:[original[family]]})
@@ -154,17 +161,36 @@ const details=async(p,family,report)=>{
     await details(phone,'wyvern',last)
     assert.deepEqual(read(git,'wyvern').reports,[original.wyvern,first,last])
     console.log('PASS both offline saves on reconnection')
+    // The new family starts empty and uses water motions, never flight.
+    await phone.evaluate(()=>{location.hash='pipeline/serpent'})
+    await phone.getByRole('link',{name:'Prøv Sjøkrone'}).waitFor()
+    await phone.getByRole('link',{name:'Start mobiltest'}).click()
+    const pick=phone.getByRole('combobox',{name:'Bytt dragearkitektur'})
+    assert.equal(await pick.inputValue(),'serpent')
+    for(const id of ['wyvern','classic','serpent']){
+      await pick.selectOption(id)
+      await phone.waitForURL('**/#creator?family='+id)
+      await phone.locator('.classic-top select option[value="'+id+'"][selected]').waitFor({state:'attached'})
+      assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    }
+    const water=await save(phone,'serpent',60)
+    await details(phone,'serpent',water)
+    assert.deepEqual(read(git,'serpent'),{schema:1,family:'serpent',version:versions.serpent,reports:[water]})
+    await phone.getByRole('link',{name:'Gjenta mobiltest'}).waitFor()
+    console.log('PASS Serpent starts at 98, switches families, syncs water motions and enables retest')
     await phone.context().close()
 
     const remote=await open()
     await details(remote,'classic',newer)
     await details(remote,'wyvern',last)
+    await details(remote,'serpent',water)
     assert.equal(await remote.evaluate(async()=>{
       const {proof}=await import('./pipeline/classic-proof.mjs')
-      return !!(await proof(undefined,'classic')||await proof(undefined,'wyvern'))
+      return !!(await proof(undefined,'classic')||await proof(undefined,'wyvern')||await proof(undefined,'serpent'))
     }),false,'another device must not claim to have run a phone test')
     assert.equal(read(git,'classic').reports.length,2)
     assert.equal(read(git,'wyvern').reports.length,3)
+    assert.deepEqual(read(git,'serpent').reports,[water])
     assert.equal(git.files().get('notes/claude.md'),concurrent)
     // Two tabs may commit different reports in the same millisecond.
     const pending=await remote.evaluate(async rows=>{

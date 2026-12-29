@@ -1,5 +1,5 @@
 import { read, shown, startOf, starts } from './drafts.mjs'
-import { clips, featureOf, show } from './features.mjs'
+import { clips, featureOf, serpentClips, show } from './features.mjs'
 import { createSheets } from './sheets.mjs'
 import { chip, dots, el, icon, line, round, select, swap } from './ui.mjs'
 
@@ -448,12 +448,13 @@ export function createBoard(root, on) {
 
   let bar = null
   function moveTray(s) {
-    if (built !== 'move') {
+    const labels = s.age.startsWith('serpent-') ? serpentClips : clips
+    if (built !== 'move' || bar?.labels !== labels) {
       built = 'move'
       const strip = el(
         'div',
         { className: 'strip', role: 'group', 'aria-label': 'Bevegelse' },
-        Object.entries(clips).map(([id, name]) => chip(name, () => on.clip(id), { data: { clip: id } })),
+        Object.entries(labels).map(([id, name]) => chip(name, () => on.clip(id), { data: { clip: id } })),
       )
       const go = el('button', { type: 'button', className: 'go', onclick: on.run })
       const seek = el('input', {
@@ -466,7 +467,7 @@ export function createBoard(root, on) {
       })
       const clay = chip('Uten farger', on.clay, line)
       tray.replaceChildren(strip, el('div', { className: 'play' }, go, seek, clay))
-      bar = { go, seek, clay, strip }
+      bar = { go, seek, clay, strip, labels }
     }
     for (const b of tray.querySelectorAll('[data-clip]')) {
       const id = b.dataset.clip

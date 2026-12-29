@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "spine-side-frame",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["serpent", "ryggrad", "kjederigg", "krage", "buk", "svømming"],
+      "lesson": "På en nesten loddrett hals må siden følge kroppen. Hold et sideplan gjennom svingen og kontroller buken fra begge sider under bevegelse.",
+      "evidence": "I første Sjøkrone-prøve skiftet buken side ved hals og hale når tangent og verdensaksen var nesten parallelle. Separate retninger i kveil og hals fjernet fargeskiftet i profil.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "keep-local-phone-proof",
       "date": "2026-12-29",
       "kind": "trap",

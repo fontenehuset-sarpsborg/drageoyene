@@ -11,6 +11,9 @@ export const ages = {
   'wyvern-baby': { name: 'Wyvern · Baby', long: 'Wyvern · Baby' },
   'wyvern-young': { name: 'Wyvern · Ung', long: 'Wyvern · Ung' },
   'wyvern-adult': { name: 'Wyvern · Voksen', long: 'Wyvern · Voksen' },
+  'serpent-baby': { name: 'Serpent · Baby', long: 'Serpent · Baby' },
+  'serpent-young': { name: 'Serpent · Ung', long: 'Serpent · Ung' },
+  'serpent-adult': { name: 'Serpent · Voksen', long: 'Serpent · Voksen' },
 }
 export const categories = [
   { id: 'all', name: 'Hele' },
@@ -343,8 +346,21 @@ export const clips = {
   glide: 'Gli',
   landing: 'Lande',
 }
-// Take-off ends where landing starts, and the other way round.
-export const follows = { takeoff: 'landing', landing: 'takeoff' }
+export const serpentClips = {
+  idle: 'Hvile',
+  walk: 'Åle',
+  curious: 'Nysgjerrig',
+  startle: 'Skvette',
+  bite: 'Bite',
+  flare: 'Vis krage',
+  tail: 'Haleslag',
+  rise: 'Stige',
+  swim: 'Svømme',
+  settle: 'Senke seg',
+  sleep: 'Sove',
+}
+// Flight and swimming transitions must each return to their own starting pose.
+export const follows = { takeoff: 'landing', landing: 'takeoff', rise: 'settle', settle: 'rise' }
 
 /** A change in words, for a caption. */
 export function inWords(f, from, to) {

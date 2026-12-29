@@ -4,6 +4,7 @@ import { categoriesFor } from '../dragon-creator-ui/features.mjs'
 import { start } from '../dragon-creator-ui/main.mjs'
 import { el, icon } from '../dragon-creator-ui/ui.mjs'
 import { installFace } from '../face-fit/index.mjs'
+import { installSerpent, serpentCrown, serpentExamples } from '../serpent-creator/index.mjs'
 import { installWyvern, wyvernCrown, wyvernExamples } from '../wyvern-creator/index.mjs'
 import { examples, install, specialSet } from './bridge.mjs'
 import { trial } from './trial.mjs'
@@ -12,8 +13,27 @@ install()
 installAges()
 installFace()
 installWyvern()
-const isWyvern = new URLSearchParams(location.search).get('family') === 'wyvern'
-const family = isWyvern ? 'wyvern' : 'classic'
+installSerpent()
+const requested = new URLSearchParams(location.search).get('family')
+const family = ['wyvern', 'serpent'].includes(requested) ? requested : 'classic'
+const sets = {
+  wyvern: {
+    name: 'Wyvern',
+    title: 'Havbris',
+    crown: wyvernCrown,
+    looks: wyvernExamples,
+    parts: 'Kjevebue, skulderstrøk, albuekiler, haleror, fingerhinne og tåvifte',
+    next: 'Vingehender, vendinger og overgang mellom bitt og hvile i kamp.',
+  },
+  serpent: {
+    name: 'Serpent',
+    title: 'Sjøkrone',
+    crown: serpentCrown,
+    looks: serpentExamples,
+    parts: 'Trefliket krone, frie kinnseil, flettede ribber, halevimpler, lang flankefinne og kjølputer',
+    next: 'Se hvordan kragen, halefinnen og utstyret følger dragen når den går fra hvile til svømming.',
+  },
+}
 const root = document.getElementById('app')
 const embedded = parent !== window && location.protocol !== 'file:' && location.origin !== 'null'
 const post = (type) => {
@@ -30,7 +50,7 @@ const sessionFiles = {
 }
 const app = await start(root, {
   studio: embedded,
-  wyvern: isWyvern,
+  family,
   remember: embedded ? sessionFiles : undefined,
 })
 const open = el(
@@ -55,11 +75,12 @@ const plan = [
 const item = (name, info) => el('div', {}, el('strong', {}, name), el('small', {}, info))
 function show() {
   const current = app.ui.age
-  const winged = current.startsWith('wyvern-')
-  const body = winged ? { adapter: 'wyvern' } : fitById(current)
-  const looks = winged ? wyvernExamples : examples
-  const full = winged
-    ? app.features().some((f) => f.id === 'wyvern/horn')
+  const kind = Object.keys(sets).find((id) => current.startsWith(id + '-')) ?? 'classic'
+  const set = sets[kind]
+  const body = set ? { adapter: kind } : fitById(current)
+  const looks = set?.looks ?? examples
+  const full = set
+    ? app.features().some((f) => f.id === kind + '/horn')
     : body?.adapter === 'classic' && app.features().some((f) => f.id === 'classic/wing')
   const loaded = app.stage?.profile?.id === current
   const close = () => dialog.close()
@@ -70,18 +91,15 @@ function show() {
       'button',
       {
         type: 'button',
-        data: { special: winged ? 'wyvern' : 'classic' },
+        data: { special: kind },
         onclick: () => {
           close()
-          if (winged) return app.preset(wyvernCrown, 'Havbris')
+          if (set) return app.preset(set.crown, set.title)
           app.preset(specialSet(full ? 'classic' : 'growth'), 'Kronesett')
         },
       },
-      winged
-        ? item(
-            'Havbris · 6 spesialdeler',
-            'Kjevebue, skulderstrøk, albuekiler, haleror, fingerhinne og tåvifte',
-          )
+      set
+        ? item(set.title + ' · 6 spesialdeler', set.parts)
         : item(
             'Kronesett · 6 spesialdeler',
             'Pannebue, flette, skuldervifte, halekrone, vingetupper og potekam',
@@ -94,10 +112,7 @@ function show() {
     if (index === 2) {
       box.replaceChildren(
         el('p', {}, 'Planlagt · disse valgene er ikke åpnet i byggeren ennå.'),
-        ...(winged
-          ? [['Videre prøving', 'Vingehender, vendinger og overgang mellom bitt og hvile i kamp.']]
-          : plan
-        ).map(([n, d]) => item(n, d)),
+        ...(set ? [['Videre prøving', set.next]] : plan).map(([n, d]) => item(n, d)),
       )
     } else if (index === 1) {
       const rows = categoriesFor(current).map((c) => {
@@ -177,8 +192,8 @@ function show() {
           el(
             'p',
             {},
-            winged
-              ? 'Åpne de tre aldersmodellene fra Havbris 2.1.'
+            set
+              ? 'Åpne de tre aldersmodellene fra ' + set.title + '.'
               : 'Åpne Voksen med deler med Classic-pakken for å bruke de ti utgangspunktene.',
           ),
         )
@@ -188,17 +203,17 @@ function show() {
         el(
           'p',
           {},
-          winged
-            ? 'Velg en Wyvern å bygge videre på. Låste valg beholdes.'
+          set
+            ? 'Velg en ' + set.name + ' å bygge videre på. Låste valg beholdes.'
             : 'Velg en Classic å bygge videre på. Låste valg beholdes. Du kan angre.',
         ),
         special(),
-        !winged || current === 'wyvern-adult'
+        !set || current === kind + '-adult'
           ? el(
               'button',
               {
                 type: 'button',
-                data: { trial: winged ? 'wyvern' : 'classic' },
+                data: { trial: kind },
                 onclick: () => {
                   close()
                   trial(app)
@@ -206,13 +221,13 @@ function show() {
               },
               item(
                 'Mobiltest · 36 sek',
-                winged
-                  ? 'Prøv Havbris med utstyr og effekt på Voksen.'
+                set
+                  ? 'Prøv ' + set.title + ' med utstyr og effekt på Voksen.'
                   : 'Prøv Kronesett med utstyr og effekter. Kladden beholdes.',
               ),
               icon('next'),
             )
-          : el('p', {}, 'Velg Wyvern · Voksen for mobiltesten.'),
+          : el('p', {}, 'Velg ' + set.name + ' · Voksen for mobiltesten.'),
         el(
           'div',
           { className: 'examples' },
@@ -249,7 +264,7 @@ function show() {
     el(
       'header',
       {},
-      el('h2', {}, winged ? 'Wyvern' : 'Classic'),
+      el('h2', {}, set?.name ?? 'Classic'),
       el('button', { type: 'button', 'aria-label': 'Lukk', onclick: close }, icon('close')),
     ),
     pages,
@@ -269,7 +284,8 @@ await app.begun
 async function load(files, test = false, showParts = false) {
   try {
     const ok = await app.load(files, false)
-    const ready = ok && app.features().some((f) => f.id === (isWyvern ? 'wyvern/horn' : 'classic/wing'))
+    const key = family === 'classic' ? 'classic/wing' : family + '/horn'
+    const ready = ok && app.features().some((f) => f.id === key)
     post(ready ? 'creator-loaded' : 'creator-error')
     if (ready && test) trial(app)
     else if (ready && showParts) show()
@@ -286,7 +302,7 @@ if (embedded) {
     const files = e.data.files
     if (
       !Array.isArray(files) ||
-      files.length !== (isWyvern ? 3 : 1) ||
+      files.length !== (family === 'classic' ? 1 : 3) ||
       !files.every((file) => file instanceof File)
     )
       return
