@@ -25,7 +25,7 @@ Rekkefølgen er et forslag. Kravene i [veikartet](ROADMAP.md) gjelder fortsatt. 
 ### Kortprøven for Wyvern
 
 1. Tegn hele familien i profil. Hold hodet og smilet lesbart mellom to knekkede vingearmer. Sammenlign med Classic med samme bredde. Velg håndleddets kontaktpunkt og retning på vingefolden før det lages hud.
-2. Bygg én enkel kropp i Blender. Marker skulder, albue, håndledd, støttepute, vingefingre, hofte, hase og tær på begge sider. La bakbeina bære kroppen i avgang. Vis tydelig når hver hånd løfter og lander.
+2. Prøv ledd på en kopi av Tripo-originalen i Blender. Marker skulder, albue, håndledd, støttepute, vingefingre, hofte, hase og tær på begge sider. La bakbeina bære kroppen i avgang. Vis tydelig når hver hånd løfter og lander.
 3. Film hvile → to steg → avgang → vingeslag → glid → landing → hvile. Legg inn bitt på bakken og en avbrutt overgang. Først uten vingehud, så med enkel hud. Mål glid mens hånden skal stå, avstand til kinn og hofte og strekk på begge sider av folden. Se fra siden, forfra og skrått ovenfra.
 4. Prøv én høy håndleddskrok, ett lavt horn og én styrehale før resten. Vis samme sekvens med kraftig bryst og største tillatte vinge. Hvis skulderen svikter, endre ledd eller kropp. Hvis bare kanten treffer, endre kanten. Ikke løs en feil ved å gjemme den med utstyr eller kamera.
 5. Lever en kort grå film, tre aldersprofiler, målte avvik og en beslutning om kroppen tåler neste trinn. En enkel prøvekropp er ikke bevis på en ferdig skjelettfamilie.
@@ -41,9 +41,11 @@ Rekkefølgen er et forslag. Kravene i [veikartet](ROADMAP.md) gjelder fortsatt. 
 
 ### 2. Velg hvordan formen skal lages
 
+Alle nye 3D-modeller starter i Tripo. Ved manglende tilgang venter genereringen. Tabellen beskriver også tilpasning av eksisterende originaler. Skill dette fra rene tekniske prøver etter [trinn 3](DRAGON_PRODUCTION_STANDARD.md#3-velg-råmodell).
+
 | Oppgave | Første metode | Når endre metode? |
 | --- | --- | --- |
-| Hode, kropp, skuldre, bein og bærende pote | Grovmodell i Blender. Bruk en egnet, godkjent kilde eller vurder Tripo for en sammenhengende organisk råform. | Feil proporsjoner, ansikt eller ledd betyr tilbake til skissen. Reparer små lokale feil i Blender. |
+| Hode, kropp, skuldre, bein og bærende pote | Kontroller den sammenhengende råformen fra Tripo uten utstyr. | Feil proporsjoner, ansikt eller ledd betyr tilbake til skissen. Reparer små lokale feil i Blender. |
 | Kjeve, øyelokk, smil og tann | Form munnhule og leppe i Blender. Bruk kjeveledd, egne uttrykksformer og blikkstyring. | Inspiser profilen. En malt strek mellom leppene krever plass til åpning. |
 | Horn, ryggplater, kam, halespiss, klør | Kode styrer kurver, tykkelse, størrelse og feste. Klo og tå kan endre formen på en sammenhengende fot. | Skulpturer forgrenede eller organiske former når flere justeringer gir samme omriss. Behold styringen av festet. |
 | Manke, krage og fjær | Store lokker med egne røtter, få ledd og forsinket bevegelse. Prøv først eksisterende generator. | Lag de store massene i Blender hvis de skal omfavne kinn eller skulder. Kontroller svai mot vingens bane. |
