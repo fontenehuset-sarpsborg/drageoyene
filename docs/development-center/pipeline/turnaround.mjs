@@ -8,17 +8,20 @@ import {judge,journeyOf} from '../labs/versions.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
 import {assetLab,maxBytes} from './model.mjs'
 
-const ages={baby:'Baby',young:'Juvenile'}
+import {plans} from '../production/family-plans.mjs'
+
+const cap=x=>x[0].toUpperCase()+x.slice(1)
+const label=v=>cap(v.arch)+' · '+(v.arch==='classic'&&v.age==='young'?'Juvenile':cap(v.age))
 const views=[['front','Forfra'],['left','Venstre side'],['back','Bakfra'],['right','Høyre side']]
 const types={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}
-const candidate=v=>v?.type==='version'&&v.lab===assetLab.id&&v.kind==='turnaround'&&v.arch==='classic'&&Object.hasOwn(ages,v.age)
-const title=v=>'Classic · '+ages[v.age]+' · '+v.letter
+const candidate=v=>v?.type==='version'&&v.lab===assetLab.id&&v.kind==='turnaround'&&plans.some(p=>p.id===v.arch&&p.stages.includes(v.age))
+const title=v=>label(v)+' · '+v.letter
 
 export function validTurnaround(v){
-  return candidate(v)&&!v.asset&&!v.productionKey&&/^[A-Z]{1,3}$/.test(v.letter)&&
-    v.id==='version-classic-'+v.age+'-turn-'+v.letter.toLowerCase()&&v.name==='Classic · '+ages[v.age]&&
+  return candidate(v)&&!v.asset&&!v.productionKey&&!v.file&&!v.builtIn&&typeof v.letter==='string'&&/^[A-Z]{1,3}$/.test(v.letter)&&
+    v.id==='version-'+v.arch+'-'+v.age+'-turn-'+v.letter.toLowerCase()&&v.name===label(v)&&
     Array.isArray(v.files)&&v.files.length===views.length&&v.files.every((f,i)=>
-      f?.role==='view'&&f.view===views[i][0]&&validHash(f.hash)&&Object.hasOwn(types,f.ext)&&
+      f?.role==='view'&&f.view===views[i][0]&&validHash(f.hash)&&typeof f.ext==='string'&&Object.hasOwn(types,f.ext)&&
       Number.isSafeInteger(f.bytes)&&f.bytes>0&&f.bytes<=maxBytes)&&new Set(v.files.map(f=>f.hash)).size===views.length
 }
 
@@ -30,7 +33,7 @@ export async function checkedView(ws,file){
 }
 
 export function turnaroundList(ws){
-  const list=ws.all('version',candidate).sort((a,b)=>a.age.localeCompare(b.age)||b.letter.length-a.letter.length||b.letter.localeCompare(a.letter))
+  const list=ws.all('version',candidate).sort((a,b)=>a.arch.localeCompare(b.arch)||a.age.localeCompare(b.age)||b.letter.length-a.letter.length||b.letter.localeCompare(a.letter))
   if(!list.length)return null
   return block('Modellreferanser',el('div',{class:'tasks'},list.map(v=>{
     const status=journeyOf(ws,v.id,assetLab)?.status
@@ -66,13 +69,14 @@ export function turnaroundPage(ws,id){
         const src=URL.createObjectURL(blob);urls.push(src)
         const img=el('img',{src,alt:title(v)+' · '+label,style:'display:block;height:var(--preview);aspect-ratio:auto;object-fit:contain;background:white'})
         await img.decode()
+        if(!img.naturalWidth||!img.naturalHeight)throw Error('Uleselig bilde')
         if(!current())return
         grid.append(picture(img,label))
       }
       await judge(ws,assetLab)
       if(!current())return
-      progress.textContent='Godkjenningen gjelder disse fire bildene. En bestilling hos Tripo krever et eget ja til prisen.'
-      box.append(...approvalPanel(ws,assetLab,{reviewOnly:true,only:x=>x.id===id,guard:current,no:'Be om endringer',rejected:'Endringer ønsket',context:()=>title(v)+' · fire modellreferanser'}))
+      progress.textContent='Du vurderer bare disse fire bildene. Ingen bestilling sendes. Tripo krever et eget ja til prisen.'
+      box.append(...approvalPanel(ws,assetLab,{reviewOnly:true,views:true,only:x=>x.id===id,guard:current,no:'Be om endringer',rejected:'Endringer ønsket',context:()=>title(v)+' · fire modellreferanser'}))
     }catch{
       if(!current())return
       release()

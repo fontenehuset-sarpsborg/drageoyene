@@ -31,7 +31,9 @@ export function approvalPanel(ws,lab,own={}){
     if(own.guard&&!own.guard()){said('Åpne riktig modell i 3D før du godkjenner.');return}
     b.disabled=true;const j=journeyOf(ws,v.id,lab)
     try{
-      await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:to,content:await contentHash(v),comment:'',clears:j.stops||[]})
+      const content=await contentHash(v)
+      if(own.guard&&!own.guard()){b.disabled=false;return}
+      await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:to,content,comment:'',clears:j.stops||[]})
     }catch(e){b.disabled=false;throw e}
     said(done[to]);await again()
   }
@@ -41,7 +43,7 @@ export function approvalPanel(ws,lab,own={}){
     await again()
   }
   function draw(){
-    fill(box,versionsOf(ws,lab).filter(own.only||(()=>true)).map(v=>{
+    fill(box,versionsOf(ws,lab).filter(v=>v.kind!=='turnaround'||(own.views&&own.guard?.())).filter(own.only||(()=>true)).map(v=>{
       const j=journeyOf(ws,v.id,lab),buttons=[],now=j.steps.findLastIndex(s=>s.state==='done'),put=(name,act,cls)=>buttons.push(el('button',{type:'button',class:cls,onclick:act},name))
       if(!j.shipped){
         if(own.selfTest&&(v.mechanic||v.files)){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}

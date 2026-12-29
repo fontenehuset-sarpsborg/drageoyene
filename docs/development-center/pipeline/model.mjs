@@ -70,7 +70,7 @@ function sortVersions(list){
 const index=new WeakMap()
 function shelf(ws){
   let m=index.get(ws)
-  if(!m){m=new Map();for(const v of versionsOf(ws,assetLab))if(v.asset&&mainFile(v)){if(!m.has(v.asset))m.set(v.asset,[]);m.get(v.asset).push(v)}
+  if(!m){m=new Map();for(const v of versionsOf(ws,assetLab))if(v.kind!=='turnaround'&&v.asset&&mainFile(v)){if(!m.has(v.asset))m.set(v.asset,[]);m.get(v.asset).push(v)}
     for(const l of m.values())sortVersions(l)
     index.set(ws,m);setTimeout(()=>{if(index.get(ws)===m)index.delete(ws)},0)}
   return m
