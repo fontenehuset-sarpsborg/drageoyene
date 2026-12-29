@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Fallgruve · Se docs/PART_FITTING.md for riktig kropp og alder. På buede horn må du sjekke om spissen går inn i hodet igjen. Prøv også vingehånden foran øyet i profil.</summary>
+<p>På Baby og voksen traff det nye hornet hodet to steder. Etter justering av bøy og avstand per alder var bare roten i kontakt i 2 434 stillinger på tre balanserte kropper. I svev på Young passerte håndskjoldet foran et målepunkt ved øyet i 18 av 59 stillinger sett fra siden.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Legg skjell og mønster på den valgte kroppsformen i hvile. La dem følge de samme punktene gjennom hvert vingeslag. Bruk store felt der vingeduken strekkes mest.</summary>
 <p>På kraftig Young målte vi strekk og forkorting i brystet gjennom de samme bevegelsene. For 95 prosent av brystarealet over tid var endringen innenfor 47,0 prosent målt fra standardkroppen og 5,9 prosent målt fra egen hvileform. Selve bevegelsen var uendret.</p>
 </details>
