@@ -2,6 +2,23 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "sprite-adult-wing-clearance",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "sprite",
+        "flitling",
+        "vingeflik",
+        "vingeslag",
+        "vingekryss",
+        "wing collision",
+        "svev"
+      ],
+      "lesson": "Kontroller nedre vingeflik mot låret både i svev og under slag. Mål hvilefeil for seg. La fliken følge brystfestet med et mindre utslag og kontroller så ytterkanten i den eksporterte filen.",
+      "evidence": "Sprite Adult B. Første prøve ga 63 kryss i hvile og nye kryss i 48 av 711 stillinger. Etter justert flik, vingekant og hvileflate fant vi null i begge prøvene. Et forskjøvet vingepunkt på en kontrollkopi ga 28 kryss. Testen dekker de målte stillingene.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "drake-stop-restart",
       "date": "2026-12-29",
       "kind": "trap",
