@@ -45,7 +45,7 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
   const wyvern=async page=>{await page.goto(url+'#pipeline');await page.getByRole('button',{name:'Hent en drage fra spillet'}).first().click();await page.getByRole('button',{name:'Hent dragen'}).click();await page.getByRole('button',{name:'Importer',exact:true}).click();await page.waitForURL(/#modell\//);await viewed(page)}
   try{
     const git=hub(),{context,page}=await open(390,844,git)
-    await page.goto(url);await page.getByRole('link',{name:/Asset Pipeline/}).first().click();await page.getByText('Ingen modeller ennå').waitFor();await shot(page,'empty');await wide(page)
+    await page.goto(url);await page.locator('nav a[href="#pipeline"]').click();await page.getByRole('heading',{name:'Asset Pipeline'}).waitFor();await page.getByText('Ingen modeller ennå').waitFor();await shot(page,'empty');await wide(page)
     // A picture to link to first.
     await page.goto(url+'#inspirasjon');const png=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.fillStyle='#396';g.fillRect(0,0,300,300);return c.toDataURL('image/png').split(',')[1]}),'base64')
     await page.setInputFiles('#nyefiler',{name:'vinger.png',mimeType:'image/png',buffer:png});await page.locator('.sheetbox button.gold').click();await page.waitForSelector('.sheetbox',{state:'detached'})

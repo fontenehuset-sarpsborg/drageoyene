@@ -121,7 +121,7 @@ export function mergeFields(base,mine,theirs,stamp){
   return {record:out,lost:clash?(mine.updated>theirs.updated?theirs:mine):undefined}
 }
 export async function digest(blob){
-  const h=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())
+  const h=await crypto.subtle.digest('SHA-256',blob instanceof Uint8Array?blob:await blob.arrayBuffer())
   return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')
 }
 export const newId=type=>type+'-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('')

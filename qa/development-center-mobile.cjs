@@ -50,6 +50,7 @@ const pixels=page=>page.evaluate(()=>new Promise(done=>{
       for(const route of process.env.QA_CAPABILITIES_ONLY?['kunnskap']:routes){
         await page.evaluate(r=>{location.hash=r},route)
         await page.waitForSelector('main[data-page="'+route.split(/[/?]/)[0]+'"]')
+        await page.waitForSelector('main h1',{state:'attached'})
         if(route==='arkiv')await page.waitForSelector('.formmap')
         if(route==='playground')await page.waitForSelector('.rig-play')
         if(route==='kunnskap'){

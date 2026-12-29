@@ -509,3 +509,9 @@ nav .tab-count:before{inset:-2px -2px -7px -9px}
 #main[data-page=oversikt]{padding-top:0;gap:4px}
 #main .processes{margin:0;padding:0;height:auto}
 #main .processes:not([open]){height:44px;overflow:hidden}
+/* Keep the middle of each tab and its icon separate from the event counter. */
+@media(max-width:410px){
+  nav .tab-count{right:1px;width:22px;min-height:24px;padding:0;font-size:11px;font-variant-numeric:tabular-nums}
+  nav .tab-count:before{inset:-2px -1px -6px}
+  nav .tab-holder:has(.tab-count) svg{transform:translateX(-5px)}
+}

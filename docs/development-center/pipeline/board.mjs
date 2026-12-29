@@ -134,7 +134,9 @@ export function board(p,age,home=false){
     const tests=Object.fromEntries(Object.keys(versions).map(id=>[id,phoneResult(id,local[id])]))
     const rows=families.map(plan=>progress(plan,c,undefined,!!tests[plan.id]?.row))
     const result=p&&tests[p.id]
-    const id=JSON.stringify([entries().map(x=>[x.id,x.unread,x.waiting,x.available]),rows.map(r=>r.steps.map(s=>s.value)),result?.row&&result])
+    // An arriving catalogue can supersede the initial snapshot with identical progress.
+    const links=c?.current.map(m=>[m.id,m.version,m.file.sha256])
+    const id=JSON.stringify([links,entries().map(x=>[x.id,x.unread,x.waiting,x.available]),rows.map(r=>r.steps.map(s=>s.value)),result])
     if(fingerprint===id)return
     fingerprint=id
     if(p){

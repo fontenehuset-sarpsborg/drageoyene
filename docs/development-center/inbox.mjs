@@ -12,7 +12,9 @@ export const modelID=m=>m.id+'@'+m.version+'/'+m.file.sha256
 export const modelLink=m=>m.variant!=='base'?'#playground/'+m.id+'@'+m.version:'#pipeline/'+m.architecture+'?age='+m.stage+'&rev='+m.file.sha256+'&v='+m.version
 const age={adult:'Adult',baby:'Baby',young:'Young'}
 const cap=x=>x[0].toUpperCase()+x.slice(1)
-const marker=async uid=>'seen-'+(await digest(new Blob([uid]))).slice(0,56)
+// Avoid creating a temporary Blob for each notification during navigation.
+const utf8=new TextEncoder()
+const marker=async uid=>'seen-'+(await digest(utf8.encode(uid))).slice(0,56)
 const baseline=new Map()
 function previous(key,items){
   if(!baseline.has(key)){
@@ -39,7 +41,7 @@ export async function inventory(ws,c){
   const files=[]
   for(const v of ws.all('version',validTurnaround)){
     const uid=v.id+'/'+await contentHash(v),decision=await verdict(v,ws.all('approval',a=>a.lab==='assets'))
-    files.push({uid,record:v.id,arch:v.arch,age:v.age,waiting:decision.status==='none'&&!decision.problem,
+    files.push({uid,record:v.id,arch:v.arch,age:v.age,waiting:decision.status==='none',
       label:v.name+' · '+v.letter,detail:'Fire modellreferanser',href:'#pipeline?views='+v.id,changed:v.added})
   }
   for(const r of ws.all('ref',r=>r.file&&!r.archived&&r.status!=='Archived')){
@@ -90,7 +92,7 @@ async function refresh(){
     const n=filtered(new URLSearchParams(q)).length
     if(n)wrap.append(el('button',{class:'tab-count',type:'button','aria-label':n+(route==='vurdering'?' venter på deg':' nye'),onclick:e=>{
       e.preventDefault();e.stopPropagation();location.hash='nytt?'+q
-    }},n))
+    }},n>99?'99+':n))
   }
 }
 export async function watchInbox(ws){

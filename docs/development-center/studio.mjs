@@ -129,12 +129,13 @@ export function phoneResult(family,local){
   const shared=entry?.latest
   const pending=local&&!entry?.shared?.has(JSON.stringify(local))
   const row=!local||shared?.at>local.at?shared:local
+  const known=connected&&!!entry&&!entry.blocked&&navigator.onLine!==false&&auto.state==='done'
   const status=entry?.blocked?'Delt måling kunne ikke leses. Lokale data beholdes.':
     !connected?'Kun på enheten · koble til privat mappe':
-    !pending&&shared?'Synkronisert':
+    !pending&&shared?(known?'Synkronisert':'Sist kjent · privat status ukjent'):
     auto.state==='failed'||navigator.onLine===false?'Lagret på enheten · venter på nett eller tilkobling':
     auto.state==='busy'?'Synkroniserer …':'Lagret på enheten · venter på deling'
-  return {row,status,connected}
+  return {row,status,connected:known}
 }
 let running=null
 export const syncInProgress=()=>!!running
@@ -168,8 +169,14 @@ export function syncNow(ws,progress){
 }
 // Once the folder is open, everything saved goes out by itself a moment later.
 // The same picture is never sent twice, so a refusal cannot turn into a loop.
-export const auto={state:'idle',at:0,text:'',retryAt:0,watch:new Set()}
-const report=x=>{Object.assign(auto,x);for(const w of [...auto.watch])w()}
+export const auto={state:'idle',at:0,sharedAt:0,text:'',retryAt:0,watch:new Set()}
+const report=x=>{
+  if(x.at===0)auto.sharedAt=0
+  if(x.state==='done'&&x.at&&x.shared)auto.sharedAt=x.at
+  const {shared,...status}=x
+  Object.assign(auto,status)
+  for(const w of [...auto.watch])w()
+}
 const modelRetryAt=new WeakMap()
 const failedSync=(e,c)=>{
   if(connection()!==c)return
@@ -188,7 +195,7 @@ export async function quietSync(ws){
     if(connection()===c){
       modelRetryAt.delete(c)
       const incomplete=r.unreadable+r.refused+r.missing
-      report({state:incomplete?'partial':'done',at:Date.now(),retryAt:0,text:incomplete?'Delvis synkronisert · kontroller Lagring og sikkerhetskopi.':''})
+      report({state:incomplete?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:incomplete?'Delvis synkronisert · kontroller Lagring og sikkerhetskopi.':''})
       void warmModels(ws)
     }
     return r
@@ -539,7 +546,7 @@ export function sharing(ws){
     const run=el('button',{type:'button',class:'gold',onclick:async()=>{
       run.disabled=true
       try{const r=await syncNow(ws,t=>{say.textContent=t})
-        if(connection()===c)report({state:r.unreadable+r.refused+r.missing?'partial':'done',at:Date.now(),retryAt:0,text:''})
+        if(connection()===c)report({state:r.unreadable+r.refused+r.missing?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:''})
         await refreshModels(ws)
         say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')+(r.refused?' '+r.refused+(r.refused===1?' stor fil':' store filer')+' ble ikke tatt imot av GitHub og ligger bare her. Lag en mindre utgave.':'')}
       catch(e){failedSync(e,c);say.textContent=e.message}
@@ -602,7 +609,7 @@ export function storagePage(){
     const render=()=>{
       const reports=['classic','wyvern'].map(f=>[f,phoneResult(f)])
       fill(separate,el('h2',{},'Synkstatus'),
-        el('p',{},'Siste vellykkede deling · '+(auto.at?new Date(auto.at).toLocaleString('nb-NO'):'Ikke bekreftet')),
+        el('p',{},'Siste vellykkede deling · '+(auto.sharedAt?new Date(auto.sharedAt).toLocaleString('nb-NO'):'Ikke bekreftet')),
         el('p',{},'Lokale endringer som venter · '+ws.pending(connection()?.repo)),
         el('p',{},'Mobilprøver · '+reports.map(([f,r])=>f+' '+(navigator.onLine===false||!shareInfo(ws).known?'ukjent':r.row?'delt':'ingen delt måling')).join(' · ')),
         el('p',{},'Appversjon · '+document.querySelector('meta[name=studio-release]').content+(document.querySelector('.studio-update')?' · oppdatering klar':'')))
