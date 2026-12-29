@@ -155,6 +155,17 @@
       "source": "https://threejs.org/docs/pages/BatchedMesh",
       "why": "Three.js BatchedMesh grupperer ulike geometrier som deler materiale og kan hoppe over enkeltobjekter utenfor kamerautsnittet. Det kan gi færre tegnekall når mange ulike øydeler bruker samme materiale.",
       "proposal": "Hvis prosjektets Three.js-versjon støtter BatchedMesh, bruk to originale, ugjennomsiktige øydeler med samme materiale og 20 plasseringer. Sammenlign separate objekter og én gruppe langs samme kamerabane på én mobil. Mål tegnekall og 95-persentilen for bildetid, og sjekk at alle synlige deler tegnes."
+    },
+    {
+      "id": "three-gltf-fire-beinvekter",
+      "date": "2026-12-29",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Skinning og GLB-eksport",
+      "title": "Sjekk fire beinvekter per toppunkt i GLB",
+      "source": "https://github.com/mrdoob/three.js/issues/26137",
+      "why": "En rapport i Three.js dokumenterer at en tidligere GLTFLoader brukte bare det første settet med fire beinvekter per toppunkt. Hvis prosjektets versjon gjør det samme, kan en vinge se jevn ut i Blender og få knekk i nettvisningen.",
+      "proposal": "Bruk én kopi av en original rigget Wyvern-vinge med mer enn fire beinvekter på enkelte toppunkter. Eksporter samme klipp med dagens oppsett og med maks fire vekter. Sammenlign en foldet og en strukket stilling i Blender og prosjektets Three.js-versjon. Se etter knekk i vingemembranen og forskyvning ved vingefestet."
     }
   ],
   "tools": [
