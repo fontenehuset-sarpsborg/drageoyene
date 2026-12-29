@@ -1,4 +1,9 @@
-import { measurement, passes, proof, testLabels } from '../../../docs/development-center/pipeline/classic-proof.mjs'
+import {
+  measurement,
+  passes,
+  proof,
+  testLabels,
+} from '../../../docs/development-center/pipeline/classic-proof.mjs'
 import { change, fresh } from '../dragon-creator-ui/drafts.mjs'
 import { el } from '../dragon-creator-ui/ui.mjs'
 import { serpentCrown, serpentTrial } from '../serpent-creator/index.mjs'

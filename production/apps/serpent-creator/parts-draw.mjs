@@ -61,7 +61,12 @@ function colors(tint, choice) {
 }
 
 export function build(rig, age) {
-  const positions = [], joints = [], weights = [], rgb = [], index = [], ranges = []
+  const positions = [],
+    joints = [],
+    weights = [],
+    rgb = [],
+    index = [],
+    ranges = []
   let gain, dye
   function point(joint, p, side, color) {
     p.z *= side
@@ -77,8 +82,10 @@ export function build(rig, age) {
     const tri = side > 0 ? (u, v, w) => index.push(u, v, w) : (u, v, w) => index.push(u, w, v)
     const length = Math.max(a.length, b.length)
     for (let j = 0; j < length; j++) {
-      const u = a[j % a.length], v = a[(j + 1) % a.length]
-      const w = b[j % b.length], x = b[(j + 1) % b.length]
+      const u = a[j % a.length],
+        v = a[(j + 1) % a.length]
+      const w = b[j % b.length],
+        x = b[(j + 1) % b.length]
       if (u !== v) tri(u, v, w)
       if (w !== x) tri(v, x, w)
     }
@@ -102,17 +109,24 @@ export function build(rig, age) {
         const tangent = curve.getTangent(t)
         across.projectOnPlane(tangent)
         if (across.lengthSq() < 1e-6)
-          across.set(0, Math.abs(tangent.y) < 0.9 ? 1 : 0, Math.abs(tangent.y) < 0.9 ? 0 : 1).projectOnPlane(tangent)
+          across
+            .set(0, Math.abs(tangent.y) < 0.9 ? 1 : 0, Math.abs(tangent.y) < 0.9 ? 0 : 1)
+            .projectOnPlane(tangent)
         across.normalize()
         const vertical = tangent.clone().cross(across)
-        const s = t * 6, i = Math.floor(s)
+        const s = t * 6,
+          i = Math.floor(s)
         const r = factor * (reach[i] + (s - i) * (reach[i + 1] - reach[i]))
         const center = curve.getPoint(t)
         const ring = []
         for (let j = 0; j < sides; j++) {
           const theta = (2 * Math.PI * j) / sides
-          const u = Math.cos(theta), v = Math.sin(theta)
-          const p = center.clone().addScaledVector(across, width * r * u).addScaledVector(vertical, depth * r * v)
+          const u = Math.cos(theta),
+            v = Math.sin(theta)
+          const p = center
+            .clone()
+            .addScaledVector(across, width * r * u)
+            .addScaledVector(vertical, depth * r * v)
           const shade = t * 0.83 + 0.08 + (width > depth * 1.4 ? u * u * 0.13 : v * 0.06)
           ring.push(point(joint, p, side, ramp(shade)))
         }
@@ -147,7 +161,8 @@ export function build(rig, age) {
   return {
     ranges,
     part(slot, n, maker, choice, size) {
-      const first = positions.length / 3, start = index.length
+      const first = positions.length / 3,
+        start = index.length
       gain = size
       dye = choice
       maker({ draw, rig, age, ribbon }, n)

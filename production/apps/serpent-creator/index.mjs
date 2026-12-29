@@ -98,8 +98,18 @@ const patch = (v) => Object.fromEntries(Object.entries(v).map(([key, x]) => ['se
 export const serpentCrown = patch(bySlot((slot) => specials[slot].id))
 
 const examples = [
-  'Perledykker', 'Korallvokter', 'Glassfinn', 'Kobberstrøm', 'Solstikk', 'Sivløper',
-  'Stormspir', 'Ametyst', 'Frostkant', 'Måneskinn', 'Gullflod', 'Sjølilje',
+  'Perledykker',
+  'Korallvokter',
+  'Glassfinn',
+  'Kobberstrøm',
+  'Solstikk',
+  'Sivløper',
+  'Stormspir',
+  'Ametyst',
+  'Frostkant',
+  'Måneskinn',
+  'Gullflod',
+  'Sjølilje',
 ]
 export const serpentExamples = examples.map((name, i) => {
   const dye = finishes[(i + 10) % finishes.length]
@@ -221,7 +231,10 @@ function mount(mesh, ring) {
     place(fx, start, end) {
       back.copy(mesh.matrixWorld).invert()
       const set = (p, bone, x, y, z) =>
-        p.set(x * r, y * r, z * r).applyMatrix4(bone.matrixWorld).applyMatrix4(back)
+        p
+          .set(x * r, y * r, z * r)
+          .applyMatrix4(bone.matrixWorld)
+          .applyMatrix4(back)
       if (fx === 'electric') {
         set(start, head, 0, 0.83, 0.58)
         set(end, head, 0, 0.83, -0.58)
@@ -258,7 +271,8 @@ export function attachSerpent(ctx) {
         if (m.isMesh) triangles += Math.min(m.geometry.index.count, m.geometry.drawRange.count) / 3
       })
     },
-    notes: () => (triangles > 25000 ? ['Over mobilmålet · ' + triangles.toLocaleString('nb-NO') + ' trekanter'] : []),
+    notes: () =>
+      triangles > 25000 ? ['Over mobilmålet · ' + triangles.toLocaleString('nb-NO') + ' trekanter'] : [],
     dispose() {
       finish.dispose()
       effects.dispose()

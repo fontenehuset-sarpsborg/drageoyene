@@ -44,7 +44,14 @@ const biggestBackup = 40 * 2 ** 20
 /** Joins the picture, the panel and the drafts. Returns handles for tests. */
 export async function start(
   root,
-  { store, old, remember = shelf, studio = false, wyvern = false, family = wyvern ? 'wyvern' : 'classic' } = {},
+  {
+    store,
+    old,
+    remember = shelf,
+    studio = false,
+    wyvern = false,
+    family = wyvern ? 'wyvern' : 'classic',
+  } = {},
 ) {
   const belongs = (id) => (family === 'classic' ? classic.includes(id) : id.startsWith(family + '-'))
   const available = profiles.filter((p) => !classic.includes(p.id)).map((p) => p.id)

@@ -20,12 +20,15 @@ const full = process.argv.includes('--full')
 // is a mounting test, not a claim that every overlap between neighbours is OK.
 function triangles(obj, parts) {
   const g = obj.geometry
-  const p = Array.from({ length: g.attributes.position.count }, (_, i) => obj.getVertexPosition(i, new Vector3()))
+  const p = Array.from({ length: g.attributes.position.count }, (_, i) =>
+    obj.getVertexPosition(i, new Vector3()),
+  )
   const out = []
   for (let i = 0; i < g.index.count; i += 3) {
     const ids = [i, i + 1, i + 2].map((k) => g.index.getX(k))
     const [a, b, c] = ids.map((id) => p[id])
-    if (!parts && /^(Horn|Hood|Fin)/.test(obj.skeleton.bones[g.attributes.skinIndex.getX(ids[0])].name)) continue
+    if (!parts && /^(Horn|Hood|Fin)/.test(obj.skeleton.bones[g.attributes.skinIndex.getX(ids[0])].name))
+      continue
     const slot = parts ? obj.userData.ranges.find((x) => i >= x.start && i < x.start + x.count).slot : 'body'
     const lo = a.clone().min(b).min(c)
     const hi = a.clone().max(b).max(c)
@@ -97,7 +100,9 @@ function floating(obj, body) {
     for (const k of remaining) {
       const group = groups.get(k)
       const found = group.some((t) =>
-        visit(t, (id) => touching.get(id)?.some((b) => (b.slot === 'body' || b.slot === t.slot) && cross(t, b))),
+        visit(t, (id) =>
+          touching.get(id)?.some((b) => (b.slot === 'body' || b.slot === t.slot) && cross(t, b)),
+        ),
       )
       if (found) {
         mounted.push(...group)
@@ -129,7 +134,9 @@ async function verify({ age, sha256 }) {
     for (const a of Object.values(attr)) assert.ok(a.array.every(Number.isFinite))
     assert.ok(idx.array.every((i) => i < attr.position.count))
     for (let i = 0; i < idx.count; i += 3) {
-      const [a, b, c] = [0, 1, 2].map((k) => new Vector3().fromBufferAttribute(attr.position, idx.getX(i + k)))
+      const [a, b, c] = [0, 1, 2].map((k) =>
+        new Vector3().fromBufferAttribute(attr.position, idx.getX(i + k)),
+      )
       assert.ok(b.sub(a).cross(c.sub(a)).lengthSq() > 1e-18)
     }
     for (const { slot, first, end, count } of obj.userData.ranges) {
@@ -178,7 +185,8 @@ async function verify({ age, sha256 }) {
   rack.dispose()
   body.dispose()
   assert.ok(!obj.parent)
-  for (const key of ['HornL', 'HornR', 'HoodL', 'HoodR', 'Fin']) assert.ok(scene.getObjectByName(key).scale.x > 0.1)
+  for (const key of ['HornL', 'HornR', 'HoodL', 'HoodR', 'Fin'])
+    assert.ok(scene.getObjectByName(key).scale.x > 0.1)
   const maxTriangles = Object.values(max).reduce((a, b) => a + b)
   console.log({ age, sha256, shapes: unique.size, samples, specialTriangles, maxTriangles })
 }

@@ -103,7 +103,10 @@ export function shape(mesh, ring) {
     radial.set(0, 0, 0)
     let y = 0
     let z = 0
-    for (const [k, w] of [[a, 1 - u], [b, u]]) {
+    for (const [k, w] of [
+      [a, 1 - u],
+      [b, u],
+    ]) {
       const ref = ring[k]
       point.fromBufferAttribute(p, i).applyMatrix4(ref.toLocal)
       radial.addScaledVector(ref.up, point.y * w).addScaledVector(ref.side, point.z * w)
@@ -135,10 +138,16 @@ export function shape(mesh, ring) {
         for (const { i, a, b, u, amount, radial } of rows) {
           const k = (widths[a] + (widths[b] - widths[a]) * u - 1) * amount
           if (!k) continue
-          point.fromArray(base, i * 3).addScaledVector(radial, k).toArray(p.array, i * 3)
+          point
+            .fromArray(base, i * 3)
+            .addScaledVector(radial, k)
+            .toArray(p.array, i * 3)
           point.fromArray(bindNormals, i * 3)
           const factor = (-k * point.dot(radial)) / ((1 + k) * Math.max(1e-9, radial.lengthSq()))
-          point.addScaledVector(radial, factor).normalize().toArray(normal.array, i * 3)
+          point
+            .addScaledVector(radial, factor)
+            .normalize()
+            .toArray(normal.array, i * 3)
         }
       }
       p.needsUpdate = true

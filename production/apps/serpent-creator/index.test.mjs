@@ -6,7 +6,15 @@ import test from 'node:test'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { profiles } from '../dragon-creator-model/index.mjs'
-import { change, checkDraft, fresh, original, read, startFrom, valuesOf } from '../dragon-creator-ui/drafts.mjs'
+import {
+  change,
+  checkDraft,
+  fresh,
+  original,
+  read,
+  startFrom,
+  valuesOf,
+} from '../dragon-creator-ui/drafts.mjs'
 import { featuresOf, modulesFor, serpentClips } from '../dragon-creator-ui/features.mjs'
 import { fromCode, suggest, toCode } from '../dragon-creator-ui/random.mjs'
 import { installWyvern, wyvernCrown } from '../wyvern-creator/index.mjs'
@@ -33,7 +41,10 @@ test('A Serpent registration keeps existing profile codes stable and checks the 
     assert.throws(installSerpent)
     assert.deepEqual(fromCode(saved).draft, draft)
     for (const p of serpentProfiles) {
-      assert.deepEqual(modulesFor(p).map((m) => m.id), ['serpent'])
+      assert.deepEqual(
+        modulesFor(p).map((m) => m.id),
+        ['serpent'],
+      )
       assert.throws(() => bindSerpent({ profile: { ...p, sha256: original[0].sha256 } }), /Unrecognized/)
     }
     for (const p of original) assert(!featuresOf(p.id).some((f) => f.module === 'serpent'))

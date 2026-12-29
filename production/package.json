@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "npm run skills -- --write && biome check --max-diagnostics=120 --write apps/dragon-creator-ui/main.mjs apps/creator-bridge/trial.mjs apps/dragon-creator-ui/features.mjs apps/dragon-creator-ui/board.mjs apps/dragon-creator-model/index.mjs apps/creator-bridge/entry.mjs apps/dragon-creator-ui/stage.mjs apps/serpent-creator/body.mjs apps/serpent-creator/index.mjs apps/serpent-creator/index.test.mjs apps/serpent-creator/gear.mjs apps/serpent-creator/parts-body.mjs apps/serpent-creator/parts-verify.mjs apps/serpent-creator/parts.mjs apps/serpent-creator/parts-draw.mjs apps/serpent-creator/parts-head.mjs apps/serpent-creator/skin.mjs src/dragons/families.ts src/assets/check.ts test/chain.test.ts knowledge/lessons.json tools/tide-preview.mjs && node tools/tide-preview.mjs && npm run brief -- serpent && npm run lint -- --max-diagnostics=160 && npm run types && npm run boundaries && npm test && npm run skills -- --check && npm run handover",
+    "check": "npm run lint && npm run types && npm run boundaries && npm test && npm run skills -- --check && npm run handover",
     "lint": "biome check .",
     "format": "biome check --write .",
     "types": "tsc --noEmit",
