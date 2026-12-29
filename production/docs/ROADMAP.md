@@ -20,7 +20,7 @@ Ingen fase er ferdig. Det som står under «Gjort», er kontrollert.
 | Fase | Status | Gjort | Gjenstår |
 | --- | --- | --- | --- |
 | 0. Kunnskap | Nesten ferdig | Gjennomgang av prototypen, erfaringsbibliotek, ferdigheter og onboarding | Eierens spilltilbakemeldinger, svar på åpne spørsmål |
-| 1. Fundament | Startet | Struktur, streng typesjekk, lint, regler, tester, asset-standard, hurtigtest | Eget repo, prøvemiljø, filer utenfor Git |
+| 1. Fundament | Startet | Struktur, streng typesjekk, lint, regler, tester, asset-standard, hurtigtest | Prøvemiljø og videre lagring av store filer |
 | 2. Dragon Factory | Startet | Tre drager rigget med felles bevegelser som prøve | Se portene under |
 | 3. Playground | Startet | Første side med bevegelse, 1 til 10 drager og ytelsesmåling | Løp, flukt, sving, treff, søvn, personlighet, kampprøve |
 | 4. Kamp | Ikke startet | | Venter på fase 3 |
@@ -44,7 +44,7 @@ En uavhengig kontrollør kan godkjenne en fase når alle krav er dokumentert. Ek
 - [x] `npm run check` går på under ett minutt.
 - [x] En ødelagt drage blir stoppet av kontrollen. Fjernes en av reglene, feiler en test.
 - [x] Hurtigtesten er grønn på GitHub.
-- [ ] Fundamentet ligger i eget repo.
+- [x] Fundamentet og Dev Studio ligger i [samme utviklingsrepo](REPOSITORY.md).
 - [ ] Et prøvemiljø finnes på egen adresse, atskilt fra dagens spill.
 - [x] En ny AI uten forkunnskap finner fram bare fra repoet. Prøvd to ganger 25. desember, med og uten mulighet til å kjøre kommandoer.
 - [ ] ChatGPT har tatt et lite oppdrag bare ut fra `AGENTS.md` og `NOW.md`.
@@ -100,5 +100,5 @@ Eierens svar ─► avl og arter ─► innhold
 Måling på telefon ─► grenser ─► nye modeller i stort antall
 Classic ferdig ─► Strider og Wyvern ─► delebytte ─► flere arkitekturer
 Playground ─► kamp ─► lite helt spill
-Eget repo ─► prøvemiljø ─► publisering
+Felles kodebase ─► prøvemiljø ─► publisering
 ```

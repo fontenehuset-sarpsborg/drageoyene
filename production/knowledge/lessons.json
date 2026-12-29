@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "check-squashed-creator-stack",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["repo", "samling", "gren", "flette", "utkast", "Creator", "squash", "merge"],
+      "lesson": "Sammenlign filene i hvert utkast med det samlede resultatet og dagens hovedgren før ny fletting. En samlet endring kan være levert selv om utkastene fortsatt står åpne.",
+      "evidence": "PR #80 inneholdt de 152 filstiene fra modellrekken og de 22 fra brukerflaten i #60. Noen filer var endret for å koble delene sammen.",
+      "lives": "docs/REPOSITORY.md"
+    },
+    {
       "id": "check-whole-horn-rim",
       "date": "2026-12-29",
       "kind": "trap",

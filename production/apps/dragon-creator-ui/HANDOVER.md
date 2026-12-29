@@ -1,6 +1,10 @@
 # Dragon Creator 2.1, brukerflaten
 
-Status: **utkast, klart for gjennomgang**. Ikke eiergodkjent, ikke slått sammen, ikke koblet til Studio. Bygger på modellversjon `2182ec5d`, uten endringer i modellmotor, modellavtale, modellfiler eller fellesfiler. Alt arbeid ligger i denne mappen. Hva modellene mangler, står i [MODEL_REQUESTS.md](MODEL_REQUESTS.md).
+**Gjeldende kobling i Studio** ligger i [creator-bridge](../creator-bridge/README.md). PR #80 tok inn denne brukerflaten sammen med Classic. Start videre arbeid fra hovedgrenen.
+
+## Historisk overlevering fra PR #60
+
+Ved overleveringen var dette et utkast. Bygger på modellversjon `2182ec5d`, uten endringer i modellmotor, modellavtale, modellfiler eller fellesfiler. Alt arbeid ligger i denne mappen. Hva modellene mangler, står i [MODEL_REQUESTS.md](MODEL_REQUESTS.md).
 
 ## Rettet i 2.1
 
@@ -33,7 +37,7 @@ node --test apps/dragon-creator-ui/test/*.test.mjs
 node apps/dragon-creator-ui/test/browser.cjs <mappe med modeller> [mappe for bilder] [flow|library|repairs|modules|textures|320x568|360x640|390x844|844x390|1280x800]
 ```
 
-`npm test` tar ikke med disse testene, for det krever en endring i en fellesfil. Kontrollen `quick` på GitHub er rød av én grunn: den krever en endring i `production/NOW.md`, som også er en fellesfil. Den som slår sammen, må oppdatere den.
+Den opprinnelige kontrollen i #60 manglet endring i `production/NOW.md`. Samlingen i #80 oppdaterte overleveringen. Kjør testene for brukerflaten og koblingen som beskrevet i [sjekklisten](../../docs/REPOSITORY.md).
 
 Siden er én fil uten modeller. Modellene velges på enheten, sjekkes mot avtalt SHA-256 og sendes ikke noe sted. Siden har en regel som stopper alle kall ut.
 

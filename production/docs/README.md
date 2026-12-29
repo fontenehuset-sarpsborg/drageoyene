@@ -6,6 +6,7 @@ Hver ting står ett sted. Er to dokumenter uenige, gjelder det som står øverst
 | --- | --- |
 | [GAME_VISION](GAME_VISION.md) | Hva spillet er, og hva det aldri skal bli |
 | [DECISIONS](DECISIONS.md) | Hva som er bestemt, av hvem og hvorfor |
+| [REPOSITORY](REPOSITORY.md) | Hvor Claude og ChatGPT arbeider, hva Arkiv viser og hvordan vi sikrer lokale utkast |
 | `AUTOMATION.md` | Hvordan agentene vurderer arbeidet og integrerer godkjente endringer |
 | [Dragon Production Standard](DRAGON_PRODUCTION_STANDARD.md) | Fra stilark og aldersstudie til kontrollert eksport og [erfaringer](DRAGON_PRODUCTION_LESSONS.md) |
 | [Classic Evolution Concept](CLASSIC_EVOLUTION.md) | Hva eieren skal vurdere på det private aldersarket |

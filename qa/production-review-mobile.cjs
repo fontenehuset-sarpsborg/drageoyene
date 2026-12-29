@@ -79,7 +79,22 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await p.waitForSelector('.rig-hub a[href="#creator"]')
     assert.equal(new URL(p.url()).hash,'#factory')
     await p.setViewportSize({width:390,height:844})
-    await go('arkiv');await p.waitForSelector('.formmap')
+    // Old routes stay usable after the menu is consolidated. No new origin or game save.
+    await go('mer')
+    await p.waitForSelector('main[data-page="mer"]')
+    await noScroll()
+    const link=id=>p.locator('main a[href="#'+id+'"]')
+    const archived=['ressurser','prosjekt','veikart','agenter','verktoy','ko','notater']
+    for(const id of archived)assert.equal(await link(id).count(),0,id+' belongs in the archive')
+    await link('creator').click()
+    await p.waitForSelector('.creator-page .filebutton')
+    await go('mer')
+    await link('arkiv').click()
+    await p.waitForSelector('.formmap')
+    await noScroll()
+    for(const id of [...archived,'functions','lab/combat/play/quick'])assert.equal(await link(id).count(),1,id)
+    assert.equal(await p.evaluate(()=>performance.timeOrigin),opened)
+    assert.equal(await p.evaluate(()=>localStorage.getItem('vindfarerne-save-1')),'untouched')
     const older=meta(a,1),latest=meta(b,2)
     latest.clips.push(...additions.map(name=>({name})))
     latest.expressions=[{label:'Fokus',clip:'bite',at:.31},{label:'Ekstra',clip:'bite-heavy',at:.18}]

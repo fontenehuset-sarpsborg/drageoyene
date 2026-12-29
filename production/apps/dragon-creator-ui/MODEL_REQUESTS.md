@@ -1,5 +1,7 @@
 # Model requests from Dragon Creator 2.1
 
+This is the **pre-integration** list from PR #60. For current behavior, see the [Studio bridge](../creator-bridge/README.md) merged in #80. Check its tests before treating a request below as outstanding.
+
 For the people who build the models and libraries. The page only shows what it is given. Nothing here has been built in
 the UI folder as a workaround.
 

@@ -50,13 +50,16 @@ function home(){
 }
 function archive(){
   return [head('Arkiv','Hovedspillet er fryst. Tallene her gjelder den gamle prototypen.'),quickFight(),
-    el('div',{class:'jump'},el('a',{href:'#functions'},glyph('functions'),el('strong',{},'Functions'),el('span',{},'Test og form én funksjon om gangen')),el('a',{href:'#inspirasjon'},glyph('inspiration'),el('strong',{},'Inspirasjon'),el('span',{},'Legg til bilder, video og 3D')),el('a',{href:'#pipeline',class:'wide'},glyph('assets'),el('strong',{},'Asset Pipeline'),el('span',{},'Importer og undersøk 3D-modeller'))),
+    el('div',{class:'jump'},
+      el('a',{href:'#functions'},glyph('functions'),el('strong',{},'Functions Lab'),el('span',{},'Se forsøk og spill Combat Lab')),
+      el('a',{href:'#ressurser'},glyph('assets'),el('strong',{},'Ressurser'),el('span',{},'Utforsk de gamle modellene i 3D'))),
     el('div',{class:'hero'},
       el('div',{class:'total'},el('h2',{},el('strong',{},String(data.forms.total)),' drageformer i prototypen')),
       formMap(),
       el('p',{class:'key'},data.families.map(x=>el('a',{href:'#drager/'+x.id},el('i',{class:x.id}),x.name+' ('+x.species+')')),el('span',{},el('i',{class:'none'}),'Finnes ikke'))),
     block('Se ressursene',assetTiles()),
-    block('Prototypens dokumentasjon',list([['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Tidligere oppdrag'],['notater','Prosjektnotater']]))
+    block('Dokumentasjon',list([['prosjekt','Status og åpne saker'],['veikart','Veikart'],['notater','Prosjektnotater']])),
+    block('Tidligere arbeid',list([['agenter','Agentoppdrag'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø · øvelse']]))
   ]
 }
 const provenance=()=>block('Hvor tallene kommer fra',
@@ -80,7 +83,17 @@ function style(){
       data.rules.map(r=>el('details',{},el('summary',{},{Growth:'Oppvekst',Presentation:'Presentasjon',Implementation:'Gjennomføring'}[r.name]||r.name),el('p',{lang:'en'},...rich(r.text))))),
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
-const more=[['Spilldesign',[['ideer','Kommentarer og planer'],['ideer/gameplay','Gameplay'],['bygg','Bygg og omgivelser'],['lagring','Lagring og deling']]],['Produksjon',[['elementer','Elementer · balanse og utseende'],['classic','Classic 2.9–2.14'],['typer','Velg dragetyper'],['familier','Arkitekturer'],['factory','Dragon Factory'],['playground','Playground'],['vurdering','Vurdering'],['kunnskap','Kunnskap'],['pipeline','Asset Pipeline'],['inspirasjon','Inspirasjon'],['arkiv','Arkiv og Functions Lab'],['ressurser','Prototypens ressurser']]],['Eieren',[['kontor','Kontoret: se agentene jobbe'],['logg','Logg over endringer']]],['Stil',[['system','Designsystem'],['stil','Style DNA']]],['Prototype',[['prosjekt','Status og åpne saker'],['veikart','Veikart'],['agenter','Agenter'],['verktoy','Verktøy og forbruk'],['ko','Produksjonskø, øvelse'],['notater','Prosjektnotater']]]]
+const more=[
+  ['Spilldesign',[['ideer','Kommentarer og planer'],['ideer/gameplay','Gameplay'],['bygg','Bygg og omgivelser'],['lagring','Lagring og deling']]],
+  ['Produksjon',[
+    ['creator','Dragon Creator'],['factory','Dragon Factory'],['familier','Arkitekturer'],['playground','Playground'],
+    ['elementer','Elementer · balanse og utseende'],['classic','Classic 2.9–2.14'],['typer','Velg dragetyper'],
+    ['vurdering','Vurdering'],['kunnskap','Kunnskap'],['pipeline','Asset Pipeline'],['inspirasjon','Inspirasjon']
+  ]],
+  ['Eieren',[['kontor','Kontoret · se agentene jobbe'],['logg','Logg over endringer']]],
+  ['Stil',[['system','Designsystem'],['stil','Style DNA']]],
+  ['Prototype',[['arkiv','Arkiv og Functions Lab']]]
+]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),assetTiles()]
 const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
