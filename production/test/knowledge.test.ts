@@ -204,7 +204,13 @@ test('modelling and rigging briefs give the same learning loop and relevant evid
 })
 
 test('new models find the Tripo decision and phone results stay separate from owner approval', () => {
-  for (const task of ['Ny 3D-modell', 'Serpent Tripo fire vinkler', 'nye modeller']) {
+  for (const task of [
+    'Ny 3D-modell',
+    'Serpent Tripo fire vinkler',
+    'nye modeller',
+    'new 3D model',
+    'ny Serpent',
+  ]) {
     const result = brief(task)
     assert.ok(result.includes(standard), task)
     assert.match(result, /Tripo for nye 3D-modeller i trinn 3/, task)

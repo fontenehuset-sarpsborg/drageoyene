@@ -58,7 +58,7 @@ Tegn utskiftbare deler for seg med festet synlig. Vis også den bare halespissen
 - **Eksisterende Tripo-original.** Bevar kilden og spor opphavet. Arbeid på kopi i Blender og kode for reparasjon, tilpasning, rigg, animasjon, optimalisering og kontroll. Sjekk eiersvar før avledning til en annen ressurs.
 - **Teknisk prøve.** Bruk testdata eller en isolert kopi til å prøve ledd, verktøy og ytelse. En prøve kan ikke bli ny grunnmodell eller gi godkjenning til en annen versjon.
 
-Serpent trenger separate nye Tripo-originaler for Baby, Young og Adult. Begynn med én Adult etter begge svarene. Bruk utstrakt kropp med fri hale og åpen halsbue. Sjekk høyden på halespissen i bakbildet mot begge profiler. Kveilen hører til i visning og bevegelse.
+Serpent trenger separate nye Tripo-originaler for Baby, Young og Adult. Sjøkrone og Coilback brukes bare til sammenligning. De skal ikke brukes som kilder eller mobiltestes på nytt. Begynn med én Adult etter begge svarene. Bruk utstrakt kropp med fri hale og åpen halsbue. Sjekk høyden på halespissen i bakbildet mot begge profiler. Kveilen hører til i visning og bevegelse.
 
 For Classic er utgangspunktet **Smart Mesh, Game Mode og 4K arbeidsoriginal**, slik 2.3 ble laget. Prøv firkanter der det letter redigering. Sjekk hvilke valg som faktisk kan kombineres og hva eksporten inneholder. Arkiver versjon, kilde, innstillinger, bruksvilkår og pristilsagn privat. Bruk egen rigg. Hent om mulig FBX med innebygde teksturer for kontroll i Blender. Lag separat GLB til viseren.
 
