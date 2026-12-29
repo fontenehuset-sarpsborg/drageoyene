@@ -89,7 +89,7 @@ const records={
 // A completed slot requires a distinct reviewed part ID outside the base library.
 const ideas={
   classic:['Delt pannebue','Dobbel nakkeflette','Skuldervifte','Todelt halekrone','Fjæret vingetupp','Bred potekam'],
-  wyvern:['Kinnkrok','Delt skulderstrøk','Albuekiler','Tre styrefjær','Kort fingerhinne','Tåvifte'],
+  wyvern:['Kjevebue','Delt skulderstrøk','Albuekiler','Tredelt haleror','Kort fingerhinne','Tåvifte'],
   serpent:['Trefliket krone','Frie kinnseil','Flettede ribber','Halevimpler','Lang flankefinne','Kjølputer'],
   titan:['Dobbel kile','Skulderkrage','Trinnrygg','Støtpute','Trappevinge','Knokeskjold'],
   strider:['Ørespiss','Kinnbånd','Hoftefinne','Åpen haleløkke','Høy vingebue','Løpeskinner'],
@@ -106,7 +106,7 @@ export function progress(p,catalogue,record=records[p.id]||{},mobile=false){
   const moves=models.reduce((sum,m)=>sum+Math.min(m.clips,11),0)
   const count=12*p.slots.length,base=record.base||0,fits=record.otherFits||0
   const checks=[...(record.checks||[])],extras=ideas[p.id]||Array.from({length:6},(_,i)=>'Del '+(i+1))
-  if(mobile&&p.id==='classic'&&p.stages.every(age=>forStage(p.id,age,catalogue)?.file.sha256===snapshots.classic[age].file.sha256))checks[1]=true
+  if(mobile&&['classic','wyvern'].includes(p.id)&&p.stages.every(age=>forStage(p.id,age,catalogue)?.file.sha256===snapshots[p.id][age].file.sha256))checks[1]=true
   const completed=new Set(),names=extras.map((name,i)=>{
     const id=record.extraIds?.[i],done=!!id&&!completed.has(id)&&!record.baseIds?.includes(id)
     if(done)completed.add(id)
