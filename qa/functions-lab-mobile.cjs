@@ -101,6 +101,7 @@ const out=path.join(root,'qa-results')
       const other=await open(390,844,git);await other.page.goto(url+'#inspirasjon');await other.page.getByText('Del med Claude, ChatGPT og andre enheter').click();await other.page.getByLabel('Navn på mappen').fill('test/refs');await other.page.getByLabel('Nøkkel',{exact:true}).fill('prøve');await other.page.getByRole('button',{name:'Koble til',exact:true}).click();await other.page.getByRole('button',{name:'Synkroniser nå'}).click()
       await other.page.waitForFunction(()=>document.querySelectorAll('.tile').length===20,null,{timeout:30000}).catch(async()=>{await other.page.reload();await other.page.waitForSelector('.tile')});assert.equal(await other.page.locator('.tile').count(),20)
       await other.page.locator('.tile').first().click()
+      await other.page.locator('.pinframe img').waitFor({state:'visible'})
       await other.page.locator('.pinframe img').evaluate(async img=>{
         await img.decode()
         await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
