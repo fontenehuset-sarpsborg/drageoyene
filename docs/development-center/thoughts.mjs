@@ -58,7 +58,7 @@ const topicCounts=(notes,path)=>{
   return {total:selected.length,queued:selected.filter(r=>r.state==='queued').length,replies:selected.filter(replies).length,confirmed:selected.filter(r=>r.state==='confirmed').length}
 }
 const topicSlug=name=>name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/æ/g,'ae').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,'')
-const drafts=new Map()
+import {drafts} from './drafts.mjs'
 export const hasDrafts=()=>drafts.size>0
 function bind(box,start){
   studio().then(ws=>{
@@ -135,7 +135,7 @@ function editor(ws,context,name,old,show,close){
   const check=el('input',{type:'checkbox','aria-label':(isTopic(context)?'Klar for gjennomgang':'Be AI tolke')+' · '+name})
   check.checked=saved?.queued??false
   const status=el('small',{role:'alert'})
-  const remember=()=>{input.value?drafts.set(key,{text:input.value,queued:check.checked}):drafts.delete(key)}
+  const remember=()=>{if(!input.value)drafts.delete(key);else if(!drafts.set(key,{text:input.value,queued:check.checked}))status.textContent='Utkastet finnes bare i denne fanen. Lagre før du lukker.'}
   input.oninput=check.onchange=remember
   const save=queue=>async()=>{
     if(ws.driver==='memory'){status.textContent='Lagring er blokkert. Kopier teksten før du lukker.';return}

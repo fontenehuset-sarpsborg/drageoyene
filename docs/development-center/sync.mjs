@@ -113,7 +113,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     })
     // Whatever this repository lacks goes up, also after a change of repository.
     const rows=ws.rows(),sharedNotes=sharedThoughts(rows,head,name)
-    const waiting=rows.filter(r=>!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
+    const waiting=rows.filter(r=>!r.localAnchor&&!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
     const dirty=waiting.filter(r=>!r.record.deleted||head.files.has(recordPath(r.record)))
     for(const r of waiting)if(!dirty.includes(r))await ws.sent(r.record,undefined,name)
     const unreadable=[...broken].filter(p=>!dirty.some(r=>recordPath(r.record)===p)).length
@@ -170,7 +170,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     // unrelated changes in the private folder must both survive the retry.
     const mobile=await measurements?.(head,hub,tree,name)
     const result={received,sent:sent+dirty.length,files:shared,missing,unreadable:unreadable+(mobile?.issues||0),refused:refused.size}
-    const confirmed=sha=>onHead({name,branch,sha,thoughts:[...sharedNotes.values()],...(mobile?{tests:mobile.tests}:{})})
+    const confirmed=sha=>onHead({name,branch,sha,files:new Map([...head.files].filter(([path])=>path.startsWith('files/')||path.startsWith('rigged/'))),thoughts:[...sharedNotes.values()],...(mobile?{tests:mobile.tests}:{})})
     if(!tree.length){confirmed(head.commit);ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
     if(!await save(tree,'Update the studio workspace ('+dirty.length+' records)'))continue

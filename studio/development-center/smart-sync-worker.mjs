@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {resolve,relative,isAbsolute,sep,dirname,join} from 'node:path'
 import {parseArgs} from 'node:util'
 import {catalogue} from '../../docs/development-center/production/registry.mjs'
+import {delivered} from '../../docs/development-center/pipeline/deliveries.mjs'
 import {planDownloads} from '../../docs/development-center/smart-sync.mjs'
 
 const inside=(root,target)=>{const r=relative(root,target);return r===''||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep))}
@@ -48,7 +49,7 @@ async function main(){
   const manifest=resolve(v.manifest||fileURLToPath(new URL('../../production/data/assets.json',import.meta.url)))
   const data=dirname(manifest),read=path=>readFile(path,'utf8')
   const c=catalogue(JSON.parse(await read(manifest)),JSON.parse(await read(join(data,'architectures.json'))),await read(join(data,'..','NOW.md')))
-  const result=await mirrorModels(planDownloads(c,v.mode),resolve(v.source),resolve(v.cache))
+  const result=await mirrorModels(planDownloads(delivered(c),v.mode),resolve(v.source),resolve(v.cache))
   console.log(JSON.stringify(result))
   if(result.invalid||result.conflicts||result.missing)process.exitCode=1
 }

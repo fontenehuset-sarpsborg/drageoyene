@@ -1,5 +1,5 @@
 import {el} from '../ui.mjs'
-import {studio,connection,lockedConnection,openConnection} from '../studio.mjs'
+import {openModelFile,studio,connection,lockedConnection,openConnection} from '../studio.mjs'
 import {digest,filePath} from '../workspace.mjs'
 import {github} from '../sync.mjs'
 import {serpentRelease} from '../pipeline/classic-proof.mjs'
@@ -86,7 +86,7 @@ export function creator(q){
           if(found.has(spec.hash))continue
           if(!page.isConnected||c!==connection())return prompt('Koblingen er endret. Prøv igjen.')
           status.textContent='Henter '+name+' · '+(found.size+1)+' av '+specs.length
-          const blob=await hub.call('/contents/'+filePath(spec),'GET',null,true)
+          const blob=multiple?await openModelFile(ws,{id:spec.name.slice(0,-4),version:1,file:{sha256:spec.hash,bytes:spec.bytes}}):await hub.call('/contents/'+filePath(spec),'GET',null,true)
           if(c!==connection())return prompt('Koblingen er endret. Prøv igjen.')
           if(!await valid(blob,spec))return prompt(wrong)
           found.set(spec.hash,blob)
@@ -95,7 +95,7 @@ export function creator(q){
       if(!page.isConnected)return
       // Cache only after all ages match. No shared records or approvals.
       for(const [hash,blob] of found){
-        try{await ws.keepFile(hash,blob)}catch{/* A full store need not block this session. */}
+        try{if(picked||!multiple)await ws.keepFile(hash,blob)}catch{/* A full store need not block this session. */}
       }
       if(page.isConnected)show(found)
     }catch{

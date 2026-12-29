@@ -1,0 +1,212 @@
+[
+  {
+    "arch": "classic",
+    "stage": "baby",
+    "file": {
+      "sha256": "b9ee9d84ef1768ae20e58808b0a968f152ca648c0e1487db64803f06b45d286b",
+      "bytes": 1976044
+    },
+    "clips": 11,
+    "label": "v3",
+    "changed": "2026-12-27",
+    "revision": 3,
+    "kind": "registry",
+    "change": "Egne aldersmodeller og bevegelig hale"
+  },
+  {
+    "arch": "classic",
+    "stage": "young",
+    "file": {
+      "sha256": "3becaf835444a99e484eaca48a2dae999eea964a87616174521a370b7e19041d",
+      "bytes": 1889464
+    },
+    "clips": 11,
+    "label": "v3",
+    "changed": "2026-12-27",
+    "revision": 3,
+    "kind": "registry",
+    "change": "Egne aldersmodeller og bevegelig hale"
+  },
+  {
+    "arch": "classic",
+    "stage": "adult",
+    "file": {
+      "sha256": "d0807eed550cffe193ff8f6300f6dd91f99b4ba42a6e0de434c359fc00290c26",
+      "bytes": 2054572
+    },
+    "clips": 11,
+    "label": "v8",
+    "changed": "2026-12-26",
+    "revision": 8,
+    "kind": "registry",
+    "change": "Egne aldersmodeller og bevegelig hale"
+  },
+  {
+    "arch": "wyvern",
+    "stage": "baby",
+    "file": {
+      "sha256": "b577ed56ad785b3628f1414693ad375829d083353dc4dfbadfc0eb0d2e448d6a",
+      "bytes": 1725284
+    },
+    "clips": 11,
+    "label": "Havbris 2.1",
+    "changed": "2026-12-29",
+    "revision": 2,
+    "kind": "trial",
+    "change": "Øyelokkene følger huden. Mer plass til vingene."
+  },
+  {
+    "arch": "wyvern",
+    "stage": "young",
+    "file": {
+      "sha256": "ad003233f1b8de297b193224832e08af4be284251c6fc8be0382865a27997170",
+      "bytes": 1720340
+    },
+    "clips": 11,
+    "label": "Havbris 2.1",
+    "changed": "2026-12-29",
+    "revision": 2,
+    "kind": "trial",
+    "change": "Øyelokkene følger huden. Mer plass til vingene."
+  },
+  {
+    "arch": "wyvern",
+    "stage": "adult",
+    "file": {
+      "sha256": "a6a7e7b109864f4c1190fc63698b7c8dbafef85bb1f2e5e6699e0ec0773a6ba3",
+      "bytes": 1993532
+    },
+    "clips": 11,
+    "label": "Havbris 2.1",
+    "changed": "2026-12-29",
+    "revision": 2,
+    "kind": "trial",
+    "change": "Øyelokkene følger huden. Mer plass til vingene."
+  },
+  {
+    "arch": "serpent",
+    "stage": "baby",
+    "file": {
+      "sha256": "9547e9542b9df9220f0db7fefb87e7e7687328c4b7b9859355c8057ba25719e7",
+      "bytes": 1045436
+    },
+    "clips": 11,
+    "label": "Sjøkrone 1.0",
+    "changed": "2026-12-29",
+    "revision": 1,
+    "kind": "history",
+    "change": "Sjøkrone med krage og svømmebevegelser"
+  },
+  {
+    "arch": "serpent",
+    "stage": "young",
+    "file": {
+      "sha256": "fc415d0af3f40923d841f263ba05738c7329f9a076827dc3c7a7ed73f28c852a",
+      "bytes": 1063424
+    },
+    "clips": 11,
+    "label": "Sjøkrone 1.0",
+    "changed": "2026-12-29",
+    "revision": 1,
+    "kind": "history",
+    "change": "Sjøkrone med krage og svømmebevegelser"
+  },
+  {
+    "arch": "serpent",
+    "stage": "adult",
+    "file": {
+      "sha256": "60b074c278ccd98c661d3ad8e086fdb6fdd0012b4715113b0626fd735dabbfe0",
+      "bytes": 997476
+    },
+    "clips": 11,
+    "label": "Sjøkrone 1.0",
+    "changed": "2026-12-29",
+    "revision": 1,
+    "kind": "history",
+    "change": "Sjøkrone med krage og svømmebevegelser"
+  },
+  {
+    "arch": "titan",
+    "stage": "adult",
+    "file": {
+      "sha256": "eeaeaba08d5ab6ea1e5f77e9791838ebabacf7b8d10f3710e38c685cc81ce54e",
+      "bytes": 1097540
+    },
+    "clips": 4,
+    "label": "v1",
+    "changed": "2026-12-26",
+    "revision": 1,
+    "kind": "reference",
+    "change": "Referanse med fire bevegelser"
+  },
+  {
+    "arch": "strider",
+    "stage": "adult",
+    "file": {
+      "sha256": "0ba52f655d22a374d5bbacc41fc17b524fea75ec205e48e04ba2a542cc364d47",
+      "bytes": 1144536
+    },
+    "clips": 4,
+    "label": "v2",
+    "changed": "2026-12-26",
+    "revision": 2,
+    "kind": "reference",
+    "change": "Referanse med fire bevegelser"
+  },
+  {
+    "arch": "drake",
+    "stage": "adult",
+    "file": {
+      "sha256": "76c87f03af28b4174f88ca7b4d9a06317342070382025e531a8efacef4bc94f6",
+      "bytes": 1463916
+    },
+    "clips": 8,
+    "label": "Bevegelse 3",
+    "changed": "2026-12-29",
+    "revision": 3,
+    "kind": "trial",
+    "change": "Åtte bevegelser og utskiftbare deler"
+  },
+  {
+    "arch": "sprite",
+    "stage": "baby",
+    "file": {
+      "sha256": "845da55d62a8ed6357c2e98783a699e84e68efc489ba66443f150f8b87e4263e",
+      "bytes": 2138640
+    },
+    "clips": 0,
+    "label": "Grunnmodell",
+    "changed": "2026-12-28",
+    "revision": 1,
+    "kind": "trial",
+    "change": "Grunnmodell uten rigg"
+  },
+  {
+    "arch": "sprite",
+    "stage": "young",
+    "file": {
+      "sha256": "383a060004177319dd2efac29616e75dc117a94fa935134dc432593cdf759810",
+      "bytes": 2155264
+    },
+    "clips": 0,
+    "label": "Grunnmodell",
+    "changed": "2026-12-28",
+    "revision": 1,
+    "kind": "trial",
+    "change": "Grunnmodell uten rigg"
+  },
+  {
+    "arch": "sprite",
+    "stage": "adult",
+    "file": {
+      "sha256": "966e58ef37a7cf5c96db04b3d3ee82ef067dcd940725afb78d80ab8f9e4937f5",
+      "bytes": 2130136
+    },
+    "clips": 0,
+    "label": "Grunnmodell",
+    "changed": "2026-12-28",
+    "revision": 1,
+    "kind": "trial",
+    "change": "Grunnmodell uten rigg"
+  }
+]
