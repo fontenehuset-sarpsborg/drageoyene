@@ -14,8 +14,8 @@ const growthTask=(c,m)=>isClassic(m)&&!c.unmatched&&!c.separate&&/2\.14|vekst|Ba
 const familyTile=()=>tile('familier','Arkitekturer','inspiration','Se og kommenter alle aldrene')
 const creatorTile=()=>tile('creator','Dragon Creator','assets','Bygg din egen Classic')
 const wyvernTrials=()=>el('div',{class:'rig-links'},
-  el('a',{class:'rig-link',href:'production/wyvern.html'},glyph('progression'),el('span',{},el('strong',{},'Wyvern · mobiltest'),el('small',{},'Ti drager i flukt · 48 s eller 5 min'))),
-  el('a',{class:'rig-link',href:'production/wyvern.html#horn'},glyph('assets'),el('span',{},el('strong',{},'Månesigd'),el('small',{},'Prøv Classic-horn på tre aldre'))))
+  el('a',{class:'rig-link',href:'#wyvern'},glyph('progression'),el('span',{},el('strong',{},'Wyvern · mobiltest'),el('small',{},'Ti drager i flukt · 48 s eller 5 min'))),
+  el('a',{class:'rig-link',href:'#wyvern/horn'},glyph('assets'),el('span',{},el('strong',{},'Månesigd'),el('small',{},'Prøv Classic-horn på tre aldre'))))
 const growthTile=()=>tile('classic/vekst','Vekst 2.14','progression','Baby · Young · Adult')
 const back=()=>el('a',{class:'back',href:'#oversikt'},'‹ Oversikt')
 function item(m,d){
