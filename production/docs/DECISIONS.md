@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Serpent Adult A1 · 29. desember 2026
+
+Eieren presiserte at «Godkjent» i Studio for Serpent Adult A1 bare gir klarsignal til å arbeide videre på samme modell. Svaret gir ingen tillatelse til å bruke den som grunnlag for andre ressurser, publisere den, integrere den eller gjøre kjøp. Modellen er ikke godkjent som spillklar.
+
 ## Bruk den tilkoblede Tripo-kontoen først · 29. desember 2026
 
 Eieren ba om at prosjektet bruker den etablerte Tripo-koblingen som standard. ChatGPT og Claude følger [trinn 3](DRAGON_PRODUCTION_STANDARD.md#3-velg-råmodell). En utlogget nettleser sier ingenting om tilgangen gjennom koblingen. Prøv den direkte før du ber eieren logge inn. Kravene til godkjenning, pris og privat lagring gjelder fortsatt. Ingen nye automatiske kjøp er godkjent.
