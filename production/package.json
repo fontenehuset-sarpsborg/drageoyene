@@ -20,7 +20,8 @@
     "skills": "node tools/skills.ts",
     "handover": "node tools/handover.ts",
     "watch": "node tools/watch.ts",
-    "playground": "node tools/playground.ts"
+    "playground": "node tools/playground.ts",
+    "precheck": "npm run brief -- \"Serpent nye Tripo-modeller\" && npm run skills -- --write && git diff --exit-code -- ../AGENTS.md knowledge/index.json docs/DRAGON_PRODUCTION_LESSONS.md && npm run brief -- \"ny 3D-modell\" && npm run brief -- \"telefonmåling Kronesett Havbris\""
   },
   "dependencies": {
     "three": "0.180.0"

@@ -2,6 +2,24 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "turnaround-tail-elevation",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["serpent", "tripo", "ny modell", "nye modeller", "ny 3d", "nye 3d", "modellering", "halespiss", "fire vinkler"],
+      "lesson": "Sjekk høyden på halespissen bakfra mot begge profiler. Fire bilder kan vise ulik positur. Se eierens krav om Tripo for nye 3D-modeller i trinn 3 før bestilling.",
+      "evidence": "I to av tre første Serpent-ark satt den gylne halespissen klart lavere bakfra enn i profil ved lik figurhøyde. Dette er en bildekontroll før modellering.",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "check-current-phone-report",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": ["mobilmåling", "mobilprøve", "telefonmåling", "kronesett", "havbris", "mobilresultat"],
+      "lesson": "Før du ber om en ny telefonprøve, sjekk den lagrede rapporten mot riktig familie, versjon, filavtrykk og gjeldende kontroll. Ytelse gir ingen eiersvar.",
+      "evidence": "Classic Kronesett og Wyvern Havbris hadde begge tre gyldige klipp. Samme prøver med byttet versjon eller uten telefonmarkering ble avvist. Flokk og varme er separate prøver.",
+      "lives": "docs/DRAGON_PRODUCTION_STANDARD.md"
+    },
+    {
       "id": "spine-side-frame",
       "date": "2026-12-29",
       "kind": "trap",

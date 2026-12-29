@@ -203,6 +203,15 @@ test('modelling and rigging briefs give the same learning loop and relevant evid
   assert.doesNotMatch(brief('Flytt menyen i portalen'), /npm run skills -- --write/)
 })
 
+test('new models find the Tripo decision and phone results stay separate from owner approval', () => {
+  for (const task of ['Ny 3D-modell', 'Serpent Tripo fire vinkler', 'nye modeller']) {
+    const result = brief(task)
+    assert.ok(result.includes(standard), task)
+    assert.match(result, /Tripo for nye 3D-modeller i trinn 3/, task)
+  }
+  assert.match(brief('telefonmåling Kronesett Havbris'), /Ytelse gir ingen eiersvar/)
+})
+
 test('the brief lists the shared standard once before optional reading and only for dragon work', () => {
   const result = brief('Lag referansebilder og rigg Classic')
   assert.match(result, /dragon-references\/SKILL\.md/)
