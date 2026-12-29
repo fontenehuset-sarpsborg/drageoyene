@@ -2,6 +2,12 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Nye 3D-modeller starter i Tripo · 29. desember 2026
+
+Eieren har bestemt at alle nye 3D-modeller skal ha en Tripo-original som utgangspunkt. Ved manglende tilgang venter modellgenereringen. En eksisterende Tripo-original kan fortsatt repareres, rigges, tilpasses, animeres, optimaliseres og kontrolleres i Blender og kode. Tekniske prøver av for eksempel rigg eller ytelse gir ingen ny grunnmodell. Se [trinn 3](DRAGON_PRODUCTION_STANDARD.md#3-velg-råmodell).
+
+Serpent starter på nytt. Baby, Young og Adult får hver sin nye original. Sjøkrone og Coilback bevares for sammenligning. Mobilprøven av Sjøkrone utgår. Kontroller eiersvar for riktig bildesett og versjon i Asset Pipeline og få eget ja til den konkrete prisen før én voksenprøve. De yngre har egne vilkår. Ingen tidligere svar, målinger eller framdrift følger med.
+
 ## Dragon Production Standard 1.1 · 29. desember 2026
 
 Eieren ba om en oppdatert arbeidsmåte og kontroll av Wyvern. ChatGPT har samlet erfaringer fra to kroppsbygg i [standarden](DRAGON_PRODUCTION_STANDARD.md). Begge assistentene skal kunne finne dem ved oppstart. [Wyvern-prøven](WYVERN_AUDIT.md) skiller observasjoner på de leverte filene fra forsøk på kopier. Modellvalg og eiersvar står uendret.
