@@ -177,6 +177,17 @@
       "source": "https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md",
       "why": "glTF-utvidelsen KHR_materials_emissive_strength lar et materiale lagre emisjonsstyrke over 1. Det kan la Common og Legendary dele samme runemaske, med ulik styrke som følger modellen inn i Dev Studio.",
       "proposal": "Eksporter én original Storm-rune fra Blender i to styrker med samme tekstur. Sjekk at GLB-filen inneholder styrken og at prosjektets GLTFLoader viser forskjellen. Sammenlign maskens lesbarhet med samme kamera og eksponering på én mobil, med bloom av og på dersom forhåndsvisningen støtter det."
+    },
+    {
+      "id": "three-wyvern-kamerakant",
+      "date": "2026-12-29",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Rigging og mobilrendering",
+      "title": "Sjekk at Wyvern-vingen vises helt ut til kamerakanten",
+      "source": "https://threejs.org/docs/pages/SkinnedMesh.html",
+      "why": "Three.js beregner normalt avgrensningskulen for et animert skinnet mesh én gang når den trengs. Hvis kulen er for liten ved fullt vingeslag, kan en synlig del falle bort ved kamerakanten.",
+      "proposal": "Bruk én kopi av Wyvern og ett flyklipp i en separat forhåndsvisning. Gjenta samme kamerabane langs bildekanten med dagens oppsett og med avgrensningskulen beregnet på nytt per bilde. Se etter bortfall av vingespissen, og mål bildetid på én mobil."
     }
   ],
   "tools": [
