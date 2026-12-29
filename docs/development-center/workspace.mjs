@@ -73,6 +73,10 @@ export function clean(raw){
   if(r.type==='evidence'&&r.report!==undefined){const x=cleanReport(r.report);if(x)r.report=x;else delete r.report}
   if(r.type==='asset'){if(!r.category)r.category='other';r.tags=words(r.tags);r.refs=words(r.refs,200);if(!thumbOk(r.thumb))delete r.thumb}
   if(r.type==='architecture'){for(const k of ['parts','animations','stages','refs'])r[k]=words(r[k],60);if(!Number.isInteger(r.limbs)||r.limbs<0||r.limbs>40)delete r.limbs}
+  // Never turn malformed private input into an approvable set by coercing
+  // sizes or silently removing an extra entry. Keep a visible invalid row.
+  if(r.type==='version'&&r.kind==='turnaround'&&(!Array.isArray(r.files)||r.files.length!==4||
+    r.files.some(f=>!Number.isSafeInteger(f?.bytes)||typeof f.ext!=='string'||!validHash(f.hash))))r.files=[]
   if(r.type==='version'&&r.files!==undefined)r.files=(Array.isArray(r.files)?r.files:[]).filter(f=>f&&validHash(f.hash)&&/^[a-z0-9]{1,5}$/.test(f.ext||'')).slice(0,200).map(f=>({...f,name:text(f.name,120),bytes:Number(f.bytes)||0}))
   if(r.type==='set'||r.type==='brief')r.refs=words(r.refs,2000)
   return r
@@ -234,7 +238,12 @@ export async function openWorkspace(driver){
       let kept=false
       if(model(mine)&&!foreign(theirs)){
         if(theirs.deleted)return {...disk,sha,repo,dirty:true}
-        if(!same(fixed(mine),fixed(theirs))){theirs={...theirs,...fixed(mine)};kept=true}
+        // A publisher should use a fresh letter. If a set was replaced in
+        // place, invalidate its old decision, retain the previous row and
+        // never upload stale images in response to a read.
+        if(mine.kind==='turnaround'&&theirs.kind==='turnaround'&&!sameFacts({files:mine.files},{files:theirs.files}))
+          return clear(theirs,false,[mine])
+        if(!sameFacts(fixed(mine),fixed(theirs))){theirs={...theirs,...fixed(mine)};kept=true}
       }
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,kept)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)
