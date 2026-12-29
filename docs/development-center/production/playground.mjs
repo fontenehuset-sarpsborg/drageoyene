@@ -8,7 +8,7 @@ import {approvalPanel} from '../labs/approval-panel.mjs'
 import {validReview} from './review.mjs'
 import {readCatalogue,route,key,title,register,matches,matchesAsset} from './registry.mjs'
 
-const moves={shift:'Vektskifte',lift:'Poteløft',neck:'Nakkebevegelse',gape:'Gap',tail:'Haleslag',idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',takeoff:'Avgang',hover:'Sveving',flight:'Flyging',glide:'Gliding',landing:'Landing',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
+const moves={brace:'Oppbremsing',turn:'Vending',lunge:'Hornutfall',shift:'Vektskifte',lift:'Poteløft',neck:'Nakkebevegelse',gape:'Gap',tail:'Haleslag',idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',takeoff:'Avgang',hover:'Sveving',flight:'Flyging',glide:'Gliding',landing:'Landing',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
 const labelFor=n=>Object.hasOwn(moves,n)?moves[n]:n
 const button=(label,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},label)
 const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>choose(list.find(m=>key(m)===e.target.value))},

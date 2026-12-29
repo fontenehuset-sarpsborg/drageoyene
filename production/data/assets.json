@@ -1139,6 +1139,97 @@
       }
     },
     {
+      "id": "drake-adult-base",
+      "version": 2,
+      "status": "draft",
+      "architecture": "drake",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "6259377b004a46d232ab5826b44f0af8a4db34cbb9ead0bf34ee20f2bb33ee26",
+        "bytes": 1661088
+      },
+      "source": {
+        "sha256": "d8633a9729392973d25999682b0ef884efb8ef86f714e258f56cc36a407634d1"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 21148,
+      "walkSpeed": 0.6591,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "shift",
+          "seconds": 4,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.6667,
+          "loop": true
+        },
+        {
+          "name": "lift",
+          "seconds": 5,
+          "loop": true
+        },
+        {
+          "name": "neck",
+          "seconds": 5,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.6667,
+          "loop": false,
+          "hitAt": 0.485
+        },
+        {
+          "name": "gape",
+          "seconds": 2.5,
+          "loop": true
+        },
+        {
+          "name": "tail",
+          "seconds": 5,
+          "loop": true
+        },
+        {
+          "name": "brace",
+          "seconds": 2.5,
+          "loop": true
+        },
+        {
+          "name": "turn",
+          "seconds": 4.5,
+          "loop": true
+        },
+        {
+          "name": "lunge",
+          "seconds": 2,
+          "loop": true
+        }
+      ],
+      "review": {
+        "key": "drake-adult-base@2",
+        "sha256": "6259377b004a46d232ab5826b44f0af8a4db34cbb9ead0bf34ee20f2bb33ee26",
+        "author": "Codex · bevegelse",
+        "reviewer": "Uavhengig modellkontroll · Rav",
+        "status": "approved",
+        "attempts": 2,
+        "technical": true,
+        "visual": true,
+        "reason": "Rav beholder tydelig horn, brede poter og alle åtte tidligere klipp. Brystet tar vekten i bremsen. Begge bakpotene støtter hornutfallet. Se vendingen skrått forfra, der stegene synes best.",
+        "evidence": "Uendret kropp med 37 ledd og 21 148 trekanter. Tre nye klipp målt på 110 sålepunkter uten avvik mellom start og slutt. 531 overganger ved hvert av fire tidssteg. Maksimal glidning under 0,04206. Fysisk mobil gjenstår."
+      }
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",

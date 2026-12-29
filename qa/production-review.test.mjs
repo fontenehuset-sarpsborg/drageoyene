@@ -207,7 +207,7 @@ test('Sprite Adult B retains the original, selects its own review and counts onl
   assert.equal(counts.Animasjoner,11)
   assert.equal(counts.Grunnformer,0)
   assert.equal(stats.extras,0)
-  assert.equal(stats.percent,33)
+  assert.equal(stats.percent,37)
 })
 test('The family camera points at the same side of Sprite A and B',()=>{
   const list=revisions.get('sprite/adult'),a=list.find(m=>m.revision===1),b=list.find(m=>m.revision===2)
@@ -219,4 +219,154 @@ test('The family camera points at the same side of Sprite A and B',()=>{
   assert.equal(angle,0)
   orientSprite(b,scene)
   assert.equal(angle,-Math.PI/2)
+})
+
+import * as T from 'three'
+import {spriteHash,spritePlayer} from '../docs/development-center/pipeline/sprite-player.mjs'
+import {spriteGaze,spriteEyes,SPRITE_EYE_HASH} from '../docs/development-center/pipeline/sprite-eyes.mjs'
+import {cruise} from '../docs/development-center/pipeline/sprite-cruise.mjs'
+
+test('Sprite gaze and eyelids are limited to B and restore its material',()=>{
+  const b=revisions.get('sprite/adult').find(m=>m.revision===2)
+  assert.equal(b.file.sha256,spriteHash)
+  assert.equal(SPRITE_EYE_HASH,spriteHash)
+  const m=new T.MeshStandardMaterial({map:new T.Texture()})
+  const before=m.onBeforeCompile,key=m.customProgramCacheKey
+  assert.equal(spritePlayer(T,null,[],'other'),null)
+  assert.equal(spritePlayer(T,new T.Group(),[],spriteHash),null)
+  assert.equal(spriteEyes(T,m,'other'),null)
+  assert.equal(m.onBeforeCompile,before)
+  const eye=spriteEyes(T,m,spriteHash)
+  assert.equal(spriteEyes(T,m,spriteHash),eye)
+  assert.equal(eye.seek('idle',0),0)
+  assert.equal(eye.seek('idle',1.89),1)
+  assert.equal(eye.seek('idle',1.89,0),0)
+  assert.deepEqual(spriteGaze('unknown',1),[0,0,0])
+  assert.ok(spriteGaze('bite',.3)[1]<0)
+  assert.ok(spriteGaze('takeoff',.3)[1]>0)
+  assert.notEqual(m.customProgramCacheKey,key)
+  eye.dispose()
+  assert.equal(m.onBeforeCompile,before)
+  assert.equal(m.customProgramCacheKey,key)
+  m.map.dispose()
+  m.dispose()
+})
+
+test('Sprite cruise loops the legs without editing the GLB tracks or damping the wings',()=>{
+  const sample=name=>new T.VectorKeyframeTrack(name,[0,.5,1],[0,0,0,1,1,1,0,0,0])
+  const original=new T.AnimationClip('glide',1,[sample('toesR.position'),sample('wingL.position')])
+  const before=original.tracks[0].values.slice()
+  const [legs,wings]=cruise(original).tracks
+  assert.notDeepEqual(legs.values,before)
+  assert.deepEqual(legs.values.slice(0,3),legs.values.slice(-3))
+  assert.deepEqual(wings.values,before)
+  assert.deepEqual(original.tracks[0].values,before)
+})
+
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {createHash} from 'node:crypto'
+
+// Optional private input. Never commit the model or a path to it.
+test('private Sprite Adult B · interrupts, seek, pause, blink and flight at four time steps',
+    {skip:!process.env.SPRITE_ADULT_GLB},async()=>{
+  const bin=readFileSync(process.env.SPRITE_ADULT_GLB)
+  const sha=createHash('sha256').update(bin).digest('hex')
+  assert.equal(sha,spriteHash)
+  const eyes=spriteEyes
+  const previous=['self','createImageBitmap'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)])
+  try{
+    globalThis.self=globalThis
+    globalThis.createImageBitmap=async()=>({width:1024,height:1024,close(){}})
+    const {scene,animations}=await new GLTFLoader().parseAsync(bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.byteLength),'')
+    const mesh=scene.getObjectByProperty('isSkinnedMesh',true),j=scene.getObjectByName('jaw')
+    const sample=()=>mesh.skeleton.bones.flatMap(b=>[...b.position.toArray(),...b.quaternion.toArray(),...b.scale.toArray()]).concat(mesh.morphTargetInfluences)
+    const start=sample()
+    const gap=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i])))
+    let switches=0
+    const q=()=>j.quaternion.angleTo(new T.Quaternion())*180/Math.PI
+    for (const h of [null,'',sha.slice(0,-1)+'0'])assert.equal(spritePlayer(T,scene,animations,h,{eyes,cruise}),null)
+    const orig=mesh.material.onBeforeCompile
+    for(const dt of [1/120,1/60,1/30,.1]){
+     const p=spritePlayer(T,scene,animations,sha,{eyes,cruise})
+     assert(p.blink)
+     p.play('idle',1.89,false)
+     assert.equal(p.expression[2],1)
+     p.play('walk',dt,true)
+     assert.equal(p.expression[2],1)
+     p.advance(dt)
+     p.play('bite',.3344,false)
+     const ss=sample()
+     p.play('idle',dt,true)
+     assert(gap(ss,sample())<1e-5)
+     p.play('bite',.3344,false)
+     p.restart('bite')
+     assert(gap(ss,sample())<1e-5)
+     for(const [clip,next] of [['takeoff','hover'],['landing','idle']]){
+      const d=animations.find(a=>a.name===clip).duration
+      p.play(clip,d-.001,false)
+      const before=sample()
+      p.advance(.012)
+      assert.equal(p.current,next)
+      assert(gap(before,sample())<.02)
+     }
+     assert(p)
+     let peak=0
+     for (const clip of animations){
+      p.play(clip.name,0,false)
+      const keys=Array.from({length:21},(_,i)=>{p.play(clip.name,clip.duration*i/21,false);return sample()})
+      for(let i=20;i>=0;i--){
+       p.play(clip.name,clip.duration*i/21,false)
+       assert(gap(keys[i],sample())<1e-5,clip.name+' seek')
+      }
+     }
+     p.play('bite',.38*.88,false)
+     const exact=sample()
+     p.play('walk',0,true)
+     p.restart('bite')
+     p.play('bite',.04,true)
+     p.blink.trigger()
+     p.blink.update(.12)
+     p.seek('bite',.04)
+     const scrubbed=sample()
+     p.seek('idle',.1)
+     p.seek('bite',.04)
+     assert(gap(scrubbed,sample())<1e-6&&!p.blink.active)
+     p.seek('bite',.38*.88)
+     assert(gap(exact,sample())<1e-6)
+     const open=q()
+     assert(open>14)
+     let old=sample();p.play('idle',0,true)
+     assert(gap(old,sample())<1e-5)
+     const held=q()
+     p.play('idle',.082,true);old=sample()
+     const mid=q()
+     assert(mid>1&&mid<held)
+     p.play('idle',.082,false)
+     if(p.blink){
+      p.blink.trigger();for(let k=0;k<32;k++){p.blink.update(.01);p.play('idle',.082,false)}
+     }
+     assert(gap(old,sample())<1e-6,'paused')
+     p.play('startle',0,true)
+     assert(gap(old,sample())<1e-5,'reinterrupt')
+     p.play('idle',0,true)
+     for(let t=dt;t<.45;t+=dt)p.play('idle',t,true)
+     assert(q()<.05)
+     const order=['bite','idle','walk','idle','walk','startle','flap','takeoff','hover','flight','glide','flight','glide','landing','idle','tail']
+     let last=null
+     for(let i=0;i<3;i++)for(let name of order){
+      old=sample()
+      p.play(name,0,true)
+      if(last&&last!==name){peak=Math.max(peak,gap(old,sample()));switches++}
+      last=name
+      for(let t=dt;t<.401;t+=dt){p.play(name,t,true);assert(sample().every(Number.isFinite))}
+     }
+     assert(peak<1e-5)
+     p.dispose()
+     assert(gap(start,sample())<1e-5)
+     assert.equal(mesh.material.onBeforeCompile,orig)
+    }
+    assert.equal(switches,188)
+  }finally{
+    for(const [k,d] of previous)if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]
+  }
 })

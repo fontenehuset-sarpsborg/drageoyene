@@ -1,11 +1,12 @@
 // Dragon Isles · adapted from Claude’s Drake Adult motion 4 player.
-// The inspector owns time and looping. The two exported amber skins share
+// The inspector owns time and looping. The verified amber exports share
 // an eye layout, skeleton and gait. A new export needs a new calibration.
 import { closure, eyes, gaze } from './drake-eyes.mjs'
 
 const supported = new Set([
   '76c87f03af28b4174f88ca7b4d9a06317342070382025e531a8efacef4bc94f6',
   'b0fbafdecf83b5ea1b5a8cbd4cdb7cab3783f87386a888e957e2764f5a80ab38',
+  '6259377b004a46d232ab5826b44f0af8a4db34cbb9ead0bf34ee20f2bb33ee26',
 ])
 const WALK_SPEED = 0.6591
 const FADE = 0.3
@@ -72,7 +73,7 @@ export function drakePlayer(T, root, clips, rigHash) {
     }
   })
   let now = null, last = 0, held = false, travel = 0, fade = 1
-  let fromSpeed = 0, fromGaze = automatic
+  let blendTime = FADE, fromSpeed = 0, fromGaze = automatic
   const q = new T.Quaternion(),
     p1 = V(),
     p2 = V(),
@@ -153,12 +154,16 @@ export function drakePlayer(T, root, clips, rigHash) {
         const far = l.off.length()
         l.off.multiplyScalar(1 - k)
         l.from.x -= travel * dt
+        // A blended ankle can be below the floor. Start the step at ground level.
+        l.off.y = Math.max(l.off.y, l.ground - p.y)
         l.off.y += HIGH * Math.sin(Math.PI * Math.min(l.step, 1)) * Math.min(1, far / 0.25)
         if (l.step >= 1) {
           l.step = -1
           l.off.set(0, 0, 0)
         }
       }
+      // Also cover the frame in which the step finishes and clears its offset.
+      if (p.y + l.off.y < l.ground) l.off.y = l.ground - p.y
       if (l.off.lengthSq() > 1e-10) reach(l, p.clone().add(l.off))
       l.last.copy(at(l.end))
       l.stood = l.last.y < l.ground + 0.04 && l.step < 0
@@ -202,7 +207,16 @@ export function drakePlayer(T, root, clips, rigHash) {
     // A seek or jump samples the exact clip without previous foot offsets.
     if (!playing || !now || dt < 0 || dt > 0.16) reset()
     else if (change) {
+      // Allow extra time to unpivot only once the body has started turning.
+      blendTime = now === 'turn' && last > 0.16 ? 0.4 : FADE
       save(from)
+      // The visible pose already includes any partial step. Do not apply its
+      // old trajectory a second time if the owner changes clips mid-stride.
+      for (const l of legs) {
+        l.step = -1
+        l.off.set(0, 0, 0)
+        l.stood = l.last.y < l.ground + 0.04
+      }
       fromSpeed = travel
       fromGaze = automatic
       fade = 0
@@ -223,7 +237,7 @@ export function drakePlayer(T, root, clips, rigHash) {
     action.time = t % action.getClip().duration
     mixer.update(0)
     save(sampled)
-    if (fade < 1) fade = Math.min(fade + dt / FADE, 1)
+    if (fade < 1) fade = Math.min(fade + dt / blendTime, 1)
     const k = smooth(fade)
     if (fade < 1) for (const { b, p, q, s } of from) {
       b.position.lerp(p, 1 - k)
@@ -242,8 +256,15 @@ export function drakePlayer(T, root, clips, rigHash) {
       l.stood = l.last.y < l.ground + 0.04
     }
   }
+  // A comparison pane can lack a new clip. Repeated play('idle', 0) would
+  // hold the first frame of the crossfade, even with the jaw fully open.
+  function rest() {
+    if (now === 'idle' && last === 0 && fade === 1 && !held) return
+    now = null
+    play('idle', 0, false)
+  }
   return {
-    play, blink, framing: { x: 2.12, y: 2.77, scale: 1.06 },
+    play, rest, blink, framing: { x: 2.12, y: 2.77, scale: 1.06 },
     get travel() { return travel },
     dispose() {
       blink.dispose()

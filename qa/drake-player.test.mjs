@@ -6,7 +6,11 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {drakePlayer} from '../docs/development-center/pipeline/drake-player.mjs'
 
+import {gaze} from '../docs/development-center/pipeline/drake-eyes.mjs'
+import assets from '../production/data/assets.json' with {type:'json'}
+
 const amber='b0fbafdecf83b5ea1b5a8cbd4cdb7cab3783f87386a888e957e2764f5a80ab38'
+const next=assets.assets.find(m=>m.id==='drake-adult-base'&&m.version===2)?.file.sha256
 const previous='76c87f03af28b4174f88ca7b4d9a06317342070382025e531a8efacef4bc94f6'
 const degrees=(a,b)=>T.MathUtils.radToDeg(a.angleTo(b))
 
@@ -41,7 +45,7 @@ test('Drake face is bound to exact exports, supports paused blink and releases s
   const {root,clips,mesh}=fixture(),material=mesh.material,original=material.onBeforeCompile,key=material.customProgramCacheKey
   for(const id of [null,undefined,amber.slice(0,8),amber.slice(0,-1)+'9'])assert.equal(drakePlayer(T,root,clips,id),null)
   assert.equal(material.onBeforeCompile,original)
-  for(const hash of [previous,amber]){
+  for(const hash of [previous,amber,next]){
     const p=drakePlayer(T,root,clips,hash)
     const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>'}
     material.onBeforeCompile(shader)
@@ -108,11 +112,36 @@ test('a planted paw takes a recovery step before being dragged beyond reach',()=
   }
 })
 
+test('a comparison without this clip returns to rest even from a paused bite at time zero',()=>{
+  const {root,clips,jaw}=fixture(),p=drakePlayer(T,root,clips,amber)
+  for(const paused of [false,true]){
+    p.play('bite',1,false)
+    if(paused){p.play('idle',0);p.play('idle',0,false)}
+    assert.ok(degrees(jaw.quaternion,new T.Quaternion())>28)
+    for(let n=0;n<60;n++)p.rest()
+    assert.ok(degrees(jaw.quaternion,new T.Quaternion())<.01)
+    assert.equal(p.travel,0)
+    p.play('bite',1,false)
+    assert.ok(degrees(jaw.quaternion,new T.Quaternion())>28)
+  }
+  p.dispose()
+})
+test('the three grounded gestures lead with the eyes and end at rest after seeking',()=>{
+  for(const [name,at,end] of [['brace',.41,2.5],['turn',.34,4.5],['lunge',.40,2]]){
+    const aim=gaze(name,at)
+    assert.ok(Math.hypot(aim[0],aim[1])>.15)
+    assert.deepEqual(gaze(name,end),[0,0,0])
+    assert.deepEqual(gaze(name,at),aim)
+    assert.deepEqual(gaze(name,0),[0,0,0])
+  }
+  assert.equal(gaze('lunge',.92)[2],0)
+})
+
 // DRAKE_GLB=<private amber file> node --test qa/drake-player.test.mjs
 // GLTFLoader reads the actual clip, skin and joints. No GPU or image decode here.
 async function openFile(path){
   const bytes=readFileSync(path),hash=createHash('sha256').update(bytes).digest('hex')
-  assert.ok([amber,previous].includes(hash),'Uncalibrated rig')
+  assert.ok([amber,previous,next].includes(hash),'Uncalibrated rig')
   const oldSelf=globalThis.self,oldBitmap=globalThis.createImageBitmap
   try{
     globalThis.self=globalThis
@@ -127,7 +156,7 @@ async function openFile(path){
   }
 }
 
-test('private Drake · interrupted bite and 140 clip changes at four time steps', {skip:!process.env.DRAKE_GLB},async t=>{
+test('private Drake · interrupted bite and all clip changes at four time steps', {skip:!process.env.DRAKE_GLB},async t=>{
   const {root,clips,mesh,hash}=await openFile(process.env.DRAKE_GLB),p=drakePlayer(T,root,clips,hash)
   const jaw=root.getObjectByName('jaw')
   for(const next of ['idle','walk']){
@@ -159,14 +188,18 @@ test('private Drake · interrupted bite and 140 clip changes at four time steps'
   assert.ok(soles.every(x=>x.length>0))
   const home=soles.map(ids=>ids.reduce((s,i)=>s+positions.getY(selected[i]),0)/ids.length)
   const game=['idle','shift','walk','bite'],names=[...game,'lift','neck','gape','tail']
+  if(hash===next){
+    game.push('brace','turn','lunge')
+    names.push('brace','turn','lunge')
+  }
   assert.deepEqual(clips.map(c=>c.name).sort(),[...names].sort())
   const peak={under:0,slide:0,jerk:0},worst={}
   function measure(key,n,scenario){
     if(n>peak[key]){peak[key]=n;worst[key]=scenario}
   }
   let count=0
-  function inspect(a,share,b,c,hz){
-    const dt=1/hz,turn=hz/6,pre=Math.round(hz/16)
+  function inspect(a,share,b,c,hz,pause=1/6){
+    const dt=1/hz,turn=Math.round(hz*pause),pre=Math.round(hz/16)
     count++
     const start=share*clips.find(x=>x.name===a).duration,scenario=[a,share,b,c].filter(Boolean).join(' ')
     let travel=0
@@ -212,7 +245,9 @@ test('private Drake · interrupted bite and 140 clip changes at four time steps'
       for(const share of game.includes(a)&&game.includes(b)?[.1,.3,.5,.7,.9]:[.3])inspect(a,share,b,null,hz)
     }
     for(const a of game)for(const b of game)for(const c of game)if(a!==b&&b!==c)inspect(a,.35,b,c,hz)
-    assert.equal(count,140)
+    // Resume before the pivot has started. Extending this fade slides a rear foot.
+    if(hash===next)inspect('walk',83/128,'turn','walk',hz,1/15)
+    assert.equal(count,hash===next?531:140)
     t.diagnostic(JSON.stringify({hz,count,peak:hz===48?peak:{under:peak.under,slide:peak.slide},worst}))
     for(const [k,limit] of Object.entries({under:.05,slide:.06,jerk:.30})){
       if(k!=='jerk'||hz===48)assert.ok(peak[k]<limit,hz+' Hz '+k+' '+peak[k]+' '+worst[k])

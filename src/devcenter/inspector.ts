@@ -2,6 +2,9 @@
 // lights and clock. Two models in one canvas means one graphics context, which
 // is what a phone can afford.
 import * as T from 'three'
+import {spritePlayer} from '../../docs/development-center/pipeline/sprite-player.mjs'
+import {spriteEyes} from '../../docs/development-center/pipeline/sprite-eyes.mjs'
+import {cruise} from '../../docs/development-center/pipeline/sprite-cruise.mjs'
 import {drakePlayer} from '../../docs/development-center/pipeline/drake-player.mjs'
 import {flightRoute,isAirClip} from '../../production/apps/playground/flight'
 import {attachFace,portraitFrame} from '../../production/apps/playground/face'
@@ -41,6 +44,7 @@ export function createInspector(){
   let room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
+  let spriteCommand:'seek'|'start'|null=null
   let syncPhase=false,portrait=false,airspace=false
   let tailView=false,tailTime=0,tailOptions={...tailDefaults}
   let cue:{event:'defeat'|'revive',elapsed:number,air:boolean}|undefined
@@ -86,8 +90,19 @@ export function createInspector(){
       if(syncPhase&&rigHash){
         const custom=drakePlayer({AnimationMixer:T.AnimationMixer,PropertyBinding:T.PropertyBinding,Vector3:T.Vector3,
           Matrix4:T.Matrix4,Quaternion:T.Quaternion,Vector2:T.Vector2,Color:T.Color},root,source.clips,rigHash)
+        const sprite=spritePlayer({AnimationMixer:T.AnimationMixer,Vector2:T.Vector2},root,source.clips,rigHash,{eyes:spriteEyes,cruise})
+        if(sprite){
+          play=(n,t)=>{
+            if(!n)return sprite.play(null,0,false)
+            if(spriteCommand==='seek')sprite.seek(n,t)
+            else sprite.play(n,t,playing,spriteCommand==='start')
+          }
+          blink=sprite.blink
+          framing=sprite.framing
+          free=()=>{sprite.dispose();dispose(root)}
+        }
         if(custom){
-          play=(n,t)=>custom.play(n,t,playing)
+          play=(n,t)=>clip&&!list.includes(clip)?custom.rest():custom.play(n,t,playing)
           blink=custom.blink
           framing=custom.framing
           free=()=>{custom.dispose();dispose(root)}
@@ -230,7 +245,7 @@ export function createInspector(){
         clock=remainder
       }
     }
-    dirty=false;draw()
+    dirty=false;draw();spriteCommand=null
     if(firstPaint&&w>0&&h>0&&panes.some(Boolean)&&!renderer.getContext().isContextLost()){
       const ready=firstPaint;firstPaint=undefined;ready()
     }
@@ -265,7 +280,7 @@ export function createInspector(){
   const api={el,
     // Each entry opens on its own, so one broken model leaves the other visible.
     show(list:({source:Source,name:string,rigHash?:string}|null)[],options:{syncPhase?:boolean}={}){
-      firstPaint=undefined;syncPhase=!!options.syncPhase;atBoundary=undefined
+      firstPaint=undefined;spriteCommand=null;syncPhase=!!options.syncPhase;atBoundary=undefined
       tailTime=0;cue=undefined;tailOptions={...tailDefaults}
       panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
       list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source,x.rigHash)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
@@ -305,7 +320,7 @@ export function createInspector(){
       }
       ;[yaw,pitch]=tailView&&name==='tail'?[-22,7]:portrait&&name==='face'?[34,3]:airspace&&name==='threequarter'?(api.hasTail()?[24,10]:[42,19]):views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
     clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>key(m)===key(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
-    clip(n:string|null){clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){clock=min(.9999,x)*span();tailTime=clock;playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
+    clip(n:string|null){spriteCommand='start';clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){spriteCommand='seek';clock=min(.9999,x)*span();tailTime=clock;playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,
     size:(i=0)=>panes[i]?.size.toArray()??null,
     // A square picture of the first model, for lists.

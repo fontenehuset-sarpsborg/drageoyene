@@ -43,13 +43,13 @@ const records={
   },
   drake:{
     focus:'Tyngde i steget, bevegelig kjeve, blikk og blunk i Studio',signature:2,base:17,
-    next:'Sammenlign Rav med Bevegelse 3. Se på potene i gange og bytt fra bitt til hvile. Velg «Test og vurder» for å svare på Bevegelse 4.',
-    history:[[28,'Voksen kandidat 4 med utskiftbare deler.'],[29,'Kandidat 5 og tredje bevegelsesprøve. Åtte klipp på voksen.'],[29,'17 former i grunngruppene. Fem ansiktsdeler er holdt utenfor ekstramålet.'],[29,'Rav · Bevegelse 4 til vurdering. Åtte klipp i filen. Blikk, blunk og avbrudd styres i Studio.']]
+    next:'Prøv oppbremsing, vending og hornutfall på Rav. Bytt fra vending til gange. Velg «Test og vurder» for å svare på Bevegelse 5.',
+    history:[[28,'Voksen kandidat 4 med utskiftbare deler.'],[29,'Kandidat 5 og tredje bevegelsesprøve. Åtte klipp på voksen.'],[29,'17 former i grunngruppene. Fem ansiktsdeler er holdt utenfor ekstramålet.'],[29,'Rav · Bevegelse 4 til vurdering. Åtte klipp i filen. Blikk, blunk og avbrudd styres i Studio.'],[29,'Bevegelse 5 har elleve klipp på voksen. De åtte fra 4 er bevart.']]
   },
   sprite:{
-    focus:'Vingeslag og svev. Kjeven og brynene beveger seg. Fullt blunk gjenstår.',signature:1,
+    focus:'Vingeslag, svev og kjeve. Blikk, blunk og glid i Studio.',signature:2,
     next:'Se på bittet og bakbeina i glideflukt på Adult B. Velg «Test og vurder» før vi bygger deler. Adult fullføres først.',
-    history:[[28,'Tre originale 3D-modeller lagt inn.'],[29,'Voksen B har elleve bevegelser, bevegelig munn og eget svev. Original A er bevart.']]
+    history:[[28,'Tre originale 3D-modeller lagt inn.'],[29,'Voksen B har elleve bevegelser og eget svev. Blunk og myke overganger vises i Studio. A er bevart.']]
   },
   cockatrice:{next:'Lag første grunnkropp med fjær, nebb og frie klør.'},
   hydra:{next:'Avklar halsfestene for ett, to og tre hoder.'},

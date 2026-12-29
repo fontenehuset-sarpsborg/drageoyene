@@ -157,6 +157,22 @@
     "arch": "drake",
     "stage": "adult",
     "file": {
+      "sha256": "6259377b004a46d232ab5826b44f0af8a4db34cbb9ead0bf34ee20f2bb33ee26",
+      "bytes": 1661088
+    },
+    "clips": 11,
+    "label": "Bevegelse 5",
+    "changed": "2026-12-29",
+    "revision": 5,
+    "kind": "registry",
+    "change": "Rav bremser, vender og støter med hornet. Sammenlign med Bevegelse 4.",
+    "registryVersion": 2,
+    "wingless": true
+  },
+  {
+    "arch": "drake",
+    "stage": "adult",
+    "file": {
       "sha256": "b0fbafdecf83b5ea1b5a8cbd4cdb7cab3783f87386a888e957e2764f5a80ab38",
       "bytes": 1463496
     },

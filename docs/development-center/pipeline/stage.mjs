@@ -14,7 +14,7 @@ import {testLabels} from './classic-proof.mjs'
 
 const actions=[
   ['Uttrykk',{idle:'Hvile',curious:'Nysgjerrig',startle:'Skvett',shift:'Vektskifte',flare:'Vis krage',gape:'Gap',neck:'Nakkebevegelse',tail:'Haleslag',sleep:'Søvn'}],
-  ['På bakken',{walk:'Gange',turn:'Vending',lift:'Løft',bite:'Bitt',strike:'Angrep',flap:'Vingeslag'}],
+  ['På bakken',{walk:'Gange',brace:'Oppbremsing',turn:'Vending',lunge:'Hornutfall',lift:'Løft',bite:'Bitt',strike:'Angrep',flap:'Vingeslag'}],
   ['I luft og vann',{takeoff:'Avgang',flight:'Flyging',hover:'Sveving',glide:'Glideflukt',landing:'Landing',rise:'Stig',swim:'Svøm',settle:'Ned igjen'}],
   ['Serie',{wyvern:'Hele serien'}]
 ]
@@ -53,7 +53,8 @@ export function sketch(p,age,card=false){
   return el('div',{class:'ap-sketch'},frame)
 }
 
-function controls(box,p,state,model){
+function controls(box,p,state,model,second){
+  const hasSpriteB=spriteB(model)||spriteB(second)
   const clips=box.clips(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
   const row=el('div',{class:'ap-choices'})
   const sides=p.id==='sprite'?['right','front','left']:['front','right','back']
@@ -61,8 +62,9 @@ function controls(box,p,state,model){
   if(box.canFocusFace())views.push(['face','Ansikt'])
   const angle=el('select',{'aria-label':'Kameravinkel',onchange:()=>reset()},views.map(([k,n])=>el('option',{value:k},n)))
   function reset(){
+    if(hasSpriteB&&!['face','threequarter'].includes(angle.value))box.view('threequarter')
     box.view(angle.value)
-    if(angle.value==='threequarter'&&spriteB(model))box.restoreCamera(spriteCamera)
+    if(angle.value==='threequarter'&&hasSpriteB)box.restoreCamera(spriteCamera)
     else if(angle.value==='threequarter')box.zoom(p.id==='classic'||p.id==='wyvern'?1.12:1.06)
   }
   const field=(name,node)=>el('label',{},el('span',{},name),node)
@@ -81,14 +83,18 @@ function controls(box,p,state,model){
       [.25,.5,1,1.5].map(x=>el('option',{value:x,selected:x===state.speed},String(x).replace('.',',')+'×')))
     const set=()=>{state.clip=select.value;box.clip(state.clip);box.play(!paused)}
     set();box.speed(state.speed);select.onchange=set
+    if(hasSpriteB)box.onBoundary(n=>{
+      const next=n==='takeoff'?'hover':n==='landing'?'idle':null
+      if(next){select.value=next;state.clip=next;box.clip(next)}
+    })
     row.append(field('Animasjon',select),field('Fart',speed))
     bottom.append(player(box,()=>box.seconds()))
   }else row.append(el('p',{class:'ap-muted'},'3D-modell uten animasjoner.'))
-  row.append(field('Kamera',angle),button('Sentrer',reset),button('Hele dragen',()=>{angle.value='threequarter';box.view(angle.value)}))
-  if(p.id==='drake'&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
+  row.append(field('Kamera',angle),button('Sentrer',reset),button('Hele dragen',()=>{angle.value='threequarter';box.view(angle.value);if(hasSpriteB)box.restoreCamera(spriteCamera)}))
+  if((p.id==='drake'||hasSpriteB)&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
   box.view('threequarter')
   if(state.camera)box.restoreCamera(state.camera)
-  else if(spriteB(model))box.restoreCamera(spriteCamera)
+  else if(hasSpriteB)box.restoreCamera(spriteCamera)
   else{
     const [zoom,x,y]=({classic:[1.30,.10,.08],wyvern:[1.47,.07,-.19],drake:[1.22,.10,.03],serpent:[1.14,.04,.03],sprite:[1.09,0,.04]})[p.id]||[1.14,0,.05]
     box.restoreCamera({...box.camera(),zoom,x,y})
@@ -134,8 +140,11 @@ export function preview(p,initial,request){
     if(pinned&&(target?.file.sha256!==pinned||version&&target?.version!==Number(version))){
       target=revisions.get(p.id+'/'+age)?.find(r=>r.file.sha256===pinned&&(!version||r.version===Number(version)))
     }
-    const pair=other==='previous'&&p.id==='drake'&&age==='adult'
-    const second=pair?revisions.get(p.id+'/'+age)?.find(r=>r.revision===3):other&&model(other)
+    const editions=p.id==='drake'&&age==='adult'?revisions.get('drake/adult')||[]:[]
+    const current=editions.find(r=>r.kind==='registry'&&r.file.sha256===target?.file.sha256&&r.version===target.version)
+    const prior=current&&editions.find(r=>r.revision===current.revision-1)
+    const pair=other==='previous'&&!!prior
+    const second=other==='previous'?prior:other&&model(other)
     const m=previous?{file:{sha256:previous.hash,bytes:previous.blob.size},label:'Forrige lokale kopi · '+previous.hash.slice(0,8)}:target,label=title(p)+' · '+ages[age]
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.value===age))
     const cover=sketch(p,age)
@@ -152,8 +161,8 @@ export function preview(p,initial,request){
       if(options.length)links.append(el('select',{'aria-label':'Sammenlign alder',onchange:e=>show(age,{compare:e.target.value})},
         el('option',{value:''},'Én drage'),options.map(a=>el('option',{value:a,selected:a===other},'Sammenlign med '+ages[a]))))
       if(creator)links.append(el('a',{class:'button',href:'#creator?family='+p.id+'&age='+age+'&rev='+m.file.sha256},'Creator'))
-      if(p.id==='drake'&&age==='adult'&&m.file.sha256===revisions.get('drake/adult')?.find(r=>r.revision===4)?.file.sha256){
-        links.append(button(pair?'Vis bare Bevegelse 4':'Sammenlign med 3',()=>show(age,{compare:pair?undefined:'previous'})))
+      if(prior){
+        links.append(button(pair?'Vis bare '+current.label:'Sammenlign med '+prior.revision,()=>show(age,{compare:pair?undefined:'previous'})))
       }
       const review=spriteReview(m)
       if(review)links.append(el('a',{class:'button',href:review},'Test og vurder'))
@@ -199,7 +208,15 @@ export function preview(p,initial,request){
       if(wrong.length)throw Error('3D')
       box.settings({light:'game',background:'dark',textures:true,ground:true,same:true,wireframe:false,box:false,bones:false,projection:'perspective'})
       box.el.querySelector('canvas')?.setAttribute('aria-label',label+' i 3D')
-      fill(tools,controls(box,p,hold,m))
+      fill(tools,controls(box,p,hold,m,second))
+      function describe(){
+        if(spriteB(m))return fill(note,'Voksen B · Blunk og glideflukt i Studio. Vurder originalfilen på modellkortet.')
+        if(!pair)return fill(note,'3D · '+m.label+' · Dra for å snu')
+        const missing=box.lacks(hold.clip)
+        fill(note,missing.length?missing.join(' og ')+' står i ro. Bare '+current.label+' har dette klippet.':
+          'Felles avspiller og tidspunkt. Du vurderer bare '+current.label+'.')
+      }
+      if(pair)tools.querySelector('select[aria-label="Animasjon"]')?.addEventListener('change',describe)
       timer=setTimeout(()=>{
         if(!active()||document.hidden)return
         close();fill(stage,cover);fill(tools);fallback('Ingen 3D-bilde ennå. Prøv på nytt eller velg en annen alder.',m)
@@ -208,7 +225,7 @@ export function preview(p,initial,request){
         if(!active()||owner!==box||!screen.contains(box.el))return
         clearTimeout(timer);screen.style.visibility='';cover.remove()
         stage.setAttribute('aria-busy','false')
-        fill(note,pair?'Felles avspiller og tidspunkt. Du vurderer bare Bevegelse 4.':'3D · '+m.label+' · Dra for å snu')
+        describe()
         if(!previous&&['trial','registry'].includes(m.kind)){
           if(!paired)portrait(m,box.el.querySelector('canvas'))
           viewed(modelID(m),screen)
@@ -218,7 +235,7 @@ export function preview(p,initial,request){
       if(!active())return
       close()
       fill(stage,sketch(p,age));fill(tools)
-      if(pair)fallback('Kunne ikke åpne begge utgavene. Sjekk tilkoblingen eller velg «Vis bare Bevegelse 4».',m)
+      if(pair)fallback('Kunne ikke åpne begge utgavene. Sjekk tilkoblingen eller velg «Vis bare '+current.label+'».',m)
       else if(!local&&!connection())fallback('Stilreferanse · 3D-filen ligger i den private mappen.',m)
       else fallback('Stilreferanse · '+(invalid?'Filen stemmer ikke med denne versjonen.':'Kunne ikke åpne 3D. Kontroller tilgang og nett.'),m)
       const last=mine

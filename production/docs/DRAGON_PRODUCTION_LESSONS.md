@@ -5,6 +5,16 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Kontroller nedre vingeflik mot låret både i svev og under slag. Mål hvilefeil for seg. La fliken følge brystfestet med et mindre utslag og kontroller så ytterkanten i den eksporterte filen.</summary>
+<p>Sprite Adult B. Første prøve ga 63 kryss i hvile og nye kryss i 48 av 711 stillinger. Etter justert flik, vingekant og hvileflate fant vi null i begge prøvene. Et forskjøvet vingepunkt på en kontrollkopi ga 28 kryss. Testen dekker de målte stillingene.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Fallgruve · Prøv å gå igjen før vendingen rekker å starte. Gi potene ekstra tid til å rette seg først når kroppen har dreid. Ved nytt avbrudd er det forrige delsteget allerede med i stillingen.</summary>
+<p>Rav 5 ved 30 Hz. Etter 83/128 av gangsyklusen og bare 1/15 sekund i vending gikk glidningen fra 0,09125 til 0,02709 i samme spillerprøve. 531 forløp per tidssteg. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Prøv gange, en kort stopp og ny gange med ulike tidssteg. Gi en fastlåst pote et steg før den dras langs bakken. La hvert bein gjenoppta sin egen rytme.</summary>
 <p>Rav ved 120 Hz. Maksimal glidning i 140 bytter gikk fra 0,15532 til 0,02997 etter retting i avspilleren. Ved 60 Hz steg den fra 0,03002 til 0,03029. Begge versjoner under 0,06 ved 30, 48, 60 og 120 Hz. Simulert tid, ingen telefonmåling. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.</p>
 </details>
@@ -87,6 +97,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 <details>
 <summary>2026-12-29 · Virket · Sammenlign bittet i nærbilde og i helfigur ved spillstørrelse før du øker kjevevinkelen.</summary>
 <p>På Serpent Adult J01 med 65 px høy figur var den største synlige tykkelsen av det mørke munnmaterialet i én loddrett bildesøyle ca. 0,97 px ved 12° i bilde 219 og 0,65 px ved 5° i bilde 245. Én kamerabane i Blender. Ingen fysisk mobiltest eller ny terskel.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Virket · Se etter lyse streker ved brynet med øyet helt åpent. Sjekk også at lokket dekker øyet helt. Spol i den eksporterte GLB-filen og sammenlign blunkvektene med vanlig avspilling.</summary>
+<p>På Serpent Adult J02b forsvant en lys strek da det åpne lokket ble flyttet inn under brynet. Fra sju vinkler traff like mange stråler det åpne øyet med og uten lokk. Ved lukking traff ingen. Blink hadde samme vekt ved spoling til bilde 52, 196 og 237 som ved avspilling på PC. Lokk og hud overlapper ved lukking. Ingen telefonmåling.</p>
 </details>
 
 <details>

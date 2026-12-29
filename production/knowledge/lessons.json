@@ -2,6 +2,24 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "sprite-adult-wing-clearance",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": ["sprite", "flitling", "vingeflik", "vingeslag", "vingekryss", "wing collision", "svev"],
+      "lesson": "Kontroller nedre vingeflik mot låret både i svev og under slag. Mål hvilefeil for seg. La fliken følge brystfestet med et mindre utslag og kontroller så ytterkanten i den eksporterte filen.",
+      "evidence": "Sprite Adult B. Første prøve ga 63 kryss i hvile og nye kryss i 48 av 711 stillinger. Etter justert flik, vingekant og hvileflate fant vi null i begge prøvene. Et forskjøvet vingepunkt på en kontrollkopi ga 28 kryss. Testen dekker de målte stillingene.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "drake-interrupted-pivot",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["drake", "vending", "turn", "pivot", "fotglidning", "avbrutt steg", "hornutfall"],
+      "lesson": "Prøv å gå igjen før vendingen rekker å starte. Gi potene ekstra tid til å rette seg først når kroppen har dreid. Ved nytt avbrudd er det forrige delsteget allerede med i stillingen.",
+      "evidence": "Rav 5 ved 30 Hz. Etter 83/128 av gangsyklusen og bare 1/15 sekund i vending gikk glidningen fra 0,09125 til 0,02709 i samme spillerprøve. 531 forløp per tidssteg. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "drake-stop-restart",
       "date": "2026-12-29",
       "kind": "trap",
@@ -249,6 +267,27 @@
       ],
       "lesson": "Sammenlign bittet i nærbilde og i helfigur ved spillstørrelse før du øker kjevevinkelen.",
       "evidence": "På Serpent Adult J01 med 65 px høy figur var den største synlige tykkelsen av det mørke munnmaterialet i én loddrett bildesøyle ca. 0,97 px ved 12° i bilde 219 og 0,65 px ved 5° i bilde 245. Én kamerabane i Blender. Ingen fysisk mobiltest eller ny terskel.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "blink-after-seek",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "blunk",
+        "øyelokk",
+        "øyebryn",
+        "øyekant",
+        "spoling",
+        "blink",
+        "eyelid",
+        "closed eye",
+        "eyebrow",
+        "seek",
+        "scrub"
+      ],
+      "lesson": "Se etter lyse streker ved brynet med øyet helt åpent. Sjekk også at lokket dekker øyet helt. Spol i den eksporterte GLB-filen og sammenlign blunkvektene med vanlig avspilling.",
+      "evidence": "På Serpent Adult J02b forsvant en lys strek da det åpne lokket ble flyttet inn under brynet. Fra sju vinkler traff like mange stråler det åpne øyet med og uten lokk. Ved lukking traff ingen. Blink hadde samme vekt ved spoling til bilde 52, 196 og 237 som ved avspilling på PC. Lokk og hud overlapper ved lukking. Ingen telefonmåling.",
       "lives": "dragon-rigging"
     },
     {
