@@ -126,6 +126,20 @@
     "change": "Sjøkrone med krage og svømmebevegelser"
   },
   {
+    "arch": "serpent",
+    "stage": "adult",
+    "file": {
+      "sha256": "85a884fdd3846f5d89674c6d07aaa92fa355c10c741b701612681b58ee1ed22f",
+      "bytes": 1334048
+    },
+    "clips": 11,
+    "label": "Adult A1 · M11b",
+    "changed": "2026-12-29",
+    "revision": 2,
+    "kind": "trial",
+    "change": "Elleve bevegelser med kveil, svømming, bitt og blunk. Privat prøve."
+  },
+  {
     "arch": "titan",
     "stage": "adult",
     "file": {

@@ -370,3 +370,45 @@ test('private Sprite Adult B · interrupts, seek, pause, blink and flight at fou
     for(const [k,d] of previous)if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]
   }
 })
+
+test('Serpent A1 M11b is a new trial, separate from the archive and its phone report',async()=>{
+  const {serpentReview,serpentCard,isM11b}=await import('../docs/development-center/pipeline/serpent-review.mjs')
+  const {archived}=await import('../docs/development-center/pipeline/history.mjs')
+  const {delivered}=await import('../docs/development-center/pipeline/deliveries.mjs')
+  const c=delivered({current:[],all:[]}),p=families.find(p=>p.id==='serpent')
+  const m=forStage('serpent','adult',c)
+  assert.ok(isM11b(m))
+  assert.equal(m.file.sha256,'85a884fdd3846f5d89674c6d07aaa92fa355c10c741b701612681b58ee1ed22f')
+  assert.equal(m.file.bytes,1334048)
+  const identities=new Set([m.file.sha256])
+  for(const age of p.stages){
+    if(age!=='adult')assert.equal(forStage('serpent',age,c),undefined)
+    for(const key of ['sjokrone','coilback']){
+      const old=archived('serpent',age,key)
+      assert.equal(serpentReview(old),null)
+      identities.add(old.file.sha256)
+    }
+  }
+  assert.equal(identities.size,7)
+  for(const mobile of [false,true]){
+    const r=progress(p,c,undefined,mobile)
+    assert.equal(r.percent,27)
+    assert.deepEqual(r.steps.map(s=>s.value),[3,1,1,11,2,0,0,0,0,0,0])
+  }
+  const key='version-serpent-adult-'+m.file.sha256.slice(0,12)+'-b'
+  const alias='serpent-adult-m11b'
+  assert.equal(serpentReview(m),'#modell/'+alias+'?v='+key)
+  const a={id:'asset-example',type:'asset',arch:'serpent',age:'adult'}
+  const f={role:'model',hash:m.file.sha256,bytes:m.file.bytes,ext:'glb'}
+  const v={...a,id:key,asset:a.id,type:'version',lab:'assets',letter:'B',files:[f]}
+  const ws={get:id=>id===a.id?a:id===key?v:undefined}
+  assert.equal(serpentCard(ws,alias,key),a.id)
+  assert.equal(serpentCard(ws,a.id,key),a.id)
+  assert.equal(serpentCard(ws,alias,null),null)
+  assert.equal(serpentCard(ws,'other',key),null)
+  assert.equal(serpentCard(ws,a.id,'version-earlier'),a.id)
+  for(const bad of [undefined,{...v,letter:'A'},{...v,age:'young'},{...v,deleted:true},{...v,files:[{...f,bytes:1}]},{...v,files:[{...f,hash:'1'.repeat(64)}]}]){
+    const missing={get:id=>id===a.id?a:bad}
+    for(const route of [a.id,alias])assert.equal(serpentCard(missing,route,key),null)
+  }
+})

@@ -191,7 +191,10 @@ test('The mobile inbox tracks one revision and never decides for the owner',asyn
   const {inventory,filtered,modelID,modelLink}=await import('../docs/development-center/inbox.mjs')
   const ws=await openWorkspace(memoryDriver())
   const original=await inventory(ws,{current:[],all:[]})
-  assert.equal(original.some(r=>r.unread||r.waiting||r.arch==='serpent'),false)
+  assert.equal(original.some(r=>r.unread||r.waiting||r.m?.kind==='history'),false)
+  const trials=original.filter(r=>r.arch==='serpent')
+  assert.deepEqual(trials.map(r=>[r.age,r.m.kind,r.m.revision]),[['adult','trial',2]])
+  assert.ok(trials[0].href.includes('rev='+trials[0].m.file.sha256+'&v=2'))
   const m=original.find(x=>x.arch==='classic'&&x.age==='adult').m
   const v={...m,version:m.version+1,clips:[{name:'idle'}]}
   const changed={current:[v],all:[v]}

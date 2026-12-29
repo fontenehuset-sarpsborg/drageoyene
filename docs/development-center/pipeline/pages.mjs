@@ -1,6 +1,7 @@
 // Asset Pipeline: the list, the import, one model, the comparison and the
 // architectures. Loaded only when one of them is opened.
 import {board} from './board.mjs'
+import {serpentCard} from './serpent-review.mjs'
 import {missingSpriteB} from './sprite-review.mjs'
 import {families} from './milestones.mjs'
 import {state,el,fill,tag,head,block,facts,date,choices,multi,field,sheet,said,dial} from '../ui.mjs'
@@ -151,8 +152,10 @@ function reportView(r){
     r.facts.textures?.length>0&&[el('h4',{},'Teksturer'),el('ul',{class:'files'},r.facts.textures.slice(0,40).map(t=>el('li',{},(t.name||'Tekstur')+': '+(t.width?t.width+' × '+t.height+' px':'ukjent størrelse')+(t.format?', '+t.format:'')+(t.bytes?', '+megabytes(t.bytes):''))))],
     el('p',{class:'fine'},'Målt mot '+(profiles[r.profile]?.name||r.profile).toLowerCase()+'. ',el('a',{href:'#kvalitet'},'Se og endre kravene')))]
 }
-export function model(params,id){
+export function model(params,route){
   const box=page((ws,host)=>{
+    const id=serpentCard(ws,route,params.get('v'))
+    if(!id)return [head('Serpent Adult M11b mangler på denne enheten'),el('p',{},'Synkroniser den private mappen og åpne lenken på nytt. ',el('a',{href:'#lagring'},'Gå til synkronisering'))]
     const a0=ws.get(id);if(a0?.type!=='asset')return [head('Fant ikke modellen'),el('p',{},'Den kan ligge på en annen enhet. ',el('a',{href:'#lagring'},'Synkroniser'))]
     let versions=versionsFor(ws,id),v=versions.find(x=>x.id===params.get('v'))||versions.at(-1)
     if(missingSpriteB(id,params.get('v'),v))return [head('Sprite Adult B mangler på denne enheten'),el('p',{},'Synkroniser den private mappen og åpne lenken på nytt. ',el('a',{href:'#lagring'},'Gå til synkronisering'))]
@@ -182,7 +185,7 @@ export function model(params,id){
     function drawTop(){
       versions=versionsFor(ws,id);v=versions.find(x=>x.id===v?.id)||v
       const a=ws.get(id),st=v?statusOf(ws,v):'imported';if(!a)return
-      fill(top,back('#pipeline','Asset Pipeline'),el('h1',{},a.title),el('p',{},statusTag(st),' ',category(a.category).name,a.source&&' · '+a.source,!isShared(ws,id)&&[' ',tag('unverified','Bare på denne enheten')]),el('p',{class:'fine'},moved(ws,v)&&st==='awaiting-review'?'Opplysningene er endret etter at du godkjente. Se på modellen igjen.':statuses.find(x=>x[0]===st)?.[2]),news&&el('p',{class:'notice',role:'status'},news),picker,
+      fill(top,back('#pipeline','Asset Pipeline'),el('h1',{},a.title),v?.id?.startsWith('version-serpent-adult-')&&el('p',{class:'fine'},v.letter+' · '+v.name),el('p',{},statusTag(st),' ',category(a.category).name,a.source&&' · '+a.source,!isShared(ws,id)&&[' ',tag('unverified','Bare på denne enheten')]),el('p',{class:'fine'},moved(ws,v)&&st==='awaiting-review'?'Opplysningene er endret etter at du godkjente. Se på modellen igjen.':statuses.find(x=>x[0]===st)?.[2]),news&&el('p',{class:'notice',role:'status'},news),picker,
         el('div',{class:'jumpto'},el('a',{class:'button',href:against()},others().length?'Sammenlign med '+others().at(-1).letter:'Sammenlign'),el('button',{type:'button',onclick:()=>{const k=body.querySelector('#kontroll'),d=k.querySelector('.todo');if(d)d.open=true;jump(k)}},bad()?'Se '+bad()+(bad()===1?' funn':' funn'):'Kontroll'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#vurdering'))},'Vurder'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#kommentarer'))},'Kommenter')))
     }
     function draw(){
