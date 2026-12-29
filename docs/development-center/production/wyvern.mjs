@@ -131,6 +131,7 @@ function mount(doc,id,embedded){
     })
   }
   function ready(){
+    selected=null
     clearTimers()
     main.classList.remove('starting')
     main.hidden=true
@@ -185,7 +186,10 @@ function mount(doc,id,embedded){
       progress(5,id==='mobile'?'Starter 3D-visningen med ti drager …':'Starter visningen av Månesigd …')
       const valid=file.size<=12000000&&await digest(file)===spec.hash
       check()
-      if(!valid)return message('Filen passer ikke til denne prøven. Velg den nyeste utgaven eller hent fra Dev Studio.')
+      if(!valid){
+        selected=null
+        return message('Filen passer ikke til denne prøven. Velg den nyeste utgaven eller hent fra Dev Studio.')
+      }
       const content=await file.text()
       check()
       const child=doc.createElement('iframe')
@@ -230,7 +234,7 @@ function mount(doc,id,embedded){
       }catch{/* A phone may have power saving enabled. */}
     }
   })
-  $('#retry').onclick=()=>start(true)
+  $('#retry').onclick=()=>start(true,selected)
   restart.onclick=()=>start(false,selected)
   $('input').onchange=event=>{
     const file=event.target.files[0]
