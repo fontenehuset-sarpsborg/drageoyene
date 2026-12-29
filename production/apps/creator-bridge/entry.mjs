@@ -286,6 +286,16 @@ async function load(files, test = false, showParts = false) {
     const ok = await app.load(files, false)
     const key = family === 'classic' ? 'classic/wing' : family + '/horn'
     const ready = ok && app.features().some((f) => f.id === key)
+    const query = new URLSearchParams(location.search)
+    const age = query.get('age')
+    if (ready && !test && !showParts && ['baby', 'young', 'adult'].includes(age)) {
+      const id = family === 'classic' ? age : family + '-' + age
+      if (!(await app.open(id)) || app.stage?.profile?.id !== id) throw Error('Feil profil')
+    }
+    if (ready && query.has('mine')) {
+      app.ui.sheet = 'mine'
+      app.draw()
+    }
     post(ready ? 'creator-loaded' : 'creator-error')
     if (ready && test) trial(app)
     else if (ready && showParts) show()

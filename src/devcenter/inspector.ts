@@ -192,6 +192,7 @@ export function createInspector(){
     })
     names.classList.toggle('down',down);renderer.setScissorTest(false)
   }
+  let firstPaint:(()=>void)|undefined
   function frame(now:number){
     requestAnimationFrame(frame);const dt=min(.1,(now-last)/1000);last=now
     if(!el.isConnected||!seen||document.hidden||lost)return
@@ -217,7 +218,11 @@ export function createInspector(){
         clock=remainder
       }
     }
-    dirty=false;draw();if(clip)listen(clock/span()%1,playing)
+    dirty=false;draw()
+    if(firstPaint&&w>0&&h>0&&panes.some(Boolean)&&!renderer.getContext().isContextLost()){
+      const ready=firstPaint;firstPaint=undefined;ready()
+    }
+    if(clip)listen(clock/span()%1,playing)
   }
   // In Playground the model under review sets the clock. Its reference
   // follows the same fraction of its own clip, even if the duration changed.
@@ -248,7 +253,7 @@ export function createInspector(){
   const api={el,
     // Each entry opens on its own, so one broken model leaves the other visible.
     show(list:({source:Source,name:string,rigHash?:string}|null)[],options:{syncPhase?:boolean}={}){
-      syncPhase=!!options.syncPhase;atBoundary=undefined
+      firstPaint=undefined;syncPhase=!!options.syncPhase;atBoundary=undefined
       tailTime=0;cue=undefined;tailOptions={...tailDefaults}
       panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
       list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source,x.rigHash)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
@@ -299,7 +304,10 @@ export function createInspector(){
       const g=c.getContext('2d')!,sky=g.createRadialGradient(120,90,10,120,110,170);sky.addColorStop(0,'#a8dcf7');sky.addColorStop(1,'#4f94cf');g.fillStyle=sky;g.fillRect(0,0,240,240);g.drawImage(canvas,0,0,240,240)
       yaw=y;pitch=q;zoom=z;pan.copy(v);panes=keep;set=old;w=W;h=H;w=0;dress();return c.toDataURL('image/webp',.8)
     },
-    close(){cue=undefined;expand(false);panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
+    firstPaint(fn:()=>void){firstPaint=fn;dirty=true},
+    camera(){return {yaw,pitch,zoom,x:pan.x,y:pan.y}},
+    restoreCamera(c:{yaw:number,pitch:number,zoom:number,x:number,y:number}){yaw=c.yaw;pitch=c.pitch;zoom=c.zoom;pan.set(c.x,c.y);dirty=true},
+    close(){firstPaint=undefined;cue=undefined;expand(false);panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
   }
   expand(false);api.settings({})
   return api

@@ -97,7 +97,7 @@ export async function start(
     even: true,
     idea: { past: [], style: 'free', strength: 'medium', scope: 'all', list: [], pick: -1, code: '' },
   }
-  const beside = matchMedia('(max-height: 520px), (min-width: 900px)')
+  const beside = matchMedia('(max-height: 520px) and (orientation: landscape), (min-width: 900px)')
   const line = () => lines.get(ui.age)
   const draft = () => ui.live ?? line().current
   const cats = () => categoriesFor(ui.age)

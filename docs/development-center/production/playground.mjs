@@ -1,12 +1,11 @@
 import {isClassic,classicTabs} from './classic-tabs.mjs'
 import {el,fill,field,choices,player,tag} from '../ui.mjs'
-import {studio,connection,lockedConnection,openConnection,syncBar} from '../studio.mjs'
-import {github} from '../sync.mjs'
+import {openModelFile,studio,connection,lockedConnection,openConnection,syncBar} from '../studio.mjs'
 import {assetLab,refresh,reportOf} from '../pipeline/model.mjs'
 import {control,inspector,openVersion} from '../pipeline/intake.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
 import {validReview} from './review.mjs'
-import {readCatalogue,route,key,title,register,privateFile,matches,matchesAsset} from './registry.mjs'
+import {readCatalogue,route,key,title,register,matches,matchesAsset} from './registry.mjs'
 
 const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',takeoff:'Avgang',hover:'Sveving',flight:'Flyging',glide:'Gliding',landing:'Landing',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
 const labelFor=n=>Object.hasOwn(moves,n)?moves[n]:n
@@ -290,13 +289,14 @@ export function playground(q,id){
         actions.hidden=settings.hidden=true
         message.textContent='Kontrollerer filen …'
         try{
-          let blob=file||await ws.file(model.file.sha256)
+          let blob=file
+          if(!blob&&await ws.hasFile(model.file.sha256))blob=await openModelFile(ws,model)
           if(!blob){
             if(!connection()&&(initial||!lockedConnection()))return
             const c=connection()||await openConnection()
             if(!c)return
             message.textContent='Henter fra privat mappe …'
-            blob=await privateFile(github(c.repo,c.key),model)
+            blob=await openModelFile(ws,model)
           }
           await accept(model,blob,slot)
         }catch(e){

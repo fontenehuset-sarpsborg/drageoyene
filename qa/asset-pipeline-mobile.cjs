@@ -182,6 +182,23 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     })
     await refs.getByText(/Kunne ikke hente og kontrollere/).waitFor()
     assert.equal(await approve.count(),0)
+    await refs.evaluate(async()=>{
+      const ws=await (await import('./studio.mjs')).studio(),v=ws.get('version-classic-baby-turn-a')
+      const broken=new Blob(['unreadable']),hash=await ws.addFile(broken)
+      for(const [letter,files] of [['A',v.files],['B',v.files.slice(1)],['C',v.files.toReversed()],
+        ['D',[{...v.files[0],hash,bytes:broken.size},...v.files.slice(1)]]]){
+        await ws.save('version',{...v,id:'version-serpent-adult-turn-'+letter.toLowerCase(),letter,
+          arch:'serpent',age:'adult',name:'Serpent · Adult',files})
+      }
+    })
+    const goSet=x=>refs.goto(url+'#pipeline?views=version-serpent-adult-turn-'+x)
+    await goSet('a');await approve.waitFor()
+    await refs.getByText(/Ingen bestilling sendes/).waitFor()
+    for(const key of ['b','c','d']){
+      await goSet(key)
+      await refs.locator('#main [role=alert]').filter({hasText:/ufullstendig|Kunne ikke hente/}).waitFor()
+      assert.equal(await approve.count(),0)
+    }
     await refContext.close();console.log('PASS four private angles, isolated ages, owner approval, withdrawal and blocked invalid bytes')
     assert.deepEqual(errors,[]);console.log('PASS all screens, no page errors')
   }catch(e){console.log('Page errors:',errors.slice(0,5),'Said:',await last?.locator('.said').allInnerTexts().catch(()=>[]),last?.url());await last?.screenshot({path:path.join(out,'failed.png')}).catch(()=>{});throw e}finally{await browser.close();server.close()}

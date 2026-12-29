@@ -58,7 +58,7 @@ const topicCounts=(notes,path)=>{
   return {total:selected.length,queued:selected.filter(r=>r.state==='queued').length,replies:selected.filter(replies).length,confirmed:selected.filter(r=>r.state==='confirmed').length}
 }
 const topicSlug=name=>name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/æ/g,'ae').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,'')
-const drafts=new Map()
+import {drafts} from './drafts.mjs'
 export const hasDrafts=()=>drafts.size>0
 function bind(box,start){
   studio().then(ws=>{
@@ -108,7 +108,7 @@ function focusThought(box,id){
   requestAnimationFrame(()=>{
     if(!box.isConnected)return
     const match=[...box.querySelectorAll('article[data-thought]')].find(x=>x.dataset.thought===id)
-    if(match){match.focus({preventScroll:true});match.scrollIntoView({block:'center'})}
+    if(match){studio().then(ws=>import('./inbox.mjs').then(m=>m.viewed(id+'/'+ws.get(id)?.updated,match)));match.focus({preventScroll:true});match.scrollIntoView({block:'center'})}
   })
 }
 // The receipt survives when a response removes the card from the active filter.
@@ -135,7 +135,7 @@ function editor(ws,context,name,old,show,close){
   const check=el('input',{type:'checkbox','aria-label':(isTopic(context)?'Klar for gjennomgang':'Be AI tolke')+' · '+name})
   check.checked=saved?.queued??false
   const status=el('small',{role:'alert'})
-  const remember=()=>{input.value?drafts.set(key,{text:input.value,queued:check.checked}):drafts.delete(key)}
+  const remember=()=>{if(!input.value)drafts.delete(key);else if(!drafts.set(key,{text:input.value,queued:check.checked}))status.textContent='Utkastet finnes bare i denne fanen. Lagre før du lukker.'}
   input.oninput=check.onchange=remember
   const save=queue=>async()=>{
     if(ws.driver==='memory'){status.textContent='Lagring er blokkert. Kopier teksten før du lukker.';return}
@@ -201,7 +201,7 @@ export function mountNotes(main,page){
     function draw(){
       const [path,query]=location.hash.slice(1).split('?'),q=new URLSearchParams(query)
       const id=q.get('modell')||q.get('del')||q.get('art')||path.split('/').slice(1).join('/')
-      const detail=[q.get('alder'),q.get('angrep')].filter(Boolean).join('/')
+      const detail=[q.get('alder')||q.get('age'),q.get('angrep')].filter(Boolean).join('/')
       const specific=page==='bygg'?state.data.buildings.find(x=>x.id===id)?.name:id
       const contexts=[[page,page==='bygg'?'Alle bygninger':title(page)]]
       if(id)contexts.unshift([[page,id,detail].filter(Boolean).join('/'),[specific||id,detail].filter(Boolean).map(t=>page==='familier'?title(t):t).join(' · ')])
@@ -222,6 +222,8 @@ export function mountNotes(main,page){
       }else current.refresh()
     }
     draw()
+    addEventListener('studio-age',draw)
+    addEventListener('hashchange',()=>removeEventListener('studio-age',draw),{once:true})
     if(prior?.open)requestAnimationFrame(()=>{if(box.isConnected)scrollTo(0,prior.scroll)})
     else focusThought(box,target)
     // Opening a restored thread also dispatches toggle, before the saved scroll is applied.

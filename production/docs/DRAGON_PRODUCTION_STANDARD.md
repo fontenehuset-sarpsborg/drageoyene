@@ -1,6 +1,6 @@
-# Dragon Production Standard 1.1
+# Dragon Production Standard 1.2
 
-Felles arbeidsmåte for Claude og ChatGPT i Dragon Isles. Versjon 1.1 fra 29. desember 2026. [Eierens beslutninger](DECISIONS.md) og [fullmakten](AUTOMATION.md) gjelder foran arbeidsmetoden.
+Felles arbeidsmåte for Claude og ChatGPT i Dragon Isles. Versjon 1.2 fra 29. desember 2026. [Eierens beslutninger](DECISIONS.md) og [fullmakten](AUTOMATION.md) gjelder foran arbeidsmetoden.
 
 **Start med beslutningen som skal tas.** Les «Arbeidsmåte for hvert forsøk» ved all modellering, også når du bare endrer en del. På en eldre arbeidsgren, sjekk siste felles praksis på `main` uten å overskrive pågående arbeid. Finn siste versjon, oppdrag og forsøk i [NOW](../NOW.md). Åpne [det faktiske stilarket](../../docs/lab/ember/concept.webp) og [stilreglene](DESIGN_BIBLE.md). Kjør `npm run brief -- "oppgaven"` i `production`. For en endring på en eksisterende drage, gå til berørt trinn og gjenta prøvene som endringen påvirker.
 
@@ -36,7 +36,7 @@ Gjelder både Claude og ChatGPT. Start med den faktiske skissen, forrige beste v
 
 Velg arkitektur, alderstrekk og det som skal kjennes igjen gjennom livet. Start med silhuett, deretter ansikt, utskiftbare deler og overflate. Vis Baby, Young og Adult med samme grunnlinje, lys og blikkretning. Bruk Classic Evolution som aldersreferanse for hver familie som vokser. Baby har stort hode, kort hals og rund buk. Ung strekker seg, får lettere bryst og prøver en ny bevegelse. Voksen bærer vekten stødig. Oversett dette til familiens egen anatomi. Sammenlign også i lik høyde, slik at proporsjonene må vise alderen. Gi hvert stadium en egen holdning. Ta vare på voksen som sammenligningsgrunnlag.
 
-Vis også like brede, svarte silhuetter ved 65 piksler i blandet rekkefølge. Be en annen agent finne alderen og forklare hva den så. Ved tvil endres kroppen eller posituren før mer detaljering. Prøv senere å sortere to familier uten navn, farge, effekter og pynt. Se alle babyene sammen og deretter alle ungdragene. Hvis to familier får samme uttrykk, gi den ene et særtrekk tidligere. Eksempelvis kan en ung Titan bære et bladskjold på korte bein mens Classic traver på lange bein.
+Vis også like brede, svarte silhuetter ved 65 piksler i blandet rekkefølge. Be en annen agent finne alderen og forklare hva den så. Varier rekkefølgen mellom kontrollører og noter svaret før fargene vises. Prøv også utstrakte profiler i samme bredde for å skille kropp fra positur. Ved tvil endres kroppen eller posituren før mer detaljering. Prøv senere å sortere to familier uten navn, farge, effekter og pynt. Se alle babyene sammen og deretter alle ungdragene. Hvis to familier får samme uttrykk, gi den ene et særtrekk tidligere. Eksempelvis kan en ung Titan bære et bladskjold på korte bein mens Classic traver på lange bein.
 
 ### 2. Gjør uttrykket byggbart
 
@@ -51,6 +51,14 @@ Etter avklart retning lager vi fire samsvarende bilder **per ny kropp**. Forfra,
 Tegn utskiftbare deler for seg med festet synlig. Vis også den bare halespissen uten flamme. Kontroller antall tær, vingefeste, farger og landemerker på tvers av vinklene. Se etter hæler bakfra, sjekk hvilke forbein som skal synes mellom bakbeina og sammenlign halens høyde med profilene. Match fotlinje og høyde uten å strekke bildet. Lagre fire kontrollerte filer samlet som én versjon per alder i Asset Pipeline. La en uavhengig kontrollør sammenligne mot originalarket i samme vinkel. Et familieportrett har bare én synsvinkel og kan ikke sendes direkte som fire referanser.
 
 ### 3. Velg råmodell
+
+**Tripo er utgangspunktet for alle nye 3D-modeller.** Dette er [eierens beslutning](DECISIONS.md) fra 29. desember, felles for Claude og ChatGPT.
+
+- **Ny modell.** Mangler Tripo-tilgang, venter genereringen. Forbered bilder og kontroller. Verifiser et gjeldende eiersvar i Asset Pipeline for eksakt versjon og innhold før referanser brukes. For hvert betalt steg kreves et eget ja til omfang, pris og øvre grense. Ved uklar status, hent den opprinnelige jobben før noe prøves igjen.
+- **Eksisterende Tripo-original.** Bevar kilden og spor opphavet. Arbeid på kopi i Blender og kode for reparasjon, tilpasning, rigg, animasjon, optimalisering og kontroll. Sjekk eiersvar før avledning til en annen ressurs.
+- **Teknisk prøve.** Bruk testdata eller en isolert kopi til å prøve ledd, verktøy og ytelse. En prøve kan ikke bli ny grunnmodell eller gi godkjenning til en annen versjon.
+
+Serpent trenger separate nye Tripo-originaler for Baby, Young og Adult. Sjøkrone og Coilback brukes bare til sammenligning. De skal ikke brukes som kilder eller mobiltestes på nytt. Begynn med én Adult etter begge svarene. Bruk utstrakt kropp med fri hale og åpen halsbue. Sjekk høyden på halespissen i bakbildet mot begge profiler. Kveilen hører til i visning og bevegelse.
 
 For Classic er utgangspunktet **Smart Mesh, Game Mode og 4K arbeidsoriginal**, slik 2.3 ble laget. Prøv firkanter der det letter redigering. Sjekk hvilke valg som faktisk kan kombineres og hva eksporten inneholder. Arkiver versjon, kilde, innstillinger, bruksvilkår og pristilsagn privat. Bruk egen rigg. Hent om mulig FBX med innebygde teksturer for kontroll i Blender. Lag separat GLB til viseren.
 
@@ -113,6 +121,8 @@ Kjør `npm run check`. Åpne alle leverte GLB-filer på nytt, også lette utgave
 | Gjentakelse | Ved endret byggeoppskrift, bygg fra tom mappe med egne midlertidige filer. Sammenlign mål og utseende. Identifiser hver vurdert fil med eget fingeravtrykk. |
 
 Sammenlign forrige versjon ved samme tidspunkt. Be en annen agent undersøke stil, teknikk og bevegelse på nøyaktig den leverte revisjonen. Ny endring gir ny kontroll. Oppgi hva som faktisk ble undersøkt og hva som gjenstår.
+
+Før en ny mobilprøve, kontroller eksisterende telefonrapport mot gjeldende filavtrykk, versjon og klipp. Et bestått resultat sier bare noe om målt ytelse for den versjonen. Prøv flokk og varme separat.
 
 Arkiver kilder, bilder, GLB og rapport privat etter [Smart Sync](SMART_SYNC.md). Følg [filstandarden](ASSET_STANDARD.md) og registrer vurdering med versjon og SHA-256. En konsepttegning har ingen GLB, rigg eller mobilmåling. Avslutt trinnet med en bildesammenligning og åpne spørsmål.
 

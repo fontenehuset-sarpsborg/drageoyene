@@ -37,6 +37,8 @@ if (task) {
   )
   for (const s of found.skills)
     console.log(`  .agents/skills/${s.name}/SKILL.md  (${s.status}, ${s.lines} lines)`)
+  if (/sync|synk|modellslipp|portal|studio|drive|gjenopprett|cache/i.test(focus))
+    docs.add('production/docs/SMART_SYNC.md')
   const standard = 'production/docs/DRAGON_PRODUCTION_STANDARD.md'
   if (docs.delete(standard)) {
     console.log(`\nFollow ${standard} before modelling. Compare one change at a time with the original.`)
@@ -59,5 +61,6 @@ if (task) {
   console.log(`Branch ${git('branch', '--show-current') || '(none)'}. Last work:`)
   console.log(git('log', '-5', '--format=  %ad %s', '--date=short'))
   console.log(`\n${readFileSync(path.join(production, 'NOW.md'), 'utf8').trim()}`)
+  console.log('Studio og modellslipp → production/docs/SMART_SYNC.md')
   console.log('\nNext: npm run brief -- "<your task in a few words>"')
 }

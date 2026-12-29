@@ -1,0 +1,138 @@
+// A notification is a pointer to existing content. It never owns a verdict.
+import {el,fill,said} from './ui.mjs'
+import {auto,cacheSettings,shareInfo,fileAccess} from './studio.mjs'
+import {digest} from './workspace.mjs'
+import {onCatalogue,readCatalogue,privatePaths,decisions,reviewStatus} from './production/registry.mjs'
+import {delivered} from './pipeline/deliveries.mjs'
+import {contentHash,verdict} from './approval.mjs'
+import {validTurnaround} from './pipeline/turnaround.mjs'
+
+const later=(a,b)=>String(b.changed||'').localeCompare(a.changed||'')||a.uid.localeCompare(b.uid,'en')
+export const modelID=m=>m.id+'@'+m.version+'/'+m.file.sha256
+export const modelLink=m=>m.variant!=='base'?'#playground/'+m.id+'@'+m.version:'#pipeline/'+m.architecture+'?age='+m.stage+'&rev='+m.file.sha256+'&v='+m.version
+const age={adult:'Adult',baby:'Baby',young:'Young'}
+const cap=x=>x[0].toUpperCase()+x.slice(1)
+const marker=async uid=>'seen-'+(await digest(new Blob([uid]))).slice(0,56)
+const baseline=new Map()
+function previous(key,items){
+  if(!baseline.has(key)){
+    try{
+      const old=JSON.parse(cacheSettings().getItem(key))
+      if(Array.isArray(old))baseline.set(key,new Set(old))
+    }catch{}
+    if(!baseline.has(key)&&(items.length||key==='di-inbox-files-v1'&&shareInfo(workspace).known)){
+      const ids=items.map(x=>x.uid)
+      baseline.set(key,new Set(ids))
+      try{cacheSettings().setItem(key,JSON.stringify(ids))}catch{}
+    }
+  }
+  return baseline.get(key)
+}
+export async function inventory(ws,c){
+  const catalog=delivered(c),d=await decisions(ws,c.current),paths=fileAccess(),items=[]
+  for(const m of [...catalog.current,...catalog.visible.filter(m=>m.kind==='reference'&&m.entry&&reviewStatus(m.entry,d)==='ownerwait')]){
+    const available=!!paths&&privatePaths(m).some(p=>paths.has(p))||await ws.hasFile(m.file.sha256)
+    const waiting=!!m.entry&&shareInfo(ws).known&&reviewStatus(m.entry,d)==='ownerwait'
+    items.push({uid:modelID(m),m,available,waiting,changed:m.changed,arch:m.architecture,age:m.stage,
+      label:cap(m.architecture)+' · '+age[m.stage]+' · '+m.label,detail:m.change,href:modelLink(m)})
+  }
+  const files=[]
+  for(const v of ws.all('version',validTurnaround)){
+    const uid=v.id+'/'+await contentHash(v),decision=await verdict(v,ws.all('approval',a=>a.lab==='assets'))
+    files.push({uid,record:v.id,arch:v.arch,age:v.age,waiting:decision.status==='none'&&!decision.problem,
+      label:v.name+' · '+v.letter,detail:'Fire modellreferanser',href:'#pipeline?views='+v.id,changed:v.added})
+  }
+  for(const r of ws.all('ref',r=>r.file&&!r.archived&&r.status!=='Archived')){
+    files.push({uid:r.id+'/'+r.file.hash,record:r.id,label:r.title||r.file.name,detail:'Fil · '+r.file.ext,href:'#ref/'+r.id,changed:r.added,file:true})
+  }
+  for(const r of ws.all('thought',r=>r.take&&['question','review'].includes(r.state))){
+    files.push({uid:r.id+'/'+r.updated,record:r.id,label:r.state==='question'?'Spørsmål fra agent':'Svar fra agent',detail:r.take,waiting:true,
+      href:'#ideer?vis=svar&tanke='+r.id,changed:r.updated,reply:true})
+  }
+  const known=previous('di-inbox-models-v1',items),privateSet=previous('di-inbox-files-v1',files)
+  const list=await Promise.all([...items,...files].map(async x=>{
+    const id=await marker(x.uid),mark=ws.get(id)
+    return {...x,id,unread:mark?mark.state==='unread':!(x.m?known:privateSet)?.has(x.uid)}
+  }))
+  return list.sort(later)
+}
+let latest=[],workspace,catalog,serial=0,prior=''
+const listeners=new Set()
+export const entries=()=>latest
+export function observe(fn){
+  listeners.add(fn)
+  addEventListener('hashchange',()=>listeners.delete(fn),{once:true})
+}
+export function filtered(q,rows=latest){
+  return rows.filter(x=>(!q.get('arch')||q.get('arch')===x.arch)&&(!q.get('age')||q.get('age')===x.age)&&
+    (!q.has('venter')||x.waiting)&&(!q.has('filer')||x.file)&&(!q.has('nye')||x.unread)&&(!q.has('svar')||x.reply))
+}
+export const chip=(text,query,rows=latest)=>{
+  const n=filtered(new URLSearchParams(query),rows).length
+  return n?el('a',{href:'#nytt?'+query,class:'inbox-chip'},text+' '+n):null
+}
+async function refresh(){
+  if(!workspace||!catalog)return
+  const current=++serial,items=await inventory(workspace,catalog)
+  if(current!==serial)return
+  const next=JSON.stringify([items,shareInfo(workspace).known])
+  if(next===prior)return
+  prior=next;latest=items
+  for(const fn of listeners)fn()
+  for(const [route,q] of [['oversikt','nye'],['pipeline','nye'],['vurdering','venter'],['mer','svar&nye']]){
+    const tab=document.querySelector('nav a[href="#'+route+'"]')
+    if(!tab)continue
+    let wrap=tab.parentElement
+    if(!wrap.classList.contains('tab-holder')){
+      wrap=el('div',{class:'tab-holder'});tab.before(wrap);wrap.append(tab)
+    }
+    wrap.querySelector('.tab-count')?.remove()
+    const n=filtered(new URLSearchParams(q)).length
+    if(n)wrap.append(el('button',{class:'tab-count',type:'button','aria-label':n+(route==='vurdering'?' venter på deg':' nye'),onclick:e=>{
+      e.preventDefault();e.stopPropagation();location.hash='nytt?'+q
+    }},n))
+  }
+}
+export async function watchInbox(ws){
+  workspace=ws
+  const change=()=>refresh().catch(()=>{})
+  addEventListener('offline',change)
+  addEventListener('online',change)
+  const update=()=>refresh().catch(e=>console.warn(e))
+  ws.watch(update)
+  onCatalogue(c=>{catalog=c;update()})
+  let signature=''
+  auto.watch.add(()=>{const key=[!!fileAccess(),shareInfo(ws).known,auto.at].join('/')
+    if(signature!==key){signature=key;update()}})
+  catalog=await readCatalogue({localFirst:true,fallback:true}).catch(()=>({current:[],all:[]}))
+  update()
+}
+async function mark(x,unread){
+  if(x&&workspace&&x.unread!==unread){
+    try{await workspace.save('seen',{id:x.id,state:unread?'unread':'read'});await refresh()}
+    catch{said('Leststatus kunne ikke lagres.')}
+  }
+}
+export function viewed(uid,node){
+  const path=location.hash
+  const done=()=>{
+    if(path!==location.hash||!node.isConnected||!node.getClientRects().length)return
+    if(document.hidden){document.addEventListener('visibilitychange',done,{once:true});return}
+    const x=latest.find(x=>x.uid===uid)
+    if(x){listeners.delete(done);void mark(x,false)}
+  }
+  requestAnimationFrame(()=>{if(!latest.some(x=>x.uid===uid))observe(done);done()})
+}
+export function inbox(q){
+  const page=el('div',{class:'inbox'})
+  const draw=()=>{
+    const rows=filtered(q)
+    fill(page,el('h1',{},q.has('venter')?'Venter på deg':q.has('nye')?'Nytt':q.has('filer')?'Andre filer':'Leveranser og svar'),
+      el('div',{class:'actions'},el('a',{href:'#nytt',class:'button'},'Alle'),chip('Nytt','nye'),chip('Venter på deg','venter')),
+      !rows.length&&el('p',{},'Ingen treff i denne listen.'),
+      rows.map(x=>el('section',{'data-event':x.id},el('a',{href:x.href},el('strong',{},x.label),el('span',{},x.detail),
+        el('small',{},[x.changed?.slice(0,10),x.unread?'Nytt':'',x.waiting?'Venter på deg':''].filter(Boolean).join(' · '))),
+        !x.unread&&el('button',{type:'button',onclick:()=>mark(x,true)},'Marker som ulest'))))
+  }
+  draw();observe(draw);return [page]
+}

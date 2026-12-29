@@ -2,7 +2,7 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['thought','gameplaytopic','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
+export const types=Object.freeze(['seen','thought','gameplaytopic','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -42,6 +42,7 @@ export function clean(raw){
   for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
   for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
   for(const [k,v] of Object.entries(r))if(typeof v==='string'&&k!=='thumb')r[k]=text(v,k==='text'?60000:4000)
+  if(r.type==='seen')return /^seen-[a-f0-9]{56}$/.test(r.id)&&['read','unread'].includes(r.state)?{id:r.id,type:r.type,schema,added:r.added,updated:r.updated,state:r.state}:null
   if(r.type==='thought'){
     if(!r.text?.trim()||!r.context||!['note','queued','review','question','confirmed'].includes(r.state))return null
     r.history=Array.isArray(r.history)?r.history.filter(x=>typeof x?.text==='string'):[]
@@ -73,6 +74,10 @@ export function clean(raw){
   if(r.type==='evidence'&&r.report!==undefined){const x=cleanReport(r.report);if(x)r.report=x;else delete r.report}
   if(r.type==='asset'){if(!r.category)r.category='other';r.tags=words(r.tags);r.refs=words(r.refs,200);if(!thumbOk(r.thumb))delete r.thumb}
   if(r.type==='architecture'){for(const k of ['parts','animations','stages','refs'])r[k]=words(r[k],60);if(!Number.isInteger(r.limbs)||r.limbs<0||r.limbs>40)delete r.limbs}
+  // Never turn malformed private input into an approvable set by coercing
+  // sizes or silently removing an extra entry. Keep a visible invalid row.
+  if(r.type==='version'&&r.kind==='turnaround'&&(!Array.isArray(r.files)||r.files.length!==4||
+    r.files.some(f=>!Number.isSafeInteger(f?.bytes)||typeof f.ext!=='string'||!validHash(f.hash))))r.files=[]
   if(r.type==='version'&&r.files!==undefined)r.files=(Array.isArray(r.files)?r.files:[]).filter(f=>f&&validHash(f.hash)&&/^[a-z0-9]{1,5}$/.test(f.ext||'')).slice(0,200).map(f=>({...f,name:text(f.name,120),bytes:Number(f.bytes)||0}))
   if(r.type==='set'||r.type==='brief')r.refs=words(r.refs,2000)
   return r
@@ -194,6 +199,17 @@ export async function openWorkspace(driver){
     // Rows only a newer portal understands.
     newer:()=>[...live.values()].filter(r=>foreign(r.record)&&!r.record.deleted).length,
     row:id=>live.get(id),rows:()=>[...live.values()],
+    async restoreConflict(raw,removed){
+      const r=clean(raw)
+      if(!r||r.deleted||r.type==='approval')return
+      await change(r.id,disk=>{
+        // Only a local conflict anchor. Never replace a live record or send a deletion.
+        if(!disk&&removed?.deleted&&removed.id===r.id&&removed.type===r.type)disk={id:r.id,record:clean(removed),dirty:false,localAnchor:true}
+        const list=losers(disk)
+        if(!disk||disk.record.type!==r.type||list.length>=10||[disk.record,...list].some(x=>sameFacts(x,r)))return disk
+        return withLost(disk,[...list,r])
+      })
+    },
     async save(type,record){
       const id=record.id||newId(type),base=live.get(id)?.record
       const row=await change(id,disk=>{
@@ -228,13 +244,19 @@ export async function openWorkspace(driver){
       const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,base:light(theirs),sha,repo,dirty,...(theirs.type==='thought'?{gitUpdated}:{})},[...lost,...extra])
       if(local(theirs.type))return
       if(mine&&mine.type!==theirs.type)return
+      if(disk?.localAnchor)return clear(theirs,false)
       // A verdict is written once. If two copies differ, every device must pick
       // the same one: a no before anything else, then a fixed order.
       if(mine?.type==='approval'&&!foreign(mine)&&(foreign(theirs)||!sameFacts(mine,theirs)))return theirs.type==='approval'&&!foreign(theirs)&&!theirs.deleted&&stricter(theirs,mine)?{id:theirs.id,record:theirs,sha,repo,dirty:false}:{...disk,sha,repo,dirty:true}
       let kept=false
       if(model(mine)&&!foreign(theirs)){
         if(theirs.deleted)return {...disk,sha,repo,dirty:true}
-        if(!same(fixed(mine),fixed(theirs))){theirs={...theirs,...fixed(mine)};kept=true}
+        // A publisher should use a fresh letter. If a set was replaced in
+        // place, invalidate its old decision, retain the previous row and
+        // never upload stale images in response to a read.
+        if(mine.kind==='turnaround'&&theirs.kind==='turnaround'&&!sameFacts({files:mine.files},{files:theirs.files}))
+          return clear(theirs,false,[mine])
+        if(!sameFacts(fixed(mine),fixed(theirs))){theirs={...theirs,...fixed(mine)};kept=true}
       }
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,kept)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)

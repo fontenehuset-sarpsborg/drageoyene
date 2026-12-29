@@ -17,7 +17,7 @@ const {server,hub,quiet}=require('./portal-stage.cjs')
   }
   try{
     const shell=await open()
-    await shell.p.goto(url);await shell.p.waitForSelector('.rig-hero')
+    await shell.p.goto(url);await shell.p.waitForSelector('.feature')
     assert.equal(await shell.p.title(),'Dragon Isles Dev Studio')
     await shell.p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active)
     const scopes=await shell.p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope))
@@ -68,11 +68,28 @@ const {server,hub,quiet}=require('./portal-stage.cjs')
     const {p:q}=pub
     await q.clock.install()
     await q.route('**/production/NOW.md',r=>r.fulfill({body:'## Neste oppgave\n**'+(next?'Ny modelloppgave':'Første oppgave')+'**\n'}))
-    await q.goto(url);await q.getByRole('heading',{name:'Første oppgave'}).waitFor()
+    let updates=0
+    await q.route('**/production/data/assets.json',async r=>{
+      const data=await (await r.fetch()).json()
+      if(next){
+        const last=data.assets.filter(x=>x.id==='classic-adult-base').sort((a,b)=>b.version-a.version)[0]
+        data.assets.push({...last,version:last.version+1,review:undefined})
+        updates++
+      }
+      await r.fulfill({json:data})
+    })
+    await q.goto(url);await q.locator('.feature .ap-sketch').waitFor()
+    await q.evaluate(async()=>{const s=await import("./studio.mjs");await s.warmModels(await s.studio())})
+    const title=await q.locator('.feature h1').innerText()
     next=true;await q.clock.fastForward(46000)
-    await q.getByRole('heading',{name:'Ny modelloppgave'}).waitFor()
+    await q.locator('.studio-overview .ap-summary a[href="#nytt?nye"]').waitFor()
+    assert.equal(await q.locator('.ap-unit,.ap-grid').count(),0)
+    assert.ok(updates>0);assert.equal(await q.locator('.feature h1').innerText(),title)
+    assert.doesNotMatch(title,/oppgave/)
     console.log('PASS public live catalogue')
-    await q.goto(url+'#pipeline');await q.getByRole('heading',{name:'Asset Pipeline'}).waitFor()
+    await q.locator('nav a[href="#pipeline"]').click()
+    await q.getByRole('heading',{name:'Asset Pipeline'}).waitFor()
+    await q.locator('.ap-unit[data-arch=classic] a[href*="v=9"]').first().waitFor()
     await q.route('**/release.json',r=>r.fulfill({json:{release:'aaaaaaaaaaaaaaaa'}}))
     await q.clock.fastForward(61000);await q.getByText('Ny utgave av Dev Studio er klar.').waitFor()
     assert.match(q.url(),/#pipeline$/);assert.equal(await q.title(),'Dragon Isles Dev Studio')

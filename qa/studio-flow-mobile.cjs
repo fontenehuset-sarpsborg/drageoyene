@@ -20,15 +20,16 @@ async function until(label,check){
 async function classicAndTypes(p,base,shot){
   const home=async()=>{
     await p.locator('main a[href="#oversikt"]').first().click()
-    await p.waitForSelector('main[data-page="oversikt"] .rig-hero')
+    await p.waitForSelector('main[data-page="oversikt"] .feature')
   }
   const capture=async name=>{
     assert.equal(await p.locator('main h1').count(),1)
     await shot(p,name)
   }
   await p.goto(base+'#oversikt')
-  await p.waitForSelector('.rig-hero')
+  await p.waitForSelector('.feature')
   await p.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
+  await p.click('nav a[href="#mer"]');await p.click('main a[href="#arkiv"]')
   await p.locator('main a[href="#typer"]').first().click()
   const checks=p.locator('.type-card input[type=checkbox]')
   await p.waitForSelector('.type-card input[type=checkbox]:enabled')
@@ -100,6 +101,7 @@ async function classicAndTypes(p,base,shot){
     await classic.locator('.classic-tabs a[href="#classic/'+id+'"][aria-current=page]').waitFor()
     await classic.locator('.classic-source a[href="#lagring"]').waitFor()
   }
+  await p.click('nav a[href="#mer"]');await p.click('main a[href="#arkiv"]')
   await p.locator('main a[href="#classic/vekst"]').click()
   await active('vekst')
   assert.equal(await classic.locator('h1').innerText(),'Classic 2.14')
@@ -109,6 +111,7 @@ async function classicAndTypes(p,base,shot){
   assert.ok(targets.every(([w,h])=>w>=44&&h>=44))
   await capture('growth-local')
   await home()
+  await p.click('nav a[href="#mer"]');await p.click('main a[href="#arkiv"]')
   await p.locator('main a[href="#classic"]').first().click()
   await active('deler')
   const file=classic.locator('input[type=file][accept=".glb"]')
@@ -135,6 +138,7 @@ async function classicAndTypes(p,base,shot){
   await capture('classic-mismatch')
   await home()
   // Element planning is isolated from the shortlist, the game and model approval.
+  await p.click('nav a[href="#mer"]')
   await p.locator('main a[href="#elementer"]').first().click()
   const field=id=>p.locator('#ef-'+id)
   const pick=(id,v)=>field(id).selectOption(v)
@@ -363,8 +367,9 @@ async function run(browser,base,width,height){
     await growthLayout(await open(false),base,shot)
     const p=await open(false)
     await p.goto(base)
-    await p.waitForSelector('.rig-hero')
+    await p.waitForSelector('.feature')
     await shot(p,'home')
+    await p.click('.processes summary')
     const status=p.locator('.idea-focus a[href^="#lagring"]').first()
     await status.waitFor()
     console.log(width,'disconnected status y',await y(status))
@@ -415,6 +420,7 @@ async function run(browser,base,width,height){
 
     const a=await open(true)
     await a.goto(base)
+    await a.click('.processes summary')
     await a.getByText('Lagring feilet',{exact:true}).waitFor()
     const focus=a.locator('.idea-focus')
     assert.match(await focus.innerText(),/Avventer valg/)
@@ -425,8 +431,8 @@ async function run(browser,base,width,height){
     await focus.getByText('AI-kø · 0',{exact:true}).waitFor()
     await a.waitForSelector('.header-sync[data-sync="synced"]')
     assert.equal(await focus.locator('.flow-status').innerText(),'')
-    assert.doesNotMatch(await a.locator('main .syncbar').first().innerText(),/sist sjekket|synkronisert kl\./i)
-    assert.equal(await a.locator('.rig-concept').evaluate(e=>e.offsetWidth),56)
+    assert.equal(await a.locator('main .syncbar').count(),0)
+    assert.ok(await a.locator('.feature .ap-sketch').evaluate(e=>e.offsetWidth<=210&&e.offsetWidth>=90))
     const states=await a.evaluate(async()=>{
       const {headerSyncState}=await import('./studio.mjs')
       const now=1000000,base={connected:true,online:true,state:'done',now,at:now-300000}
@@ -439,7 +445,7 @@ async function run(browser,base,width,height){
     firstJob.sha=git.seedFile(agentPath,Buffer.from(JSON.stringify({...read(agentPath),step:'Tester uten estimat'})))
     await goto(a,'mer')
     await a.waitForSelector('main[data-page="mer"]')
-    await goto(a,'oversikt')
+    await goto(a,'oversikt');await a.click('.processes summary')
     await focus.locator('.idea-job.working progress:not([value])').waitFor()
     assert.equal(await focus.locator('.idea-job.waiting progress').count(),0)
     await shot(a,'jobs-indeterminate')
@@ -456,7 +462,7 @@ async function run(browser,base,width,height){
     }
     await save('Bare et notat',false)
     await save('Møllen lager mel',true)
-    await goto(a,'oversikt')
+    await goto(a,'oversikt');await a.click('.processes summary')
     await focus.getByText('AI-kø · –',{exact:true}).waitFor()
     assert.match(await focus.innerText(),/1 venter på deling/)
     assert.equal(queue().pending.length,0)

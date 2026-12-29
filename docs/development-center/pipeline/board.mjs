@@ -1,9 +1,10 @@
 import {el,fill} from '../ui.mjs'
-import {readCatalogue} from '../production/registry.mjs'
-import {families,progress,title} from './milestones.mjs'
+import {entries,observe,chip,modelLink} from '../inbox.mjs'
+import {readCatalogue,onCatalogue} from '../production/registry.mjs'
+import {families,progress,title,forStage,originalSet} from './milestones.mjs'
 import {proof,reportOf,testLabels,versions} from './classic-proof.mjs'
 import {auto,phoneResult} from '../studio.mjs'
-import {preview,sketch} from './stage.mjs'
+import {preview,sketch,coverFor} from './stage.mjs'
 
 const line=(label,percent)=>el('div',{class:'ap-line',role:'progressbar','aria-label':label,'aria-valuenow':percent,'aria-valuemin':0,'aria-valuemax':100},
   el('span',{style:'width:'+percent+'%'}))
@@ -15,16 +16,71 @@ function nameplate(r,large=false){
     el('div',{class:'ap-between'},el(large?'h1':'strong',{},name),el('b',{},r.percent+' %')),
     line(name,r.percent))
 }
-function card(r){
-  const {p,models,extras}=r
-  return el('a',{class:'ap-card',href:'#pipeline/'+p.id},
-    sketch(p,p.stages.at(-1),true),
-    nameplate(r),
-    el('div',{class:'ap-between ap-status'},
-      el('span',{class:models?'ap-ready':''},models?'3D '+models+'/'+p.stages.length:'Stilark'),
-      el('span',{},extras+'/6 ekstra')))
+function card(r,c){
+  const {p,percent,extras}=r
+  const own=entries().filter(x=>x.arch===p.id),ages=p.stages.map(a=>forStage(p.id,a,c)).filter(Boolean)
+  const counts=new Set(ages.map(m=>m.clips))
+  const parts=r.steps.find(s=>s.label==='Grunnformer')?.value
+  const id='arch='+p.id,latest=own.find(x=>x.m&&x.available)?.m
+  const summary=parts?parts+' grunnformer'+(extras?' + '+extras+' ekstra':''):'Deler · Ukjent'
+  const clips=counts.size===1?ages[0].clips+' klipp'+(ages.length>1?' per alder':''):'Klipp · Ukjent'
+  const details=el('details',{class:'ap-counts'},el('summary',{},summary,el('br'),clips),
+    el('p',{},'Egne former telles én gang på tvers av alder, speiling, farge og tilpasning. Ekstra deler har egne ID-er. Klipp telles per modell.'),
+    el('p',{},'Overflater og bygger er sjekkpunkter. Materialvalg gir ingen dokumentert teksturtelling.'),
+    el('p',{},['classic','wyvern','serpent'].includes(p.id)?'10 delte effekter i byggeren. Egne effekter er ikke kartlagt.':'Delte ressurser · Ukjent'))
+  return el('article',{class:'ap-unit','data-arch':p.id},
+    el('a',{class:'ap-card',href:'#pipeline/'+p.id},
+      sketch(p,latest?.stage||p.stages.at(-1),true),nameplate(r),
+      el('span',{class:'ap-sub'},p.id==='serpent'?'Under omarbeiding':r.reference?'Referanse':ages.length?'3D '+ages.length+'/'+p.stages.length:'Planlagt')),
+    el('div',{class:'ap-flags'},chip('Nytt','nye&'+id),chip('Venter','venter&'+id)),
+    el('div',{class:'card-ages'},p.stages.map(age=>{
+      const found=ages.find(m=>m.stage===age)
+      return el('div',{},el('a',{href:found?modelLink(found):'#pipeline/'+p.id+'?age='+age,class:found?'ready':'',title:found?.label||'Stilark'},cap(age)),
+        chip('Ny','nye&'+id+'&age='+age)||chip('Venter','venter&'+id+'&age='+age))
+    })),details,el('small',{},'Teksturer · Ukjent',el('br'),'Egne effekter · Ukjent'))
 }
-
+const cap=x=>x[0].toUpperCase()+x.slice(1)
+function gallery(rows,c){
+  const grid=list=>el('div',{class:'ap-grid'},list.map(r=>card(r,c)))
+  const rank=r=>{
+    const items=entries().filter(x=>x.arch===r.p.id)
+    return items.some(x=>x.unread)?2:items.some(x=>x.waiting)?1:0
+  }
+  const active=rows.filter(r=>!r.reference&&(r.models||r.p.id==='serpent')).sort((a,b)=>rank(b)-rank(a)||a.p.order-b.p.order)
+  const fold=(title,list)=>el('details',{class:'ap-more'},el('summary',{},title+' · '+list.length),grid(list))
+  return [grid(active),fold('Planlagt',rows.filter(r=>!r.models&&!r.reference&&r.p.id!=='serpent')),
+    fold('Referanser',rows.filter(r=>r.reference)),
+    el('details',{class:'ap-more'},el('summary',{},'Historikk'),
+      el('div',{class:'tasks'},el('a',{href:'#pipeline/serpent?history=1'},'Sjøkrone 1.0 · alle aldre'),el('a',{href:'#pipeline/serpent?history=coilback'},'Coilback 1.0 · alle aldre'),el('a',{href:'#logg'},'Tidligere versjoner og svar')))]
+}
+function featured(){
+  const models=entries().filter(x=>x.m?.variant==='base'&&x.m.kind!=='reference')
+  const available=models.find(x=>x.available)
+  return {available,x:available||models[0]}
+}
+function feature({available,x}){
+  const p=x&&families.find(p=>p.id===x.arch)
+  return el('section',{class:'feature'},
+    p&&coverFor(p,x.age,x.m),el('div',{},caption(available?'Siste leveranse':'Sist kjent'),
+      el('h1',{},p?title(p)+' · '+cap(x.age):'Dragon Isles'),
+      el('strong',{},x?.m.label||'Modelloversikt'),el('p',{},x?.detail||'Henter visningslisten …'),
+      !available&&x&&el('small',{},'Privat status ukjent.'),
+      el('a',{class:'button gold',href:available?x.href:'#lagring?koble'},available?'Åpne i 3D':'Sjekk tilgang')))
+}
+// Home has one delivery. Only the Pipeline route builds the gallery.
+function overview(rows,c,selection){
+  const planned=rows.filter(r=>!r.reference)
+  const active=planned.find(r=>r.p.id===selection.x?.arch)
+  const slots=planned.flatMap(r=>r.p.stages.map(age=>forStage(r.p.id,age,c)))
+  const count=slots.filter(m=>m&&['registry','trial'].includes(m.kind)).length
+  const meter=(label,value,percent)=>el('div',{class:'studio-meter'},
+    el('div',{class:'ap-between'},el('span',{},label),el('strong',{},value)),line(label,percent))
+  return el('div',{class:'studio-progress'},
+    el('h2',{},'Fremdrift'),
+    active&&meter(title(active.p),active.percent+' %',active.percent),
+    meter('Leverte 3D-visninger',count+' av '+slots.length,Math.round(100*count/slots.length)),
+    el('small',{},'Én visning per alder. Referanser og historikk er utelatt.'))
+}
 function measurementPanel({row,status,connected},family){
   const date=new Date(row.at)
   const names=testLabels(family)
@@ -40,8 +96,8 @@ function measurementPanel({row,status,connected},family){
 function milestones(r,mobile,result){
   const family=r.p.id
   const sets={classic:'Kronesett',wyvern:'Havbris',serpent:'Sjøkrone'}
-  const test=Object.hasOwn(versions,family)?el('div',{class:'actions'},
-    el('a',{class:'button gold',href:'#creator?test='+family},mobile?'Gjenta mobiltest':'Start mobiltest'),
+  const test=family!=='serpent'&&Object.hasOwn(versions,family)&&r.supported?el('div',{class:'actions'},
+    el('a',{class:'button gold',href:'#creator?test='+family},mobile?'Gjenta mobiltest':result?.connected?'Start mobiltest':'Mobiltest · sjekk status'),
     el('a',{class:'button',href:'#creator?set='+family},'Prøv '+sets[family])):null
   const part=el('details',{class:'ap-more'},
     el('summary',{},'Seks spesialdeler · '+r.extras+'/6'),
@@ -53,7 +109,7 @@ function milestones(r,mobile,result){
       el('div',{class:'ap-between'},el('strong',{},s.label),el('span',{},s.value+'/'+s.max)),
       line(s.label,Math.round(s.points*100/s.weight)),
       el('small',{},s.weight+' poeng · '+s.detail))))
-  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},r.next),test),mobile&&result?.row?measurementPanel(result,family):null,steps,part]
+  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},family==='serpent'?'Under omarbeiding. Sjøkrone og Coilback er historiske.':!mobile&&result&&!result.connected?'Privat teststatus er ukjent. Sjekk deling før ny prøve.':r.next),test),mobile&&result?.row?measurementPanel(result,family):null,steps,part]
 }
 function timeline(r){
   const days=new Map()
@@ -64,11 +120,11 @@ function timeline(r){
   return el('div',{class:'ap-history'},el('h2',{},'Tidslinje'),el('ol',{},
     [...days].reverse().map(([day,events])=>el('li',{},el('time',{datetime:'2026-12-'+day},day+'. desember 2026'),events.map(t=>el('p',{},t))))))
 }
-export function board(p,age){
+export function board(p,age,home=false){
   if(!document.querySelector('link[data-pipeline]'))document.head.append(el('link',{rel:'stylesheet','data-pipeline':'',href:new URL('./board.css',import.meta.url).href}))
   const request=readCatalogue({fallback:true}).catch(()=>null)
   const summary=el('div',{class:'ap-summary'})
-  const area=el('div',{class:'ap-grid'})
+  const area=el('div'),hero=el('div')
   const info=el('div',{class:'ap-info'})
   const banner=el('div',{class:'ap-heading'})
   let fingerprint='',current=null
@@ -78,21 +134,39 @@ export function board(p,age){
     const tests=Object.fromEntries(Object.keys(versions).map(id=>[id,phoneResult(id,local[id])]))
     const rows=families.map(plan=>progress(plan,c,undefined,!!tests[plan.id]?.row))
     const result=p&&tests[p.id]
-    const id=JSON.stringify([rows.map(r=>r.steps.map(s=>s.value)),result?.row&&result])
+    const id=JSON.stringify([entries().map(x=>[x.id,x.unread,x.waiting,x.available]),rows.map(r=>r.steps.map(s=>s.value)),result?.row&&result])
     if(fingerprint===id)return
     fingerprint=id
     if(p){
       const r=rows.find(v=>v.p===p)
       fill(banner,caption('Arkitektur '+index(p)+(r.reference?' · Referanse':'')),nameplate(r,true))
-      fill(info,milestones(r,r.percent===100,result),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
+      r.supported=originalSet(p,c)
+      const legacy=p.id==='serpent'&&new URLSearchParams(location.hash.split('?')[1]).get('history')==='coilback'
+      fill(info,legacy?el('p',{},'Historikk · Coilback 1.0. Progresjonen over gjelder Sjøkrone.'):milestones(r,r.supported&&!!result?.row,result),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
       return
     }
-    const count=rows.reduce((n,x)=>n+x.models,0),total=families.reduce((n,x)=>n+x.stages.length,0)
-    fill(summary,caption('Arkitekturer'),el('span',{},count+' av '+total+' aldre i 3D'))
-    fill(area,rows.map(card))
+    if(home){
+      const selected=featured()
+      fill(hero,feature(selected))
+      fill(summary,chip('Nytt','nye'),chip('Venter på deg','venter'))
+      fill(area,overview(rows,c,selected),
+        el('div',{class:'home-links'},
+          el('a',{href:'#nytt'},'Leveranser og svar',el('span',{'aria-hidden':true},'›')),
+          el('a',{href:'#nytt?filer'},'Andre filer',el('span',{'aria-hidden':true},'›'))))
+      return
+    }
+    fill(summary,el('a',{href:'#nytt'},'Leveranser'),chip('Nytt','nye'),chip('Venter på deg','venter'),
+      chip('Filer','filer')||el('a',{href:'#nytt?filer'},'Andre filer'))
+    const identify=d=>d.closest('article')?.dataset.arch||d.querySelector('summary').textContent
+    const open=new Set([...area.querySelectorAll('details[open]')].map(identify))
+    fill(area,gallery(rows,c))
+    area.querySelectorAll('details').forEach(d=>{d.open=open.has(identify(d))})
   }
   render(null)
   const refresh=()=>{if(area.isConnected||info.isConnected)render(current)}
+  observe(refresh)
+  const unsubscribe=onCatalogue(c=>{if(area.isConnected||info.isConnected)render(c)})
+  addEventListener('hashchange',unsubscribe,{once:true})
   auto.watch.add(refresh)
   addEventListener('hashchange',()=>auto.watch.delete(refresh),{once:true})
   for(const family of Object.keys(versions))if(!p||p.id===family)proof(undefined,family).then(row=>{
@@ -103,6 +177,7 @@ export function board(p,age){
   if(p)return [el('div',{class:'ap'},
     el('a',{class:'ap-back',href:'#pipeline'},'‹ Alle arkitekturer'),
     el('div',{class:'ap-reader'},el('div',{class:'ap-media'},banner,preview(p,age,request)),info))]
+  if(home)return [el('div',{class:'ap studio-overview'},hero,summary,area)]
   return [el('div',{class:'ap'},
     el('div',{class:'ap-title'},el('h1',{},'Asset Pipeline'),el('button',{type:'button',class:'ap-jump',onclick:()=>{const h=document.getElementById('ap-library');h?.focus();h?.scrollIntoView({block:'start'})}},'Bibliotek ↓')),
     summary,area,

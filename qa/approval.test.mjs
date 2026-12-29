@@ -149,3 +149,71 @@ test('the same version letter can point to two different age reviews in the log'
     assert(entries.some(a=>a.title.includes('Godkjent')))
   }
 })
+
+test('all planned ages and only those ages pass the private workspace boundary',async()=>{
+  const {plans}=await import('../docs/development-center/production/family-plans.mjs')
+  const seed=await fixture(await openWorkspace(memoryDriver()))
+  let total=0
+  for(const {id:arch,stages} of plans)for(const age of ['baby','young','adult']){
+    const cap=s=>s[0].toUpperCase()+s.slice(1)
+    const v={...seed,arch,age,id:'version-'+arch+'-'+age+'-turn-a',name:cap(arch)+' · '+(arch==='classic'&&age==='young'?'Juvenile':cap(age))}
+    assert.equal(validTurnaround(clean(v)),stages.includes(age),v.id)
+    if(!stages.includes(age))continue
+    total++
+    for(const files of [[...v.files,null],v.files.slice(1),v.files.toReversed(),v.files.map((x,i)=>i?x:{...x,bytes:String(x.bytes)}),v.files.map((x,i)=>i?x:{...x,ext:['png']})])
+      assert.ok(!validTurnaround(clean({...v,files})))
+  }
+  assert.equal(total,28)
+})
+test('a replaced private set never reuses approval or writes old files back',async()=>{
+  const ws=await openWorkspace(memoryDriver()),a=await fixture(ws),b=await fixture(ws,'young')
+  await ws.receive(a,'sha-a','test/refs')
+  const decision={lab:'assets',version:a.id,to:'approved',verdict:'approved',content:await contentHash(a)}
+  await ws.save('approval',decision)
+  await ws.receive({...a,files:a.files.map(f=>Object.fromEntries(Object.entries(f).reverse()))},'reordered','test/refs')
+  assert.equal(ws.row(a.id).dirty,false)
+  assert.equal(ws.row(a.id).lost,undefined)
+  await ws.receive({...a,files:b.files},'sha-b','test/refs')
+  assert.equal((await verdict(ws.get(a.id),ws.all('approval'))).problem,'changed')
+  assert.equal(ws.row(a.id).dirty,false)
+  assert.equal(ws.all('approval').length,1)
+})
+
+test('The mobile inbox tracks one revision and never decides for the owner',async()=>{
+  const {inventory,filtered,modelID,modelLink}=await import('../docs/development-center/inbox.mjs')
+  const ws=await openWorkspace(memoryDriver())
+  const original=await inventory(ws,{current:[],all:[]})
+  assert.equal(original.some(r=>r.unread||r.waiting||r.arch==='serpent'),false)
+  const m=original.find(x=>x.arch==='classic'&&x.age==='adult').m
+  const v={...m,version:m.version+1,clips:[{name:'idle'}]}
+  const changed={current:[v],all:[v]}
+  const next=async()=>filtered(new URLSearchParams('nye&arch=classic&age=adult'),await inventory(ws,changed))
+  const fresh=await next()
+  assert.equal(fresh.length,1)
+  assert.equal(fresh[0].uid,modelID(v))
+  assert.notEqual(fresh[0].uid,modelID(m))
+  assert.ok(modelLink(v).includes('rev='+m.file.sha256+'&v='+v.version))
+  assert.equal(fresh[0].waiting,false)
+  await ws.save('seen',{id:fresh[0].id,state:'read'})
+  assert.equal((await next()).length,0)
+  await ws.save('seen',{id:fresh[0].id,state:'unread'})
+  assert.equal((await next()).length,1)
+  assert.equal(ws.all('approval').length,0)
+  assert.equal(ws.all('version').length,0)
+})
+
+test('Historical Serpent links keep their own files outside the active feed', async()=>{
+  const {archived}=await import('../docs/development-center/pipeline/history.mjs')
+  const files=new Set()
+  for(const stage of ['baby','young','adult']){
+    const sj=archived('serpent',stage,'1'),coil=archived('serpent',stage,'coilback')
+    assert.equal(sj,archived('serpent',stage,'sjokrone'))
+    for(const m of [sj,coil]){
+      assert.equal(m.kind,'history')
+      assert.equal(m.stage,stage)
+      files.add(m.file.sha256)
+    }
+    assert.equal(archived('classic',stage,'coilback'),undefined)
+  }
+  assert.equal(files.size,6)
+})

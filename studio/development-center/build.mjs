@@ -75,7 +75,7 @@ export function preloads(html){
   const dir='docs/development-center/',seen=new Set(),visit=f=>{if(seen.has(f))return;seen.add(f);for(const m of read(f).matchAll(/^(?:import|export)[^;'"]*?from\s*'(\.[^']+)'/gm))visit(new URL(m[1],'http://x/'+f).pathname.slice(1))}
   visit(dir+'app.mjs')
   const near=f=>f.startsWith(dir)?f.slice(dir.length):'../'+f.slice(5)
-  return html.replace(/<!-- modules -->[^]*?<!-- \/modules -->/,()=>'<!-- modules -->\n'+[...seen].slice(1).map(f=>'<link rel="modulepreload" href="'+near(f)+'">').join('\n')+'\n<!-- /modules -->')
+  return html.replace(/<!-- modules -->[^]*?<!-- \/modules -->/,()=>'<!-- modules -->\n'+[...seen].slice(1).filter(f=>!f.endsWith('.json')).map(f=>'<link rel="modulepreload" href="'+near(f)+'">').join('\n')+'\n<!-- /modules -->')
 }
 // Names and rules of the architectures in the game come from the game itself.
 export function architectures(families){

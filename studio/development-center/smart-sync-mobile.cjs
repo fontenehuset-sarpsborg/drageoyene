@@ -35,27 +35,51 @@ const fixture=n=>{const blob=Buffer.from('synthetic only, version '+n);return {b
     await p.getByRole('button',{name:'Koble til',exact:true}).click()
     await p.getByText('Automatisk på denne enheten uten Face ID').click()
     await p.getByRole('button',{name:'Husk uten Face ID'}).click()
-    const has=hash=>p.waitForFunction(async h=>{const s=await import('./studio.mjs'),w=await s.studio();return w.hasFile(h)},hash)
+    const has=async hash=>{
+      for(let i=0;i<150;i++){
+        if(await p.evaluate(async h=>{const s=await import('./studio.mjs'),w=await s.studio();return w.hasFile(h)},hash))return
+        await new Promise(resolve=>setTimeout(resolve,100))
+      }
+      assert.fail('Ingen lagret modell for '+hash)
+    }
     await has(a.entry.file.sha256)
     await p.getByText('3D-filer: 1 av 1 lagret lokalt',{exact:true}).waitFor()
     const first=requests.filter(h=>h===a.entry.file.sha256).length
+    assert.equal(first,1)
     await p.reload()
     await p.getByText('3D-filer: 1 av 1 lagret lokalt',{exact:true}).waitFor()
     assert.equal(requests.filter(h=>h===a.entry.file.sha256).length,first)
-    seed(b);latest=b;previous=a
-    await p.getByRole('button',{name:'Hent 3D-filer nå'}).click()
+    // A click during a stale in-flight catalogue read must also see the new delivery.
+    const warm=()=>p.evaluate(async()=>{const s=await import('./studio.mjs');await s.warmModels(await s.studio())})
+    await warm()
+    const catalogue='**/production/data/assets.json'
+    let release
+    const waiting=new Promise(resolve=>{release=resolve})
+    await ctx.route(catalogue,async route=>{
+      await waiting
+      await route.fulfill({json:{version:1,assets:[a.entry]}})
+    },{times:1})
+    const started=p.waitForRequest(catalogue)
+    const running=warm()
+    try{
+      await started
+      seed(b);latest=b;previous=a
+      await p.getByRole('button',{name:'Synkroniser nå'}).click()
+    }finally{release()}
+    await running
     await has(b.entry.file.sha256)
     await p.getByText(/Siste registerendring: 1 erstattet/).waitFor()
     assert.equal(requests.filter(h=>h===a.entry.file.sha256).length,first)
+    assert.equal(requests.filter(h=>h===b.entry.file.sha256).length,1)
     const records=await p.evaluate(async()=>{const w=await (await import('./studio.mjs')).studio();return [w.all('version').length,w.all('approval').length]})
     assert.deepEqual(records,[0,0])
     await p.getByLabel('Lagring på denne enheten').selectOption('minimal')
     seed(c);latest=c;previous=b
-    await p.getByRole('button',{name:'Sjekk modellregisteret nå'}).click()
+    await p.getByRole('button',{name:'Synkroniser nå'}).click()
     await p.getByText('3D-filer: ved behov',{exact:true}).waitFor()
     assert.equal(requests.includes(c.entry.file.sha256),false)
     await ctx.setOffline(true)
-    assert.equal(await p.evaluate(async h=>!!await (await (await import('./studio.mjs')).studio()).file(h),b.entry.file.sha256),true)
+    assert.equal(await p.evaluate(async h=>{const w=await (await import('./studio.mjs')).studio();return (await w.file(h)).text()},b.entry.file.sha256),b.blob.toString())
     await ctx.setOffline(false)
     await p.reload()
     assert.equal(await p.getByLabel('Lagring på denne enheten').inputValue(),'minimal')

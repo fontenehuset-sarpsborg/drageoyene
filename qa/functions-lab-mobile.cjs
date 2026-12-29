@@ -35,10 +35,12 @@ const out=path.join(root,'qa-results')
   try{
     for(const [width,height] of [[320,568],[568,320],[390,844],[1280,800]]){
       const git=hub(),{context,page}=await open(width,height,git),size=width+'x'+height
-      await page.goto(url);await page.waitForSelector('.quick')
+      await page.goto(url);await page.waitForSelector('.feature')
+      assert.equal(await page.locator('.archive-fight').count(),0)
+      await page.click('nav a[href="#mer"]');await page.click('main a[href="#arkiv"]')
       await page.evaluate(()=>{localStorage.setItem('windfarers-arena-v1','spillerens');localStorage.setItem('windfarers-bloodline-v2','spillerens')})
-      // One tap from the first screen to a running fight.
-      await page.click('.quick');await page.frameLocator('.fight iframe').locator('body[data-ready=true]').waitFor({timeout:60000})
+      // Quick Fight remains runnable in the archive.
+      await page.click('.archive-fight');await page.frameLocator('.fight iframe').locator('body[data-ready=true]').waitFor({timeout:60000})
       assert.match(await page.locator('.fightbar strong').innerText(),/Existing Combat/)
       const box=await page.locator('.fight iframe').boundingBox();assert.ok(box.height>height*.8&&box.width>=Math.min(width,1200)-1,JSON.stringify(box))
       await page.waitForTimeout(700);await page.screenshot({path:path.join(out,'lab-'+size+'-fight.png')})

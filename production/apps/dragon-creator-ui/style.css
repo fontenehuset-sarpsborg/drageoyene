@@ -1177,7 +1177,7 @@ input[type="search"] {
   }
 }
 /* A short phone sideways, or a computer: the panel stands beside the dragon. */
-@media (max-height: 520px), (min-width: 900px) {
+@media (max-height: 520px) and (orientation: landscape), (min-width: 900px) {
   #app {
     --beside: min(360px, 41vw);
   }
@@ -1240,7 +1240,7 @@ input[type="search"] {
     max-height: none;
   }
 }
-@media (max-height: 520px) {
+@media (max-height: 520px) and (orientation: landscape) {
   /* One row to swipe, as upright. Two rows would push the buttons below the edge. */
   .rail {
     flex-wrap: nowrap;

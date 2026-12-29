@@ -163,8 +163,9 @@ const details=async(p,family,report)=>{
     console.log('PASS both offline saves on reconnection')
     // The new family starts empty and uses water motions, never flight.
     await phone.evaluate(()=>{location.hash='pipeline/serpent'})
-    await phone.getByRole('link',{name:'Prøv Sjøkrone'}).waitFor()
-    await phone.getByRole('link',{name:'Start mobiltest'}).click()
+    await phone.locator('.ap-next').getByText(/Under omarbeiding/).waitFor()
+    assert.equal(await phone.getByRole('link',{name:'Start mobiltest'}).count(),0)
+    await phone.evaluate(()=>{location.hash='creator?test=serpent'})
     const pick=phone.getByRole('combobox',{name:'Bytt dragearkitektur'})
     assert.equal(await pick.inputValue(),'serpent')
     for(const id of ['wyvern','classic','serpent']){
@@ -176,8 +177,8 @@ const details=async(p,family,report)=>{
     const water=await save(phone,'serpent',60)
     await details(phone,'serpent',water)
     assert.deepEqual(read(git,'serpent'),{schema:1,family:'serpent',version:versions.serpent,reports:[water]})
-    await phone.getByRole('link',{name:'Gjenta mobiltest'}).waitFor()
-    console.log('PASS Serpent starts at 98, switches families, syncs water motions and enables retest')
+    assert.equal(await phone.getByRole('link',{name:'Gjenta mobiltest'}).count(),0)
+    console.log('PASS Serpent starts at 98, switches families, syncs historical water motions without a reminder')
     await phone.context().close()
 
     const remote=await open()
