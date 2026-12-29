@@ -43,3 +43,9 @@ npm run devcenter:check
 ```
 
 Arbeidet endrer verken spill, rigging, assetregisterets data eller godkjenning. Alle videre endringer i Smart Sync må beholde disse grensene.
+
+## Kontroll ved modellslipp
+
+Bruk en egen lokal jobbmappe utenfor synkronisert område per forsøk. Hent bare eksakte inndata. Behold kilden og lever ny versjon. To maskiner må aldri skrive i samme Blender-fil. Drive for desktop, frakoblet tilgjengelighet og kjøring av worker må kontrolleres separat på hver godkjente enhet. En tilgjengelig kommando sier ingenting om hva som kjører.
+
+Sammenlign registerversjoner og leverte visninger med privat standardgren og Drive ved hjelp av størrelse og SHA-256. Registrer også rigg, oppskrift, originale teksturer, kilde og Blender-versjon i privat overlevering. Skill mellom kontrollert kopi i Processed Assets/files, Incoming, bare arkiv og ikke kontrollert. Kontroller innholdet ved uttrekk til en tom jobbmappe. Ikke anta datatap ved annet navn eller manglende løs fil. Lag en avviksliste før en eventuell separat kopiering. Behold begge ved konflikt. Gjenta etter hver ny levering.
