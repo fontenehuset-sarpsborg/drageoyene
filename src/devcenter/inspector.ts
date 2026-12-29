@@ -2,6 +2,7 @@
 // lights and clock. Two models in one canvas means one graphics context, which
 // is what a phone can afford.
 import * as T from 'three'
+import {drakePlayer} from '../../docs/development-center/pipeline/drake-player.mjs'
 import {flightRoute,isAirClip} from '../../production/apps/playground/flight'
 import {attachFace,portraitFrame} from '../../production/apps/playground/face'
 import {attachLivingTail,tailDefaults,type TailOptions} from '../../production/apps/playground/livingTail'
@@ -81,6 +82,17 @@ export function createInspector(){
       list=[...byName.keys()];length=n=>byName.get(n)?.duration||1
       let now:T.AnimationAction|null=null,name:string|null=null
       play=(n,t)=>{const c=n!=null?byName.get(n):undefined;if((c?n:null)!==name){mixer.stopAllAction();now=c?mixer.clipAction(c):null;now?.play();name=c?n:null}if(now){const d=now.getClip().duration||1;now.time=t%d;mixer.update(0);blink?.pose(name||'',now.time/d)}else blink?.pose('',0)}
+      // Bind the calibrated player only to verified, synchronized review panes.
+      if(syncPhase&&rigHash){
+        const custom=drakePlayer({AnimationMixer:T.AnimationMixer,PropertyBinding:T.PropertyBinding,Vector3:T.Vector3,
+          Matrix4:T.Matrix4,Quaternion:T.Quaternion,Vector2:T.Vector2,Color:T.Color},root,source.clips,rigHash)
+        if(custom){
+          play=(n,t)=>custom.play(n,t,playing)
+          blink=custom.blink
+          framing=custom.framing
+          free=()=>{custom.dispose();dispose(root)}
+        }
+      }
     }else if(source.type==='dragon'){
       const rig=makeDragon(source.id,!!source.small,source.stage);root=rig.root;list=source.stage===2?Object.keys(DURATION):['idle'];length=n=>(DURATION as any)[n]||3
       play=(n,t)=>{const c=(n&&list.includes(n)?n:'idle') as keyof typeof DURATION,d=(DURATION as any)[c]||3;rig.pose(c,t%d,t%d/d)}

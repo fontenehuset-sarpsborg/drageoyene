@@ -42,9 +42,9 @@ const records={
     history:[[25,'Første voksenrigg med fire bevegelser.'],[26,'Voksen v2 beholdes til sammenligning.']]
   },
   drake:{
-    focus:'Tyngde i steget og bevegelig kjeve',signature:1,base:17,
-    next:'Kontroller voksenbevegelsene mot referansen før neste alder.',
-    history:[[28,'Voksen kandidat 4 med utskiftbare deler.'],[29,'Kandidat 5 og tredje bevegelsesprøve. Åtte klipp på voksen.'],[29,'17 former i grunngruppene. Fem ansiktsdeler er holdt utenfor ekstramålet.']]
+    focus:'Tyngde i steget, bevegelig kjeve, blikk og blunk i Studio',signature:2,base:17,
+    next:'Sammenlign Rav med Bevegelse 3. Se på potene i gange og bytt fra bitt til hvile. Velg «Test og vurder» for å svare på Bevegelse 4.',
+    history:[[28,'Voksen kandidat 4 med utskiftbare deler.'],[29,'Kandidat 5 og tredje bevegelsesprøve. Åtte klipp på voksen.'],[29,'17 former i grunngruppene. Fem ansiktsdeler er holdt utenfor ekstramålet.'],[29,'Rav · Bevegelse 4 til vurdering. Åtte klipp i filen. Blikk, blunk og avbrudd styres i Studio.']]
   },
   sprite:{
     next:'Kontroller form og klargjør rigg når modellarbeidet gjenopptas.',

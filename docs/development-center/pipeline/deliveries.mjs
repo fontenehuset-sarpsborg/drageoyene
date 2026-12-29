@@ -16,9 +16,10 @@ export function published(rows=releases){
        !Number.isFinite(Date.parse(r.changed))||typeof r.change!=='string')throw Error('Ugyldig visningsfil')
     const key=r.arch+'/'+r.stage
     const list=map.get(key)||[]
-    if(list.some(m=>m.version===r.revision))throw Error('Duplikat i visningslisten')
-    list.push({...r,architecture:r.arch,id:r.arch+'-'+r.stage+'-base',variant:'base',version:r.revision})
-    map.set(key,list.sort((a,b)=>b.version-a.version))
+    if(r.registryVersion!==undefined&&(r.kind!=='registry'||!Number.isSafeInteger(r.registryVersion)||r.registryVersion<1))throw Error('Ugyldig registerversjon')
+    if(list.some(m=>m.revision===r.revision))throw Error('Duplikat i visningslisten')
+    list.push({...r,architecture:r.arch,id:r.arch+'-'+r.stage+'-base',variant:'base',version:r.registryVersion??r.revision})
+    map.set(key,list.sort((a,b)=>b.revision-a.revision))
   }
   return map
 }
@@ -29,7 +30,7 @@ export function resolveStage(arch,age,c,index=revisions){
   if(!entry)return meta[0]
   if(entry.kind&&Number.isInteger(entry.clips))return entry
   const fact=meta.find(m=>m.file.sha256===entry.file.sha256&&m.file.bytes===entry.file.bytes)
-  return {...entry,entry,kind:fact?.kind||'registry',label:'v'+entry.version,clips:new Set(entry.clips.map(x=>x.name)).size,
+  return {...entry,entry,kind:fact?.kind||'registry',label:fact?.label||'v'+entry.version,clips:new Set(entry.clips.map(x=>x.name)).size,
     changed:fact?.changed||entry.changed,change:fact?.change||'Ny registerversjon'}
 }
 export function delivered(c,{selected,review,comparison,index=revisions}={}){

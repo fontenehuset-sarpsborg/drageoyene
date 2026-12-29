@@ -1,6 +1,7 @@
 // Files in, records out. The order matters: first the files, then the asset and
 // its version, then the control. If the page closes in between, the version is
 // there and says that the control remains.
+import {revisions} from './deliveries.mjs'
 import {contentHash} from '../approval.mjs'
 import {nextLetter} from '../labs/versions.mjs'
 import {fetchFile} from '../studio.mjs'
@@ -37,9 +38,13 @@ function inWorker(job){
 }
 // Workers can check a rig offline. qa/pipeline.test.mjs verifies these targets
 // against every Classic age export in production/data/assets.json.
-function versionProfile(ws,v,cat){
+export function versionProfile(ws,v,cat){
   const profile=profileFor(ws,cat)
-  if(v.productionKey)profile.animations=['idle','walk','bite','flap']
+  if(v.productionKey){
+    const item=cat==='architecture'&&v.category===cat&&!v.species&&v.files?.length===1&&mainFile(v)?.ext==='glb'&&
+      revisions.get(v.arch+'/'+v.age)?.find(r=>r.kind==='registry'&&r.id+'@'+r.version===v.productionKey&&r.file.sha256===mainFile(v).hash)
+    profile.animations=item?.wingless?['idle','walk','bite']:['idle','walk','bite','flap']
+  }
   if(cat==='architecture'&&v.category===cat&&v.arch==='classic'&&!v.species&&
     (v.age==='baby'||v.age==='young')&&/^classic-(baby|young)-base@[1-9]\d*$/.exec(v.productionKey)?.[1]===v.age&&
     v.files?.length===1&&mainFile(v)?.ext==='glb')profile.rigLength=v.age==='baby'?2:3.5
