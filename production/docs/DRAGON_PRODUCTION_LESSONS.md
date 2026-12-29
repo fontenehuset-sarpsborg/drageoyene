@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Kontroller nedre vingeflik mot låret både i svev og under slag. Mål hvilefeil for seg. La fliken følge brystfestet med et mindre utslag og kontroller så ytterkanten i den eksporterte filen.</summary>
+<p>Sprite Adult B. Første prøve ga 63 kryss i hvile og nye kryss i 48 av 711 stillinger. Etter justert flik, vingekant og hvileflate fant vi null i begge prøvene. Et forskjøvet vingepunkt på en kontrollkopi ga 28 kryss. Testen dekker de målte stillingene.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Prøv gange, en kort stopp og ny gange med ulike tidssteg. Gi en fastlåst pote et steg før den dras langs bakken. La hvert bein gjenoppta sin egen rytme.</summary>
 <p>Rav ved 120 Hz. Maksimal glidning i 140 bytter gikk fra 0,15532 til 0,02997 etter retting i avspilleren. Ved 60 Hz steg den fra 0,03002 til 0,03029. Begge versjoner under 0,06 ved 30, 48, 60 og 120 Hz. Simulert tid, ingen telefonmåling. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.</p>
 </details>

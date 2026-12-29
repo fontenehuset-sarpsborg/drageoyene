@@ -5,6 +5,7 @@ Oppdatert 29. desember 2026. Høyst 80 linjer. Git har historikken.
 Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md). [Dragon Production Standard 1.2](docs/DRAGON_PRODUCTION_STANDARD.md) gjelder for begge assistentene. Finn råd om form, fester, avbrudd og samtidige bygg med `npm run brief -- "oppgaven"` i production.
 Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte voksne Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
 ## Sist levert
+- [Sprite Adult B](../docs/development-center/#pipeline/sprite?age=adult) har elleve klipp. Se bitt og bakbein i glideflukt. Kontroller gjeldende eiersvar før deler. Fullt blunk og fysisk mobiltest gjenstår. Fullfør Adult før Young, så Baby.
 - [Voksen Drake · Rav](docs/DRAKE_ADULT.md) er [Bevegelse 4 i Pipeline](../docs/development-center/#pipeline/drake?age=adult), v1 i registeret. Sammenlign med 3. Blikk, blunk, avbrutt bitt og rask omstart i Studio. Prøvd med fire tidssteg. Prøv på telefon og sjekk eksakt eiersvar før avledning. Baby og Young mangler egne Tripo-kropper. Ingen ny bestilling.
 - [Asset Pipeline](../docs/development-center/#pipeline) viser fremdrift per arkitektur med Classic som målestokk. Seks nye spesialdeler kommer i tillegg til grunnbiblioteket. [Serpent fra #100](apps/serpent-creator/README.md) og Coilback beholdes som historikk. Utgående Sjøkrone skal ikke mobiltestes. Kronesett og Havbris har begge gyldige telefonmålinger for gjeldende versjon 29. desember. Dette gjelder ytelse alene. Flokk og varme gjenstår.
 - [Wyvern i Dragon Creator](../docs/development-center/#pipeline/wyvern) har 72 former og seks ekstra per alder, 36 utstyrsvalg og 12 forslag. [Havbris](docs/PART_FITTING.md#wyvern) følger bevegelsene med og uten utstyr. Mobilprøven her måler 3 × 12 sekunder i byggeren. Det eldre forsøket under Drager har et annet formål.
@@ -61,7 +62,6 @@ Første korte 1K/2K-sammenligning på telefon gjaldt ti drager før de nye bibli
 
 ## Venter på eieren
 Dette er åpne spørsmål som ikke stanser modellarbeidet.
-
 1. «Mål ytelsen» i Playground på egen telefon.
 2. Hvilket Tripo-abonnement som gjaldt 25. desember 2026.
 3. Svar på de fem spørsmålene i [GAME_VISION](docs/GAME_VISION.md).
