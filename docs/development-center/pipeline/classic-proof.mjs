@@ -1,7 +1,7 @@
 // One manifest pins the editor, the viewer and the phone report to the same files.
 export const serpentRelease=Object.freeze([
-  ['adult',1013992,'4b90fa33e11b821f9b085510bbbb26c0edd63376b3c287beafff1041247037d8'],
-  ['baby',1053572,'fe8563a8fc3904e4ff7e996dc6e74cbb7b7d9119af41abee0a8b4fb84a375dde'],
+  ['adult',997476,'60b074c278ccd98c661d3ad8e086fdb6fdd0012b4715113b0626fd735dabbfe0'],
+  ['baby',1045436,'9547e9542b9df9220f0db7fefb87e7e7687328c4b7b9859355c8057ba25719e7'],
   ['young',1063424,'fc415d0af3f40923d841f263ba05738c7329f9a076827dc3c7a7ed73f28c852a']
 ].map(([age,bytes,sha256])=>Object.freeze({age,bytes,sha256})))
 // Keep the original keys on phones which tested Classic or Wyvern before sync.

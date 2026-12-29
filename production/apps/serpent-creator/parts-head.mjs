@@ -34,8 +34,8 @@ export function horn({ draw, rig, age }, n) {
         b([[x, y], [x + 0.04, y + 0.084], [x + 0.09, y + 0.16]], r, r, 'bulb', 'gold')
       }
     } else if (n === 7) {
-      b([root, [0.29, 0.51, 0.11], [0.8, 0.55, 0.26], [0.95, 0.18, 0.41],
-        [0.61, 0.06, 0.56], [0.5, 0.36, 0.65], [0.68, 0.44, 0.65]], 0.19, 0.19, 'point', 'gold')
+      b([root, [0.29, 0.79, 0.11], [0.82, 1.02, 0.23], [1.08, 0.64, 0.31],
+        [0.75, 0.44, 0.36], [0.54, 0.69, 0.38], [0.76, 0.86, 0.39]], 0.19, 0.19, 'point', 'gold')
     } else if (n === 8) {
       b([root, [0, 0.34, 0.17], [-0.17, 0.7, 0.4]], 0.2, 0.2, 'point', 'deep')
       b([root, [0.34, 0.19, 0.15], [0.82, 0.26, 0.42]], 0.19)
@@ -66,7 +66,7 @@ export function horn({ draw, rig, age }, n) {
 
 export function tip({ draw, rig, age }, n) {
   const pivot = socket(rig.Tip, rig.Fin)
-  const growth = { baby: 0.55, young: 0.93, adult: 1 }[age]
+  const growth = { baby: 0.45, young: 0.93, adult: 1 }[age]
   const b = draw(rig.Tip, pivot, 1, growth)
   function leaf(x, y, z, w, tone, bend = 0, kind = 'blade') {
     b([root, [x * 0.41, y * 0.4 + bend, z * 0.53], [x, y, z]], w, w * 0.41, kind, tone, up)
@@ -123,8 +123,9 @@ export function tip({ draw, rig, age }, n) {
 export function mane({ draw, rig, age }, n) {
   const pivot = mount(rig.Head, rig.HoodL)
   pivot[2] += 0.08
+  if (age === 'baby') pivot[1] += 0.14
   for (const s of sides) {
-    const b = draw(rig.Head, pivot, s, grow(age))
+    const b = draw(rig.Head, pivot, s, age === 'baby' ? 0.53 : grow(age))
     function fan(x, y, z, w, tone, kind = 'blade', bend = 0) {
       b([root, [x * 0.4, y * 0.48 + bend, z * 0.63], [x, y, z]], w, w * 0.39, kind, tone, up)
     }
@@ -168,7 +169,7 @@ export function mane({ draw, rig, age }, n) {
     if (n === 13) {
       fan(1.8, -0.14, 0.94, 0.52, 'teal', 'sail', 0.16)
       fan(1.49, -0.79, 0.95, 0.42, 'tide', 'sail', 0.08)
-      fan(0.94, -1.28, 0.71, 0.28, 'jade', 'blade', -0.04)
+      fan(0.94, age === 'baby' ? -1.01 : -1.28, 0.71, 0.28, 'jade', 'blade', -0.04)
       b([root, [0.44, 0.23, 0.53], [1.02, 0.39, 0.83], [1.51, 0.3, 0.95], [1.8, -0.14, 0.94]],
         0.079, 0.083, 'point', 'gold')
     }

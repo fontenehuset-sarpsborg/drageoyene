@@ -79,6 +79,47 @@ test('All ages have six slots, twelve families per slot, six extras and working 
   }
 })
 
+// Both sides of each item must reach the actual local skin. A concentric
+// high shell without an inset edge would leave a visible air gap.
+function checkContact(g, item, ring) {
+  const { position, coast } = g.attributes
+  const { position: piece, skinIndex, skinWeight } = item.attributes
+  const point = new THREE.Vector3()
+  const near = new THREE.Vector3()
+  const triangle = new THREE.Triangle()
+  const lookup = new Map(ring.map((r, i) => [r.index, i]))
+  for (const side of [0, 1]) {
+    let inside = false
+    let outside = false
+    const half = piece.count / 2
+    for (let i = side * half; i < (side + 1) * half; i++) {
+      point.fromBufferAttribute(piece, i)
+      const k = lookup.get(skinIndex.getX(i))
+      const t = skinWeight.getY(i)
+      const center = ring[k].origin.clone().lerp(ring[k + 1].origin, t)
+      let best = Infinity
+      let signed = 0
+      for (let j = 0; j < g.index.count; j += 3) {
+        const a = g.index.getX(j)
+        if (Math.abs(coast.getX(a) - (k + t)) > 0.7) continue
+        triangle.a.fromBufferAttribute(position, a)
+        triangle.b.fromBufferAttribute(position, g.index.getX(j + 1))
+        triangle.c.fromBufferAttribute(position, g.index.getX(j + 2))
+        triangle.closestPointToPoint(point, near)
+        const d = near.distanceToSquared(point)
+        if (d < best) {
+          best = d
+          signed = point.distanceTo(center) - near.distanceTo(center)
+        }
+      }
+      if (signed < 0) inside = true
+      if (signed > 0) outside = true
+      if (inside && outside) break
+    }
+    assert(inside && outside, 'Missing equipment contact or hidden ornament')
+  }
+}
+
 // Run on a private copy of the three published GLBs. Never substitute a
 // placeholder for an unavailable file or accept measurements from other bytes.
 const folder = process.env.SERPENT_GLB_DIR
@@ -138,6 +179,7 @@ if (folder) {
         const shapes = new Set()
         for (const o of f.options.slice(1)) {
           dress({ ['serpent/' + f.id]: o.id })
+          checkContact(g, worn.geometry, controller.ring)
           shapes.add(worn.geometry.attributes.position.array.join(','))
         }
         assert.equal(shapes.size, 3)

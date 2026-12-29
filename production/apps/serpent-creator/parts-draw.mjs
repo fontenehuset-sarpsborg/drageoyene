@@ -51,7 +51,7 @@ function colors(tint, choice) {
   const values = stops.map((x) => new Color(x))
   if (choice && !Array.isArray(choice)) {
     const color = new Color(choice)
-    values.forEach((c, i) => c.copy(color).multiplyScalar([0.23, 0.65, 1, 1.27][i]))
+    for (const [i, c] of values.entries()) c.copy(color).multiplyScalar([0.23, 0.65, 1, 1.27][i])
   }
   return (t) => {
     const z = Math.min(0.99999, Math.max(t, 0)) * (values.length - 1)

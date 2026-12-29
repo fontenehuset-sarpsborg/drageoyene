@@ -8,8 +8,8 @@ const growth = (age) => ({ baby: 0.59, young: 0.84, adult: 1 })[age]
 // adjusting the height, to leave light between neighbouring ornaments.
 export function ridge({ draw, rig, age }, n) {
   const baby = age === 'baby'
-  const row = baby ? [17, 21, 25, 29, 33]
-    : age === 'adult' ? [12, 14, 16, 18, 20, 23, 26] : [13, 16, 19, 22, 25, 28, 31]
+  const row = baby ? (n === 13 ? [24] : [23, 25])
+    : age === 'adult' ? [13, 15, 17, 19, 21, 23] : [14, 17, 20, 23, 26, 29, 32]
   for (const [i, k] of row.entries()) {
     const j = rig.body[k]
     const g = growth(age) * (1 - i * 0.033)
@@ -48,7 +48,7 @@ export function ridge({ draw, rig, age }, n) {
     if (n === 13) {
       for (const s of sides) {
         const d = draw(j, [0, 0.855, 0], s, 1)
-        const r = s > 0 ? 0.765 : 0.457
+        const r = (s > 0 ? 0.765 : 0.457) * (baby ? 0.86 : 1)
         const w = baby ? 0.331 : 0.53
         d([[-w, -0.25, -0.43], [-w * 0.63, 0.28, -0.34], [0, r, 0], [w * 0.63, 0.28, 0.34],
           [w, -0.25, 0.43]], 0.11, 0.103, 'reed', s > 0 ? 'tide' : 'gold', x)
@@ -65,10 +65,10 @@ export function hood({ draw, rig, age, ribbon }, n) {
       const profile = baby
         ? [0, 0.27, 0.55, 0.51, 0.31, 0.36, 0.47, 0.19, 0]
         : [0, 0.27, 0.7, 0.62, 0.36, 0.48, 0.68, 0.48, 0.34, 0.17, 0]
-      ribbon(s, baby ? 13 : 4, profile, 'tide')
+      ribbon(s, baby ? 17 : 4, profile, 'tide')
       continue
     }
-    const anchor = baby ? 14 : 7
+    const anchor = baby ? 18 : 7
     const b = draw(rig.body[anchor], [0, 0.24, 0.76], s, g)
     const sail = (length, h, z, w, shape, color) =>
       b([root, [length * 0.46, h * 0.67 + 0.08, z * 0.64], [length, h, z]], w, w * 0.4, shape, color, up)
@@ -79,8 +79,8 @@ export function hood({ draw, rig, age, ribbon }, n) {
     if (n === 3) sail(1.05, 0.17, 1.01, 0.33, 'flare', 'jade')
     if (n === 4) sail(0.72, 0.33, 0.73, 0.31, 'point', 'tide')
     if (n === 5) {
-      for (const i of [0, 1, 2]) {
-        const d = draw(rig.body[anchor + (i - 1) * (baby ? 1 : 2)], [0, 0.21, 0.745], s, g)
+      for (const i of baby ? [0, 1] : [0, 1, 2]) {
+        const d = draw(rig.body[baby ? 18 + i : anchor + (i - 1) * 2], [0, 0.21, 0.745], s, g)
         d([root, [0.39, 0.24, 0.62], [1.24 - 0.24 * i, 0.02, 0.96 - 0.085 * i]], 0.21, 0.11, 'blade', 'teal', up)
       }
     }

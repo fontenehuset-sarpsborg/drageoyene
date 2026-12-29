@@ -1,6 +1,6 @@
 import { BufferGeometry, MeshStandardMaterial, SkinnedMesh, Vector3 } from 'three'
-import { build, fit } from './parts-draw.mjs'
 import { belly, hood, ridge } from './parts-body.mjs'
+import { build, fit } from './parts-draw.mjs'
 import { horn, mane, tip } from './parts-head.mjs'
 
 // IDs survive age changes and are independent of the presentation order of the tabs.

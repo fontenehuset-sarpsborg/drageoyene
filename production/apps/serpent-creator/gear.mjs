@@ -135,23 +135,30 @@ function sew(v, sample, baby) {
     for (const side of [-1, 1]) {
       const angle = (x) => side * (Math.PI / 2 + slope + x * wide)
       const start = pos.length / 3
-      for (let level = 0; level < 2; level++) {
-        const scale = level ? 0.67 : 1
+      // The outer lip returns into the skin. An isolated patch at a positive
+      // offset reads as a floating sticker from a grazing angle.
+      for (const [scale, off, color] of [
+        [1, -0.04, base],
+        [0.96, 0.03, trim],
+        [0.67, silk ? 0.062 : 0.103, base],
+      ]) {
         for (let i = 0; i < n; i++) {
           const theta = (2 * Math.PI * i) / n
           const x = Math.cos(theta)
           const y = Math.sin(theta)
           const dx = silk ? Math.sign(x) * Math.abs(x) ** 0.55 + 0.13 * y : x
           const dy = plate ? y * (0.79 - 0.35 * x) : y
-          const off = level ? (silk ? 0.062 : 0.103) : 0.027
-          point(q + dx * width * scale * 0.89, angle(dy * scale), off, level ? base : trim)
+          point(q + dx * width * scale * 0.89, angle(dy * scale), off, color)
         }
       }
       const center = point(q, angle(0), silk ? 0.073 : 0.19, gem)
       for (let i = 0; i < n; i++) {
-        const a = start + i
-        const b = start + ((i + 1) % n)
-        index.push(a, b, a + n, b, b + n, a + n, a + n, b + n, center)
+        for (const band of [0, 1]) {
+          const a = start + band * n + i
+          const b = start + band * n + ((i + 1) % n)
+          index.push(a, b, a + n, b, b + n, a + n)
+          if (band) index.push(a + n, b + n, center)
+        }
       }
     }
   }
