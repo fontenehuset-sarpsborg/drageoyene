@@ -60,3 +60,7 @@ DRAKE_GLB="$PREVIOUS_GLB" node --test qa/drake-player.test.mjs
 5. Prøv materialer, mønstre, skjell, kropp, utstyr og effekter i Dragon Creator. Mål de tyngste kombinasjonene, integrasjonen og fullt sett på fysisk mobil. Ikke gi sluttpoeng for én enkelt voksenmodell.
 
 Etter registrering gir mimikk i viseren og vektbærende bevegelse begge delmål for uttrykk. De øvrige delmålene er uendret. Ingen fysisk telefonmåling, ingen ny bestilling og ingen endring av spillet.
+
+## Ny bevegelsesprøve på samme kropp
+
+Behold Bevegelse 4 i registeret og bruk den uendrede kroppen til en prøve med elleve klipp. Kontroller oppbremsing, vending og hornutfall i normal og halv fart. Sjekk også at overganger fra de nye klippene går tilbake til vanlig gange. Kontroller de gamle klippene, festene, blikket og den forrige vurderingen separat. Et nytt filavtrykk krever eget svar før videre bruk.
