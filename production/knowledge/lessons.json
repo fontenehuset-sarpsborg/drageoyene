@@ -5,14 +5,7 @@
       "id": "wyvern-paired-skeletons",
       "date": "2026-12-29",
       "kind": "trap",
-      "words": [
-        "wyvern",
-        "havbris",
-        "før/etter",
-        "skjelett",
-        "vinger",
-        "klone"
-      ],
+      "words": ["wyvern", "havbris", "før/etter", "skjelett", "vinger", "klone"],
       "lesson": "Prøv en voksen mot seg selv før du godtar en ny visning. Sjekk at kroppen og vingene har de samme beinknutene i samme rekkefølge før de deler skjelett i kopien.",
       "evidence": "Før/etter avviste voksen i Dragon Creator. Ved kopiering fikk vingene et annet skjelettobjekt med de samme beinknutene. Sammenligning virker på alle tre aldre etter kontrollen.",
       "lives": "dragon-references"
