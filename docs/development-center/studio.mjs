@@ -414,6 +414,14 @@ export function warmModels(ws){
   warming=locked().catch(()=>smartReport({state:'offline',model:''})).finally(()=>{warming=null;warmContext=null;if(smartState.state==='busy')smartReport({state:'idle',model:''});if(rerun){rerun=false;void warmModels(ws)}})
   return warming
 }
+// A manual refresh must see deliveries made after an in-flight read started.
+async function refreshModels(ws){
+  const session=connection()
+  while(warming)await warming
+  if(connection()!==session)return
+  cold.clear();access=null
+  return warmModels(ws)
+}
 function smartAutomatic(ws){
   const live=foreground(()=>warmModels(ws),{interval:45000})
   void live.tick(true).catch(()=>{})
@@ -440,7 +448,7 @@ function smartPanel(ws){
       else box.parentElement.querySelector('.sharing button.gold')?.focus()
       return
     }
-    cold.clear();access=null;void warmModels(ws)
+    void refreshModels(ws)
   }},'Hent 3D-filer nå')
   const storage=el('details',{}),summary=el('summary'),details=el('p')
   storage.append(summary,details)
