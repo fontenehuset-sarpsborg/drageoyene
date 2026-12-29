@@ -108,6 +108,13 @@ const details=async(p,family,report)=>{
     const unrelated=await open(Object.values(original),false)
     await unrelated.waitForFunction(async()=> (await import('./studio.mjs')).auto.state==='done')
     assert.ok(![...git.files().keys()].some(f=>f.startsWith('measurements/')))
+    // Sync completion and workspace notifications must not close the
+    // trusted-device prompt while the user is trying to connect.
+    await unrelated.goto(base+'#lagring')
+    await unrelated.getByText('Automatisk på denne enheten uten Face ID').click()
+    await unrelated.evaluate(async()=>{const {studio}=await import('./studio.mjs');(await studio()).changed()})
+    await unrelated.waitForTimeout(450)
+    assert.ok(await unrelated.getByRole('button',{name:'Husk uten Face ID'}).isVisible(),'connection panel was closed by sync')
     await unrelated.context().close()
     console.log('PASS other private folder receives no measurements')
     const phone=await open(Object.values(original))
