@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Fallgruve · Behold de opprinnelige nøklene når du deler mobilprøver. Les begge arkitekturer ved oppstart og etter lagring. Knytt resultatet til modellutgaven.</summary>
+<p>Bekreftede prøver lå i et eget lager på telefonen. Den vanlige arbeidsmappen så ingen endring, og en kontroll av bare siste Git-versjon ville hoppet over dem.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Prøv en voksen mot seg selv før du godtar en ny visning. Sjekk at kroppen og vingene har de samme beinknutene i samme rekkefølge før de deler skjelett i kopien.</summary>
 <p>Før/etter avviste voksen i Dragon Creator. Ved kopiering fikk vingene et annet skjelettobjekt med de samme beinknutene. Sammenligning virker på alle tre aldre etter kontrollen.</p>
 </details>
