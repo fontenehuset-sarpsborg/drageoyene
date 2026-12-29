@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "wyvern-rest-patterns",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": ["Wyvern", "skjell", "mønster", "mønstre", "bryst", "kroppsform", "scales", "patterns"],
+      "lesson": "Legg skjell og mønster på den valgte kroppsformen i hvile. La dem følge de samme punktene gjennom hvert vingeslag. Bruk store felt der vingeduken strekkes mest.",
+      "evidence": "På kraftig Young målte vi strekk og forkorting i brystet gjennom de samme bevegelsene. For 95 prosent av brystarealet over tid var endringen innenfor 47,0 prosent målt fra standardkroppen og 5,9 prosent målt fra egen hvileform. Selve bevegelsen var uendret.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "wyvern-chest-fold",
       "date": "2026-12-28",
       "kind": "trap",

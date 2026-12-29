@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Legg skjell og mønster på den valgte kroppsformen i hvile. La dem følge de samme punktene gjennom hvert vingeslag. Bruk store felt der vingeduken strekkes mest.</summary>
+<p>På kraftig Young målte vi strekk og forkorting i brystet gjennom de samme bevegelsene. For 95 prosent av brystarealet over tid var endringen innenfor 47,0 prosent målt fra standardkroppen og 5,9 prosent målt fra egen hvileform. Selve bevegelsen var uendret.</p>
+</details>
+
+<details>
 <summary>2026-12-28 · Fallgruve · Prøv kraftig bryst i hele svevet og landingen. Sammenlign med originalen i samme stilling. Slå av muskelspillet for å skille feil i kroppsformen fra feil i bevegelsen.</summary>
 <p>Et utvalg av bilder overså en fold i brystet på Young. Vi fant kryss i tre målinger under svev og én under landing. Folden i svevet bestod uten muskelspill. Etter litt mindre utslag i ett punkt fant vi ingen kryss i 2 451 prøver på Young. Lokalt strekk gjenstår.</p>
 </details>
