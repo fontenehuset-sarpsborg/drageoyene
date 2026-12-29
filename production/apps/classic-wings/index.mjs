@@ -43,7 +43,7 @@ export function lowerRim(x) {
   }
   return 1.74
 }
-function sculpt(id, x, y, z) {
+export function sculpt(id, x, y, z) {
   if (id === 'classic') return [x, y, z]
   const side = Math.sign(z)
   const outer = ease(0.63, -0.49, x)

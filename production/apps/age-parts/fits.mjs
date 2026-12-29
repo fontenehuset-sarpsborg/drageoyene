@@ -14,6 +14,10 @@ export const fits = {
     ],
     tip: [-0.916, 0.409, 0, 0.246],
     // Wrist X, longest finger X and its lower edge.
+    collar: [0.276, 1.576, 0.311, 0.389],
+    nape: [0.191, 1.501, 0.371],
+    tailFrame: [-0.944, 0.412, 0.248, 1.17],
+    top: 0.961, width: [0.39, 0.43],
     wing: [0.024, -0.269, 0.625],
     // Top of toe zone, then front and back toe pivots, widths and lengths.
     foot: [0.24, [0.488, 0.3, 0.313], [-0.112, 0.43, 0.286]],
@@ -31,6 +35,10 @@ export const fits = {
       [-0.356, 1.15, 0.16],
     ],
     tip: [-1.609, 0.96, 0, 0.39],
+    collar: [0.951, 2.425, 0.341, 0.473],
+    nape: [0.966, 2.246, 0.497],
+    tailFrame: [-1.651, 0.975, 0.397, 0.94],
+    top: 2.061, width: [0.408, 0.513],
     wing: [0.647, -0.146, 1.186],
     foot: [0.27, [1.134, 0.336, 0.354], [-0.196, 0.623, 0.311]],
   },
@@ -48,6 +56,10 @@ export const fits = {
     ],
     // The adult already has a flame. Shape the flame itself.
     flame: [-2.28, 2.64, 1.84],
+    collar: [1.84, 4.12, 0.52, 1],
+    nape: [1.65, 3.68, 1],
+    tailFrame: [-2.307, 2.557, 1, 0],
+    top: 3.394, width: [1, 1],
     wing: [1.03, -1.148, 1.709],
     foot: [0.5, [1.79, 1.09, 0.788], [-0.84, 1.06, 0.683]],
   },

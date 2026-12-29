@@ -1,3 +1,5 @@
+import { attachSpecials } from '../age-parts/modular.mjs'
+import { specials } from '../age-parts/specials.mjs'
 import { fitFor } from '../architecture-foundation/classic.mjs'
 import { roster } from '../classic-integration/roster.mjs'
 import { register } from '../dragon-creator-ui/features.mjs'
@@ -19,9 +21,23 @@ const names = {
   armorlegs: 'Beinskinner',
   clotheslegs: 'Beinklær',
 }
+const parts = Object.keys(specials)
+export const specialSet = (prefix) =>
+  Object.fromEntries(parts.map((slot) => [prefix + '/' + slot, specials[slot].id]))
+const standard = (v) => {
+  const copy = { ...v }
+  for (const slot of parts)
+    if (v[slot] === specials[slot].id) copy[slot] = slot === 'horn' ? 'antler' : 'classic'
+  return copy
+}
 const forms = new Set(shapeFeatures.map((f) => f.id))
 export const features = [...shapeFeatures, ...finishFeatures, ...gearFeatures, ...effectFeatures].map(
-  (f) => ({ ...f, name: names[f.id] ?? f.name, changesShape: forms.has(f.id) }),
+  (f) => ({
+    ...f,
+    ...(specials[f.id] ? { options: [...f.options, specials[f.id]] } : {}),
+    name: names[f.id] ?? f.name,
+    changesShape: forms.has(f.id),
+  }),
 )
 export function install() {
   return register({
@@ -45,10 +61,13 @@ export function install() {
       const shape = attachShape(ctx),
         coat = attachFinish(ctx),
         gear = attachGear(ctx),
+        custom = attachSpecials(ctx),
         effects = attachEffects(ctx)
       return {
-        apply(v) {
+        apply(values) {
+          const v = standard(values)
           shape.apply(v)
+          custom.apply(values)
           coat.apply(v)
           gear.apply(v)
           effects.apply(v)
@@ -61,12 +80,14 @@ export function install() {
           return coat.material
         },
         beforeRender(frame) {
+          custom.beforeRender(frame)
           gear.beforeRender(frame)
           effects.beforeRender(frame)
         },
         notes: gear.notes,
         dispose() {
           effects.dispose()
+          custom.dispose()
           gear.dispose()
           coat.dispose()
         },

@@ -11,6 +11,9 @@ import { attachAges, features } from './index.mjs'
 
 globalThis.self ??= globalThis
 globalThis.createImageBitmap ??= async () => ({})
+const reference = Uint8Array.from(readFileSync(join(process.argv[2], 'adult-parts.glb'))).buffer
+assert.equal((await identify(reference)).id, 'adult-parts')
+const files = { bytes: (id) => id === 'reference' ? reference : null }
 const defaults = Object.fromEntries(features.map((f) => [f.id, f.neutral]))
 const example = (n) => Object.fromEntries(features.map((f) => [f.id, f.type === 'toggle' || f.options[n].id]))
 const read = (p, i) => new Vector3().fromBufferAttribute(p, i)
@@ -30,7 +33,7 @@ for (const id of Object.keys(fits)) {
   const mesh = scene.getObjectByName('body')
   const source = mesh.geometry
   const controller = bindClassic(mesh, profile)
-  const part = attachAges({ mesh, profile })
+  const part = attachAges({ mesh, profile, files })
   const extra = mesh.getObjectByName('Classic growth details')
   const { position: p, normal: n } = mesh.geometry.attributes
   const apply = (settings) => {
@@ -52,7 +55,7 @@ for (const id of Object.keys(fits)) {
         assert.ok(extra.visible || p.array.some((v, k) => source.attributes.position.array[k] !== v), f.id)
       }
     }
-    for (const num of [1, 2]) {
+    for (let num = 1; num < features[0].options.length; num++) {
       const values = example(num)
       apply(values)
       checkFaces(mesh.geometry, source.attributes.position)

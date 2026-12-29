@@ -1,6 +1,9 @@
 import { DoubleSide, MeshStandardMaterial, SkinnedMesh } from 'three'
 import { fitFor } from '../architecture-foundation/classic.mjs'
 import { register } from '../dragon-creator-ui/features.mjs'
+import { catalogue, readReference, reference, tailLayer } from './catalogue.mjs'
+import { bodyProfiles } from './profiles.mjs'
+import { specials } from './specials.mjs'
 import { details } from './details.mjs'
 import { fits } from './fits.mjs'
 import { fields, sculpt } from './shape.mjs'
@@ -16,6 +19,8 @@ function choice(id, category, name, first, a, second, b) {
       { id: 'original', name: 'Original' },
       { id: first, name: a },
       { id: second, name: b },
+      ...catalogue[id].map((o) => ({ id: 'lib-' + o.id, name: o.name, line: o.line ?? o.description })),
+      specials[id],
     ],
   }
 }
@@ -32,7 +37,7 @@ const supports = (profile) =>
   fitFor(profile)?.adapter === 'growth' &&
   Object.hasOwn(fits, profile?.id) &&
   profile.sha256 === fits[profile.id].digest
-export function attachAges({ mesh, profile }) {
+export function attachAges({ mesh, profile, files }) {
   if (
     !supports(profile) ||
     mesh.geometry.attributes.position.count !== fits[profile.id].count ||
@@ -41,6 +46,10 @@ export function attachAges({ mesh, profile }) {
     throw new Error('Unknown Classic age layout')
   const fit = fits[profile.id]
   const { names, displacements } = fields(mesh, fit)
+  const library = readReference(files?.bytes?.(reference.id))
+  const profiles = bodyProfiles(mesh, fit, names)
+  const setTail = tailLayer(mesh.geometry, fit, library)
+  let missing = []
   const painted = new MeshStandardMaterial({ vertexColors: true, roughness: 0.61, side: DoubleSide })
   const neutral = new MeshStandardMaterial({ color: 0xc9c4bd, roughness: 0.82, side: DoubleSide })
   const model = new SkinnedMesh(undefined, painted)
@@ -54,11 +63,22 @@ export function attachAges({ mesh, profile }) {
     controlAt(i) {
       return names[i] ?? null
     },
+    limited: () => missing,
+    notes: () => missing.length ? ['Åpne hele Classic-pakken for å se de valgte delene.'] : [],
     apply(values) {
-      sculpt(mesh.geometry, displacements, values)
-      const key = [values.ring && values.horn, values.mane, values.ridge, values.tip].join('/')
+      const legacy = { ...values }
+      missing = []
+      for (const slot of Object.keys(catalogue)) {
+        const id = values[slot]
+        if (id === specials[slot].id || id?.startsWith('lib-')) legacy[slot] = 'original'
+        if (!library && id?.startsWith('lib-') && slot !== 'wing' && slot !== 'foot') missing.push(slot)
+      }
+      setTail(values.tip)
+      sculpt(mesh.geometry, displacements, legacy)
+      profiles.apply(values)
+      const key = features.map((f) => values[f.id]).join('/')
       if (key !== shown) {
-        const shape = details(mesh, fit, values)
+        const shape = details(mesh, fit, legacy, values, library)
         model.geometry.dispose()
         model.geometry = shape
         model.visible = shape.index.count > 0
@@ -70,6 +90,8 @@ export function attachAges({ mesh, profile }) {
       model.material = clay ? neutral : painted
     },
     dispose() {
+      setTail('original')
+      profiles.dispose()
       model.removeFromParent()
       model.geometry.dispose()
       painted.dispose()
@@ -83,6 +105,7 @@ export function installAges() {
     version: 1,
     name: 'Classic med aldersdeler',
     features,
+    files: [reference],
     categories: [{ id: 'foot', name: 'Føtter', after: 'leg', view: { yaw: 1, pitch: 0.11 } }],
     supports,
     attach: attachAges,
