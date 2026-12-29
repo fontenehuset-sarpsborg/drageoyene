@@ -1018,6 +1018,17 @@ export function createStage(canvas, { reduced = false } = {}) {
       place(i, v)
       out.push(v.x, v.y, v.z)
     }
+    // Saved portraits must include the tips of fitted crowns and fins.
+    // Their skinned vertices are separate from the original body regions.
+    if (!part) {
+      for (const detail of dragon.mesh.children) {
+        if (!detail.visible || !detail.isSkinnedMesh || detail.skeleton !== dragon.mesh.skeleton) continue
+        for (let i = 0; i < detail.geometry.attributes.position.count; i++) {
+          detail.getVertexPosition(i, v).applyMatrix4(detail.matrixWorld)
+          out.push(v.x, v.y, v.z)
+        }
+      }
+    }
     return out
   }
 

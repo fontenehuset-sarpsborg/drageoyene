@@ -1,6 +1,7 @@
 import {el,fill} from '../ui.mjs'
 import {readCatalogue} from '../production/registry.mjs'
 import {families,progress,title} from './milestones.mjs'
+import {passes,proof} from './classic-proof.mjs'
 import {preview,sketch} from './stage.mjs'
 
 const line=(label,percent)=>el('div',{class:'ap-line',role:'progressbar','aria-label':label,'aria-valuenow':percent,'aria-valuemin':0,'aria-valuemax':100},
@@ -23,10 +24,13 @@ function card(r){
       el('span',{},extras+'/6 ekstra')))
 }
 
-function milestones(r){
+function milestones(r,mobile){
+  const test=r.p.id==='classic'?el('div',{class:'actions'},
+    el('a',{class:'button gold',href:'#creator?test=classic'},mobile?'Gjenta mobiltest':'Start mobiltest'),
+    el('a',{class:'button',href:'#creator?set=classic'},'Prøv Kronesett')):null
   const part=el('details',{class:'ap-more'},
     el('summary',{},'Seks spesialdeler · '+r.extras+'/6'),
-    el('p',{class:'ap-muted'},'Forslag til seks egne former utover grunnbiblioteket. En farge, speiling eller ny alder gir ingen ekstra poeng.'),
+    el('p',{class:'ap-muted'},'Seks egne former utover grunnbiblioteket. En farge, speiling eller ny alder gir ingen ekstra poeng.'),
     el('ol',{class:'ap-extras'},r.names.map(x=>el('li',{},x.done?'✓ '+x.name:x.name))))
   const steps=el('details',{class:'ap-more'},el('summary',{},'Slik er '+r.percent+' % beregnet'),
     el('p',{class:'ap-muted'},'Poeng gis forholdsmessig for hvert steg. Summen avrundes til slutt. Alle steg må være fullført for å nå 100 %.'),
@@ -34,7 +38,7 @@ function milestones(r){
       el('div',{class:'ap-between'},el('strong',{},s.label),el('span',{},s.value+'/'+s.max)),
       line(s.label,Math.round(s.points*100/s.weight)),
       el('small',{},s.weight+' poeng · '+s.detail))))
-  return [el('div',{class:'ap-next'},caption('Neste steg'),el('p',{},r.next)),steps,part]
+  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},r.next),test),steps,part]
 }
 function timeline(r){
   const days=new Map()
@@ -52,16 +56,17 @@ export function board(p,age){
   const area=el('div',{class:'ap-grid'})
   const info=el('div',{class:'ap-info'})
   const banner=el('div',{class:'ap-heading'})
-  let fingerprint=''
+  let fingerprint='',mobile=false,current=null
   function render(c){
-    const rows=families.map(plan=>progress(plan,c))
+    current=c
+    const rows=families.map(plan=>progress(plan,c,undefined,mobile))
     const id=JSON.stringify(rows.map(r=>r.steps.map(s=>s.value)))
     if(fingerprint===id)return
     fingerprint=id
     if(p){
       const r=rows.find(v=>v.p===p)
       fill(banner,caption('Arkitektur '+index(p)+(r.reference?' · Referanse':'')),nameplate(r,true))
-      fill(info,milestones(r),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
+      fill(info,milestones(r,r.percent===100),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
       return
     }
     const count=rows.reduce((n,x)=>n+x.models,0),total=families.reduce((n,x)=>n+x.stages.length,0)
@@ -69,6 +74,12 @@ export function board(p,age){
     fill(area,rows.map(card))
   }
   render(null)
+  if(!p||p.id==='classic')proof().then(row=>{
+    if(passes(row)&&(area.isConnected||info.isConnected)){
+      mobile=true
+      render(current)
+    }
+  }).catch(()=>{})
   request.then(c=>{if(c&&(area.isConnected||info.isConnected))render(c)})
   if(p)return [el('div',{class:'ap'},
     el('a',{class:'ap-back',href:'#pipeline'},'‹ Alle arkitekturer'),

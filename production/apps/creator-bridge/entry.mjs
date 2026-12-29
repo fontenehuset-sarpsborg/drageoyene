@@ -4,7 +4,8 @@ import { categoriesFor } from '../dragon-creator-ui/features.mjs'
 import { start } from '../dragon-creator-ui/main.mjs'
 import { el, icon } from '../dragon-creator-ui/ui.mjs'
 import { installFace } from '../face-fit/index.mjs'
-import { examples, install } from './bridge.mjs'
+import { examples, install, specialSet } from './bridge.mjs'
+import { trial } from './trial.mjs'
 
 install()
 installAges()
@@ -37,7 +38,7 @@ document.body.append(dialog)
 const plan = [
   ['Nakke og vinger', 'Egen krage, vingekant og vingehud som kan byttes hver for seg.'],
   ['Smykker', 'Flytte ringer langs hornene.'],
-  ['Flere aldre', 'Flere former, overflater og utstyr til Baby og Ung.'],
+  ['Flere aldre', 'Flere overflater og utstyr til Baby og Ung.'],
   [
     'Andre kropper',
     'Se skisser under Drager → Arkitekturer. Wyvern og Serpent får egne fester. Mech bygges sist, bare som voksen.',
@@ -52,6 +53,20 @@ function show() {
   const close = () => dialog.close()
   const pages = el('div', { className: 'atlas-pages' })
   const box = el('div', { className: 'atlas-box' })
+  const special = () =>
+    el(
+      'button',
+      {
+        type: 'button',
+        data: { special: 'classic' },
+        onclick: () => {
+          close()
+          app.preset(specialSet(full ? 'classic' : 'growth'), 'Kronesett')
+        },
+      },
+      item('Kronesett · 6 spesialdeler', 'Pannebue, flette, skuldervifte, halekrone, vingetupper og potekam'),
+      icon('next'),
+    )
   function tab(index) {
     for (const [i, b] of [...pages.children].entries()) b.setAttribute('aria-pressed', i === index)
     box.scrollTop = 0
@@ -115,6 +130,7 @@ function show() {
           {},
           'Prøv samme sett på Baby, Ung og Voksen. Velg settet på hver alder for seg. Låste valg beholdes.',
         ),
+        special(),
         ...looks.map(([name, info, values]) =>
           el(
             'button',
@@ -140,6 +156,20 @@ function show() {
       }
       box.replaceChildren(
         el('p', {}, 'Velg en Classic å bygge videre på. Låste valg beholdes. Du kan angre.'),
+        special(),
+        el(
+          'button',
+          {
+            type: 'button',
+            data: { trial: 'classic' },
+            onclick: () => {
+              close()
+              trial(app)
+            },
+          },
+          item('Mobiltest · 36 sek', 'Prøv Kronesett med utstyr og effekter. Kladden beholdes.'),
+          icon('next'),
+        ),
         el(
           'div',
           { className: 'examples' },
@@ -193,10 +223,13 @@ setInterval(() => {
   }
 }, 350)
 await app.begun
-async function load(files) {
+async function load(files, test = false, showParts = false) {
   try {
     const ok = await app.load(files, false)
-    post(ok && app.features().some((f) => f.id === 'classic/wing') ? 'creator-loaded' : 'creator-error')
+    const ready = ok && app.features().some((f) => f.id === 'classic/wing')
+    post(ready ? 'creator-loaded' : 'creator-error')
+    if (ready && test) trial(app)
+    else if (ready && showParts) show()
   } catch (e) {
     console.error(e)
     post('creator-error')
@@ -211,7 +244,7 @@ if (embedded) {
     if (!Array.isArray(files) || files.length !== 1 || !(files[0] instanceof File)) return
     loading = true
     try {
-      await load(files)
+      await load(files, e.data.trial === 'classic', e.data.parts === 'classic')
     } finally {
       loading = false
     }

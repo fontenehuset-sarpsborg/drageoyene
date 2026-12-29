@@ -1,11 +1,13 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute, Vector3 } from 'three'
+import { addLibrary } from './catalogue.mjs'
 import { hornOffset } from './shape.mjs'
+import { addSpecials } from './specials.mjs'
 
-export const budget = { triangles: 2200, drawCalls: 1 }
+export const budget = { triangles: 10400, drawCalls: 1 }
 
 // Carry the same four joint weights as the nearest skin point, including
 // under the back plates where a single rigid attachment would drift.
-function builder(mesh) {
+export function builder(mesh) {
   const { position: p, skinIndex: j, skinWeight: w } = mesh.geometry.attributes
   const positions = [],
     joints = [],
@@ -44,6 +46,25 @@ function builder(mesh) {
         faces.push(a - n, b - n, b, b, a, a - n)
       }
   }
+  function surface(root, points, triangles, shade, mirror = false) {
+    const id = anchor(...root.toArray())
+    const start = positions.length / 3
+    // The stock antler starts at a tine. Track a vertex on the mounting
+    // surface for the motion audit, irrespective of the authored order.
+    let closest = 0
+    for (const [i, v] of points.entries()) {
+      row(id, [v], shade(v), false)
+      if (v.distanceToSquared(root) < points[closest].distanceToSquared(root)) closest = i
+    }
+    samples.at(-1).start += closest
+    for (let i = 0; i < triangles.length; i += 3) {
+      faces.push(
+        start + triangles[i],
+        start + triangles[i + (mirror ? 2 : 1)],
+        start + triangles[i + (mirror ? 1 : 2)],
+      )
+    }
+  }
   function finish() {
     if (faces.length / 3 > budget.triangles) throw new RangeError('Classic age detail budget exceeded')
     const g = new BufferGeometry()
@@ -56,7 +77,7 @@ function builder(mesh) {
     g.computeVertexNormals()
     return g
   }
-  return { anchor, row, finish }
+  return { anchor, row, surface, finish }
 }
 
 const circle = (count, point) => Array.from({ length: count }, (_, i) => point((Math.PI * 2 * i) / count))
@@ -77,13 +98,15 @@ function band(builder, mesh, fit, kind, side) {
   const normal = sample(0.25 * r)
     .sub(sample(-0.25 * r))
     .normalize()
+  sectionBand(builder, middle, normal, r, mesh.geometry.index, mesh.geometry.attributes.position, 20)
+}
+
+function sectionBand(builder, middle, normal, r, index, p, sides) {
   const u = new Vector3().crossVectors(normal, new Vector3(0, 0, 1)).normalize()
   const v = new Vector3().crossVectors(normal, u)
-  const directions = circle(20, (a) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)))
-  const {
-    index,
-    attributes: { position: p },
-  } = mesh.geometry
+  const directions = circle(sides, (a) =>
+    u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)),
+  )
   const a = new Vector3(),
     b = new Vector3()
   const section = []
@@ -150,9 +173,16 @@ function lock(b, root, delta, bend, width, depth, tint, up = [0, 0, 1]) {
 }
 const red = [0x9d1531, 0xff9b35],
   glow = [0xc12b23, 0xffdb76]
-export function details(mesh, fit, values) {
+export function details(mesh, fit, values, chosen = values, library = null) {
   const b = builder(mesh)
-  if (values.ring) for (const side of [-1, 1]) band(b, mesh, fit, values.horn, side)
+  const mounted = library && chosen.horn?.startsWith('lib-')
+  if (values.ring && !mounted) for (const side of [-1, 1]) band(b, mesh, fit, values.horn, side)
+  addLibrary(b, fit, chosen, library, (center, points, faces, normal, radius) => {
+    const index = { count: faces.length, getX: (i) => faces[i] }
+    const p = { getX: (i) => points[i].x, getY: (i) => points[i].y, getZ: (i) => points[i].z }
+    sectionBand(b, center, normal, radius, index, p, 14)
+  })
+  addSpecials(mesh, fit, chosen, b)
   if (values.mane !== 'original') {
     const [x, y, z, s] = fit.mane
     const plume = values.mane === 'plume'

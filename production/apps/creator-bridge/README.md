@@ -7,15 +7,23 @@ Dette kobler [Claudes brukerflate](../dragon-creator-ui/HANDOVER.md) fra PR 60, 
 | På voksen med deler | Omfang |
 | --- | --- |
 | Kropp | Størrelse og 21 justeringer for form og bevegelse |
-| Horn, manke, rygg, halespiss, vinger og føtter | 12 former i hver av seks grupper |
+| Horn, manke, rygg, halespiss, vinger og føtter | 12 former og én ny spesialdel i hver av seks grupper |
 | Overflate | 12 valg per gruppe, dessuten 12 egne valg for klør. 10 kroppsmønstre og ekstra skjell |
 | Smykker, klær og rustning | Fire plasser i hver gruppe. Tre valg og tom plass per felt. Tre farger per gjenstand |
 | Effekter | Ti lette forhåndsvisninger med tre styrker og av. Egne partikler for et kamera som kan snus. Den private flokkprøven bruker fremdeles Classic Effects 2.0 |
-| Baby, Ung og vanlig Voksen | Egne grunnvalg. Ingen voksenutstyr på yngre modeller |
+| Baby, Ung og vanlig Voksen | 72 tilpassede former og seks spesialdeler. Eldre oppskrifter virker fortsatt |
 
 ## Architecture Foundation 2.0
 
-Under **Hode** kan snute, kjeve og øyne justeres på alle fire Classic-modellene. **Deler og planer → Alderssett** viser [to felles utgangspunkt og tilbakeføring](../age-parts/README.md) på de tre vanlige aldersmodellene. Velg settet på hver alder for seg. Hvert utkast og hver angrehistorikk beholdes separat. Bruk menyen for påsatte detaljer. Den fulle voksenmodellen beholder de tolv valgene per gruppe.
+Under **Hode** kan snute, kjeve og øyne justeres på alle fire Classic-modellene. **Deler og planer → Alderssett** viser [Kronesett, to tidligere utgangspunkt og tilbakeføring](../age-parts/README.md) på de tre vanlige aldersmodellene. Velg settet på hver alder for seg. Hvert utkast og hver angrehistorikk beholdes separat. Bruk menyen for påsatte detaljer. Velg Kronesett også på Voksen med deler. De seks delene kan byttes én og én. Låste felt beholdes.
+
+### Mobiltest av Kronesett · 29. desember
+
+Åpne Classic i Asset Pipeline og velg **Start mobiltest**. På Voksen med deler ligger samme prøve i **Deler og planer**. Den bruker en midlertidig kopi av Solvakt med alle seks spesialdeler, smykker, kappe, rustning og haleflamme. Hjelm, hornring og beinskinner er tatt av for å gi plass til kronen og potekammene. Målt med delene synlige er dette 24 574 trekanter før effekter. Hele det opprinnelige antrekket med Kronesett gir 26 890. Byggeren varsler om dette.
+
+Gange, flyging og landing med avgang måles hver i ti sekunder etter to sekunders oppvarming. Hvert klipp må klare 55 bilder/s, 95 % av bildene innen 34 ms og ingen pause over 150 ms. Lukk eller bytt fane for å avbryte. Etter prøven hentes kladden tilbake. Bare en bekreftet måling på fysisk telefon gir de siste to poengene på den enheten. Denne prøven gjelder én full drage i byggeren. Den erstatter ikke flokkprøven, varmeprøven eller eierens vurdering.
+
+Kontroll med fire private GLB-filer er beskrevet i [aldersbiblioteket](../age-parts/README.md). En annen agent sammenlignet alle aldrene i hvile og bevegelse med tidligere versjon og stilarket. Kroppsformene er gjenkjennelige. Ved enkelte vinkler på smal skjerm dekker lagreknappen litt av halen eller bakpoten. Skulderviften synes best i flukt.
 
 [Registeret](../../data/architectures.json) styrer aldersrekke, planlagte deler og skisser. [Passform](../architecture-foundation/index.mjs) krever riktig kropp, alder, fil og kompatible fester. Bare Classic er koblet til modellene. Skisser i Drager → Arkitekturer kan kommenteres per familie eller alder. De er ikke nye 3D-modeller. Tre hoder på Hydra og vingevalgene på Drake, Sprite og Cockatrice er forslag.
 

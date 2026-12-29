@@ -1,35 +1,37 @@
 # Classic · former i tre aldre
 
-Kall `installAges()` én gang ved oppstart av Dragon Creator. Returverdien avregistrerer modulen. `growth` versjon 1 gjelder bare de tre kjente originalfilene med riktig filavtrykk. Voksen med deler har sine egne biblioteker. Mech inngår ikke.
+Kall `installAges()` én gang ved oppstart av Dragon Creator. Returverdien avregistrerer modulen. `growth` versjon 1 godtar de tre kjente originalfilene. Tidligere valg står i samme rekkefølge, slik at gamle oppskrifter kan åpnes igjen. Voksen med deler har sin egen adapter. Mech inngår ikke.
 
-| Gruppe | Original og to valg | Hvordan det virker |
-| --- | --- | --- |
-| Horn | Hornbue, Spir | Former om begge eksisterende horn. En egen bryter legger ringer rundt valgt form. |
-| Manke | Fjærkrone, Vindstrøk | Seks faste lokker som følger hodet. |
-| Rygg | Fjellkam, Seil | Tre plater på baby, fem på ung og voksen. |
-| Halespiss | Blad, Vifte | Ny spiss på baby og ung. Den voksne beholder flammen og endrer formen på den. |
-| Vinger | Sigd, Vifte | Former om den ytterste delen av de eksisterende vingene. |
-| Føtter | Brede poter, Lange klør | Former om de eksisterende tærne på alle fire bein. |
+Åpne hele Classic-pakken for å bruke alle valgene. Byggeren bekrefter filavtrykket for `adult-parts.glb` før den deler referansen med modulen. Ved åpning av én eldre modell alene fungerer de tidligere formene, vingene, føttene og særdelene fortsatt. En melding forklarer når et valg trenger pakken.
 
-Verdien `original` og avslått ring gir originalmodellen. Viseren gjenoppretter de underliggende formene før hver endring. De nye delene bruker samme ledd og vekter som nærmeste punkt på modellen. De har én felles overflate og følger også valget om å vise modellen uten farger. De tolv variantene per gruppe på voksen med deler følger ikke automatisk med. Lokker har ingen egen svai i denne prøven.
+| Gruppe | 12 bibliotekformer per gruppe | Særdel | Tidligere valg |
+| --- | --- | --- | --- |
+| Horn | Originalt gevir og elleve hornpar med tilpasset rot og ring | Delt pannebue | Hornbue, Spir |
+| Manke | Atten lokker med egne festepunkter ved nakke og kinn | Dobbel nakkeflette | Fjærkrone, Vindstrøk |
+| Rygg | Seks midtplater og fire sideplater på hver side | Skuldervifte | Fjellkam, Seil |
+| Halespiss | Formene følger halens lokale retning. På voksen byttes flammen ut ved den opprinnelige skjøten | Todelt halekrone | Blad, Todelt vifte |
+| Vinger | Vingeprofilen tilpasses alderen fra håndledd til lengste finger | Fjæret vingetupp | Kort sigd, Vifte |
+| Føtter | Fire poter med egne mål foran og bak | Bred potekam | Brede poter, Lange klør |
+
+Per alder er det 72 bibliotekformer og seks særvalg. De eldre valgene, `original` og bryteren for hornringer teller utenom. Bibliotekvalgene bruker `lib-` foran ID-en fra voksenbiblioteket. Klassisk vinge og fot bruker et lite positivt utslag for størrelse for å skille dem fra den bare modellen.
+
+Ved hver endring gjenoppretter viseren de underliggende formene. Påbygg følger de fire leddvektene til nærmeste festepunkt, deler ett materiale og kan også vises uten farger. Manken følger festene uten egen svai. Valget `original` i alle felt med ringen avslått gjenoppretter alle kroppspunkter, normaler og trekanter. Endringene gjelder kun den aktive kopien i viseren. Ingen GLB-filer skrives.
 
 ## Kontroll
 
-Kjør fra `production` med Node 24 og de tre private GLB-filene lokalt.
+Kjør fra `production` med Node 24 og de fire private GLB-filene i samme mappe.
 
 ```sh
-node --test apps/age-parts/*.test.mjs
+node --test apps/age-parts/age-parts.test.mjs
 node apps/age-parts/verify.mjs /sti/til/models
 ```
 
-Siste kommando sjekker filavtrykk, hver form separat, to kombinasjoner på hver drage, ring av og på, flatene på kroppen, fester i hvert klipp og nullstilling. Ingen modellfiler lagres. Kontrollen av fester måler avstand til samme punkt på huden gjennom bevegelsen. Den oppdager ikke alle mulige sammenstøt. Se særlig overgangen fra manke til horn, vingene mot ryggen under slag og kontakt med gulvet når dragen går.
+Kontrollen sammenligner posisjonene for alle valg i hver gruppe, slik at et fargebytte alene ikke teller som en ny form. Den prøver alle 64 kombinasjonene av tidligere valg med ring, 15 komplette sett og det tyngste settet. For hver alder måles festene i tre posisjoner gjennom hvert av elleve klipp, totalt 528 posisjoner. Kontrollen oppdager ikke alle mulige sammenstøt. Se særlig overgangen fra manke til horn, vingene mot ryggen under slag og kontakt med gulvet når dragen går.
 
-Målt uten skygger i Chromium med ett eksemplar. Nytt påbygg har en intern grense på 2 200 trekanter og ett ekstra tegnekall.
+| Modell | Original | Maks. ekstra med tidligere valg | Maks. ekstra med hele biblioteket | Øvre grense for vist modell |
+| --- | ---: | ---: | ---: | ---: |
+| Baby | 14 600 | 1 580 | 10 280 | 24 880 |
+| Ung | 13 450 | 1 780 | 10 280 | 23 730 |
+| Voksen | 12 776 | 1 580 | 10 280 | 23 056 |
 
-| Modell | Original | Hornbue med alle grupper | Spir med alle grupper |
-| --- | ---: | ---: | ---: |
-| Baby | 14 600 | 16 080 | 16 180 |
-| Ung | 13 450 | 15 130 | 15 230 |
-| Voksen | 12 776 | 14 356 | 14 356 |
-
-Originalene brukte ett tegnekall, de seks kombinasjonene brukte to hver. Ytelse på fysisk telefon og kombinasjon med resten av spillet må måles separat.
+Tallene gjelder trekanter. Grensen på 2 200 ekstra for de eldre valgene beholdes i testen. Samlet grense er 25 000 trekanter og ett ekstra tegnekall for aldersdelene. For voksen er totalen konservativ fordi de 774 flatene til flammen skjules ved bytte av halespiss. Ytelse på fysisk mobil i resten av spillet må måles separat.

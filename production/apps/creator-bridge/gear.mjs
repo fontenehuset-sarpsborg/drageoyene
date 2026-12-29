@@ -107,7 +107,7 @@ export function resolveGear(v = {}) {
   }
   return { held, bySlot, reasons: [...new Set(reasons)] }
 }
-export function attachGear({ mesh, controller, THREE }) {
+export function attachGear({ mesh, controller, THREE }, extraTriangles = () => 0) {
   const matte = new THREE.MeshStandardMaterial({ color: 0xddd9d4, roughness: 0.85, side: THREE.DoubleSide })
   const parts = groups.map((g) => {
     const rig = g.make(mesh, controller.core, { detail: 'game' })
@@ -167,7 +167,7 @@ export function attachGear({ mesh, controller, THREE }) {
       reset()
       if (dirty) configure()
       fit(time)
-      total = mesh.geometry.index.count / 3
+      total = mesh.geometry.index.count / 3 + extraTriangles()
       for (const p of parts) {
         if (p.rig.object.visible) total += p.rig.object.geometry.index.count / 3
         if (clay) p.rig.object.material = matte
