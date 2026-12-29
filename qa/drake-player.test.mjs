@@ -127,7 +127,7 @@ async function openFile(path){
   }
 }
 
-test('private Drake · interrupted bite, 140 clip changes and fast restarts', {skip:!process.env.DRAKE_GLB},async t=>{
+test('private Drake · interrupted bite and 140 clip changes at four time steps', {skip:!process.env.DRAKE_GLB},async t=>{
   const {root,clips,mesh,hash}=await openFile(process.env.DRAKE_GLB),p=drakePlayer(T,root,clips,hash)
   const jaw=root.getObjectByName('jaw')
   for(const next of ['idle','walk']){
@@ -165,7 +165,7 @@ test('private Drake · interrupted bite, 140 clip changes and fast restarts', {s
     if(n>peak[key]){peak[key]=n;worst[key]=scenario}
   }
   let count=0
-  function inspect(a,share,b,c,hz=48){
+  function inspect(a,share,b,c,hz){
     const dt=1/hz,turn=hz/6,pre=Math.round(hz/16)
     count++
     const start=share*clips.find(x=>x.name===a).duration,scenario=[a,share,b,c].filter(Boolean).join(' ')
@@ -201,22 +201,22 @@ test('private Drake · interrupted bite, 140 clip changes and fast restarts', {s
       }
     }
   }
-  for(const a of names)for(const b of names)if(a!==b){
-    for(const share of game.includes(a)&&game.includes(b)?[.1,.3,.5,.7,.9]:[.3])inspect(a,share,b)
-  }
-  for(const a of game)for(const b of game)for(const c of game)if(a!==b&&b!==c)inspect(a,.35,b,c)
-  assert.equal(count,140)
-  t.diagnostic(JSON.stringify({count,peak,worst}))
-  for(const [k,limit] of Object.entries({under:.05,slide:.06,jerk:.30}))assert.ok(peak[k]<limit,k+' '+peak[k]+' '+worst[k])
-  // 35% into a stride, a 1/6 second stop and a restart exposed slipping
-  // at 120 Hz. Half speed on a 60 Hz display can give the same sampling.
-  // Keep the four-frame jerk measurement at its original time interval.
-  for(const hz of [30,60,120]){
-    peak.under=peak.slide=0
-    inspect('walk',.35,'idle','walk',hz)
-    inspect('walk',.35,'shift','walk',hz)
-    inspect('shift',.35,'bite','walk',hz)
-    assert.ok(peak.slide<.06&&peak.under<.05,hz+' Hz · '+JSON.stringify(peak))
+  // A restart at 35% of a stride after a 1/6 second stop exposed slipping at
+  // 120 Hz. Half speed at 60 fps can give the same sampling. Compare the same
+  // times, not frame numbers. Keep the four-frame jerk interval at 48 Hz.
+  for(const hz of [48,30,60,120]){
+    count=0
+    peak.under=peak.slide=peak.jerk=0
+    for(const key of Object.keys(worst))delete worst[key]
+    for(const a of names)for(const b of names)if(a!==b){
+      for(const share of game.includes(a)&&game.includes(b)?[.1,.3,.5,.7,.9]:[.3])inspect(a,share,b,null,hz)
+    }
+    for(const a of game)for(const b of game)for(const c of game)if(a!==b&&b!==c)inspect(a,.35,b,c,hz)
+    assert.equal(count,140)
+    t.diagnostic(JSON.stringify({hz,count,peak:hz===48?peak:{under:peak.under,slide:peak.slide},worst}))
+    for(const [k,limit] of Object.entries({under:.05,slide:.06,jerk:.30})){
+      if(k!=='jerk'||hz===48)assert.ok(peak[k]<limit,hz+' Hz '+k+' '+peak[k]+' '+worst[k])
+    }
   }
   p.dispose()
 })

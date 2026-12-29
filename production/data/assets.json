@@ -1135,7 +1135,7 @@
         "technical": true,
         "visual": true,
         "reason": "Rav beholder tyngden, den lyse kjeven og tydelig profil ved 65 px. Bevegelse 3 vant flere stillbilder. Vi velger 4 til vurdering for bedre fotkontakt. Se front, støttann og nakke bakfra på telefon.",
-        "evidence": "Khronos og riggkontroll uten feil. 21 148 trekanter, 37 ledd. Samme spiller, 140 overganger per fil. Største fotglidning 0,02233 i 3 og 0,01738 i 4. Rykkmålet økte fra 0,23987 til 0,24557. Bare voksen i nettleser. Fysisk mobil gjenstår."
+        "evidence": "Khronos og riggkontroll uten feil. 21 148 trekanter, 37 ledd. Samme spiller, 140 overganger per fil. Ved 48 Hz var maksimal fotglidning 0,02233 i 3 og 0,01611 i 4. Rykkmålet økte fra 0,23987 til 0,24557. Bare voksen i nettleser. Fysisk mobil gjenstår."
       }
     },
     {
