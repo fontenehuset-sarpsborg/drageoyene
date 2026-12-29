@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Bruk den tilkoblede Tripo-kontoen først · 29. desember 2026
+
+Eieren ba om at prosjektet bruker den etablerte Tripo-koblingen som standard. ChatGPT og Claude følger [trinn 3](DRAGON_PRODUCTION_STANDARD.md#3-velg-råmodell). En utlogget nettleser sier ingenting om tilgangen gjennom koblingen. Prøv den direkte før du ber eieren logge inn. Kravene til godkjenning, pris og privat lagring gjelder fortsatt. Ingen nye automatiske kjøp er godkjent.
+
 ## Nye 3D-modeller starter i Tripo · 29. desember 2026
 
 Eieren har bestemt at alle nye 3D-modeller skal ha en Tripo-original som utgangspunkt. Ved manglende tilgang venter modellgenereringen. En eksisterende Tripo-original kan fortsatt repareres, rigges, tilpasses, animeres, optimaliseres og kontrolleres i Blender og kode. Tekniske prøver av for eksempel rigg eller ytelse gir ingen ny grunnmodell. Se [trinn 3](DRAGON_PRODUCTION_STANDARD.md#3-velg-råmodell).

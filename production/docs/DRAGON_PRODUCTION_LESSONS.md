@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Bruk Tripo Studio MCP først. En utlogget nettleser sier ingenting om koblingen. Sjekk eiersvar og avtalt pris. Hent samme jobb med ID eller bestillingsnøkkel etter avbrudd.</summary>
+<p>Ved Adult-prøven viste nettleseren innlogging. Den tilkoblede kontoen tok imot fire kontrollerte PNG-filer. Én jobb ble fullført på 108 sekunder og én FBX-eksport ble klar. Faktisk trekk var ikke synlig i koblingen.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Vis like brede silhuetter uten farge i ulik rekkefølge for hver kontrollør. Prøv også de utstrakte profilene. Stillingen kan avsløre alderen uten at ansiktet er lesbart i spill.</summary>
 <p>I den første reviderte rekken bommet begge kontrollørene på alle tre aldrene. Med kortere horn og lavere bue på Young og mer luft i kveilen på Adult sorterte tre nye kontrollører alle tre riktig ved 65 pikslers bredde. Flere trekk, rekkefølgen og kontrollørene endret seg. Prøven gjelder tegninger i visningspositur.</p>
 </details>

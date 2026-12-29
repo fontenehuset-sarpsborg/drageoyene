@@ -2,6 +2,26 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "tripo-connected-account",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "tripo",
+        "tripo kobling",
+        "tilkoblet tripo",
+        "tripo studio mcp",
+        "tripo connector",
+        "idempotency",
+        "bestillingsnøkkel",
+        "dobbeltbestilling",
+        "tripo innlogging",
+        "tripo login"
+      ],
+      "lesson": "Bruk Tripo Studio MCP først. En utlogget nettleser sier ingenting om koblingen. Sjekk eiersvar og avtalt pris. Hent samme jobb med ID eller bestillingsnøkkel etter avbrudd.",
+      "evidence": "Ved Adult-prøven viste nettleseren innlogging. Den tilkoblede kontoen tok imot fire kontrollerte PNG-filer. Én jobb ble fullført på 108 sekunder og én FBX-eksport ble klar. Faktisk trekk var ikke synlig i koblingen.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "serpent-silhouette-order",
       "date": "2026-12-29",
       "kind": "worked",
