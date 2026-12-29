@@ -66,7 +66,13 @@ test('Tripo jobs start with the connector and recover an existing submission', (
   assert.match(step, /eiersvar i Asset Pipeline/)
   for (const query of ['Tripo innlogging', 'Tripo Studio MCP', 'ny Serpent Tripo']) {
     const found = route(query, skills, lessons)
-    assert.ok(found.skills.some((s) => s.name === 'dragon-references'), query)
-    assert.ok(found.lessons.some((l) => l.id === 'tripo-connected-account'), query)
+    assert.ok(
+      found.skills.some((s) => s.name === 'dragon-references'),
+      query,
+    )
+    assert.ok(
+      found.lessons.some((l) => l.id === 'tripo-connected-account'),
+      query,
+    )
   }
 })
