@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Vis like brede silhuetter uten farge i ulik rekkefølge for hver kontrollør. Prøv også de utstrakte profilene. Stillingen kan avsløre alderen uten at ansiktet er lesbart i spill.</summary>
+<p>I den første reviderte rekken bommet begge kontrollørene på alle tre aldrene. Med kortere horn og lavere bue på Young og mer luft i kveilen på Adult sorterte tre nye kontrollører alle tre riktig ved 65 pikslers bredde. Flere trekk, rekkefølgen og kontrollørene endret seg. Prøven gjelder tegninger i visningspositur.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Sjekk høyden på halespissen bakfra mot begge profiler. Fire bilder kan vise ulik positur. Se eierens krav om Tripo for nye 3D-modeller i trinn 3 før bestilling.</summary>
 <p>I to av tre første Serpent-ark satt den gylne halespissen klart lavere bakfra enn i profil ved lik figurhøyde. Dette er en bildekontroll før modellering.</p>
 </details>
