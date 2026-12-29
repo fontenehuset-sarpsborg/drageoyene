@@ -179,3 +179,44 @@ test('Each architecture has its own denominator, six additional shapes and a 100
   assert.equal(progress(mech,registry,{...full,base:71}).percent,99)
   assert.equal(progress(mech,registry,{...full,base:0}).percent,85)
 })
+
+import {revisions,delivered} from '../docs/development-center/pipeline/deliveries.mjs'
+import {spriteReview,orientSprite,missingSpriteB} from '../docs/development-center/pipeline/sprite-review.mjs'
+
+test('Sprite Adult B retains the original, selects its own review and counts only one rig',()=>{
+  const list=revisions.get('sprite/adult'),a=list.find(m=>m.revision===1),b=list.find(m=>m.revision===2)
+  const family=families.find(p=>p.id==='sprite')
+  const c=delivered(catalogue(assets,plans,''))
+  assert.equal(a.clips,0)
+  assert.equal(b.clips,11)
+  assert.equal(b.kind,'trial')
+  assert.equal(b.file.sha256,'4105b67fab28602aaedcd183a4fb3168b8b45bf7a2a2d5dca68b3d0155176f5c')
+  assert.equal(b.file.bytes,1496208)
+  assert.equal(forStage('sprite','adult',c),b)
+  assert.equal(spriteReview(b),'#modell/asset-sprite-adult-966e58ef37a7?v=version-sprite-adult-4105b67fab28-b')
+  for(const other of [a,forStage('sprite','young',c),forStage('sprite','baby',c),forStage('drake','adult',c),forStage('serpent','adult',c)])assert.equal(spriteReview(other),null)
+  const asset='asset-sprite-adult-966e58ef37a7',id='version-sprite-adult-4105b67fab28-b'
+  const version={asset,id,arch:'sprite',age:'adult',files:[{role:'model',hash:b.file.sha256,bytes:b.file.bytes}]}
+  assert.equal(missingSpriteB(asset,id,version),false)
+  for(const wrong of [undefined,{...version,id:'a'},{...version,files:[]},{...version,age:'baby'}])assert.equal(missingSpriteB(asset,id,wrong),true)
+  assert.equal(missingSpriteB(asset,null,version),false)
+  assert.equal(spriteReview({...b,architecture:'drake'}),null)
+  assert.equal(spriteReview({...b,kind:'registry'}),null)
+  const stats=progress(family,c),counts=Object.fromEntries(stats.steps.map(s=>[s.label,s.value]))
+  assert.equal(counts['Rigg i bevegelse'],1)
+  assert.equal(counts.Animasjoner,11)
+  assert.equal(counts.Grunnformer,0)
+  assert.equal(stats.extras,0)
+  assert.equal(stats.percent,33)
+})
+test('The family camera points at the same side of Sprite A and B',()=>{
+  const list=revisions.get('sprite/adult'),a=list.find(m=>m.revision===1),b=list.find(m=>m.revision===2)
+  let angle=0
+  const scene={root:{rotateY(a){angle+=a}}}
+  orientSprite(a,scene)
+  orientSprite(forStage('drake','adult'),scene)
+  orientSprite(forStage('serpent','adult'),scene)
+  assert.equal(angle,0)
+  orientSprite(b,scene)
+  assert.equal(angle,-Math.PI/2)
+})

@@ -1,6 +1,7 @@
 // Asset Pipeline: the list, the import, one model, the comparison and the
 // architectures. Loaded only when one of them is opened.
 import {board} from './board.mjs'
+import {missingSpriteB} from './sprite-review.mjs'
 import {families} from './milestones.mjs'
 import {state,el,fill,tag,head,block,facts,date,choices,multi,field,sheet,said,dial} from '../ui.mjs'
 import {studio,megabytes,isShared,fetchFile,syncBar,quietSync} from '../studio.mjs'
@@ -154,6 +155,7 @@ export function model(params,id){
   const box=page((ws,host)=>{
     const a0=ws.get(id);if(a0?.type!=='asset')return [head('Fant ikke modellen'),el('p',{},'Den kan ligge på en annen enhet. ',el('a',{href:'#lagring'},'Synkroniser'))]
     let versions=versionsFor(ws,id),v=versions.find(x=>x.id===params.get('v'))||versions.at(-1)
+    if(missingSpriteB(id,params.get('v'),v))return [head('Sprite Adult B mangler på denne enheten'),el('p',{},'Synkroniser den private mappen og åpne lenken på nytt. ',el('a',{href:'#lagring'},'Gå til synkronisering'))]
     const s=screen3d(ws,{ready:async(view,errors)=>{
       // The picture in the list follows the newest version.
       const a=ws.get(id);if(!errors[0]&&v===versions.at(-1)&&a&&(!a.thumb||a.thumbOf!==v.id)){const thumb=view.snapshot();if(thumb)await ws.edit(id,{thumb,thumbOf:v.id})}

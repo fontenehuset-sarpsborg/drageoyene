@@ -224,5 +224,19 @@
     "revision": 1,
     "kind": "trial",
     "change": "Grunnmodell uten rigg"
+  },
+  {
+    "arch": "sprite",
+    "stage": "adult",
+    "file": {
+      "sha256": "4105b67fab28602aaedcd183a4fb3168b8b45bf7a2a2d5dca68b3d0155176f5c",
+      "bytes": 1496208
+    },
+    "clips": 11,
+    "label": "Voksen B",
+    "changed": "2026-12-29",
+    "revision": 2,
+    "kind": "trial",
+    "change": "Bevegelig kjeve, mimikk, korrigerte poter og elleve bevegelser."
   }
 ]

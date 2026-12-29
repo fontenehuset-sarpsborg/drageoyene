@@ -9,6 +9,7 @@ import {modelID,viewed,entries,chip,observe} from '../inbox.mjs'
 import {archived} from './history.mjs'
 import {revisions} from './deliveries.mjs'
 import {ages,title,forStage} from './milestones.mjs'
+import {orientSprite,spriteReview,spriteB,spriteCamera} from './sprite-review.mjs'
 import {testLabels} from './classic-proof.mjs'
 
 const actions=[
@@ -52,7 +53,7 @@ export function sketch(p,age,card=false){
   return el('div',{class:'ap-sketch'},frame)
 }
 
-function controls(box,p,state){
+function controls(box,p,state,model){
   const clips=box.clips(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
   const row=el('div',{class:'ap-choices'})
   const sides=p.id==='sprite'?['right','front','left']:['front','right','back']
@@ -61,7 +62,8 @@ function controls(box,p,state){
   const angle=el('select',{'aria-label':'Kameravinkel',onchange:()=>reset()},views.map(([k,n])=>el('option',{value:k},n)))
   function reset(){
     box.view(angle.value)
-    if(angle.value==='threequarter')box.zoom(p.id==='classic'||p.id==='wyvern'?1.12:1.06)
+    if(angle.value==='threequarter'&&spriteB(model))box.restoreCamera(spriteCamera)
+    else if(angle.value==='threequarter')box.zoom(p.id==='classic'||p.id==='wyvern'?1.12:1.06)
   }
   const field=(name,node)=>el('label',{},el('span',{},name),node)
   const bottom=el('div',{class:'ap-playback'})
@@ -86,6 +88,7 @@ function controls(box,p,state){
   if(p.id==='drake'&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
   box.view('threequarter')
   if(state.camera)box.restoreCamera(state.camera)
+  else if(spriteB(model))box.restoreCamera(spriteCamera)
   else{
     const [zoom,x,y]=({classic:[1.30,.10,.08],wyvern:[1.47,.07,-.19],drake:[1.22,.10,.03],serpent:[1.14,.04,.03],sprite:[1.09,0,.04]})[p.id]||[1.14,0,.05]
     box.restoreCamera({...box.camera(),zoom,x,y})
@@ -152,7 +155,9 @@ export function preview(p,initial,request){
       if(p.id==='drake'&&age==='adult'&&m.file.sha256===revisions.get('drake/adult')?.find(r=>r.revision===4)?.file.sha256){
         links.append(button(pair?'Vis bare Bevegelse 4':'Sammenlign med 3',()=>show(age,{compare:pair?undefined:'previous'})))
       }
-      if(m.entry||m.kind==='registry')links.append(el('a',{class:'button',href:'#playground/'+m.id+'@'+m.version},'Test og vurder'))
+      const review=spriteReview(m)
+      if(review)links.append(el('a',{class:'button',href:review},'Test og vurder'))
+      else if(m.entry||m.kind==='registry')links.append(el('a',{class:'button',href:'#playground/'+m.id+'@'+m.version},'Test og vurder'))
       else if(m.kind==='trial')links.append(button('Kommenter prøven',()=>{const box=document.querySelector('main>details.ideas');if(box){box.open=true;box.scrollIntoView({block:'center'})}}))
     }
     if(!m){fallback('Stilreferanse · '+ages[age]+' har ingen 3D-modell ennå.');return}
@@ -185,6 +190,8 @@ export function preview(p,initial,request){
       owner=box
       const screen=el('div',{class:'screen',style:'visibility:hidden'},box.el)
       stage.prepend(screen)
+      orientSprite(m,opened)
+      orientSprite(second,paired)
       const panes=[{source:{type:'file',...opened},name:pair?m.label:second?ages[age]:'',rigHash:m.file.sha256}]
       if(paired)panes.push({source:{type:'file',...paired},name:pair?second.label:ages[other],rigHash:second.file.sha256})
       const wrong=box.show(panes,{syncPhase:true})
@@ -192,7 +199,7 @@ export function preview(p,initial,request){
       if(wrong.length)throw Error('3D')
       box.settings({light:'game',background:'dark',textures:true,ground:true,same:true,wireframe:false,box:false,bones:false,projection:'perspective'})
       box.el.querySelector('canvas')?.setAttribute('aria-label',label+' i 3D')
-      fill(tools,controls(box,p,hold))
+      fill(tools,controls(box,p,hold,m))
       timer=setTimeout(()=>{
         if(!active()||document.hidden)return
         close();fill(stage,cover);fill(tools);fallback('Ingen 3D-bilde ennå. Prøv på nytt eller velg en annen alder.',m)
