@@ -2,6 +2,42 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "sprite-adult-wing-clearance",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": ["sprite", "flitling", "vingeflik", "vingeslag", "vingekryss", "wing collision", "svev"],
+      "lesson": "Kontroller nedre vingeflik mot låret både i svev og under slag. Mål hvilefeil for seg. La fliken følge brystfestet med et mindre utslag og kontroller så ytterkanten i den eksporterte filen.",
+      "evidence": "Sprite Adult B. Første prøve ga 63 kryss i hvile og nye kryss i 48 av 711 stillinger. Etter justert flik, vingekant og hvileflate fant vi null i begge prøvene. Et forskjøvet vingepunkt på en kontrollkopi ga 28 kryss. Testen dekker de målte stillingene.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "drake-stop-restart",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["drake", "fotglidning", "rask omstart", "foot sliding", "120 Hz", "halv fart"],
+      "lesson": "Prøv gange, en kort stopp og ny gange med ulike tidssteg. Gi en fastlåst pote et steg før den dras langs bakken. La hvert bein gjenoppta sin egen rytme.",
+      "evidence": "Rav ved 120 Hz. Maksimal glidning i 140 bytter gikk fra 0,15532 til 0,02997 etter retting i avspilleren. Ved 60 Hz steg den fra 0,03002 til 0,03029. Begge versjoner under 0,06 ved 30, 48, 60 og 120 Hz. Simulert tid, ingen telefonmåling. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "drake-interrupted-bite",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "drake",
+        "avbrutt bitt",
+        "kjeve",
+        "fotglidning",
+        "overgang",
+        "interrupted bite",
+        "drake adult",
+        "bevegelse 4"
+      ],
+      "lesson": "Ved avbrutt bitt, start overgangen fra siste synlige stilling. Prøv nytt avbrudd før overgangen er ferdig. Sammenlign begge versjoner i samme avspiller.",
+      "evidence": "Rav voksen, Bevegelse 4. Ved avbrudd etter 0,64 s til hvile eller gange gikk største kjevesteg fra 4,67° i den tidligere prøveavspilleren til 2,41° ved 60 Hz. I samme nye avspiller var største målte fotglidning 0,02233 for 3 og 0,01611 for 4 i 140 bytter per fil ved 48 Hz. Rykkmålet økte litt. Se qa/drake-player.test.mjs. Ingen telefonmåling.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "tripo-private-delivery",
       "date": "2026-12-29",
       "kind": "worked",

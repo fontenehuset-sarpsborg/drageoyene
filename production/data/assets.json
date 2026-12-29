@@ -1063,6 +1063,82 @@
       }
     },
     {
+      "id": "drake-adult-base",
+      "version": 1,
+      "status": "draft",
+      "architecture": "drake",
+      "family": "quadruped-winged",
+      "stage": "adult",
+      "variant": "base",
+      "length": 6,
+      "file": {
+        "sha256": "b0fbafdecf83b5ea1b5a8cbd4cdb7cab3783f87386a888e957e2764f5a80ab38",
+        "bytes": 1463496
+      },
+      "source": {
+        "sha256": "d8633a9729392973d25999682b0ef884efb8ef86f714e258f56cc36a407634d1"
+      },
+      "origin": "Tripo, from our own reference pictures",
+      "licence": "To be confirmed with the terms of the owner’s Tripo plan",
+      "triangles": 21148,
+      "walkSpeed": 0.6591,
+      "clips": [
+        {
+          "name": "idle",
+          "seconds": 6,
+          "loop": true
+        },
+        {
+          "name": "shift",
+          "seconds": 4,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "seconds": 1.6667,
+          "loop": true
+        },
+        {
+          "name": "lift",
+          "seconds": 5,
+          "loop": true
+        },
+        {
+          "name": "neck",
+          "seconds": 5,
+          "loop": true
+        },
+        {
+          "name": "bite",
+          "seconds": 1.6667,
+          "loop": false,
+          "hitAt": 0.485
+        },
+        {
+          "name": "gape",
+          "seconds": 2.5,
+          "loop": true
+        },
+        {
+          "name": "tail",
+          "seconds": 5,
+          "loop": true
+        }
+      ],
+      "review": {
+        "key": "drake-adult-base@1",
+        "sha256": "b0fbafdecf83b5ea1b5a8cbd4cdb7cab3783f87386a888e957e2764f5a80ab38",
+        "author": "Claude",
+        "reviewer": "Codex · uavhengig modellkontroll",
+        "status": "approved",
+        "attempts": 1,
+        "technical": true,
+        "visual": true,
+        "reason": "Rav beholder tyngden, den lyse kjeven og tydelig profil ved 65 px. Bevegelse 3 vant flere stillbilder. Vi velger 4 til vurdering for bedre fotkontakt. Se front, støttann og nakke bakfra på telefon.",
+        "evidence": "Khronos og riggkontroll uten feil. 21 148 trekanter, 37 ledd. Samme spiller, 140 overganger per fil. Ved 48 Hz var maksimal fotglidning 0,02233 i 3 og 0,01611 i 4. Rykkmålet økte fra 0,23987 til 0,24557. Bare voksen i nettleser. Fysisk mobil gjenstår."
+      }
+    },
+    {
       "id": "strider-adult-base",
       "version": 1,
       "status": "draft",

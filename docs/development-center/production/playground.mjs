@@ -1,3 +1,4 @@
+import {revisions} from '../pipeline/deliveries.mjs'
 import {isClassic,classicTabs} from './classic-tabs.mjs'
 import {el,fill,field,choices,player,tag} from '../ui.mjs'
 import {openModelFile,studio,connection,lockedConnection,openConnection,syncBar} from '../studio.mjs'
@@ -7,7 +8,7 @@ import {approvalPanel} from '../labs/approval-panel.mjs'
 import {validReview} from './review.mjs'
 import {readCatalogue,route,key,title,register,matches,matchesAsset} from './registry.mjs'
 
-const moves={idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',takeoff:'Avgang',hover:'Sveving',flight:'Flyging',glide:'Gliding',landing:'Landing',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
+const moves={shift:'Vektskifte',lift:'Poteløft',neck:'Nakkebevegelse',gape:'Gap',tail:'Haleslag',idle:'Hvile',walk:'Gå',bite:'Bitt',flap:'Vingeslag',takeoff:'Avgang',hover:'Sveving',flight:'Flyging',glide:'Gliding',landing:'Landing',strike:'Angrep',curious:'Nysgjerrig',startle:'Skvetter'}
 const labelFor=n=>Object.hasOwn(moves,n)?moves[n]:n
 const button=(label,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},label)
 const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>choose(list.find(m=>key(m)===e.target.value))},
@@ -15,7 +16,7 @@ const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>c
 
 // Show an AI result separately from private history. The regular owner buttons
 // stay available as an override and only appear automatically after an owner action.
-function automatic(m,buttons){
+function automatic(m,buttons,release){
   const r=validReview(m)?m.review:null,parked=r?.status==='parked'
   return [
     el('p',{},r?tag(parked?'blocked':'actual',parked?'Parkert etter tre forsøk':'AI-godkjent'):tag('review','Til AI-kontroll')),
@@ -23,7 +24,7 @@ function automatic(m,buttons){
     el('p',{class:'fine'},'Ditt ja til denne versjonen er nødvendig før den brukes som grunnlag for andre assets.'),
     r&&el('p',{class:'fine'},'Vurdert av ',r.reviewer,' · Forsøk ',r.attempts,' av 3'),
     r&&el('details',{},el('summary',{},'Grunnlag for vurderingen'),el('p',{},r.evidence)),
-    el('details',{class:'rig-override'},el('summary',{},r?'Overstyr vurderingen':'Gi en egen vurdering'),
+    el('details',{class:'rig-override'},el('summary',{},release?.registryVersion?'Gi ditt svar på '+release.label:r?'Overstyr vurderingen':'Gi en egen vurdering'),
       el('p',{class:'fine'},'Ditt valg gjelder denne utgaven. Ved endringsønsker lagres bevegelsen og tidspunktet med kommentaren.'),buttons),
   ]
 }
@@ -116,6 +117,8 @@ export function playground(q,id){
       fill(page,el('h1',{},'Playground'),el('p',{},'Versjonen finnes ikke i den aktive oversikten.'),el('a',{href:'#factory'},'Velg fra Dragon Factory'))
       return
     }
+    const release=revisions.get(m.architecture+'/'+m.stage)?.find(r=>r.kind==='registry'&&r.version===m.version&&r.id===m.id&&r.file.sha256===m.file.sha256)
+    const display=release?.registryVersion?title(m)+' · '+release.label:title(m)
     const versions=all.slice().sort((a,b)=>a.label.localeCompare(b.label,'nb')||b.version-a.version)
     const alternatives=versions.filter(x=>x!==m).sort((a,b)=>Number(b.id===m.id)-Number(a.id===m.id))
     const previous=alternatives.find(x=>x.id===m.id&&x.version<m.version)
@@ -229,7 +232,7 @@ export function playground(q,id){
           if(!available.length)throw Error('Modellen har ingen bevegelser.')
           reset()
           if(!pose)select(available[0])
-          const titleText=el('div',{class:'rig-title'},el('strong',{},other?'Felles tidslinje':title(m)),pct)
+          const titleText=el('div',{class:'rig-title'},el('strong',{},other?'Felles tidslinje':display),pct)
           const showPaint=textures=>{
             box.settings({textures})
             tail?.sync()
@@ -267,8 +270,8 @@ export function playground(q,id){
             return matches(saved,model)&&saved.asset===v.asset&&matchesAsset(ws.get(v.asset),model)
           })&&!host.querySelector('.viewnote')?.textContent
           const review=approvalPanel(ws,assetLab,{reviewOnly:true,context,guard,only:v=>v.id===version.id,
-            automatic:buttons=>automatic(m,buttons),no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Ta opp igjen'})
-          fill(answer,el('h2',{},title(m)),
+            automatic:buttons=>automatic(m,buttons,release),no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Ta opp igjen'})
+          fill(answer,el('h2',{},display),
             ws.driver==='memory'&&el('p',{class:'notice'},'Midlertidig lagring. Svaret forsvinner når siden lukkes.'),
             review,el('a',{href:'#modell/'+version.asset+'?v='+version.id},'Se teknisk kontroll og historikk ›'))
         }catch(e){

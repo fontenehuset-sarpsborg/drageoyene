@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Voksen Drake · 29. desember 2026
+
+Eieren ba ChatGPT ta over Drake fra Claude og vurdere modellen mot stilarket. ChatGPT beholdt den vingeløse Tripo-kroppen som prøve, valgte Bevegelse 4 til [vurdering](DRAKE_ADULT.md) og bevarte 3 til sammenligning. Bare vingekravet er tatt bort for denne arkitekturen. Registrering er ingen godkjenning for å lage andre ressurser.
+
 ## Serpent Adult A1 · 29. desember 2026
 
 Eieren presiserte at «Godkjent» i Studio for Serpent Adult A1 bare gir klarsignal til å arbeide videre på samme modell. Svaret gir ingen tillatelse til å bruke den som grunnlag for andre ressurser, publisere den, integrere den eller gjøre kjøp. Modellen er ikke godkjent som spillklar.
