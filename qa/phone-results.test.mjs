@@ -66,3 +66,13 @@ test('An accepted phone test only completes the matching asset version',()=>{
     assert.ok(progress(family,{current},undefined,true).percent<100)
   }
 })
+test('An inaccessible blob does not replace the file or obstruct the other family',async()=>{
+  const head={files:new Map([[pathFor('classic'),'gone']])}
+  const tree=[]
+  const missing=status=>({blob:async()=>{throw Object.assign(new Error('fetch failed'),{status})}})
+  const read=async()=>({classic:[sample('classic')],wyvern:[sample('wyvern')]})
+  const {issues}=await prepareTests(head,missing(404),tree,read)
+  assert.equal(issues,1)
+  assert.deepEqual(tree.map(e=>e.path),[pathFor('wyvern')])
+  await assert.rejects(prepareTests(head,missing(429),[],read),{status:429})
+})

@@ -51,12 +51,12 @@ const details=async(p,family,report)=>{
   const git=hub(),errors=[]
   git.seedFile('README.md',Buffer.from('Shared private workspace'))
   let concurrent,forced=false
-  async function open(seed){
+  async function open(seed,project=true){
     const context=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true})
     await context.route('**/*',async route=>{
       const req=route.request(),url=req.url()
       if(url===base+'fixture.html')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>fixture</title>'})
-      if(url===base+'data.json'){
+      if(project&&url===base+'data.json'){
         const data=await (await route.fetch()).json()
         data.references.repo='test/refs'
         return route.fulfill({json:data})
@@ -105,6 +105,11 @@ const details=async(p,family,report)=>{
   try{
     const now=Date.now()-60000
     const original={classic:sample('classic',60,now),wyvern:sample('wyvern',59,now+1000)}
+    const unrelated=await open(Object.values(original),false)
+    await unrelated.waitForFunction(async()=> (await import('./studio.mjs')).auto.state==='done')
+    assert.ok(![...git.files().keys()].some(f=>f.startsWith('measurements/')))
+    await unrelated.context().close()
+    console.log('PASS other private folder receives no measurements')
     const phone=await open(Object.values(original))
     for(const family of families){
       await details(phone,family,original[family])
@@ -154,6 +159,13 @@ const details=async(p,family,report)=>{
     assert.equal(read(git,'classic').reports.length,2)
     assert.equal(read(git,'wyvern').reports.length,3)
     assert.equal(git.files().get('notes/claude.md'),concurrent)
+    // Two tabs may commit different reports in the same millisecond.
+    const pending=await remote.evaluate(async rows=>{
+      const {proof,savedTests}=await import('./pipeline/classic-proof.mjs')
+      for(const row of rows)await proof(row)
+      return (await savedTests()).classic.map(r=>r.clips[0].frames).sort()
+    },[sample('classic',59,now),sample('classic',60,now),sample('classic',58,now+1)])
+    assert.deepEqual(pending,[580,590,600])
     assert.equal(forced,false)
     assert.deepEqual(errors,[])
     console.log('PASS new result on return, second device, per-clip metrics and 320/390 px layouts')
