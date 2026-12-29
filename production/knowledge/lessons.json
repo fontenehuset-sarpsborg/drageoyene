@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "check-whole-horn-rim",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["Wyvern", "Classic", "Månesigd", "horn", "dele", "tilpasning", "overføre", "transfer"],
+      "lesson": "Prøv en delt hornform på hver alder. Mål hele randen nederst ved korteste valg, selv når midten sitter inne. Kontroller også åpningen mellom spissene forfra.",
+      "evidence": "Månesigd fra Classic viste en del av bunnkanten på Baby og voksen Wyvern. Et dypere feste løste det i prøven med tre aldre, tre kroppsformer og tre høyder. Se docs/PART_FITTING.md.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "wyvern-part-materials",
       "date": "2026-12-29",
       "kind": "worked",

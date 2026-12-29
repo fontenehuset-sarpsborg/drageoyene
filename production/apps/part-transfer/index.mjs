@@ -3,7 +3,9 @@
 import { design } from '../classic-horns/designs.mjs'
 import { sculpt } from '../classic-horns/sculpt.mjs'
 
-const source = sculpt(design('moon'))
+const spec = design('moon')
+const source = sculpt(spec)
+const [forward, up] = spec.path[0]
 const cap = source.triangles[2]
 const tip = source.tips[0].tip
 const span = source.tips[0].ring.length
@@ -32,16 +34,18 @@ export function transferHorn(id, { origin, angle, depth, height, width }) {
     !Array.isArray(origin) ||
     origin.length !== 2 ||
     ![...origin, angle, depth, height, width].every(Number.isFinite) ||
-    Math.min(depth, height, width) <= 0
+    // Dimensions are fractions of standing height, like the target bind pose.
+    Math.min(depth, height, width) < 1e-4 ||
+    Math.max(depth, height, width, Math.abs(origin[0]), Math.abs(origin[1])) > 2 ||
+    Math.abs(angle) > Math.PI
   )
     throw new RangeError('Expected a measured horn fit')
   const c = Math.cos(angle)
   const s = Math.sin(angle)
-  const collar = design(id).path[0]
   const halves = [1, -1].map((side) => {
     const vertices = ordered.map((v) => {
-      const x = (v.x - collar[0]) * depth
-      const y = (v.y - collar[1]) * height
+      const x = (v.x - forward) * depth
+      const y = (v.y - up) * height
       return [origin[0] + c * x + s * y, origin[1] + c * y - s * x, side * v.z * width]
     })
     return { side, vertices, triangles: (side === 1 ? outward : reflected).slice() }
