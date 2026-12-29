@@ -88,6 +88,26 @@ test('interruption starts from the visible jaw even during an earlier blend, see
   p.dispose()
 })
 
+test('a planted paw takes a recovery step before being dragged beyond reach',()=>{
+  // The fixture has no authored leg swing. It forces the solver to release a
+  // planted paw on its own, even if the resumed clip does not lift it in time.
+  for(const hz of [30,48,60,120]){
+    const {root,clips}=fixture(),p=drakePlayer(T,root,clips,amber)
+    const hock=root.getObjectByName('hockR'),pos=new T.Vector3()
+    p.play('walk',1,false)
+    for(let n=1;n<=hz/6;n++)p.play('idle',n/hz)
+    let lift=0
+    for(let n=1;n<=2*hz;n++){
+      p.play('walk',n/hz)
+      hock.getWorldPosition(pos)
+      lift=Math.max(lift,pos.y)
+    }
+    assert.ok(lift>.05,'missing recovery step at '+hz+' Hz')
+    assert.ok(pos.length()<.002,'foot failed to rejoin clip at '+hz+' Hz')
+    p.dispose()
+  }
+})
+
 // DRAKE_GLB=<private amber file> node --test qa/drake-player.test.mjs
 // GLTFLoader reads the actual clip, skin and joints. No GPU or image decode here.
 async function openFile(path){
@@ -107,7 +127,7 @@ async function openFile(path){
   }
 }
 
-test('private Drake · interrupted bite and 140 clip changes with paw contact', {skip:!process.env.DRAKE_GLB},async t=>{
+test('private Drake · interrupted bite, 140 clip changes and fast restarts', {skip:!process.env.DRAKE_GLB},async t=>{
   const {root,clips,mesh,hash}=await openFile(process.env.DRAKE_GLB),p=drakePlayer(T,root,clips,hash)
   const jaw=root.getObjectByName('jaw')
   for(const next of ['idle','walk']){
@@ -140,19 +160,20 @@ test('private Drake · interrupted bite and 140 clip changes with paw contact', 
   const home=soles.map(ids=>ids.reduce((s,i)=>s+positions.getY(selected[i]),0)/ids.length)
   const game=['idle','shift','walk','bite'],names=[...game,'lift','neck','gape','tail']
   assert.deepEqual(clips.map(c=>c.name).sort(),[...names].sort())
-  const dt=1/48,peak={under:0,slide:0,jerk:0},worst={}
+  const peak={under:0,slide:0,jerk:0},worst={}
   function measure(key,n,scenario){
     if(n>peak[key]){peak[key]=n;worst[key]=scenario}
   }
   let count=0
-  function inspect(a,share,b,c){
+  function inspect(a,share,b,c,hz=48){
+    const dt=1/hz,turn=hz/6,pre=Math.round(hz/16)
     count++
     const start=share*clips.find(x=>x.name===a).duration,scenario=[a,share,b,c].filter(Boolean).join(' ')
     let travel=0
     const frames=[],anchor=[]
-    for(let n=-3;n<=58;n++){
-      if(n<=0)p.play(a,start+n*dt,n!==-3)
-      else if(c&&n>8)p.play(c,(n-8)*dt)
+    for(let n=-pre;n<=Math.round(58*hz/48);n++){
+      if(n<=0)p.play(a,start+n*dt,n!==-pre)
+      else if(c&&n>turn)p.play(c,(n-turn)*dt)
       else p.play(b,n*dt)
       travel+=p.travel*dt
       const points=selected.map(i=>{
@@ -160,7 +181,7 @@ test('private Drake · interrupted bite and 140 clip changes with paw contact', 
         v.x+=travel
         return v
       })
-      frames.push(points)
+      if(hz===48)frames.push(points)
       if(frames.length>4){
         const m=frames.at(-3),first=frames.shift()
         for(const [i,v] of points.entries()){
@@ -187,5 +208,15 @@ test('private Drake · interrupted bite and 140 clip changes with paw contact', 
   assert.equal(count,140)
   t.diagnostic(JSON.stringify({count,peak,worst}))
   for(const [k,limit] of Object.entries({under:.05,slide:.06,jerk:.30}))assert.ok(peak[k]<limit,k+' '+peak[k]+' '+worst[k])
+  // 35% into a stride, a 1/6 second stop and a restart exposed slipping
+  // at 120 Hz. Half speed on a 60 Hz display can give the same sampling.
+  // Keep the four-frame jerk measurement at its original time interval.
+  for(const hz of [30,60,120]){
+    peak.under=peak.slide=0
+    inspect('walk',.35,'idle','walk',hz)
+    inspect('walk',.35,'shift','walk',hz)
+    inspect('shift',.35,'bite','walk',hz)
+    assert.ok(peak.slide<.06&&peak.under<.05,hz+' Hz · '+JSON.stringify(peak))
+  }
   p.dispose()
 })

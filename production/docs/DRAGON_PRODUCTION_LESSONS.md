@@ -5,8 +5,13 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Fallgruve · Prøv gange, en kort stopp og ny gange med ulike tidssteg. Gi en fastlåst pote et steg før den dras langs bakken. La hvert bein gjenoppta sin egen rytme.</summary>
+<p>Rav ved 120 Hz. Maksimal glidning i 140 bytter gikk fra 0,15532 til 0,02997 etter retting i avspilleren. Ved 60 Hz steg den fra 0,03002 til 0,03029. Begge versjoner under 0,06 ved 30, 48, 60 og 120 Hz. Simulert tid, ingen telefonmåling. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Ved avbrutt bitt, start overgangen fra siste synlige stilling. Prøv nytt avbrudd før overgangen er ferdig. Sammenlign begge versjoner i samme avspiller.</summary>
-<p>Rav voksen, Bevegelse 4. Ved avbrudd etter 0,64 s til hvile eller gange gikk største kjevesteg fra 4,67° i den tidligere prøveavspilleren til 2,41° ved 60 Hz. I samme nye avspiller var største målte fotglidning 0,02233 for 3 og 0,01738 for 4 i 140 bytter per fil. Rykkmålet økte litt. Se qa/drake-player.test.mjs. Ingen telefonmåling.</p>
+<p>Rav voksen, Bevegelse 4. Ved avbrudd etter 0,64 s til hvile eller gange gikk største kjevesteg fra 4,67° i den tidligere prøveavspilleren til 2,41° ved 60 Hz. I samme nye avspiller var største målte fotglidning 0,02233 for 3 og 0,01611 for 4 i 140 bytter per fil ved 48 Hz. Rykkmålet økte litt. Se qa/drake-player.test.mjs. Ingen telefonmåling.</p>
 </details>
 
 <details>
@@ -77,6 +82,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 <details>
 <summary>2026-12-29 · Fallgruve · Bytt til hvile med åpen munn. Sammenlign kjeven og innsiden av munnen i aller første bilde med uavbrutt bitt.</summary>
 <p>Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. I avbruddsprøven ved 31 prosent gikk alle kjevevinklene til null på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Virket · Sammenlign bittet i nærbilde og i helfigur ved spillstørrelse før du øker kjevevinkelen.</summary>
+<p>På Serpent Adult J01 med 65 px høy figur var den største synlige tykkelsen av det mørke munnmaterialet i én loddrett bildesøyle ca. 0,97 px ved 12° i bilde 219 og 0,65 px ved 5° i bilde 245. Én kamerabane i Blender. Ingen fysisk mobiltest eller ny terskel.</p>
 </details>
 
 <details>

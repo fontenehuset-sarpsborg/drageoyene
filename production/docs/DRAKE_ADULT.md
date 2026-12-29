@@ -15,14 +15,29 @@ Målet er å vurdere Rav fra kandidat 5 mot tegningen og Bevegelse 3 på samme s
 
 | Prøve | Bevegelse 3 | Bevegelse 4 |
 | --- | ---: | ---: |
-| Største glidning i modellens enheter, kroppslengde 6 | 0,02233 | 0,01738 |
-| Største avvik under bakken med den samme målemetoden | 0,00813 | 0,00549 |
+| Største glidning i modellens enheter, kroppslengde 6 | 0,02233 | 0,01611 |
+| Største avvik under bakken med den samme målemetoden | 0,00397 | 0,00549 |
 | Største andre differanse i målepunktene, fire bilder | 0,23987 | 0,24557 |
 | Avbrutt bitt ved 0,64 sekunder, største kjevesteg ved 60 Hz | 2,407° | 2,407° |
 
 Begge filer fikk samme avspiller og 140 overganger hver ved 48 Hz. Glidningen er målt ved potekontakt med kompensasjon for farten. Avbruddsprøven ved 60 Hz er separat. I tidligere prøveavspiller var største kjevesteg på Bevegelse 4 cirka 4,67°. Avspillerendringen kom begge utgaver til gode. Blikk og blunk er kalibrert for disse to filene i Studio. De åtte klippene og kjeven ligger i GLB-en.
 
 En uavhengig kontrollør valgte Bevegelse 3 i fire av seks blandede bilderekker og fant ingen klar forskjell i de to andre. Den oppreiste holdningen i 3 gir et fyldigere bryst. 4 er valgt til vurdering for mindre glidning og tydeligere løft av bakfoten. Nesehornet, den lyse kjeven, brystet og de brede potene gjør kroppen gjenkjennelig. Profilen fungerer ved 65 piksler. Se særlig på det strenge blikket rett forfra, støttannen og nakkeplatene bakfra. Ingen ny grunnmodell anbefales nå.
+
+### Korte stopp og rask start
+
+En ekstra kontroll avslørte at høyre bakpote kunne gli etter en rask omstart ved 120 Hz. Det tilsvarer også halv fart ved 60 bilder i sekundet. Vi stoppet 35 prosent inn i gangsyklusen, ventet et sjettedels sekund og startet igjen. Det gamle steget låste poten til beinet var fullt strukket. Nå får den ta et eget steg når den når grensen, og hvert bein går tilbake til klippet uavhengig. En justering i høyden alene utløser ikke et nytt steg.
+
+Maksimal glidning i de samme 140 overgangene ved fire tidssteg, i modellens enheter, målt i kode på faktiske filer. Det er ingen måling av telefonens bildefrekvens.
+
+| Tidssteg | 3 etter retting | 4 før retting | 4 etter retting |
+| --- | ---: | ---: | ---: |
+| 30 Hz | 0,05036 | 0,05058 | 0,05058 |
+| 48 Hz | 0,02233 | 0,01738 | 0,01611 |
+| 60 Hz | 0,03015 | 0,03002 | 0,03029 |
+| 120 Hz | 0,02924 | 0,15532 | 0,02997 |
+
+Det lille utslaget ved 60 Hz og forskjellen mellom 3 og 4 ved 30 Hz er beholdt i tallene. Alle prøvene etter retting er under 0,06. Avviket under bakken er minst i 3 ved 48 Hz. Gjenta med 30, 48, 60 og 120 tidssteg per sekund, samme andel av klippet og samme tid før andre avbrudd. Testen uten modell har et bein uten eget løft som skal ta et steg og finne tilbake til startposisjonen. Begge testene feilet på den gamle spilleren.
 
 ## Gjenta kontrollen
 

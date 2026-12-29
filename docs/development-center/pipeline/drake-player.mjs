@@ -118,7 +118,15 @@ export function drakePlayer(T, root, clips, rigHash) {
     let busy = legs.some((l) => l.step >= 0)
     for (const l of legs) {
       const p = at(l.end)
-      const down = p.y < l.ground + 0.012 && !(now === 'walk' && fade >= 1 && !l.off.lengthSq())
+      // Once a foot has rejoined the clip, do not lock it again just because
+      // another leg is still recovering. Each corrective step must finish.
+      if (fade >= 1 && l.step < 0 && l.off.lengthSq() < 1e-6) {
+        l.off.set(0, 0, 0)
+        l.last.copy(p)
+        l.stood = p.y < l.ground + 0.04
+        continue
+      }
+      const down = p.y < l.ground + 0.012
       if (l.step < 0 && l.stood) {
         // Keep the paw over the point on the ground it stood on last frame.
         l.off.copy(l.last).sub(p)
@@ -127,21 +135,17 @@ export function drakePlayer(T, root, clips, rigHash) {
       }
       if (l.step < 0 && l.stood && l.off.lengthSq() > 1e-10) {
         const swing = !down && now === 'walk' && travel > WALK_SPEED * 0.5,
-          far = l.off.length()
+          // Vertical compensation alone is not a reason to take a step.
+          far = Math.hypot(l.off.x, l.off.z)
         const long = at(l.top).distanceTo(p.clone().add(l.off)) > (l.l1 + l.l2) * 0.998
-        if (swing) {
+        // Usually wait for the next swing. A restarted walk can put the
+        // planted foot beyond reach before then, so let it step early.
+        if (swing || (far > NEAR && ((!busy && now !== 'walk') || long))) {
           l.step = 0
-          l.quiet = true
           l.from.copy(p).add(l.off)
-        } // the movement lifts it anyway
-        else if (far > NEAR && (!busy || long) && now !== 'walk') {
-          l.step = 0
-          l.quiet = false
-          l.from.copy(p).add(l.off)
-          busy = true
+          if (!swing) busy = true
         } else if (far <= NEAR && fade >= 1) l.off.multiplyScalar(Math.exp(-dt * 9))
       }
-      if (l.step > 0.2 && l.quiet && down) l.step = -1 // the movement has set it down: what is left waits for the next lift
       if (l.step >= 0) {
         l.step += dt / STEP
         const k = smooth(l.step)
