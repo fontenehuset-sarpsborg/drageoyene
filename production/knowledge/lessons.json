@@ -5,7 +5,17 @@
       "id": "turnaround-tail-elevation",
       "date": "2026-12-29",
       "kind": "trap",
-      "words": ["serpent", "tripo", "ny modell", "nye modeller", "ny 3d", "nye 3d", "modellering", "halespiss", "fire vinkler"],
+      "words": [
+        "serpent",
+        "tripo",
+        "ny modell",
+        "nye modeller",
+        "ny 3d",
+        "nye 3d",
+        "modellering",
+        "halespiss",
+        "fire vinkler"
+      ],
       "lesson": "Sjekk høyden på halespissen bakfra mot begge profiler. Fire bilder kan vise ulik positur. Se eierens krav om Tripo for nye 3D-modeller i trinn 3 før bestilling.",
       "evidence": "I to av tre første Serpent-ark satt den gylne halespissen klart lavere bakfra enn i profil ved lik figurhøyde. Dette er en bildekontroll før modellering.",
       "lives": "dragon-references"
