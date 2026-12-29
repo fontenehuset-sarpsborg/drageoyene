@@ -25,6 +25,7 @@ test('both modelling workflows lead to the current standard', () => {
   }
 })
 for (const [id, no, en] of [
+  ['tripo-connected-account', 'Bruk Tripo-koblingen', 'Tripo connector recovery'],
   ['serpent-silhouette-order', 'Serpent aldersprøve', 'Serpent silhouette age test'],
   ['shape-the-reference-first', 'Avklar proporsjonene på én figur', 'Set head shape before reference views'],
   ['redraw-a-wrong-shape', 'Tegn om halefinnen med feil omriss', 'Redraw the bent tail fin'],
@@ -53,3 +54,19 @@ for (const [id, no, en] of [
       )
   })
 }
+
+test('Tripo jobs start with the connector and recover an existing submission', () => {
+  const step = readFileSync(production + '/docs/DRAGON_PRODUCTION_STANDARD.md', 'utf8')
+    .split('### 3. Velg råmodell')[1]
+    ?.split('### 4.')[0]
+  assert.ok(step)
+  assert.match(step, /Tripo Studio MCP/)
+  assert.match(step, /tripo_get_model_task_by_idempotency_key/)
+  assert.match(step, /øvre grense/)
+  assert.match(step, /eiersvar i Asset Pipeline/)
+  for (const query of ['Tripo innlogging', 'Tripo Studio MCP', 'ny Serpent Tripo']) {
+    const found = route(query, skills, lessons)
+    assert.ok(found.skills.some((s) => s.name === 'dragon-references'), query)
+    assert.ok(found.lessons.some((l) => l.id === 'tripo-connected-account'), query)
+  }
+})

@@ -41,6 +41,8 @@ Put your picture and the sheet side by side at the same angle. Let somebody who 
 
 All new 3D models start in Tripo. Wait if Tripo is unavailable. Verify the exact reference version and contents against a current owner response in Asset Pipeline. Check separate approval of the paid step. Keep edits to Tripo originals and technical tests distinct from new model generation under step 3 of the shared standard.
 
+Use the connected Tripo Studio MCP account first. A signed-out browser says nothing about connector access. Follow [step 3](../../../production/docs/DRAGON_PRODUCTION_STANDARD.md#3-velg-råmodell) for cost verification, duplicate checks and recovery. Keep the same private idempotency key for a single intent. Resume an uncertain submission by task ID or by key. A download failure never calls for a second generation.
+
 - Always from the four pictures. Text alone gave the first Titan the wrong body and dull colours. Words like stone and sandstone made it grey.
 - Use Classic 2.3 as a starting point for a new Classic candidate. Smart Mesh, Game Mode and a 4K texture master. Verify available combinations, export format, plan terms and quoted total for the actual job. No charge is authorized by a reference review.
 - Count actual quads and triangles in the source before conversion. Inspect both bare wing membranes for holes and check the fit at the shoulder. Compare against the previous version at the same size and angle with and without paint.
@@ -50,6 +52,6 @@ All new 3D models start in Tripo. Wait if Tripo is unavailable. Verify the exact
 1. Prefer FBX with embedded textures for inspection. Keep the original private. Test a separate GLB in the actual viewer.
 2. Put it in front of the owner: `node studio/development-center/deliver.mjs <private clone> < order.json`, then push the private repository. The fields are listed at the top of the script.
 3. The download address is a secret for as long as it lasts, about a day. Never print, log or commit it.
-4. Tripo's file servers refuse some AI workspaces. Do not work around that. The owner fetches the file with one tap.
+4. Try the existing export through the authorized download path. If the file server refuses access, respect that boundary and offer the owner the private delivery. Renew a link with the existing export ID.
 
 Next: `dragon-rigging`.

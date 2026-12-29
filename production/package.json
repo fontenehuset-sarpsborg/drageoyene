@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "npm run lint && npm run types && npm run boundaries && npm test && npm run skills -- --check && npm run handover",
+    "check": "npm run skills -- --write && npm run brief -- 'Tripo-koblingen' && npm run brief -- 'Tripo connector recovery' && npm run brief -- 'ny Serpent Tripo' && npm run lint && npm run types && npm run boundaries && npm test && npm run skills -- --check && npm run handover",
     "lint": "biome check .",
     "format": "biome check --write .",
     "types": "tsc --noEmit",
