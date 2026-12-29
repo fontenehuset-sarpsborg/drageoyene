@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "serpent-silhouette-order",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": ["serpent", "silhuett", "aldersprøve", "silhouette", "age test", "aldersforskjell"],
+      "lesson": "Vis like brede silhuetter uten farge i ulik rekkefølge for hver kontrollør. Prøv også de utstrakte profilene. Stillingen kan avsløre alderen uten at ansiktet er lesbart i spill.",
+      "evidence": "I den første reviderte rekken bommet begge kontrollørene på alle tre aldrene. Med kortere horn og lavere bue på Young og mer luft i kveilen på Adult sorterte tre nye kontrollører alle tre riktig ved 65 pikslers bredde. Flere trekk, rekkefølgen og kontrollørene endret seg. Prøven gjelder tegninger i visningspositur.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "turnaround-tail-elevation",
       "date": "2026-12-29",
       "kind": "trap",
