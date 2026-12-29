@@ -81,7 +81,7 @@ async function appendQueue(tree,head,shared,own){
   if(head.files.get(queuePath)!==await gitSha(content))tree.push({path:queuePath,mode:'100644',type:'blob',content})
 }
 
-export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead=()=>{}}={}){
+export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead=()=>{},measurements}={}){
   const repo=await hub.inspect(),branch=repo.default_branch||'main',name=repo.full_name
   await ws.refresh()
   let received=0,sent=0,shared=0,total=0,lastWrite=null
@@ -166,12 +166,16 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     // Overviews are written when their text changed, whatever the reason.
     for(const [path,content] of Object.entries(pages))if(head.files.get(path)!==await gitSha(content))tree.push({path,mode:'100644',type:'blob',content})
     for(const path of head.files.keys())if(/^(labs\/[a-z]+\.(md|json)|assets\/asset-[a-z0-9-]+\.json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
-    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable,refused:refused.size}
-    if(!tree.length){onHead({name,branch,sha:head.commit,thoughts:[...sharedNotes.values()]});ws.changed();return result}
+    // Rebuild on every non-fast-forward. Concurrent phone reports and
+    // unrelated changes in the private folder must both survive the retry.
+    const mobile=await measurements?.(head,hub,tree,name)
+    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable:unreadable+(mobile?.issues||0),refused:refused.size}
+    const confirmed=sha=>onHead({name,branch,sha,thoughts:[...sharedNotes.values()],...(mobile?{tests:mobile.tests}:{})})
+    if(!tree.length){confirmed(head.commit);ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
     if(!await save(tree,'Update the studio workspace ('+dirty.length+' records)'))continue
     for(const [record,sha] of own)await ws.sent(record,sha,name)
-    onHead({name,branch,sha:lastWrite,thoughts:[...sharedNotes.values()]});ws.changed()
+    confirmed(lastWrite);ws.changed()
     return result
   }
 }

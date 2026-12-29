@@ -1,7 +1,8 @@
 import {el,fill} from '../ui.mjs'
 import {readCatalogue} from '../production/registry.mjs'
 import {families,progress,title} from './milestones.mjs'
-import {passes,proof} from './classic-proof.mjs'
+import {proof,reportOf,versions} from './classic-proof.mjs'
+import {auto,phoneResult} from '../studio.mjs'
 import {preview,sketch} from './stage.mjs'
 
 const line=(label,percent)=>el('div',{class:'ap-line',role:'progressbar','aria-label':label,'aria-valuenow':percent,'aria-valuemin':0,'aria-valuemax':100},
@@ -24,7 +25,19 @@ function card(r){
       el('span',{},extras+'/6 ekstra')))
 }
 
-function milestones(r,mobile){
+function measurementPanel({row,status,connected}){
+  const date=new Date(row.at)
+  const names={walk:'Gange',flight:'Flyging',landing:'Landing og avgang'}
+  return el('section',{class:'ap-measure','aria-label':'Siste beståtte mobiltest'},
+    el('div',{class:'ap-between'},el('strong',{},'Mobiltest bestått'),el('time',{datetime:date.toISOString()},
+      date.toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))),
+    el('p',{role:'status'},status),
+    !connected&&el('a',{class:'button',href:'#lagring?koble'},'Åpne privat mappe'),
+    row.clips.map(r=>el('div',{class:'ap-sample'},
+      el('div',{class:'ap-between'},el('strong',{},names[r.clip]),el('b',{},Math.round(1000*r.frames/r.ms)+' b/s')),
+      el('small',{},'95 % innen '+Math.ceil(r.p95)+' ms · lengste bilde '+Math.ceil(r.worst)+' ms'))))
+}
+function milestones(r,mobile,result){
   const family=r.p.id
   const test=['classic','wyvern'].includes(family)?el('div',{class:'actions'},
     el('a',{class:'button gold',href:'#creator?test='+family},mobile?'Gjenta mobiltest':'Start mobiltest'),
@@ -39,7 +52,7 @@ function milestones(r,mobile){
       el('div',{class:'ap-between'},el('strong',{},s.label),el('span',{},s.value+'/'+s.max)),
       line(s.label,Math.round(s.points*100/s.weight)),
       el('small',{},s.weight+' poeng · '+s.detail))))
-  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},r.next),test),steps,part]
+  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},r.next),test),mobile&&result?.row?measurementPanel(result):null,steps,part]
 }
 function timeline(r){
   const days=new Map()
@@ -58,17 +71,19 @@ export function board(p,age){
   const info=el('div',{class:'ap-info'})
   const banner=el('div',{class:'ap-heading'})
   let fingerprint='',current=null
-  const mobile=new Set()
+  const local={}
   function render(c){
     current=c
-    const rows=families.map(plan=>progress(plan,c,undefined,mobile.has(plan.id)))
-    const id=JSON.stringify(rows.map(r=>r.steps.map(s=>s.value)))
+    const tests=Object.fromEntries(Object.keys(versions).map(id=>[id,phoneResult(id,local[id])]))
+    const rows=families.map(plan=>progress(plan,c,undefined,!!tests[plan.id]?.row))
+    const result=p&&tests[p.id]
+    const id=JSON.stringify([rows.map(r=>r.steps.map(s=>s.value)),result?.row&&result])
     if(fingerprint===id)return
     fingerprint=id
     if(p){
       const r=rows.find(v=>v.p===p)
       fill(banner,caption('Arkitektur '+index(p)+(r.reference?' · Referanse':'')),nameplate(r,true))
-      fill(info,milestones(r,r.percent===100),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
+      fill(info,milestones(r,r.percent===100,result),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
       return
     }
     const count=rows.reduce((n,x)=>n+x.models,0),total=families.reduce((n,x)=>n+x.stages.length,0)
@@ -76,11 +91,12 @@ export function board(p,age){
     fill(area,rows.map(card))
   }
   render(null)
-  for(const family of ['classic','wyvern'])if(!p||p.id===family)proof(undefined,family).then(row=>{
-    if(passes(row,family)&&(area.isConnected||info.isConnected)){
-      mobile.add(family)
-      render(current)
-    }
+  const refresh=()=>{if(area.isConnected||info.isConnected)render(current)}
+  auto.watch.add(refresh)
+  addEventListener('hashchange',()=>auto.watch.delete(refresh),{once:true})
+  for(const family of Object.keys(versions))if(!p||p.id===family)proof(undefined,family).then(row=>{
+    local[family]=reportOf(row,family)
+    refresh()
   }).catch(()=>{})
   request.then(c=>{if(c&&(area.isConnected||info.isConnected))render(c)})
   if(p)return [el('div',{class:'ap'},

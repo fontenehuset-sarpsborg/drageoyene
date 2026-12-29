@@ -7,6 +7,7 @@ import {drafts} from './store.mjs'
 import {canLock,createKey,lock,unlock} from './passkey.mjs'
 import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
 import {foreground} from './live.mjs'
+import {prepareTests,pendingTests} from './pipeline/phone-results.mjs'
 import {readCatalogue} from './production/registry.mjs'
 import {readSetting,writeSetting,readSnapshot,writeSnapshot,retainedHashes,modelSnapshot,changes,planDownloads,cacheModels,predecessor,rotated,modelFromTree} from './smart-sync.mjs'
 
@@ -46,7 +47,7 @@ let notices=null
 if(typeof window!=='undefined'&&typeof BroadcastChannel==='function'){
   notices=new BroadcastChannel('dragon-isles-dev-studio-auth')
   notices.onmessage=e=>{
-    if(e.data==='disconnect'){session=half=remote=null;mode='session';report({state:'idle',at:0,text:'',retryAt:0})}
+    if(e.data==='disconnect'){session=half=remote=null;phonePending=false;mode='session';report({state:'idle',at:0,text:'',retryAt:0})}
   }
 }
 export function connection(){
@@ -57,7 +58,7 @@ export function connection(){
 export function lockedConnection(){try{const c=JSON.parse(localStorage.getItem(safe));return !session&&c?.repo&&c.box?.id?c:null}catch{return null}}
 export async function openConnection(){const c=lockedConnection();if(c){session={repo:c.repo,key:await unlock(c.box,site(),c.repo)};mode='passkey';remote=null;report({state:'idle',at:0,text:'',retryAt:0})}return session}
 export async function forget(){
-  session=half=remote=null;mode='session'
+  session=half=remote=null;phonePending=false;mode='session'
   try{localStorage.removeItem(safe)}catch{}
   await clearTrusted()
   notices?.postMessage('disconnect')
@@ -116,12 +117,45 @@ export async function fetchFile(ws,ref){
   try{await ws.keepFile(ref.file.hash,blob)}catch(e){if(/skadet/.test(e.message))throw e}
   return blob
 }
+// Received measurements live only in the authenticated session. In particular,
+// they never become local phone evidence that could be sent to another folder.
+let phonePending=false
+const projectFolder=name=>!!name&&name.toLowerCase()===state.data?.references?.repo?.toLowerCase()
+export function phoneResult(family,local){
+  const connected=projectFolder(session?.repo),entry=connected&&remote?.name===session.repo?remote.tests?.[family]:null
+  const shared=entry?.latest
+  const pending=local&&!entry?.shared?.has(JSON.stringify(local))
+  const row=!local||shared?.at>local.at?shared:local
+  const status=entry?.blocked?'Delt måling kunne ikke leses. Lokale data beholdes.':
+    !connected?'Kun på enheten · koble til privat mappe':
+    !pending&&shared?'Synkronisert':
+    auto.state==='failed'||navigator.onLine===false?'Lagret på enheten · venter på nett eller tilkobling':
+    auto.state==='busy'?'Synkroniserer …':'Lagret på enheten · venter på deling'
+  return {row,status,connected}
+}
 let running=null
 export const syncInProgress=()=>!!running
 export function syncNow(ws,progress){
   const c=connection()
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
-  const work=()=>{if(connection()!==c)throw Error('Koblingen er endret.');return sync(ws,github(c.repo,c.key),{labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),progress,onHead:h=>{if(connection()===c)remote={...h,checked:Date.now(),versions:new Map(h.thoughts.map(r=>[r.id,r]))}}})}
+  const work=()=>{
+    // A stale tab must not keep posting after a disconnect or a folder change.
+    const hub=github(c.repo,c.key,(...args)=>{
+      if(connection()!==c)throw Error('Koblingen er endret.')
+      return fetch(...args)
+    })
+    return sync(ws,hub,{
+      labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),
+      progress,measurements:(head,api,tree,name)=>projectFolder(c.repo)&&projectFolder(name)
+        ?prepareTests(head,api,tree):undefined,
+      onHead:h=>{
+        if(connection()!==c)return
+        remote={...h,checked:Date.now(),versions:new Map(h.thoughts.map(r=>[r.id,r]))}
+        phonePending=false
+        report({})
+      }
+    })
+  }
   // One tab at a time.
   if(running)return running
   running=(navigator.locks?navigator.locks.request('dragon-isles-sync',work):work()).finally(()=>{running=null})
@@ -165,7 +199,7 @@ function automatic(ws){
     if(!c||running||Date.now()<auto.retryAt)return
     // One ref check when idle. Only changed content or local edits need a full sync.
     try{
-      if(remote?.name===c.repo&&!ws.pending(c.repo)){
+      if(remote?.name===c.repo&&!ws.pending(c.repo)&&(!projectFolder(c.repo)||!await pendingTests(remote.tests))){
         const hub=github(c.repo,c.key),r=await hub.call('/git/ref/heads/'+encodeURIComponent(remote.branch))
         if(connection()!==c)return
         if(r.object?.sha===remote?.sha&&auto.state!=='partial'){
@@ -195,6 +229,29 @@ function automatic(ws){
       await quietSync(ws)
     },1200)
   }
+  // The Creator uses its own IndexedDB store. A save can land after a
+  // workspace snapshot. Wait for that commit, then check the active head.
+  let testTimer
+  const checkTests=()=>{
+    clearTimeout(testTimer)
+    testTimer=setTimeout(async()=>{
+      const c=connection()
+      if(!projectFolder(c?.repo)||!active()||Date.now()<auto.retryAt)return
+      if(running)await running.catch(()=>{})
+      if(connection()!==c||!active()||Date.now()<auto.retryAt)return
+      if(!await pendingTests(remote?.name===c.repo?remote.tests:null))return
+      if(connection()!==c||!active())return
+      phonePending=true
+      await quietSync(ws)
+    },300)
+  }
+  addEventListener('message',e=>{
+    if(e.origin===location.origin&&e.data?.type==='creator-measured'&&e.source&&
+      e.source===document.querySelector('.creator-page iframe')?.contentWindow)checkTests()
+  })
+  addEventListener('hashchange',e=>{
+    if(e.oldURL?.includes('#creator')||location.hash.startsWith('#pipeline'))checkTests()
+  })
   ws.watch(schedule)
   void live.tick(true).catch(()=>{})
 }
@@ -215,7 +272,7 @@ export function mountHeaderSync(ws,box){
     // (and removes) legacy storage, so it must not run in a visibility timer.
     const c=session,now=Date.now(),at=auto.at
     const next=headerSyncState({connected:!!c,online:navigator.onLine!==false,state:auto.state,at,
-      pending:!!(c&&ws.pending(c.repo)),busy:syncInProgress(),now})
+      pending:!!(c&&(phonePending||ws.pending(c.repo))),busy:syncInProgress(),now})
     const minutes=at?Math.max(0,Math.floor((now-at)/60000)):null
     const time=minutes===null?'–':minutes<1?'Nå':minutes<60?minutes+' min siden':minutes<1440?Math.floor(minutes/60)+' t siden':Math.floor(minutes/1440)+' d siden'
     const description=names[next]+' · '+(at?'Sist sjekket '+time:'Ingen sjekk ennå')
@@ -410,9 +467,11 @@ export function sharing(ws){
       shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:async()=>{try{await forget();draw()}catch(e){say.textContent=e.message}}},'Glem koblingen')),
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
       clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='thought'?{updated:r.record.updated}:{}),...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
-      c&&mode!=='trusted'&&el('details',{class:'setup'},el('summary',{},'Automatisk på denne enheten uten Face ID'),
+      // A sync can finish between opening this panel and tapping its button.
+      // Keep the actual disclosure open without changing the user's choice.
+      c&&mode!=='trusted'&&(box.querySelector('details[data-trust]')||el('details',{class:'setup','data-trust':''},el('summary',{},'Automatisk på denne enheten uten Face ID'),
         el('p',{class:'notice'},'Velg bare på din egen låste telefon. Nøkkelen er kryptert i nettleseren, men kode eller andre som får tilgang til den åpne enheten kan bruke den. Face ID er sikrere. Bruk en utløpende nøkkel som bare gjelder den private ressursmappen.'),
-        el('button',{type:'button',onclick:async()=>{try{await trustConnection();say.textContent='Husket uten Face ID. Oppdateres automatisk når appen er åpen.';draw();quietSync(ws)}catch(e){say.textContent=e.message}}},'Husk uten Face ID')),
+        el('button',{type:'button',onclick:async()=>{try{await trustConnection();say.textContent='Husket uten Face ID. Oppdateres automatisk når appen er åpen.';draw();quietSync(ws)}catch(e){say.textContent=e.message}}},'Husk uten Face ID'))),
       say,
       el('div',{class:'actions'},c&&run,c&&(halfway()||mode==='trusted')&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
         el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),

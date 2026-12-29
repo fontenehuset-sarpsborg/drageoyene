@@ -85,3 +85,11 @@
   .ap .ap-jump{font-size:.8rem;padding:4px 7px}
 }
 @media(prefers-reduced-motion:reduce){.ap-card{transition:none}.ap-card:is(:hover,:focus-visible){transform:none}}
+
+.ap-measure{padding:16px;border:1px solid #356679;border-radius:18px;background:#0c2e46;min-width:0}
+.ap-measure time,.ap-measure small{font-size:.8rem;color:#c2d7eb}
+.ap-measure p{margin:6px 0;color:var(--mint);font-size:.9rem}
+.ap-measure .ap-between{flex-wrap:wrap;gap:4px 10px}
+.ap-sample{border-top:1px solid #30516a;margin-top:10px;padding-top:9px}
+.ap-sample b{color:var(--mint);font-variant-numeric:tabular-nums}
+.ap-sample small{display:block;margin-top:3px;line-height:1.45}
