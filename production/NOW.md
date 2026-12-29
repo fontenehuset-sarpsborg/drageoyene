@@ -4,8 +4,7 @@ Oppdatert 29. desember 2026. Høyst 80 linjer. Git har historikken.
 
 ## Der vi er
 
-Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md).
-[Dragon Production Standard 1.1](docs/DRAGON_PRODUCTION_STANDARD.md) gjelder for begge assistentene. Finn råd om form, fester, avbrudd og samtidige bygg med `npm run brief -- "oppgaven"` i production.
+Prototypen er ferdig og fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md). [Dragon Production Standard 1.1](docs/DRAGON_PRODUCTION_STANDARD.md) gjelder for begge assistentene. Finn råd om form, fester, avbrudd og samtidige bygg med `npm run brief -- "oppgaven"` i production.
 Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene. De vises i Playground. Alle åtte voksne Classic-versjonene kan blunke i viseren. Eieren har valgt 2.5 med bevegelig underkjeve som grunnlag for 2.6. [Classic 2.14](docs/CLASSIC_GROWTH.md) viser tre aldre på samme v8 i Studio. Classic har også egne filer for Baby og Ungdrage i Playground.
 ## Sist levert
 - [Kontroll av Wyvern](docs/WYVERN_AUDIT.md) på tre aldre og tre kroppsformer. Avbrutt bitt lukker munnen på ett bilde. Young får mer av vingehånden foran øyet i profil. På voksen kan bunnen av flere fester synes. Mykere avbrudd og dypere feste er prøvd på kopier. Originalene er uendret.
@@ -55,7 +54,7 @@ Classic, Titan og Strider er rigget og kan hvile, gå, bite og slå med vingene.
 - **Parkert etter 3 av 3 forsøk.** Strider er ikke godkjent i bevegelse. Vingene krysser nakken på toppen av vingeslaget og under bitt. Neste forsøk krever en annen løsning. Juster vingebevegelse og vekter, behold det lukkede festet og sammenlign topposisjon og bitt ved 25 %. Ikke fortsett med flere varianter av samme lapping.
 
 ## Neste oppgave
-**Wyvern først.** Prøv mykere avbrudd i bittet og sammenlign voksenfestene i bevegelse. Sjekk skulderen på Young og vendingen i voksent svev. Se gjennom arkitekturene i Dev Studio. Les kommentarer til familie og alder før nye modeller. Sjekk alle aldre i lik høyde. I [kortprøven for Wyvern](docs/ARCHITECTURE_START.md#kortprøven-for-wyvern) er krok, pannehorn og styrehale prøvd privat. Sjekk kraftigere bryst og større vingearmer før videre utvidelse. Avklar Hydras hoder og de åpne valgene i [delkortene](docs/ARCHITECTURE_PARTS.md). Prøv Classic i Dragon Creator, sjekk horn mot øyne og vinger, bakbein og gjenbruk mot Titan. Kontroller eiersvar før bruk i nye ressurser. Ingen bestilling.
+**Wyvern først. Prøv mykere avbrudd i bittet.** Sammenlign voksenfestene i bevegelse. Sjekk skulderen på Young og vendingen i voksent svev. Se gjennom arkitekturene i Dev Studio. Les kommentarer til familie og alder før nye modeller. Sjekk alle aldre i lik høyde. I [kortprøven for Wyvern](docs/ARCHITECTURE_START.md#kortprøven-for-wyvern) er krok, pannehorn og styrehale prøvd privat. Sjekk kraftigere bryst og større vingearmer før videre utvidelse. Avklar Hydras hoder og de åpne valgene i [delkortene](docs/ARCHITECTURE_PARTS.md). Prøv Classic i Dragon Creator, sjekk horn mot øyne og vinger, bakbein og gjenbruk mot Titan. Kontroller eiersvar før bruk i nye ressurser. Ingen bestilling.
 
 Første korte 1K/2K-sammenligning på telefon gjaldt ti drager før de nye bibliotekene. Ta mobiltest 7.0 med utstyr når det passer. Sammenlign 1K og 2K på ny med ferdig utvalg før endelig valg.
 

@@ -24,11 +24,7 @@ test('both modelling workflows lead to the current standard', () => {
   }
 })
 for (const [id, no, en] of [
-  [
-    'shape-the-reference-first',
-    'Avklar hodeform før fire referansebilder',
-    'Set head shape before reference views',
-  ],
+  ['shape-the-reference-first', 'Avklar proporsjonene på én figur', 'Set head shape before reference views'],
   ['redraw-a-wrong-shape', 'Tegn om halefinnen med feil omriss', 'Redraw the bent tail fin'],
   [
     'prove-the-check-can-fail',

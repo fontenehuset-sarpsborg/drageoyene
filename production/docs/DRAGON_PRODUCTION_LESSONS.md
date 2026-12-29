@@ -26,7 +26,7 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 
 <details>
 <summary>2026-12-29 · Fallgruve · Bytt til hvile med åpen munn. Sammenlign kjeven og innsiden av munnen i aller første bilde med uavbrutt bitt.</summary>
-<p>Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. Ved avbrudd 31 prosent ut i bittet lukket alle munnen på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.</p>
+<p>Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. I avbruddsprøven ved 31 prosent gikk alle kjevevinklene til null på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.</p>
 </details>
 
 <details>

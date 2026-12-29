@@ -9,7 +9,7 @@
         "hodeform",
         "kjeveparti",
         "arbeidsfigur",
-        "proporsjoner",
+        "proporsjon",
         "referansebilder",
         "head",
         "shape",
@@ -85,7 +85,7 @@
         "crossfade"
       ],
       "lesson": "Bytt til hvile med åpen munn. Sammenlign kjeven og innsiden av munnen i aller første bilde med uavbrutt bitt.",
-      "evidence": "Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. Ved avbrudd 31 prosent ut i bittet lukket alle munnen på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.",
+      "evidence": "Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. I avbruddsprøven ved 31 prosent gikk alle kjevevinklene til null på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.",
       "lives": "dragon-rigging"
     },
     {
