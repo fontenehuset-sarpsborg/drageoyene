@@ -2,6 +2,24 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "wyvern-part-materials",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "Wyvern",
+        "materialer",
+        "overflater",
+        "glans",
+        "delbibliotek",
+        "farger",
+        "materials",
+        "recolour"
+      ],
+      "lesson": "Prøv alle materialer med samme farger i nærbilde. Sjekk så hele dragen med standardfargene i liten størrelse. Bruk form eller større fargeforskjell når overflatene ser like ut.",
+      "evidence": "På tre balanserte Wyvern-aldre ga tolv overflater målbare forskjeller på ni former i nærbilder med felles palett. Ved 65 piksler lignet Perlemor og Månestein på Baby. Ti drager fikk 24 tegnekall med begge oppsett i nettleseren. Telefonmåling gjenstår.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "wyvern-fitted-parts",
       "date": "2026-12-29",
       "kind": "trap",
