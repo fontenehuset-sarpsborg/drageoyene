@@ -407,7 +407,7 @@ test('Serpent A1 M11b is a new trial, separate from the archive and its phone re
   assert.equal(serpentCard(ws,alias,null),null)
   assert.equal(serpentCard(ws,'other',key),null)
   assert.equal(serpentCard(ws,a.id,'version-earlier'),a.id)
-  for(const bad of [undefined,{...v,letter:'A'},{...v,age:'young'},{...v,deleted:true},{...v,files:[{...f,bytes:1}]},{...v,files:[{...f,hash:'1'.repeat(64)}]}]){
+  for(const bad of [undefined,{...v,letter:'A'},{...v,kind:'turnaround'},{...v,age:'young'},{...v,deleted:true},{...v,files:[{...f,bytes:1}]},{...v,files:[{...f,hash:'1'.repeat(64)}]}]){
     const missing={get:id=>id===a.id?a:bad}
     for(const route of [a.id,alias])assert.equal(serpentCard(missing,route,key),null)
   }

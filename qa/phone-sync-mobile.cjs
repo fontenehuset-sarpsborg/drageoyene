@@ -31,12 +31,14 @@ const serpent=async(p,report)=>{
   await p.evaluate(()=>{location.hash='pipeline/serpent?age=adult'})
   await p.locator('.ap-next').getByText(/M11b/).waitFor()
   if(report){
-    await p.waitForFunction(async at=>{
-      const {phoneResult}=await import('./studio.mjs')
-      const shared=phoneResult('serpent')
-      return shared.status==='Synkronisert'&&shared.row?.at===at
-    },report.at)
-    const shared=await p.evaluate(async()=> (await import('./studio.mjs')).phoneResult('serpent'))
+    const until=Date.now()+20000
+    let shared
+    do{
+      shared=await p.evaluate(async()=> (await import('./studio.mjs')).phoneResult('serpent'))
+      if(shared.status==='Synkronisert'&&shared.row?.at===report.at)break
+      await p.waitForTimeout(100)
+    }while(Date.now()<until)
+    assert.equal(shared.status,'Synkronisert')
     assert.deepEqual(shared.row,report)
     const {testLabels}=await import('../docs/development-center/pipeline/classic-proof.mjs')
     assert.deepEqual(shared.row.clips.map(x=>testLabels('serpent')[x.clip]),['Åling','Svømming','Tilbake på bakken'])
