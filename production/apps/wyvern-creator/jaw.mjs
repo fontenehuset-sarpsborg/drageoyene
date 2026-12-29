@@ -115,7 +115,9 @@ function split(src, h, head, jaw, { baby, line, weight }) {
       })
     g.setAttribute(key, new T.BufferAttribute(arr, attr.itemSize, attr.normalized))
   }
-  extra.forEach(([, , , low], s) => setWeights(n + s, low ? weight(px(n + s), pz(n + s)) : 0))
+  extra.forEach(([, , , low], s) => {
+    setWeights(n + s, low ? weight(px(n + s), pz(n + s)) : 0)
+  })
   g.setIndex(asleep.concat(shared, next))
   g.setDrawRange(0, indices.length)
   return { geometry: g, start: asleep.length, count: shared.length + next.length }
