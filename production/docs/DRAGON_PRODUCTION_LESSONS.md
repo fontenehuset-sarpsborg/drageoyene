@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Ved avbrutt bitt, start overgangen fra siste synlige stilling. Prøv nytt avbrudd før overgangen er ferdig. Sammenlign begge versjoner i samme avspiller.</summary>
+<p>Rav voksen, Bevegelse 4. Ved avbrudd etter 0,64 s til hvile eller gange gikk største kjevesteg fra 4,67° i den tidligere prøveavspilleren til 2,41° ved 60 Hz. I samme nye avspiller var største målte fotglidning 0,02233 for 3 og 0,01738 for 4 i 140 bytter per fil. Rykkmålet økte litt. Se qa/drake-player.test.mjs. Ingen telefonmåling.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Hent samme eksport i tilkoblet Studio. Ved autorisert lokal prøve uten synk, bruk bare den uendrede leveringsposten. Sammenlign byteantall og SHA-256. Bruk eiersvaret på den synkroniserte versjonen.</summary>
 <p>Serpent Adult lot seg ikke hente direkte i PC-prosessen. Nettleseren manglet privat synk. En isolert prøve med «Hent inn kopi», «Hent» og «Last ned sikkerhetskopi» ga en FBX som kunne åpnes i Blender. Byteantall og SHA-256 var identiske med den ordinære leveransen. De lokale ID-ene var ulike. Bare én eksport ble sammenlignet.</p>
 </details>

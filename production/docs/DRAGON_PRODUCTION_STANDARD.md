@@ -97,7 +97,7 @@ For en ny alderskropp, følg [oppskriften med målepunkter og kontroller](CLASSI
 
 Prøv hvile, gange, bitt og relevante vingeslag før ekstra klipp. Bruk beinlengde, tyngde, tempo og blikk som egne justeringer. Kortere bein krever mindre senking før sats og landing. Kontroller [flyovergangene](ANIMATIONS.md) og [uttrykkslagene](ANIMATION_LAYERS.md) i sakte og vanlig fart, ved avbrudd og ved spoling bakover. Inspiser også mellom nøkkelbildene.
 
-Avbryt bittet mens munnen er helt åpen. Sammenlign siste bilde før byttet, første bilde etter og resten av overgangen med et uavbrutt bitt i samme tempo. Følg kjeve, munnens innside, bryst og støttende føtter sammen. Prøv begge retninger, ny start og lagene av og på. Et rent enkeltklipp kan skjule et hopp i styringen.
+Avbryt bittet mens munnen er helt åpen. Sammenlign siste bilde før byttet, første bilde etter og resten av overgangen med et uavbrutt bitt i samme tempo. Følg kjeve, munnens innside, bryst og støttende føtter sammen. Prøv begge retninger, ny start og lagene av og på. Avbryt på nytt midt i overgangen og sjekk at pause og blunk beholder stillingen. Ved sammenligning av to filer skal begge bruke samme avspiller. Prøv en endring i avspilleren på samme fil. Se [Rav](DRAKE_ADULT.md).
 
 Følg [flyoppskriften](CLASSIC_EVOLUTION.md#flyoppskrift-for-neste-drage) per kropp. Mål begge vingeduker, huden mellom festene og hver pote ved sats og landing. Del styring og klippgrenser. Dokumenter egne vingebaner og tempo per alder. Gjenta målinger og visuell vurdering på den endelige filen.
 

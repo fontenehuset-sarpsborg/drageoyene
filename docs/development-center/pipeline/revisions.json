@@ -157,6 +157,22 @@
     "arch": "drake",
     "stage": "adult",
     "file": {
+      "sha256": "b0fbafdecf83b5ea1b5a8cbd4cdb7cab3783f87386a888e957e2764f5a80ab38",
+      "bytes": 1463496
+    },
+    "clips": 8,
+    "label": "Bevegelse 4",
+    "changed": "2026-12-29",
+    "revision": 4,
+    "kind": "registry",
+    "change": "Rav med blikk, blunk og mykere overgang etter bitt. Sammenlign med Bevegelse 3.",
+    "registryVersion": 1,
+    "wingless": true
+  },
+  {
+    "arch": "drake",
+    "stage": "adult",
+    "file": {
       "sha256": "76c87f03af28b4174f88ca7b4d9a06317342070382025e531a8efacef4bc94f6",
       "bytes": 1463916
     },

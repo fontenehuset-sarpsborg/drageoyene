@@ -83,6 +83,7 @@ function controls(box,p,state){
     bottom.append(player(box,()=>box.seconds()))
   }else row.append(el('p',{class:'ap-muted'},'3D-modell uten animasjoner.'))
   row.append(field('Kamera',angle),button('Sentrer',reset),button('Hele dragen',()=>{angle.value='threequarter';box.view(angle.value)}))
+  if(p.id==='drake'&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
   box.view('threequarter')
   if(state.camera)box.restoreCamera(state.camera)
   else{
@@ -130,7 +131,8 @@ export function preview(p,initial,request){
     if(pinned&&(target?.file.sha256!==pinned||version&&target?.version!==Number(version))){
       target=revisions.get(p.id+'/'+age)?.find(r=>r.file.sha256===pinned&&(!version||r.version===Number(version)))
     }
-    const second=other&&model(other)
+    const pair=other==='previous'&&p.id==='drake'&&age==='adult'
+    const second=pair?revisions.get(p.id+'/'+age)?.find(r=>r.revision===3):other&&model(other)
     const m=previous?{file:{sha256:previous.hash,bytes:previous.blob.size},label:'Forrige lokale kopi · '+previous.hash.slice(0,8)}:target,label=title(p)+' · '+ages[age]
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.value===age))
     const cover=sketch(p,age)
@@ -147,6 +149,9 @@ export function preview(p,initial,request){
       if(options.length)links.append(el('select',{'aria-label':'Sammenlign alder',onchange:e=>show(age,{compare:e.target.value})},
         el('option',{value:''},'Én drage'),options.map(a=>el('option',{value:a,selected:a===other},'Sammenlign med '+ages[a]))))
       if(creator)links.append(el('a',{class:'button',href:'#creator?family='+p.id+'&age='+age+'&rev='+m.file.sha256},'Creator'))
+      if(p.id==='drake'&&age==='adult'&&m.file.sha256===revisions.get('drake/adult')?.find(r=>r.revision===4)?.file.sha256){
+        links.append(button(pair?'Vis bare Bevegelse 4':'Sammenlign med 3',()=>show(age,{compare:pair?undefined:'previous'})))
+      }
       if(m.entry||m.kind==='registry')links.append(el('a',{class:'button',href:'#playground/'+m.id+'@'+m.version},'Test og vurder'))
       else if(m.kind==='trial')links.append(button('Kommenter prøven',()=>{const box=document.querySelector('main>details.ideas');if(box){box.open=true;box.scrollIntoView({block:'center'})}}))
     }
@@ -180,8 +185,8 @@ export function preview(p,initial,request){
       owner=box
       const screen=el('div',{class:'screen',style:'visibility:hidden'},box.el)
       stage.prepend(screen)
-      const panes=[{source:{type:'file',...opened},name:second?ages[age]:'',rigHash:m.file.sha256}]
-      if(paired)panes.push({source:{type:'file',...paired},name:ages[other],rigHash:second.file.sha256})
+      const panes=[{source:{type:'file',...opened},name:pair?m.label:second?ages[age]:'',rigHash:m.file.sha256}]
+      if(paired)panes.push({source:{type:'file',...paired},name:pair?second.label:ages[other],rigHash:second.file.sha256})
       const wrong=box.show(panes,{syncPhase:true})
       passed=true
       if(wrong.length)throw Error('3D')
@@ -196,7 +201,7 @@ export function preview(p,initial,request){
         if(!active()||owner!==box||!screen.contains(box.el))return
         clearTimeout(timer);screen.style.visibility='';cover.remove()
         stage.setAttribute('aria-busy','false')
-        fill(note,'3D · '+m.label+' · Dra for å snu')
+        fill(note,pair?'Felles avspiller og tidspunkt. Du vurderer bare Bevegelse 4.':'3D · '+m.label+' · Dra for å snu')
         if(!previous&&['trial','registry'].includes(m.kind)){
           if(!paired)portrait(m,box.el.querySelector('canvas'))
           viewed(modelID(m),screen)
@@ -206,10 +211,11 @@ export function preview(p,initial,request){
       if(!active())return
       close()
       fill(stage,sketch(p,age));fill(tools)
-      if(!local&&!connection())fallback('Stilreferanse · 3D-filen ligger i den private mappen.',m)
+      if(pair)fallback('Kunne ikke åpne begge utgavene. Sjekk tilkoblingen eller velg «Vis bare Bevegelse 4».',m)
+      else if(!local&&!connection())fallback('Stilreferanse · 3D-filen ligger i den private mappen.',m)
       else fallback('Stilreferanse · '+(invalid?'Filen stemmer ikke med denne versjonen.':'Kunne ikke åpne 3D. Kontroller tilgang og nett.'),m)
       const last=mine
-      if(!previous&&target)try{
+      if(!previous&&!pair&&target)try{
         const old=await lastGood(await studio(),target)
         if(old&&last===mine&&root.isConnected)actions.append(button('Vis forrige lokale kopi',()=>show(age,{previous:old,local:old.blob})))
       }catch{}

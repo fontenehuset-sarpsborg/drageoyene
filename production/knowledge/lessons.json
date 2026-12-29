@@ -2,6 +2,24 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "drake-interrupted-bite",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "drake",
+        "avbrutt bitt",
+        "kjeve",
+        "fotglidning",
+        "overgang",
+        "interrupted bite",
+        "drake adult",
+        "bevegelse 4"
+      ],
+      "lesson": "Ved avbrutt bitt, start overgangen fra siste synlige stilling. Prøv nytt avbrudd før overgangen er ferdig. Sammenlign begge versjoner i samme avspiller.",
+      "evidence": "Rav voksen, Bevegelse 4. Ved avbrudd etter 0,64 s til hvile eller gange gikk største kjevesteg fra 4,67° i den tidligere prøveavspilleren til 2,41° ved 60 Hz. I samme nye avspiller var største målte fotglidning 0,02233 for 3 og 0,01738 for 4 i 140 bytter per fil. Rykkmålet økte litt. Se qa/drake-player.test.mjs. Ingen telefonmåling.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "tripo-private-delivery",
       "date": "2026-12-29",
       "kind": "worked",
