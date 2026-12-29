@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hornverksted · Dragon Isles</title>
+<style>
+*{box-sizing:border-box}:root{color-scheme:light;--ink:#1d2a44;--soft:#5b6b88;--line:#cbd8e8;--on:#1f4f8f}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f3f7fb;display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100dvh}
+.stage{position:relative;min-height:0}#view{width:100%;height:100%;display:block;touch-action:none}
+.tiny{position:absolute;left:12px;top:12px;background:#fff;border-radius:8px;padding:6px 8px;font-size:13px;display:flex;gap:8px;align-items:center;}#tiny{width:65px;height:65px;flex:none}
+aside{overflow-y:auto;padding:16px 16px 40px}h1{font-size:22px;margin:0 0 2px}h2{font-size:15px;margin:20px 0 8px}p{margin:0 0 8px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,#reset{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}:focus-visible{outline:3px solid #e0a12e;outline-offset:2px}
+.sliders label{display:grid;grid-template-columns:1fr auto;min-height:56px;padding:6px 0}.sliders input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--on)}output{font-variant-numeric:tabular-nums;color:var(--soft)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--on)}#fact{font-size:14px;margin:10px 0}#fact.warn{color:#a12a1c;font-weight:600}
+@media(max-width:800px){body{display:block;height:auto}.stage{position:sticky;top:0;height:46dvh;z-index:1}aside{overflow:visible}.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px}.scroll button{flex:none}}
+</style></head><body>
+<div class="stage"><canvas id="view" aria-label="Horn på et nøytralt hode. Dra for å snu."></canvas><div class="tiny"><canvas id="tiny" width="65" height="65"></canvas>Omriss</div></div>
+<aside><h1>Hornverksted</h1><p>Eksperiment. Hodet er en nøytral prøvefigur, ikke en drage fra spillet.</p>
+<h2>Hornform</h2><div id="horns" class="chips scroll"></div><p id="about" style="margin-top:8px"></p>
+<h2>Alder</h2><div id="ages" class="chips"></div>
+<h2>Farge og mønster</h2><div id="coats" class="chips scroll"></div>
+<p id="fact"></p><label class="check"><input type="checkbox" id="plain">Uten farger</label><label class="check"><input type="checkbox" id="ring">Ring på hornet</label><div id="rings" class="sliders"></div>
+<h2>Form</h2><div id="sliders" class="sliders"></div><button id="reset" type="button">Tilbake til utgangspunktet</button></aside>
+<script type="module">/*BUNDLE*/</script></body></html>

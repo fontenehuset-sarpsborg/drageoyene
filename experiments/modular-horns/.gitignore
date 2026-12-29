@@ -1,0 +1,4 @@
+out/
+__pycache__/
+*.blend
+viewer/data.json

@@ -1,0 +1,298 @@
+{
+ "horn": {
+  "fire": [
+   "A",
+   "God S-bue, ligner arket, mangler pannekam"
+  ],
+  "water": [
+   "B",
+   "Ren bue, men rund, ikke flat"
+  ],
+  "nature": [
+   "B",
+   "Gren uten knopper, for tynn og spiss"
+  ],
+  "electric": [
+   "B",
+   "Leses som lyn, men foten er kuttet hardt"
+  ],
+  "smoke": [
+   "A",
+   "Tydelig krok, stor og lett å lese"
+  ],
+  "dark": [
+   "A",
+   "Ren nedoverbue, sterk silhuett"
+  ],
+  "earth": [
+   "B",
+   "Trinnene leses, men ligner skrue eller larve"
+  ],
+  "light": [
+   "B",
+   "Kvist med to armer, ingen krone"
+  ],
+  "ice": [
+   "A",
+   "Tydelige krystaller, men sidene bør vokse større"
+  ],
+  "wind": [
+   "A",
+   "Enkel, rask og ren, litt tynn"
+  ],
+  "steam": [
+   "B",
+   "Klumpete tommel, bulkene ser tilfeldige ut"
+  ],
+  "rock": [
+   "B",
+   "Avrundet stolpe, mangler tydelige bruddflater"
+  ],
+  "metal": [
+   "B",
+   "Vanlig horn, eggen synes nesten ikke"
+  ],
+  "sand": [
+   "B",
+   "Bare én bue, ligner bøyd finger"
+  ],
+  "lava": [
+   "B",
+   "Samme trinn som jord, ingen glødende hakk"
+  ],
+  "poison": [
+   "B",
+   "Mothaken er for liten på telefon"
+  ],
+  "psychic": [
+   "B",
+   "God idé, men ringen skjærer gjennom hornet"
+  ],
+  "chaos": [
+   "B",
+   "Pen gaffel, men det knekte hornet mangler"
+  ]
+ },
+ "tail": {
+  "fire": [
+   "C",
+   "Klumpete løk, ikke levende flamme"
+  ],
+  "water": [
+   "B",
+   "Riktig todeling, men tykk og uten finnebue"
+  ],
+  "nature": [
+   "B",
+   "Leses som plante, knopp og blad er like"
+  ],
+  "electric": [
+   "A",
+   "Sterkt lyntegn, trenger bedre feste og kanter"
+  ],
+  "smoke": [
+   "B",
+   "God spiral, men lik hornet og ikke hul"
+  ],
+  "dark": [
+   "B",
+   "Sigden leses, men er oppblåst og kantete"
+  ],
+  "earth": [
+   "B",
+   "Lagene ligner hamburger, ikke tung stamp"
+  ],
+  "light": [
+   "B",
+   "Klar stjerne, men rund kjerne mangler"
+  ],
+  "ice": [
+   "A",
+   "Tydelig krystallknippe med god størrelsesvariasjon"
+  ],
+  "wind": [
+   "B",
+   "To stive blad, ikke tre vridde bånd"
+  ],
+  "steam": [
+   "B",
+   "Tydelig åpning, men ligner potte"
+  ],
+  "rock": [
+   "B",
+   "Kantet blokk, men bruddhjørnet leses ikke"
+  ],
+  "metal": [
+   "C",
+   "Oppblåst stjerne, verken øks eller nagle"
+  ],
+  "sand": [
+   "B",
+   "Tydelig vifte, men stiv og piggete"
+  ],
+  "lava": [
+   "B",
+   "God kontrast, men steinene ser påklistret ut"
+  ],
+  "poison": [
+   "B",
+   "God idé, men blæren sitter ikke under"
+  ],
+  "psychic": [
+   "B",
+   "Kule og bøyler leses, men ligner håndspeil"
+  ],
+  "chaos": [
+   "C",
+   "Tynne, ødelagte trekanter uten samlet form"
+  ]
+ },
+ "wing": {
+  "fire": [
+   "B",
+   "Nærmest arket, men flat med løse ribber"
+  ],
+  "water": [
+   "B",
+   "Bølger finnes, men omrisset er klumpete"
+  ],
+  "nature": [
+   "B",
+   "To blad leses, vifteribber ødelegger midtnerven"
+  ],
+  "electric": [
+   "B",
+   "Skarp form, men lynknekken mangler"
+  ],
+  "smoke": [
+   "C",
+   "Formløs klump, røyklag finnes ikke"
+  ],
+  "dark": [
+   "B",
+   "God drapert silhuett, trenger renere buer"
+  ],
+  "earth": [
+   "B",
+   "Kort nok, men mangler brede vannrette felt"
+  ],
+  "light": [
+   "C",
+   "Flat hånd med pinner, ingen fjær"
+  ],
+  "ice": [
+   "B",
+   "Skarpe tupper, men ingen fasetter"
+  ],
+  "wind": [
+   "C",
+   "Pigger på hud, ikke lange fjær"
+  ],
+  "steam": [
+   "B",
+   "Rund kant, men klumpete og uten særtrekk"
+  ],
+  "rock": [
+   "C",
+   "Liten myk vifte, ingen steinheller"
+  ],
+  "metal": [
+   "C",
+   "Mangler leddelte, overlappende stålfjær"
+  ],
+  "sand": [
+   "B",
+   "Rolig form, men liten og uten seilbue"
+  ],
+  "lava": [
+   "C",
+   "Tilfeldig omriss, årer dekker ikke feltene"
+  ],
+  "poison": [
+   "C",
+   "Rotete omriss, øyeflekker mangler"
+  ],
+  "psychic": [
+   "B",
+   "Spiralidéen anes, men ribbene motarbeider den"
+  ],
+  "chaos": [
+   "C",
+   "Rotete hakk, ribber og hud passer ikke"
+  ]
+ },
+ "ridge": {
+  "fire": [
+   "B",
+   "Ren taggrekke, men lange og for mange"
+  ],
+  "water": [
+   "B",
+   "Sammenhengende finne, men topper ser smeltet ut"
+  ],
+  "nature": [
+   "B",
+   "Tydelig krage, bladene er tykke som artisjokk"
+  ],
+  "electric": [
+   "C",
+   "Rotete minilyn, ikke tynne ryggplater"
+  ],
+  "smoke": [
+   "B",
+   "Skjell leses, lukefølelsen mangler"
+  ],
+  "dark": [
+   "C",
+   "Skrukket klump, ikke myk krage"
+  ],
+  "earth": [
+   "B",
+   "Riktig idé, men plater svever som planker"
+  ],
+  "light": [
+   "B",
+   "Sterk vifte, men tynne og for mange fjær"
+  ],
+  "ice": [
+   "A",
+   "Tydelig og variert, færre biter gir ro"
+  ],
+  "wind": [
+   "B",
+   "Lav nok, men ligner små larver"
+  ],
+  "steam": [
+   "B",
+   "Ventiler leses, men for mange klossete kopper"
+  ],
+  "rock": [
+   "B",
+   "Tre blokker stemmer, men løse og for høye"
+  ],
+  "metal": [
+   "B",
+   "Små løse blad, overlapper nesten ikke"
+  ],
+  "sand": [
+   "B",
+   "Dyneidéen leses, men kantene er ødelagte"
+  ],
+  "lava": [
+   "B",
+   "Klar vulkanform, men stabler ligner potter"
+  ],
+  "poison": [
+   "A",
+   "Enkel og rund, nakkeblæren er for stor"
+  ],
+  "psychic": [
+   "B",
+   "Tydelige måner, men tynne og feil rekkefølge"
+  ],
+  "chaos": [
+   "C",
+   "Tilfeldig rot uten rytme eller hovedform"
+  ]
+ }
+}

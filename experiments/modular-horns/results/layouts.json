@@ -1,0 +1,62 @@
+{
+ "4-grid": {
+  "clean": 0,
+  "worst": 0.196,
+  "pixels": 455
+ },
+ "4-stack": {
+  "clean": 4,
+  "worst": 1.0,
+  "pixels": 219
+ },
+ "4-floor": {
+  "clean": 4,
+  "worst": 1.0,
+  "pixels": 245
+ },
+ "4-diagonal": {
+  "clean": 4,
+  "worst": 1.0,
+  "pixels": 455
+ },
+ "6-grid": {
+  "clean": 0,
+  "worst": 0.048,
+  "pixels": 312
+ },
+ "6-stack": {
+  "clean": 6,
+  "worst": 1.0,
+  "pixels": 144
+ },
+ "6-floor": {
+  "clean": 6,
+  "worst": 1.0,
+  "pixels": 157
+ },
+ "6-diagonal": {
+  "clean": 6,
+  "worst": 1.0,
+  "pixels": 312
+ },
+ "12-grid": {
+  "clean": 0,
+  "worst": 0.015,
+  "pixels": 219
+ },
+ "12-stack": {
+  "clean": 12,
+  "worst": 1.0,
+  "pixels": 71
+ },
+ "12-floor": {
+  "clean": 12,
+  "worst": 1.0,
+  "pixels": 73
+ },
+ "12-diagonal": {
+  "clean": 12,
+  "worst": 1.0,
+  "pixels": 219
+ }
+}
