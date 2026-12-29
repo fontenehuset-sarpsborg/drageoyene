@@ -172,6 +172,9 @@ const textured=()=>{const t=triangle({material:0});Object.assign(t.json,{materia
     await refs.getByRole('heading',{name:'Classic · Juvenile · A',exact:true}).waitFor()
     await refs.goto(url+'#pipeline');await openSet('baby');await undo.click()
     await refs.getByRole('dialog').getByRole('button',{name:'Angre'}).click();await approve.waitFor()
+    // Closing the sheet calls history.back asynchronously in WebKit.
+    // Finish that traversal before following a different version's deep link.
+    await refs.waitForFunction(()=>!document.querySelector('dialog.sheetbox')&&!history.state?.sheet)
     // A deep link can arrive before the set. A mismatched size prevents approval.
     await refs.goto(url+'#pipeline?views=version-classic-baby-turn-b')
     await refs.getByText(/Denne versjonen finnes ikke/).waitFor()

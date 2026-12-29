@@ -100,13 +100,29 @@ const out=path.join(root,'qa-results')
       assert.equal([...git.files().keys()].filter(k=>k.startsWith('files/')).length,20);assert.ok(git.files().has('labs/combat.md'))
       const other=await open(390,844,git);await other.page.goto(url+'#inspirasjon');await other.page.getByText('Del med Claude, ChatGPT og andre enheter').click();await other.page.getByLabel('Navn på mappen').fill('test/refs');await other.page.getByLabel('Nøkkel',{exact:true}).fill('prøve');await other.page.getByRole('button',{name:'Koble til',exact:true}).click();await other.page.getByRole('button',{name:'Synkroniser nå'}).click()
       await other.page.waitForFunction(()=>document.querySelectorAll('.tile').length===20,null,{timeout:30000}).catch(async()=>{await other.page.reload();await other.page.waitForSelector('.tile')});assert.equal(await other.page.locator('.tile').count(),20)
-      await other.page.locator('.tile').first().click();await other.page.waitForSelector('.pinframe img');await other.context.close()
+      await other.page.locator('.tile').first().click()
+      await other.page.locator('.pinframe img').evaluate(async img=>{
+        await img.decode()
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+      })
+      // The opened image may create a read receipt. Let the private test server
+      // finish pending writes before dropping its browser context.
+      const settled=async p=>{
+        await p.locator('.header-sync[data-sync="synced"]').waitFor()
+        await p.waitForFunction(async()=>{
+          const s=await import('./studio.mjs'),w=await s.studio()
+          return !s.syncInProgress()&&!w.pending(s.connection()?.repo)
+        })
+      }
+      await settled(other.page)
+      await other.context.close()
       // One tap approves, one takes it back, and the log remembers both. Old addresses still work.
       await page.goto(url+'#lab/combat/approval');await page.waitForSelector('.journey');const c=page.locator('article').filter({hasText:'C · Alternative UI'}),steps=()=>c.locator('.journey .done span').allInnerTexts()
       await c.getByRole('button',{name:'Godkjenn',exact:true}).click();await c.getByRole('button',{name:'Klar for spillet'}).waitFor();assert.ok((await steps()).includes('Godkjent'));await page.screenshot({path:path.join(out,'lab-'+size+'-approval.png')})
       await c.getByRole('button',{name:'Angre'}).click();await page.locator('.sheetbox button.gold').click();await c.getByRole('button',{name:'Godkjenn',exact:true}).waitFor();assert.ok(!(await steps()).includes('Godkjent'));await c.getByRole('button',{name:'Godkjenn',exact:true}).click();await c.getByRole('button',{name:'Klar for spillet'}).waitFor()
+      await settled(page)
       const say=(n,title,more)=>({number:n,title,body:'Kort forklaring '+n+'.\n\n<img src=x onerror=alert(1)>',state:'closed',created_at:'2026-12-25T08:00:00Z',merged_at:'2026-12-25T09:00:00Z',head:{ref:'claude/x'},...more}),pulls=r=>r.fulfill({json:[say(21,'Rettet en feil i portalen'),say(22,'Forkastet',{merged_at:null}),say(23,'Noe nytt på vei',{merged_at:null,state:'open'})]})
-      await context.route('https://api.github.com/**/pulls?**',pulls);await page.goto(url+'#eier');await page.reload();await page.getByRole('heading',{name:'Logg',exact:true}).waitFor();await page.getByText('Rettet en feil i portalen').waitFor();await page.getByText('Under arbeid').waitFor();assert.equal(await page.getByText('Forkastet').count(),0);await page.getByText('Combat · C · Alternative UI: Godkjenning angret').waitFor()
+      await context.route('https://api.github.com/**/pulls?**',pulls);await page.goto(url+'#eier');await page.getByText('Rettet en feil i portalen').waitFor();await page.reload();await page.getByRole('heading',{name:'Logg',exact:true}).waitFor();await page.getByText('Rettet en feil i portalen').waitFor();await page.getByText('Under arbeid').waitFor();assert.equal(await page.getByText('Forkastet').count(),0);await page.getByText('Combat · C · Alternative UI: Godkjenning angret').waitFor()
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'the log is too wide');await page.screenshot({path:path.join(out,'lab-'+size+'-log.png')});await page.getByRole('radio',{name:'Portal og spill'}).evaluate(e=>e.click());assert.equal(await page.getByText('Godkjenning angret').count(),0);await context.unroute('https://api.github.com/**/pulls?**',pulls)
       assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('windfarers-arena-v1'),localStorage.getItem('windfarers-bloodline-v2')]),['spillerens','spillerens'])
       assert.deepEqual(errors,[]);await context.close();console.log('PASS',size)

@@ -432,7 +432,12 @@ async function run(browser,base,width,height){
     await a.waitForSelector('.header-sync[data-sync="synced"]')
     assert.equal(await focus.locator('.flow-status').innerText(),'')
     assert.equal(await a.locator('main .syncbar').count(),0)
-    assert.ok(await a.locator('.feature .ap-sketch').evaluate(e=>e.offsetWidth<=210&&e.offsetWidth>=90))
+    // The catalogue may replace the snapshot while the sync indicator updates.
+    // Read the current frame and measure it in the same browser task.
+    await a.waitForFunction(()=>{
+      const width=document.querySelector('.feature .ap-sketch')?.offsetWidth
+      return width>=90&&width<=210
+    })
     const states=await a.evaluate(async()=>{
       const {headerSyncState}=await import('./studio.mjs')
       const now=1000000,base={connected:true,online:true,state:'done',now,at:now-300000}
