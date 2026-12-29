@@ -47,8 +47,9 @@ const records={
     history:[[28,'Voksen kandidat 4 med utskiftbare deler.'],[29,'Kandidat 5 og tredje bevegelsesprøve. Åtte klipp på voksen.'],[29,'17 former i grunngruppene. Fem ansiktsdeler er holdt utenfor ekstramålet.'],[29,'Rav · Bevegelse 4 til vurdering. Åtte klipp i filen. Blikk, blunk og avbrudd styres i Studio.'],[29,'Bevegelse 5 har elleve klipp på voksen. De åtte fra 4 er bevart.']]
   },
   sprite:{
-    next:'Kontroller form og klargjør rigg når modellarbeidet gjenopptas.',
-    history:[[28,'Tre originale 3D-modeller lagt inn. Ingen animasjoner ennå.']]
+    focus:'Vingeslag, svev og kjeve. Blikk, blunk og glid i Studio.',signature:2,
+    next:'Se på bittet og bakbeina i glideflukt på Adult B. Velg «Test og vurder» før vi bygger deler. Adult fullføres først.',
+    history:[[28,'Tre originale 3D-modeller lagt inn.'],[29,'Voksen B har elleve bevegelser og eget svev. Blunk og myke overganger vises i Studio. A er bevart.']]
   },
   cockatrice:{next:'Lag første grunnkropp med fjær, nebb og frie klør.'},
   hydra:{next:'Avklar halsfestene for ett, to og tre hoder.'},

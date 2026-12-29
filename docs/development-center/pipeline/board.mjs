@@ -23,7 +23,9 @@ function card(r,c){
   const parts=r.steps.find(s=>s.label==='Grunnformer')?.value
   const id='arch='+p.id,latest=own.find(x=>x.m&&x.available)?.m
   const summary=parts?parts+' grunnformer'+(extras?' + '+extras+' ekstra':''):'Deler · Ukjent'
-  const clips=counts.size===1?ages[0].clips+' klipp'+(ages.length>1?' per alder':''):'Klipp · Ukjent'
+  const moves=ages.filter(m=>m.clips>0)
+  const clips=counts.size===1?ages[0].clips+' klipp'+(ages.length>1?' per alder':''):
+    p.id==='sprite'&&moves.length===1&&moves[0].stage==='adult'?moves[0].clips+' klipp på Adult':'Klipp · Ukjent'
   const details=el('details',{class:'ap-counts'},el('summary',{},summary,el('br'),clips),
     el('p',{},'Egne former telles én gang på tvers av alder, speiling, farge og tilpasning. Ekstra deler har egne ID-er. Klipp telles per modell.'),
     el('p',{},'Overflater og bygger er sjekkpunkter. Materialvalg gir ingen dokumentert teksturtelling.'),
