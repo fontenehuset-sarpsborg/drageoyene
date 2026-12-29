@@ -8,10 +8,26 @@ const shape = sculpt(crescent)
 const [x0,y0] = crescent.path[0]
 const base = shape.triangles[2]
 if (base !== shape.tips[0].ring.length) throw new Error('Unexpected cap order')
-const reorder = i => i === base ? 0 : i < base ? i + 1 : i
-const points=[]
-for(const [i,v] of shape.vertices.entries()) points[reorder(i)] = v
-const right=shape.triangles.map(reorder)
+// The first three knots lie inside the skull. Join them directly, without
+// intermediate rings. Keep all exposed rows and both caps exactly as sculpted.
+const points=[shape.vertices[base]]
+const right=[]
+const rows=(shape.vertices.length-2)/base
+const start=r=>r*base+(r?1:0)
+let prior=0
+for(let r=0;r<rows;r++){
+ if(r<6&&r%3!==0) continue
+ const next=points.length
+ points.push(...shape.vertices.slice(start(r),start(r)+base))
+ for(let j=0;j<base;j++){
+  const k=(j+1)%base
+  if(!prior)right.push(next+k,next+j,0)
+  else right.push(prior+j,prior+k,next+k,prior+j,next+k,next+j)
+ }
+ prior=next
+}
+const tip=points.push(shape.vertices.at(-1))-1
+for(let j=0;j<base;j++)right.push(prior+j,prior+(j+1)%base,tip)
 const left=right.slice()
 for(let i=0;i<left.length;i+=3) {
  left[i+1]=right[i+2]

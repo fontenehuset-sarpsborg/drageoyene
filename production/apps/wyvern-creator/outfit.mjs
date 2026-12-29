@@ -41,8 +41,16 @@ function effectMounts(mesh) {
     scale: height / 5,
     place(fx, start, end) {
       const mount = {
-        water: 'tail', venom: 'nose', fire: 'tail', ice: 'left', stars: 'right',
-        electric: 'left', grove: 'dorsal', petals: 'dorsal', dust: 'tail', abyss: 'dorsal',
+        water: 'tail',
+        venom: 'nose',
+        fire: 'tail',
+        ice: 'left',
+        stars: 'right',
+        electric: 'left',
+        grove: 'dorsal',
+        petals: 'dorsal',
+        dust: 'tail',
+        abyss: 'dorsal',
       }[fx]
       mesh.getVertexPosition(ids[mount], start)
       if (fx === 'electric') mesh.getVertexPosition(ids.right, end)

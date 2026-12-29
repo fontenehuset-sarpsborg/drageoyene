@@ -1,6 +1,10 @@
 # Dragon Creator i Dev Studio
 
-Åpne **Drager → Dragon Creator**. Velg **Voksen med deler → Deler og planer**. Bytt mellom ti utgangspunkt, oversikten over delene og det som er planlagt. Et valg blir en lokal kladd. Bruk Lagre og Mine drager for å ta vare på den. Ingen handling her godkjenner en modell i Asset Pipeline.
+**Wyvern.** Åpne Wyvern i Asset Pipeline og velg Prøv Havbris. Studio henter Baby, Young og Adult av Havbris 2.1 fra den private tilkoblingen, eller du kan velge de tre GLB-filene samlet. Alle filene må bestå størrelse og innholdskontroll. Bytt alder og velg Deler og planer for tolv utgangspunkt og de seks ekstra delene. [Se delguiden](../../docs/PART_FITTING.md#wyvern) for kontroller i bevegelse. Prøv også å sammenligne en voksen med en annen voksen og bytt mellom bitt og hvile raskt. Kjør `node --test apps/wyvern-creator/*.test.mjs` fra production.
+
+**Mobilprøve.** Start fra kortet til Classic eller Wyvern. Hver prøve har tre klipp på tolv sekunder med to sekunders oppvarming per klipp. På telefon, bekreft en bestått måling for å lagre den lokalt for den aktuelle arkitekturen og versjonen. Et resultat på PC gir ingen uttelling. Testen dekker én utstyrt voksen. Flokk og varme over tid må prøves separat.
+
+**Classic.** Åpne **Drager → Dragon Creator**. Velg **Voksen med deler → Deler og planer**. Bytt mellom ti utgangspunkt, oversikten over delene og det som er planlagt. Et valg blir en lokal kladd. Bruk Lagre og Mine drager for å ta vare på den. Ingen handling her godkjenner en modell i Asset Pipeline.
 
 Dette kobler [Claudes brukerflate](../dragon-creator-ui/HANDOVER.md) fra PR 60, revisjon 57daaec4, til [Classic](../classic-integration/README.md) fra PR 79. Den opprinnelige overleveringen beskriver situasjonen før koblingen. Endringer i grensesnittet gjelder mottak av modellpakken, utgangspunkt, kameravinkler, visning av utstyr etter hver bevegelse, og raskere behandling av store oppskrifter.
 

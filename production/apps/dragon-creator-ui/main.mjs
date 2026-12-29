@@ -638,8 +638,8 @@ export async function start(root, { store, old, remember = shelf, studio = false
     board.draw({
       ...ui,
       ages: profiles
-      .filter((p) => !studio || p.id.startsWith('wyvern-') === wyvern || has(p.id))
-      .map((p) => ({ id: p.id, name: ages[p.id]?.name ?? p.id, has: has(p.id) })),
+        .filter((p) => !studio || p.id.startsWith('wyvern-') === wyvern || has(p.id))
+        .map((p) => ({ id: p.id, name: ages[p.id]?.name ?? p.id, has: has(p.id) })),
       categories: cats(),
       draft: draft(),
       locks: locks(),

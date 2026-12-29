@@ -86,8 +86,7 @@ export function trial(app) {
   const wyvern = id === 'wyvern-adult'
   const family = wyvern ? 'wyvern' : 'classic'
   const name = wyvern ? 'Wyvern' : 'Classic'
-  if ((!wyvern && id !== 'adult-parts') || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus)
-    return
+  if ((!wyvern && id !== 'adult-parts') || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus) return
   const modal = el('dialog', { className: 'atlas', 'aria-label': name + ' i bevegelse' })
   const close = el('button', { type: 'button', onclick: () => modal.close() }, 'Lukk')
   const status = el('p', { role: 'status' })
@@ -135,7 +134,8 @@ export function trial(app) {
       try {
         await proof(result, family)
         save.remove()
-        status.textContent = 'Bestått. Åpne ' + name + ' i Asset Pipeline på denne enheten for å se resultatet.'
+        status.textContent =
+          'Bestått. Åpne ' + name + ' i Asset Pipeline på denne enheten for å se resultatet.'
       } catch {
         status.textContent = 'Kunne ikke lagre lokalt. Sjekk at nettleseren tillater lagring.'
         save.disabled = false
@@ -159,7 +159,10 @@ export function trial(app) {
     el(
       'p',
       {},
-      (wyvern ? 'Havbris med seks spesialdeler, utstyr og effekt.' : 'Kronesett på Solvakt med utstyr og effekt.') + ' Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.',
+      (wyvern
+        ? 'Havbris med seks spesialdeler, utstyr og effekt.'
+        : 'Kronesett på Solvakt med utstyr og effekt.') +
+        ' Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.',
     ),
     el(
       'p',

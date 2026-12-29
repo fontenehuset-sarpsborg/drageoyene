@@ -39,7 +39,7 @@ for(const id of ['baby','young','adult']){
  const controller=bindWyvern({mesh,profile})
  const ext=attachWyvern({mesh,profile,controller,actions,scene,material:mesh.material,THREE:T})
  const stats={id,poses:0,maximum:0,trial:0,open:0}
- function sample(name,u,trial=false){
+ function sample(name,u,trial=false,stress=false){
   controller.beforePose()
   mixer.stopAllAction()
   const a=actions.get(name)
@@ -49,6 +49,7 @@ for(const id of ['baby','young','adult']){
   scene.updateMatrixWorld(true)
   ext.beforeRender({time:mixer.time,clip:name,camera:new T.PerspectiveCamera(),height:780,clay:false})
   const n=visibleTriangles(scene)
+  if(stress)return n
   if(trial)stats.trial=Math.max(stats.trial,n)
   stats.maximum=Math.max(stats.maximum,n)
   if(name==='bite'&&u===.31){
@@ -78,6 +79,48 @@ for(const id of ['baby','young','adult']){
  sample('idle',0)
  assert.ok(!controller.mouth.visible)
  assert.equal(visibleTriangles(scene),[16302,16172,18038][['baby','young','adult'].indexOf(id)])
+ // Choose the actual most expensive option in every independent slot.
+ // This includes both the Fitted wing sibling and the open-mouth draw range.
+ const slots=wyvernFeatures.filter(f=>f.type==='choice'&&
+  (order.includes(f.id)||['armor','jewelry','clothes'].includes(f.category)))
+ assert.equal(slots.length,18)
+ const costly={...defaults}
+ const closed=visibleTriangles(scene)
+ let extra=0
+ for(const f of slots){
+  let largest=0
+  for(const option of f.options){
+   if(option.id===f.neutral)continue
+   ext.apply({...defaults,[f.id]:option.id})
+   const count=visibleTriangles(scene)-closed
+   assert.ok(count>0,f.id+'/'+option.id)
+   if(count>largest){
+    largest=count
+    costly[f.id]=option.id
+   }
+  }
+  extra+=largest
+ }
+ ext.apply(defaults)
+ const open=sample('bite',.31,false,true)
+ assert.ok(controller.mouth.visible)
+ const effects=wyvernFeatures.find(f=>f.id==='fx').options.filter(o=>o.id!==defaults.fx)
+ assert.equal(effects.length,10)
+ stats.maxCombination=0
+ for(const fx of effects){
+  ext.apply({...costly,fx:fx.id,level:'strong'})
+  const count=sample('bite',.31,false,true)
+  assert.equal(count,open+extra)
+  assert.ok(count<=25000,id+'/'+fx.id+' exceeds the mobile triangle budget')
+  let sparks=0
+  scene.traverseVisible(m=>{
+   if(m.isPoints)sparks+=m.geometry.drawRange.count
+   if(m.isMesh||m.isPoints)assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
+  })
+  assert.ok(sparks>0&&Number.isFinite(sparks))
+  stats.maxCombination=Math.max(stats.maxCombination,count)
+ }
+ stats.fx=effects.length
  ext.dispose()
  controller.dispose()
  mixer.stopAllAction()

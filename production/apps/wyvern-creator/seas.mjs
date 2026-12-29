@@ -1,43 +1,78 @@
 // Bind after fitting the lip seam. Pattern coordinates follow unposed skin.
-import {finishes as palette} from '../classic-horn-finish/catalogue.mjs'
-import {Color,Vector4,DataTexture, Float32BufferAttribute, RepeatWrapping, LinearMipmapLinearFilter,LinearFilter,RGBAFormat,UnsignedByteType} from 'three'
-export const finishes=Object.freeze(['Original','Havstrøm','Solbrudd','Nordlys','Rimfrost','Tareskog','Gullrand','Korallrev','Månesigd','Tordenvær','Sanddyner'])
-const heights={Baby:3.03347468376,Young:4.249136925,Adult:5.6806640625}
-const ease=(a,b,x)=>{let k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)}
-const fract=v=>v-Math.floor(v)
-let shared=null,users=0
-function scalesMap(){
- if(shared)return shared
- const n=128,raw=new Uint8Array(n*n*4)
- // One wrapped relief tile. Its lip, bevel and shadow share mip levels.
- const form=(u,v)=>{
-  let tone=0,h=0
-  for(let i=0;i<2;i++){
-   const x=fract(u+.5*i)-.5
-   const y=(fract(v+.5*i+.5)-.5)*2
-   const d=y+.41-1.53*x*x-.135*Math.abs(x)
-   const gate=1-ease(.426,.513,Math.abs(x))
-   const rim=Math.exp(-((d-.103)**2)*105)*gate
-   const shadow=Math.exp(-d*d*158)*gate
-   const dome=Math.exp(-((d-.27)**2)*12)*(1-3.9*x*x)
-   h+=rim*.28+dome*.32-shadow*.35
-   tone+=.187*rim+.069*dome-.46*shadow
-  }
-  return [tone,h]
- }
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-   const at=4*(j*n+i),[a,b]=form((i+.5)/n,(j+.5)/n)
-   raw[at]=Math.max(0,Math.min(255,Math.round(128+255*a)))
-   raw[at+1]=Math.round(105+220*b)
-   raw[at+2]=128;raw[at+3]=255
- }
- shared=new DataTexture(raw,n,n,RGBAFormat,UnsignedByteType)
- shared.name='Havbris shell relief';shared.wrapS=shared.wrapT=RepeatWrapping
- shared.minFilter=LinearMipmapLinearFilter;shared.magFilter=LinearFilter
- shared.generateMipmaps=true;shared.needsUpdate=true
- return shared
+
+import {
+  Color,
+  DataTexture,
+  Float32BufferAttribute,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  RepeatWrapping,
+  RGBAFormat,
+  UnsignedByteType,
+  Vector4,
+} from 'three'
+import { finishes as palette } from '../classic-horn-finish/catalogue.mjs'
+export const finishes = Object.freeze([
+  'Original',
+  'Havstrøm',
+  'Solbrudd',
+  'Nordlys',
+  'Rimfrost',
+  'Tareskog',
+  'Gullrand',
+  'Korallrev',
+  'Månesigd',
+  'Tordenvær',
+  'Sanddyner',
+])
+const heights = { Baby: 3.03347468376, Young: 4.249136925, Adult: 5.6806640625 }
+const ease = (a, b, x) => {
+  const k = Math.max(0, Math.min(1, (x - a) / (b - a)))
+  return k * k * (3 - 2 * k)
 }
-const props=`
+const fract = (v) => v - Math.floor(v)
+let shared = null,
+  users = 0
+function scalesMap() {
+  if (shared) return shared
+  const n = 128,
+    raw = new Uint8Array(n * n * 4)
+  // One wrapped relief tile. Its lip, bevel and shadow share mip levels.
+  const form = (u, v) => {
+    let tone = 0,
+      h = 0
+    for (let i = 0; i < 2; i++) {
+      const x = fract(u + 0.5 * i) - 0.5
+      const y = (fract(v + 0.5 * i + 0.5) - 0.5) * 2
+      const d = y + 0.41 - 1.53 * x * x - 0.135 * Math.abs(x)
+      const gate = 1 - ease(0.426, 0.513, Math.abs(x))
+      const rim = Math.exp(-((d - 0.103) ** 2) * 105) * gate
+      const shadow = Math.exp(-d * d * 158) * gate
+      const dome = Math.exp(-((d - 0.27) ** 2) * 12) * (1 - 3.9 * x * x)
+      h += rim * 0.28 + dome * 0.32 - shadow * 0.35
+      tone += 0.187 * rim + 0.069 * dome - 0.46 * shadow
+    }
+    return [tone, h]
+  }
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const at = 4 * (j * n + i),
+        [a, b] = form((i + 0.5) / n, (j + 0.5) / n)
+      raw[at] = Math.max(0, Math.min(255, Math.round(128 + 255 * a)))
+      raw[at + 1] = Math.round(105 + 220 * b)
+      raw[at + 2] = 128
+      raw[at + 3] = 255
+    }
+  shared = new DataTexture(raw, n, n, RGBAFormat, UnsignedByteType)
+  shared.name = 'Havbris shell relief'
+  shared.wrapS = shared.wrapT = RepeatWrapping
+  shared.minFilter = LinearMipmapLinearFilter
+  shared.magFilter = LinearFilter
+  shared.generateMipmaps = true
+  shared.needsUpdate = true
+  return shared
+}
+const props = `
 varying vec4 hvRest;
 uniform vec4 hvLook;
 uniform vec4 nail;
@@ -74,7 +109,7 @@ vec2 hvScales(vec3 p,float level,float front,float young){
  return (shell-vec2(.50196,.412))*safety;
 }
 `
-const coatCode=`
+const coatCode = `
  vec3 hvSource=diffuseColor.rgb;
  vec3 p=hvRest.xyz;
  float hvAge=hvLook.z,kind=hvLook.x;
@@ -256,7 +291,7 @@ const coatCode=`
    hvEdge=max(0.,relief.x)*hvMask;
  }
 `
-const normalCode=`
+const normalCode = `
  if(hvLook.y>.5){
   vec3 dpv=dFdx(-vViewPosition),dpu=dFdy(-vViewPosition);
   vec3 t=cross(dpu,normal),s=cross(normal,dpv);
@@ -266,53 +301,109 @@ const normalCode=`
   normal=normalize(max(abs(area),1.e-10)*normal-amplitude*slope);
  }
 `
-const busy=new WeakSet()
-export function attachFinish(scene,age){
- const h=heights[age],root=scene.getObjectByName('Wyvern'),index=Object.keys(heights).indexOf(age)
- if(index<0||!root?.isSkinnedMesh||root.geometry.attributes.position.count!==[15794,16158,11475][index]||!scene.getObjectByName('WyvernBite')||busy.has(root))throw Error('Unknown or attached body')
- const meshes=[root,...(index===2?[scene.getObjectByName('Fitted')]:[])]
- if((index===2&&meshes[1]?.geometry?.attributes.position.count!==3690)||meshes.some(m=>!m?.isSkinnedMesh||!m.material.isMeshStandardMaterial||m.geometry.hasAttribute('havbrisRest')))throw Error('Incompatible surface')
- const nail={value:new Vector4(1,1,1,0)}
- const settings={value:new Vector4(0,0,index,[.498,.649,.631][index])}
- const relief={value:scalesMap()}
+const busy = new WeakSet()
+export function attachFinish(scene, age) {
+  const h = heights[age],
+    root = scene.getObjectByName('Wyvern'),
+    index = Object.keys(heights).indexOf(age)
+  if (
+    index < 0 ||
+    !root?.isSkinnedMesh ||
+    root.geometry.attributes.position.count !== [15794, 16158, 11475][index] ||
+    !scene.getObjectByName('WyvernBite') ||
+    busy.has(root)
+  )
+    throw Error('Unknown or attached body')
+  const meshes = [root, ...(index === 2 ? [scene.getObjectByName('Fitted')] : [])]
+  if (
+    (index === 2 && meshes[1]?.geometry?.attributes.position.count !== 3690) ||
+    meshes.some(
+      (m) =>
+        !m?.isSkinnedMesh || !m.material.isMeshStandardMaterial || m.geometry.hasAttribute('havbrisRest'),
+    )
+  )
+    throw Error('Incompatible surface')
+  const nail = { value: new Vector4(1, 1, 1, 0) }
+  const settings = { value: new Vector4(0, 0, index, [0.498, 0.649, 0.631][index]) }
+  const relief = { value: scalesMap() }
 
- const restore=meshes.map(mesh=>{
-  const geo=mesh.geometry,base=mesh.material,mat=base.clone()
-  const {position:p,skinIndex:si,skinWeight:sw}=geo.attributes
-  const arm=mesh.skeleton.bones.map(b=>/^(wing|leading|web|wrist)/.test(b.name)?1:0)
-  const attr=new Float32BufferAttribute(new Float32Array(4*p.count),4)
-  for(let i=0;i<p.count;i++){
-   let a=0
-   for(let k=0;k<4;k++)a+=arm[si.getComponent(i,k)]*sw.getComponent(i,k)
-   // Close the underarm gap between Baby's load-bearing arm and its web.
-   const xx=p.getX(i)/h, yy=p.getY(i)/h, zz=Math.abs(p.getZ(i)/h)
-   if(age==='Baby')a=Math.max(a,ease(.168,.222,zz)*ease(.226,.11,xx)*ease(.404,.30,yy))
-   attr.setXYZW(i,p.getX(i)/h,p.getY(i)/h,p.getZ(i)/h,a)
+  const restore = meshes.map((mesh) => {
+    const geo = mesh.geometry,
+      base = mesh.material,
+      mat = base.clone()
+    const { position: p, skinIndex: si, skinWeight: sw } = geo.attributes
+    const arm = mesh.skeleton.bones.map((b) => (/^(wing|leading|web|wrist)/.test(b.name) ? 1 : 0))
+    const attr = new Float32BufferAttribute(new Float32Array(4 * p.count), 4)
+    for (let i = 0; i < p.count; i++) {
+      let a = 0
+      for (let k = 0; k < 4; k++) a += arm[si.getComponent(i, k)] * sw.getComponent(i, k)
+      // Close the underarm gap between Baby's load-bearing arm and its web.
+      const xx = p.getX(i) / h,
+        yy = p.getY(i) / h,
+        zz = Math.abs(p.getZ(i) / h)
+      if (age === 'Baby')
+        a = Math.max(a, ease(0.168, 0.222, zz) * ease(0.226, 0.11, xx) * ease(0.404, 0.3, yy))
+      attr.setXYZW(i, p.getX(i) / h, p.getY(i) / h, p.getZ(i) / h, a)
+    }
+
+    geo.setAttribute('havbrisRest', attr)
+    mat.customProgramCacheKey = () => 'havbris-coat-v1'
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.nail = nail
+      shader.uniforms.hvLook = settings
+      shader.uniforms.hvTile = relief
+      shader.vertexShader =
+        'attribute vec4 havbrisRest; varying vec4 hvRest;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n hvRest=havbrisRest;',
+        )
+      shader.fragmentShader =
+        props +
+        shader.fragmentShader
+          .replace('#include <color_fragment>', '#include <color_fragment>\n' + coatCode)
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normalCode)
+          .replace(
+            '#include <opaque_fragment>',
+            'outgoingLight+=litAccent+vec3(.58,.7,.86)*hvEdge*.16;\n#include <opaque_fragment>',
+          )
+    }
+    mesh.material = mat
+    return () => {
+      mesh.material = base
+      geo.deleteAttribute('havbrisRest')
+      mat.dispose()
+    }
+  })
+  users++
+  busy.add(root)
+  let disposed = false
+  return {
+    set(pattern = 0, scales = false, claws = 0) {
+      const c = new Color(claws ? palette[claws - 1].colors[2] : '#ffffff')
+      nail.value.set(c.r, c.g, c.b, claws ? 1 : 0)
+      if (
+        disposed ||
+        !Number.isInteger(pattern) ||
+        pattern < 0 ||
+        pattern >= finishes.length ||
+        typeof scales !== 'boolean'
+      )
+        throw Error('Invalid skin selection')
+
+      settings.value.x = pattern
+      settings.value.y = Number(scales)
+    },
+    dispose() {
+      if (!disposed) {
+        disposed = true
+        for (const reset of restore) reset()
+        busy.delete(root)
+        if (--users === 0) {
+          shared.dispose()
+          shared = null
+        }
+      }
+    },
   }
-
-  geo.setAttribute('havbrisRest',attr)
-  mat.customProgramCacheKey=()=> 'havbris-coat-v1'
-  mat.onBeforeCompile=shader=>{
-   shader.uniforms.nail=nail;shader.uniforms.hvLook=settings;shader.uniforms.hvTile=relief
-   shader.vertexShader='attribute vec4 havbrisRest; varying vec4 hvRest;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n hvRest=havbrisRest;')
-   shader.fragmentShader=props+shader.fragmentShader
-    .replace('#include <color_fragment>','#include <color_fragment>\n'+coatCode)
-    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normalCode)
-    .replace('#include <opaque_fragment>','outgoingLight+=litAccent+vec3(.58,.7,.86)*hvEdge*.16;\n#include <opaque_fragment>')
-  }
-  mesh.material=mat
-  return ()=>{mesh.material=base;geo.deleteAttribute('havbrisRest');mat.dispose()}
- })
- users++;busy.add(root)
- let disposed=false
- return {
-  set(pattern=0,scales=false,claws=0){
-   const c=new Color(claws?palette[claws-1].colors[2]:'#ffffff')
-   nail.value.set(c.r,c.g,c.b,claws?1:0)
-   if(disposed||!Number.isInteger(pattern)||pattern<0||pattern>=finishes.length||typeof scales!=='boolean')throw Error('Invalid skin selection')
-
-   settings.value.x=pattern;settings.value.y=Number(scales)
-  },
-  dispose(){if(!disposed){disposed=true;for(const reset of restore)reset();busy.delete(root);if(--users===0){shared.dispose();shared=null}}}
- }
 }
