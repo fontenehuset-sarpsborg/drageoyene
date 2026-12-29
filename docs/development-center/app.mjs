@@ -22,7 +22,7 @@ import {mountNotes,planning,dashboard,hasDrafts} from './thoughts.mjs'
 // The Asset Pipeline is fetched the first time somebody opens it.
 const lazy=name=>(q,id)=>{
   const box=el('div',{class:'lazy'},el('p',{},'Åpner …'))
-  ;(name==='creator'?import('./production/creator.mjs'):name==='playground'?import('./production/playground.mjs'):import('./pipeline/pages.mjs')).then(m=>{if(!box.isConnected)return;box.replaceChildren(...m[name](q,id).flat(3).filter(Boolean))}).catch(e=>{console.warn(e);box.replaceChildren(el('p',{class:'notice'},'Siden kunne ikke hentes. Sjekk nettet og last på nytt.'))})
+  ;(name==='wyvern'?import('./production/wyvern.mjs'):name==='creator'?import('./production/creator.mjs'):name==='playground'?import('./production/playground.mjs'):import('./pipeline/pages.mjs')).then(m=>{if(!box.isConnected)return;box.replaceChildren(...m[name](q,id).flat(3).filter(Boolean))}).catch(e=>{console.warn(e);box.replaceChildren(el('p',{class:'notice'},'Siden kunne ikke hentes. Sjekk nettet og last på nytt.'))})
   return [box]
 }
 
@@ -165,9 +165,9 @@ function queue(){
   ]
 }
 
-const pages={familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const pages={wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
 const tabs=['oversikt','factory','playground','vurdering']
-const parents={familier:'factory',creator:'factory',elementer:'factory',classic:'playground',typer:'factory',lab:'mer',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
+const parents={wyvern:'factory',familier:'factory',creator:'factory',elementer:'factory',classic:'playground',typer:'factory',lab:'mer',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
 function show(moved){
   const [path,query='']=location.hash.slice(1).split('?')
   if(path==='main')return
@@ -176,7 +176,7 @@ function show(moved){
   leave();closeFight(true)
   main.replaceChildren(...pages[name](new URLSearchParams(query),rest.join('/')).flat(3).filter(Boolean))
   main.dataset.page=name
-  if(name!=='ideer')mountNotes(main,name)
+  if(name!=='ideer'&&name!=='wyvern')mountNotes(main,name)
   const tab=tabs.includes(name)?name:parents[name]||'mer'
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+name)a.setAttribute('aria-current','page')

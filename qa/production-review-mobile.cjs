@@ -52,6 +52,23 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     }
     // Creator can be reached before connecting a private workspace. Invalid files stay outside it.
     await p.click('nav a[href="#factory"]')
+    // Both Wyvern tiles must stay in the document that holds the session.
+    // A fresh profile can return or retry without fetching any private model.
+    const opened=await p.evaluate(()=>performance.timeOrigin)
+    for(const route of ['#wyvern','#wyvern/horn']){
+      await p.click('.rig-hub a[href="'+route+'"]')
+      const host=p.frameLocator('dialog[open] iframe')
+      await host.locator('#actions').waitFor()
+      assert.equal(new URL(p.url()).hash,route)
+      assert.equal(await p.evaluate(()=>performance.timeOrigin),opened)
+      assert.equal(await host.locator('iframe').count(),0)
+      await noScroll()
+      await host.locator('#retry').click()
+      await host.locator('main a[href="../#factory"]').click()
+      await p.waitForSelector('.rig-hub a[href="#creator"]')
+      assert.equal(await p.locator('dialog iframe').count(),0)
+      assert.equal(await p.evaluate(()=>performance.timeOrigin),opened)
+    }
     await p.click('.rig-hub a[href="#creator"]')
     await p.waitForSelector('.creator-page .filebutton')
     await p.setViewportSize({width:320,height:568});await noScroll()
