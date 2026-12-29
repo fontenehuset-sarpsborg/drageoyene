@@ -352,7 +352,7 @@ export function warmModels(ws){
     const last=changed?delta:before?.delta||null
     const hub=ready&&github(c.repo,c.key,(...args)=>{if(!current())throw Error('Koblingen er endret.');return fetch(...args)})
     let head
-    if(hub&&fileAccess()&&Date.now()-access.at<40000)head={files:access.files}
+    if(hub&&(!changed||!before)&&fileAccess()&&Date.now()-access.at<40000)head={files:access.files}
     else if(hub&&mode!=='minimal'){
       const repo=await hub.inspect()
       head=await hub.head(repo.default_branch||'main')
@@ -440,7 +440,7 @@ function smartPanel(ws){
       else box.parentElement.querySelector('.sharing button.gold')?.focus()
       return
     }
-    cold.clear();void warmModels(ws)
+    cold.clear();access=null;void warmModels(ws)
   }},'Hent 3D-filer nå')
   const storage=el('details',{}),summary=el('summary'),details=el('p')
   storage.append(summary,details)
