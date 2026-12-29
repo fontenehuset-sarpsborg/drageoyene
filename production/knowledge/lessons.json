@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "keep-local-phone-proof",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["mobiltest", "synkronisering", "classic", "wyvern", "målinger"],
+      "lesson": "Behold de opprinnelige nøklene når du deler mobilprøver. Les begge arkitekturer ved oppstart og etter lagring. Knytt resultatet til modellutgaven.",
+      "evidence": "Bekreftede prøver lå i et eget lager på telefonen. Den vanlige arbeidsmappen så ingen endring, og en kontroll av bare siste Git-versjon ville hoppet over dem.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "wyvern-paired-skeletons",
       "date": "2026-12-29",
       "kind": "trap",

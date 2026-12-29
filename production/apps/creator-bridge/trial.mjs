@@ -134,8 +134,10 @@ export function trial(app) {
       try {
         await proof(result, family)
         save.remove()
-        status.textContent =
-          'Bestått. Åpne ' + name + ' i Asset Pipeline på denne enheten for å se resultatet.'
+        status.textContent = 'Bestått og lagret. Se ' + name + ' i Asset Pipeline for status på deling.'
+        if (parent !== window && location.origin !== 'null') {
+          parent.postMessage({ type: 'creator-measured' }, location.origin)
+        }
       } catch {
         status.textContent = 'Kunne ikke lagre lokalt. Sjekk at nettleseren tillater lagring.'
         save.disabled = false
@@ -173,7 +175,7 @@ export function trial(app) {
       'p',
       {},
       phone
-        ? 'Kun måletall lagres på telefonen etter bekreftelse.'
+        ? 'Etter bekreftelse lagres målingen her og deles automatisk med den tilkoblede private mappen.'
         : 'Du kan prøve her. Kun en fysisk telefon teller i Asset Pipeline.',
     ),
     button(phone ? 'Start mobiltest' : 'Start prøve på PC', run),
