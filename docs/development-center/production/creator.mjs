@@ -20,7 +20,8 @@ export function creator(q){
   const settings=el('a',{href:'#lagring?koble',hidden:true},'Koble til privat mappe')
   const source=el('div',{class:'classic-source'},status,actions,settings)
   const test=q.get('test')==='classic'
-  const back=test?el('a',{href:'#pipeline/classic'},'‹ Classic'):el('a',{href:q.get('fra')==='drager'?'#drager':'#factory'},'‹ Drager')
+  const parts=q.get('set')==='classic'
+  const back=(test||parts)?el('a',{href:'#pipeline/classic'},'‹ Classic'):el('a',{href:q.get('fra')==='drager'?'#drager':'#factory'},'‹ Drager')
   const page=el('div',{class:'creator-page'},
     el('div',{class:'classic-top'},back,el('h1',{},'Dragon Creator')),source)
 
@@ -92,7 +93,7 @@ export function creator(q){
         if(!sent&&e.data?.type==='creator-ready'){
           sent=true
           const files=[new File([blob],pack.name,{type:'application/zip'})]
-          e.source.postMessage({type:'creator-files',files,trial:test?'classic':undefined},location.origin)
+          e.source.postMessage({type:'creator-files',files,trial:test?'classic':undefined,parts:parts?'classic':undefined},location.origin)
         }else if(sent&&e.data?.type==='creator-loaded'){
           stop()
           source.hidden=true

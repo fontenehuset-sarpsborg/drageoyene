@@ -27,7 +27,7 @@ function card(r){
 function milestones(r,mobile){
   const test=r.p.id==='classic'?el('div',{class:'actions'},
     el('a',{class:'button gold',href:'#creator?test=classic'},mobile?'Gjenta mobiltest':'Start mobiltest'),
-    el('a',{class:'button',href:'#creator'},'Prøv Kronesett')):null
+    el('a',{class:'button',href:'#creator?set=classic'},'Prøv Kronesett')):null
   const part=el('details',{class:'ap-more'},
     el('summary',{},'Seks spesialdeler · '+r.extras+'/6'),
     el('p',{class:'ap-muted'},'Seks egne former utover grunnbiblioteket. En farge, speiling eller ny alder gir ingen ekstra poeng.'),

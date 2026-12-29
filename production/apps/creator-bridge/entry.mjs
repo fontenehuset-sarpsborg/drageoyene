@@ -223,12 +223,13 @@ setInterval(() => {
   }
 }, 350)
 await app.begun
-async function load(files, test = false) {
+async function load(files, test = false, showParts = false) {
   try {
     const ok = await app.load(files, false)
     const ready = ok && app.features().some((f) => f.id === 'classic/wing')
     post(ready ? 'creator-loaded' : 'creator-error')
     if (ready && test) trial(app)
+    else if (ready && showParts) show()
   } catch (e) {
     console.error(e)
     post('creator-error')
@@ -243,7 +244,7 @@ if (embedded) {
     if (!Array.isArray(files) || files.length !== 1 || !(files[0] instanceof File)) return
     loading = true
     try {
-      await load(files, e.data.trial === 'classic')
+      await load(files, e.data.trial === 'classic', e.data.parts === 'classic')
     } finally {
       loading = false
     }
