@@ -2,6 +2,26 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "wyvern-fitted-parts",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": [
+        "delbibliotek",
+        "dragedeler",
+        "aldersdeler",
+        "tilpasse",
+        "gjenbruk",
+        "arkitektur",
+        "horn",
+        "Wyvern",
+        "parts",
+        "fitting"
+      ],
+      "lesson": "Se docs/PART_FITTING.md for riktig kropp og alder. På buede horn må du sjekke om spissen går inn i hodet igjen. Prøv også vingehånden foran øyet i profil.",
+      "evidence": "På Baby og voksen traff det nye hornet hodet to steder. Etter justering av bøy og avstand per alder var bare roten i kontakt i 2 434 stillinger på tre balanserte kropper. I svev på Young passerte håndskjoldet foran et målepunkt ved øyet i 18 av 59 stillinger sett fra siden.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "wyvern-rest-patterns",
       "date": "2026-12-29",
       "kind": "worked",

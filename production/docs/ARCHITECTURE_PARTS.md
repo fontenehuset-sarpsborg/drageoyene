@@ -4,6 +4,8 @@
 
 **Forslag til utprøving, 28. desember 2026.** Navnene er arbeidsnavn. Classic har et eksisterende bibliotek. Alle andre tabeller viser ideer. Ingen av disse valgene godkjenner modeller, nye anatomier eller produksjon.
 
+**Første utvalg for Wyvern, 29. desember 2026.** Vi prøver seks nye former i alt, to hver for horn, vingehånd og halespiss. Tre eldre prøveformer står som sammenligning. Eieren velger senere hva vi utvider. Tabellene under er idébanker. Bruk [delguiden for valgt kropp og alder](PART_FITTING.md) til nye former og gjenbruk.
+
 ## Slik teller vi
 
 1. **Felles** betyr at flere arkitekturer kan få samme form etter kontroll. De deler konstruksjon, fargevalg og funksjoner der det passer. Vis bare kompatible valg. De 72 Classic-formene er kandidater til gjenbruk.
@@ -12,7 +14,7 @@
 4. **Prøv én, bygg tre, vurder seks.** Les hver rad fra venstre. Lag den første og sammenlign med nærmeste eksisterende form. Prøv de to neste når festet virker. Utvid til fire, fem eller seks bare når en konkret drage trenger et nytt uttrykk. Kontroller hele dragen i 65 piksler og selve delen i nærbilde. En liten tå trenger egen nærprøve. Klarer kontrolløren bare å skille to former med farge, teller vi én.
 5. **Hold helheten rolig.** Bruk ett tydelig hovedtrekk og ett støttetrekk på samme drage. Bytt ut det dominerende trekket med en nøytral del og sjekk om selve kroppen fortsatt er gjenkjennelig. Bevegelsen skal også fortelle hvilken familie den tilhører.
 
-Seks aktuelle delgrupper gir 18 egne former i første runde og opptil 36 etter behov. Med 10 kropper og seks grupper på alle blir det teoretisk 180–360 egne former før gjenbruk. Vi bestiller ingen slik kvote. En kropp med fire aktuelle grupper starter med 12. Fyll aldri ledige plasser med ubrukelige deler. En art som vokser bruker samme form-ID med ny passform. Antall kombinasjoner er ikke antall ulike arter.
+Hvis alle seks delgrupper senere får tre egne former hver, gir det 18 egne former og opptil 36 ved seks per gruppe. Med 10 kropper og seks grupper på alle blir det teoretisk 180–360 egne former før gjenbruk. Vi bestiller ingen slik kvote. En kropp med fire aktuelle grupper starter med 12. Fyll aldri ledige plasser med ubrukelige deler. En art som vokser bruker samme form-ID med ny passform. Antall kombinasjoner er ikke antall ulike arter.
 
 **Utenfor de seks radene.** Tegn tre hodeprofiler på konseptstadiet. Velg én til den første kroppen og prøv egne snute-, øye- og kjeveformer først når det valgte ansiktet tåler bitt og blunk. Hvis en ny kategori blir selvstendig, for eksempel egne vingekanter, får også den tre særegne kandidater. En delt krage og manke som fortsatt er én modell teller én gang.
 

@@ -78,6 +78,8 @@ Ved [kamp](COMBAT_MOTION.md) skilles kraft, mottatt skade og nederlag. Kontrolle
 
 ### 8. Prøv Species Creator
 
+Slå opp mottakerens arkitektur og alder i [delguiden](PART_FITTING.md) før du lager eller låner en del. Behold én form-ID ved tilpasning. Mål festet på nytt for hver alder og sjekk hele bøyen fram til spissen. Oppdater rådene etter prøven. Behold konkrete modellmål privat.
+
 Prøv alle delpar i nabosoner og de vanskeligste kombinasjonene samtidig. Sjekk kinn mot skulder ved åpen munn og skulder mot rygg. Skill tilsiktet feste i huden fra synlig gjennomslag. Prøv A → B → A og samme sluttvalg i motsatt rekkefølge. Sammenlign faktiske synlige deler, fester og farger. Mål tyngste gyldige kombinasjon med utstyr. [Classic-prøven](ARCHITECTURE_START.md#motprøve-på-voksen-classic) viste hvorfor faste antrekk alene gir for lite dekning.
 
 Én art har én oppskrift. Arkitektur og alder bestemmer passform. Prøv horn, rygg, vinger og hale med korte, normale og lange varianter. Test krumning og tykkelse, med og uten ring. Sjekk øyne og vingerot i ytterstillingene. Test en bar hale, aktiv effekt og slukking. [Delplanen](SPECIES_CREATOR.md) beskriver videre arbeid. En god prøve på Classic beviser bare Classic.
