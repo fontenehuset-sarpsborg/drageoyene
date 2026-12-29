@@ -25,9 +25,10 @@ function card(r){
 }
 
 function milestones(r,mobile){
-  const test=r.p.id==='classic'?el('div',{class:'actions'},
-    el('a',{class:'button gold',href:'#creator?test=classic'},mobile?'Gjenta mobiltest':'Start mobiltest'),
-    el('a',{class:'button',href:'#creator?set=classic'},'Prøv Kronesett')):null
+  const family=r.p.id
+  const test=['classic','wyvern'].includes(family)?el('div',{class:'actions'},
+    el('a',{class:'button gold',href:'#creator?test='+family},mobile?'Gjenta mobiltest':'Start mobiltest'),
+    el('a',{class:'button',href:'#creator?set='+family},family==='classic'?'Prøv Kronesett':'Prøv Havbris')):null
   const part=el('details',{class:'ap-more'},
     el('summary',{},'Seks spesialdeler · '+r.extras+'/6'),
     el('p',{class:'ap-muted'},'Seks egne former utover grunnbiblioteket. En farge, speiling eller ny alder gir ingen ekstra poeng.'),
@@ -56,10 +57,11 @@ export function board(p,age){
   const area=el('div',{class:'ap-grid'})
   const info=el('div',{class:'ap-info'})
   const banner=el('div',{class:'ap-heading'})
-  let fingerprint='',mobile=false,current=null
+  let fingerprint='',current=null
+  const mobile=new Set()
   function render(c){
     current=c
-    const rows=families.map(plan=>progress(plan,c,undefined,mobile))
+    const rows=families.map(plan=>progress(plan,c,undefined,mobile.has(plan.id)))
     const id=JSON.stringify(rows.map(r=>r.steps.map(s=>s.value)))
     if(fingerprint===id)return
     fingerprint=id
@@ -74,9 +76,9 @@ export function board(p,age){
     fill(area,rows.map(card))
   }
   render(null)
-  if(!p||p.id==='classic')proof().then(row=>{
-    if(passes(row)&&(area.isConnected||info.isConnected)){
-      mobile=true
+  for(const family of ['classic','wyvern'])if(!p||p.id===family)proof(undefined,family).then(row=>{
+    if(passes(row,family)&&(area.isConnected||info.isConnected)){
+      mobile.add(family)
       render(current)
     }
   }).catch(()=>{})

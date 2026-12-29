@@ -1,6 +1,7 @@
 import { measurement, passes, proof } from '../../../docs/development-center/pipeline/classic-proof.mjs'
 import { change, fresh } from '../dragon-creator-ui/drafts.mjs'
 import { el } from '../dragon-creator-ui/ui.mjs'
+import { wyvernCrown, wyvernTrial } from '../wyvern-creator/index.mjs'
 import { examples, specialSet } from './bridge.mjs'
 
 const next = () => new Promise((done) => requestAnimationFrame(done))
@@ -15,11 +16,17 @@ const parts = {
 
 // Count rendered frames on the active canvas, excluding shader warmup. A PC can
 // rehearse the same sequence, but cannot supply a phone result.
-async function measure(stage, clip, modal, status) {
+async function measure(stage, clip, modal, status, family) {
   if (!stage.clips.includes(clip)) throw new Error('Klipp mangler')
   stage.play(clip)
   const { renderer, dragon, canvas } = stage.inspect()
   const { width, height } = canvas
+  const wyvern = family === 'wyvern'
+  const names = wyvern
+    ? ['Wyvern · effekter', 'WyvernSpecials', 'WyvernGear', 'Fitted']
+    : ['Classic · effekter', 'Classic custom details']
+  const required = Object.entries(wyvern ? wyvernCrown : parts)
+  const visible = (name) => dragon.scene.getObjectByName(name)?.visible
   const spans = []
   const start = await next()
   let previous
@@ -40,10 +47,9 @@ async function measure(stage, clip, modal, status) {
       !canvas.isConnected ||
       canvas.width !== width ||
       canvas.height !== height ||
-      !dragon.mesh.getObjectByName('Classic · effekter')?.visible ||
+      !names.every(visible) ||
       stage.notes.length > 0 ||
-      !dragon.mesh.getObjectByName('Classic custom details')?.visible ||
-      !Object.entries(parts).every(([k, v]) => state.extras.classic[k.slice(8)] === v)
+      !required.every(([k, v]) => state.extras[family][k.slice(family.length + 1)] === v)
     )
       throw new Error('Prøven ble avbrutt')
     const elapsed = time - start
@@ -76,9 +82,12 @@ async function measure(stage, clip, modal, status) {
 
 export function trial(app) {
   const stage = app.stage
-  if (stage?.profile?.id !== 'adult-parts' || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus)
-    return
-  const modal = el('dialog', { className: 'atlas', 'aria-label': 'Classic i bevegelse' })
+  const id = stage?.profile?.id
+  const wyvern = id === 'wyvern-adult'
+  const family = wyvern ? 'wyvern' : 'classic'
+  const name = wyvern ? 'Wyvern' : 'Classic'
+  if ((!wyvern && id !== 'adult-parts') || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus) return
+  const modal = el('dialog', { className: 'atlas', 'aria-label': name + ' i bevegelse' })
   const close = el('button', { type: 'button', onclick: () => modal.close() }, 'Lukk')
   const status = el('p', { role: 'status' })
   const pane = el('div', { className: 'atlas-box' })
@@ -98,11 +107,11 @@ export function trial(app) {
     }
     document.addEventListener('visibilitychange', hide)
     try {
-      stage.set(change(fresh('adult-parts'), { ...examples[0].patch, ...parts }))
+      stage.set(change(fresh(id), wyvern ? wyvernTrial : { ...examples[0].patch, ...parts }))
       stage.clay(false)
       stage.home()
       stage.run(true)
-      for (const clip of Object.keys(labels)) clips.push(await measure(stage, clip, modal, status))
+      for (const clip of Object.keys(labels)) clips.push(await measure(stage, clip, modal, status, family))
     } catch {
       status.textContent = 'Målingen ble avbrutt. Hold vinduet åpent og prøv igjen.'
       if (modal.open) pane.append(button('Prøv igjen', run))
@@ -111,7 +120,7 @@ export function trial(app) {
       document.removeEventListener('visibilitychange', hide)
       modal.classList.remove('measuring')
       close.textContent = 'Lukk'
-      if (stage.profile?.id === 'adult-parts') {
+      if (stage.profile?.id === id) {
         stage.clay(app.ui.clay)
         stage.set(original.draft)
         stage.play(original.clip)
@@ -119,13 +128,14 @@ export function trial(app) {
         stage.run(original.playing)
       }
     }
-    const result = measurement(clips, phone)
+    const result = measurement(clips, phone, family)
     const save = button('Jeg testet på en fysisk telefon · lagre', async () => {
       save.disabled = true
       try {
-        await proof(result)
+        await proof(result, family)
         save.remove()
-        status.textContent = 'Bestått. Åpne Classic i Asset Pipeline på denne enheten for å se resultatet.'
+        status.textContent =
+          'Bestått. Åpne ' + name + ' i Asset Pipeline på denne enheten for å se resultatet.'
       } catch {
         status.textContent = 'Kunne ikke lagre lokalt. Sjekk at nettleseren tillater lagring.'
         save.disabled = false
@@ -133,7 +143,7 @@ export function trial(app) {
     })
     status.textContent = !phone
       ? 'PC-prøve. Bruk en fysisk mobil for å registrere resultatet.'
-      : passes(result)
+      : passes(result, family)
         ? 'Målet er nådd. Bekreft enheten for å lagre lokalt.'
         : 'Målet ble ikke nådd i alle tre klipp. Ingen ny måling er lagret.'
     pane.replaceChildren(
@@ -141,7 +151,7 @@ export function trial(app) {
         el('p', {}, labels[r.clip] + ' · ' + fps(r) + ' b/s · 95 % innen ' + Math.ceil(r.p95) + ' ms'),
       ),
       status,
-      ...(passes(result) ? [save] : []),
+      ...(passes(result, family) ? [save] : []),
       button('Prøv igjen', run),
     )
   }
@@ -149,7 +159,10 @@ export function trial(app) {
     el(
       'p',
       {},
-      'Kronesett på Solvakt med utstyr og effekt. Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.',
+      (wyvern
+        ? 'Havbris med seks spesialdeler, utstyr og effekt.'
+        : 'Kronesett på Solvakt med utstyr og effekt.') +
+        ' Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.',
     ),
     el(
       'p',

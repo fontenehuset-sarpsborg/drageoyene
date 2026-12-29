@@ -3,27 +3,38 @@ import {studio,connection,lockedConnection,openConnection} from '../studio.mjs'
 import {digest,filePath} from '../workspace.mjs'
 import {github} from '../sync.mjs'
 
-// One pinned private package, never an arbitrary path provided by the URL or the editor.
+// Pinned private packages, never an arbitrary path provided by the URL or the editor.
 const pack={name:'Dragon-Creator-Studio.zip',ext:'zip',bytes:9107659,hash:'af3a5b92cf7bfaf91ad5083c246c9f3a93d3101e0381ec350c18abafa95f01d0'}
-const valid=async blob=>blob?.size===pack.bytes&&await digest(blob)===pack.hash
-const url=new URL('../creator/index.html',import.meta.url)
+const havbris=[
+  {name:'wyvern-adult.glb',ext:'glb',bytes:1993532,hash:'a6a7e7b109864f4c1190fc63698b7c8dbafef85bb1f2e5e6699e0ec0773a6ba3'},
+  {name:'wyvern-baby.glb',ext:'glb',bytes:1725284,hash:'b577ed56ad785b3628f1414693ad375829d083353dc4dfbadfc0eb0d2e448d6a'},
+  {name:'wyvern-young.glb',ext:'glb',bytes:1720340,hash:'ad003233f1b8de297b193224832e08af4be284251c6fc8be0382865a27997170'}
+]
+const valid=async (blob,spec)=>blob?.size===spec.bytes&&await digest(blob)===spec.hash
 
 export function creator(q){
-  const status=el('p',{role:'status'},'Ser etter Classic på denne enheten …')
+  const wyvern=(q.get('test')||q.get('set')||q.get('family'))==='wyvern'
+  const family=wyvern?'wyvern':'classic',name=wyvern?'Wyvern':'Classic'
+  const specs=wyvern?havbris:[pack]
+  const url=new URL('../creator/index.html',import.meta.url)
+  if(wyvern)url.searchParams.set('family',family)
+  const status=el('p',{role:'status'},'Ser etter '+name+' på denne enheten …')
   const ask=el('button',{type:'button',class:'gold',onclick:()=>load(null,true)})
-  const input=el('input',{type:'file',accept:'.zip,application/zip','aria-label':'Velg privat modellpakke',onchange:()=>{
-    const file=input.files[0]
+  const input=el('input',{type:'file',multiple:wyvern,accept:wyvern?'.glb,model/gltf-binary':'.zip,application/zip','aria-label':wyvern?'Velg tre Havbris-filer':'Velg privat modellpakke',onchange:()=>{
+    const files=Array.from(input.files)
     input.value=''
-    if(file)void load(file)
+    if(files.length)void load(files)
   }})
-  const actions=el('div',{class:'actions',hidden:true},ask,el('label',{class:'filebutton'},'Velg ZIP-fil',input))
+  const actions=el('div',{class:'actions',hidden:true},ask,el('label',{class:'filebutton'},wyvern?'Velg tre GLB-filer':'Velg ZIP-fil',input))
   const settings=el('a',{href:'#lagring?koble',hidden:true},'Koble til privat mappe')
   const source=el('div',{class:'classic-source'},status,actions,settings)
-  const test=q.get('test')==='classic'
-  const parts=q.get('set')==='classic'
-  const back=(test||parts)?el('a',{href:'#pipeline/classic'},'‹ Classic'):el('a',{href:q.get('fra')==='drager'?'#drager':'#factory'},'‹ Drager')
+  const test=q.get('test')===family,parts=q.get('set')===family
+  const back=(test||parts)?el('a',{href:'#pipeline/'+family},'‹ '+name):el('a',{href:q.get('fra')==='drager'?'#drager':'#factory'},'‹ Drager')
+  const change=el('button',{type:'button','aria-label':'Bytt dragearkitektur',onclick:()=>{
+    location.hash='#creator?family='+(wyvern?'classic':'wyvern')+(q.get('fra')==='drager'?'&fra=drager':'')
+  }},wyvern?'Classic →':'Wyvern →')
   const page=el('div',{class:'creator-page'},
-    el('div',{class:'classic-top'},back,el('h1',{},'Dragon Creator')),source)
+    el('div',{class:'classic-top'},back,el('h1',{},'Dragon Creator'),change),source)
 
   function prompt(text){
     status.textContent=text
@@ -35,44 +46,57 @@ export function creator(q){
     source.hidden=false
   }
 
-  async function load(file,unlock=false){
+  async function load(picked,unlock=false){
     actions.hidden=settings.hidden=true
-    status.textContent='Kontrollerer Classic og materialene …'
+    status.textContent='Kontrollerer '+name+' …'
+    const wrong=wyvern?'Velg alle tre aldrene av Havbris 2.1 samtidig. Filene må tilhøre samme utgave.':'Pakken stemmer ikke med denne utgaven. Velg '+pack.name+'.'
     try{
       const ws=await studio()
       if(!page.isConnected)return
-      let blob=file
-      if(!blob&&!unlock){
-        const cached=await ws.file(pack.hash)
-        if(await valid(cached))blob=cached
-      }
-      if(!page.isConnected)return
-      if(!blob){
-        const c=connection()||(unlock&&await openConnection())
-        if(!c)return prompt('Classic ligger privat. Koble til mappen eller velg '+pack.name+' fra enheten.')
+      const found=new Map()
+      if(picked){
+        if(picked.length!==specs.length)return prompt(wrong)
+        for(const file of picked){
+          const spec=specs.find(s=>s.bytes===file.size)
+          if(!spec||found.has(spec.hash)||!await valid(file,spec))return prompt(wrong)
+          found.set(spec.hash,file)
+        }
+      }else{
+        for(const spec of specs){
+          const cached=await ws.file(spec.hash)
+          if(await valid(cached,spec))found.set(spec.hash,cached)
+        }
         if(!page.isConnected)return
-        status.textContent='Henter Classic og materialene fra den private mappen …'
+        if(found.size===specs.length)return show(found)
+        const c=connection()||(unlock&&await openConnection())
+        if(!c)return prompt(wyvern?'Wyvern ligger privat. Koble til mappen eller velg Baby, Young og Adult fra Havbris 2.1.':'Classic ligger privat. Koble til mappen eller velg '+pack.name+' fra enheten.')
+        if(!page.isConnected)return
         const hub=github(c.repo,c.key)
         await hub.inspect()
-        if(!page.isConnected||c!==connection())return prompt('Koblingen er endret. Prøv igjen.')
-        blob=await hub.call('/contents/'+filePath(pack),'GET',null,true)
-        if(c!==connection())return prompt('Koblingen er endret. Prøv igjen.')
-      }else if(!file){
-        return show(blob)
+        for(const spec of specs){
+          if(found.has(spec.hash))continue
+          if(!page.isConnected||c!==connection())return prompt('Koblingen er endret. Prøv igjen.')
+          status.textContent='Henter '+name+' · '+(found.size+1)+' av '+specs.length
+          const blob=await hub.call('/contents/'+filePath(spec),'GET',null,true)
+          if(c!==connection())return prompt('Koblingen er endret. Prøv igjen.')
+          if(!await valid(blob,spec))return prompt(wrong)
+          found.set(spec.hash,blob)
+        }
       }
-      if(!await valid(blob))return prompt('Pakken stemmer ikke med denne utgaven. Velg '+pack.name+'.')
       if(!page.isConnected)return
-      // Cache only the verified bytes. Never create a version, approval or shared file record.
-      try{await ws.keepFile(pack.hash,blob)}catch{/* A full or temporary store need not block this session. */}
-      if(page.isConnected)show(blob)
+      // Cache only after all ages match. No shared records or approvals.
+      for(const [hash,blob] of found){
+        try{await ws.keepFile(hash,blob)}catch{/* A full store need not block this session. */}
+      }
+      if(page.isConnected)show(found)
     }catch{
-      if(page.isConnected)prompt('Kunne ikke hente Classic. Sjekk tilkoblingen eller velg '+pack.name+'.')
+      if(page.isConnected)prompt('Kunne ikke hente '+name+'. Sjekk tilkoblingen eller velg filene på enheten.')
     }
   }
 
-  function show(blob){
+  function show(found){
     status.textContent='Åpner Dragon Creator …'
-    const frame=el('iframe',{title:'Bygg din egen Classic',src:url.href})
+    const frame=el('iframe',{title:'Bygg din egen '+name,src:url.href})
     let sent=false
     const timeout=setTimeout(failed,60000)
     function stop(){
@@ -92,8 +116,8 @@ export function creator(q){
         if(e.source.location.href!==url.href)return
         if(!sent&&e.data?.type==='creator-ready'){
           sent=true
-          const files=[new File([blob],pack.name,{type:'application/zip'})]
-          e.source.postMessage({type:'creator-files',files,trial:test?'classic':undefined,parts:parts?'classic':undefined},location.origin)
+          const files=specs.map(s=>new File([found.get(s.hash)],s.name,{type:wyvern?'model/gltf-binary':'application/zip'}))
+          e.source.postMessage({type:'creator-files',files,trial:test?family:undefined,parts:parts?family:undefined},location.origin)
         }else if(sent&&e.data?.type==='creator-loaded'){
           stop()
           source.hidden=true

@@ -4,12 +4,16 @@ import { categoriesFor } from '../dragon-creator-ui/features.mjs'
 import { start } from '../dragon-creator-ui/main.mjs'
 import { el, icon } from '../dragon-creator-ui/ui.mjs'
 import { installFace } from '../face-fit/index.mjs'
+import { installWyvern, wyvernCrown, wyvernExamples } from '../wyvern-creator/index.mjs'
 import { examples, install, specialSet } from './bridge.mjs'
 import { trial } from './trial.mjs'
 
 install()
 installAges()
 installFace()
+installWyvern()
+const isWyvern = new URLSearchParams(location.search).get('family') === 'wyvern'
+const family = isWyvern ? 'wyvern' : 'classic'
 const root = document.getElementById('app')
 const embedded = parent !== window && location.protocol !== 'file:' && location.origin !== 'null'
 const post = (type) => {
@@ -24,7 +28,11 @@ const sessionFiles = {
   save: async () => false,
   clear: async () => false,
 }
-const app = await start(root, { studio: embedded, remember: embedded ? sessionFiles : undefined })
+const app = await start(root, {
+  studio: embedded,
+  wyvern: isWyvern,
+  remember: embedded ? sessionFiles : undefined,
+})
 const open = el(
   'button',
   { type: 'button', className: 'parts-link', onclick: show },
@@ -41,14 +49,18 @@ const plan = [
   ['Flere aldre', 'Flere overflater og utstyr til Baby og Ung.'],
   [
     'Andre kropper',
-    'Se skisser under Drager → Arkitekturer. Wyvern og Serpent får egne fester. Mech bygges sist, bare som voksen.',
+    'Se skisser under Drager → Arkitekturer. Wyvern har fått egne fester. Mech bygges sist, bare som voksen.',
   ],
 ]
 const item = (name, info) => el('div', {}, el('strong', {}, name), el('small', {}, info))
 function show() {
   const current = app.ui.age
-  const body = fitById(current)
-  const full = body?.adapter === 'classic' && app.features().some((f) => f.id === 'classic/wing')
+  const winged = current.startsWith('wyvern-')
+  const body = winged ? { adapter: 'wyvern' } : fitById(current)
+  const looks = winged ? wyvernExamples : examples
+  const full = winged
+    ? app.features().some((f) => f.id === 'wyvern/horn')
+    : body?.adapter === 'classic' && app.features().some((f) => f.id === 'classic/wing')
   const loaded = app.stage?.profile?.id === current
   const close = () => dialog.close()
   const pages = el('div', { className: 'atlas-pages' })
@@ -58,13 +70,22 @@ function show() {
       'button',
       {
         type: 'button',
-        data: { special: 'classic' },
+        data: { special: winged ? 'wyvern' : 'classic' },
         onclick: () => {
           close()
+          if (winged) return app.preset(wyvernCrown, 'Havbris')
           app.preset(specialSet(full ? 'classic' : 'growth'), 'Kronesett')
         },
       },
-      item('Kronesett · 6 spesialdeler', 'Pannebue, flette, skuldervifte, halekrone, vingetupper og potekam'),
+      winged
+        ? item(
+            'Havbris · 6 spesialdeler',
+            'Kjevebue, skulderstrøk, albuekiler, haleror, fingerhinne og tåvifte',
+          )
+        : item(
+            'Kronesett · 6 spesialdeler',
+            'Pannebue, flette, skuldervifte, halekrone, vingetupper og potekam',
+          ),
       icon('next'),
     )
   function tab(index) {
@@ -73,7 +94,10 @@ function show() {
     if (index === 2) {
       box.replaceChildren(
         el('p', {}, 'Planlagt · disse valgene er ikke åpnet i byggeren ennå.'),
-        ...plan.map(([n, d]) => item(n, d)),
+        ...(winged
+          ? [['Videre prøving', 'Vingehender, vendinger og overgang mellom bitt og hvile i kamp.']]
+          : plan
+        ).map(([n, d]) => item(n, d)),
       )
     } else if (index === 1) {
       const rows = categoriesFor(current).map((c) => {
@@ -150,30 +174,49 @@ function show() {
     } else {
       if (!full || !loaded) {
         box.replaceChildren(
-          el('p', {}, 'Åpne Voksen med deler med Classic-pakken for å bruke de ti utgangspunktene.'),
+          el(
+            'p',
+            {},
+            winged
+              ? 'Åpne de tre aldersmodellene fra Havbris 2.1.'
+              : 'Åpne Voksen med deler med Classic-pakken for å bruke de ti utgangspunktene.',
+          ),
         )
         return
       }
       box.replaceChildren(
-        el('p', {}, 'Velg en Classic å bygge videre på. Låste valg beholdes. Du kan angre.'),
-        special(),
         el(
-          'button',
-          {
-            type: 'button',
-            data: { trial: 'classic' },
-            onclick: () => {
-              close()
-              trial(app)
-            },
-          },
-          item('Mobiltest · 36 sek', 'Prøv Kronesett med utstyr og effekter. Kladden beholdes.'),
-          icon('next'),
+          'p',
+          {},
+          winged
+            ? 'Velg en Wyvern å bygge videre på. Låste valg beholdes.'
+            : 'Velg en Classic å bygge videre på. Låste valg beholdes. Du kan angre.',
         ),
+        special(),
+        !winged || current === 'wyvern-adult'
+          ? el(
+              'button',
+              {
+                type: 'button',
+                data: { trial: winged ? 'wyvern' : 'classic' },
+                onclick: () => {
+                  close()
+                  trial(app)
+                },
+              },
+              item(
+                'Mobiltest · 36 sek',
+                winged
+                  ? 'Prøv Havbris med utstyr og effekt på Voksen.'
+                  : 'Prøv Kronesett med utstyr og effekter. Kladden beholdes.',
+              ),
+              icon('next'),
+            )
+          : el('p', {}, 'Velg Wyvern · Voksen for mobiltesten.'),
         el(
           'div',
           { className: 'examples' },
-          examples.map(({ patch, name, effect, colors }) =>
+          looks.map(({ patch, name, effect, colors }) =>
             el(
               'button',
               {
@@ -197,7 +240,7 @@ function show() {
     }
   }
   for (const [i, label] of [
-    body?.adapter === 'growth' ? 'Alderssett' : '10 drager',
+    body?.adapter === 'growth' ? 'Alderssett' : looks.length + ' drager',
     'Deler',
     'Planlagt',
   ].entries())
@@ -206,7 +249,7 @@ function show() {
     el(
       'header',
       {},
-      el('h2', {}, 'Classic'),
+      el('h2', {}, winged ? 'Wyvern' : 'Classic'),
       el('button', { type: 'button', 'aria-label': 'Lukk', onclick: close }, icon('close')),
     ),
     pages,
@@ -226,7 +269,7 @@ await app.begun
 async function load(files, test = false, showParts = false) {
   try {
     const ok = await app.load(files, false)
-    const ready = ok && app.features().some((f) => f.id === 'classic/wing')
+    const ready = ok && app.features().some((f) => f.id === (isWyvern ? 'wyvern/horn' : 'classic/wing'))
     post(ready ? 'creator-loaded' : 'creator-error')
     if (ready && test) trial(app)
     else if (ready && showParts) show()
@@ -241,10 +284,15 @@ if (embedded) {
     if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'creator-files' || loading)
       return
     const files = e.data.files
-    if (!Array.isArray(files) || files.length !== 1 || !(files[0] instanceof File)) return
+    if (
+      !Array.isArray(files) ||
+      files.length !== (isWyvern ? 3 : 1) ||
+      !files.every((file) => file instanceof File)
+    )
+      return
     loading = true
     try {
-      await load(files, e.data.trial === 'classic', e.data.parts === 'classic')
+      await load(files, e.data.trial === family, e.data.parts === family)
     } finally {
       loading = false
     }

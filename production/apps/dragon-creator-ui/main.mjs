@@ -38,11 +38,15 @@ import { browserStore, isBackup, openLibrary } from './library.mjs'
 import { fromCode, newSeed, suggest, toCode } from './random.mjs'
 import { createStage } from './stage.mjs'
 
-const preferred = ['adult-parts', 'adult', 'young', 'baby']
+const classic = ['adult-parts', 'adult', 'young', 'baby']
 const biggestBackup = 40 * 2 ** 20
 
 /** Joins the picture, the panel and the drafts. Returns handles for tests. */
-export async function start(root, { store, old, remember = shelf, studio = false } = {}) {
+export async function start(root, { store, old, remember = shelf, studio = false, wyvern = false } = {}) {
+  const available = profiles.filter((p) => p.id.startsWith('wyvern-')).map((p) => p.id)
+  const preferred = wyvern
+    ? ['wyvern-adult', 'wyvern-young', 'wyvern-baby', ...classic]
+    : [...classic, ...available]
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   let library = null
   const disk = store === undefined ? await browserStore((id) => library?.reread(id)) : store
@@ -633,7 +637,9 @@ export async function start(root, { store, old, remember = shelf, studio = false
     syncWipe()
     board.draw({
       ...ui,
-      ages: profiles.map((p) => ({ id: p.id, name: ages[p.id]?.name ?? p.id, has: has(p.id) })),
+      ages: profiles
+        .filter((p) => !studio || p.id.startsWith('wyvern-') === wyvern || has(p.id))
+        .map((p) => ({ id: p.id, name: ages[p.id]?.name ?? p.id, has: has(p.id) })),
       categories: cats(),
       draft: draft(),
       locks: locks(),

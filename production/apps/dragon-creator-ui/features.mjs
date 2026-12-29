@@ -8,6 +8,9 @@ export const ages = {
   young: { name: 'Ung', long: 'Ung' },
   adult: { name: 'Voksen', long: 'Voksen' },
   'adult-parts': { name: 'Voksen med deler', long: 'Voksen med deler' },
+  'wyvern-baby': { name: 'Wyvern · Baby', long: 'Wyvern · Baby' },
+  'wyvern-young': { name: 'Wyvern · Ung', long: 'Wyvern · Ung' },
+  'wyvern-adult': { name: 'Wyvern · Voksen', long: 'Wyvern · Voksen' },
 }
 export const categories = [
   { id: 'all', name: 'Hele' },

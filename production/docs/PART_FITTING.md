@@ -38,6 +38,10 @@ Finn kroppen og alderen som skal få delen. Les nedover for å se hva som endres
 
 **Prøvd.** [Tolv overflater](../apps/part-surfaces/README.md) fra Classic er prøvd på tre aldre. Behold festet til Wyvern. På Baby bør vi sjekke fargene i liten størrelse. På Young må vi se om vingehånden dekker øyet i svev. På voksen må lys og maling holdes unna munnen når delene tegnes sammen under bitt.
 
+**Havbris i Dragon Creator, 29. desember 2026.** Velg Wyvern og alder, deretter Deler og planer og Havbris. Sammenlign med originalen fra samme vinkel. Kjevebuen skal la munnen åpne, og skulderstrøkene følge brystet. Albuekilene og den korte fingerhinnen skal følge vingehånden, også når den bærer vekt. Sjekk spredningen i haleroret bakfra og tåviften i gange. Behold støtteputen og hornene bak på hodet. I profil kan hånden fortsatt passere foran øyet i svev.
+
+Fra `production`, kjør `node apps/wyvern-creator/verify-specials.mjs MAPPE` og `node apps/wyvern-creator/verify.mjs MAPPE` med private `baby.glb`, `young.glb` og `adult.glb`. Prøv utstyret med `node apps/wyvern-creator/gear.test.mjs MAPPE`. Test deretter bitt → hvile → bitt raskt og sammenlign to voksne med Før/etter. Mål med utstyr og effekt på fysisk telefon separat.
+
 ## Serpent
 
 | Alder | Lag en ny del | Tilpass en del fra en annen kropp |

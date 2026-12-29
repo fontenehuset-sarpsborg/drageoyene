@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Fallgruve · Prøv en voksen mot seg selv før du godtar en ny visning. Sjekk at kroppen og vingene har de samme beinknutene i samme rekkefølge før de deler skjelett i kopien.</summary>
+<p>Før/etter avviste voksen i Dragon Creator. Ved kopiering fikk vingene et annet skjelettobjekt med de samme beinknutene. Sammenligning virker på alle tre aldre etter kontrollen.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Tell også synlige påbygg som deler skjelett med kroppen. Prøv tyngste kombinasjon på hver alder og en hel drakt i viseren.</summary>
 <p>Solvakt med seks nye deler viste ingen advarsel. Påbyggene la til 2 040 trekanter og summen ble 26 890. Uten hjelm, hornring og beinskinner ble det 24 574 før effekter. Dette måler geometri, ikke fart på telefon.</p>
 </details>

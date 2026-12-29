@@ -643,7 +643,7 @@ export function createBoard(root, on) {
               {},
               some ? `${s.ages.find((a) => a.id === s.age).name} mangler modell` : 'Hent dragen din',
             ),
-            el('p', {}, 'Velg Classic-pakken fra Studio eller en egen modellfil. Den åpnes på enheten.'),
+            el('p', {}, 'Velg en modellpakke fra Studio eller en egen modellfil. Den åpnes på enheten.'),
             chip('Velg fil', () => picker.click(), { className: 'chip fire' }),
           )
       }
