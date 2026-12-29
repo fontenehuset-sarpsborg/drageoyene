@@ -91,6 +91,8 @@ Sjekk oppløsningen på det innbakte bildet. Behold arbeidsoriginalen. Sammenlig
 
 Gjenbruk leddnavn og funksjoner innen [riggfamilien](DRAGON_FACTORY.md). Hver alderskropp får egne mål, vekter og festepunkter. Kontroller høyre og venstre side, retning, bein inne i kroppen og potene på bakken. Test munnlinje, kjeveledd, munnhule og tenner sammen med nakken. Se bryn, pupill, blunk og smil forfra og skrått. Kalibrer øynene på nytt etter eksport.
 
+Ved lokal vektendring, sammenlign samme bevegelse på de berørte kantene før og etter. Mål øyelokk og kropp separat. Kontroller både hud og bakke langs retningen et feste skal bygge ut. En fri prøvestråle sier bare noe om én retning. Prøv hele delen i bevegelse før den telles.
+
 For en ny alderskropp, følg [oppskriften med målepunkter og kontroller](CLASSIC_EVOLUTION.md#oppskrift-for-neste-drage). Avklar om munnen har et hulrom, om brynene er egne flater og hvor tekstursømmene krysser iris før valg av metode. Logg hvile, full åpning og treff som egne målepunkter. Spol ansiktet begge veier i det ferdige verktøyet. Mål kroppslengden mot målet for alderen.
 
 ### 7. Se dragen i bevegelse

@@ -44,6 +44,11 @@ for (const [id, no, en] of [
   ['bite-at-game-size', 'Serpent bitt i 65 px', 'Full body bite at game size'],
   ['blink-after-seek', 'Blunk og øyelokk etter spoling', 'Eyelid blink after seek'],
   [
+    'collar-and-belly-clearance',
+    'Nakkekrage og bukplate',
+    'Collar rim and belly plate clearance',
+  ],
+  [
     'check-side-sight',
     'Vingehånden skjuler øyet i svev',
     'Wing obscures the eye in side view while hovering',
