@@ -1,5 +1,8 @@
 // One workspace and one connection for the whole portal.
-import {openWorkspace,browserDriver,memoryDriver,filesOf} from './workspace.mjs'
+import {drafts as edits,validDrafts,useDraftStorage} from './drafts.mjs'
+import {delivered} from './pipeline/deliveries.mjs'
+import {readModel,reconcile} from './smart-sync.mjs'
+import {openWorkspace,browserDriver,memoryDriver,filesOf,digest,validHash,clean} from './workspace.mjs'
 import {github,sync} from './sync.mjs'
 import {forSync} from './labs/versions.mjs'
 import {state,el,fill,head,said} from './ui.mjs'
@@ -8,7 +11,7 @@ import {canLock,createKey,lock,unlock} from './passkey.mjs'
 import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
 import {foreground} from './live.mjs'
 import {prepareTests,pendingTests} from './pipeline/phone-results.mjs'
-import {readCatalogue} from './production/registry.mjs'
+import {readCatalogue,privatePaths} from './production/registry.mjs'
 import {readSetting,writeSetting,readSnapshot,writeSnapshot,retainedHashes,modelSnapshot,changes,planDownloads,cacheModels,predecessor,rotated,modelFromTree} from './smart-sync.mjs'
 
 // The approval page is gone, and so is the GitHub key it kept on the phone.
@@ -150,6 +153,7 @@ export function syncNow(ws,progress){
         ?prepareTests(head,api,tree):undefined,
       onHead:h=>{
         if(connection()!==c)return
+        if(h.files)access={session:c,files:h.files,at:Date.now()}
         remote={...h,checked:Date.now(),versions:new Map(h.thoughts.map(r=>[r.id,r]))}
         phonePending=false
         report({})
@@ -289,12 +293,46 @@ export function mountHeaderSync(ws,box){
 }
 // The model cache is independent of the metadata sync. A release may contain
 // a new model even if the private workspace commit has not changed.
-const cacheSettings=()=>{try{return localStorage}catch{return null}}
+export const cacheSettings=()=>{try{return localStorage}catch{return null}}
+useDraftStorage(cacheSettings)
 const smartState={state:'idle',ready:0,total:0,downloaded:0,failed:0,delta:null,model:''}
 let warming=null,warmContext=null,rerun=false,fullCursor=0,previousMode=null,coldHead=null
 const cold=new Map(),verifiedCache=new Set()
 const smartReport=x=>{Object.assign(smartState,x);report({})}
 const active=()=>document.visibilityState!=='hidden'&&navigator.onLine!==false
+let selectedHash,access
+export const fileAccess=()=>access?.session&&access.session===connection()&&navigator.onLine!==false?access.files:null
+export async function openModelFile(ws,m){
+  const c=connection()
+  selectedHash=m.file.sha256
+  const current=()=>connection()===c
+  try{
+    const blob=await readModel(ws,m,async model=>{
+      if(!c||!active())throw Error('Filen er ikke lagret på enheten.')
+      const hub=github(c.repo,c.key,(...args)=>{if(!current())throw Error('Kobling endret.');return fetch(...args)})
+      const repo=await hub.inspect(),head=await hub.head(repo.default_branch||'main')
+      return modelFromTree(hub,head,model)
+    },{scope:c||ws,current})
+    verifiedCache.add(m.file.sha256)
+    return blob
+  }catch(e){
+    if(e.verifiedBlob){smartReport({state:'partial',failed:1});return e.verifiedBlob}
+    throw e
+  }
+}
+export async function lastGood(ws,m){
+  const prev=readSnapshot(cacheSettings())?.fallbacks?.[m.id]
+  if(!validHash(prev)||prev===m.file.sha256)return null
+  const blob=await ws.file(prev)
+  return blob&&await digest(blob)===prev?{blob,hash:prev}:null
+}
+function choices(c){
+  const [route,query]=(globalThis.location?.hash||'').slice(1).split('?'),q=new URLSearchParams(query)
+  const lookup=k=>c.all.find(m=>m.id+'@'+m.version===k)?.file.sha256
+  const selected=delivered(c).current.find(m=>route==='pipeline/'+m.architecture&&m.stage===(q.get('age')||'adult'))
+  return delivered(c,{review:route.startsWith('playground/')?lookup(route.slice(11)):null,
+    selected:selected?.file.sha256||selectedHash,comparison:lookup(q.get('mot'))})
+}
 export function warmModels(ws){
   if(ws.driver!=='browser'||!active())return Promise.resolve()
   // The read-only model pass inspects the private repo for itself. Waiting
@@ -307,12 +345,24 @@ export function warmModels(ws){
   const current=()=>active()&&connection()===c&&readSetting(cacheSettings())===mode
   const work=async()=>{
     if(!current())return
-    const catalog=await readCatalogue({fallback:false})
+    const catalog=choices(await readCatalogue({fallback:false}))
     if(!current())return
     const before=readSnapshot(cacheSettings()),next=modelSnapshot(catalog),delta=changes(before?.current,next)
     const changed=delta.added.length+delta.replaced.length+delta.removed.length
     const last=changed?delta:before?.delta||null
-    const models=planDownloads(catalog,mode)
+    const hub=ready&&github(c.repo,c.key,(...args)=>{if(!current())throw Error('Koblingen er endret.');return fetch(...args)})
+    let head
+    if(hub&&(!changed||!before)&&fileAccess()&&Date.now()-access.at<40000)head={files:access.files}
+    else if(hub&&mode!=='minimal'){
+      const repo=await hub.inspect()
+      head=await hub.head(repo.default_branch||'main')
+      if(!current())return
+      access={session:c,files:head&&new Map([...head.files].filter(([p])=>p.startsWith('files/')||p.startsWith('rigged/'))),at:Date.now()}
+    }
+    const eligible=m=>!head||privatePaths(m).some(path=>head.files.has(path))||verifiedCache.has(m.file.sha256)
+    const filtered={...catalog,all:catalog.all.filter(eligible),current:catalog.current.filter(eligible),
+      priority:catalog.priority.filter(eligible),focus:catalog.focus&&eligible(catalog.focus)?catalog.focus:null}
+    const models=planDownloads(filtered,mode)
     if(changed||previousMode!==mode)fullCursor=0
     previousMode=mode
     const order=mode==='full'?rotated(models,fullCursor):models
@@ -326,21 +376,30 @@ export function warmModels(ws){
     }catch{}
     const headKey=ready&&remote?.name===c.repo?remote.sha:null
     if(headKey!==coldHead){cold.clear();coldHead=headKey}
-    const hub=ready&&github(c.repo,c.key,(...args)=>{if(!current())throw Error('Koblingen er endret.');return fetch(...args)})
-    let tree
     for(const [h,until] of cold)if(until<=Date.now())cold.delete(h)
-    const result=await cacheModels(ws,order,m=>{if(mode==='full')fullCursor=(positions.get(m.file.sha256)+1)%models.length;return (tree??=hub.inspect().then(repo=>hub.head(repo.default_branch||'main'))).then(head=>modelFromTree(hub,head,m))},{
-      available,current,verified:verifiedCache,skip:m=>!ready||(cold.get(m.file.sha256)||0)>Date.now(),
+    const result=await cacheModels(ws,order,m=>{if(mode==='full')fullCursor=(positions.get(m.file.sha256)+1)%models.length;return modelFromTree(hub,head,m)},{
+      sharedScope:c,available,current,verified:verifiedCache,skip:m=>!ready||(cold.get(m.file.sha256)||0)>Date.now(),
       progress:r=>smartReport({ready:r.ready,model:r.model}),
       onFailure:(m,e)=>cold.set(m.file.sha256,Date.now()+Math.max(120000,(e.wait||0)*1000))
     })
     if(!current())return
-    const pins=new Set(models.map(m=>m.file.sha256))
+    const pins=new Set([...catalog.current,...models].map(m=>m.file.sha256))
+    const present=[]
+    for(const m of new Map([...catalog.all,...models].map(m=>[m.file.sha256,m])).values()){
+      if(!current())return
+      const b=await ws.file(m.file.sha256)
+      if(b?.size===m.file.bytes&&(verifiedCache.has(m.file.sha256)||await digest(b)===m.file.sha256)){
+        verifiedCache.add(m.file.sha256);present.push(m)
+      }else verifiedCache.delete(m.file.sha256)
+    }
+    smartState.bytes=present.reduce((total,m)=>total+m.file.bytes,0)
+    smartState.names=present.map(m=>m.architecture+' · '+m.stage)
+    smartState.waiting=models.filter(m=>!verifiedCache.has(m.file.sha256)).map(m=>m.architecture+' · '+m.stage)
     // Preserve a cached predecessor on a failed replacement. Only keep a
     // fallback for models selected by the current policy; originals and owner
     // records are never managed by this cache.
     const fallbacks={}
-    for(const m of models){
+    for(const m of catalog.current){
       if(verifiedCache.has(m.file.sha256))continue
       const hash=await predecessor(ws,before,m)
       if(hash){pins.add(hash);fallbacks[m.id]=hash}
@@ -354,6 +413,14 @@ export function warmModels(ws){
   const locked=()=>navigator.locks?navigator.locks.request('dragon-isles-model-cache',work):work()
   warming=locked().catch(()=>smartReport({state:'offline',model:''})).finally(()=>{warming=null;warmContext=null;if(smartState.state==='busy')smartReport({state:'idle',model:''});if(rerun){rerun=false;void warmModels(ws)}})
   return warming
+}
+// A manual refresh must see deliveries made after an in-flight read started.
+async function refreshModels(ws){
+  const session=connection()
+  while(warming)await warming
+  if(connection()!==session)return
+  cold.clear();access=null
+  return warmModels(ws)
 }
 function smartAutomatic(ws){
   const live=foreground(()=>warmModels(ws),{interval:45000})
@@ -381,9 +448,14 @@ function smartPanel(ws){
       else box.parentElement.querySelector('.sharing button.gold')?.focus()
       return
     }
-    cold.clear();void warmModels(ws)
+    void refreshModels(ws)
   }},'Hent 3D-filer nå')
+  const storage=el('details',{}),summary=el('summary'),details=el('p')
+  storage.append(summary,details)
   const update=()=>{
+    const s=smartState
+    summary.textContent='Kontrollert 3D-utvalg · '+(s.bytes?megabytes(s.bytes):'ingen måling')
+    details.textContent='Klart uten nett i åpen app: '+(s.names?.join(', ')||'ingen bekreftet')+'. Venter: '+(s.waiting?.join(', ')||'ingen i utvalget')+'.'
     status.textContent=smartLine();run.textContent=readSetting(cacheSettings())==='minimal'?'Sjekk modellregisteret nå':connection()?'Hent 3D-filer nå':lockedConnection()?'Lås opp for å hente modeller':'Koble til for å hente modeller'
     const d=smartState.delta||readSnapshot(cacheSettings())?.delta
     fill(delta,d&&(d.replaced.length||d.added.length||d.removed.length)?el('details',{},
@@ -393,7 +465,7 @@ function smartPanel(ws){
   const watch=()=>{if(box.isConnected)update()}
   auto.watch.add(watch);addEventListener('hashchange',()=>auto.watch.delete(watch),{once:true})
   fill(box,el('h2',{},'Smart Sync'),el('label',{for:'smart-sync-mode'},'Lagring på denne enheten'),select,
-    status,delta,el('p',{class:'fine'},'Modeller blir hentet i bakgrunnen når den private mappen er åpen. Nye versjoner endrer ikke dine godkjenninger. Kilde- og Blender-filer ligger utenfor mobilen.'),
+    status,storage,delta,el('p',{class:'fine'},'Henting skjer mens appen er åpen og den private mappen er tilgjengelig. Nye versjoner endrer ikke dine godkjenninger. Kilde- og Blender-filer ligger utenfor mobilen.'),
     run)
   update();return box
 }
@@ -419,9 +491,9 @@ export async function backup(ws){
   for(const row of ws.rows())for(const x of [row.record,...[row.lost||[]].flat()])for(const f of filesOf(x)){
     if(hashes.has(f.hash))continue
     hashes.add(f.hash)
-    const b=await ws.file(f.hash);if(b){files.push({hash:f.hash,type:b.type,size:b.size});parts.push(b)}else missing++
+    const b=await ws.file(f.hash);if(b){if(await digest(b)!==f.hash)throw Error('Skadet lokal fil. Originalen er beholdt.');files.push({hash:f.hash,type:b.type,size:b.size});parts.push(b)}else missing++
   }
-  const head=new TextEncoder().encode(JSON.stringify({kind:'dragon-isles-workspace',version:2,made:new Date().toISOString(),records:ws.rows().map(r=>r.record).filter(r=>!r.deleted),files}))
+  const head=new TextEncoder().encode(JSON.stringify({kind:'dragon-isles-workspace',version:2,made:new Date().toISOString(),records:ws.rows().map(r=>r.record).filter(r=>!r.deleted),removed:ws.rows().filter(r=>r.record.deleted&&r.lost?.length).map(r=>r.record),conflicts:ws.conflicts().map(r=>r.lost),edits:edits.list(),files}))
   return Object.assign(new Blob([seal,String(head.length).padStart(12,'0')+'\n',head,...parts],{type:'application/octet-stream'}),{missing})
 }
 async function open(file){
@@ -429,17 +501,48 @@ async function open(file){
     // The first format was one JSON text with the files inside.
     let d;try{d=JSON.parse(await file.text())}catch{}
     if(d?.kind!=='dragon-isles-workspace')throw Error('Dette er ikke en sikkerhetskopi fra Development Center.')
-    return {records:d.records,files:[d.files||[]].flat().map(f=>()=>new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))],{type:f.type}))}
+    return {records:d.records,files:[d.files||[]].flat().map(f=>({hash:f.hash,blob:new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))],{type:f.type})}))}
   }
   const at=seal.length+13,size=Number(await file.slice(seal.length,at-1).text()),d=JSON.parse(await file.slice(at,at+size).text())
-  if(d.version!==2)throw Error('Kopien er laget med en nyere utgave av portalen. Last siden på nytt og prøv igjen.')
+  if(d.kind!=='dragon-isles-workspace'||d.version!==2)throw Error('Kopien er laget med en nyere utgave av portalen. Last siden på nytt og prøv igjen.')
   let from=at+size
-  return {records:d.records,files:d.files.map(f=>{const a=from;from+=f.size;return ()=>{if(a+f.size>file.size)throw Error('kort');return file.slice(a,a+f.size,f.type)}})}
+  const files=d.files.map(f=>{
+    if(!validHash(f.hash)||!Number.isSafeInteger(f.size)||f.size<0)throw Error('Ugyldig filoversikt.')
+    const a=from;from+=f.size
+    return {hash:f.hash,blob:file.slice(a,from,f.type)}
+  })
+  if(from!==file.size)throw Error('Kopien har feil lengde.')
+  return {records:d.records,removed:d.removed||[],conflicts:d.conflicts||[],edits:d.edits||[],files}
+}
+export async function verifyBackup(file,progress=()=>{}){
+  const d=await open(file)
+  if(!Array.isArray(d.records)||!d.records.every(r=>clean(r))||!Array.isArray(d.conflicts||[])||!(d.conflicts||[]).every(r=>clean(r))||!validDrafts(d.edits||[]))throw Error('Ugyldige oppføringer.')
+  const removed=d.removed||[]
+  if(!Array.isArray(removed)||!removed.every(r=>clean(r)?.deleted&&d.conflicts.some(x=>x.id===r.id)))throw Error('Ugyldig konflikthistorikk.')
+  const ids=new Map([...d.records,...removed].map(r=>[r.id,r.type]))
+  if(ids.size!==d.records.length+removed.length||(d.conflicts||[]).some(r=>ids.get(r.id)!==r.type))throw Error('Ugyldige versjoner eller konflikter.')
+  const expected=new Map()
+  for(const f of [...d.records,...(d.conflicts||[])].flatMap(filesOf)){
+    if(expected.get(f.hash)>0&&f.bytes>0&&expected.get(f.hash)!==f.bytes)throw Error('Ulik størrelse for samme fil.')
+    expected.set(f.hash,f.bytes||expected.get(f.hash)||0)
+  }
+  let n=0
+  for(const {hash,blob} of d.files){
+    progress('Kontrollerer fil '+(++n)+' av '+d.files.length+' …')
+    const actual=await digest(blob)
+    if((hash!==undefined&&hash!==actual)||!expected.has(actual)||(expected.get(actual)>0&&expected.get(actual)!==blob.size))
+      throw Error('Feil størrelse eller SHA-256. Ingen filer er lagt inn.')
+    expected.delete(actual)
+  }
+  return {...d,missing:expected.size}
 }
 export async function restore(ws,file,progress=()=>{}){
-  const d=await open(file),count={used:0,older:0,invalid:0};let n=0
-  for(const f of d.files){progress('Henter fil '+(++n)+' av '+d.files.length+' …');let b;try{b=f()}catch{count.invalid++;continue}await ws.addFile(b)}
-  for(const r of [d.records||[]].flat())count[await ws.restore(r)]++
+  const d=await verifyBackup(file,progress),count={used:0,older:0,invalid:0}
+  for(const {blob} of d.files)await ws.addFile(blob)
+  for(const r of d.records)count[await ws.restore(r)]++
+  for(const r of d.conflicts||[])await ws.restoreConflict(r,d.removed?.find(x=>x.id===r.id))
+  edits.restore(d.edits||[])
+  if(d.missing)count.missing=d.missing
   ws.changed()
   return count
 }
@@ -458,7 +561,7 @@ export function sharing(ws){
       draw()
     }},'Synkroniser nå')
     const file=el('input',{type:'file',id:'kopi',accept:'.dragonbackup,.json,application/json,application/octet-stream',onchange:async()=>{
-      try{const n=await restore(ws,file.files[0],t=>{say.textContent=t});say.textContent=n.used+(n.used===1?' ting er hentet inn: bilder, notater og valg.':' ting er hentet inn: bilder, notater og valg.')+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'');said(n.used?'Kopien er hentet inn. Alt er på plass.':'Alt i kopien fantes her fra før.')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
+      try{const n=await restore(ws,file.files[0],t=>{say.textContent=t});say.textContent=n.used+(n.used===1?' ting er hentet inn: bilder, notater og valg.':' ting er hentet inn: bilder, notater og valg.')+(n.older?' '+n.older+' var nyere eller slettet her, og ble ikke endret.':'')+(n.invalid?' '+n.invalid+' kunne ikke leses.':'');said(n.missing?n.missing+' filer mangler i kopien.':n.used?'Kopien er hentet inn.':'Alt i kopien fantes her fra før.')}catch(e){say.textContent=e.message||'Filen kunne ikke leses.'}
       file.value='';draw()
     }})
     fill(box,
@@ -518,4 +621,38 @@ export function storagePage(){
     }
   })
   return [head('Lagring og sikkerhetskopi','Bilder, notater, versjoner og valg på denne enheten.'),box]
+}
+
+export function storageAudit(){
+  const status=el('p',{role:'status'}),output=el('div',{})
+  const run=el('button',{type:'button',onclick:async()=>{
+    run.disabled=true;status.textContent='Kontrollerer lagrede byte …'
+    try{
+      const ws=await studio(),c=delivered(await readCatalogue({fallback:true}))
+      const selected=[...new Map([...c.all,...c.visible].map(m=>[m.file.sha256,m])).values()]
+      const rows=await reconcile(selected,m=>ws.file(m.file.sha256))
+      const session=connection()
+      let head
+      if(session&&active()){
+        const hub=github(session.repo,session.key)
+        const info=await hub.inspect()
+        head=await hub.head(info.default_branch)
+        if(session!==connection())throw Error('Koblingen er endret.')
+      }
+      const bad=rows.filter(r=>r.state==='invalid')
+      status.textContent=bad.length?bad.length+' lokale filer har feil avtrykk.': 'Ingen påviste feil i de kontrollerte filene.'
+      fill(output,el('p',{},'Drive og andre enheter må kontrolleres separat.'),
+        el('ul',{class:'tasks'},rows.map((r,i)=>el('li',{},el('strong',{},r.id+' · '+selected[i].label),
+        el('span',{},r.bytes+' byte · '+({verified:'SHA-256 bekreftet',missing:'Ikke lagret her',unknown:'Ikke kontrollert',invalid:'Feil innhold'})[r.state]),
+        el('span',{},!head?'Privat status ukjent':privatePaths(selected[i]).some(path=>head.files.has(path))?'Finnes i privat filoversikt':'Ikke funnet i privat filoversikt')))))
+    }catch{status.textContent='Kontrollen ble avbrutt. Privat status er ukjent.'}finally{run.disabled=false}
+  }},'Kontroller filoversikten')
+  const check=el('input',{type:'file',accept:'.dragonbackup,.json',onchange:async()=>{
+    try{
+      const d=await verifyBackup(check.files[0],t=>status.textContent=t)
+      status.textContent=d.records.length+' oppføringer · '+d.files.length+' filer verifisert · '+d.missing+' mangler. Ingen endring på enheten.'
+    }catch(e){status.textContent=e.message}finally{check.value=''}
+  }})
+  return [head('Lagringskontroll'),el('p',{},'Leser lokale kopier og privat filoversikt. Ingen opplasting eller endring.'),run,
+    el('label',{class:'filebutton'},'Prøv sikkerhetskopi uten å importere',check),status,output]
 }

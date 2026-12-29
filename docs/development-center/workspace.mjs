@@ -198,6 +198,17 @@ export async function openWorkspace(driver){
     // Rows only a newer portal understands.
     newer:()=>[...live.values()].filter(r=>foreign(r.record)&&!r.record.deleted).length,
     row:id=>live.get(id),rows:()=>[...live.values()],
+    async restoreConflict(raw,removed){
+      const r=clean(raw)
+      if(!r||r.deleted||r.type==='approval')return
+      await change(r.id,disk=>{
+        // Only a local conflict anchor. Never replace a live record or send a deletion.
+        if(!disk&&removed?.deleted&&removed.id===r.id&&removed.type===r.type)disk={id:r.id,record:clean(removed),dirty:false,localAnchor:true}
+        const list=losers(disk)
+        if(!disk||disk.record.type!==r.type||list.length>=10||[disk.record,...list].some(x=>sameFacts(x,r)))return disk
+        return withLost(disk,[...list,r])
+      })
+    },
     async save(type,record){
       const id=record.id||newId(type),base=live.get(id)?.record
       const row=await change(id,disk=>{
@@ -232,6 +243,7 @@ export async function openWorkspace(driver){
       const mine=disk&&clean(disk.record),lost=losers(disk),clear=(record,dirty,extra=[])=>withLost({id:theirs.id,record,base:light(theirs),sha,repo,dirty,...(theirs.type==='thought'?{gitUpdated}:{})},[...lost,...extra])
       if(local(theirs.type))return
       if(mine&&mine.type!==theirs.type)return
+      if(disk?.localAnchor)return clear(theirs,false)
       // A verdict is written once. If two copies differ, every device must pick
       // the same one: a no before anything else, then a fixed order.
       if(mine?.type==='approval'&&!foreign(mine)&&(foreign(theirs)||!sameFacts(mine,theirs)))return theirs.type==='approval'&&!foreign(theirs)&&!theirs.deleted&&stricter(theirs,mine)?{id:theirs.id,record:theirs,sha,repo,dirty:false}:{...disk,sha,repo,dirty:true}

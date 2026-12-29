@@ -5,8 +5,8 @@ const fs=require('node:fs')
 const root='docs/development-center/'
 const server=createServer((req,res)=>{
   const f=req.url.slice(1)
-  if(!/^[a-z0-9/-]+\.(mjs|css)$/.test(f)){res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="system/tokens.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="thoughts.css"><main></main>');return}
-  res.setHeader('content-type',f.endsWith('.css')?'text/css':'text/javascript')
+  if(!/^[a-z0-9/-]+\.(mjs|css|json)$/.test(f)){res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="system/tokens.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="thoughts.css"><main></main>');return}
+  res.setHeader('content-type',f.endsWith('.json')?'application/json':f.endsWith('.css')?'text/css':'text/javascript')
   fs.createReadStream(root+f).on('error',()=>{res.statusCode=404;res.end()}).pipe(res)
 })
 ;(async()=>{

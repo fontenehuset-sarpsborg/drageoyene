@@ -30,7 +30,14 @@ const archOptions=ws=>[['','Ikke valgt'],...architectures(ws,state.data).map(a=>
 const archName=(ws,id)=>architectures(ws,state.data).find(a=>a.id===id)?.name||id
 
 // Text that is typed but not saved survives a redraw and a trip to another page.
-const drafts=new Map()
+import {drafts as edits} from '../drafts.mjs'
+const drafts={
+  has:k=>!!edits.get(k),get:k=>edits.get(k)?.text,delete:k=>edits.delete(k),
+  set(k,text){
+    if(!text)return edits.delete(k)
+    if(!edits.set(k,{text}))said('Utkastet finnes bare i åpent vindu. Ta en sikkerhetskopi.')
+  }
+}
 function keep(node,key){if(drafts.has(key))node.value=drafts.get(key);node.addEventListener('input',()=>node.value?drafts.set(key,node.value):drafts.delete(key));return node}
 const jump=node=>{if(node?.tagName==='DETAILS')node.open=true;node?.scrollIntoView({block:'start',behavior:'smooth'})}
 // ---- Shared form pieces ---------------------------------------------------

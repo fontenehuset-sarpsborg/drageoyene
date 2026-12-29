@@ -132,3 +132,72 @@ test('a missing private model is deferred without a network request; available b
   const blob=await modelFromTree({blob:s=>{assert.equal(s,sha);return a.blob}},{files},a.m)
   assert.equal(await digest(blob),a.m.file.sha256)
 })
+
+import {readModel,reconcile} from '../../docs/development-center/smart-sync.mjs'
+import {delivered,published,resolveStage} from '../../docs/development-center/pipeline/deliveries.mjs'
+import {backup,restore,verifyBackup} from '../../docs/development-center/studio.mjs'
+
+test('a new delivered trial outside the registry shares one verified request with direct opening',async()=>{
+  const {m,blob}=await model('hydra-young-base',2)
+  const item={arch:'hydra',stage:'young',kind:'trial',label:'Trial B',revision:2,file:m.file,
+    clips:4,changed:'2026-12-29',change:'Rig'}
+  const index=published([item]),c=delivered(cat([]),{index})
+  assert.throws(()=>published([{...item,arch:'mech'}]))
+  assert.throws(()=>published([{...item,kind:'branch'}]))
+  const direct=resolveStage('hydra','young',c,index)
+  assert.equal(c.current.length,1)
+  assert.deepEqual(planDownloads(c,'minimal'),[])
+  assert.deepEqual(planDownloads(c,'full'),[direct])
+  let calls=0
+  const driver=memoryDriver(),ws=await openWorkspace(driver),load=async()=>{calls++;await new Promise(r=>setTimeout(r,12));return blob}
+  const [auto,opened]=await Promise.all([cacheModels(ws,planDownloads(c,'smart'),load,{sharedScope:ws}),readModel(ws,direct,load)])
+  assert.equal(auto.ready,1);assert.equal(await digest(opened),m.file.sha256);assert.equal(calls,1)
+  const offline=await openWorkspace(driver)
+  assert.equal(await digest(await readModel(offline,direct,()=>assert.fail('offline'))),m.file.sha256)
+  assert.equal((await reconcile([direct],x=>offline.file(x.file.sha256)))[0].state,'verified')
+  assert.equal(offline.rows().length,0)
+})
+test('tampered bytes of identical length fail before the first write; offline work reopens in an empty profile',async()=>{
+  const ws=await openWorkspace(memoryDriver()),other=await openWorkspace(memoryDriver())
+  const blob=new Blob(['local-only']),hash=await ws.addFile(blob)
+  await ws.save('ref',{title:'sample',file:{name:'photo.png',hash,bytes:blob.size,ext:'png'}})
+  await ws.save('thought',{text:'offline note',context:'pipeline',state:'note'})
+  const copy=await backup(ws),bad=new Blob([copy.slice(0,-1),'x'])
+  await assert.rejects(restore(other,bad),/SHA-256/)
+  assert.equal(other.rows().length,0);assert.equal(await other.hasFile(hash),false)
+  assert.equal((await verifyBackup(copy)).missing,0)
+  assert.equal((await restore(other,copy)).used,2)
+  assert.equal(await digest(await other.file(hash)),hash)
+  assert.equal(other.all('thought')[0].text,'offline note')
+  assert.equal(other.pending(),2)
+})
+test('two local jobs can copy the same file without overwrite',async t=>{
+  const {mkdtemp,writeFile,readFile,mkdir,rm}=await import('node:fs/promises')
+  const {tmpdir}=await import('node:os'),{join}=await import('node:path')
+  const {mirrorModels}=await import('./smart-sync-worker.mjs')
+  const root=await mkdtemp(join(tmpdir(),'di-')),src=join(root,'source'),dst=join(root,'copy')
+  t.after(()=>rm(root,{recursive:true,force:true}))
+  await mkdir(src);await mkdir(dst)
+  const {m,blob}=await model('drake',1),name=m.file.sha256+'.glb'
+  await writeFile(join(src,name),await blob.text())
+  const pair=await Promise.all([mirrorModels([m],src,dst),mirrorModels([m],src,dst)])
+  assert.equal(pair.reduce((a,r)=>a+r.copied,0),1)
+  assert.equal(await digest(new Blob([await readFile(join(dst,name))])),m.file.sha256)
+})
+test('a remote deletion with a local edit restores the conflict without applying or uploading deletion',async()=>{
+  const ws=await openWorkspace(memoryDriver()),other=await openWorkspace(memoryDriver())
+  const old=await ws.save('thought',{text:'keep this',context:'pipeline',state:'note'})
+  await ws.receive({...old,deleted:true,updated:new Date(Date.now()+100).toISOString()},'abc','other')
+  const data=await backup(ws)
+  await restore(other,data)
+  assert.equal(other.conflicts()[0].lost.text,old.text)
+  assert.equal(other.pending('other'),0)
+  await other.receive(old,'sha','other')
+  assert.equal(other.get(old.id).text,old.text)
+  assert.equal(other.pending('other'),0)
+  const live=await openWorkspace(memoryDriver())
+  await live.save('thought',{...old,text:'new text'})
+  await restore(live,data)
+  assert.equal(live.get(old.id).text,'new text')
+  assert.equal(live.conflicts()[0].lost.text,old.text)
+})

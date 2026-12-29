@@ -2,9 +2,8 @@
 // inspector as Playground. Looking at a file must never register or approve it.
 import {el,fill,player} from '../ui.mjs'
 import {loadEngine} from '../assets.mjs'
-import {studio,connection,lockedConnection,openConnection} from '../studio.mjs'
-import {github} from '../sync.mjs'
-import {verify,privateFile} from '../production/registry.mjs'
+import {openModelFile,lastGood,studio,connection,lockedConnection,openConnection} from '../studio.mjs'
+import {verify} from '../production/registry.mjs'
 import {inspector} from './intake.mjs'
 import {ages,title,forStage} from './milestones.mjs'
 import {testLabels} from './classic-proof.mjs'
@@ -84,10 +83,11 @@ export function preview(p,initial,request){
     const input=el('input',{type:'file',hidden:true,accept:'.glb',onchange:()=>{if(input.files?.[0])show(age,{local:input.files[0]})}})
     actions.append(input,button('Velg GLB-fil',()=>input.click()))
   }
-  async function show(selected,{unlock=false,local}={}){
+  async function show(selected,{unlock=false,local,previous}={}){
     close();age=selected
     const token=mine,active=()=>mine===token&&root.isConnected
-    const m=forStage(p.id,age,catalogue),label=title(p)+' · '+ages[age]
+    const target=forStage(p.id,age,catalogue)
+    const m=previous?{file:{sha256:previous.hash,bytes:previous.blob.size},label:'Forrige lokale kopi · '+previous.hash.slice(0,8)}:target,label=title(p)+' · '+ages[age]
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.value===age))
     fill(stage,sketch(p,age));fill(tools);fill(actions)
     if(!m){fallback('Stilreferanse · '+ages[age]+' har ingen 3D-modell ennå.');return}
@@ -98,20 +98,12 @@ export function preview(p,initial,request){
       if(!active())return
       const ws=local?null:await studio()
       if(!active())return
-      const cached=local||await ws.file(m.file.sha256)
-      let blob=cached
+      const blob=local||await openModelFile(ws,m.entry||m)
       if(!active())return
-      if(!blob){
-        const c=connection()
-        if(!c){fallback('Stilreferanse · 3D-filen ligger i den private mappen.',m);return}
-        blob=await privateFile(github(c.repo,c.key),m.entry||{architecture:p.id,stage:age,variant:'base',version:m.label==='v1'?1:null,file:m.file})
-        if(!active())return
-      }
       invalid=true
       await verify({...m,version:m.entry?.version||1,label},blob)
       invalid=false
       if(!active())return
-      if(ws&&!cached)await ws.keepFile(m.file.sha256,blob).catch(()=>{})
       if(!active())return
       reader=await (await loadEngine()).openFiles()
       if(!active())return
@@ -132,7 +124,13 @@ export function preview(p,initial,request){
       if(!active())return
       close()
       fill(stage,sketch(p,age));fill(tools)
-      fallback('Stilreferanse · '+(invalid?'Filen stemmer ikke med denne versjonen.':'Kunne ikke åpne 3D. Kontroller tilgang og nett.'),m)
+      if(!local&&!connection())fallback('Stilreferanse · 3D-filen ligger i den private mappen.',m)
+      else fallback('Stilreferanse · '+(invalid?'Filen stemmer ikke med denne versjonen.':'Kunne ikke åpne 3D. Kontroller tilgang og nett.'),m)
+      const last=mine
+      if(!previous&&target)try{
+        const old=await lastGood(await studio(),target)
+        if(old&&last===mine&&root.isConnected)actions.append(button('Vis forrige lokale kopi',()=>show(age,{previous:old,local:old.blob})))
+      }catch{}
     }finally{if(opened&&!passed)reader.dispose(opened.root)}
   }
   for(const key of p.stages){

@@ -2,44 +2,13 @@
 // These exact review snapshots also work before a rig family is registered.
 // No owner decisions or private notes. A newer catalogue entry wins.
 import {plans} from '../production/family-plans.mjs'
-import {serpentRelease,versions} from './classic-proof.mjs'
+import {resolveStage,revisions} from './deliveries.mjs'
+import {versions} from './classic-proof.mjs'
 export const families=[...plans].sort((a,b)=>a.order-b.order)
 export const ages={baby:'Baby',young:'Young',adult:'Adult'}
 export const title=p=>p.id[0].toUpperCase()+p.id.slice(1)
-const model=(sha256,bytes,clips,label)=>({file:{sha256,bytes},clips,label})
-const snapshots={
-  classic:{
-    adult:model('d0807eed550cffe193ff8f6300f6dd91f99b4ba42a6e0de434c359fc00290c26',2054572,11,'v8'),
-    baby:model('b9ee9d84ef1768ae20e58808b0a968f152ca648c0e1487db64803f06b45d286b',1976044,11,'v3'),
-    young:model('3becaf835444a99e484eaca48a2dae999eea964a87616174521a370b7e19041d',1889464,11,'v3')
-  },
-  strider:{
-    adult:model('0ba52f655d22a374d5bbacc41fc17b524fea75ec205e48e04ba2a542cc364d47',1144536,4,'v2')
-  },
-  titan:{
-    adult:model('eeaeaba08d5ab6ea1e5f77e9791838ebabacf7b8d10f3710e38c685cc81ce54e',1097540,4,'v1')
-  },
-  wyvern:{
-    adult:model('a6a7e7b109864f4c1190fc63698b7c8dbafef85bb1f2e5e6699e0ec0773a6ba3',1993532,11,'Havbris 2.1'),
-    baby:model('b577ed56ad785b3628f1414693ad375829d083353dc4dfbadfc0eb0d2e448d6a',1725284,11,'Havbris 2.1'),
-    young:model('ad003233f1b8de297b193224832e08af4be284251c6fc8be0382865a27997170',1720340,11,'Havbris 2.1')
-  },
-  serpent:Object.fromEntries(serpentRelease.map(m=>[m.age,model(m.sha256,m.bytes,11,'Sjøkrone 1.0')])),
-  sprite:{
-    baby:model('845da55d62a8ed6357c2e98783a699e84e68efc489ba66443f150f8b87e4263e',2138640,0,'Grunnmodell'),
-    adult:model('966e58ef37a7cf5c96db04b3d3ee82ef067dcd940725afb78d80ab8f9e4937f5',2130136,0,'Grunnmodell'),
-    young:model('383a060004177319dd2efac29616e75dc117a94fa935134dc432593cdf759810',2155264,0,'Grunnmodell')
-  },
-  drake:{
-    adult:model('76c87f03af28b4174f88ca7b4d9a06317342070382025e531a8efacef4bc94f6',1463916,8,'Bevegelse 3')
-  }
-}
-
-export function forStage(id,stage,catalogue){
-  const current=catalogue?.current?.find(m=>m.architecture===id&&m.stage===stage&&m.variant==='base')
-  if(!current)return snapshots[id]?.[stage]
-  return {...model(current.file.sha256,current.file.bytes,new Set(current.clips.map(c=>c.name)).size,'v'+current.version),entry:current}
-}
+export const forStage=resolveStage
+export const originalSet=(p,c)=>p.stages.every(age=>forStage(p.id,age,c)?.file.sha256===revisions.get(p.id+'/'+age)?.at(-1)?.file.sha256)
 
 // Base library counts shapes once, then credits full fits per younger age.
 // Figures below document the 29 Dec milestone, independent of file access.
@@ -107,7 +76,7 @@ export function progress(p,catalogue,record=records[p.id]||{},mobile=false){
   const moves=models.reduce((sum,m)=>sum+Math.min(m.clips,11),0)
   const count=12*p.slots.length,base=record.base||0,fits=record.otherFits||0
   const checks=[...(record.checks||[])],extras=ideas[p.id]||Array.from({length:6},(_,i)=>'Del '+(i+1))
-  if(mobile&&Object.hasOwn(versions,p.id)&&p.stages.every(age=>forStage(p.id,age,catalogue)?.file.sha256===snapshots[p.id][age].file.sha256))checks[1]=true
+  if(mobile&&Object.hasOwn(versions,p.id)&&originalSet(p,catalogue))checks[1]=true
   const completed=new Set(),names=extras.map((name,i)=>{
     const id=record.extraIds?.[i],done=!!id&&!completed.has(id)&&!record.baseIds?.includes(id)
     if(done)completed.add(id)
