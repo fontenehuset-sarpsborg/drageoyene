@@ -241,9 +241,9 @@ export async function openWorkspace(driver){
         // A publisher should use a fresh letter. If a set was replaced in
         // place, invalidate its old decision, retain the previous row and
         // never upload stale images in response to a read.
-        if(mine.kind==='turnaround'&&theirs.kind==='turnaround'&&!same(mine.files,theirs.files))
+        if(mine.kind==='turnaround'&&theirs.kind==='turnaround'&&!sameFacts({files:mine.files},{files:theirs.files}))
           return clear(theirs,false,[mine])
-        if(!same(fixed(mine),fixed(theirs))){theirs={...theirs,...fixed(mine)};kept=true}
+        if(!sameFacts(fixed(mine),fixed(theirs))){theirs={...theirs,...fixed(mine)};kept=true}
       }
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,kept)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)

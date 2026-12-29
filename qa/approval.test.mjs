@@ -170,6 +170,9 @@ test('a replaced private set never reuses approval or writes old files back',asy
   await ws.receive(a,'sha-a','test/refs')
   const decision={lab:'assets',version:a.id,to:'approved',verdict:'approved',content:await contentHash(a)}
   await ws.save('approval',decision)
+  await ws.receive({...a,files:a.files.map(f=>Object.fromEntries(Object.entries(f).reverse()))},'reordered','test/refs')
+  assert.equal(ws.row(a.id).dirty,false)
+  assert.equal(ws.row(a.id).lost,undefined)
   await ws.receive({...a,files:b.files},'sha-b','test/refs')
   assert.equal((await verdict(ws.get(a.id),ws.all('approval'))).problem,'changed')
   assert.equal(ws.row(a.id).dirty,false)
