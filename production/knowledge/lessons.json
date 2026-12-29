@@ -2,6 +2,113 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "shape-the-reference-first",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "hodeform",
+        "kjeveparti",
+        "arbeidsfigur",
+        "proporsjoner",
+        "referansebilder",
+        "head",
+        "shape",
+        "reference",
+        "views"
+      ],
+      "lesson": "Avklar proporsjonene på én figur, ta så alle fire bildene. Sammenlign skisse, råform og ferdig modell hver for seg.",
+      "evidence": "I en blind sammenligning av en voksen kropp ble den nye utgaven valgt på fem av fem ark fra 65 pikslers omriss til fargelagt hode. Flere grep ble endret samtidig. Vi vet derfor ikke hvor mye kameravinkelen bidro.",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "redraw-a-wrong-shape",
+      "date": "2026-12-29",
+      "kind": "failed",
+      "words": ["halefinne", "omriss", "fold", "tegne om", "tegn om", "redraw", "fin", "bent", "silhouette"],
+      "lesson": "Sammenlign delen mot omrisset i skissen selv om den tekniske prøven går gjennom. Tegn den på nytt hvis reparasjonen beholder feil form.",
+      "evidence": "En hul halefinne bestod kontrollen, men så ut som en skål. Fylling ga soppform. En ny kontur med to spisser og en ribbe fulgte skissen i den visuelle prøven.",
+      "lives": "dragon-references"
+    },
+    {
+      "id": "prove-the-check-can-fail",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": [
+        "hudavstand",
+        "påført",
+        "motprøve",
+        "kryss",
+        "feil",
+        "skin",
+        "clearance",
+        "deliberate",
+        "fault"
+      ],
+      "lesson": "Kontroller at målingen ser flatene. Prøv så en kjent feil på en kopi og bekreft at utslaget forsvinner når feilen fjernes.",
+      "evidence": "En prøve av ni par mellom skulder og rygg hoppet over alle punktene som skjult. En flyttet plate avslørte feilen. Ny avstandsmåling fant fem kryss. Wyvern-prøven fant også alle de 18 påførte feilene.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "isolate-parallel-builds",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "parallell",
+        "mellomfiler",
+        "samtidig",
+        "mapper",
+        "gjenta bygg",
+        "reproduce",
+        "separate",
+        "folders",
+        "parallel",
+        "exports"
+      ],
+      "lesson": "Gi samtidige bygg hver sin tomme arbeidsmappe. Sammenlign avtrykket til hver fil i begge leveranser.",
+      "evidence": "To bygg brukte samme mellomfil og ett stoppet. Etter adskillelse var alle elleve modellfiler parvis like. På Wyvern ble bare den ferdige hornviseren pakket to ganger med samme resultat.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "interrupt-open-bite",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": [
+        "avbryt",
+        "avbrutt",
+        "kjeve",
+        "bitt",
+        "overgang",
+        "munnhule",
+        "interrupt",
+        "jaw",
+        "bite",
+        "crossfade"
+      ],
+      "lesson": "Bytt til hvile med åpen munn. Sammenlign kjeven og innsiden av munnen i aller første bilde med uavbrutt bitt.",
+      "evidence": "Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. Ved avbrudd 31 prosent ut i bittet lukket alle munnen på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.",
+      "lives": "dragon-rigging"
+    },
+    {
+      "id": "check-side-sight",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": [
+        "vingehånd",
+        "håndskjold",
+        "skjuler",
+        "svev",
+        "profil",
+        "øyet",
+        "obscures",
+        "hovering",
+        "eye",
+        "side view"
+      ],
+      "lesson": "Se samme svev med og uten del i profil og skrått. Mål om delen øker tiden foran øyet og kontroller deretter et bilde.",
+      "evidence": "Ved vanlig størrelse dekket Håndskjold et målepunkt i profilen til Young i åtte ekstra stillinger av 59. Forfra og ved 45 grader fant vi ingen ekstra treff. Dette sier ikke at hele øyet forsvant.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "check-squashed-creator-stack",
       "date": "2026-12-29",
       "kind": "trap",
