@@ -6,8 +6,8 @@
 .ap-back,.ap-reference{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-decoration:none}
 .ap-back{margin-bottom:10px}
 .ap .ap-jump{background:transparent;box-shadow:none;font-size:.86rem;padding:6px 12px;color:var(--soft);border-color:var(--edge);white-space:nowrap}
-.ap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 11px;margin-bottom:18px}
-.ap-card{display:grid;grid-template-rows:auto 1fr auto;border:1px solid #47779b;box-shadow:0 5px 12px #03152c66;border-radius:17px;background:linear-gradient(152deg,#1c486c,#0e2d4e 87%);overflow:hidden;color:white;text-decoration:none;transition:transform .15s,border-color .15s}
+.ap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,calc(50% - 6px)),1fr));gap:14px 12px;margin-bottom:18px}
+.ap-card{container-type:inline-size;display:grid;grid-template-rows:auto 1fr auto;border:1px solid #47779b;box-shadow:0 5px 12px #03152c66;border-radius:17px;background:linear-gradient(152deg,#1c486c,#0e2d4e 87%);overflow:hidden;color:white;text-decoration:none;transition:transform .15s,border-color .15s}
 .ap-card:is(:hover,:focus-visible){border-color:var(--gold);transform:translateY(-2px)}
 .ap-sketch{display:grid;place-items:center;overflow:hidden;container-type:size;background:linear-gradient(155deg,#acdefc,#d0eaff)}
 .ap-card .ap-sketch{aspect-ratio:1.31;width:100%;border-bottom:1px solid #4c7597}
@@ -16,8 +16,10 @@
 .ap-crop img{display:block;max-width:none;height:auto}
 .ap-crop p{padding:8px;font-size:.85rem}
 .ap-plate{display:grid;gap:9px}
-.ap-card .ap-plate{padding:12px 12px 0}
-.ap-card strong{font:bold clamp(1.08rem,4.6vw,1.45rem)/1.1 var(--serif);min-width:0}
+.ap-card .ap-plate{padding:12px clamp(8px,6cqw,12px) 0}
+.ap-card strong{font:bold clamp(.9rem,10.5cqw,1.45rem)/1.1 var(--serif);min-width:0;overflow-wrap:normal}
+.ap-card .ap-between{gap:4px}
+.ap-card .ap-plate b{font-size:clamp(.77rem,8.15cqw,.98rem)}
 .ap-plate b{font-size:.98rem;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ap-line{height:8px;border-radius:8px;background:#061b34;box-shadow:inset 0 1px 3px #031125ab,0 1px #ffffff24;overflow:hidden}
 .ap-line span{display:block;height:100%;border-radius:inherit;background:linear-gradient(95deg,#1db9ad,#7af2ce);box-shadow:inset 0 1px #e3fff477}
@@ -68,17 +70,14 @@
 .ap-history li:first-child::before{background:var(--mint);box-shadow:0 0 0 5px #77f1cc18}
 .ap-history time{display:block;letter-spacing:.065em}
 .ap-history p{margin-top:6px}
-@media(min-width:570px){.ap-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+@media(min-width:570px){.ap-grid{gap:16px}}
 @media(min-width:790px){
   .ap-reader{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:36px}
-  .ap-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .ap-stage{height:clamp(305px,45svh,510px)}
   .ap-media{position:sticky;top:18px;align-self:start}
 }
-@media(min-width:1010px){.ap-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}}
 @media(max-width:370px){
   .ap-card .ap-plate,.ap-status{padding-inline:8px}
-  .ap-card strong{font-size:1rem}
   .ap-card .ap-between{gap:3px}
   .ap-status{font-size:.69rem}
   .ap-card b{font-size:.8rem}
