@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-29T07:33:01.000Z",
+  "lastChecked": "2026-12-29T19:33:04.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -199,6 +199,17 @@
       "source": "https://www.blender.org/download/releases/5-2/",
       "why": "Blender 5.2 LTS lar deg duplisere valgte bein og erstatte tekst i navnene i samme operasjon. Det kan gjøre det enklere å gi en ny modul egne, forutsigbare beinnavn uten å rydde opp i .001-navn etterpå.",
       "proposal": "Hvis Blender 5.2 allerede er tilgjengelig, bruk en kopi av én Classic-rigg og dupliser en kort beinkjede til et ekstra haleparti med Duplicate and Rename. Sammenlign med dagens metode. Kontroller unike navn, foreldre og eventuelle constraint-mål, og sjekk leddnavnene i GLB."
+    },
+    {
+      "id": "playwright-klokke-klekkegrense",
+      "date": "2026-12-29",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Spilldesign og testmetodikk",
+      "title": "Sjekk klekkegrensen med styrt nettleserklokke",
+      "source": "https://playwright.dev/docs/clock",
+      "why": "Playwright kan styre nettleserens klokke og timere sammen. Det gjør det mulig å gjenta overgangen fra venting til klar ved samme tidspunkt uten å vente 30 minutter.",
+      "proposal": "Hvis Playwright allerede er tilgjengelig, bruk ett testegg med kjent sluttid. Sjekk at klekking er sperret ett sekund før fristen og tilgjengelig ved fristen. Hvis serveren avgjør når egget er klart, bruk et lokalt testoppsett for serversvaret."
     }
   ],
   "tools": [
