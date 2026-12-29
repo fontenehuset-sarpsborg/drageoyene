@@ -1,6 +1,10 @@
 # Drageøyene – Vindfarerne
 
-## Dragon Isles · Production Foundation
+**[Dev Studio](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/development-center/)** · [Dragon Creator](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/development-center/#creator) · [Arkiv](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/development-center/#arkiv)
+
+Aktiv utvikling skjer i `drageoyene`. Begynn med [arbeidsreglene](AGENTS.md), [dagens status](production/NOW.md) og [oversikten over kode og lagring](production/docs/REPOSITORY.md). Spillutgaven nedenfor er fryst og brukes som referanse.
+
+## Arkiv · den spillbare prototypen
 
 [**Galehook · Wyvern**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=hook) · [**Ribbonbolt · Serpent**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=ribbon) · [Embertail · Classic](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/lab/bloodline/?species=ember)
 
@@ -8,7 +12,7 @@ I **Dragon Book** kan du nå velge **Baby**, **Young** og **Adult** for hver art
 
 Vil du finne dem selv? Start i [Starfall Nursery](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/#nursery). Velg **Discover**, finn side 44 og bruk **Show guided pair**. Du møter Ribbonbolt på vei til Galehook.
 
-### Start en utviklingsrunde
+### Verktøy og dokumentasjon for prototypen
 
 [**Development Center**](https://fontenehuset-sarpsborg.github.io/drageoyene/docs/development-center/) er stedet der nye funksjoner prøves, formes og godkjennes før de når spillet. [Functions Lab](design/FUNCTIONS-LAB.md) har elleve laboratorier, og Combat Lab kan spilles nå. Portalen viser også alle ressurser i 3D, inspirasjon, status og veikart. [Slik brukes og oppdateres den](design/DEVELOPMENT-CENTER.md).
 

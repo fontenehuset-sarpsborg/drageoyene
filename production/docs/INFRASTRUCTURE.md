@@ -34,7 +34,7 @@ I tillegg kjører `updates.yml` hver mandag, se [INTELLIGENCE](INTELLIGENCE.md).
 | staging | Hver godkjent endring på egen adresse | **Trenger eierens ja.** GitHub Pages gir bare ett nettsted per repo. |
 | production | Bare når eieren trykker | Venter til fase 5. Dagens spill røres ikke. |
 
-**Forslag:** Et eget repo `dragon-isles` med sin egen Pages-adresse til staging. Det koster ingenting og skiller det nye fra prototypen. Vurder en vert med egne adresser per endring når flere skal prøve samtidig.
+Utvikling fortsetter i [drageoyene](REPOSITORY.md) med dagens Studio-adresse. Kjør prøvebygg lokalt fra en egen gren. Et separat prøvemiljø er fortsatt uavklart.
 
 ## Lagring av modeller
 

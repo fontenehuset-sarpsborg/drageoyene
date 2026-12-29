@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Ett utviklingsrepo · 29. desember 2026
+
+Eieren ba om ny gjennomgang og gjennomføring av samlingsplanen. Claude og ChatGPT fortsetter i [drageoyene](REPOSITORY.md). ChatGPT beholder den private lagringen og eksisterende adresser. PR #80 samlet Creator og Classic. Den erstatter en ny fletting av utkastene. Den gamle spillkoden forblir fryst. Ingen endring av spillregler, modeller eller eiersvar.
+
 ## Bærende vingearmer · 28. desember 2026
 
 ChatGPT registrerte felles ledd og bevegelser for tobeinte drager som støtter seg på vingene. Tre aldre av Wyvern ble prøvd med egne proporsjoner. Mellomledd kan variere. [Filkravene](ASSET_STANDARD.md#bærende-vingearmer) gjelder også senere eksporter i familien. Ingen andre kroppsformer eller faser er vurdert gjennom denne endringen.
@@ -123,7 +127,7 @@ Eieren ønsker kontekstbaserte notater med valgfri AI-tolkning. ChatGPT valgte d
 | 25.12.2026 | Ferdighetene ligger i `.agents/skills`, med lenker fra `.claude/skills`. | Leses av Codex, Claude og flere uten kopier. | Windows uten støtte for lenker. |
 | 25.12.2026 | Ukentlig oppdateringssjekk uten AI, i én låst sak. Ligger i hovedgrenen. | Gratis, lite støy, og tekst utenfra når aldri en AI. | |
 | 25.12.2026 | Pakken `gltf-validator` fra Khronos brukes i kontrollen av dragefiler. Ligger i hovedgrenen. Den er ikke med i spillet. | Den offisielle kontrollen av formatet. Gratis og åpen, Apache 2.0. | |
-| 25.12.2026 | Fundamentet ligger i `production/` i prototypens repo til et eget repo finnes. | Claude kan ikke opprette repoer herfra. Mappen er selvstendig og kan flyttes hel. | Eieren oppretter `dragon-isles`. |
+| 25.12.2026 | Tidligere forslag om å skille ut `production/`. | Tanken var å starte med en selvstendig mappe. | Erstattet 29. desember av ett utviklingsrepo. |
 | 25.12.2026 | Genererte modeller er formen. Vår kode eier skjelett, bevegelse, festepunkter og kontroll. | De genererte ligger tydelig nærmest stilarket, og prøven viste at de lar seg rigge automatisk. | Nye modeller som ikke lar seg rigge. |
 | 25.12.2026 | Tre riggfamilier i stedet for ett felles skjelett eller ti ulike. | **Antatt:** sju av ti kan dele bein og bevegelser. Bevist på tre med lik kroppsplan. Wyvern og Serpent har en annen kroppsplan og får egne familier. En familie er delt i moduler, så en kropp kan være uten vinger. | Prøven av Wyvern, Serpent, Mech eller Hydra. |
 | 25.12.2026 | Bevegelser skrives én gang som vendinger i verdensretninger, målt i dragens egne beinlengder. | Samme gange passet Classic, Titan og Strider uten håndarbeid. | Bevegelser som trenger mer karakter enn dette gir. |

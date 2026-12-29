@@ -1,6 +1,6 @@
 # Dragon Isles, produksjon
 
-Det nye fundamentet for Dragon Isles. Mappen er selvstendig og kan flyttes til et eget repo.
+Her utvikles Dragon Isles i `drageoyene`. Dev Studio og Dragon Creator hører til i samme repo. Se [hvor kode, filer og avgjørelser hører hjemme](docs/REPOSITORY.md).
 
 Begynn i [NOW.md](NOW.md). Reglene står i [AGENTS.md](AGENTS.md), og resten finner du i [oversikten over dokumentene](docs/README.md).
 
