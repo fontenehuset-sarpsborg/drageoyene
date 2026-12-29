@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Virket · Prøv alle materialer med samme farger i nærbilde. Sjekk så hele dragen med standardfargene i liten størrelse. Bruk form eller større fargeforskjell når overflatene ser like ut.</summary>
+<p>På tre balanserte Wyvern-aldre ga tolv overflater målbare forskjeller på ni former i nærbilder med felles palett. Ved 65 piksler lignet Perlemor og Månestein på Baby. Ti drager fikk 24 tegnekall med begge oppsett i nettleseren. Telefonmåling gjenstår.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Se docs/PART_FITTING.md for riktig kropp og alder. På buede horn må du sjekke om spissen går inn i hodet igjen. Prøv også vingehånden foran øyet i profil.</summary>
 <p>På Baby og voksen traff det nye hornet hodet to steder. Etter justering av bøy og avstand per alder var bare roten i kontakt i 2 434 stillinger på tre balanserte kropper. I svev på Young passerte håndskjoldet foran et målepunkt ved øyet i 18 av 59 stillinger sett fra siden.</p>
 </details>

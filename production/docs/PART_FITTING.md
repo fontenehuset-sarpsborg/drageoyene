@@ -34,6 +34,8 @@ Finn kroppen og alderen som skal få delen. Les nedover for å se hva som endres
 | Young | La styrebladet følge det siste haleleddet. Se ovenfra om det går klar av vingene i sprang og landing. | Bruk oppdelingen fra en Classic-manke. Avslutt lokkene over skulderen og sjekk begge sider når vingearmene løftes. |
 | Adult | Rett håndleddsdelen bort fra albuen. Se fra siden når armen går fra å bære brystet til å slå ut i flukt. | Lån ytterkanten fra en felles Classic-vinge. Behold Wyverns skulder, håndledd, fingre og støttepute. Prøv full fold og vekt på hendene. |
 
+**Prøvd.** [Tolv overflater](../apps/part-surfaces/README.md) fra Classic er prøvd på tre aldre. Behold festet til Wyvern. På Baby bør vi sjekke fargene i liten størrelse. På Young må vi se om vingehånden dekker øyet i svev. På voksen må lys og maling holdes unna munnen når delene tegnes sammen under bitt.
+
 ## Serpent
 
 | Alder | Lag en ny del | Tilpass en del fra en annen kropp |
