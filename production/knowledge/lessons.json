@@ -225,6 +225,27 @@
       "lives": "dragon-rigging"
     },
     {
+      "id": "blink-after-seek",
+      "date": "2026-12-29",
+      "kind": "worked",
+      "words": [
+        "blunk",
+        "øyelokk",
+        "øyebryn",
+        "øyekant",
+        "spoling",
+        "blink",
+        "eyelid",
+        "closed eye",
+        "eyebrow",
+        "seek",
+        "scrub"
+      ],
+      "lesson": "Se etter lyse streker ved brynet med øyet helt åpent. Sjekk også at lokket dekker øyet helt. Spol i den eksporterte GLB-filen og sammenlign blunkvektene med vanlig avspilling.",
+      "evidence": "På Serpent Adult J02b forsvant en lys strek da det åpne lokket ble flyttet inn under brynet. Fra sju vinkler traff like mange stråler det åpne øyet med og uten lokk. Ved lukking traff ingen. Blink hadde samme vekt ved spoling til bilde 52, 196 og 237 som ved avspilling på PC. Lokk og hud overlapper ved lukking. Ingen telefonmåling.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "check-side-sight",
       "date": "2026-12-29",
       "kind": "trap",

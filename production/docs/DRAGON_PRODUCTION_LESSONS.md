@@ -80,6 +80,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 </details>
 
 <details>
+<summary>2026-12-29 · Virket · Se etter lyse streker ved brynet med øyet helt åpent. Sjekk også at lokket dekker øyet helt. Spol i den eksporterte GLB-filen og sammenlign blunkvektene med vanlig avspilling.</summary>
+<p>På Serpent Adult J02b forsvant en lys strek da det åpne lokket ble flyttet inn under brynet. Fra sju vinkler traff like mange stråler det åpne øyet med og uten lokk. Ved lukking traff ingen. Blink hadde samme vekt ved spoling til bilde 52, 196 og 237 som ved avspilling på PC. Lokk og hud overlapper ved lukking. Ingen telefonmåling.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Se samme svev med og uten del i profil og skrått. Mål om delen øker tiden foran øyet og kontroller deretter et bilde.</summary>
 <p>Ved vanlig størrelse dekket Håndskjold et målepunkt i profilen til Young i åtte ekstra stillinger av 59. Forfra og ved 45 grader fant vi ingen ekstra treff. Dette sier ikke at hele øyet forsvant.</p>
 </details>
