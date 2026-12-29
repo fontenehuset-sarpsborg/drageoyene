@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {measurement,reportOf,versions} from '../docs/development-center/pipeline/classic-proof.mjs'
 import {prepareTests,pathFor} from '../docs/development-center/pipeline/phone-results.mjs'
+import {archived} from '../docs/development-center/pipeline/history.mjs'
 import {families,progress,forStage} from '../docs/development-center/pipeline/milestones.mjs'
 
 function sample(family,at=1000,frames=590){
@@ -50,7 +51,11 @@ test('Two devices keep distinct reports and retries do not write again',async()=
 test('Only a complete Sjøkrone phone run can be shared for this three-age release',async()=>{
   const id='serpent'
   const row=sample(id)
-  const models=['adult','baby','young'].map(age=>forStage(id,age).file.sha256.slice(0,8))
+  const models=['adult','baby','young'].map(age=>archived(id,age,'sjokrone').file.sha256.slice(0,8))
+  assert.deepEqual(models,['60b074c2','9547e954','fc415d0a'])
+  assert.equal(models.includes(forStage(id,'adult').file.sha256.slice(0,8)),false)
+  assert.equal(forStage(id,'baby'),undefined)
+  assert.equal(forStage(id,'young'),undefined)
   assert.equal(versions[id],'serpent-'+models.join('-')+'-sjokrone-1')
   assert.deepEqual(reportOf(row,id),row)
   const wrong=[{...row,phone:false},{...row,version:'coilback-1'},{...row,clips:sample('classic').clips},
@@ -83,8 +88,16 @@ test('Unknown or damaged files are preserved and never unlock progress',async()=
 test('An accepted phone test only completes the matching asset version',()=>{
   for(const id of Object.keys(versions)){
     const family=families.find(f=>f.id===id)
-    assert.equal(progress(family,null,undefined,false).percent,98)
-    assert.equal(progress(family,null,undefined,true).percent,100)
+    const before=progress(family,null,undefined,false)
+    const after=progress(family,null,undefined,true)
+    if(id==='serpent'){
+      assert.equal(before.percent,27)
+      assert.deepEqual(after,before,'an archived Sjøkrone result must not count toward Adult A1')
+      assert.equal(after.steps.find(s=>s.label==='Sluttkontroll').value,0)
+    }else{
+      assert.equal(before.percent,98)
+      assert.equal(after.percent,100)
+    }
     for(const stage of family.stages){
       const current=[{architecture:id,variant:'base',stage,file:{sha256:'changed'},clips:Array.from({length:11},(_,i)=>({name:String(i)}))}]
       assert.ok(progress(family,{current},undefined,true).percent<100)
