@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-28T23:33:11.000Z",
+  "lastChecked": "2026-12-29T07:33:01.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -166,6 +166,17 @@
       "source": "https://github.com/mrdoob/three.js/issues/26137",
       "why": "En rapport i Three.js dokumenterer at en tidligere GLTFLoader brukte bare det første settet med fire beinvekter per toppunkt. Hvis prosjektets versjon gjør det samme, kan en vinge se jevn ut i Blender og få knekk i nettvisningen.",
       "proposal": "Bruk én kopi av en original rigget Wyvern-vinge med mer enn fire beinvekter på enkelte toppunkter. Eksporter samme klipp med dagens oppsett og med maks fire vekter. Sammenlign en foldet og en strukket stilling i Blender og prosjektets Three.js-versjon. Se etter knekk i vingemembranen og forskyvning ved vingefestet."
+    },
+    {
+      "id": "gltf-emissiv-styrke-runer",
+      "date": "2026-12-29",
+      "origin": "new",
+      "priority": "medium",
+      "area": "VFX og GLB-materialer",
+      "title": "Prøv å lagre styrken på glødende runer i GLB",
+      "source": "https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md",
+      "why": "glTF-utvidelsen KHR_materials_emissive_strength lar et materiale lagre emisjonsstyrke over 1. Det kan la Common og Legendary dele samme runemaske, med ulik styrke som følger modellen inn i Dev Studio.",
+      "proposal": "Eksporter én original Storm-rune fra Blender i to styrker med samme tekstur. Sjekk at GLB-filen inneholder styrken og at prosjektets GLTFLoader viser forskjellen. Sammenlign maskens lesbarhet med samme kamera og eksponering på én mobil, med bloom av og på dersom forhåndsvisningen støtter det."
     }
   ],
   "tools": [
