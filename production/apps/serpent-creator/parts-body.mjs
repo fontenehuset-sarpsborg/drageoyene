@@ -80,8 +80,8 @@ export function hood({ draw, rig, age, ribbon }, n) {
     if (n === 4) sail(0.72, 0.33, 0.73, 0.31, 'point', 'tide')
     if (n === 5) {
       for (const i of [0, 1, 2]) {
-        const d = draw(rig.body[anchor - 2 + i * 2], [0, 0.21, 0.79], s, g)
-        d([root, [0.45, 0.24, 0.51], [1.25 - 0.2 * i, 0.02, 0.77 - 0.1 * i]], 0.21, 0.11, 'blade', 'teal', up)
+        const d = draw(rig.body[anchor + (i - 1) * (baby ? 1 : 2)], [0, 0.21, 0.745], s, g)
+        d([root, [0.39, 0.24, 0.62], [1.24 - 0.24 * i, 0.02, 0.96 - 0.085 * i]], 0.21, 0.11, 'blade', 'teal', up)
       }
     }
     if (n === 6) {

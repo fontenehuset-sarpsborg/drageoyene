@@ -113,7 +113,7 @@ export function shape(mesh, ring) {
     const dist = Math.max(1e-6, Math.hypot(y, z))
     coast.setXYZW(i, q, y / dist, z / dist, amount)
     places.push(region(name, q, y / dist))
-    rows.push({ i, a, b, u, amount, radial })
+    rows.push({ i, a, b, u, amount, radial: radial.clone() })
   }
   if (!rows.length) throw new Error('No Serpent skin')
   g.setAttribute('coast', coast)

@@ -211,7 +211,7 @@ export function bindSerpent({ mesh, profile }) {
 }
 
 function mount(mesh, ring) {
-  const head = mesh.skeleton.getBoneByName('Head')
+  const head = mesh.skeleton.getBoneByName('head') ?? mesh.skeleton.getBoneByName('Head')
   const tail = mesh.skeleton.getBoneByName('Tip')
   const r = head.userData.radius
   const back = new Matrix4()

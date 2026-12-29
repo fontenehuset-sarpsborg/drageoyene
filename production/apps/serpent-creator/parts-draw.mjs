@@ -17,6 +17,7 @@ export function fit(mesh) {
     const matrix = boneInverses[index].clone().invert().premultiply(back)
     rig[bone.name] = { index, bone, matrix, center: new Vector3().setFromMatrixPosition(matrix) }
   }
+  rig.Head = rig.head ?? rig.Head
   rig.body = Array.from({ length: 40 }, (_, i) => rig['Body' + String(i).padStart(2, '0')])
   for (const joint of [rig.Head, rig.Tip, ...rig.body]) {
     if (!(joint?.bone.userData.radius > 0)) throw Error('Missing Serpent radius')
