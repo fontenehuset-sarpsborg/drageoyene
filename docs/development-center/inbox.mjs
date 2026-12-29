@@ -84,15 +84,22 @@ async function refresh(){
   for(const [route,q] of [['oversikt','nye'],['pipeline','nye'],['vurdering','venter'],['mer','svar&nye']]){
     const tab=document.querySelector('nav a[href="#'+route+'"]')
     if(!tab)continue
-    let wrap=tab.parentElement
-    if(!wrap.classList.contains('tab-holder')){
-      wrap=el('div',{class:'tab-holder'});tab.before(wrap);wrap.append(tab)
-    }
-    wrap.querySelector('.tab-count')?.remove()
+    // The link must stay mounted between pointerdown and pointerup, even
+    // on the first refresh. Older cached HTML may have no holder yet.
+    const wrap=tab.closest('.tab-holder')
+    if(!wrap)continue
     const n=filtered(new URLSearchParams(q)).length
-    if(n)wrap.append(el('button',{class:'tab-count',type:'button','aria-label':n+(route==='vurdering'?' venter på deg':' nye'),onclick:e=>{
-      e.preventDefault();e.stopPropagation();location.hash='nytt?'+q
-    }},n>99?'99+':n))
+    let counter=wrap.querySelector('.tab-count')
+    if(!n){counter?.remove();continue}
+    if(!counter){
+      counter=el('button',{class:'tab-count',type:'button',onclick:e=>{
+        e.preventDefault();e.stopPropagation();location.hash='nytt?'+q
+      }})
+      wrap.append(counter)
+    }
+    counter.setAttribute('aria-label',n+(route==='vurdering'?' venter på deg':' nye'))
+    const text=n>99?'99+':String(n)
+    if(counter.textContent!==text)counter.textContent=text
   }
 }
 export async function watchInbox(ws){

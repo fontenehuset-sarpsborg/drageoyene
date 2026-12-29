@@ -26,10 +26,27 @@ async function classicAndTypes(p,base,shot){
     assert.equal(await p.locator('main h1').count(),1)
     await shot(p,name)
   }
+  // Start a press before the first catalogue reaches the tab counters.
+  // A WebKit tap can be lost when the link is reparented mid-gesture.
+  let release
+  const gate=new Promise(done=>{release=done})
+  const assets='**/production/data/assets.json*'
+  await p.route(assets,async r=>{await gate;await r.continue()})
   await p.goto(base+'#oversikt')
   await p.waitForSelector('.feature')
   await p.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
-  await p.click('nav a[href="#mer"]');await p.click('main a[href="#arkiv"]')
+  const more=p.locator('nav a[href="#mer"]')
+  const holder=await more.evaluateHandle(a=>a.parentElement)
+  const box=await more.boundingBox()
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2)
+  await p.mouse.down()
+  release()
+  await p.waitForFunction(async()=>(await import('./inbox.mjs')).entries().length>0)
+  await p.mouse.up()
+  assert.ok(await more.evaluate((a,old)=>a.parentElement===old,holder))
+  await holder.dispose()
+  await p.unroute(assets)
+  await p.click('main a[href="#arkiv"]')
   await p.locator('main a[href="#typer"]').first().click()
   const checks=p.locator('.type-card input[type=checkbox]')
   await p.waitForSelector('.type-card input[type=checkbox]:enabled')
