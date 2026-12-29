@@ -11,6 +11,15 @@
       "lives": "dragon-rigging"
     },
     {
+      "id": "drake-interrupted-pivot",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["drake", "vending", "turn", "pivot", "fotglidning", "avbrutt steg", "hornutfall"],
+      "lesson": "Prøv å gå igjen før vendingen rekker å starte. Gi potene ekstra tid til å rette seg først når kroppen har dreid. Ved nytt avbrudd er det forrige delsteget allerede med i stillingen.",
+      "evidence": "Rav 5 ved 30 Hz. Etter 83/128 av gangsyklusen og bare 1/15 sekund i vending gikk glidningen fra 0,09125 til 0,02709 i samme spillerprøve. 531 forløp per tidssteg. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.",
+      "lives": "dragon-rigging"
+    },
+    {
       "id": "drake-stop-restart",
       "date": "2026-12-29",
       "kind": "trap",

@@ -10,6 +10,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 </details>
 
 <details>
+<summary>2026-12-29 · Fallgruve · Prøv å gå igjen før vendingen rekker å starte. Gi potene ekstra tid til å rette seg først når kroppen har dreid. Ved nytt avbrudd er det forrige delsteget allerede med i stillingen.</summary>
+<p>Rav 5 ved 30 Hz. Etter 83/128 av gangsyklusen og bare 1/15 sekund i vending gikk glidningen fra 0,09125 til 0,02709 i samme spillerprøve. 531 forløp per tidssteg. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Prøv gange, en kort stopp og ny gange med ulike tidssteg. Gi en fastlåst pote et steg før den dras langs bakken. La hvert bein gjenoppta sin egen rytme.</summary>
 <p>Rav ved 120 Hz. Maksimal glidning i 140 bytter gikk fra 0,15532 til 0,02997 etter retting i avspilleren. Ved 60 Hz steg den fra 0,03002 til 0,03029. Begge versjoner under 0,06 ved 30, 48, 60 og 120 Hz. Simulert tid, ingen telefonmåling. Se docs/DRAKE_ADULT.md og qa/drake-player.test.mjs.</p>
 </details>

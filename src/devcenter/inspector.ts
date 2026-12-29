@@ -87,7 +87,7 @@ export function createInspector(){
         const custom=drakePlayer({AnimationMixer:T.AnimationMixer,PropertyBinding:T.PropertyBinding,Vector3:T.Vector3,
           Matrix4:T.Matrix4,Quaternion:T.Quaternion,Vector2:T.Vector2,Color:T.Color},root,source.clips,rigHash)
         if(custom){
-          play=(n,t)=>custom.play(n,t,playing)
+          play=(n,t)=>clip&&!list.includes(clip)?custom.rest():custom.play(n,t,playing)
           blink=custom.blink
           framing=custom.framing
           free=()=>{custom.dispose();dispose(root)}

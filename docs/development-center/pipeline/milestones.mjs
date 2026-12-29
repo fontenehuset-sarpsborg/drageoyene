@@ -43,8 +43,8 @@ const records={
   },
   drake:{
     focus:'Tyngde i steget, bevegelig kjeve, blikk og blunk i Studio',signature:2,base:17,
-    next:'Sammenlign Rav med Bevegelse 3. Se på potene i gange og bytt fra bitt til hvile. Velg «Test og vurder» for å svare på Bevegelse 4.',
-    history:[[28,'Voksen kandidat 4 med utskiftbare deler.'],[29,'Kandidat 5 og tredje bevegelsesprøve. Åtte klipp på voksen.'],[29,'17 former i grunngruppene. Fem ansiktsdeler er holdt utenfor ekstramålet.'],[29,'Rav · Bevegelse 4 til vurdering. Åtte klipp i filen. Blikk, blunk og avbrudd styres i Studio.']]
+    next:'Prøv oppbremsing, vending og hornutfall på Rav. Bytt fra vending til gange. Velg «Test og vurder» for å svare på Bevegelse 5.',
+    history:[[28,'Voksen kandidat 4 med utskiftbare deler.'],[29,'Kandidat 5 og tredje bevegelsesprøve. Åtte klipp på voksen.'],[29,'17 former i grunngruppene. Fem ansiktsdeler er holdt utenfor ekstramålet.'],[29,'Rav · Bevegelse 4 til vurdering. Åtte klipp i filen. Blikk, blunk og avbrudd styres i Studio.'],[29,'Bevegelse 5 har elleve klipp på voksen. De åtte fra 4 er bevart.']]
   },
   sprite:{
     next:'Kontroller form og klargjør rigg når modellarbeidet gjenopptas.',

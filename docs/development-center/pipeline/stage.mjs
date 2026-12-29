@@ -13,7 +13,7 @@ import {testLabels} from './classic-proof.mjs'
 
 const actions=[
   ['Uttrykk',{idle:'Hvile',curious:'Nysgjerrig',startle:'Skvett',shift:'Vektskifte',flare:'Vis krage',gape:'Gap',neck:'Nakkebevegelse',tail:'Haleslag',sleep:'Søvn'}],
-  ['På bakken',{walk:'Gange',turn:'Vending',lift:'Løft',bite:'Bitt',strike:'Angrep',flap:'Vingeslag'}],
+  ['På bakken',{walk:'Gange',brace:'Oppbremsing',turn:'Vending',lunge:'Hornutfall',lift:'Løft',bite:'Bitt',strike:'Angrep',flap:'Vingeslag'}],
   ['I luft og vann',{takeoff:'Avgang',flight:'Flyging',hover:'Sveving',glide:'Glideflukt',landing:'Landing',rise:'Stig',swim:'Svøm',settle:'Ned igjen'}],
   ['Serie',{wyvern:'Hele serien'}]
 ]
@@ -131,8 +131,11 @@ export function preview(p,initial,request){
     if(pinned&&(target?.file.sha256!==pinned||version&&target?.version!==Number(version))){
       target=revisions.get(p.id+'/'+age)?.find(r=>r.file.sha256===pinned&&(!version||r.version===Number(version)))
     }
-    const pair=other==='previous'&&p.id==='drake'&&age==='adult'
-    const second=pair?revisions.get(p.id+'/'+age)?.find(r=>r.revision===3):other&&model(other)
+    const editions=p.id==='drake'&&age==='adult'?revisions.get('drake/adult')||[]:[]
+    const current=editions.find(r=>r.kind==='registry'&&r.file.sha256===target?.file.sha256&&r.version===target.version)
+    const prior=current&&editions.find(r=>r.revision===current.revision-1)
+    const pair=other==='previous'&&!!prior
+    const second=other==='previous'?prior:other&&model(other)
     const m=previous?{file:{sha256:previous.hash,bytes:previous.blob.size},label:'Forrige lokale kopi · '+previous.hash.slice(0,8)}:target,label=title(p)+' · '+ages[age]
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.value===age))
     const cover=sketch(p,age)
@@ -149,8 +152,8 @@ export function preview(p,initial,request){
       if(options.length)links.append(el('select',{'aria-label':'Sammenlign alder',onchange:e=>show(age,{compare:e.target.value})},
         el('option',{value:''},'Én drage'),options.map(a=>el('option',{value:a,selected:a===other},'Sammenlign med '+ages[a]))))
       if(creator)links.append(el('a',{class:'button',href:'#creator?family='+p.id+'&age='+age+'&rev='+m.file.sha256},'Creator'))
-      if(p.id==='drake'&&age==='adult'&&m.file.sha256===revisions.get('drake/adult')?.find(r=>r.revision===4)?.file.sha256){
-        links.append(button(pair?'Vis bare Bevegelse 4':'Sammenlign med 3',()=>show(age,{compare:pair?undefined:'previous'})))
+      if(prior){
+        links.append(button(pair?'Vis bare '+current.label:'Sammenlign med '+prior.revision,()=>show(age,{compare:pair?undefined:'previous'})))
       }
       if(m.entry||m.kind==='registry')links.append(el('a',{class:'button',href:'#playground/'+m.id+'@'+m.version},'Test og vurder'))
       else if(m.kind==='trial')links.append(button('Kommenter prøven',()=>{const box=document.querySelector('main>details.ideas');if(box){box.open=true;box.scrollIntoView({block:'center'})}}))
@@ -193,6 +196,13 @@ export function preview(p,initial,request){
       box.settings({light:'game',background:'dark',textures:true,ground:true,same:true,wireframe:false,box:false,bones:false,projection:'perspective'})
       box.el.querySelector('canvas')?.setAttribute('aria-label',label+' i 3D')
       fill(tools,controls(box,p,hold))
+      function describe(){
+        if(!pair)return fill(note,'3D · '+m.label+' · Dra for å snu')
+        const missing=box.lacks(hold.clip)
+        fill(note,missing.length?missing.join(' og ')+' står i ro. Bare '+current.label+' har dette klippet.':
+          'Felles avspiller og tidspunkt. Du vurderer bare '+current.label+'.')
+      }
+      if(pair)tools.querySelector('select[aria-label="Animasjon"]')?.addEventListener('change',describe)
       timer=setTimeout(()=>{
         if(!active()||document.hidden)return
         close();fill(stage,cover);fill(tools);fallback('Ingen 3D-bilde ennå. Prøv på nytt eller velg en annen alder.',m)
@@ -201,7 +211,7 @@ export function preview(p,initial,request){
         if(!active()||owner!==box||!screen.contains(box.el))return
         clearTimeout(timer);screen.style.visibility='';cover.remove()
         stage.setAttribute('aria-busy','false')
-        fill(note,pair?'Felles avspiller og tidspunkt. Du vurderer bare Bevegelse 4.':'3D · '+m.label+' · Dra for å snu')
+        describe()
         if(!previous&&['trial','registry'].includes(m.kind)){
           if(!paired)portrait(m,box.el.querySelector('canvas'))
           viewed(modelID(m),screen)
@@ -211,7 +221,7 @@ export function preview(p,initial,request){
       if(!active())return
       close()
       fill(stage,sketch(p,age));fill(tools)
-      if(pair)fallback('Kunne ikke åpne begge utgavene. Sjekk tilkoblingen eller velg «Vis bare Bevegelse 4».',m)
+      if(pair)fallback('Kunne ikke åpne begge utgavene. Sjekk tilkoblingen eller velg «Vis bare '+current.label+'».',m)
       else if(!local&&!connection())fallback('Stilreferanse · 3D-filen ligger i den private mappen.',m)
       else fallback('Stilreferanse · '+(invalid?'Filen stemmer ikke med denne versjonen.':'Kunne ikke åpne 3D. Kontroller tilgang og nett.'),m)
       const last=mine
