@@ -10,10 +10,11 @@ test('both modelling workflows lead to the current standard', () => {
   const standard = 'production/docs/DRAGON_PRODUCTION_STANDARD.md'
   assert.match(
     readFileSync(production + '/docs/DRAGON_PRODUCTION_STANDARD.md', 'utf8'),
-    /^# Dragon Production Standard 1\.1\n/,
+    /^# Dragon Production Standard 1\.2\n/,
   )
   for (const task of [
     'Dragon Production Standard 1.1',
+    'Dragon Production Standard 1.2',
     'Lag referansebilder av en drage',
     'Rigge en wyvern',
   ]) {
