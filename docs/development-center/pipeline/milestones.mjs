@@ -50,13 +50,13 @@ const records={
   classic:{
     focus:'Vinger, landinger og levende hale',signature:2,base:72,otherFits:144,surface:3,creator:3,checks:[true,false,true],
     extraIds:['diadem','braid','rosette','crown','quill','greave'],
-    next:'Kjør mobiltesten med Kronesett på en fysisk telefon. Lagrede målinger synkroniseres med den private mappen.',
+    next:'Kjør mobiltesten med Kronesett på en fysisk telefon. Har du lagret prøven før, åpner du appen på samme telefon med den private mappen tilkoblet.',
     history:[[25,'Første voksenrigg med fire bevegelser.'],[26,'Kjeve, mimikk, flyging og utskiftbare deler.'],[27,'Egne aldersmodeller og levende hale i Evolution 3.1.'],[28,'Dragon Creator med utstyr og kroppsvalg.'],[29,'Individuell variasjon er satt på pause etter 3.0.'],[29,'72 grunnformer per alder og seks nye spesialdeler i Dragon Creator.']]
   },
   wyvern:{
     focus:'Vekt på vingehender, skulderløft og vingestrekk',signature:2,base:72,otherFits:144,surface:3,creator:3,checks:[true,false,true],
     extraIds:['cheekhook','splitcrest','elbow','rudders','thumbsail','webbing'],
-    next:'Kjør mobiltesten med Havbris på en fysisk telefon. Lagrede målinger synkroniseres med den private mappen.',
+    next:'Kjør mobiltesten med Havbris på en fysisk telefon. Har du lagret prøven før, åpner du appen på samme telefon med den private mappen tilkoblet.',
     history:[[28,'Tre aldersmodeller med bærende vingearmer og bevegelig kjeve.'],[29,'Havbris 2.0 fikk elleve bevegelser og 72 former i alle aldre.'],[29,'I 2.1 følger øyelokkene huden. Kameraet gir vingene mer plass.'],[29,'Havbris i Dragon Creator med kroppsvalg, utstyr, effekter og seks egne spesialdeler.']]
   },
   serpent:{

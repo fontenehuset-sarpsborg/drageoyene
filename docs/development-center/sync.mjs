@@ -168,7 +168,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     for(const path of head.files.keys())if(/^(labs\/[a-z]+\.(md|json)|assets\/asset-[a-z0-9-]+\.json)$/.test(path)&&!(path in pages))tree.push({path,mode:'100644',type:'blob',sha:null})
     // Rebuild on every non-fast-forward. Concurrent phone reports and
     // unrelated changes in the private folder must both survive the retry.
-    const mobile=await measurements?.(head,hub,tree)
+    const mobile=await measurements?.(head,hub,tree,name)
     const result={received,sent:sent+dirty.length,files:shared,missing,unreadable:unreadable+(mobile?.issues||0),refused:refused.size}
     const confirmed=sha=>onHead({name,branch,sha,thoughts:[...sharedNotes.values()],...(mobile?{tests:mobile.tests}:{})})
     if(!tree.length){confirmed(head.commit);ws.changed();return result}

@@ -56,6 +56,11 @@ const details=async(p,family,report)=>{
     await context.route('**/*',async route=>{
       const req=route.request(),url=req.url()
       if(url===base+'fixture.html')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>fixture</title>'})
+      if(url===base+'data.json'){
+        const data=await (await route.fetch()).json()
+        data.references.repo='test/refs'
+        return route.fulfill({json:data})
+      }
       if(url.startsWith(origin+'/'))return route.continue()
       if(!url.startsWith('https://api.github.com/repos/test/refs'))return route.abort()
       if(req.method()==='PATCH'&&url.endsWith('/git/refs/heads/main')){

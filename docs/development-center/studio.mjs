@@ -120,8 +120,9 @@ export async function fetchFile(ws,ref){
 // Received measurements live only in the authenticated session. In particular,
 // they never become local phone evidence that could be sent to another folder.
 let phonePending=false
+const projectFolder=name=>!!name&&name.toLowerCase()===state.data?.references?.repo?.toLowerCase()
 export function phoneResult(family,local){
-  const connected=!!session,entry=connected&&remote?.name===session.repo?remote.tests?.[family]:null
+  const connected=projectFolder(session?.repo),entry=connected&&remote?.name===session.repo?remote.tests?.[family]:null
   const shared=entry?.latest
   const pending=local&&!entry?.shared?.has(JSON.stringify(local))
   const row=!local||shared?.at>local.at?shared:local
@@ -130,7 +131,7 @@ export function phoneResult(family,local){
     !pending&&shared?'Synkronisert':
     auto.state==='failed'||navigator.onLine===false?'Lagret på enheten · venter på nett eller tilkobling':
     auto.state==='busy'?'Synkroniserer …':'Lagret på enheten · venter på deling'
-  return {row,status}
+  return {row,status,connected}
 }
 let running=null
 export const syncInProgress=()=>!!running
@@ -145,7 +146,8 @@ export function syncNow(ws,progress){
     })
     return sync(ws,hub,{
       labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),
-      progress,measurements:prepareTests,
+      progress,measurements:(head,api,tree,name)=>projectFolder(c.repo)&&projectFolder(name)
+        ?prepareTests(head,api,tree):undefined,
       onHead:h=>{
         if(connection()!==c)return
         remote={...h,checked:Date.now(),versions:new Map(h.thoughts.map(r=>[r.id,r]))}
@@ -197,7 +199,7 @@ function automatic(ws){
     if(!c||running||Date.now()<auto.retryAt)return
     // One ref check when idle. Only changed content or local edits need a full sync.
     try{
-      if(remote?.name===c.repo&&!ws.pending(c.repo)&&!await pendingTests(remote.tests)){
+      if(remote?.name===c.repo&&!ws.pending(c.repo)&&(!projectFolder(c.repo)||!await pendingTests(remote.tests))){
         const hub=github(c.repo,c.key),r=await hub.call('/git/ref/heads/'+encodeURIComponent(remote.branch))
         if(connection()!==c)return
         if(r.object?.sha===remote?.sha&&auto.state!=='partial'){
@@ -234,7 +236,7 @@ function automatic(ws){
     clearTimeout(testTimer)
     testTimer=setTimeout(async()=>{
       const c=connection()
-      if(!c||!active()||Date.now()<auto.retryAt)return
+      if(!projectFolder(c?.repo)||!active()||Date.now()<auto.retryAt)return
       if(running)await running.catch(()=>{})
       if(connection()!==c||!active()||Date.now()<auto.retryAt)return
       if(!await pendingTests(remote?.name===c.repo?remote.tests:null))return

@@ -39,8 +39,15 @@ export async function prepareTests(head,hub,tree,read=savedTests){
     const here=local?.[family]||[]
     let shared=[]
     if(sha){
-      const raw=await (await hub.blob(sha)).text()
-      try{shared=decode(raw,family)}catch{shared=null}
+      try{
+        const raw=await (await hub.blob(sha)).text()
+        shared=decode(raw,family)
+      }catch(e){
+        // Leave missing blobs alone. Service and authentication failures must
+        // still reach the regular backoff and retry logic.
+        if(e.status!==404&&!(e instanceof SyntaxError))throw e
+        shared=null
+      }
       if(!shared){tests[family]={blocked:true};issues++;continue}
     }
     const reports=mergeReports(family,shared,here)

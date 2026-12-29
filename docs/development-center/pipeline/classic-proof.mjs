@@ -44,7 +44,7 @@ export async function proof(row,family='classic'){
     // second test is saved offline. Remote copies never enter this database.
     if(value)prior.onsuccess=()=>{
       const old=reportOf(prior.result,family)
-      if(old)store.put(old,['history',key,old.at])
+      if(old)store.put(old,['history',key,old.at,JSON.stringify(old)])
       store.put(value,key)
     }
     return ()=>value||prior.result

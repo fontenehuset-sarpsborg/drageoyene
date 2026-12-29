@@ -25,13 +25,14 @@ function card(r){
       el('span',{},extras+'/6 ekstra')))
 }
 
-function measurementPanel({row,status}){
+function measurementPanel({row,status,connected}){
   const date=new Date(row.at)
   const names={walk:'Gange',flight:'Flyging',landing:'Landing og avgang'}
   return el('section',{class:'ap-measure','aria-label':'Siste beståtte mobiltest'},
     el('div',{class:'ap-between'},el('strong',{},'Mobiltest bestått'),el('time',{datetime:date.toISOString()},
       date.toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))),
     el('p',{role:'status'},status),
+    !connected&&el('a',{class:'button',href:'#lagring?koble'},'Åpne privat mappe'),
     row.clips.map(r=>el('div',{class:'ap-sample'},
       el('div',{class:'ap-between'},el('strong',{},names[r.clip]),el('b',{},Math.round(1000*r.frames/r.ms)+' b/s')),
       el('small',{},'95 % innen '+Math.ceil(r.p95)+' ms · lengste bilde '+Math.ceil(r.worst)+' ms'))))
