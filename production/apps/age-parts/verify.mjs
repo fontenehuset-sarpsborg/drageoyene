@@ -1,4 +1,4 @@
-// Run locally with the three authenticated, privately held GLBs.
+// Run locally with the four authenticated, privately held GLBs.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -43,20 +43,40 @@ for (const id of Object.keys(fits)) {
   }
   const count = () => extra.geometry.index.count / 3
   const mixer = new AnimationMixer(scene)
-  let maximum = 0,
+  let maximum = 0, legacyMaximum = 0,
     poses = 0,
     drift = 0
   try {
     apply(defaults)
     assert.ok(!extra.visible)
+    const heaviest = { ...defaults, ring: true }
     for (const f of features) {
+      const signatures = []
+      let largest = -1
       for (const choice of f.type === 'toggle' ? [true] : f.options.slice(1).map((o) => o.id)) {
         apply({ ...defaults, [f.id]: choice })
         assert.ok(extra.visible || p.array.some((v, k) => source.attributes.position.array[k] !== v), f.id)
+        assert.deepEqual(part.limited(), [])
+        // Only positions count. A new name or palette must never pass.
+        const signature = Buffer.concat([Buffer.from(p.array.buffer), Buffer.from(extra.geometry.attributes.position.array.buffer)])
+        assert.ok(!signatures.some((s) => s.equals(signature)), f.id + '/' + choice)
+        signatures.push(signature)
+        if (f.id === 'horn') apply({ ...defaults, horn: choice, ring: true })
+        if (count() > largest) {
+          heaviest[f.id] = choice
+          largest = count()
+        }
       }
     }
-    for (let num = 1; num < features[0].options.length; num++) {
-      const values = example(num)
+    const slots = features.filter((f) => f.type === 'choice')
+    for (let mask = 0; mask < 64; mask++) {
+      const pair = slots.map((f, i) => [f.id, f.options[1 + ((mask >> i) & 1)].id])
+      apply({ ...Object.fromEntries(pair), ring: true })
+      assert.ok(count() <= 2200, 'Previous choices exceeded original cost')
+      legacyMaximum = Math.max(legacyMaximum, count())
+    }
+    const examples = features[0].options.slice(1).map((_, i) => example(i + 1))
+    for (const values of [...examples, heaviest]) {
       apply(values)
       checkFaces(mesh.geometry, source.attributes.position)
       const edited = p.array.slice()
@@ -70,7 +90,15 @@ for (const id of Object.keys(fits)) {
       assert.equal(extra.geometry.groups.length, 0)
       assert.ok(1 + extra.geometry.groups.length <= budget.drawCalls)
       assert.ok(count() + mesh.geometry.index.count / 3 <= 25000)
-      assert.ok(extra.geometry.attributes.position.array.every(Number.isFinite))
+      const { position, normal, skinIndex, skinWeight } = extra.geometry.attributes
+      assert.ok(extra.geometry.index.array.every((i) => i < position.count))
+      assert.ok(position.array.every(Number.isFinite))
+      assert.ok(normal.array.every(Number.isFinite))
+      assert.ok(skinIndex.array.every((i) => i < 42))
+      for (let i = 0; i < skinWeight.count; i++) {
+        const sum = skinWeight.getX(i) + skinWeight.getY(i) + skinWeight.getZ(i) + skinWeight.getW(i)
+        assert.ok(Math.abs(sum - 1) < 0.001)
+      }
       assert.ok(n.array.every(Number.isFinite))
       part.beforeRender({ clay: true })
       assert.ok(!extra.material.vertexColors)
@@ -103,6 +131,8 @@ for (const id of Object.keys(fits)) {
     assert.ok(!extra.visible)
     assert.deepEqual(p.array, source.attributes.position.array)
     assert.deepEqual(n.array, source.attributes.normal.array)
+    assert.deepEqual(mesh.geometry.index.array, source.index.array)
+    assert.deepEqual(mesh.geometry.drawRange, source.drawRange)
   } finally {
     mixer.stopAllAction()
     part.dispose()
@@ -110,5 +140,5 @@ for (const id of Object.keys(fits)) {
   }
   assert.equal(extra.parent, null)
   assert.equal(mesh.geometry, source)
-  console.log({ id, poses, clips: animations.length, maximum, drift })
+  console.log({ id, poses, clips: animations.length, legacyMaximum, maximum, drift })
 }

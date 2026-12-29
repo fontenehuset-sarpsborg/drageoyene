@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "count-equipped-attachments",
+      "date": "2026-12-29",
+      "kind": "trap",
+      "words": ["classic", "kronesett", "deler", "mobil", "utstyr", "trekanter", "attachments"],
+      "lesson": "Tell også synlige påbygg som deler skjelett med kroppen. Prøv tyngste kombinasjon på hver alder og en hel drakt i viseren.",
+      "evidence": "Solvakt med seks nye deler viste ingen advarsel. Påbyggene la til 2 040 trekanter og summen ble 26 890. Uten hjelm, hornring og beinskinner ble det 24 574 før effekter. Dette måler geometri, ikke fart på telefon.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "shape-the-reference-first",
       "date": "2026-12-29",
       "kind": "worked",

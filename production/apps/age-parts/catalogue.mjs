@@ -102,7 +102,12 @@ function hornsFor(sink, fit, library, id, ring) {
     ))
     const root = new Vector3(x, y, side * z)
     sink.surface(root, points, triangles, (v) => ivory(v.distanceTo(root) / (1.12 * s)), side < 0)
-    if (ring) ring(root, points, triangles, side)
+    if (ring) {
+      const [px, py, pz, radius] = hornSpec(id).path?.[0] ?? [1.76, 4.19, 0.562, 0.19]
+      const middle = new Vector3(x + s * (px - 1.84), y + s * (py - 4.12), side * (z + s * (pz - 0.52)))
+      const axis = new Vector3(px - 1.906, py - 4.042, side * (pz - 0.441)).normalize()
+      ring(middle, points, triangles, axis, s * radius)
+    }
   }
 }
 

@@ -29,8 +29,8 @@ export const features = [
   { id: 'ring', category: 'horn', name: 'Hornring', type: 'toggle', neutral: false },
   choice('mane', 'mane', 'Manke', 'plume', 'Fjærkrone', 'sweep', 'Vindstrøk'),
   choice('ridge', 'ridge', 'Rygg', 'crest', 'Fjellkam', 'sail', 'Seil'),
-  choice('tip', 'tail', 'Halespiss', 'leaf', 'Blad', 'fork', 'Vifte'),
-  choice('wing', 'wing', 'Vingeform', 'sickle', 'Sigd', 'fan', 'Vifte'),
+  choice('tip', 'tail', 'Halespiss', 'leaf', 'Blad', 'fork', 'Todelt vifte'),
+  choice('wing', 'wing', 'Vingeform', 'sickle', 'Kort sigd', 'fan', 'Vifte'),
   choice('foot', 'foot', 'Føtter', 'broad', 'Brede poter', 'talon', 'Lange klør'),
 ]
 const supports = (profile) =>
@@ -75,8 +75,9 @@ export function attachAges({ mesh, profile, files }) {
       }
       setTail(values.tip)
       sculpt(mesh.geometry, displacements, legacy)
-      profiles.apply(values)
-      const key = features.map((f) => values[f.id]).join('/')
+      profiles.apply(library ? values : { ...values, horn: 'original' })
+      const revision = values.wing === specials.wing.id ? mesh.geometry.attributes.position.version : 0
+      const key = features.map((f) => values[f.id]).join('/') + '/' + revision
       if (key !== shown) {
         const shape = details(mesh, fit, legacy, values, library)
         model.geometry.dispose()

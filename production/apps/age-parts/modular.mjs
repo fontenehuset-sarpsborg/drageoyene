@@ -22,6 +22,7 @@ export function attachSpecials({ mesh }) {
   mesh.add(model)
   let previous = ''
   return {
+    triangles: () => (model.visible ? model.geometry.index.count / 3 : 0),
     apply(values) {
       const active = slots.filter((slot) => values[slot] === specials[slot].id)
       if (!active.length) {

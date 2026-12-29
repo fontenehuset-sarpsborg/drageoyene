@@ -22,7 +22,17 @@ function panel(fit, point) {
   const y = (point.y - low) / sy + 1.709
   const z = point.z
   return (id) => {
-    const [a, b, c] = (wingIds.includes(id) ? legacyWing : shape)(id, x, y, z)
+    const [a, height, c] = (wingIds.includes(id) ? legacyWing : shape)(id, x, y, z)
+    // A very narrow hem feature can hit a single vertex on a younger
+    // membrane. Integrate its height across the shorter panels to avoid
+    // leaving a spike. No refinement is needed on the adult.
+    let b = height
+    if (!fit.flame && (id === 'veil' || id === 'plume')) {
+      const step = id === 'veil' ? 0.156 : 0.077
+      const sample = (d) => shape(id, x + d * step, y, z)[1]
+      const filtered = (sample(-2) + sample(2) + 2 * (sample(-1) + sample(1)) + 3 * height) / 9
+      b += (filtered - height) * smooth((2.6 - y) / 0.65)
+    }
     const length = id === 'classic' ? 0.22 * smooth((0.6 - x) / 1.76) : 0
     const width = id === 'classic' ? 0.11 * (b - 2.5) * smooth((0.6 - x) / 0.94) : 0
     return new Vector3((a - x - length) * sx, (b - y + width) * sy, (c - z) * sx)
@@ -44,6 +54,26 @@ function paw(fit, point, front) {
     const [a, b, c] = pads.get(id)(local)
     return new Vector3((a - x) * sx, (b - y) * sy, (c - z) * sz).multiplyScalar(fade)
   }
+}
+
+// Retract the baked ivory into its collar when a full pair is fitted.
+// Use a smooth conical mask in the head frame so the ears and crown stay
+// in place. This offset is shared by all twelve library pairs.
+function seat(fit, p) {
+  const [center, direction, radius, run] = fit.horn
+  const side = Math.sign(p.z)
+  const axis = new Vector3(...direction).normalize()
+  axis.z *= side
+  const local = p.clone().sub(new Vector3(center[0], center[1], side * center[2]))
+  const reach = axis.dot(local)
+  const radial = local.addScaledVector(axis, -reach)
+  const amount = Math.max(0, reach + radius * 1.13)
+  const mask = 1 - smooth(((radial.length() - 0.7 * Math.max(0, reach)) / radius - 1.1) / 0.78)
+  if (!mask || !amount) return
+  const delta = axis.multiplyScalar(-0.86 * amount)
+    .addScaledVector(radial, -0.56 * smooth(amount / (radius * 1.6)))
+    .multiplyScalar(mask)
+  return () => delta.clone()
 }
 
 // Check the signed area of every affected triangle. On a tiny folded
@@ -90,10 +120,11 @@ export function bodyProfiles(mesh, fit, names) {
       vertices.set(key, v)
     }
     v.ids.push(i)
-    let wing = 0, hand = 0, toes = 0
+    let wing = 0, hand = 0, toes = 0, head = 0
     for (let k = 0; k < 4; k++) {
       const name = bones[skinIndex.getComponent(i, k)].name
       const w = skinWeight.getComponent(i, k)
+      if (name === 'head') head += w
       if (name.startsWith('wing')) wing += w
       if (name.startsWith('hand')) hand += w
       if (name.startsWith('toes')) toes += w
@@ -106,6 +137,13 @@ export function bodyProfiles(mesh, fit, names) {
       v.slot = 'foot'
       v.offset = paw(fit, rest, hand >= toes)
       v.weight = hand + toes
+    } else if (head > 0.95) {
+      const offset = seat(fit, rest)
+      if (offset) {
+        v.slot = 'horn'
+        v.offset = offset
+        v.weight = 1
+      }
     }
     return v
   })
@@ -115,7 +153,7 @@ export function bodyProfiles(mesh, fit, names) {
   stock.computeVertexNormals()
   const origin = stock.attributes.normal.array.slice()
   const fields = {}
-  for (const slot of ['wing', 'foot']) {
+  for (const slot of ['wing', 'foot', 'horn']) {
     const group = Array.from(vertices.values()).filter((v) => v.slot === slot)
     for (const v of group) for (const i of v.ids) names[i] = slot
     const triangles = []
@@ -149,10 +187,10 @@ export function bodyProfiles(mesh, fit, names) {
   return {
     apply(values) {
       const { position, normal } = mesh.geometry.attributes
-      for (const slot of ['foot', 'wing']) {
+      for (const slot of ['foot', 'wing', 'horn']) {
         const key = values[slot]
         if (!key?.startsWith('lib-')) continue
-        const label = slot + key
+        const label = slot === 'horn' ? 'collar' : slot + key
         if (!cache.has(label)) cache.set(label, fields[slot](key.slice(4)))
         for (const { i, delta, light } of cache.get(label)) {
           v.fromBufferAttribute(position, i).add(delta).toArray(position.array, i * 3)

@@ -171,11 +171,10 @@ export function details(mesh, fit, values, chosen = values, library = null) {
   const b = builder(mesh)
   const mounted = library && chosen.horn?.startsWith('lib-')
   if (values.ring && !mounted) for (const side of [-1, 1]) band(b, mesh, fit, values.horn, side)
-  addLibrary(b, fit, chosen, library, (center, points, faces, side) => {
-    const normal = new Vector3(-0.47, 0.62, side * 0.63).normalize()
+  addLibrary(b, fit, chosen, library, (center, points, faces, normal, radius) => {
     const index = { count: faces.length, getX: (i) => faces[i] }
     const p = { getX: (i) => points[i].x, getY: (i) => points[i].y, getZ: (i) => points[i].z }
-    sectionBand(b, center, normal, fit.collar[3] * 0.216, index, p, 14)
+    sectionBand(b, center, normal, radius, index, p, 14)
   })
   addSpecials(mesh, fit, chosen, b)
   if (values.mane !== 'original') {

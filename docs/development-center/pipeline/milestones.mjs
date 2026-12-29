@@ -48,9 +48,10 @@ export function forStage(id,stage,catalogue){
 // Figures below document the 29 Dec milestone, independent of file access.
 const records={
   classic:{
-    focus:'Vinger, landinger og levende hale',signature:2,base:72,otherFits:24,surface:3,creator:3,checks:[true,false,false],
-    next:'Tilpass resten av delene til Baby og Young.',
-    history:[[25,'Første voksenrigg med fire bevegelser.'],[26,'Kjeve, mimikk, flyging og utskiftbare deler.'],[27,'Egne aldersmodeller og levende hale i Evolution 3.1.'],[28,'Dragon Creator med utstyr og kroppsvalg.'],[29,'Individuell variasjon er satt på pause etter 3.0.']]
+    focus:'Vinger, landinger og levende hale',signature:2,base:72,otherFits:144,surface:3,creator:3,checks:[true,false,true],
+    extraIds:['diadem','braid','rosette','crown','quill','greave'],
+    next:'Kjør mobiltesten med Kronesett på en fysisk telefon. Resultatet lagres på enheten.',
+    history:[[25,'Første voksenrigg med fire bevegelser.'],[26,'Kjeve, mimikk, flyging og utskiftbare deler.'],[27,'Egne aldersmodeller og levende hale i Evolution 3.1.'],[28,'Dragon Creator med utstyr og kroppsvalg.'],[29,'Individuell variasjon er satt på pause etter 3.0.'],[29,'72 grunnformer per alder og seks nye spesialdeler i Dragon Creator.']]
   },
   wyvern:{
     focus:'Vekt på vingehender, skulderløft og vingestrekk',signature:2,base:72,otherFits:144,surface:3,creator:0,checks:[true,false,false],
@@ -87,7 +88,7 @@ const records={
 // Six additional silhouettes per body. Proposals do not earn points.
 // A completed slot requires a distinct reviewed part ID outside the base library.
 const ideas={
-  classic:['Delt pannebue','Dobbel nakkeflette','Vifte over skuldrene','Todelt halekrone','Fjæret vingetupp','Bred potekam'],
+  classic:['Delt pannebue','Dobbel nakkeflette','Skuldervifte','Todelt halekrone','Fjæret vingetupp','Bred potekam'],
   wyvern:['Kinnkrok','Delt skulderstrøk','Albuekiler','Tre styrefjær','Kort fingerhinne','Tåvifte'],
   serpent:['Trefliket krone','Frie kinnseil','Flettede ribber','Halevimpler','Lang flankefinne','Kjølputer'],
   titan:['Dobbel kile','Skulderkrage','Trinnrygg','Støtpute','Trappevinge','Knokeskjold'],
@@ -99,12 +100,13 @@ const ideas={
   mech:['Førerhus med kjeve','Midjeledd','Foldeskjold','Vippehæl','Styreplater','Kjølekassett']
 }
 const groups={horn:'Horn',mane:'Manke',ridge:'Rygg',tip:'Halespiss',wing:'Vinger',wingarm:'Vingearmer',foot:'Føtter',flank:'Flanke',hood:'Sidefinner',belly:'Buk',beak:'Nebb',necks:'Halser',cockpit:'Førerhus',chassis:'Ramme',wingpack:'Vingepakke',legset:'Bein',tailunit:'Hale',core:'Kjerne'}
-export function progress(p,catalogue,record=records[p.id]||{}){
+export function progress(p,catalogue,record=records[p.id]||{},mobile=false){
   const n=p.stages.length,models=p.stages.map(age=>forStage(p.id,age,catalogue)).filter(Boolean)
   const rigs=models.filter(m=>m.clips>0).length
   const moves=models.reduce((sum,m)=>sum+Math.min(m.clips,11),0)
   const count=12*p.slots.length,base=record.base||0,fits=record.otherFits||0
-  const checks=record.checks||[],extras=ideas[p.id]||Array.from({length:6},(_,i)=>'Del '+(i+1))
+  const checks=[...(record.checks||[])],extras=ideas[p.id]||Array.from({length:6},(_,i)=>'Del '+(i+1))
+  if(mobile&&p.id==='classic'&&p.stages.every(age=>forStage(p.id,age,catalogue)?.file.sha256===snapshots.classic[age].file.sha256))checks[1]=true
   const completed=new Set(),names=extras.map((name,i)=>{
     const id=record.extraIds?.[i],done=!!id&&!completed.has(id)&&!record.baseIds?.includes(id)
     if(done)completed.add(id)

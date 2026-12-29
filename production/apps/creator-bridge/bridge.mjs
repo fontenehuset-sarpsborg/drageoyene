@@ -60,8 +60,8 @@ export function install() {
     attach(ctx) {
       const shape = attachShape(ctx),
         coat = attachFinish(ctx),
-        gear = attachGear(ctx),
         custom = attachSpecials(ctx),
+        gear = attachGear(ctx, custom.triangles),
         effects = attachEffects(ctx)
       return {
         apply(values) {

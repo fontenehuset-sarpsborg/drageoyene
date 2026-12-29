@@ -4,16 +4,22 @@ import { el } from '../dragon-creator-ui/ui.mjs'
 import { examples, specialSet } from './bridge.mjs'
 
 const next = () => new Promise((done) => requestAnimationFrame(done))
-const labels = { walk: 'Gange', flight: 'Flyging', landing: 'Landing' }
+const labels = { walk: 'Gange', flight: 'Flyging', landing: 'Landing og avgang' }
 const fps = (r) => Math.round((r.frames * 1000) / r.ms)
-const parts = specialSet('classic')
+const parts = {
+  ...specialSet('classic'),
+  'classic/jewelryhorn': 'none',
+  'classic/armorhelmet': 'none',
+  'classic/armorlegs': 'none',
+}
 
 // Count rendered frames on the active canvas, excluding shader warmup. A PC can
 // rehearse the same sequence, but cannot supply a phone result.
 async function measure(stage, clip, modal, status) {
   if (!stage.clips.includes(clip)) throw new Error('Klipp mangler')
   stage.play(clip)
-  const { renderer, dragon } = stage.inspect()
+  const { renderer, dragon, canvas } = stage.inspect()
+  const { width, height } = canvas
   const spans = []
   const start = await next()
   let previous
@@ -29,8 +35,13 @@ async function measure(stage, clip, modal, status) {
       !modal.open ||
       document.hidden ||
       !stage.playing ||
-      stage.clip !== clip ||
+      (stage.clip !== clip && !(clip === 'landing' && stage.clip === 'takeoff')) ||
       renderer.getContext().isContextLost() ||
+      !canvas.isConnected ||
+      canvas.width !== width ||
+      canvas.height !== height ||
+      !dragon.mesh.getObjectByName('Classic · effekter')?.visible ||
+      stage.notes.length > 0 ||
       !dragon.mesh.getObjectByName('Classic custom details')?.visible ||
       !Object.entries(parts).every(([k, v]) => state.extras.classic[k.slice(8)] === v)
     )
@@ -65,7 +76,7 @@ async function measure(stage, clip, modal, status) {
 
 export function trial(app) {
   const stage = app.stage
-  if (stage?.profile?.id !== 'adult-parts' || app.ui.pair || app.ui.sheet) return
+  if (stage?.profile?.id !== 'adult-parts' || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus) return
   const modal = el('dialog', { className: 'atlas', 'aria-label': 'Classic i bevegelse' })
   const close = el('button', { type: 'button', onclick: () => modal.close() }, 'Lukk')
   const status = el('p', { role: 'status' })
@@ -87,17 +98,20 @@ export function trial(app) {
     document.addEventListener('visibilitychange', hide)
     try {
       stage.set(change(fresh('adult-parts'), { ...examples[0].patch, ...parts }))
+      stage.clay(false)
       stage.home()
       stage.run(true)
       for (const clip of Object.keys(labels)) clips.push(await measure(stage, clip, modal, status))
     } catch {
       status.textContent = 'Målingen ble avbrutt. Hold vinduet åpent og prøv igjen.'
+      if (modal.open) pane.append(button('Prøv igjen', run))
       return
     } finally {
       document.removeEventListener('visibilitychange', hide)
       modal.classList.remove('measuring')
       close.textContent = 'Lukk'
       if (stage.profile?.id === 'adult-parts') {
+        stage.clay(app.ui.clay)
         stage.set(original.draft)
         stage.play(original.clip)
         stage.seek(original.at)
@@ -126,12 +140,12 @@ export function trial(app) {
         el('p', {}, labels[r.clip] + ' · ' + fps(r) + ' b/s · 95 % innen ' + Math.ceil(r.p95) + ' ms'),
       ),
       status,
-      passes(result) && save,
+      ...(passes(result) ? [save] : []),
       button('Prøv igjen', run),
     )
   }
   pane.append(
-    el('p', {}, 'Kronesett på Solvakt med utstyr og effekt. Gange, flyging og landing i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.'),
+    el('p', {}, 'Kronesett på Solvakt med utstyr og effekt. Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.'),
     el('p', {}, 'Mål per klipp etter oppvarming er minst 55 bilder/s, 95 % innen 34 ms og ingen stopp over 150 ms.'),
     el('p', {}, phone ? 'Kun måletall lagres på telefonen etter bekreftelse.' : 'Du kan prøve her. Kun en fysisk telefon teller i Asset Pipeline.'),
     button(phone ? 'Start mobiltest' : 'Start prøve på PC', run),
