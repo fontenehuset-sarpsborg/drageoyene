@@ -5,11 +5,6 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
-<summary>2026-12-29 · Virket · Sammenlign bittet i nærbilde og i helfigur ved spillstørrelse før du øker kjevevinkelen.</summary>
-<p>På Serpent Adult J01 med 65 px høy figur var den største synlige tykkelsen av det mørke munnmaterialet i én loddrett bildesøyle ca. 0,97 px ved 12° i bilde 219 og 0,65 px ved 5° i bilde 245. Én kamerabane i Blender. Ingen fysisk mobiltest eller ny terskel.</p>
-</details>
-
-<details>
 <summary>2026-12-29 · Virket · Hent samme eksport i tilkoblet Studio. Ved autorisert lokal prøve uten synk, bruk bare den uendrede leveringsposten. Sammenlign byteantall og SHA-256. Bruk eiersvaret på den synkroniserte versjonen.</summary>
 <p>Serpent Adult lot seg ikke hente direkte i PC-prosessen. Nettleseren manglet privat synk. En isolert prøve med «Hent inn kopi», «Hent» og «Last ned sikkerhetskopi» ga en FBX som kunne åpnes i Blender. Byteantall og SHA-256 var identiske med den ordinære leveransen. De lokale ID-ene var ulike. Bare én eksport ble sammenlignet.</p>
 </details>
@@ -77,6 +72,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 <details>
 <summary>2026-12-29 · Fallgruve · Bytt til hvile med åpen munn. Sammenlign kjeven og innsiden av munnen i aller første bilde med uavbrutt bitt.</summary>
 <p>Alle tre Wyvern-aldre avsluttet et vanlig bitt med lukket munn. I avbruddsprøven ved 31 prosent gikk alle kjevevinklene til null på ett bilde til tross for en planlagt overgang på 0,2 sekunder. Se docs/WYVERN_AUDIT.md.</p>
+</details>
+
+<details>
+<summary>2026-12-29 · Virket · Sammenlign bittet i nærbilde og i helfigur ved spillstørrelse før du øker kjevevinkelen.</summary>
+<p>På Serpent Adult J01 med 65 px høy figur var den største synlige tykkelsen av det mørke munnmaterialet i én loddrett bildesøyle ca. 0,97 px ved 12° i bilde 219 og 0,65 px ved 5° i bilde 245. Én kamerabane i Blender. Ingen fysisk mobiltest eller ny terskel.</p>
 </details>
 
 <details>
