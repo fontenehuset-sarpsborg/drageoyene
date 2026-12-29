@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-29 · Fallgruve · Tell også synlige påbygg som deler skjelett med kroppen. Prøv tyngste kombinasjon på hver alder og en hel drakt i viseren.</summary>
+<p>Solvakt med seks nye deler viste ingen advarsel. Påbyggene la til 2 040 trekanter og summen ble 26 890. Uten hjelm, hornring og beinskinner ble det 24 574 før effekter. Dette måler geometri, ikke fart på telefon.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Avklar proporsjonene på én figur, ta så alle fire bildene. Sammenlign skisse, råform og ferdig modell hver for seg.</summary>
 <p>I en blind sammenligning av en voksen kropp ble den nye utgaven valgt på fem av fem ark fra 65 pikslers omriss til fargelagt hode. Flere grep ble endret samtidig. Vi vet derfor ikke hvor mye kameravinkelen bidro.</p>
 </details>

@@ -13,7 +13,7 @@ globalThis.self ??= globalThis
 globalThis.createImageBitmap ??= async () => ({})
 const reference = Uint8Array.from(readFileSync(join(process.argv[2], 'adult-parts.glb'))).buffer
 assert.equal((await identify(reference)).id, 'adult-parts')
-const files = { bytes: (id) => id === 'reference' ? reference : null }
+const files = { bytes: (id) => (id === 'reference' ? reference : null) }
 const defaults = Object.fromEntries(features.map((f) => [f.id, f.neutral]))
 const example = (n) => Object.fromEntries(features.map((f) => [f.id, f.type === 'toggle' || f.options[n].id]))
 const read = (p, i) => new Vector3().fromBufferAttribute(p, i)
@@ -43,7 +43,8 @@ for (const id of Object.keys(fits)) {
   }
   const count = () => extra.geometry.index.count / 3
   const mixer = new AnimationMixer(scene)
-  let maximum = 0, legacyMaximum = 0,
+  let maximum = 0,
+    legacyMaximum = 0,
     poses = 0,
     drift = 0
   try {
@@ -58,7 +59,10 @@ for (const id of Object.keys(fits)) {
         assert.ok(extra.visible || p.array.some((v, k) => source.attributes.position.array[k] !== v), f.id)
         assert.deepEqual(part.limited(), [])
         // Only positions count. A new name or palette must never pass.
-        const signature = Buffer.concat([Buffer.from(p.array.buffer), Buffer.from(extra.geometry.attributes.position.array.buffer)])
+        const signature = Buffer.concat([
+          Buffer.from(p.array.buffer),
+          Buffer.from(extra.geometry.attributes.position.array.buffer),
+        ])
         assert.ok(!signatures.some((s) => s.equals(signature)), f.id + '/' + choice)
         signatures.push(signature)
         if (f.id === 'horn') apply({ ...defaults, horn: choice, ring: true })

@@ -1,10 +1,11 @@
 import { Vector3 } from 'three'
-import { basis, form, feet } from '../classic-feet/forms.mjs'
+import { basis, feet, form } from '../classic-feet/forms.mjs'
+import { sculpt as legacyWing, wingIds } from '../classic-wings/index.mjs'
 import { wings } from '../classic-wings-v2/index.mjs'
 import { shape } from '../classic-wings-v2/profiles.mjs'
-import { sculpt as legacyWing, wingIds } from '../classic-wings/index.mjs'
 
-export { wings, feet }
+export { feet, wings }
+
 const smooth = (x) => {
   const t = Math.min(1, Math.max(0, x))
   return t * t * (3 - 2 * t)
@@ -60,7 +61,7 @@ function paw(fit, point, front) {
 // Use a smooth conical mask in the head frame so the ears and crown stay
 // in place. This offset is shared by all twelve library pairs.
 function seat(fit, p) {
-  const [center, direction, radius, run] = fit.horn
+  const [center, direction, radius] = fit.horn
   const side = Math.sign(p.z)
   const axis = new Vector3(...direction).normalize()
   axis.z *= side
@@ -70,7 +71,8 @@ function seat(fit, p) {
   const amount = Math.max(0, reach + radius * 1.13)
   const mask = 1 - smooth(((radial.length() - 0.7 * Math.max(0, reach)) / radius - 1.1) / 0.78)
   if (!mask || !amount) return
-  const delta = axis.multiplyScalar(-0.86 * amount)
+  const delta = axis
+    .multiplyScalar(-0.86 * amount)
     .addScaledVector(radial, -0.56 * smooth(amount / (radius * 1.6)))
     .multiplyScalar(mask)
   return () => delta.clone()
@@ -81,7 +83,10 @@ function seat(fit, p) {
 // Seam copies receive exactly the same correction. All work is per
 // choice, cached at first use, never per animation frame.
 function safeOffsets(triangles, candidates, strength = 1) {
-  const a = new Vector3(), b = new Vector3(), c = new Vector3(), n = new Vector3()
+  const a = new Vector3(),
+    b = new Vector3(),
+    c = new Vector3(),
+    n = new Vector3()
   for (const v of candidates) v.now.copy(v.rest).addScaledVector(v.delta, strength)
   for (let turn = 0; turn < 32; turn++) {
     let changed = 0
@@ -93,7 +98,8 @@ function safeOffsets(triangles, candidates, strength = 1) {
       c.crossVectors(normal, a)
       b.crossVectors(b, normal)
       a.addVectors(b, c).negate()
-      const scale = (0.12 * area - signed) /
+      const scale =
+        (0.12 * area - signed) /
         ((i.delta ? a.lengthSq() : 0) + (j.delta ? b.lengthSq() : 0) + (k.delta ? c.lengthSq() : 0))
       if (!Number.isFinite(scale)) continue
       if (i.delta) i.now.addScaledVector(a, scale)
@@ -120,7 +126,10 @@ export function bodyProfiles(mesh, fit, names) {
       vertices.set(key, v)
     }
     v.ids.push(i)
-    let wing = 0, hand = 0, toes = 0, head = 0
+    let wing = 0,
+      hand = 0,
+      toes = 0,
+      head = 0
     for (let k = 0; k < 4; k++) {
       const name = bones[skinIndex.getComponent(i, k)].name
       const w = skinWeight.getComponent(i, k)
@@ -158,7 +167,9 @@ export function bodyProfiles(mesh, fit, names) {
     for (const v of group) for (const i of v.ids) names[i] = slot
     const triangles = []
     for (let t = 0; t < index.length; t += 3) {
-      const i = perIndex[index[t]], j = perIndex[index[t + 1]], k = perIndex[index[t + 2]]
+      const i = perIndex[index[t]],
+        j = perIndex[index[t + 1]],
+        k = perIndex[index[t + 2]]
       if (![i, j, k].some((v) => v.slot === slot)) continue
       const normal = new Vector3().subVectors(j.rest, i.rest).cross(new Vector3().subVectors(k.rest, i.rest))
       const area = normal.length()
@@ -178,7 +189,9 @@ export function bodyProfiles(mesh, fit, names) {
       }
       stock.computeVertexNormals()
       for (const d of changes) {
-        d.light = new Vector3().fromBufferAttribute(temp.normal, d.i).sub(new Vector3().fromArray(origin, d.i * 3))
+        d.light = new Vector3()
+          .fromBufferAttribute(temp.normal, d.i)
+          .sub(new Vector3().fromArray(origin, d.i * 3))
       }
       return changes
     }
@@ -193,8 +206,13 @@ export function bodyProfiles(mesh, fit, names) {
         const label = slot === 'horn' ? 'collar' : slot + key
         if (!cache.has(label)) cache.set(label, fields[slot](key.slice(4)))
         for (const { i, delta, light } of cache.get(label)) {
-          v.fromBufferAttribute(position, i).add(delta).toArray(position.array, i * 3)
-          v.fromBufferAttribute(normal, i).add(light).normalize().toArray(normal.array, i * 3)
+          v.fromBufferAttribute(position, i)
+            .add(delta)
+            .toArray(position.array, i * 3)
+          v.fromBufferAttribute(normal, i)
+            .add(light)
+            .normalize()
+            .toArray(normal.array, i * 3)
         }
       }
     },

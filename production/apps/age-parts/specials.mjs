@@ -19,7 +19,11 @@ const mounts = {
 }
 
 const sides = [-1, 1]
-const ember = 0x991633, red = 0xdd3322, amber = 0xff872d, gold = 0xffc957, ivory = 0xffe8af
+const ember = 0x991633,
+  red = 0xdd3322,
+  amber = 0xff872d,
+  gold = 0xffc957,
+  ivory = 0xffe8af
 const outward = new Vector3(0, 0, 1)
 const along = new Vector3(1, 0, 0)
 const up = new Vector3(0, 1, 0)
@@ -36,8 +40,9 @@ function sweep(b, root, scale, axis, rows, count = 6) {
     const u = new Vector3().crossVectors(axis, tangent).normalize()
     const v = new Vector3().crossVectors(tangent, u).normalize()
     const points = Array.from({ length: count }, (_, k) => {
-      const a = k * 2 * Math.PI / count
-      return centers[i].clone()
+      const a = (k * 2 * Math.PI) / count
+      return centers[i]
+        .clone()
         .addScaledVector(u, width * scale * Math.cos(a))
         .addScaledVector(v, depth * scale * Math.sin(a))
     })
@@ -49,15 +54,22 @@ function diadem(b, mount, size) {
   for (const s of sides) {
     const base = mirror(mount.brow, s)
     // Two tapering arcs open outwards from the brow, then curl back in.
-    sweep(b, base, size, along, [
-      [0, 0, 0, 0.044, 0.044, ember],
-      [0.015, 0.13, 0.025 * s, 0.158, 0.17, red],
-      [-0.016, 0.303, 0.108 * s, 0.149, 0.165, amber],
-      [-0.098, 0.44, 0.199 * s, 0.125, 0.14, gold],
-      [-0.22, 0.586, 0.222 * s, 0.092, 0.098, gold],
-      [-0.337, 0.703, 0.17 * s, 0.057, 0.051, ivory],
-      [-0.429, 0.803, 0.057 * s, 0.003, 0.005, ivory],
-    ], 8)
+    sweep(
+      b,
+      base,
+      size,
+      along,
+      [
+        [0, 0, 0, 0.044, 0.044, ember],
+        [0.015, 0.13, 0.025 * s, 0.158, 0.17, red],
+        [-0.016, 0.303, 0.108 * s, 0.149, 0.165, amber],
+        [-0.098, 0.44, 0.199 * s, 0.125, 0.14, gold],
+        [-0.22, 0.586, 0.222 * s, 0.092, 0.098, gold],
+        [-0.337, 0.703, 0.17 * s, 0.057, 0.051, ivory],
+        [-0.429, 0.803, 0.057 * s, 0.003, 0.005, ivory],
+      ],
+      8,
+    )
   }
 }
 
@@ -71,13 +83,16 @@ function braid(b, mount, size) {
         const t = k / 12
         const a = phase + 3 * Math.PI * t
         const radius = (1 - 0.42 * t) * (k === 0 || k === 12 ? 0.003 : 0.105)
-        const y = radius * Math.cos(a), z = radius * Math.sin(a)
-        const tint = k === 12 ? ivory : k > 9 ? gold : phase ? (k < 2 ? red : amber) : (k < 3 ? ember : red)
+        const y = radius * Math.cos(a),
+          z = radius * Math.sin(a)
+        const tint = k === 12 ? ivory : k > 9 ? gold : phase ? (k < 2 ? red : amber) : k < 3 ? ember : red
         rows.push([
           0.12 - 1.38 * t - 0.325 * t * y,
           -0.051 + 0.176 * t - 0.462 * t * t + y,
           s * (-0.028 + 0.31 * t + z),
-          radius * 1.18, radius * 1.12, tint,
+          radius * 1.18,
+          radius * 1.12,
+          tint,
         ])
       }
       sweep(b, mirror(mount.nape, s), size, outward, rows)
@@ -130,7 +145,8 @@ function crown(b, fit) {
 function closest(mesh, joint, score) {
   const { position, skinIndex } = mesh.geometry.attributes
   const index = mesh.skeleton.bones.findIndex((b) => b.name.replace('.', '') === joint)
-  let best = Infinity, vertex = -1
+  let best = Infinity,
+    vertex = -1
   for (let i = 0; i < position.count; i++) {
     if (skinIndex.getX(i) !== index) continue
     const cost = score(position.getX(i), position.getY(i), position.getZ(i))
@@ -157,7 +173,11 @@ function quill(b, mesh, size) {
         [1.074, -0.079, 0.397, 0.003, 0.004, ivory],
       ].map(([r, bend, z, w, d, c]) => [
         -r * Math.cos(a) - bend * Math.sin(a),
-        -r * Math.sin(a) + bend * Math.cos(a), s * z, w, d, c,
+        -r * Math.sin(a) + bend * Math.cos(a),
+        s * z,
+        w,
+        d,
+        c,
       ])
       sweep(b, root, size * (0.775 - 0.112 * i), outward, rows)
     }
@@ -170,8 +190,10 @@ function greave(b, mesh, fit) {
     for (const paw of [front, back]) {
       const [x, z, size] = paw
       const bone = (paw === front ? 'hand' : 'toes') + (s > 0 ? 'R' : 'L')
-      const root = closest(mesh, bone, (u, v, w) =>
-        (u - x - 0.46 * size) ** 2 + (v - height) ** 2 + (w - s * z) ** 2,
+      const root = closest(
+        mesh,
+        bone,
+        (u, v, w) => (u - x - 0.46 * size) ** 2 + (v - height) ** 2 + (w - s * z) ** 2,
       )
       // A raised three-point crown with a wider lip than its base.
       // A fixed frame keeps the scalloped edge curved over the paw.
@@ -186,11 +208,12 @@ function greave(b, mesh, fit) {
       ]
       rows.forEach(([y, width, depth, tint], i) => {
         const row = Array.from({ length: 12 }, (_, j) => {
-          const a = Math.PI * j / 6
+          const a = (Math.PI * j) / 6
           const z = Math.cos(a)
           const crest = Math.cos(z * 2.35 * Math.PI) * 0.078 * (i / 5) ** 2
-          const curve = (z * width / 0.46) ** 2
-          return root.clone()
+          const curve = ((z * width) / 0.46) ** 2
+          return root
+            .clone()
             .addScaledVector(up, (y - 0.139 * curve + crest) * size)
             .addScaledVector(along, (Math.sin(a) * depth + 0.04 - y * 0.46 - 0.097 * curve) * size)
             .addScaledVector(outward, z * width * size)

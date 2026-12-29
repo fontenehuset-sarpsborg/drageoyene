@@ -76,7 +76,8 @@ async function measure(stage, clip, modal, status) {
 
 export function trial(app) {
   const stage = app.stage
-  if (stage?.profile?.id !== 'adult-parts' || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus) return
+  if (stage?.profile?.id !== 'adult-parts' || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus)
+    return
   const modal = el('dialog', { className: 'atlas', 'aria-label': 'Classic i bevegelse' })
   const close = el('button', { type: 'button', onclick: () => modal.close() }, 'Lukk')
   const status = el('p', { role: 'status' })
@@ -145,9 +146,23 @@ export function trial(app) {
     )
   }
   pane.append(
-    el('p', {}, 'Kronesett på Solvakt med utstyr og effekt. Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.'),
-    el('p', {}, 'Mål per klipp etter oppvarming er minst 55 bilder/s, 95 % innen 34 ms og ingen stopp over 150 ms.'),
-    el('p', {}, phone ? 'Kun måletall lagres på telefonen etter bekreftelse.' : 'Du kan prøve her. Kun en fysisk telefon teller i Asset Pipeline.'),
+    el(
+      'p',
+      {},
+      'Kronesett på Solvakt med utstyr og effekt. Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.',
+    ),
+    el(
+      'p',
+      {},
+      'Mål per klipp etter oppvarming er minst 55 bilder/s, 95 % innen 34 ms og ingen stopp over 150 ms.',
+    ),
+    el(
+      'p',
+      {},
+      phone
+        ? 'Kun måletall lagres på telefonen etter bekreftelse.'
+        : 'Du kan prøve her. Kun en fysisk telefon teller i Asset Pipeline.',
+    ),
     button(phone ? 'Start mobiltest' : 'Start prøve på PC', run),
   )
   modal.append(el('header', {}, el('h2', {}, 'Mobiltest'), close), pane)

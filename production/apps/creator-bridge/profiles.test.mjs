@@ -34,7 +34,12 @@ test('All Classic ages keep six non-library parts through recipe export and undo
 
 test('A PC rehearsal, a stale result or a single failed motion cannot complete the phone step', () => {
   const clips = ['walk', 'flight', 'landing'].map((clip) => ({
-    clip, frames: 600, ms: 10000, p95: 17, worst: 22, triangles: 24648,
+    clip,
+    frames: 600,
+    ms: 10000,
+    p95: 17,
+    worst: 22,
+    triangles: 24648,
   }))
   const ok = measurement(clips, true)
   assert.ok(passes(ok))

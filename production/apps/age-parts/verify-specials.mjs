@@ -15,7 +15,9 @@ globalThis.createImageBitmap ??= async () => ({})
 const slots = Object.keys(specials)
 const all = Object.fromEntries(slots.map((slot) => [slot, specials[slot].id]))
 const read = (attribute, i) => new Vector3().fromBufferAttribute(attribute, i)
-const a = new Vector3(), b = new Vector3(), c = new Vector3()
+const a = new Vector3(),
+  b = new Vector3(),
+  c = new Vector3()
 function checkGeometry(mesh, detail) {
   const { attributes, index, groups, userData } = detail.geometry
   assert.equal(detail.skeleton, mesh.skeleton)
@@ -53,7 +55,9 @@ for (const id of ['baby', 'young', 'adult', 'adult-parts']) {
   const detail = mesh.getObjectByName(modular ? 'Classic custom details' : 'Classic growth details')
   const mixer = new AnimationMixer(scene)
   const apply = (v) => adapter.apply({ ...neutral, ...v })
-  let sum = 0, poses = 0, drift = 0
+  let sum = 0,
+    poses = 0,
+    drift = 0
   try {
     apply({})
     assert.ok(!detail.visible)
@@ -75,8 +79,11 @@ for (const id of ['baby', 'young', 'adult', 'adult-parts']) {
     adapter.beforeRender({ clay: false })
     assert.ok(detail.material.vertexColors)
     const anchors = detail.geometry.userData.anchors.map(({ start, vertex }) => ({
-      start, vertex,
-      rest: read(detail.geometry.attributes.position, start).distanceTo(read(mesh.geometry.attributes.position, vertex)),
+      start,
+      vertex,
+      rest: read(detail.geometry.attributes.position, start).distanceTo(
+        read(mesh.geometry.attributes.position, vertex),
+      ),
     }))
     for (const clip of animations) {
       mixer.stopAllAction()

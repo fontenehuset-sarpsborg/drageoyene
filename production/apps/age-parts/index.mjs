@@ -2,11 +2,11 @@ import { DoubleSide, MeshStandardMaterial, SkinnedMesh } from 'three'
 import { fitFor } from '../architecture-foundation/classic.mjs'
 import { register } from '../dragon-creator-ui/features.mjs'
 import { catalogue, readReference, reference, tailLayer } from './catalogue.mjs'
-import { bodyProfiles } from './profiles.mjs'
-import { specials } from './specials.mjs'
 import { details } from './details.mjs'
 import { fits } from './fits.mjs'
+import { bodyProfiles } from './profiles.mjs'
 import { fields, sculpt } from './shape.mjs'
+import { specials } from './specials.mjs'
 
 function choice(id, category, name, first, a, second, b) {
   return {
@@ -64,7 +64,7 @@ export function attachAges({ mesh, profile, files }) {
       return names[i] ?? null
     },
     limited: () => missing,
-    notes: () => missing.length ? ['Åpne hele Classic-pakken for å se de valgte delene.'] : [],
+    notes: () => (missing.length ? ['Åpne hele Classic-pakken for å se de valgte delene.'] : []),
     apply(values) {
       const legacy = { ...values }
       missing = []

@@ -1,7 +1,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute, Vector3 } from 'three'
 import { addLibrary } from './catalogue.mjs'
-import { addSpecials } from './specials.mjs'
 import { hornOffset } from './shape.mjs'
+import { addSpecials } from './specials.mjs'
 
 export const budget = { triangles: 10400, drawCalls: 1 }
 
@@ -58,7 +58,11 @@ export function builder(mesh) {
     }
     samples.at(-1).start += closest
     for (let i = 0; i < triangles.length; i += 3) {
-      faces.push(start + triangles[i], start + triangles[i + (mirror ? 2 : 1)], start + triangles[i + (mirror ? 1 : 2)])
+      faces.push(
+        start + triangles[i],
+        start + triangles[i + (mirror ? 2 : 1)],
+        start + triangles[i + (mirror ? 1 : 2)],
+      )
     }
   }
   function finish() {
@@ -100,7 +104,9 @@ function band(builder, mesh, fit, kind, side) {
 function sectionBand(builder, middle, normal, r, index, p, sides) {
   const u = new Vector3().crossVectors(normal, new Vector3(0, 0, 1)).normalize()
   const v = new Vector3().crossVectors(normal, u)
-  const directions = circle(sides, (a) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)))
+  const directions = circle(sides, (a) =>
+    u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)),
+  )
   const a = new Vector3(),
     b = new Vector3()
   const section = []
