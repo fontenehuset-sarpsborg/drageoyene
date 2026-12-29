@@ -188,6 +188,17 @@
       "source": "https://threejs.org/docs/pages/SkinnedMesh.html",
       "why": "Three.js beregner normalt avgrensningskulen for et animert skinnet mesh én gang når den trengs. Hvis kulen er for liten ved fullt vingeslag, kan en synlig del falle bort ved kamerakanten.",
       "proposal": "Bruk én kopi av Wyvern og ett flyklipp i en separat forhåndsvisning. Gjenta samme kamerabane langs bildekanten med dagens oppsett og med avgrensningskulen beregnet på nytt per bilde. Se etter bortfall av vingespissen, og mål bildetid på én mobil."
+    },
+    {
+      "id": "blender-navngi-kopierte-riggbein",
+      "date": "2026-12-29",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Blender og rigging",
+      "title": "Prøv navngiving av kopierte riggbein ved duplisering",
+      "source": "https://www.blender.org/download/releases/5-2/",
+      "why": "Blender 5.2 LTS lar deg duplisere valgte bein og erstatte tekst i navnene i samme operasjon. Det kan gjøre det enklere å gi en ny modul egne, forutsigbare beinnavn uten å rydde opp i .001-navn etterpå.",
+      "proposal": "Hvis Blender 5.2 allerede er tilgjengelig, bruk en kopi av én Classic-rigg og dupliser en kort beinkjede til et ekstra haleparti med Duplicate and Rename. Sammenlign med dagens metode. Kontroller unike navn, foreldre og eventuelle constraint-mål, og sjekk leddnavnene i GLB."
     }
   ],
   "tools": [
