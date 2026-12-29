@@ -99,7 +99,9 @@ async function refresh(){
     }
     counter.setAttribute('aria-label',n+(route==='vurdering'?' venter på deg':' nye'))
     const text=n>99?'99+':String(n)
-    if(counter.textContent!==text)counter.textContent=text
+    // Replacing the text node during a press can cancel the click.
+    if(!counter.firstChild)counter.append(document.createTextNode(text))
+    else if(counter.firstChild.data!==text)counter.firstChild.data=text
   }
 }
 export async function watchInbox(ws){

@@ -335,6 +335,33 @@ async function growthLayout(p,base,shot){
   assert.ok(await p.locator('.classic-tabs').isVisible())
   await ctx.close()
 }
+// A second reply can arrive between pressing a counter and releasing it.
+async function replyCounter(p,base){
+  await p.addInitScript(()=>localStorage.setItem('di-inbox-files-v1','[]'))
+  await p.goto(base+'#oversikt')
+  await p.waitForSelector('.feature')
+  const reply=n=>p.evaluate(async n=>{
+    const ws=await (await import('./studio.mjs')).studio()
+    await ws.save('thought',{id:'thought-press-'+n,text:'Prøve',take:'Svar '+n,context:'oversikt',state:'review'})
+  },n)
+  const counter=p.locator('nav a[href="#mer"] + .tab-count')
+  await reply(1)
+  await counter.filter({hasText:'1'}).waitFor()
+  const target=await counter.evaluateHandle(b=>b.firstChild)
+  const {x,y,width,height}=await counter.boundingBox()
+  await p.mouse.move(x+width/2,y+height/2)
+  await p.mouse.down()
+  try{
+    await reply(2)
+    await counter.filter({hasText:'2'}).waitFor()
+  }finally{await p.mouse.up()}
+  await p.waitForURL(/#nytt\?svar&nye$/)
+  assert.ok(await counter.evaluate((b,t)=>b.firstChild===t,target))
+  await target.dispose()
+  await p.waitForFunction(()=>document.querySelectorAll('main [data-event]').length===2)
+  await p.close()
+}
+
 async function run(browser,base,width,height){
   const git=hub(),errors=[],contexts=[]
   const stamp=new Date().toISOString().slice(0,10).replaceAll('-','')
@@ -380,6 +407,7 @@ async function run(browser,base,width,height){
   const btn=(where,name)=>where.getByRole('button',{name,exact:true})
   const scope=(p,name)=>body(p).locator('.idea-scope button').filter({hasText:name})
   try{
+    if(width===320)await replyCounter(await open(false),base)
     await classicAndTypes(await open(false),base,shot)
     await growthLayout(await open(false),base,shot)
     const p=await open(false)
