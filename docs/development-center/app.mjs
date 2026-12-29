@@ -9,7 +9,7 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storagePage,studio,syncBar,syncInProgress,mountHeaderSync} from './studio.mjs'
+import {storagePage,studio,syncBar,syncInProgress,temporaryConnection,mountHeaderSync} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 import {officePage} from './office/page.mjs'
@@ -211,7 +211,7 @@ try{
   }
   function offer(){
     if(!waiting)return
-    const safe=!hasDrafts()&&!syncInProgress()&&safePage(main.dataset.page)&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')
+    const safe=!temporaryConnection()&&!hasDrafts()&&!syncInProgress()&&safePage(main.dataset.page)&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')
     const url=new URL(location.href)
     if(safe&&url.searchParams.get('studio')!==waiting){update();return}
     if(!notice){

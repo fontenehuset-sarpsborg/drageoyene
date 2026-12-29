@@ -39,6 +39,8 @@ async function adopt(ws){
 // The GitHub key stays in this page's memory. If the owner wants the device to
 // remember it, passkey protection or explicit trusted-device storage is available.
 let session=null,mode='session',remote=null
+// An automatic shell reload would erase a connection kept only in memory.
+export const temporaryConnection=()=>!!session&&mode==='session'
 const safe='dragon-isles-shared-folder',site=()=>location.hostname
 let notices=null
 if(typeof window!=='undefined'&&typeof BroadcastChannel==='function'){
