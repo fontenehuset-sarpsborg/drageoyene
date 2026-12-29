@@ -45,11 +45,28 @@ const fixture=n=>{const blob=Buffer.from('synthetic only, version '+n);return {b
     await has(a.entry.file.sha256)
     await p.getByText('3D-filer: 1 av 1 lagret lokalt',{exact:true}).waitFor()
     const first=requests.filter(h=>h===a.entry.file.sha256).length
+    assert.equal(first,1)
     await p.reload()
     await p.getByText('3D-filer: 1 av 1 lagret lokalt',{exact:true}).waitFor()
     assert.equal(requests.filter(h=>h===a.entry.file.sha256).length,first)
-    seed(b);latest=b;previous=a
-    await p.getByRole('button',{name:'Hent 3D-filer nå'}).click()
+    // A click during a stale in-flight catalogue read must also see the new delivery.
+    const warm=()=>p.evaluate(async()=>{const s=await import('./studio.mjs');await s.warmModels(await s.studio())})
+    await warm()
+    const catalogue='**/production/data/assets.json'
+    let release
+    const waiting=new Promise(resolve=>{release=resolve})
+    await ctx.route(catalogue,async route=>{
+      await waiting
+      await route.fulfill({json:{version:1,assets:[a.entry]}})
+    },{times:1})
+    const started=p.waitForRequest(catalogue)
+    const running=warm()
+    try{
+      await started
+      seed(b);latest=b;previous=a
+      await p.getByRole('button',{name:'Synkroniser nå'}).click()
+    }finally{release()}
+    await running
     await has(b.entry.file.sha256)
     await p.getByText(/Siste registerendring: 1 erstattet/).waitFor()
     assert.equal(requests.filter(h=>h===a.entry.file.sha256).length,first)
@@ -58,7 +75,7 @@ const fixture=n=>{const blob=Buffer.from('synthetic only, version '+n);return {b
     assert.deepEqual(records,[0,0])
     await p.getByLabel('Lagring på denne enheten').selectOption('minimal')
     seed(c);latest=c;previous=b
-    await p.getByRole('button',{name:'Sjekk modellregisteret nå'}).click()
+    await p.getByRole('button',{name:'Synkroniser nå'}).click()
     await p.getByText('3D-filer: ved behov',{exact:true}).waitFor()
     assert.equal(requests.includes(c.entry.file.sha256),false)
     await ctx.setOffline(true)

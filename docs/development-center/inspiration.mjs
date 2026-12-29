@@ -1,6 +1,7 @@
 // The reference library and its moodboard. One implementation serves every
 // lab: a board is the same library, filtered to that lab.
 import {el,fill,tag,head,date,choices,multi,field,sheet,said} from './ui.mjs'
+import {digest} from './workspace.mjs'
 import {categories,priorities} from './brief.mjs'
 import {labs,lab as find} from './labs/registry.mjs'
 import {versionsOf} from './labs/versions.mjs'
@@ -252,6 +253,8 @@ function detail(ws,id,from){
     fill(pins,r.pins.map((p,i)=>{const t=el('input',{value:p.text,maxlength:500,'aria-label':'Punkt '+(i+1),oninput:()=>{const list=r.pins.map((q,j)=>j===i?{...q,text:t.value}:q);r={...r,pins:list};soon({pins:list})}});return el('div',{class:'pinrow'},el('b',{},String(i+1)),t,el('button',{type:'button','aria-label':'Fjern punkt '+(i+1),onclick:async()=>{await put({pins:r.pins.filter((_,j)=>j!==i)});drawPins()}},'×'))}),add)
   }
   fetchFile(ws,r).then(async blob=>{
+    if((r.file.bytes&&r.file.bytes!==blob.size)||await digest(blob)!==r.file.hash)throw Error('Filinnholdet stemmer ikke med denne utgaven.')
+    if(!stage.isConnected)return
     const url=await address(blob,r.file.ext)
     addEventListener('hashchange',()=>URL.revokeObjectURL(url),{once:true})
     if(kind==='image'){
@@ -265,11 +268,17 @@ function detail(ws,id,from){
       })
       img.onerror=()=>fill(stage,el('p',{class:'viewnote'},'Nettleseren kan ikke vise dette bildet, men filen er lagret.'))
       fill(stage,frame);drawPins()
-    }else if(kind==='video')fill(stage,el('video',{src:url,controls:true,playsinline:true}))
+      const uid=r.id+'/'+r.file.hash
+      img.decode().then(()=>import('./inbox.mjs')).then(m=>m.viewed(uid,img)).catch(()=>{})
+    }else if(kind==='video')fill(stage,el('video',{src:url,controls:true,playsinline:true,onloadeddata:e=>{const node=e.target;import('./inbox.mjs').then(m=>m.viewed(r.id+'/'+r.file.hash,node))}}))
     else if(kind==='model'){
       const e=await loadEngine(),object=await e.readModel(blob,r.file.name||'x.'+r.file.ext)
       if(!stage.isConnected)return
       await view3d(stage,v=>{if(v.show({type:'file',object},r.title+'. Dra for å snu modellen.')&&!r.thumb){const t=v.snapshot();if(t)put({thumb:t})}})
+    }else if(['md','txt','json','csv'].includes(r.file.ext)&&blob.size<=1048576){
+      const report=el('pre',{style:'white-space:pre-wrap;overflow:auto;max-height:60svh'},await blob.text())
+      fill(stage,report)
+      import('./inbox.mjs').then(m=>m.viewed(r.id+'/'+r.file.hash,report))
     }else fill(stage,el('p',{class:'viewnote'},'Arbeidsfiler kan ikke vises her. Legg gjerne ved en GLB av samme modell.'))
   }).catch(e=>fill(stage,el('p',{class:'viewnote'},e.status?'Filen kunne ikke hentes. '+e.message:e.message||'Filen kunne ikke åpnes.')))
   const versions=()=>{const l=from||find(r.labs[0]);return l?versionsOf(ws,l):[]}

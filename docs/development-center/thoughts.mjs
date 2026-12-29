@@ -108,7 +108,7 @@ function focusThought(box,id){
   requestAnimationFrame(()=>{
     if(!box.isConnected)return
     const match=[...box.querySelectorAll('article[data-thought]')].find(x=>x.dataset.thought===id)
-    if(match){match.focus({preventScroll:true});match.scrollIntoView({block:'center'})}
+    if(match){studio().then(ws=>import('./inbox.mjs').then(m=>m.viewed(id+'/'+ws.get(id)?.updated,match)));match.focus({preventScroll:true});match.scrollIntoView({block:'center'})}
   })
 }
 // The receipt survives when a response removes the card from the active filter.
@@ -201,7 +201,7 @@ export function mountNotes(main,page){
     function draw(){
       const [path,query]=location.hash.slice(1).split('?'),q=new URLSearchParams(query)
       const id=q.get('modell')||q.get('del')||q.get('art')||path.split('/').slice(1).join('/')
-      const detail=[q.get('alder'),q.get('angrep')].filter(Boolean).join('/')
+      const detail=[q.get('alder')||q.get('age'),q.get('angrep')].filter(Boolean).join('/')
       const specific=page==='bygg'?state.data.buildings.find(x=>x.id===id)?.name:id
       const contexts=[[page,page==='bygg'?'Alle bygninger':title(page)]]
       if(id)contexts.unshift([[page,id,detail].filter(Boolean).join('/'),[specific||id,detail].filter(Boolean).map(t=>page==='familier'?title(t):t).join(' · ')])
@@ -222,6 +222,8 @@ export function mountNotes(main,page){
       }else current.refresh()
     }
     draw()
+    addEventListener('studio-age',draw)
+    addEventListener('hashchange',()=>removeEventListener('studio-age',draw),{once:true})
     if(prior?.open)requestAnimationFrame(()=>{if(box.isConnected)scrollTo(0,prior.scroll)})
     else focusThought(box,target)
     // Opening a restored thread also dispatches toggle, before the saved scroll is applied.

@@ -5,6 +5,9 @@ import {loadEngine} from '../assets.mjs'
 import {openModelFile,lastGood,studio,connection,lockedConnection,openConnection} from '../studio.mjs'
 import {verify} from '../production/registry.mjs'
 import {inspector} from './intake.mjs'
+import {modelID,viewed,entries,chip,observe} from '../inbox.mjs'
+import {archived} from './history.mjs'
+import {revisions} from './deliveries.mjs'
 import {ages,title,forStage} from './milestones.mjs'
 import {testLabels} from './classic-proof.mjs'
 
@@ -15,6 +18,29 @@ const actions=[
   ['Serie',{wyvern:'Hele serien'}]
 ]
 const button=(label,onclick,props={})=>el('button',{type:'button',onclick,...props},label)
+// Keep a few small first frames in memory, keyed by verified content.
+// A comparison, archived model or fallback cannot replace the main picture.
+const portraits=new Map()
+function portrait(m,canvas){
+  if(!canvas||!canvas.width||!canvas.height||portraits.has(m.file.sha256))return
+  try{
+    const thumb=document.createElement('canvas')
+    thumb.width=256
+    thumb.height=Math.min(384,Math.round(canvas.height*256/canvas.width))
+    const ctx=thumb.getContext('2d')
+    ctx.drawImage(canvas,0,0,thumb.width,thumb.height)
+    if(!ctx.getImageData(128,Math.floor(thumb.height/2),1,1).data[3])return
+    if(portraits.size>=12)portraits.delete(portraits.keys().next().value)
+    portraits.set(m.file.sha256,thumb.toDataURL('image/webp',.82))
+  }catch{} // Graphics readback may be unavailable. Keep the labelled artwork.
+}
+export function coverFor(p,age,m){
+  const src=portraits.get(m.file.sha256)
+  if(src)return el('div',{class:'ap-sketch'},el('img',{src,class:'ap-portrait',alt:title(p)+' · '+ages[age]+' · '+m.label}))
+  const art=sketch(p,age)
+  art.append(el('small',{class:'ap-art-label'},'Stilark'))
+  return art
+}
 export function sketch(p,age,card=false){
   const i=p.stages.indexOf(age),cuts=[0,...p.cuts,100],left=cuts[i],span=cuts[i+1]-left
   const [top,end]=p.crops[i],ratio=p.ratio*span/(end-top)
@@ -56,8 +82,13 @@ function controls(box,p,state){
     row.append(field('Animasjon',select),field('Fart',speed))
     bottom.append(player(box,()=>box.seconds()))
   }else row.append(el('p',{class:'ap-muted'},'3D-modell uten animasjoner.'))
-  row.append(field('Kamera',angle),button('Sentrer',reset))
-  reset()
+  row.append(field('Kamera',angle),button('Sentrer',reset),button('Hele dragen',()=>{angle.value='threequarter';box.view(angle.value)}))
+  box.view('threequarter')
+  if(state.camera)box.restoreCamera(state.camera)
+  else{
+    const [zoom,x,y]=({classic:[1.30,.10,.08],wyvern:[1.47,.07,-.19],drake:[1.22,.10,.03],serpent:[1.14,.04,.03],sprite:[1.09,0,.04]})[p.id]||[1.14,0,.05]
+    box.restoreCamera({...box.camera(),zoom,x,y})
+  }
   return [row,bottom]
 }
 
@@ -67,15 +98,22 @@ export function preview(p,initial,request){
   const tabs=el('div',{class:'ap-ages',role:'group','aria-label':'Alder'})
   const hold={clip:'idle',speed:1}
   let mine=0,owner,age=p.stages.includes(initial)?initial:p.stages.at(-1),catalogue
-  const root=el('div',{class:'ap-preview'},tabs,stage,note,tools,actions)
+  const links=el('div',{class:'ap-links'}),badges=el('div',{class:'ap-flags'})
+  const params=new URLSearchParams(location.hash.split('?')[1])
+  const archive=params.get('history')
+  const model=a=>p.id==='serpent'&&archive?archived(p.id,a,archive):forStage(p.id,a,catalogue)
+  let pinned=params.get('rev'),version=params.get('v'),timer,other
+  const root=el('div',{class:'ap-preview'},tabs,badges,stage,note,tools,links,actions)
+  const badge=()=>fill(badges,...p.stages.map(a=>chip(ages[a]+' · Nytt','nye&arch='+p.id+'&age='+a)))
+  observe(badge);badge()
   function close(){
-    ++mine
+    ++mine;clearTimeout(timer)
     if(owner&&stage.contains(owner.el))owner.close()
     owner=null
   }
   addEventListener('hashchange',close,{once:true})
   function fallback(text,m){
-    fill(note,text)
+    stage.setAttribute('aria-busy','false');fill(note,text)
     if(!m)return
     const locked=lockedConnection()
     if(locked||connection())actions.append(button(locked?'Lås opp 3D':'Prøv 3D igjen',()=>show(age,{unlock:!!locked})))
@@ -83,20 +121,43 @@ export function preview(p,initial,request){
     const input=el('input',{type:'file',hidden:true,accept:'.glb',onchange:()=>{if(input.files?.[0])show(age,{local:input.files[0]})}})
     actions.append(input,button('Velg GLB-fil',()=>input.click()))
   }
-  async function show(selected,{unlock=false,local,previous}={}){
-    close();age=selected
+  async function show(selected,{unlock=false,local,previous,compare}={}){
+    if(owner&&stage.contains(owner.el))hold.camera=selected===age&&!compare&&!other?owner.camera():null
+    else hold.camera=null
+    close();age=selected;other=compare
     const token=mine,active=()=>mine===token&&root.isConnected
-    const target=forStage(p.id,age,catalogue)
+    let target=model(age)
+    if(pinned&&(target?.file.sha256!==pinned||version&&target?.version!==Number(version))){
+      target=revisions.get(p.id+'/'+age)?.find(r=>r.file.sha256===pinned&&(!version||r.version===Number(version)))
+    }
+    const second=other&&model(other)
     const m=previous?{file:{sha256:previous.hash,bytes:previous.blob.size},label:'Forrige lokale kopi · '+previous.hash.slice(0,8)}:target,label=title(p)+' · '+ages[age]
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.value===age))
-    fill(stage,sketch(p,age));fill(tools);fill(actions)
+    const cover=sketch(p,age)
+    const placeholder=el('span',{class:'ap-placeholder'},label)
+    cover.prepend(placeholder)
+    cover.querySelector('img').decode().then(()=>placeholder.remove()).catch(()=>{})
+    fill(stage,cover);fill(tools);fill(actions);fill(links)
+    if(!m&&pinned){fallback('Denne revisjonen finnes ikke i visningslisten.');actions.append(el('a',{href:'#pipeline/'+p.id},'Åpne gjeldende utgave'));return}
+    if(m&&!previous){
+      const base=revisions.get(p.id+'/'+age)?.at(-1)
+      const creator=['classic','wyvern','serpent'].includes(p.id)&&base?.file.sha256===m.file.sha256
+      const options=p.stages.filter(a=>a!==age&&model(a))
+      if(m.kind==='history')links.append(el('a',{class:'button',href:'#pipeline/serpent?age='+age+'&history='+(archive==='coilback'?'sjokrone':'coilback')},archive==='coilback'?'Vis Sjøkrone':'Vis Coilback'))
+      if(options.length)links.append(el('select',{'aria-label':'Sammenlign alder',onchange:e=>show(age,{compare:e.target.value})},
+        el('option',{value:''},'Én drage'),options.map(a=>el('option',{value:a,selected:a===other},'Sammenlign med '+ages[a]))))
+      if(creator)links.append(el('a',{class:'button',href:'#creator?family='+p.id+'&age='+age+'&rev='+m.file.sha256},'Creator'))
+      if(m.entry||m.kind==='registry')links.append(el('a',{class:'button',href:'#playground/'+m.id+'@'+m.version},'Test og vurder'))
+      else if(m.kind==='trial')links.append(button('Kommenter prøven',()=>{const box=document.querySelector('main>details.ideas');if(box){box.open=true;box.scrollIntoView({block:'center'})}}))
+    }
     if(!m){fallback('Stilreferanse · '+ages[age]+' har ingen 3D-modell ennå.');return}
-    fill(note,'Stilreferanse · Åpner '+label+' i 3D …')
-    let opened,reader,passed=false,invalid=false
+    stage.setAttribute('aria-busy','true')
+    fill(note,'Stilreferanse · Åpner '+label+' · '+m.label+' i 3D …')
+    let opened,paired,reader,passed=false,invalid=false
     try{
       if(unlock)await openConnection()
       if(!active())return
-      const ws=local?null:await studio()
+      const ws=await studio()
       if(!active())return
       const blob=local||await openModelFile(ws,m.entry||m)
       if(!active())return
@@ -104,22 +165,43 @@ export function preview(p,initial,request){
       await verify({...m,version:m.entry?.version||1,label},blob)
       invalid=false
       if(!active())return
-      if(!active())return
       reader=await (await loadEngine()).openFiles()
       if(!active())return
       opened=await reader.openModel(blob,'x.glb',new Map())
       if(!active())return
+      if(second){
+        const next=await openModelFile(ws,second.entry||second)
+        if(!active())return
+        paired=await reader.openModel(next,'other.glb',new Map())
+        if(!active())return
+      }
       const box=await inspector()
       if(!active())return
       owner=box
-      fill(stage,el('div',{class:'screen'},box.el))
-      const wrong=box.show([{source:{type:'file',...opened},name:'',rigHash:m.file.sha256}],{syncPhase:true})
+      const screen=el('div',{class:'screen',style:'visibility:hidden'},box.el)
+      stage.prepend(screen)
+      const panes=[{source:{type:'file',...opened},name:second?ages[age]:'',rigHash:m.file.sha256}]
+      if(paired)panes.push({source:{type:'file',...paired},name:ages[other],rigHash:second.file.sha256})
+      const wrong=box.show(panes,{syncPhase:true})
       passed=true
       if(wrong.length)throw Error('3D')
       box.settings({light:'game',background:'dark',textures:true,ground:true,same:true,wireframe:false,box:false,bones:false,projection:'perspective'})
       box.el.querySelector('canvas')?.setAttribute('aria-label',label+' i 3D')
       fill(tools,controls(box,p,hold))
-      fill(note,'3D · '+m.label+' · Dra for å snu')
+      timer=setTimeout(()=>{
+        if(!active()||document.hidden)return
+        close();fill(stage,cover);fill(tools);fallback('Ingen 3D-bilde ennå. Prøv på nytt eller velg en annen alder.',m)
+      },45000)
+      box.firstPaint(()=>{
+        if(!active()||owner!==box||!screen.contains(box.el))return
+        clearTimeout(timer);screen.style.visibility='';cover.remove()
+        stage.setAttribute('aria-busy','false')
+        fill(note,'3D · '+m.label+' · Dra for å snu')
+        if(!previous&&['trial','registry'].includes(m.kind)){
+          if(!paired)portrait(m,box.el.querySelector('canvas'))
+          viewed(modelID(m),screen)
+        }
+      })
     }catch{
       if(!active())return
       close()
@@ -131,17 +213,23 @@ export function preview(p,initial,request){
         const old=await lastGood(await studio(),target)
         if(old&&last===mine&&root.isConnected)actions.append(button('Vis forrige lokale kopi',()=>show(age,{previous:old,local:old.blob})))
       }catch{}
-    }finally{if(opened&&!passed)reader.dispose(opened.root)}
+    }finally{if(!passed){if(opened)reader.dispose(opened.root);if(paired)reader.dispose(paired.root)}}
   }
   for(const key of p.stages){
-    tabs.append(button(ages[key],()=>show(key),{value:key,'aria-pressed':key===age}))
+    tabs.append(button(ages[key],()=>{
+      if(age===key&&!other)return
+      pinned=version=null
+      history.replaceState({...history.state},'','#pipeline/'+p.id+'?age='+key+(archive?'&history='+encodeURIComponent(archive):''))
+      dispatchEvent(new Event('studio-age'));show(key)
+    },{value:key,'aria-pressed':key===age}))
   }
   queueMicrotask(()=>{if(root.isConnected)show(age)})
   request.then(next=>{
     if(!root.isConnected||!next)return
     const old=forStage(p.id,age,catalogue)
     catalogue=next
-    if(forStage(p.id,age,catalogue)?.file.sha256!==old?.file.sha256)show(age)
+    const fresh=forStage(p.id,age,catalogue)
+    if(fresh?.file.sha256!==old?.file.sha256||fresh?.version!==old?.version||fresh?.kind!==old?.kind)show(age)
   })
   return root
 }

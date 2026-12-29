@@ -129,12 +129,13 @@ export function phoneResult(family,local){
   const shared=entry?.latest
   const pending=local&&!entry?.shared?.has(JSON.stringify(local))
   const row=!local||shared?.at>local.at?shared:local
+  const known=connected&&!!entry&&!entry.blocked&&navigator.onLine!==false&&auto.state==='done'
   const status=entry?.blocked?'Delt måling kunne ikke leses. Lokale data beholdes.':
     !connected?'Kun på enheten · koble til privat mappe':
-    !pending&&shared?'Synkronisert':
+    !pending&&shared?(known?'Synkronisert':'Sist kjent · privat status ukjent'):
     auto.state==='failed'||navigator.onLine===false?'Lagret på enheten · venter på nett eller tilkobling':
     auto.state==='busy'?'Synkroniserer …':'Lagret på enheten · venter på deling'
-  return {row,status,connected}
+  return {row,status,connected:known}
 }
 let running=null
 export const syncInProgress=()=>!!running
@@ -168,8 +169,14 @@ export function syncNow(ws,progress){
 }
 // Once the folder is open, everything saved goes out by itself a moment later.
 // The same picture is never sent twice, so a refusal cannot turn into a loop.
-export const auto={state:'idle',at:0,text:'',retryAt:0,watch:new Set()}
-const report=x=>{Object.assign(auto,x);for(const w of [...auto.watch])w()}
+export const auto={state:'idle',at:0,sharedAt:0,text:'',retryAt:0,watch:new Set()}
+const report=x=>{
+  if(x.at===0)auto.sharedAt=0
+  if(x.state==='done'&&x.at&&x.shared)auto.sharedAt=x.at
+  const {shared,...status}=x
+  Object.assign(auto,status)
+  for(const w of [...auto.watch])w()
+}
 const modelRetryAt=new WeakMap()
 const failedSync=(e,c)=>{
   if(connection()!==c)return
@@ -188,7 +195,7 @@ export async function quietSync(ws){
     if(connection()===c){
       modelRetryAt.delete(c)
       const incomplete=r.unreadable+r.refused+r.missing
-      report({state:incomplete?'partial':'done',at:Date.now(),retryAt:0,text:incomplete?'Delvis synkronisert · kontroller Lagring og sikkerhetskopi.':''})
+      report({state:incomplete?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:incomplete?'Delvis synkronisert · kontroller Lagring og sikkerhetskopi.':''})
       void warmModels(ws)
     }
     return r
@@ -200,7 +207,9 @@ function automatic(ws){
   const picture=()=>ws.rows().filter(r=>r.dirty).map(r=>r.record.id+r.record.updated).sort().join()
   const poll=async()=>{
     const c=connection()
-    if(!c||running||Date.now()<auto.retryAt)return
+    if(!c||Date.now()<auto.retryAt)return
+    if(running)await running.catch(()=>{})
+    if(connection()!==c||!active()||Date.now()<auto.retryAt)return
     // One ref check when idle. Only changed content or local edits need a full sync.
     try{
       if(remote?.name===c.repo&&!ws.pending(c.repo)&&(!projectFolder(c.repo)||!await pendingTests(remote.tests))){
@@ -441,22 +450,14 @@ function smartPanel(ws){
     // A running pass observes the new setting and stops before saving.
     void warmModels(ws)
   }},[['smart','Smart (anbefalt)'],['full','Alle aktive 3D-modeller'],['minimal','Kun ved behov']].map(([value,label])=>el('option',{value,selected:value===readSetting(cacheSettings())},label)))
-  const status=el('p',{role:'status',class:'fine'}),delta=el('div',{}),run=el('button',{type:'button',onclick:()=>{
-    if(!connection()&&readSetting(cacheSettings())!=='minimal'){
-      const panel=box.parentElement.querySelector('details.setup')
-      if(panel){panel.open=true;panel.querySelector('summary').focus()}
-      else box.parentElement.querySelector('.sharing button.gold')?.focus()
-      return
-    }
-    void refreshModels(ws)
-  }},'Hent 3D-filer nå')
+  const status=el('p',{role:'status',class:'fine'}),delta=el('div',{})
   const storage=el('details',{}),summary=el('summary'),details=el('p')
   storage.append(summary,details)
   const update=()=>{
     const s=smartState
     summary.textContent='Kontrollert 3D-utvalg · '+(s.bytes?megabytes(s.bytes):'ingen måling')
     details.textContent='Klart uten nett i åpen app: '+(s.names?.join(', ')||'ingen bekreftet')+'. Venter: '+(s.waiting?.join(', ')||'ingen i utvalget')+'.'
-    status.textContent=smartLine();run.textContent=readSetting(cacheSettings())==='minimal'?'Sjekk modellregisteret nå':connection()?'Hent 3D-filer nå':lockedConnection()?'Lås opp for å hente modeller':'Koble til for å hente modeller'
+    status.textContent=smartLine()
     const d=smartState.delta||readSnapshot(cacheSettings())?.delta
     fill(delta,d&&(d.replaced.length||d.added.length||d.removed.length)?el('details',{},
       el('summary',{},'Siste registerendring: '+d.replaced.length+' erstattet, '+d.added.length+' nye, '+d.removed.length+' utgått'),
@@ -466,22 +467,12 @@ function smartPanel(ws){
   auto.watch.add(watch);addEventListener('hashchange',()=>auto.watch.delete(watch),{once:true})
   fill(box,el('h2',{},'Smart Sync'),el('label',{for:'smart-sync-mode'},'Lagring på denne enheten'),select,
     status,storage,delta,el('p',{class:'fine'},'Henting skjer mens appen er åpen og den private mappen er tilgjengelig. Nye versjoner endrer ikke dine godkjenninger. Kilde- og Blender-filer ligger utenfor mobilen.'),
-    run)
+    el('a',{href:'#avstemming'},'Kontroller lokale kopier'))
   update();return box
 }
 // One line that says whether Claude has the latest, and gets what is new.
 export function syncBar(ws){
-  const box=el('div',{class:'syncbar'})
-  function draw(){
-    const open=connection(),shut=lockedConnection(),failed=auto.state==='failed'||auto.state==='partial',pending=open&&ws.pending(open.repo)
-    const go=el('button',{type:'button',class:shut?'gold':null,disabled:auto.state==='busy',onclick:async()=>{go.disabled=true;try{if(!connection())await openConnection()}catch(e){said(e.message);go.disabled=false;return}quietSync(ws)}},shut?'Lås opp og hent nytt':'Hent nytt')
-    fill(box,open||shut?[el('span',{role:'status'},auto.state==='busy'?'Synkroniserer …':failed?auto.text:shut?'Privat mappe er låst · appen oppdateres likevel':pending?pending+(pending===1?' endring venter':' endringer venter'):'Automatisk synkronisering'),go]:[el('span',{},'Modeller og kommentarer'),el('a',{class:'button',href:'#lagring'},'Del med Claude')])
-  }
-  const mine=()=>{if(box.isConnected)draw()},off=ws.watch(mine);auto.watch.add(mine);addEventListener('hashchange',()=>{off();auto.watch.delete(mine)},{once:true})
-  draw();if(connection()&&auto.state!=='busy'&&Date.now()>=auto.retryAt&&Date.now()-auto.at>120000)queueMicrotask(()=>quietSync(ws))
-  const info=el('p',{class:'fine',role:'status'},smartLine()),update=()=>{if(info.isConnected)info.textContent=smartLine()}
-  auto.watch.add(update);addEventListener('hashchange',()=>auto.watch.delete(update),{once:true})
-  return el('div',{},box,info)
+  return el('a',{href:'#lagring',class:'syncbar'},'Lagring og deling')
 }
 // A backup is one line of text about the content, then the files as they are.
 // Nothing is unpacked in memory, so a large library fits on a phone.
@@ -555,7 +546,8 @@ export function sharing(ws){
     const run=el('button',{type:'button',class:'gold',onclick:async()=>{
       run.disabled=true
       try{const r=await syncNow(ws,t=>{say.textContent=t})
-        if(connection()===c)report({state:r.unreadable+r.refused+r.missing?'partial':'done',at:Date.now(),retryAt:0,text:''})
+        if(connection()===c)report({state:r.unreadable+r.refused+r.missing?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:''})
+        await refreshModels(ws)
         say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')+(r.refused?' '+r.refused+(r.refused===1?' stor fil':' store filer')+' ble ikke tatt imot av GitHub og ligger bare her. Lag en mindre utgave.':'')}
       catch(e){failedSync(e,c);say.textContent=e.message}
       draw()
@@ -613,7 +605,17 @@ export const megabytes=n=>n<1048576?Math.max(1,Math.round(n/1024)).toLocaleStrin
 export function storagePage(){
   const box=el('div',{class:'labbody'},el('p',{},'Åpner …'));studio().then(ws=>{
     const share=sharing(ws)
-    fill(box,share,smartPanel(ws))
+    const separate=el('div',{class:'sharing'})
+    const render=()=>{
+      const reports=['classic','wyvern'].map(f=>[f,phoneResult(f)])
+      fill(separate,el('h2',{},'Synkstatus'),
+        el('p',{},'Siste vellykkede deling · '+(auto.sharedAt?new Date(auto.sharedAt).toLocaleString('nb-NO'):'Ikke bekreftet')),
+        el('p',{},'Lokale endringer som venter · '+ws.pending(connection()?.repo)),
+        el('p',{},'Mobilprøver · '+reports.map(([f,r])=>f+' '+(navigator.onLine===false||!shareInfo(ws).known?'ukjent':r.row?'delt':'ingen delt måling')).join(' · ')),
+        el('p',{},'Appversjon · '+document.querySelector('meta[name=studio-release]').content+(document.querySelector('.studio-update')?' · oppdatering klar':'')))
+    }
+    render();auto.watch.add(render);addEventListener('hashchange',()=>auto.watch.delete(render),{once:true})
+    fill(box,share,separate,smartPanel(ws))
     if(location.hash.includes('koble')&&!connection()){
       const panel=share.querySelector('details.setup')
       if(panel)panel.open=true

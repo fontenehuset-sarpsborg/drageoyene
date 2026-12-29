@@ -2,7 +2,7 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['thought','gameplaytopic','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
+export const types=Object.freeze(['seen','thought','gameplaytopic','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -42,6 +42,7 @@ export function clean(raw){
   for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
   for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
   for(const [k,v] of Object.entries(r))if(typeof v==='string'&&k!=='thumb')r[k]=text(v,k==='text'?60000:4000)
+  if(r.type==='seen')return /^seen-[a-f0-9]{56}$/.test(r.id)&&['read','unread'].includes(r.state)?{id:r.id,type:r.type,schema,added:r.added,updated:r.updated,state:r.state}:null
   if(r.type==='thought'){
     if(!r.text?.trim()||!r.context||!['note','queued','review','question','confirmed'].includes(r.state))return null
     r.history=Array.isArray(r.history)?r.history.filter(x=>typeof x?.text==='string'):[]
@@ -120,7 +121,7 @@ export function mergeFields(base,mine,theirs,stamp){
   return {record:out,lost:clash?(mine.updated>theirs.updated?theirs:mine):undefined}
 }
 export async function digest(blob){
-  const h=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())
+  const h=await crypto.subtle.digest('SHA-256',blob instanceof Uint8Array?blob:await blob.arrayBuffer())
   return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')
 }
 export const newId=type=>type+'-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('')

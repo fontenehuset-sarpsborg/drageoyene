@@ -173,8 +173,57 @@ test('a replaced private set never reuses approval or writes old files back',asy
   await ws.receive({...a,files:a.files.map(f=>Object.fromEntries(Object.entries(f).reverse()))},'reordered','test/refs')
   assert.equal(ws.row(a.id).dirty,false)
   assert.equal(ws.row(a.id).lost,undefined)
+  const {inventory}=await import('../docs/development-center/inbox.mjs')
+  const notification=async()=>(await inventory(ws,{current:[],all:[]})).find(item=>item.record===a.id)
+  assert.equal((await notification()).waiting,false)
   await ws.receive({...a,files:b.files},'sha-b','test/refs')
+  const changed=await notification()
+  assert.equal(changed.unread,true)
+  assert.equal(changed.waiting,true)
+  await ws.save('seen',{id:changed.id,state:'read'})
+  assert.equal((await notification()).waiting,true)
   assert.equal((await verdict(ws.get(a.id),ws.all('approval'))).problem,'changed')
   assert.equal(ws.row(a.id).dirty,false)
   assert.equal(ws.all('approval').length,1)
+})
+
+test('The mobile inbox tracks one revision and never decides for the owner',async()=>{
+  const {inventory,filtered,modelID,modelLink}=await import('../docs/development-center/inbox.mjs')
+  const ws=await openWorkspace(memoryDriver())
+  const original=await inventory(ws,{current:[],all:[]})
+  assert.equal(original.some(r=>r.unread||r.waiting||r.arch==='serpent'),false)
+  const m=original.find(x=>x.arch==='classic'&&x.age==='adult').m
+  const v={...m,version:m.version+1,clips:[{name:'idle'}]}
+  const changed={current:[v],all:[v]}
+  const next=async()=>filtered(new URLSearchParams('nye&arch=classic&age=adult'),await inventory(ws,changed))
+  const fresh=await next()
+  assert.equal(fresh.length,1)
+  assert.equal(fresh[0].uid,modelID(v))
+  const {digest}=await import('../docs/development-center/workspace.mjs')
+  assert.equal(fresh[0].id,'seen-'+(await digest(new Blob([modelID(v)]))).slice(0,56))
+  assert.notEqual(fresh[0].uid,modelID(m))
+  assert.ok(modelLink(v).includes('rev='+m.file.sha256+'&v='+v.version))
+  assert.equal(fresh[0].waiting,false)
+  await ws.save('seen',{id:fresh[0].id,state:'read'})
+  assert.equal((await next()).length,0)
+  await ws.save('seen',{id:fresh[0].id,state:'unread'})
+  assert.equal((await next()).length,1)
+  assert.equal(ws.all('approval').length,0)
+  assert.equal(ws.all('version').length,0)
+})
+
+test('Historical Serpent links keep their own files outside the active feed', async()=>{
+  const {archived}=await import('../docs/development-center/pipeline/history.mjs')
+  const files=new Set()
+  for(const stage of ['baby','young','adult']){
+    const sj=archived('serpent',stage,'1'),coil=archived('serpent',stage,'coilback')
+    assert.equal(sj,archived('serpent',stage,'sjokrone'))
+    for(const m of [sj,coil]){
+      assert.equal(m.kind,'history')
+      assert.equal(m.stage,stage)
+      files.add(m.file.sha256)
+    }
+    assert.equal(archived('classic',stage,'coilback'),undefined)
+  }
+  assert.equal(files.size,6)
 })

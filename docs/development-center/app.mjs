@@ -1,3 +1,5 @@
+import {board} from './pipeline/board.mjs'
+import {inbox,watchInbox} from './inbox.mjs'
 import {elements} from './production/elements.mjs'
 import {classic} from './production/classic.mjs'
 import {typeChooser} from './production/types.mjs'
@@ -40,16 +42,16 @@ const issues=list=>el('div',{class:'stack'},list.map(i=>el('details',{},el('summ
 // What came in from Claude or ChatGPT, on the first page the owner sees.
 function news(){
   const box=el('div',{});studio().then(ws=>{
-    const draw=()=>{const l=ws.all('delivery',d=>d.state==='waiting'&&d.url&&!(Date.parse(d.expires)<=Date.now()));fill(cards,l.length>0&&el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},l.length===1?l[0].title+' er klar':l.length+' modeller er klare'),el('small',{},l.length===1?'Trykk for å hente den inn':l.map(d=>d.title).join(', ')))))},cards=el('div',{})
-    draw();fill(box,cards,syncBar(ws));const off=ws.watch(()=>{if(box.isConnected)draw()});addEventListener('hashchange',off,{once:true})
+    const draw=()=>{const l=ws.all('delivery',d=>d.state==='waiting'&&d.url&&!(Date.parse(d.expires)<=Date.now()));fill(cards,l.length>0&&el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},l.length===1?l[0].title+' er klar':l.length+' modeller er klare'),el('small',{},l.length===1?'Trykk for å hente den inn':'Åpne mottaket i Pipeline'))))},cards=el('div',{})
+    draw();fill(box,cards);const off=ws.watch(()=>{if(box.isConnected)draw()});addEventListener('hashchange',off,{once:true})
   }).catch(e=>console.warn(e));return box
 }
 const quickFight=()=>el('a',{class:'quick archive-fight',href:'#lab/combat/play/quick'},glyph('combat'),'Quick Fight · prototype')
 function home(){
-  return [dashboard(),productionPage('overview'),quickFight(),news(),logCard(glyph('progression'))]
+  return [el('details',{class:'processes'},el('summary',{},'Prosesser og svar'),dashboard()),...board(null,null,true),news()]
 }
 function archive(){
-  return [head('Arkiv','Hovedspillet er fryst. Tallene her gjelder den gamle prototypen.'),quickFight(),
+  return [head('Arkiv','Hovedspillet er fryst. Tallene her gjelder den gamle prototypen.'),quickFight(),list([['classic','Classic 2.9–2.14'],['classic/vekst','Classic 2.14 · vekst'],['typer','Tidligere artsvalg'],['drager','Gamle artslister'],['pipeline/serpent','Coilback og Sjøkrone']]),
     el('div',{class:'jump'},
       el('a',{href:'#functions'},glyph('functions'),el('strong',{},'Functions Lab'),el('span',{},'Se forsøk og spill Combat Lab')),
       el('a',{href:'#ressurser'},glyph('assets'),el('strong',{},'Ressurser'),el('span',{},'Utforsk de gamle modellene i 3D'))),
@@ -84,16 +86,8 @@ function style(){
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
 const more=[
-  ['Spilldesign',[['ideer','Kommentarer og planer'],['ideer/gameplay','Gameplay'],['bygg','Bygg og omgivelser'],['lagring','Lagring og deling']]],
-  ['Produksjon',[
-    ['creator','Dragon Creator'],['factory','Dragon Factory'],['familier','Arkitekturer'],['playground','Playground'],
-    ['elementer','Elementer · balanse og utseende'],['classic','Classic 2.9–2.14'],['typer','Velg dragetyper'],
-    ['vurdering','Vurdering'],['kunnskap','Kunnskap'],['pipeline','Asset Pipeline'],['inspirasjon','Inspirasjon']
-  ]],
-  ['Eieren',[['kontor','Kontoret · se agentene jobbe'],['logg','Logg over endringer']]],
-  ['Stil',[['system','Designsystem'],['stil','Style DNA']]],
-  ['Prototype',[['arkiv','Arkiv og Functions Lab']]],
-  ['For agenter',[['avstemming','Lagringskontroll og gjenoppretting']]]
+  ['For deg',[['creator?mine=1','Mine drager'],['ideer','Notater og svar'],['stil','Style DNA'],['ideer/gameplay','Gameplay'],['elementer','18 elementer'],['bygg','Bygg og omgivelser'],['inspirasjon','Inspirasjon'],['nytt','Leveranser og svar'],['lagring','Innstillinger og synk'],['arkiv','Arkiv og Functions Lab']]],
+  ['For agenter',[['kontor','Kontoret'],['ideer?vis=ko','AI-kø'],['kunnskap','Kunnskap og metoder'],['logg','Systemlogger og vurderinger'],['verktoy','Verktøy'],['avstemming','Avstemming og gjenoppretting'],['kvalitet','Diagnostikk'],['system','Designsystem'],['factory','Dragon Factory'],['playground','Playground'],['familier','Arkitekturer']]]
 ]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),assetTiles()]
@@ -179,14 +173,21 @@ function queue(){
   ]
 }
 
-const pages={avstemming:storageAudit,wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
-const tabs=['oversikt','factory','playground','vurdering']
-const parents={wyvern:'factory',familier:'factory',creator:'factory',elementer:'factory',classic:'playground',typer:'factory',lab:'mer',referanser:'inspirasjon',ref:'inspirasjon',...Object.fromEntries(['drager','deler','egg','bygg','animasjoner','effekter','pipeline','modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'ressurser']))}
+const pages={nytt:inbox,avstemming:storageAudit,wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const tabs=['oversikt','pipeline','creator','vurdering']
+const parents={nytt:'oversikt',wyvern:'pipeline',familier:'pipeline',factory:'pipeline',playground:'pipeline',
+  ...Object.fromEntries(['modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'pipeline']))}
+const positions=new Map()
+let opened
+history.scrollRestoration='manual'
+addEventListener('studio-age',()=>{opened=location.hash})
 function show(moved){
   const [path,query='']=location.hash.slice(1).split('?')
   if(path==='main')return
   let [name,...rest]=path.split('/').map(p=>{try{return decodeURIComponent(p)}catch{return p}})
   if(!Object.hasOwn(pages,name))name='oversikt'
+  if(opened!==undefined)positions.set(opened,scrollY)
+  opened=location.hash
   leave();closeFight(true)
   main.replaceChildren(...pages[name](new URLSearchParams(query),rest.join('/')).flat(3).filter(Boolean))
   main.dataset.page=name
@@ -198,7 +199,17 @@ function show(moved){
     else a.removeAttribute('aria-current')
   }
   document.title=appName
-  if(moved){scrollTo(0,0);main.focus({preventScroll:true})}
+  if(moved){
+    scrollTo(0,0);main.focus({preventScroll:true})
+    const target=positions.get(opened)
+    if(target){
+      const start=opened
+      const restore=()=>{if(start!==location.hash)return stop();scrollTo(0,target);if(Math.abs(scrollY-target)<2)stop()}
+      const resize=new ResizeObserver(restore)
+      const stop=()=>{resize.disconnect();removeEventListener('pointerdown',stop)}
+      resize.observe(main);addEventListener('pointerdown',stop,{once:true});setTimeout(stop,1500)
+    }
+  }
 }
 // Another page on the same address must not dress up as the portal.
 if(top!==self){main.replaceChildren(el('p',{class:'notice'},'Åpne Development Center direkte.'));await new Promise(()=>{})}
@@ -211,6 +222,12 @@ try{
   // A save that failed must never look like it worked.
   addEventListener('unhandledrejection',e=>{if(!e.reason?.save)return;e.preventDefault();document.querySelector('.alarm')?.remove();const box=el('div',{class:'alarm',role:'alert'},el('p',{},e.reason.message),el('button',{type:'button',onclick:()=>box.remove()},'Lukk'));(document.querySelector('dialog[open]')||document.body).append(box)})
   show(false)
+  studio().then(watchInbox).catch(e=>console.warn(e))
+  window.visualViewport?.addEventListener('resize',()=>{
+    const focused=document.activeElement
+    const typing=focused?.matches('input,textarea,[contenteditable]')
+    if(typing)focused.scrollIntoView({block:'center'})
+  })
   // Keep the shortcut name stable and start the shared workspace on every route.
   studio().then(ws=>mountHeaderSync(ws,document.querySelector('.header-sync'))).catch(e=>console.warn(e))
   registerFreshShell().catch(e=>console.warn('Dev Studio freshness worker unavailable',e))

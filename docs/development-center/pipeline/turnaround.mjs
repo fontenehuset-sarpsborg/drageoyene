@@ -3,7 +3,7 @@
 import {block,el,fill,sheet,tag} from '../ui.mjs'
 import {digest,validHash} from '../workspace.mjs'
 import {fetchFile} from '../studio.mjs'
-import {canonical,content} from '../approval.mjs'
+import {canonical,content,contentHash} from '../approval.mjs'
 import {judge,journeyOf} from '../labs/versions.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
 import {assetLab,maxBytes} from './model.mjs'
@@ -75,6 +75,9 @@ export function turnaroundPage(ws,id){
       }
       await judge(ws,assetLab)
       if(!current())return
+      const uid=v.id+'/'+await contentHash(v)
+      if(!current())return
+      import('../inbox.mjs').then(m=>{if(current())m.viewed(uid,grid)})
       progress.textContent='Du vurderer bare disse fire bildene. Ingen bestilling sendes. Tripo krever et eget ja til prisen.'
       box.append(...approvalPanel(ws,assetLab,{reviewOnly:true,views:true,only:x=>x.id===id,guard:current,no:'Be om endringer',rejected:'Endringer ønsket',context:()=>title(v)+' · fire modellreferanser'}))
     }catch{

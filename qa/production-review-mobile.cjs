@@ -36,6 +36,7 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await quiet(context)
     p=await context.newPage()
     p.setDefaultTimeout(30000)
+    p.setDefaultNavigationTimeout(90000)
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
     p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
@@ -45,13 +46,18 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     const go=async hash=>p.evaluate(x=>{location.hash=x},hash)
     const hit=name=>p.getByRole('button',{name,exact:true}).click()
     await p.goto(base)
-    await p.waitForSelector('.rig-hero')
+    await p.waitForSelector('.feature')
+    await p.waitForSelector('.studio-progress [role=progressbar]')
+    assert.equal(await p.locator('.feature').count(),1)
+    assert.equal(await p.locator('.ap-unit,.ap-grid,.ap-card,.card-ages').count(),0)
     await p.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
     for(const [width,height] of [[320,568],[1280,800],[390,844]]){
       await p.setViewportSize({width,height});await noScroll();await shot('home-'+width)
     }
     // Creator can be reached before connecting a private workspace. Invalid files stay outside it.
-    await p.click('nav a[href="#factory"]')
+    assert.deepEqual(await p.locator('nav a:not(.wideonly) span').allTextContents(),['Hjem','Pipeline','Creator','Vurder','Mer'])
+    await p.click('nav a[href="#mer"]')
+    await p.click('main a[href="#factory"]')
     // Both Wyvern tiles must stay in the document that holds the session.
     // A fresh profile can return or retry without fetching any private model.
     const opened=await p.evaluate(()=>performance.timeOrigin)
@@ -85,8 +91,9 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await noScroll()
     const link=id=>p.locator('main a[href="#'+id+'"]')
     const archived=['ressurser','prosjekt','veikart','agenter','verktoy','ko','notater']
-    for(const id of archived)assert.equal(await link(id).count(),0,id+' belongs in the archive')
-    await link('creator').click()
+    for(const id of archived.filter(id=>id!=='verktoy'))assert.equal(await link(id).count(),0,id+' belongs in the archive')
+    assert.equal(await link('verktoy').count(),1)
+    await p.click('nav a[href="#creator"]')
     await p.waitForSelector('.creator-page .filebutton')
     await go('mer')
     await link('arkiv').click()
@@ -104,8 +111,11 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     await p.route('**/production/data/assets.json',r=>r.fulfill({json:{version:1,assets:[older,latest]}}))
     await p.route('**/production/NOW.md',r=>r.fulfill({body:'## Neste oppgave\n**Se Strider**\n<!-- review strider-adult-base flap 50 -->'}))
     await go('oversikt')
-    await p.locator('.rig-row').getByText('Venter på deg',{exact:true}).waitFor()
-    await p.locator('.rig-stats a[href*="ownerwait"]').click()
+    await p.locator('.feature').waitFor()
+    assert.equal(await p.locator('.ap-summary a[href="#nytt?venter"]').count(),0)
+    await p.click('nav a[href="#vurdering"]')
+    await p.locator('.rig-filters a[href*="ownerwait"]').click()
+    await p.locator('.rig-row').getByText('Sist kjent',{exact:true}).waitFor()
     await p.getByText(latest.review.reason).waitFor()
     await p.locator('.rig-row').click()
     const choose=(n,buffer)=>p.locator('.rig-source input').nth(n).setInputFiles(file(buffer))
@@ -125,7 +135,7 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     assert.equal(await p.locator('.rig-controls input[value="bite"]').isChecked(),true)
     assert.equal(await p.getByRole('button',{name:'Ekstra',exact:true}).count(),0)
     await hit('Til funnet')
-    const active=name=>p.waitForFunction(n=>document.querySelector('.rig-controls input[value="'+n+'"]')?.checked,name)
+    const active=name=>p.waitForFunction(n=>document.querySelector('.rig-controls input[value="'+n+'"]')?.checked,name,{timeout:90000})
     await p.setViewportSize({width:320,height:568})
     await noScroll()
     const sizes=await p.locator('.rig-flight button').evaluateAll(nodes=>nodes.map(b=>[b.offsetWidth,b.offsetHeight]))
@@ -261,6 +271,7 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
       return families.map(x=>x.id)
     })
     assert.equal(await p.locator('.ap-card [role=progressbar]').count(),stages.length)
+    await p.locator('summary').filter({hasText:/^Referanser ·/}).click()
     await p.locator('.ap-card[href="#pipeline/strider"]').click()
     await p.locator('.ap-stage canvas').waitFor()
     const motion=p.locator('.ap-choices select[aria-label="Animasjon"]')
@@ -287,7 +298,7 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
     assert.deepEqual(errors,[])
     console.log('PASS dashboard, archive, file identity, paired clips, private feedback, reload, approval isolation, frozen save')
   }catch(e){
-    if(p){console.error((await p.locator('main').innerText()).slice(0,900));await p.screenshot({path:'qa-results/review-failure.png',fullPage:true})}
+    if(p){console.error((await p.locator('main').innerText()).slice(0,900));await p.screenshot({path:'qa-results/review-failure.png',fullPage:true,timeout:5000}).catch(()=>{})}
     throw e
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

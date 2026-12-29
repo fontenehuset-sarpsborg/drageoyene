@@ -483,3 +483,35 @@ header{gap:8px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(s
 @keyframes studio-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){[data-sync="syncing"] .sync-busy{animation:none}}
 @media(max-width:360px){.brand img{width:30px;height:30px}.brand{gap:6px}.header-sync{gap:6px}}
+
+/* Studio on a phone. Keep the safe area opaque even when the page scrolls. */
+html{scroll-padding-block:calc(12px + env(safe-area-inset-top)) calc(80px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0 0 auto;z-index:44;height:env(safe-area-inset-top);background:var(--bg);pointer-events:none}
+main:is([data-page=oversikt],[data-page=pipeline]){gap:10px;padding-top:8px}
+header{display:flex;padding-block:calc(3px + env(safe-area-inset-top)) 3px}
+nav{z-index:40}nav a{position:relative}
+nav .tab-count{position:absolute;inset:1px 4% auto auto;background:#ffe092;color:#092843;box-shadow:0 0 0 2px #103451;min-height:20px;min-width:20px;font-size:12px;border:none;padding:1px 4px;border-radius:20px}
+nav .tab-count:before{content:"";position:absolute;inset:-6px}
+.processes{padding:0;background:transparent;border:0;box-shadow:none}
+.processes summary{padding:10px 0;color:var(--soft);font-size:.9rem;min-height:44px}
+.processes .ideas{padding-block:10px}
+.inbox-chip,.inbox a{display:grid;align-content:center;min-height:44px;text-decoration:none;overflow-wrap:anywhere}
+.inbox-chip{font-size:.82rem;font-weight:700;color:var(--gold)}
+.inbox{display:grid;gap:12px}
+.inbox section{display:grid;gap:6px;padding:12px 14px;border:1px solid #375e82;border-radius:16px;background:#113450}
+.inbox section a{color:var(--text)}.inbox small{color:var(--gold)}.inbox section button{justify-self:start;font-size:.86rem}
+@media(max-width:899px){header{position:relative;z-index:6}.tabs{top:env(safe-area-inset-top)}}
+body.viewing>nav{display:none}
+.tab-holder{position:relative;min-width:0}
+.tab-holder>a{height:100%}
+nav .tab-count{min-width:22px;min-height:22px;right:2px;top:2px}
+nav .tab-count:before{inset:-2px -2px -7px -9px}
+#main[data-page=oversikt]{padding-top:0;gap:4px}
+#main .processes{margin:0;padding:0;height:auto}
+#main .processes:not([open]){height:44px;overflow:hidden}
+/* Keep the middle of each tab and its icon separate from the event counter. */
+@media(max-width:410px){
+  nav .tab-count{right:1px;width:22px;min-height:24px;padding:0;font-size:11px;font-variant-numeric:tabular-nums}
+  nav .tab-count:before{inset:-2px -1px -6px}
+  nav .tab-holder:has(.tab-count) svg{transform:translateX(-5px)}
+}

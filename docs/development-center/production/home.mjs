@@ -18,11 +18,11 @@ const wyvernTrials=()=>el('div',{class:'rig-links'},
   el('a',{class:'rig-link',href:'#wyvern/horn'},glyph('assets'),el('span',{},el('strong',{},'Månesigd'),el('small',{},'Prøv Classic-horn på tre aldre'))))
 const growthTile=()=>tile('classic/vekst','Vekst 2.14','progression','Baby · Young · Adult')
 const back=()=>el('a',{class:'back',href:'#oversikt'},'‹ Oversikt')
-function item(m,d){
-  const value=reviewStatus(m,d),automatic=d.get(key(m))?.source==='ai'
+function item(m,d,known=true){
+  const value=reviewStatus(m,d)
   return el('a',{class:'rig-row',href:route(m)},portrait(m),
     el('span',{},el('strong',{},m.name),el('small',{},m.age+(m.variant==='base'?'':' · '+m.variant)+' · v'+m.version)),
-    tag(labels[value][0],automatic&&value==='ownerwait'?'Venter på deg':labels[value][1]),el('span',{'aria-hidden':true},'›'))
+    tag(labels[value][0],value==='ownerwait'&&!known?'Sist kjent':labels[value][1]),el('span',{'aria-hidden':true},'›'))
 }
 function hero(c,m){
   const elements=c.heading.includes('18 typer')&&c.heading.includes('Classic')
@@ -71,9 +71,10 @@ function queue(c,d,q,ws){
   const selected=Object.hasOwn(labels,filter)?filter:['ownerwait','pending','parked','changes','approved'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
   const items=c.current.filter(m=>reviewStatus(m,d)===selected)
   return [back(),el('h1',{},'Modeller til vurdering'),
+    el('div',{class:'actions'},el('a',{href:'#nytt?venter'},'Alle åpne vurderinger'),el('a',{href:'#nytt'},'Leveranser og svar')),
     !shareInfo(ws).known&&el('p',{class:'fine'},'Viser kjente modeller. Private eiersvar er ikke bekreftet nå. ',el('a',{href:'#lagring?koble'},'Sjekk deling')),
-    el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},name))),
-    items.length?el('div',{class:'rig-list'},items.map(m=>[item(m,d),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
+    el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},s==='ownerwait'&&!shareInfo(ws).known?'Til vurdering':name))),
+    items.length?el('div',{class:'rig-list'},items.map(m=>[item(m,d,shareInfo(ws).known),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
     el('a',{href:'#logg'},'Se tidligere vurderinger i loggen')]
 }
 let firstOverview=true

@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://*.data.tripo3d.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#071f40">
 <title>Dragon Isles Dev Studio</title>
-<meta name="studio-release" content="69e36298f25a5a67">
+<meta name="studio-release" content="58e89b11d1699257">
 <meta name="application-name" content="Dragon Isles Dev Studio">
 <meta name="apple-mobile-web-app-title" content="Dev Studio">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,18 +23,16 @@
 <link rel="stylesheet" href="production/classic.css">
 <link rel="stylesheet" href="production/families.css">
 <link rel="stylesheet" href="thoughts.css">
+<link rel="stylesheet" data-pipeline href="pipeline/board.css">
 <!-- modules -->
-<link rel="modulepreload" href="production/elements.mjs">
+<link rel="modulepreload" href="pipeline/board.mjs">
 <link rel="modulepreload" href="ui.mjs">
-<link rel="modulepreload" href="workspace.mjs">
-<link rel="modulepreload" href="production/element-balance.mjs">
-<link rel="modulepreload" href="production/type-catalog.mjs">
-<link rel="modulepreload" href="production/element-identities.mjs">
-<link rel="modulepreload" href="production/classic.mjs">
+<link rel="modulepreload" href="inbox.mjs">
 <link rel="modulepreload" href="studio.mjs">
 <link rel="modulepreload" href="drafts.mjs">
 <link rel="modulepreload" href="pipeline/deliveries.mjs">
 <link rel="modulepreload" href="production/family-plans.mjs">
+<link rel="modulepreload" href="workspace.mjs">
 <link rel="modulepreload" href="smart-sync.mjs">
 <link rel="modulepreload" href="production/registry.mjs">
 <link rel="modulepreload" href="approval.mjs">
@@ -51,15 +49,29 @@
 <link rel="modulepreload" href="live.mjs">
 <link rel="modulepreload" href="pipeline/phone-results.mjs">
 <link rel="modulepreload" href="pipeline/classic-proof.mjs">
+<link rel="modulepreload" href="pipeline/turnaround.mjs">
+<link rel="modulepreload" href="labs/approval-panel.mjs">
+<link rel="modulepreload" href="pipeline/model.mjs">
+<link rel="modulepreload" href="pipeline/gltf.mjs">
+<link rel="modulepreload" href="pipeline/milestones.mjs">
+<link rel="modulepreload" href="pipeline/stage.mjs">
+<link rel="modulepreload" href="assets.mjs">
+<link rel="modulepreload" href="pipeline/intake.mjs">
+<link rel="modulepreload" href="pipeline/validate.mjs">
+<link rel="modulepreload" href="pipeline/categories.mjs">
+<link rel="modulepreload" href="pipeline/history.mjs">
+<link rel="modulepreload" href="production/elements.mjs">
+<link rel="modulepreload" href="production/element-balance.mjs">
+<link rel="modulepreload" href="production/type-catalog.mjs">
+<link rel="modulepreload" href="production/element-identities.mjs">
+<link rel="modulepreload" href="production/classic.mjs">
 <link rel="modulepreload" href="build/classic-model.mjs">
 <link rel="modulepreload" href="production/classic-tabs.mjs">
 <link rel="modulepreload" href="production/types.mjs">
 <link rel="modulepreload" href="icons.mjs">
 <link rel="modulepreload" href="production/home.mjs">
 <link rel="modulepreload" href="queue.mjs">
-<link rel="modulepreload" href="assets.mjs">
 <link rel="modulepreload" href="labs/lab.mjs">
-<link rel="modulepreload" href="labs/approval-panel.mjs">
 <link rel="modulepreload" href="inspiration.mjs">
 <link rel="modulepreload" href="picked.mjs">
 <link rel="modulepreload" href="labs/brief-panel.mjs">
@@ -89,12 +101,11 @@
   </a>
 </header>
 <nav aria-label="Hoveddeler">
-  <a href="#oversikt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hjem</span></a>
-  <a href="#factory"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg><span>Drager</span></a>
-  <a href="#playground"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>Playground</span></a>
-  <a href="#vurdering"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01"/></svg><span>Vurder</span></a>
-  <a href="#mer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Mer</span></a>
-  <a href="#pipeline" class="wideonly"><span>Asset Pipeline</span></a>
+  <div class="tab-holder"><a href="#oversikt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hjem</span></a></div>
+  <div class="tab-holder"><a href="#pipeline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l8-4 8 4-8 4zM4 11l8 4 8-4M4 16l8 4 8-4"/></svg><span>Pipeline</span></a></div>
+  <div class="tab-holder"><a href="#creator"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>Creator</span></a></div>
+  <div class="tab-holder"><a href="#vurdering"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01"/></svg><span>Vurder</span></a></div>
+  <div class="tab-holder"><a href="#mer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Mer</span></a></div>
   <a href="#inspirasjon" class="wideonly"><span>Inspirasjon</span></a>
   <a href="#stil" class="wideonly"><span>Style DNA</span></a>
   <a href="#kontor" class="wideonly"><span>Kontoret</span></a>

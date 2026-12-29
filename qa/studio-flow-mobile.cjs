@@ -20,15 +20,33 @@ async function until(label,check){
 async function classicAndTypes(p,base,shot){
   const home=async()=>{
     await p.locator('main a[href="#oversikt"]').first().click()
-    await p.waitForSelector('main[data-page="oversikt"] .rig-hero')
+    await p.waitForSelector('main[data-page="oversikt"] .feature')
   }
   const capture=async name=>{
     assert.equal(await p.locator('main h1').count(),1)
     await shot(p,name)
   }
+  // Start a press before the first catalogue reaches the tab counters.
+  // A WebKit tap can be lost when the link is reparented mid-gesture.
+  let release
+  const gate=new Promise(done=>{release=done})
+  const assets='**/production/data/assets.json*'
+  await p.route(assets,async r=>{await gate;await r.continue()})
   await p.goto(base+'#oversikt')
-  await p.waitForSelector('.rig-hero')
+  await p.waitForSelector('.feature')
   await p.evaluate(()=>localStorage.setItem('vindfarerne-save-1','untouched'))
+  const more=p.locator('nav a[href="#mer"]')
+  const holder=await more.evaluateHandle(a=>a.parentElement)
+  const box=await more.boundingBox()
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2)
+  await p.mouse.down()
+  release()
+  await p.waitForFunction(async()=>(await import('./inbox.mjs')).entries().length>0)
+  await p.mouse.up()
+  assert.ok(await more.evaluate((a,old)=>a.parentElement===old,holder))
+  await holder.dispose()
+  await p.unroute(assets)
+  await p.click('main a[href="#arkiv"]')
   await p.locator('main a[href="#typer"]').first().click()
   const checks=p.locator('.type-card input[type=checkbox]')
   await p.waitForSelector('.type-card input[type=checkbox]:enabled')
@@ -100,6 +118,7 @@ async function classicAndTypes(p,base,shot){
     await classic.locator('.classic-tabs a[href="#classic/'+id+'"][aria-current=page]').waitFor()
     await classic.locator('.classic-source a[href="#lagring"]').waitFor()
   }
+  await p.click('nav a[href="#mer"]');await p.click('main a[href="#arkiv"]')
   await p.locator('main a[href="#classic/vekst"]').click()
   await active('vekst')
   assert.equal(await classic.locator('h1').innerText(),'Classic 2.14')
@@ -109,6 +128,7 @@ async function classicAndTypes(p,base,shot){
   assert.ok(targets.every(([w,h])=>w>=44&&h>=44))
   await capture('growth-local')
   await home()
+  await p.click('nav a[href="#mer"]');await p.click('main a[href="#arkiv"]')
   await p.locator('main a[href="#classic"]').first().click()
   await active('deler')
   const file=classic.locator('input[type=file][accept=".glb"]')
@@ -135,6 +155,7 @@ async function classicAndTypes(p,base,shot){
   await capture('classic-mismatch')
   await home()
   // Element planning is isolated from the shortlist, the game and model approval.
+  await p.click('nav a[href="#mer"]')
   await p.locator('main a[href="#elementer"]').first().click()
   const field=id=>p.locator('#ef-'+id)
   const pick=(id,v)=>field(id).selectOption(v)
@@ -314,6 +335,33 @@ async function growthLayout(p,base,shot){
   assert.ok(await p.locator('.classic-tabs').isVisible())
   await ctx.close()
 }
+// A second reply can arrive between pressing a counter and releasing it.
+async function replyCounter(p,base){
+  await p.addInitScript(()=>localStorage.setItem('di-inbox-files-v1','[]'))
+  await p.goto(base+'#oversikt')
+  await p.waitForSelector('.feature')
+  const reply=n=>p.evaluate(async n=>{
+    const ws=await (await import('./studio.mjs')).studio()
+    await ws.save('thought',{id:'thought-press-'+n,text:'Prøve',take:'Svar '+n,context:'oversikt',state:'review'})
+  },n)
+  const counter=p.locator('nav a[href="#mer"] + .tab-count')
+  await reply(1)
+  await counter.filter({hasText:'1'}).waitFor()
+  const target=await counter.evaluateHandle(b=>b.firstChild)
+  const {x,y,width,height}=await counter.boundingBox()
+  await p.mouse.move(x+width/2,y+height/2)
+  await p.mouse.down()
+  try{
+    await reply(2)
+    await counter.filter({hasText:'2'}).waitFor()
+  }finally{await p.mouse.up()}
+  await p.waitForURL(/#nytt\?svar&nye$/)
+  assert.ok(await counter.evaluate((b,t)=>b.firstChild===t,target))
+  await target.dispose()
+  await p.waitForFunction(()=>document.querySelectorAll('main [data-event]').length===2)
+  await p.close()
+}
+
 async function run(browser,base,width,height){
   const git=hub(),errors=[],contexts=[]
   const stamp=new Date().toISOString().slice(0,10).replaceAll('-','')
@@ -359,12 +407,14 @@ async function run(browser,base,width,height){
   const btn=(where,name)=>where.getByRole('button',{name,exact:true})
   const scope=(p,name)=>body(p).locator('.idea-scope button').filter({hasText:name})
   try{
+    if(width===320)await replyCounter(await open(false),base)
     await classicAndTypes(await open(false),base,shot)
     await growthLayout(await open(false),base,shot)
     const p=await open(false)
     await p.goto(base)
-    await p.waitForSelector('.rig-hero')
+    await p.waitForSelector('.feature')
     await shot(p,'home')
+    await p.click('.processes summary')
     const status=p.locator('.idea-focus a[href^="#lagring"]').first()
     await status.waitFor()
     console.log(width,'disconnected status y',await y(status))
@@ -415,6 +465,7 @@ async function run(browser,base,width,height){
 
     const a=await open(true)
     await a.goto(base)
+    await a.click('.processes summary')
     await a.getByText('Lagring feilet',{exact:true}).waitFor()
     const focus=a.locator('.idea-focus')
     assert.match(await focus.innerText(),/Avventer valg/)
@@ -425,8 +476,13 @@ async function run(browser,base,width,height){
     await focus.getByText('AI-kø · 0',{exact:true}).waitFor()
     await a.waitForSelector('.header-sync[data-sync="synced"]')
     assert.equal(await focus.locator('.flow-status').innerText(),'')
-    assert.doesNotMatch(await a.locator('main .syncbar').first().innerText(),/sist sjekket|synkronisert kl\./i)
-    assert.equal(await a.locator('.rig-concept').evaluate(e=>e.offsetWidth),56)
+    assert.equal(await a.locator('main .syncbar').count(),0)
+    // The catalogue may replace the snapshot while the sync indicator updates.
+    // Read the current frame and measure it in the same browser task.
+    await a.waitForFunction(()=>{
+      const width=document.querySelector('.feature .ap-sketch')?.offsetWidth
+      return width>=90&&width<=210
+    })
     const states=await a.evaluate(async()=>{
       const {headerSyncState}=await import('./studio.mjs')
       const now=1000000,base={connected:true,online:true,state:'done',now,at:now-300000}
@@ -439,7 +495,7 @@ async function run(browser,base,width,height){
     firstJob.sha=git.seedFile(agentPath,Buffer.from(JSON.stringify({...read(agentPath),step:'Tester uten estimat'})))
     await goto(a,'mer')
     await a.waitForSelector('main[data-page="mer"]')
-    await goto(a,'oversikt')
+    await goto(a,'oversikt');await a.click('.processes summary')
     await focus.locator('.idea-job.working progress:not([value])').waitFor()
     assert.equal(await focus.locator('.idea-job.waiting progress').count(),0)
     await shot(a,'jobs-indeterminate')
@@ -456,7 +512,7 @@ async function run(browser,base,width,height){
     }
     await save('Bare et notat',false)
     await save('Møllen lager mel',true)
-    await goto(a,'oversikt')
+    await goto(a,'oversikt');await a.click('.processes summary')
     await focus.getByText('AI-kø · –',{exact:true}).waitFor()
     assert.match(await focus.innerText(),/1 venter på deling/)
     assert.equal(queue().pending.length,0)

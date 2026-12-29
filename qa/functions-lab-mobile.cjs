@@ -16,6 +16,9 @@ const out=path.join(root,'qa-results')
     const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height},hasTouch:width<900,acceptDownloads:true}),page=await context.newPage()
     if(git)await context.route('https://api.github.com/**',git.serve)
     await quiet(context)
+    // WebKit sometimes omits the resource name from the error text.
+    page.on('console',m=>{if(m.type()==='error')console.error('Resource',m.location().url,'at',page.url(),m.text())})
+    page.on('requestfailed',r=>console.warn('Request failed',r.url(),r.failure()?.errorText,'at',page.url()))
     last=page;page.setDefaultTimeout(process.env.CI?90000:30000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&!/api\.github\.com|status of 409/.test(m.text())&&errors.push(m.text()));page.on('response',r=>r.status()>=400&&r.url().startsWith(origin)&&errors.push(r.status()+' '+r.url()))
     return {context,page}
   }
@@ -35,10 +38,12 @@ const out=path.join(root,'qa-results')
   try{
     for(const [width,height] of [[320,568],[568,320],[390,844],[1280,800]]){
       const git=hub(),{context,page}=await open(width,height,git),size=width+'x'+height
-      await page.goto(url);await page.waitForSelector('.quick')
+      await page.goto(url);await page.waitForSelector('.feature')
+      assert.equal(await page.locator('.archive-fight').count(),0)
+      await page.click('nav a[href="#mer"]');await page.click('main a[href="#arkiv"]')
       await page.evaluate(()=>{localStorage.setItem('windfarers-arena-v1','spillerens');localStorage.setItem('windfarers-bloodline-v2','spillerens')})
-      // One tap from the first screen to a running fight.
-      await page.click('.quick');await page.frameLocator('.fight iframe').locator('body[data-ready=true]').waitFor({timeout:60000})
+      // Quick Fight remains runnable in the archive.
+      await page.click('.archive-fight');await page.frameLocator('.fight iframe').locator('body[data-ready=true]').waitFor({timeout:60000})
       assert.match(await page.locator('.fightbar strong').innerText(),/Existing Combat/)
       const box=await page.locator('.fight iframe').boundingBox();assert.ok(box.height>height*.8&&box.width>=Math.min(width,1200)-1,JSON.stringify(box))
       await page.waitForTimeout(700);await page.screenshot({path:path.join(out,'lab-'+size+'-fight.png')})
@@ -75,7 +80,12 @@ const out=path.join(root,'qa-results')
       await page.setInputFiles('#nyefiler',[...files,{name:'nei.exe',mimeType:'x/y',buffer:Buffer.from('x')}]);await page.locator('.sheetbox').getByText('Merk 20 referanser').waitFor()
       await page.getByRole('checkbox',{name:'Visual Design'}).evaluate(e=>e.click());await page.locator('.sheetbox').getByRole('button',{name:'Bruk på alle 20'}).click()
       await page.waitForSelector('.sheetbox',{state:'detached'});assert.equal(await page.locator('.tile').count(),20);assert.match(await page.locator('.said').first().innerText(),/nei\.exe: filtypen støttes ikke/)
-      await page.getByRole('button',{name:'Velg flere'}).click();await page.locator('.tile').nth(0).click();await page.locator('.tile').nth(1).click();await page.getByRole('button',{name:'Sammenlign'}).click();assert.equal(await page.locator('.compare figure').count(),2);await page.getByRole('button',{name:'Lukk',exact:true}).click()
+      await page.getByRole('button',{name:'Velg flere'}).click();await page.locator('.tile').nth(0).click();await page.locator('.tile').nth(1).click();await page.getByRole('button',{name:'Sammenlign'}).click();assert.equal(await page.locator('.compare figure').count(),2)
+      // Wait for the originals, not the temporary thumbnails. Closing the
+      // dialog revokes the object URLs and can interrupt WebKit's decoder.
+      await page.waitForFunction(()=>document.querySelectorAll('.compare figure img[src^="blob:"]').length===2)
+      await page.locator('.compare figure img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())))
+      await page.getByRole('button',{name:'Lukk',exact:true}).click()
       await page.getByRole('button',{name:'Merk',exact:true}).click();await page.locator('.sheetbox').getByRole('checkbox',{name:'UI Layout'}).evaluate(e=>e.click());await page.locator('.sheetbox').getByRole('radio',{name:'Høy'}).check();await page.getByRole('button',{name:'Bruk på alle 2'}).click();await page.waitForSelector('.sheetbox',{state:'detached'})
       await page.getByText('Filtrer og sorter').click();await page.locator('.inline').getByRole('checkbox',{name:'UI Layout'}).evaluate(e=>e.click());assert.equal(await page.locator('.tile').count(),2)
       // The same picture again must not make a second copy.
@@ -88,6 +98,7 @@ const out=path.join(root,'qa-results')
       await page.locator('fieldset').filter({hasText:'Brukes i'}).getByRole('checkbox',{name:'UI & Interactions'}).evaluate(e=>e.click())
       await page.screenshot({path:path.join(out,'lab-'+size+'-reference.png')})
       await page.reload();await page.waitForSelector('.pinrow');assert.equal(await page.locator('.pinrow input').inputValue(),'Denne knappen');assert.equal(await page.getByLabel('Hva skal vi hente fra den?').inputValue(),'Avrundede kort')
+      await page.locator('.pinframe img').evaluate(img=>img.decode())
       await page.goto(url+'#lab/ui/inspiration');await page.waitForSelector('.tile');assert.equal(await page.locator('.tile').count(),1)
       // A brief carries the owner's words and limits.
       await page.goto(url+'#lab/combat/documentation/brief');await page.getByLabel('Hva skal lages eller forbedres?').fill('Ny plassering');await page.getByRole('button',{name:'Lag oppdrag',exact:true}).click();await page.waitForSelector('.brief:visible')
@@ -97,14 +108,33 @@ const out=path.join(root,'qa-results')
       await page.getByRole('button',{name:'Synkroniser nå'}).click();await page.getByText(/^Synkronisert\./).waitFor({timeout:30000});await page.getByText('Alt på denne enheten er delt.').waitFor()
       assert.equal([...git.files().keys()].filter(k=>k.startsWith('files/')).length,20);assert.ok(git.files().has('labs/combat.md'))
       const other=await open(390,844,git);await other.page.goto(url+'#inspirasjon');await other.page.getByText('Del med Claude, ChatGPT og andre enheter').click();await other.page.getByLabel('Navn på mappen').fill('test/refs');await other.page.getByLabel('Nøkkel',{exact:true}).fill('prøve');await other.page.getByRole('button',{name:'Koble til',exact:true}).click();await other.page.getByRole('button',{name:'Synkroniser nå'}).click()
+      await other.page.getByText(/^Synkronisert\./).waitFor({timeout:30000})
       await other.page.waitForFunction(()=>document.querySelectorAll('.tile').length===20,null,{timeout:30000}).catch(async()=>{await other.page.reload();await other.page.waitForSelector('.tile')});assert.equal(await other.page.locator('.tile').count(),20)
-      await other.page.locator('.tile').first().click();await other.page.waitForSelector('.pinframe img');await other.context.close()
+      await other.page.locator('.tile').first().click()
+      await other.page.locator('.pinframe img').waitFor({state:'visible'})
+      await other.page.locator('.pinframe img').evaluate(async img=>{
+        await img.decode()
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+      })
+      // The opened image may create a read receipt. Let the private test server
+      // finish pending writes before dropping its browser context.
+      const settled=async p=>{
+        await p.locator('.header-sync[data-sync="synced"]').waitFor()
+        await p.waitForFunction(async()=>{
+          const s=await import('./studio.mjs'),w=await s.studio()
+          return !s.syncInProgress()&&!w.pending(s.connection()?.repo)
+        })
+      }
+      await settled(other.page)
+      await other.page.waitForLoadState('networkidle')
+      await other.context.close()
       // One tap approves, one takes it back, and the log remembers both. Old addresses still work.
       await page.goto(url+'#lab/combat/approval');await page.waitForSelector('.journey');const c=page.locator('article').filter({hasText:'C · Alternative UI'}),steps=()=>c.locator('.journey .done span').allInnerTexts()
       await c.getByRole('button',{name:'Godkjenn',exact:true}).click();await c.getByRole('button',{name:'Klar for spillet'}).waitFor();assert.ok((await steps()).includes('Godkjent'));await page.screenshot({path:path.join(out,'lab-'+size+'-approval.png')})
       await c.getByRole('button',{name:'Angre'}).click();await page.locator('.sheetbox button.gold').click();await c.getByRole('button',{name:'Godkjenn',exact:true}).waitFor();assert.ok(!(await steps()).includes('Godkjent'));await c.getByRole('button',{name:'Godkjenn',exact:true}).click();await c.getByRole('button',{name:'Klar for spillet'}).waitFor()
+      await settled(page)
       const say=(n,title,more)=>({number:n,title,body:'Kort forklaring '+n+'.\n\n<img src=x onerror=alert(1)>',state:'closed',created_at:'2026-12-25T08:00:00Z',merged_at:'2026-12-25T09:00:00Z',head:{ref:'claude/x'},...more}),pulls=r=>r.fulfill({json:[say(21,'Rettet en feil i portalen'),say(22,'Forkastet',{merged_at:null}),say(23,'Noe nytt på vei',{merged_at:null,state:'open'})]})
-      await context.route('https://api.github.com/**/pulls?**',pulls);await page.goto(url+'#eier');await page.reload();await page.getByRole('heading',{name:'Logg',exact:true}).waitFor();await page.getByText('Rettet en feil i portalen').waitFor();await page.getByText('Under arbeid').waitFor();assert.equal(await page.getByText('Forkastet').count(),0);await page.getByText('Combat · C · Alternative UI: Godkjenning angret').waitFor()
+      await context.route('https://api.github.com/**/pulls?**',pulls);await page.goto(url+'#eier');await page.getByText('Rettet en feil i portalen').waitFor();await page.waitForLoadState('networkidle');await page.reload();await page.getByRole('heading',{name:'Logg',exact:true}).waitFor();await page.getByText('Rettet en feil i portalen').waitFor();await page.getByText('Under arbeid').waitFor();assert.equal(await page.getByText('Forkastet').count(),0);await page.getByText('Combat · C · Alternative UI: Godkjenning angret').waitFor()
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'the log is too wide');await page.screenshot({path:path.join(out,'lab-'+size+'-log.png')});await page.getByRole('radio',{name:'Portal og spill'}).evaluate(e=>e.click());assert.equal(await page.getByText('Godkjenning angret').count(),0);await context.unroute('https://api.github.com/**/pulls?**',pulls)
       assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('windfarers-arena-v1'),localStorage.getItem('windfarers-bloodline-v2')]),['spillerens','spillerens'])
       assert.deepEqual(errors,[]);await context.close();console.log('PASS',size)

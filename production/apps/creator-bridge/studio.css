@@ -134,7 +134,7 @@ button:where(.atlas-pages [aria-pressed="true"]) {
 .atlas-box button:active {
   background: #d3e6fb;
 }
-@media (max-height: 520px), (min-width: 900px) {
+@media (max-height: 520px) and (orientation: landscape), (min-width: 900px) {
   .fit-note {
     right: calc(var(--beside) + 75px);
   }
@@ -161,7 +161,7 @@ button:where(.atlas-pages [aria-pressed="true"]) {
 #app:has(.toast:not([hidden])) .fit-note {
   display: none;
 }
-@media (max-height: 520px), (min-width: 900px) {
+@media (max-height: 520px) and (orientation: landscape), (min-width: 900px) {
   #app:not(.wiping, .pairing):has(.parts-link) .toast:not(.low) {
     max-width: calc(100% - var(--beside) - 155px);
   }
@@ -207,4 +207,15 @@ button:where(.atlas-pages [aria-pressed="true"]) {
 }
 .atlas header button {
   padding: 0 12px;
+}
+
+/* The Studio tab bar shortens the embedded editor on small phones. */
+@media (orientation: landscape) and (max-height: 272px) {
+  .parts-link {
+    left: 82px;
+    width: 90px;
+    padding: 2px 6px;
+    line-height: 1.1;
+    justify-content: center;
+  }
 }
