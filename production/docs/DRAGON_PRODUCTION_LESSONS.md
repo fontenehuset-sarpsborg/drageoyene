@@ -105,6 +105,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 </details>
 
 <details>
+<summary>2026-12-29 · Virket · Mål strekk langs kragekanten på samme bevegelse før og etter en lokal vektendring. Test hvor mye plass et bukfeste har mot bakken gjennom hele klippet, også når huden har fri plass utover.</summary>
+<p>På Serpent Adult falt største kantstrekk i nysgjerrig positur fra 49,5 til 29,5 prosent etter justering av 110 vektsett. Kantene på øyelokkene inngår ikke i tallet. På 729 bilder ga 20 hudpunkter ingen nye hudtreff langs prøvestrålene. Et tenkt utstikk under buken på 1,4 prosent av modellengden ville likevel krysset bakken i 598 bilder. Ingen montert del ble prøvd.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Se samme svev med og uten del i profil og skrått. Mål om delen øker tiden foran øyet og kontroller deretter et bilde.</summary>
 <p>Ved vanlig størrelse dekket Håndskjold et målepunkt i profilen til Young i åtte ekstra stillinger av 59. Forfra og ved 45 grader fant vi ingen ekstra treff. Dette sier ikke at hele øyet forsvant.</p>
 </details>
