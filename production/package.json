@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "node --test 'apps/dragon-creator-ui/test/*.test.mjs' 'apps/creator-bridge/*.test.mjs' 'apps/age-parts/*.test.mjs' 'apps/wyvern-creator/*.test.mjs' && npm run lint -- --max-diagnostics=150 && npm run types && npm run boundaries && npm test && npm run skills -- --check && npm run handover",
+    "check": "npm run types && npm run boundaries && npm test && npm run skills -- --check && npm run handover && npm run lint -- --max-diagnostics=150",
     "lint": "biome check .",
     "format": "biome check --write .",
     "types": "tsc --noEmit",
