@@ -115,10 +115,11 @@ async function build(bytes, profile, textureBytes, files) {
   const loader = new GLTFLoader().register(localPictures)
   const data = await loader.parseAsync(bytes, '')
   const wyvern = profile.id.startsWith('wyvern-')
-  const mesh = data.scene.getObjectByName(wyvern ? 'Wyvern' : 'body')
+  const serpent = profile.id.startsWith('serpent-')
+  const mesh = data.scene.getObjectByName(serpent ? 'Serpent' : wyvern ? 'Wyvern' : 'body')
   const clips = wyvern ? data.animations.filter((clip) => clip.name !== 'wyvern') : data.animations
   let map = mesh.material.map
-  if (!map && textureBytes) {
+  if (!map && textureBytes && !serpent) {
     // A broken picture costs the colours, never the dragon.
     map = await picture(textureBytes).catch(() => null)
     if (map) map.colorSpace = T.SRGBColorSpace
@@ -252,6 +253,7 @@ export function assemble(scene, mesh, animations, profile, map = null, files = o
 
   // The Wyvern root is at floor level. Follow the chest for its moving shadow.
   const hips =
+    mesh.skeleton.bones.find((b) => b.name === 'Body18') ??
     mesh.skeleton.bones.find((b) => b.name.startsWith('hips')) ??
     mesh.skeleton.bones.find((b) => b.name === 'chest') ??
     mesh.skeleton.bones[0]
@@ -668,7 +670,7 @@ export function createStage(canvas, { reduced = false } = {}) {
           action.time = (action.getClip().duration * i) / 9
           mixer.update(0)
           pose(dragon)
-          if (dragon.profile.id.startsWith('wyvern-')) attachments(dragon, out, 14, i)
+          if (dragon.owner === 'wyvern' || dragon.owner === 'serpent') attachments(dragon, out, 14, i)
           for (let k = i % step; k < count; k += step) {
             mesh.getVertexPosition(k, v).applyMatrix4(mesh.matrixWorld)
             out.push(v.x, v.y, v.z)
@@ -705,7 +707,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       action.time = (action.getClip().duration * i) / 12
       d.mixer.update(0)
       pose(d)
-      if (d.profile.id.startsWith('wyvern-')) attachments(d, out, 9, i)
+      if (d.owner === 'wyvern' || d.owner === 'serpent') attachments(d, out, 9, i)
       for (let k = i % 9; k < count; k += 9) {
         d.mesh.getVertexPosition(k, v).applyMatrix4(d.mesh.matrixWorld)
         out.push(v.x, v.y, v.z)
@@ -755,7 +757,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     if (fade && !versus && old && old !== next && playing) {
       next.reset().setEffectiveWeight(1).play()
       next.crossFadeFrom(old, 0.22, false)
-      if (dragon.profile.id.startsWith('wyvern-')) fadingUntil = dragon.mixer.time + 0.22
+      if (dragon.owner === 'wyvern' || dragon.owner === 'serpent') fadingUntil = dragon.mixer.time + 0.22
     } else {
       dragon.mixer.stopAllAction()
       next.reset().setEffectiveWeight(1).play()
@@ -1124,6 +1126,8 @@ export function createStage(canvas, { reduced = false } = {}) {
     view.pitch = pitch
     drift = 0
   }
+  // The outer arc of the coil, both horns and the tip read together on this side.
+  const homeYaw = () => (dragon?.owner === 'serpent' ? 2.72 : home)
   const sideOf = (part) =>
     best[part] ?? (dragon && placesOf(dragon.profile.id).find((c) => c.id === part)?.view)
   /** Move in on one part, sized to fit. turn: also walk round to its best side. */
@@ -1134,7 +1138,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     if (!dragon || part === 'all' || !dragon.region.includes(part)) {
       view.zoom = 1
       aim = null
-      if (walked) face(home, 0.13)
+      if (walked) face(homeYaw(), 0.13)
       walked = false
       dirty = true
       return
@@ -1242,7 +1246,9 @@ export function createStage(canvas, { reduced = false } = {}) {
           unpose()
           dragon.mixer.stopAllAction()
         }
+        const changedSide = (next?.owner === 'serpent') !== (dragon?.owner === 'serpent')
         dragon = next || null
+        if (changedSide) face(homeYaw(), 0.13)
         contact.visible = !!dragon
         selected = null
         jump = true
@@ -1311,7 +1317,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       camera.updateProjectionMatrix()
       // Closer than the frame for movements, so small differences can be seen.
       const close = part && dragon.region.includes(part)
-      const { yaw, pitch } = (close && sideOf(part)) || { yaw: home, pitch: 0.13 }
+      const { yaw, pitch } = (close && sideOf(part)) || { yaw: homeYaw(), pitch: 0.13 }
       const near = fit(points(close ? part : null), yaw, pitch, fov, wide / high, {
         left: close ? -0.8 : -0.94,
         right: close ? 0.8 : 0.94,
@@ -1508,7 +1514,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       dirty = true
     },
     home() {
-      face(home, 0.13)
+      face(homeYaw(), 0.13)
       walked = false
       view.zoom = 1
       dirty = true

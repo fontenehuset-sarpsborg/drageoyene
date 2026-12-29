@@ -2,6 +2,7 @@
 // These exact review snapshots also work before a rig family is registered.
 // No owner decisions or private notes. A newer catalogue entry wins.
 import {plans} from '../production/family-plans.mjs'
+import {serpentRelease,versions} from './classic-proof.mjs'
 export const families=[...plans].sort((a,b)=>a.order-b.order)
 export const ages={baby:'Baby',young:'Young',adult:'Adult'}
 export const title=p=>p.id[0].toUpperCase()+p.id.slice(1)
@@ -23,11 +24,7 @@ const snapshots={
     baby:model('b577ed56ad785b3628f1414693ad375829d083353dc4dfbadfc0eb0d2e448d6a',1725284,11,'Havbris 2.1'),
     young:model('ad003233f1b8de297b193224832e08af4be284251c6fc8be0382865a27997170',1720340,11,'Havbris 2.1')
   },
-  serpent:{
-    adult:model('67debf0f5bb97f4c32e65f60a958a59110d3cc2cc5617f156f5b88046eaeaa09',1592196,11,'Coilback 1.0'),
-    baby:model('08e3efe4293336b83f3a90d5cb7c0c0187bf96ba6aa13b8cb63275e9f531610c',959868,11,'Coilback 1.0'),
-    young:model('ece63a7db42e04badd41c3f2803bd3c9e3cf35cab8a84d4879a74180f0fe6eba',1247944,11,'Coilback 1.0')
-  },
+  serpent:Object.fromEntries(serpentRelease.map(m=>[m.age,model(m.sha256,m.bytes,11,'Sjøkrone 1.0')])),
   sprite:{
     baby:model('845da55d62a8ed6357c2e98783a699e84e68efc489ba66443f150f8b87e4263e',2138640,0,'Grunnmodell'),
     adult:model('966e58ef37a7cf5c96db04b3d3ee82ef067dcd940725afb78d80ab8f9e4937f5',2130136,0,'Grunnmodell'),
@@ -60,9 +57,12 @@ const records={
     history:[[28,'Tre aldersmodeller med bærende vingearmer og bevegelig kjeve.'],[29,'Havbris 2.0 fikk elleve bevegelser og 72 former i alle aldre.'],[29,'I 2.1 følger øyelokkene huden. Kameraet gir vingene mer plass.'],[29,'Havbris i Dragon Creator med kroppsvalg, utstyr, effekter og seks egne spesialdeler.']]
   },
   serpent:{
-    focus:'Kjederigg, bevegelig krage og svømming',signature:2,base:72,otherFits:144,surface:3,checks:[true,false,false],
-    next:'Verifiser kjederiggen i fellesregisteret. Sjekk halsen ved bitt med teksturer.',
-    history:[[29,'Coilback 1.0 fikk tre kropper og elleve bevegelser per alder.'],[29,'72 former tilpasset tre aldre. Ingen gjennomskjæring i 2 178 testede kroppspositurer.'],[29,'Lokal kontroll bestått. Riggen venter på felles verifisering.']]
+    focus:'Bevegelig kjeve, krage, åling og svømming',signature:2,base:72,otherFits:144,surface:3,creator:3,checks:[true,false,true],
+    extraIds:['trident','cheeksails','weave','pennants','flankfin','keelpads'],
+    next:'Kjør mobiltesten med Sjøkrone på en fysisk telefon. Prøven måler åling, svømming og overgangen tilbake til bakken.',
+    history:[[29,'Coilback 1.0 hadde tre aldre, elleve bevegelser og 72 former. Den tidligere prøven er arkivert.'],
+      [29,'Sjøkrone 1.0 ble bygget fra bunnen av. Baby, Young og Adult har hver sin kropp og elleve bevegelser.'],
+      [29,'Dragon Creator har fått 72 nye grunnformer for alle tre aldre, seks egne spesialdeler, utstyr og effekter.']]
   },
   titan:{
     reference:true,next:'Kontroller feste mellom manke, rygg og vingefeste før videre arbeid.',
@@ -107,7 +107,7 @@ export function progress(p,catalogue,record=records[p.id]||{},mobile=false){
   const moves=models.reduce((sum,m)=>sum+Math.min(m.clips,11),0)
   const count=12*p.slots.length,base=record.base||0,fits=record.otherFits||0
   const checks=[...(record.checks||[])],extras=ideas[p.id]||Array.from({length:6},(_,i)=>'Del '+(i+1))
-  if(mobile&&['classic','wyvern'].includes(p.id)&&p.stages.every(age=>forStage(p.id,age,catalogue)?.file.sha256===snapshots[p.id][age].file.sha256))checks[1]=true
+  if(mobile&&Object.hasOwn(versions,p.id)&&p.stages.every(age=>forStage(p.id,age,catalogue)?.file.sha256===snapshots[p.id][age].file.sha256))checks[1]=true
   const completed=new Set(),names=extras.map((name,i)=>{
     const id=record.extraIds?.[i],done=!!id&&!completed.has(id)&&!record.baseIds?.includes(id)
     if(done)completed.add(id)

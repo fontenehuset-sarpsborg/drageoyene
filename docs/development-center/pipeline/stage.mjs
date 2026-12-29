@@ -7,6 +7,7 @@ import {github} from '../sync.mjs'
 import {verify,privateFile} from '../production/registry.mjs'
 import {inspector} from './intake.mjs'
 import {ages,title,forStage} from './milestones.mjs'
+import {testLabels} from './classic-proof.mjs'
 
 const actions=[
   ['Uttrykk',{idle:'Hvile',curious:'Nysgjerrig',startle:'Skvett',shift:'Vektskifte',flare:'Vis krage',gape:'Gap',neck:'Nakkebevegelse',tail:'Haleslag',sleep:'Søvn'}],
@@ -26,17 +27,6 @@ export function sketch(p,age,card=false){
   return el('div',{class:'ap-sketch'},frame)
 }
 
-// A serpent is modelled straight. Measure the actual resting coil before
-// fitting the camera. The mixer still owns every subsequent pose.
-function coil(source){
-  const pose=source.clips.find(c=>c.name==='idle')
-  for(const t of pose?.tracks||[]){
-    const [name,property]=t.name.split('.')
-    if(['quaternion','scale','position'].includes(property))source.root.getObjectByName(name)?.[property]?.fromArray(t.values)
-  }
-  source.root.updateMatrixWorld(true)
-}
-
 function controls(box,p,state){
   const clips=box.clips(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
   const row=el('div',{class:'ap-choices'})
@@ -53,8 +43,9 @@ function controls(box,p,state){
   if(clips.length){
     const select=el('select',{'aria-label':'Animasjon'})
     const remaining=new Set(clips)
+    const labels=p.id==='serpent'?testLabels(p.id):{}
     for(const [group,items] of actions){
-      const children=Object.entries(items).filter(([key])=>remaining.delete(key)).map(([key,name])=>el('option',{value:key},key==='walk'&&p.id==='serpent'?'Åle':name))
+      const children=Object.entries(items).filter(([key])=>remaining.delete(key)).map(([key,name])=>el('option',{value:key},labels[key]||name))
       if(children.length)select.append(el('optgroup',{label:group},children))
     }
     for(const name of remaining)select.append(el('option',{value:name},name))
@@ -126,7 +117,6 @@ export function preview(p,initial,request){
       if(!active())return
       opened=await reader.openModel(blob,'x.glb',new Map())
       if(!active())return
-      if(p.id==='serpent')coil(opened)
       const box=await inspector()
       if(!active())return
       owner=box

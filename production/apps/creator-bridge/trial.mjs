@@ -1,11 +1,11 @@
-import { measurement, passes, proof } from '../../../docs/development-center/pipeline/classic-proof.mjs'
+import { measurement, passes, proof, testLabels } from '../../../docs/development-center/pipeline/classic-proof.mjs'
 import { change, fresh } from '../dragon-creator-ui/drafts.mjs'
 import { el } from '../dragon-creator-ui/ui.mjs'
+import { serpentCrown, serpentTrial } from '../serpent-creator/index.mjs'
 import { wyvernCrown, wyvernTrial } from '../wyvern-creator/index.mjs'
 import { examples, specialSet } from './bridge.mjs'
 
 const next = () => new Promise((done) => requestAnimationFrame(done))
-const labels = { walk: 'Gange', flight: 'Flyging', landing: 'Landing og avgang' }
 const fps = (r) => Math.round((r.frames * 1000) / r.ms)
 const parts = {
   ...specialSet('classic'),
@@ -14,18 +14,46 @@ const parts = {
   'classic/armorlegs': 'none',
 }
 
+function setup(id) {
+  if (id === 'serpent-adult')
+    return {
+      name: 'Serpent',
+      family: 'serpent',
+      names: ['Serpent · effekter', 'SerpentSpecials', 'SerpentGear'],
+      required: serpentCrown,
+      outfit: serpentTrial,
+      description: 'Sjøkrone med seks spesialdeler, utstyr og effekt. Åling, svømming og retur til bakken',
+    }
+  if (id === 'wyvern-adult')
+    return {
+      name: 'Wyvern',
+      family: 'wyvern',
+      names: ['Wyvern · effekter', 'WyvernSpecials', 'WyvernGear', 'Fitted'],
+      required: wyvernCrown,
+      outfit: wyvernTrial,
+      description: 'Havbris med seks spesialdeler, utstyr og effekt. Gange, flyging og landing med avgang',
+    }
+  if (id === 'adult-parts')
+    return {
+      name: 'Classic',
+      family: 'classic',
+      names: ['Classic · effekter', 'Classic custom details'],
+      required: parts,
+      outfit: { ...examples[0].patch, ...parts },
+      description: 'Kronesett på Solvakt med utstyr og effekt. Gange, flyging og landing med avgang',
+    }
+}
+
 // Count rendered frames on the active canvas, excluding shader warmup. A PC can
 // rehearse the same sequence, but cannot supply a phone result.
-async function measure(stage, clip, modal, status, family) {
+async function measure(stage, clip, modal, status, config) {
   if (!stage.clips.includes(clip)) throw new Error('Klipp mangler')
   stage.play(clip)
   const { renderer, dragon, canvas } = stage.inspect()
   const { width, height } = canvas
-  const wyvern = family === 'wyvern'
-  const names = wyvern
-    ? ['Wyvern · effekter', 'WyvernSpecials', 'WyvernGear', 'Fitted']
-    : ['Classic · effekter', 'Classic custom details']
-  const required = Object.entries(wyvern ? wyvernCrown : parts)
+  const { family, names } = config
+  const labels = testLabels(family)
+  const required = Object.entries(config.required)
   const visible = (name) => dragon.scene.getObjectByName(name)?.visible
   const spans = []
   const start = await next()
@@ -42,7 +70,9 @@ async function measure(stage, clip, modal, status, family) {
       !modal.open ||
       document.hidden ||
       !stage.playing ||
-      (stage.clip !== clip && !(clip === 'landing' && stage.clip === 'takeoff')) ||
+      (stage.clip !== clip &&
+        !(clip === 'landing' && stage.clip === 'takeoff') &&
+        !(clip === 'settle' && stage.clip === 'rise')) ||
       renderer.getContext().isContextLost() ||
       !canvas.isConnected ||
       canvas.width !== width ||
@@ -83,10 +113,10 @@ async function measure(stage, clip, modal, status, family) {
 export function trial(app) {
   const stage = app.stage
   const id = stage?.profile?.id
-  const wyvern = id === 'wyvern-adult'
-  const family = wyvern ? 'wyvern' : 'classic'
-  const name = wyvern ? 'Wyvern' : 'Classic'
-  if ((!wyvern && id !== 'adult-parts') || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus) return
+  const config = setup(id)
+  if (!config || app.ui.pair || app.ui.sheet || app.ui.wipe || stage.versus) return
+  const { family, name, outfit, description } = config
+  const labels = testLabels(family)
   const modal = el('dialog', { className: 'atlas', 'aria-label': name + ' i bevegelse' })
   const close = el('button', { type: 'button', onclick: () => modal.close() }, 'Lukk')
   const status = el('p', { role: 'status' })
@@ -107,11 +137,11 @@ export function trial(app) {
     }
     document.addEventListener('visibilitychange', hide)
     try {
-      stage.set(change(fresh(id), wyvern ? wyvernTrial : { ...examples[0].patch, ...parts }))
+      stage.set(change(fresh(id), outfit))
       stage.clay(false)
       stage.home()
       stage.run(true)
-      for (const clip of Object.keys(labels)) clips.push(await measure(stage, clip, modal, status, family))
+      for (const clip of Object.keys(labels)) clips.push(await measure(stage, clip, modal, status, config))
     } catch {
       status.textContent = 'Målingen ble avbrutt. Hold vinduet åpent og prøv igjen.'
       if (modal.open) pane.append(button('Prøv igjen', run))
@@ -158,14 +188,7 @@ export function trial(app) {
     )
   }
   pane.append(
-    el(
-      'p',
-      {},
-      (wyvern
-        ? 'Havbris med seks spesialdeler, utstyr og effekt.'
-        : 'Kronesett på Solvakt med utstyr og effekt.') +
-        ' Gange, flyging og landing med avgang i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.',
-    ),
+    el('p', {}, description + ' i 12 sekunder hver. Hold siden åpen. Kladden din beholdes.'),
     el(
       'p',
       {},

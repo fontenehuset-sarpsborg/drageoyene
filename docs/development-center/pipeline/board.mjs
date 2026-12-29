@@ -1,7 +1,7 @@
 import {el,fill} from '../ui.mjs'
 import {readCatalogue} from '../production/registry.mjs'
 import {families,progress,title} from './milestones.mjs'
-import {proof,reportOf,versions} from './classic-proof.mjs'
+import {proof,reportOf,testLabels,versions} from './classic-proof.mjs'
 import {auto,phoneResult} from '../studio.mjs'
 import {preview,sketch} from './stage.mjs'
 
@@ -25,9 +25,9 @@ function card(r){
       el('span',{},extras+'/6 ekstra')))
 }
 
-function measurementPanel({row,status,connected}){
+function measurementPanel({row,status,connected},family){
   const date=new Date(row.at)
-  const names={walk:'Gange',flight:'Flyging',landing:'Landing og avgang'}
+  const names=testLabels(family)
   return el('section',{class:'ap-measure','aria-label':'Siste beståtte mobiltest'},
     el('div',{class:'ap-between'},el('strong',{},'Mobiltest bestått'),el('time',{datetime:date.toISOString()},
       date.toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))),
@@ -39,9 +39,10 @@ function measurementPanel({row,status,connected}){
 }
 function milestones(r,mobile,result){
   const family=r.p.id
-  const test=['classic','wyvern'].includes(family)?el('div',{class:'actions'},
+  const sets={classic:'Kronesett',wyvern:'Havbris',serpent:'Sjøkrone'}
+  const test=Object.hasOwn(versions,family)?el('div',{class:'actions'},
     el('a',{class:'button gold',href:'#creator?test='+family},mobile?'Gjenta mobiltest':'Start mobiltest'),
-    el('a',{class:'button',href:'#creator?set='+family},family==='classic'?'Prøv Kronesett':'Prøv Havbris')):null
+    el('a',{class:'button',href:'#creator?set='+family},'Prøv '+sets[family])):null
   const part=el('details',{class:'ap-more'},
     el('summary',{},'Seks spesialdeler · '+r.extras+'/6'),
     el('p',{class:'ap-muted'},'Seks egne former utover grunnbiblioteket. En farge, speiling eller ny alder gir ingen ekstra poeng.'),
@@ -52,7 +53,7 @@ function milestones(r,mobile,result){
       el('div',{class:'ap-between'},el('strong',{},s.label),el('span',{},s.value+'/'+s.max)),
       line(s.label,Math.round(s.points*100/s.weight)),
       el('small',{},s.weight+' poeng · '+s.detail))))
-  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},r.next),test),mobile&&result?.row?measurementPanel(result):null,steps,part]
+  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},r.next),test),mobile&&result?.row?measurementPanel(result,family):null,steps,part]
 }
 function timeline(r){
   const days=new Map()

@@ -42,11 +42,17 @@ const classic = ['adult-parts', 'adult', 'young', 'baby']
 const biggestBackup = 40 * 2 ** 20
 
 /** Joins the picture, the panel and the drafts. Returns handles for tests. */
-export async function start(root, { store, old, remember = shelf, studio = false, wyvern = false } = {}) {
-  const available = profiles.filter((p) => p.id.startsWith('wyvern-')).map((p) => p.id)
-  const preferred = wyvern
-    ? ['wyvern-adult', 'wyvern-young', 'wyvern-baby', ...classic]
-    : [...classic, ...available]
+export async function start(
+  root,
+  { store, old, remember = shelf, studio = false, wyvern = false, family = wyvern ? 'wyvern' : 'classic' } = {},
+) {
+  const belongs = (id) => (family === 'classic' ? classic.includes(id) : id.startsWith(family + '-'))
+  const available = profiles.filter((p) => !classic.includes(p.id)).map((p) => p.id)
+  const preferred = [...classic, ...available]
+  if (family !== 'classic') {
+    const first = available.filter(belongs).reverse()
+    preferred.splice(0, preferred.length, ...first, ...preferred.filter((id) => !belongs(id)))
+  }
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   let library = null
   const disk = store === undefined ? await browserStore((id) => library?.reread(id)) : store
@@ -638,7 +644,7 @@ export async function start(root, { store, old, remember = shelf, studio = false
     board.draw({
       ...ui,
       ages: profiles
-        .filter((p) => !studio || p.id.startsWith('wyvern-') === wyvern || has(p.id))
+        .filter((p) => !studio || belongs(p.id) || has(p.id))
         .map((p) => ({ id: p.id, name: ages[p.id]?.name ?? p.id, has: has(p.id) })),
       categories: cats(),
       draft: draft(),
