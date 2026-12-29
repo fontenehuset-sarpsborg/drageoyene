@@ -41,6 +41,7 @@ for (const [id, no, en] of [
     'Reproduce parallel exports in separate folders',
   ],
   ['interrupt-open-bite', 'Avbryt bittet med åpen kjeve', 'Interrupt a bite during the jaw animation'],
+  ['bite-at-game-size', 'Serpent bitt i 65 px', 'Full body bite at game size'],
   [
     'check-side-sight',
     'Vingehånden skjuler øyet i svev',

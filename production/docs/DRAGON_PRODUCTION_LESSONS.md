@@ -75,6 +75,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 </details>
 
 <details>
+<summary>2026-12-29 · Virket · Sammenlign bittet i nærbilde og i helfigur ved spillstørrelse før du øker kjevevinkelen.</summary>
+<p>På Serpent Adult J01 med 65 px høy figur var den største synlige tykkelsen av det mørke munnmaterialet i én loddrett bildesøyle ca. 0,97 px ved 12° i bilde 219 og 0,65 px ved 5° i bilde 245. Én kamerabane i Blender. Ingen fysisk mobiltest eller ny terskel.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Fallgruve · Se samme svev med og uten del i profil og skrått. Mål om delen øker tiden foran øyet og kontroller deretter et bilde.</summary>
 <p>Ved vanlig størrelse dekket Håndskjold et målepunkt i profilen til Young i åtte ekstra stillinger av 59. Forfra og ved 45 grader fant vi ingen ekstra treff. Dette sier ikke at hele øyet forsvant.</p>
 </details>
