@@ -1,0 +1,68 @@
+// Run with node --test qa/phone-results.test.mjs. No account or models needed.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {measurement,reportOf,versions} from '../docs/development-center/pipeline/classic-proof.mjs'
+import {prepareTests,pathFor} from '../docs/development-center/pipeline/phone-results.mjs'
+import {families,progress} from '../docs/development-center/pipeline/milestones.mjs'
+
+function sample(family,at=1000,frames=590){
+  return {...measurement(['walk','flight','landing'].map(clip=>
+    ({clip,ms:10000,frames,p95:19,worst:36,triangles:24000})),true,family),at}
+}
+const payload=(family,...reports)=>({schema:1,version:versions[family],family,reports})
+const plan=async(local,files={})=>{
+  const tree=[]
+  const head={files:new Map(Object.keys(files).map(n=>[pathFor(n),n]))}
+  const hub={blob:async id=>new Blob([typeof files[id]==='string'?files[id]:JSON.stringify(files[id])])}
+  const result=await prepareTests(head,hub,tree,async()=>local)
+  return {...result,tree}
+}
+test('Only confirmed, correctly scoped, numeric mobile evidence can be published',async()=>{
+  const valid=sample('classic')
+  const invalid=[sample('wyvern'),{...valid,phone:false},{...valid,at:Date.now()+60000},{...valid,clips:valid.clips.slice(0,2)}]
+  for(const patch of [{p95:35},{worst:151},{worst:'23'},{triangles:Infinity},{triangles:'1'},{frames:549},{ms:9999},{clip:'landing'}]){
+    const row=sample('classic')
+    Object.assign(row.clips[0],patch)
+    invalid.push(row)
+  }
+  assert.equal((await plan({classic:invalid})).tree.length,0)
+  const row=structuredClone(valid)
+  row.extra='private'
+  row.clips[1].extra='no'
+  const {tree}=await plan({classic:[row,row]})
+  assert.equal(tree.length,1)
+  assert.equal(tree[0].path,pathFor('classic'))
+  assert.deepEqual(JSON.parse(tree[0].content),payload('classic',valid))
+  assert.equal(reportOf(row,'wyvern'),null)
+})
+test('Two devices keep distinct reports and retries do not write again',async()=>{
+  const a=sample('wyvern'),b=sample('wyvern',1000,603),c=sample('wyvern',2000)
+  const {tree}=await plan({wyvern:[b,a]}, {wyvern:payload('wyvern',a,c)})
+  assert.equal(tree.length,1)
+  const remote=JSON.parse(tree[0].content)
+  assert.equal(remote.reports.length,3)
+  assert.deepEqual(remote.reports.at(-1),c)
+  const {tests,tree:again}=await plan({wyvern:[b,a]}, {wyvern:remote})
+  assert.equal(again.length,0)
+  assert.deepEqual(tests.wyvern.latest,c)
+})
+test('Unknown or damaged files are preserved and never unlock progress',async()=>{
+  const row=sample('classic'),good=payload('classic',row)
+  for(const file of ['broken',{}, {...good,schema:2},{...good,model:'other'},{...good,family:'wyvern'},
+    payload('classic',{...row,additional:1}),payload('classic',sample('wyvern'))]){
+    const {tests,tree,issues}=await plan({classic:[row],wyvern:[sample('wyvern')]},{classic:file})
+    assert.equal(issues,1)
+    assert.equal(tests.classic.blocked,true)
+    assert.ok(!tests.classic.latest)
+    assert.deepEqual(tree.map(t=>t.path),[pathFor('wyvern')])
+  }
+})
+test('An accepted phone test only completes the matching asset version',()=>{
+  for(const id of Object.keys(versions)){
+    const family=families.find(f=>f.id===id)
+    assert.equal(progress(family,null,undefined,false).percent,98)
+    assert.equal(progress(family,null,undefined,true).percent,100)
+    const current=[{architecture:id,variant:'base',stage:'adult',file:{sha256:'changed'},clips:Array.from({length:11},(_,i)=>({name:String(i)}))}]
+    assert.ok(progress(family,{current},undefined,true).percent<100)
+  }
+})
