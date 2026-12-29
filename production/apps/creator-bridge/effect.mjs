@@ -41,7 +41,7 @@ export const effectFeatures = [
     ],
   },
 ]
-export function attachEffects({ mesh, THREE: T }) {
+export function attachEffects({ mesh, THREE: T }, mountsForBody = null) {
   let fx = 'none',
     level,
     key,
@@ -87,7 +87,7 @@ export function attachEffects({ mesh, THREE: T }) {
  }`,
   })
   const sparks = new T.Points(g, m)
-  sparks.name = 'Classic · effekter'
+  sparks.name = mountsForBody?.name ?? 'Classic · effekter'
   sparks.visible = false
   sparks.frustumCulled = false
   sparks.renderOrder = 2
@@ -112,7 +112,7 @@ export function attachEffects({ mesh, THREE: T }) {
         v.tipWidth,
         v.ridgeWidth,
       ].join()
-      if (fx !== 'none' && (key !== mounts || origin !== mesh.geometry)) {
+      if (!mountsForBody && fx !== 'none' && (key !== mounts || origin !== mesh.geometry)) {
         indices = effectAnchors(mesh.geometry, v)
         origin = mesh.geometry
         key = mounts
@@ -122,7 +122,9 @@ export function attachEffects({ mesh, THREE: T }) {
       sparks.visible = fx !== 'none' && !clay
       if (!sparks.visible) return
       const [anchor, a, b] = presets[fx]
-      mesh.getVertexPosition(indices[anchor], base)
+      if (mountsForBody) mountsForBody.place(fx, base, other)
+      else mesh.getVertexPosition(indices[anchor], base)
+      const scale = mountsForBody?.scale ?? 1
       const k =
         level === 'strong'
           ? 1.35
@@ -131,9 +133,9 @@ export function attachEffects({ mesh, THREE: T }) {
             : (clip === 'flight' ? 0.9 : 0.72) + 0.15 * Math.sin(t * 2)
       const n = Math.round(17 * k)
       const size = mesh.matrixWorld.getMaxScaleOnAxis()
-      m.uniforms.ratio.value = height * camera.projectionMatrix.elements[5] * size * 0.5
+      m.uniforms.ratio.value = height * camera.projectionMatrix.elements[5] * size * scale * 0.5
       m.uniforms.form.value = { fire: 1, ice: 2, stars: 2, petals: 3, grove: 3, venom: 4, water: 4 }[fx] ?? 0
-      if (fx === 'electric') mesh.getVertexPosition(indices[10456], other)
+      if (!mountsForBody && fx === 'electric') mesh.getVertexPosition(indices[10456], other)
       c.set(a)
       light.set(b)
       for (let i = 0; i < n; i++) {
@@ -197,7 +199,7 @@ export function attachEffects({ mesh, THREE: T }) {
             s = 0.24 * (1 - q) + 0.05
             break
         }
-        const reach = fx === 'electric' ? 1 : k
+        const reach = fx === 'electric' ? 1 : k * scale
         pos.setXYZ(i, base.x + x * reach, base.y + y * reach, base.z + z * reach)
         o.copy(c).lerp(light, fx === 'fire' ? 1 - q : (i % 5) / 4)
         shade.setXYZ(i, o.r, o.g, o.b)

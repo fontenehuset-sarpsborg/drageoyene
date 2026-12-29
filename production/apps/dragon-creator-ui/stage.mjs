@@ -114,14 +114,16 @@ function openFiles(files = new Map(), told = () => {}) {
 async function build(bytes, profile, textureBytes, files) {
   const loader = new GLTFLoader().register(localPictures)
   const data = await loader.parseAsync(bytes, '')
-  const mesh = data.scene.getObjectByName('body')
+  const wyvern = profile.id.startsWith('wyvern-')
+  const mesh = data.scene.getObjectByName(wyvern ? 'Wyvern' : 'body')
+  const clips = wyvern ? data.animations.filter((clip) => clip.name !== 'wyvern') : data.animations
   let map = mesh.material.map
   if (!map && textureBytes) {
     // A broken picture costs the colours, never the dragon.
     map = await picture(textureBytes).catch(() => null)
     if (map) map.colorSpace = T.SRGBColorSpace
   }
-  return assemble(data.scene, mesh, data.animations, profile, map, files)
+  return assemble(data.scene, mesh, clips, profile, map, files)
 }
 
 /** What a dragon looks like on the screen depends on these choices, so what is measured does too. */
@@ -248,7 +250,11 @@ export function assemble(scene, mesh, animations, profile, map = null, files = o
   mesh.castShadow = true
   mesh.receiveShadow = true
 
-  const hips = mesh.skeleton.bones.find((b) => b.name.startsWith('hips')) ?? mesh.skeleton.bones[0]
+  // The Wyvern root is at floor level. Follow the chest for its moving shadow.
+  const hips =
+    mesh.skeleton.bones.find((b) => b.name.startsWith('hips')) ??
+    mesh.skeleton.bones.find((b) => b.name === 'chest') ??
+    mesh.skeleton.bones[0]
   const mixer = new T.AnimationMixer(scene)
   const actions = new Map(animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
 
@@ -348,6 +354,7 @@ export function assemble(scene, mesh, animations, profile, map = null, files = o
         material: mesh.material,
         controller,
         files: own,
+        actions,
         THREE: T,
       })
       d.added.push([m.id, part])
@@ -623,6 +630,20 @@ export function createStage(canvas, { reduced = false } = {}) {
   }
   // The frame for a movement is fixed: largest size, widest wings, longest
   // parts. A size change is then visible instead of being zoomed away.
+  // Havbris carries its adult wings on another skinned mesh. Sample it
+  // and any mounted parts in the same pose used to frame the body.
+  function attachments(d, out, step, phase = 0) {
+    const point = new T.Vector3()
+    d.scene.traverseVisible((item) => {
+      if (item === d.mesh || !item.isSkinnedMesh || item.skeleton !== d.mesh.skeleton) return
+      const count = item.geometry.attributes.position.count
+      const stride = Math.min(step, Math.max(1, Math.floor(count / 300)))
+      for (let k = phase % stride; k < count; k += stride) {
+        item.getVertexPosition(k, point).applyMatrix4(item.matrixWorld)
+        out.push(point.x, point.y, point.z)
+      }
+    })
+  }
   function frame(name, dragon) {
     const both = [name, follows[name]].filter((n) => n && dragon.actions.has(n))
     const all = both.map((n) => {
@@ -647,6 +668,7 @@ export function createStage(canvas, { reduced = false } = {}) {
           action.time = (action.getClip().duration * i) / 9
           mixer.update(0)
           pose(dragon)
+          if (dragon.profile.id.startsWith('wyvern-')) attachments(dragon, out, 14, i)
           for (let k = i % step; k < count; k += step) {
             mesh.getVertexPosition(k, v).applyMatrix4(mesh.matrixWorld)
             out.push(v.x, v.y, v.z)
@@ -683,6 +705,7 @@ export function createStage(canvas, { reduced = false } = {}) {
       action.time = (action.getClip().duration * i) / 12
       d.mixer.update(0)
       pose(d)
+      if (d.profile.id.startsWith('wyvern-')) attachments(d, out, 9, i)
       for (let k = i % 9; k < count; k += 9) {
         d.mesh.getVertexPosition(k, v).applyMatrix4(d.mesh.matrixWorld)
         out.push(v.x, v.y, v.z)
@@ -705,15 +728,34 @@ export function createStage(canvas, { reduced = false } = {}) {
     dirty = true
   }
 
+  // Measuring another clip rewinds the mixer. During a Wyvern crossfade,
+  // finish closing the jaw first and only keep the last requested motion.
+  let fadingUntil = 0
+  let queued = null
+  function play(name) {
+    if (!dragon || !dragon.actions.has(name)) return
+    if (playing && dragon.mixer.time < fadingUntil) {
+      queued = name === clip ? null : name
+      return
+    }
+    frame(name, dragon)
+    if (versus) frame(name, versus.dragon)
+    if (name !== clip) start(name)
+    reframe()
+  }
+
   function start(name, { fade = true, at = 0 } = {}) {
     const next = dragon.actions.get(name)
     if (!next) return
     const old = dragon.actions.get(clip)
+    queued = null
+    fadingUntil = 0
     clip = name
     unpose()
     if (fade && !versus && old && old !== next && playing) {
       next.reset().setEffectiveWeight(1).play()
       next.crossFadeFrom(old, 0.22, false)
+      if (dragon.profile.id.startsWith('wyvern-')) fadingUntil = dragon.mixer.time + 0.22
     } else {
       dragon.mixer.stopAllAction()
       next.reset().setEffectiveWeight(1).play()
@@ -910,7 +952,8 @@ export function createStage(canvas, { reduced = false } = {}) {
       const action = dragon.actions.get(clip)
       const before = action.time
       repose(dt)
-      if (action.time < before && follows[clip] && dragon.actions.has(follows[clip]))
+      if (queued && dragon.mixer.time >= fadingUntil) play(queued)
+      else if (action.time < before && follows[clip] && dragon.actions.has(follows[clip]))
         start(follows[clip], { fade: false })
       dirty = true
     }
@@ -1020,15 +1063,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     }
     // Saved portraits must include the tips of fitted crowns and fins.
     // Their skinned vertices are separate from the original body regions.
-    if (!part) {
-      for (const detail of dragon.mesh.children) {
-        if (!detail.visible || !detail.isSkinnedMesh || detail.skeleton !== dragon.mesh.skeleton) continue
-        for (let i = 0; i < detail.geometry.attributes.position.count; i++) {
-          detail.getVertexPosition(i, v).applyMatrix4(detail.matrixWorld)
-          out.push(v.x, v.y, v.z)
-        }
-      }
-    }
+    if (!part) attachments(dragon, out, 1)
     return out
   }
 
@@ -1428,24 +1463,22 @@ export function createStage(canvas, { reduced = false } = {}) {
     where(vertex) {
       return dragon && vertex >= 0 ? toScreen(place(vertex)) : null
     },
-    play(name) {
-      if (!dragon) return
-      // Measure first. Measuring borrows the mixer, and would cut a fade short.
-      frame(name, dragon)
-      if (versus) frame(name, versus.dragon)
-      if (name !== clip) start(name)
-      reframe()
-    },
+    play,
     rest(on) {
       resting = on
     },
     run(on) {
       playing = on
+      if (!on && queued) play(queued)
       if (dragon && !on) start(clip, { fade: false, at: dragon.actions.get(clip).time })
       dirty = true
     },
     seek(part) {
       if (!dragon) return
+      if (queued) {
+        start(queued, { fade: false })
+        reframe()
+      }
       const a = dragon.actions.get(clip)
       start(clip, { fade: false, at: clamp(part, 0, 0.9999) * a.getClip().duration })
     },
@@ -1550,6 +1583,16 @@ function drop(d) {
   d.mixer.uncacheRoot(d.scene)
   // A twin borrows its colours from the first figure.
   if (!d.twin) {
+    const fitted = d.scene.getObjectByName('Fitted')
+    if (fitted?.isSkinnedMesh) {
+      fitted.geometry.dispose()
+      if (fitted.material.map && fitted.material.map !== d.color?.map) {
+        fitted.material.map.image?.close?.()
+        fitted.material.map.dispose()
+      }
+      fitted.material.dispose()
+      if (fitted.skeleton !== d.mesh.skeleton) fitted.skeleton.dispose()
+    }
     d.color?.map?.image?.close?.()
     d.color?.map?.dispose()
     d.files.dispose()

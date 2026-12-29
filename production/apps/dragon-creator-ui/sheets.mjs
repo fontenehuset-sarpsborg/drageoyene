@@ -546,7 +546,7 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
         el(
           'div',
           { className: 'scroll' },
-          el('p', {}, 'Velg en Classic-pakke eller enkeltfiler. Filene åpnes på enheten.'),
+          el('p', {}, 'Velg en modellpakke eller enkeltfiler. Filene åpnes på enheten.'),
           el('div', { className: 'actions' }, chip('Velg filer', pickModels, fire)),
           s.ages.map((a) => el('p', {}, `${a.has ? '✓' : '–'} ${a.name}${a.has ? '' : ' mangler'}`)),
           s.extraFiles.map((x) =>

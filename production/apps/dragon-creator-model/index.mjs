@@ -12,7 +12,7 @@ const layouts = [
   ['d0807eed550cffe193ff8f6300f6dd91f99b4ba42a6e0de434c359fc00290c26', 'adult', 8050, 12776, 42],
   ['f5fd67eb27a7e27f7aadfd562f8e6681d5a55a66c44f047d972ea47b3d2051dd', 'adult-parts', 14007, 21106, 60],
 ]
-export const profiles = Object.freeze(
+const classicProfiles = Object.freeze(
   layouts.map(([sha256, id]) =>
     Object.freeze({
       id,
@@ -23,6 +23,25 @@ export const profiles = Object.freeze(
     }),
   ),
 )
+// The standalone Classic editor must keep its original profile contract.
+// Only the Studio entry point installs the additional verified Wyvern reader.
+export let profiles = classicProfiles
+export const wyvernProfiles = Object.freeze(
+  [
+    ['wyvern-baby', 'b577ed56ad785b3628f1414693ad375829d083353dc4dfbadfc0eb0d2e448d6a'],
+    ['wyvern-young', 'ad003233f1b8de297b193224832e08af4be284251c6fc8be0382865a27997170'],
+    ['wyvern-adult', 'a6a7e7b109864f4c1190fc63698b7c8dbafef85bb1f2e5e6699e0ec0773a6ba3'],
+  ].map(([id, sha256]) => Object.freeze({ id, sha256, controls: Object.freeze([]) })),
+)
+export function registerWyvernProfiles() {
+  if (profiles !== classicProfiles) throw new Error('Wyvern profiles already active')
+  const next = Object.freeze([...classicProfiles, ...wyvernProfiles])
+  profiles = next
+  return () => {
+    if (profiles === next) profiles = classicProfiles
+  }
+}
+
 export function defaults(id) {
   const profile = profiles.find((p) => p.id === id)
   if (!profile) throw new RangeError('Unknown model profile')
