@@ -1,9 +1,8 @@
 import {glyph,names as iconNames} from './icons.mjs'
 import {el,fill,head,state} from './ui.mjs'
 import {auto,shareInfo,studio,connection} from './studio.mjs'
-import {github} from './sync.mjs'
 import {foreground} from './live.mjs'
-import {fetchAgents} from './office/page.mjs'
+import {agentRecords} from './inbox.mjs'
 import {view,stateName,teams,front,since} from './office/status.mjs'
 
 const labels={note:'Notat',queued:'Merket for AI',review:'Venter på deg',question:'AI spør',confirmed:'Forståelse bekreftet'}
@@ -330,7 +329,7 @@ export function dashboard(onWaiting=()=>{}){
       const c=connection()
       if(!c){onWaiting(0);return fill(jobs)}
       try{
-        const {room,history}=view(await fetchAgents(github(c.repo,c.key)))
+        const {room,history}=view(await agentRecords(c,true))
         if(c!==connection())return
         const {top,total,waiting,failed}=front(teams([...room,...history.filter(a=>a.shown==='failed')].filter(a=>a.shown!=='done')))
         onWaiting(waiting+top.filter(a=>a.shown==='waiting').length)

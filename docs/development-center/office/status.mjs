@@ -23,7 +23,7 @@ export function clean(raw){
   if(!raw||typeof raw!=='object'||!validId(raw.id)||!Object.hasOwn(makers,raw.who)||!time(raw.updated))return null
   const task=line(raw.task,200)
   if(!task)return null
-  return {id:raw.id,who:raw.who,name:line(raw.name,30)||makers[raw.who],task,by:line(raw.by,40),model:line(raw.model,40),
+  return {id:raw.id,needsOwner:raw.state==='waiting'&&raw.needsOwner===true,who:raw.who,name:line(raw.name,30)||makers[raw.who],task,by:line(raw.by,40),model:line(raw.model,40),
     station:station(raw.station).id,state:states.includes(raw.state)?raw.state:'working',step:line(raw.step,200),
     started:new Date(time(raw.started)||time(raw.updated)).toISOString(),updated:new Date(time(raw.updated)).toISOString(),
     log:(Array.isArray(raw.log)?raw.log:[]).filter(l=>l&&time(l.at)&&line(l.text)).slice(-8).map(l=>({at:new Date(time(l.at)).toISOString(),text:line(l.text)}))}

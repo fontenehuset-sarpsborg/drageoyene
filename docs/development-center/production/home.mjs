@@ -1,3 +1,4 @@
+import {filtered,observe} from '../inbox.mjs'
 import {isClassic} from './classic-tabs.mjs'
 import {el,fill,tag} from '../ui.mjs'
 import {glyph} from '../icons.mjs'
@@ -68,13 +69,18 @@ function factory(c,d){
 }
 function queue(c,d,q,ws){
   const filter=q.get('vis')
-  const selected=Object.hasOwn(labels,filter)?filter:['ownerwait','pending','parked','changes','approved'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
-  const items=c.current.filter(m=>reviewStatus(m,d)===selected)
-  return [back(),el('h1',{},'Modeller til vurdering'),
+  const waiting=filtered(new URLSearchParams('venter'))
+  const selected=Object.hasOwn(labels,filter)?filter:waiting.length?'ownerwait':['ownerwait','pending','parked','changes','approved'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
+  const owner=selected==='ownerwait'
+  // Preserve the explicitly labelled last-known view when offline.
+  const items=owner&&shareInfo(ws).known?[]:c.current.filter(m=>reviewStatus(m,d)===selected)
+  const requests=owner?waiting.map(x=>x.m?.entry?item(x.m.entry,d):el('a',{class:'rig-link',href:x.href},
+    glyph('star'),el('span',{},el('strong',{},x.label),el('small',{},x.detail)))):[]
+  return [back(),el('h1',{},'Vurdering'),
     el('div',{class:'actions'},el('a',{href:'#nytt?venter'},'Alle åpne vurderinger'),el('a',{href:'#nytt'},'Leveranser og svar')),
     !shareInfo(ws).known&&el('p',{class:'fine'},'Viser kjente modeller. Private eiersvar er ikke bekreftet nå. ',el('a',{href:'#lagring?koble'},'Sjekk deling')),
     el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},s==='ownerwait'&&!shareInfo(ws).known?'Til vurdering':name))),
-    items.length?el('div',{class:'rig-list'},items.map(m=>[item(m,d,shareInfo(ws).known),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
+    items.length||requests.length?el('div',{class:'rig-list'},requests,items.map(m=>[item(m,d,shareInfo(ws).known),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
     el('a',{href:'#logg'},'Se tidligere vurderinger i loggen')]
 }
 let firstOverview=true
@@ -92,6 +98,7 @@ export function productionPage(mode,q){
         if(mine!==turn||!box.isConnected)return
         fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q,ws):overview(c,d,ws))
       }
+      if(mode==='review')observe(()=>void draw().catch(console.warn))
       await draw()
       const off=ws.watch(()=>{if(box.isConnected)draw().catch(()=>off())})
       let known=shareInfo(ws).known

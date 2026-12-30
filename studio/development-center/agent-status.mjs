@@ -2,7 +2,7 @@
 // private folder, commits it and sends it. Nothing else is touched.
 // Usage: node agent-status.mjs <private folder> --id <name-for-this-task> [--who claude|gpt]
 //   [--name Byggeren] [--station plan|research|code|art|test|review|rest] [--task "..."]
-//   [--step "..."] [--state working|waiting|done|failed] [--by "..."] [--model "..."] [--no-send]
+//   [--step "..."] [--state working|waiting|done|failed] [--needsOwner] [--by "..."] [--model "..."] [--no-send]
 // --who and --task are needed the first time. Write in Norwegian, and never a
 // key, an address or anything private: the owner reads it on the phone.
 import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync} from 'node:fs'
@@ -46,7 +46,7 @@ export function send(folder,file){
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const text={type:'string'}
-  const {values,positionals}=parseArgs({allowPositionals:true,options:{id:text,who:text,name:text,station:text,task:text,step:text,state:text,by:text,model:text,'no-send':{type:'boolean'}}})
+  const {values,positionals}=parseArgs({allowPositionals:true,options:{id:text,who:text,name:text,station:text,task:text,step:text,state:text,needsOwner:{type:'boolean'},by:text,model:text,'no-send':{type:'boolean'}}})
   const {'no-send':keep,...given}=values
   if(!positionals[0])throw Error('Give the path to the private folder first.')
   const {file}=report(positionals[0],given)
