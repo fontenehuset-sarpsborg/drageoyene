@@ -75,9 +75,10 @@ export function notificationPanel(ws){
     if(sub&&encode(sub.options.applicationServerKey)!==cfg.vapid){say('Senderen er endret. Slå av og på igjen.');return}
     if(Notification.permission==='denied'){say('Varsler er blokkert. Tillat dem i enhetens innstillinger.');return}
     const choice=(label,on)=>{const box=el('input',{type:'checkbox',checked:on});body.append(el('label',{style:'display:flex;align-items:center;min-height:44px;gap:8px'},box,label));return box}
-    const ideas=choice('Svar på kommentarer',saved?.ideas!==false)
-    const jobs=choice('Fullførte og mislykkede oppdrag',saved?.jobs!==false)
-    const models=choice('Modeller til vurdering',saved?.models!==false)
+    body.append(el('p',{},'Bare når noe venter på deg. Stille kl. 22–07, norsk tid.'))
+    const ideas=choice('Spørsmål og tolkninger du skal svare på',saved?.ideas!==false)
+    const jobs=choice('Agenter som trenger svaret ditt',saved?.jobs!==false)
+    const models=choice('Modeller og leveranser til vurdering',saved?.models!==false)
     const sender=cfg.cloud?'GitHub Actions sender varslene.':'Den lokale senderen må kjøre.'
     say((saved?(isShared(ws,id)?'Abonnementet er delt. ':'Abonnementet venter på synkronisering. '):'Ingen kommentar vises på låseskjermen. ')+sender)
     body.append(action(saved?'Lagre varselvalg':'Slå på pushvarsler',async()=>{

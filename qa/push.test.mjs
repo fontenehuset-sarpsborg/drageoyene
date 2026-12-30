@@ -28,8 +28,9 @@ test('Web Push seals subscriptions, authenticates and encrypts only a fixed cate
     const decipher=createDecipheriv('aes-128-gcm',derive('aes128gcm',16),derive('nonce',12))
     decipher.setAuthTag(body.subarray(-16))
     assert.equal(Buffer.concat([decipher.update(body.subarray(86,-16)),decipher.final()]).toString(),'ideas\x02')
+    assert.equal(headers.TTL,'300')
     return {ok:true}
-  })
+  },new Date('2026-12-30T12:00:00Z'))
   assert.ok(sent)
   for(const endpoint of ['http://web.push.apple.com/','https://evil.example/','https://web.push.apple.com:9000/']){
     await assert.rejects(deliver({...sub,endpoint},k,'ideas',()=>assert.fail()),/unknown push provider/)
@@ -37,29 +38,47 @@ test('Web Push seals subscriptions, authenticates and encrypts only a fixed cate
   await assert.rejects(deliver(sub,k,'private comment',()=>assert.fail()),/invalid input/)
 })
 
-test('Only selected events create a category',()=>{
-  const prefs={jobs:true,ideas:true}
-  for(const state of ['review','question'])assert.equal(category({state,type:'thought'},prefs),'ideas')
-  for(const state of ['done','failed'])assert.equal(category({state},prefs),state)
-  for(const state of ['working','waiting','idle','note','approved'])assert.ok(!category({state},prefs))
-  assert.ok(!category({type:'thought',state:'review'},{}))
-  assert.ok(!category({state:'failed'},{}))
-  assert.ok(!category({state:'done',deleted:true},prefs))
+test('only questions, current owner reviews and unexpired deliveries qualify',async()=>{
+  const {category,secondsLeft}=await import('../studio/development-center/push.mjs')
+  const prefs={jobs:true,ideas:true,models:true}
+  for(const state of ['review','question'])assert.equal(category({state,type:'thought',take:'Er dette riktig?'},prefs),'ideas')
+  for(const state of ['working','waiting','idle','note','approved','done','failed'])assert.ok(!category({state},prefs))
+  assert.equal(category({state:'waiting',needsOwner:true},prefs),'owner')
+  assert.ok(!category({state:'waiting',needsOwner:true},{}))
+  assert.ok(!category({state:'waiting',needsOwner:true,deleted:true},prefs))
+  assert.ok(!category({state:'question',type:'thought',take:' '},prefs))
+  assert.ok(!category({type:'thought',state:'review',take:'Svar'},{}))
+  const d={type:'delivery',state:'waiting',url:'https://files.data.tripo3d.com/example.glb'}
+  assert.equal(category(d,prefs),'delivery')
+  assert.ok(!category({...d,expires:'2020-01-01'},prefs))
+  assert.ok(!category({...d,state:'fetched'},prefs))
+  assert.ok(!category({kind:'model',state:'ready'},prefs))
+  for(const [at,seconds] of [['2026-12-30T05:59:59Z',0],['2026-12-30T06:00:00Z',300],
+    ['2026-12-30T20:59:48Z',12],['2026-12-30T21:00:00Z',0],['2026-07-02T19:59:59Z',1],
+    ['2026-07-02T20:00:00Z',0],['2026-07-02T05:00:00Z',300]])
+    assert.equal(secondsLeft(new Date(at)),seconds,at)
 })
 
-test('Worker shows fixed copy and only opens Studio routes',async()=>{
+test('the worker ignores late, unknown and completion pushes and opens only the owner queue',async()=>{
   const handlers={},scope='https://example.org/development-center/'
-  let shown,opened
+  let shown,opened,now='2026-12-30T11:00:00Z'
   const self={registration:{scope,showNotification:(title,opts)=>{shown=opts}},clients:{matchAll:async()=>[],openWindow:url=>opened=url},addEventListener:(name,fn)=>handlers[name]=fn}
-  runInNewContext(readFileSync(new URL('../docs/development-center/studio-sw.js',import.meta.url),'utf8'),{self,URL})
-  for(const kind of ['ideas','done','failed','https://example.org/evil']){
-    let done
+  runInNewContext(readFileSync(new URL('../docs/development-center/studio-sw.js',import.meta.url),'utf8'),
+    {self,URL,Date:class extends Date{constructor(){super(now)}}})
+  for(const kind of ['done','failed','test','https://example.org/evil','ideas','model','delivery','owner']){
+    let done;shown=null
     const waitUntil=p=>done=p
     handlers.push({data:{text:()=>kind},waitUntil})
-    assert.ok(!shown.body.includes('evil'))
+    if(!['ideas','model','delivery','owner'].includes(kind)){assert.equal(shown,null);continue}
+    assert.ok(shown.body&&!shown.body.includes('evil'))
     handlers.notificationclick({notification:{...shown,close(){}},waitUntil})
     await done
-    assert.equal(opened,scope+(kind==='ideas'?'#ideer?vis=svar':'#oversikt'))
+    assert.equal(opened,scope+'#nytt?venter')
+  }
+  for(now of ['2026-12-30T21:00:00Z','2026-07-02T04:59:59Z']){
+    shown=null
+    handlers.push({data:{text:()=>'owner'},waitUntil(){}})
+    assert.equal(shown,null)
   }
 })
 
@@ -87,4 +106,15 @@ test('one updating tab bypasses old validators, ordinary visits and the game sta
   await visit('./','new','navigate','later')
   await visit('app.mjs','later')
   assert.equal(requests.at(-1)[1],'no-cache')
+})
+
+test('local sender reads only open requests from the shared Studio queue',async()=>{
+  const {pendingKinds}=await import('../studio/development-center/push.mjs')
+  const row={id:'agent-help',task:'Trenger svar',state:'waiting',needsOwner:true,updated:new Date().toISOString(),who:'gpt'}
+  const source=new Map([['agents/question.json',row],['agents/colleague.json',{...row,id:'helper',needsOwner:false}],
+    ['workspace/thought/ask.json',{type:'thought',id:'ask',context:'oversikt',text:'Test',state:'question',take:'Svar?',updated:row.updated}]])
+  const kinds=async()=>(await pendingKinds(source,p=>source.get(p))).map(x=>x.kind).filter(k=>k!=='model').sort()
+  assert.deepEqual(await kinds(),['ideas','owner'])
+  row.state='done'
+  assert.deepEqual(await kinds(),['ideas'])
 })
