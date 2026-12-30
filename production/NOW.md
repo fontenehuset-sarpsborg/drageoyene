@@ -10,7 +10,7 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 ## Sist levert
 
-- [Produksjonskø](../docs/development-center/#produksjonsko) viser isolerte formprøver med versjonsbundne svar. Sjekk privat synk og fysisk mobil. Ingen montering.
+- [Produksjonskø](../docs/development-center/#produksjonsko) viser formprøver. Sjekk synk og mobil. Ingen montering.
 
 - [Blenderverksted](tools/station/README.md) kjører lokale formprøver. Linux og CPU testet. Prøv START på Windows og sjekk GPU og Codex. Ingen montering eller gjenbruk.
 
