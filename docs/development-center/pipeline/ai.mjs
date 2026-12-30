@@ -9,15 +9,18 @@ import {fileFacts,reportData} from './job.mjs'
 
 export function assetData(ws,a){
   const versions=versionsFor(ws,a.id),last=versions.at(-1),ids=new Set(versions.map(v=>v.id)),feedback=ws.all('feedback',f=>f.lab==='assets'&&ids.has(f.version)),jobs=ws.all('job',j=>j.asset===a.id)
+  const reuse=v=>!!v&&!a.archived&&journeyOf(ws,v.id,assetLab)?.scope==='reuse'&&
+    (!v.productionKey||a.productionId===v.productionKey.split('@')[0])&&
+    ['owner-approved','game-ready','integrated'].includes(statusOf(ws,v))
   const base=a.arch&&ws.all('asset',x=>x.id!==a.id&&x.arch===a.arch&&x.category==='architecture')[0]
   return {
     contract,kind:'dragon-isles-asset',id:a.id,title:quote(a.title,120),category:category(a.category).name,source:quote(a.source,40)||null,tags:a.tags.map(t=>quote(t,60)),
     architecture:a.arch?{id:a.arch,...(ws.get('arch-'+a.arch)?{data:'workspace/architecture/arch-'+a.arch+'.json'}:{read:'docs/development-center/ai/assets.json'}),...(base?{baseModel:base.id}:{})}:null,
     species:a.species||null,part:a.part||null,stage:a.age||null,ownerText:a.note?quote(a.note):null,
     current:last?.id||null,status:last?statusOf(ws,last):'none',
-    reuseApproved:!!last&&journeyOf(ws,last.id,assetLab)?.by?.record.scope!=='same'&&['owner-approved','game-ready','integrated'].includes(statusOf(ws,last)),
+    reuseApproved:reuse(last),
     improvements:last?advice(reportOf(ws,last)).map(t=>quote(t,300)):[],validation:last?reportData(reportOf(ws,last)):null,
-    versions:versions.slice(-12).map(v=>{const j=journeyOf(ws,v.id,assetLab);return {id:v.id,letter:v.letter,...(v.productionKey?{productionKey:quote(v.productionKey,140)}:{}),...(j?.by?.record?.context?{reviewPose:quote(j.by.record.context,260)}:{}),at:v.added.slice(0,10),change:quote(v.note,300),view:formatOf(v),file:fileFacts(mainFile(v)),parts:v.files.length-1,...(v.tripo?{tripo:v.tripo}:{}),status:statusOf(ws,v),validation:reportOf(ws,v)?.status||null,approval:j?.status||'none',...(j?.by?.record?.comment?{ownerSaid:quote(j.by.record.comment)}:{}),data:recordPath(v)}}),
+    versions:versions.slice(-12).map(v=>{const j=journeyOf(ws,v.id,assetLab);return {id:v.id,letter:v.letter,...(v.productionKey?{productionKey:quote(v.productionKey,140)}:{}),...(j?.by?.record?.context?{reviewPose:quote(j.by.record.context,260)}:{}),at:v.added.slice(0,10),change:quote(v.note,300),view:formatOf(v),file:fileFacts(mainFile(v)),parts:v.files.length-1,...(v.tripo?{tripo:v.tripo}:{}),status:statusOf(ws,v),validation:reportOf(ws,v)?.status||null,approval:j?.status||'none',reuseApproved:reuse(v),...(j?.by?.record?.comment?{ownerSaid:quote(j.by.record.comment)}:{}),data:recordPath(v)}}),
     ...(versions.length>12?{olderVersions:versions.length-12}:{}),
     evidence:evidence(ws).filter(e=>ids.has(e.version)).slice(0,8).map(evidenceData),
     references:a.refs.map(x=>ws.get(x)).filter(Boolean).slice(0,12).map(r=>({id:r.id,title:quote(r.title,80),use:r.categories,take:quote(r.take,200)||null,file:filePath(r.file),data:recordPath(r)})),

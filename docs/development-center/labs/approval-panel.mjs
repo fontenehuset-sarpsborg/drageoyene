@@ -41,17 +41,27 @@ export function approvalPanel(ws,lab,own={}){
         el('p',{},explain),context&&el('p',{class:'fine'},context),field(must?'Kommentar (må fylles ut)':'Kommentar (valgfri)',note),err,el('button',{type:'submit',class:'gold'},name))
     },{back:true})
   }
-  async function yes(v,to,b){
+  function permit(v,previous){
+    sheet('Kan brukes til nye ting',close=>{
+      const confirm=el('button',{type:'button',class:'gold',onclick:async()=>{
+        if(await yes(v,'approved',confirm,previous))close()
+      }},'Tillat gjenbruk')
+      return [el('p',{},title(v)),el('p',{},'Denne versjonen kan brukes som grunnlag for nye modeller, deler og teksturer. Kjøp, publisering og bruk i spillet må avtales separat.'),confirm]
+    },{back:true})
+  }
+  async function yes(v,to,b,previous){
     if(own.guard&&!own.guard()){said('Åpne riktig modell i 3D før du godkjenner.');return}
-    b.disabled=true;const j=journeyOf(ws,v.id,lab)
+    // The confirmation covers only what was visible when the sheet opened.
+    b.disabled=true;const j=previous||journeyOf(ws,v.id,lab)
+    const clears=[...j.stops||[],...previous?.limited||[]]
     try{
       const content=await contentHash(v)
       if(model&&(!ws.get(v.id)||content!==await contentHash(ws.get(v.id)))||own.guard&&!own.guard()||!b.isConnected){
         b.disabled=false;said('Modellen er endret. Åpne den på nytt før du svarer.');return
       }
-      await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:to,content,comment:'',clears:j.stops||[],...(model&&to==='approved'?{scope:'same'}:{})})
+      await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:to,content,comment:'',clears,...(model&&to==='approved'?{scope:previous?'reuse':'same',source:'studio'}:{})})
     }catch(e){b.disabled=false;throw e}
-    said(done[to]);await again()
+    await again();said(previous?'Valget er lagret.':done[to]);return true
   }
   async function test(v,b){
     b.disabled=true;b.textContent='Tester …'
@@ -78,7 +88,8 @@ export function approvalPanel(ws,lab,own={}){
           if(!model&&j.status==='none')say('Godkjenn','approved','gold')
           if(!model&&!own.reviewOnly&&j.status==='approved'&&!j.problem)say('Klar for spillet','ready')
           if(!model&&!own.reviewOnly&&j.status==='ready')say('Er i spillet','integrated')
-          if(j.status!=='none')put('Angre',()=>stop(v,'withdrawn','Angre','Svaret trekkes tilbake, og versjonen venter på deg igjen.'))
+          if(model&&j.scope==='same'&&j.limited.length)put('Kan brukes til nye ting',()=>permit(v,j))
+          if(j.status!=='none')put('Angre',()=>stop(v,'withdrawn','Angre',j.scope==='reuse'?'Både svaret og tillatelsen til gjenbruk trekkes tilbake.':'Svaret trekkes tilbake, og versjonen venter på deg igjen.'))
           else if(!model)put(own.no||'Avvis',()=>stop(v,'rejected',(own.no||'Avvis')+': '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','Skriv kort hvorfor, så vi lærer av det.'))
         }
       }
@@ -86,6 +97,7 @@ export function approvalPanel(ws,lab,own={}){
       const more=model?buttons.splice(3):[]
       const actions=el('div',{class:model?'model-response':''},
         model&&j.status==='none'&&el('p',{class:'fine'},'Ja gjelder bare videre arbeid på denne modellen. Velger du Vent, finner du den igjen under Vurder → Utsatt.'),
+        model&&j.scope&&el('p',{},j.scope==='reuse'?'Du har tillatt gjenbruk av denne versjonen.':'Ja gjelder bare arbeid på denne modellen.'),
         model&&j.status==='deferred'&&el('p',{},tag('planned','Utsatt'),' Arbeidet venter til du svarer.'),
         el('div',{class:'actions'},buttons))
       if(own.reviewOnly&&own.automatic&&j.status==='none'&&!j.stops?.length&&!j.problem)
@@ -95,7 +107,7 @@ export function approvalPanel(ws,lab,own={}){
         p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),shared(v),!model&&actions,more)
     }))
     const all=ws.all('approval',a=>a.lab===lab.id&&(!own.only||own.only({id:a.version})))
-    fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stepName(a.from)+' → '+stepName(a.to)),el('span',{},date(a.added)),a.context&&el('p',{class:'fine'},a.context),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
+    fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stepName(a.from)+' → '+(model&&a.to==='approved'?(a.scope==='reuse'&&a.source==='studio'?'Gjenbruk tillatt':'Samme modell'):stepName(a.to))),el('span',{},date(a.added)),a.context&&el('p',{class:'fine'},a.context),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
   }
   draw()
   // Another tab or a sync may have changed the picture.

@@ -111,13 +111,17 @@ export async function decisions(ws,models){
     // older «Endringer ønsket» that has been taken up again does not hide it.
     const undone=j.status==='none'&&!j.problem&&!!j.stops?.length&&out.get(key(m))?.source==='ai'&&out.get(key(m)).status==='approved'&&
       records.filter(r=>j.stops.includes(r.id)).sort((a,b)=>a.added.localeCompare(b.added)).at(-1)?.verdict==='withdrawn'
-    if(status)out.set(key(m),{source:'owner',status,...(j.by?.record.scope?{scope:j.by.record.scope}:{}),comment:j.by?.record.comment||'',...(undone?{undone}:{})})
+    if(status)out.set(key(m),{source:'owner',status,...(j.scope?{scope:j.scope,sha256:m.file.sha256}:{}),comment:j.by?.record.comment||'',...(undone?{undone}:{})})
   }
   return out
 }
 export const status=(m,d)=>d.get(key(m))?.status||'pending'
 // An independent AI review is not authorization to derive other assets.
-export const reuseGate=(m,d)=>d.get(key(m))?.source==='owner'&&status(m,d)==='approved'&&d.get(key(m)).scope!=='same'
+export function reuseGate(m,d){
+  const entry=d.get(key(m))
+  return entry?.source==='owner'&&entry.status==='approved'&&entry.scope==='reuse'&&
+    validHash(entry.sha256)&&entry.sha256===m.file?.sha256
+}
 export const reviewStatus=(m,d)=>d.get(key(m))?.undone||status(m,d)==='approved'&&d.get(key(m))?.source!=='owner'?'ownerwait':status(m,d)
 export async function verify(m,blob){
   if(!blob||blob.size!==m.file.bytes||await digest(blob)!==m.file.sha256)

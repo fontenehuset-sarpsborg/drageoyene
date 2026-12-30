@@ -125,9 +125,10 @@ test('foreground polling skips background, offline, repeated and concurrent requ
   live.stop();assert.equal(timer,null);clock+=50000;await live.tick();assert.equal(called,2)
 })
 test('an AI approval does not clear the owner gate, and the approval is version specific',()=>{
-  const m={id:'classic-adult-base',version:5},d=new Map([['classic-adult-base@5',{source:'ai',status:'approved'}]])
+  const m={id:'classic-adult-base',version:5,file:{sha256:'a'.repeat(64)}},d=new Map([['classic-adult-base@5',{source:'ai',status:'approved'}]])
   assert.equal(reuseGate(m,d),false);assert.equal(reviewStatus(m,d),'ownerwait')
-  d.set('classic-adult-base@5',{source:'owner',status:'approved'});assert.equal(reuseGate(m,d),true)
+  d.set('classic-adult-base@5',{source:'owner',status:'approved'});assert.equal(reuseGate(m,d),false)
+  d.set('classic-adult-base@5',{source:'owner',status:'approved',scope:'reuse',sha256:m.file.sha256});assert.equal(reuseGate(m,d),true)
   assert.equal(reuseGate({...m,version:6},d),false)
   d.set('classic-adult-base@5',{source:'owner',status:'changes'});assert.equal(reuseGate(m,d),false)
 })
