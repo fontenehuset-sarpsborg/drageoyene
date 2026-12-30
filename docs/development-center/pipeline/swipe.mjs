@@ -151,9 +151,14 @@ export function swipePage(family){
       }finally{pending=false}
       if(!page.isConnected)return
       if(undo!==undefined){
-        history.splice(undo,1)
+        const [reverted]=history.splice(undo,1)
+        // Restoring the old answer creates a new revision. Rebase only our own
+        // preceding edit, never an unrelated change received through sync.
+        const prior=history.findLast(h=>h.item.key===item.key)
+        if(prior&&prior.after.updated===reverted.before?.updated)prior.after=saved
         postponed=null;edit=null;list=false
-        drafts.set(item.key,before.note||'')
+        if(vote==='open')drafts.set(item.key,before.note||'')
+        else drafts.delete(item.key)
       }else{
         history.push({item,before,after:saved})
         drafts.delete(item.key)
