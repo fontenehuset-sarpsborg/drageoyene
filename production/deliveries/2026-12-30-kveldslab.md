@@ -1,0 +1,1 @@
+- [Kveldslab](KVELDSLAB.md) 30. desember. Test avl, modellidéer, bevegelse og prosjektkontroll på mobil under Mer.

@@ -10,6 +10,7 @@ Hentet ordrett fra NOW.md 30. desember 2026, da den ble kortet ned. Nyeste førs
 - [Sveip per alder](DEVELOPMENT_CENTER.md#sveip) 30. desember. Baby, Young og Adult får egne valg, grunner og kommentarer.
 - [Dev Studio, runde 3](DEVELOPMENT_CENTER.md) 30. desember. Se produksjonsplan, modellkort og fremdrift per arkitektur. Mech har kun voksne modeller.
 - [Modellgalleri](DEVELOPMENT_CENTER.md#modellgalleri) 30. desember. Velg arkitektur og åpne et Adult-kort for å se alle aldre, vurdere forslaget og sjekke produksjonssteg.
+- [Kveldslab](KVELDSLAB.md) 30. desember. Test avl, modellidéer, bevegelse og prosjektkontroll på mobil under Mer.
 <!-- deliveries:end -->
 
 - [Lokal Blender-kø](../tools/station/README.md) 30. desember. Seks formprøver og tre isolerte modellkontroller ga 27 bilder på CPU. Windows, GPU og lokal Codex-klient gjenstår.

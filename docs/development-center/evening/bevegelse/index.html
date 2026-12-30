@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Bevegelse · Dev Studio</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="../receive.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><h1>Hvor hopper det?</h1><p class="small num" id="counts"></p></header>
+<p id="status" role="status">Venter på målingene fra Dev Studio …</p>
+<div id="viewer" hidden>
+<div class="controls" id="top">
+<label>Modell<select id="model"></select></label>
+<label>Avbryt<select id="from"></select></label>
+<button id="flip" aria-label="Snu retningen" title="Snu retningen">⇄</button>
+<label>Gå rett til<select id="to"></select></label>
+</div>
+<div class="split">
+<figure>
+<div class="plot">
+<div class="spread">
+<div class="legend"><span class="mint"><i class="dot"></i> Før</span><span class="amber"><i class="box"></i> Etter</span></div>
+<div class="tabs"><button id="side" aria-pressed="true">Fra siden</button><button id="above" aria-pressed="false">Ovenfra</button></div>
+</div>
+<svg role="img" aria-label="To omriss av den valgte modellen. Linjen følger samme punkt gjennom byttet." viewBox="0 0 528 340" id="silhouette">
+<defs>
+<filter id="m"><feFlood flood-color="#79dfc0"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+<filter id="a"><feFlood flood-color="#ffbc70"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+</defs>
+<path id="floor" stroke="#375166" stroke-dasharray="4 4"/>
+<image id="before" width="528" height="340" filter="url(#m)" opacity=".74"/>
+<image id="after" width="528" height="340" filter="url(#a)" opacity=".70"/>
+<g id="points"></g>
+</svg>
+</div>
+<figcaption class="scrub">
+<div class="spread"><label for="phase" id="phaseLabel">Avbryt ved</label><output id="clock" for="phase"></output></div>
+<input type="range" value="0" min="0" max="20" step="1" id="phase" aria-labelledby="phaseLabel">
+<div class="spread small"><span>Start</span><span>Midtveis</span><span>Slutt</span></div>
+</figcaption>
+</figure>
+<article class="aside">
+<div aria-live="polite"><div class="tag">Største sprang ved byttet</div>
+<div class="big num" id="distance"></div>
+<p id="where" class="small"></p></div>
+<div>
+<div class="spread small"><span>Sprang gjennom klippet</span><span id="max"></span></div>
+<svg role="img" aria-label="Sprang ved hvert av de 21 avbruddene, fra start til slutt" id="trace" viewBox="0 0 320 68"></svg>
+</div>
+<div class="detail">
+<h3 id="adviceTitle"></h3>
+<p id="advice"></p>
+</div>
+<div class="actions">
+<button id="peak">Største sprang</button>
+<button id="finish">Ved slutten</button>
+<button id="reset">Verst på modellen</button>
+</div>
+</article>
+</div>
+<p class="small extra">Vi kutter brått til første bilde i neste klipp. Avstanden i 3D måles mot kroppens lengste mål i grunnstilling. En flytur kan gi over 100 %. Spilleren kan allerede ha mykere overganger.</p>
+
+<section id="jaw">
+<div class="split">
+<div>
+<div class="tag">Avbrutt bitt · <span id="jawName"></span></div>
+<h2>Hva skjer med kjeven?</h2>
+<p id="jawIntro"></p>
+<svg role="img" aria-label="Største kjevebevegelse i ett tidssteg for tre måter å spille av på" id="jawGraph" viewBox="0 0 360 118"></svg>
+<p class="small" id="jawExplain"></p>
+</div>
+<div class="aside">
+<h3>Prøv et mykere bytte</h3>
+<label>Simulerte steg per sekund<select id="rate"><option>30</option><option>48</option><option selected>60</option><option>120</option></select></label>
+<p>Hold den siste stillingen og la kjeven gli mot hvile i 0,20 sekunder. Kontroller deretter haken, innsiden av munnen og brystet sammen i spilleren.</p>
+<div class="actions"><button id="bite">Se bitt → hvile</button><button id="pickSerpent">Vis Serpent</button></div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="tag" id="skinLabel"></div>
+<h2>Hvor strekkes huden?</h2>
+<div class="split">
+<figure>
+<div class="plot">
+<div class="spread"><strong id="skinTitle"></strong><div class="tabs"><button id="skinAngle">Vis ovenfra</button></div></div>
+<svg role="img" aria-label="Stedet for den målte kanten eller et nytt treff mellom flater" id="skinFig" viewBox="0 0 528 340">
+<image id="skinPic" width="528" height="340" filter="url(#m)" opacity=".72"/>
+<g id="highlight"></g>
+</svg>
+</div>
+<figcaption class="scrub">
+<div class="spread"><label for="skinPhase">Tid i klippet</label><output id="skinClock" for="skinPhase"></output></div>
+<input type="range" id="skinPhase" min="0" max="20" step="1" value="0">
+<div class="spread small"><span>Start</span><span>Midtveis</span><span>Slutt</span></div>
+</figcaption>
+</figure>
+<article class="aside">
+<label>Se huden i<select id="skinClip"></select></label>
+<div><h3 class="amber" id="stretchTitle"></h3><p id="stretch" class="small"></p></div>
+<div class="detail"><h3 id="hitTitle"></h3><p id="hitText"></p></div>
+<div class="actions"><button id="skinPeak">Mest strekk</button><button id="skinHit">Flest nye treff</button><button id="skinAdult">Se voksen Wyvern</button></div>
+</article>
+</div>
+<p id="skinCaption" class="extra"></p>
+<details><summary>Se hvilke flater vi undersøkte</summary>
+<p id="skinScope"></p>
+<p>Et treff betyr at en kant stikker gjennom det indre av en trekant. Vi tester bare trekanter der alle hjørner hører til samme område etter sterkeste leddvekt. Festesømmer med blandet tilhørighet faller ut. Treff på kantene, i samme plan eller mellom prøver kan mangle. En vinge som er festet inne i kroppen kan gi mange treff uten synlig feil.</p>
+<p>«Nye» betyr at akkurat disse to trekantene ikke krysset hverandre i grunnstillingen. Når en kontakt flytter seg litt, kan trekantparene endre seg. Tallene sier ingenting om hvor dypt eller hvor synlig flaten går inn i kroppen. Undersøk treff i spilleren fra to vinkler.</p>
+<p id="skinProof"></p>
+</details>
+</section>
+<section>
+<div class="tag" id="tableName"></div>
+<h2>Alle bytter</h2>
+<div class="spread"><p>Velg et felt for å se det største spranget. Les fra raden til kolonnen. Dra sidelengs for å se flere klipp.</p><div class="legend small"><span>0 %</span><i class="key"></i><span id="scale"></span></div></div>
+<div class="tableWrap" role="region" aria-label="Alle bytter" tabindex="0"><table id="grid" aria-label="Største sprang per bytte, prosent av grunnmålet"></table></div>
+<p class="small">Tall i prosent, avrundet til nærmeste heltall. Like startstillinger kan gi like kolonner. Fargeskalaen følger valgt modell.</p>
+<p id="joinText"></p>
+</section>
+
+<section>
+<div class="tag">Bakkekontakt og endepunkter</div><h2>Inne i klippene</h2>
+<p>Høyde viser laveste punkt i forhold til gulvet ved Y = 0. Avvik viser hvor langt et punkt flytter seg fra første til siste bilde. For en løkke bør avviket ligge nær null. Avgang og landing skal ha ulike ender.</p>
+<div class="tableWrap" role="region" aria-label="Inne i klippene" tabindex="0"><table><thead><tr><th>Klipp</th><th>Varighet</th><th>Høyde</th><th>Lavest ved</th><th>Avvik</th></tr></thead><tbody id="clips"></tbody></table></div>
+<p id="feet" class="extra"></p>
+<details>
+<summary>Slik ble det målt</summary>
+<p id="file"></p>
+<p>Visningen bruker ferdige målinger fra kopier av modellene. Målingene omfatter alle trekantenes punkter etter at formnøkler og skjelett er lagt på, også når punktene er skjult. Samlesporet «wyvern» er utelatt.</p>
+<p id="proof"></p>
+<p>Vi har tatt 21 jevnt fordelte prøver fra 0 til 100 %. Hvert bytte sammenligner samme punkt før og etter. Det største utslaget gjelder ett punkt. Vi navngir leddet med høyest vekt der. Linjen kan se kortere ut i en flat visning. Omrissene har samme målestokk innenfor hver vinkel på én modell.</p>
+<p>Kjevetesten bruker lokal rotasjon, med minst 120 målinger per sekund for å finne størst vinkel fra starten av bittet. Vi sammenligner et kutt til hvile, et uavbrutt bitt og en tenkt utjevning mot hvile med myk start og slutt. Målingen omfatter selve byttet og minst 0,20 sekunder etterpå.</p>
+<p>For et stillestående bitt følger vi punkter styrt mest av hånd eller tær, innenfor ±0,5 % av grunnmålet fra gulvet gjennom alle prøvene. Vi måler største vannrette flytting fra første bilde. Dette kan skyldes både glidning og at huden endrer form.</p>
+<p>Vi kan gå glipp av raske bevegelser mellom prøvene. Gangfart i verden, ekstra ansiktslag, telefonens ytelse og hvilke bytter en spiller tillater ligger utenfor målingen. Resultatene er til feilsøking og gir ingen godkjenning.</p>
+</details>
+</section>
+</div>
+</main>
+</body>
+</html>

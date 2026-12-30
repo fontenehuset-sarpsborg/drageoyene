@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1520">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Avlsforsøk · Dev Studio</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="results.js"></script>
+<script defer src="screen.js"></script>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Avlsforsøk · Simulerte spillere</div>
+  <h1>Veien til 1 000 arter</h1>
+  <p>Samme spillere, fire avlsplaner. Se hvordan ventetid og valg av foreldre påvirker samlingen.</p>
+  <nav aria-label="Hopp til">
+    <a href="#parents">Prøv et par</a><a href="#setup">Innstillinger</a><a href="#plans">Sammenlign</a>
+  </nav>
+</header>
+<main>
+<noscript>Slå på JavaScript for å bruke den lokale simulatoren.</noscript>
+<div class="top">
+  <section id="graph" class="panel graph" aria-label="Samling over tid">
+    <div class="head"><h2>Samling over tid</h2><span class="tag" id="activeRule"></span></div>
+    <div class="profiles" id="profiles" role="group" aria-label="Velg besøksrytme"></div>
+    <p id="headline" aria-live="polite"></p>
+    <p class="hint" id="spread"></p>
+    <div id="plot"></div>
+    <div class="tracker">
+      <div><label for="cursor" id="day"></label><output id="sample" for="cursor"></output></div>
+      <input type="range" id="cursor" min="0" max="63" value="14" aria-label="Les av en dag i figuren">
+    </div>
+    <p class="hint">Linjene viser medianen. Fargefeltet dekker de midterste 80 % i valgt gruppe. Dra for å lese av.</p>
+  </section>
+  <aside id="setup" class="panel">
+    <label for="rule" class="eyebrow">Avlsplan</label>
+    <select id="rule" aria-label="Avlsplan"></select>
+    <p class="hint" id="mechanic"></p>
+    <div id="settings">
+      <div id="sliders"></div>
+      <details><summary>Flere innstillinger</summary>
+        <div class="parameters">
+          <label>År<select name="years" id="years"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
+          <label>Spillere per gruppe<select name="players" id="players"><option>500</option><option>5000</option><option>35000</option></select></label>
+        </div>
+        <label>Frø for gjentakelse<input required type="number" name="seed" id="seed" inputmode="numeric" min="0" max="4294967295"></label>
+      </details>
+      <div class="actions">
+        <button id="run" class="primary" type="button">Kjør forsøk</button>
+        <button class="text" type="button" id="reset">Nullstill</button>
+      </div>
+    </div>
+    <p class="hint" id="status" role="status"></p>
+    <a href="#graph">Vis grafen ↑</a>
+  </aside>
+</div>
+<section id="plans" class="panel comparisons">
+  <div class="head"><h2>Hva koster et ekstra egg?</h2><button class="text" type="button" id="save">Last ned tall ↓</button></div>
+  <p id="finding"></p>
+  <p class="hint" id="conditions"></p>
+  <div id="comparisons" class="tablebox"></div>
+  <p class="hint" id="tableHelp"></p>
+  <details><summary id="advance">Se delmål og usikkerhet</summary>
+    <div id="milestones" class="tablebox"></div>
+    <p class="hint">Dagene gjelder hele gruppen. Streker betyr at for få nådde målet innen fristen. 95 % Wilson-intervall viser usikkerhet i den simulerte andelen, gitt forutsetningene.</p>
+  </details>
+</section>
+<section id="parents">
+  <div class="eyebrow">Arv i praksis</div>
+  <h2>Hvilke foreldre trengs?</h2>
+  <p>Her er hver art én fast kombinasjon. A gir elementet, B gir kroppslinjen. Velg et mål eller prøv ditt eget par.</p>
+  <div class="genes">
+    <article class="panel">
+      <div class="head"><h3>Finn en art</h3><span class="tag" id="target"></span></div>
+      <div class="triple">
+        <label>Element<select id="element"></select></label>
+        <label>Kroppslinje<select id="line"></select></label>
+        <label>Trekk<select id="trait"></select></label>
+      </div>
+      <label for="routeRule">Avlsplan</label>
+      <select id="routeRule"></select>
+      <div id="route" aria-live="polite"></div>
+      <button type="button" id="loadPair" class="secondary">Prøv det siste paret</button>
+    </article>
+    <article class="panel">
+      <div class="head"><h3>Prøv et par</h3><button id="swap" class="text" type="button">Bytt A og B ⇄</button></div>
+      <div class="parameters">
+        <label>A · artsnummer<input type="number" inputmode="numeric" id="left" min="1" max="1000" required></label>
+        <label>B · artsnummer<input type="number" inputmode="numeric" id="right" min="1" max="1000" required></label>
+      </div>
+      <div id="preview"></div>
+      <div id="egg" aria-live="polite"></div>
+    </article>
+  </div>
+  <div class="panel proof">
+    <div class="head"><h3>Kan alle nås?</h3><span class="tag" id="reachable"></span></div>
+    <div id="depth"></div>
+    <p id="proofText"></p>
+  </div>
+</section>
+<footer>
+  <details>
+    <summary>Hva har vi antatt?</summary>
+    <p>Dette er et regneforsøk med fiktive arter og besøk. Spillreglene er åpne. Ingen kjøp, energi, tilfeldig sjeldenhet eller styrke inngår. Hver art teller én gang, uansett alder. Alle starter med ti voksne.</p>
+    <p>Vi teller en art ved innsamling. Egg blir klare etter valgt tid og hentes på neste besøk. Vekst til voksen går deretter av seg selv. Foreldre kan bare bruke ett reir per runde. Spillerne beholder alle arter. Det er ingen kostnad ved å ta vare på dem.</p>
+    <p>Først hentes 90 arter med trekk fra A og så 90 med trekk fra B. Siste gruppe venter på at alle nødvendige foreldre fra én tidligere gruppe blir voksne. Hele gruppen starter samtidig. Det kan finnes raskere planer.</p>
+    <p>Mandag ved start spiller alle. Deretter er det mulighet for besøk hver lørdag og søndag, hver dag eller hver tolvte time. Hvert besøk kan falle bort uavhengig av andre. Ingen slutter permanent. Samme besøk brukes for alle avlsplanene per spiller. Ett år er 365 dager.</p>
+    <p>Spredning og intervaller gjelder bare fravær i denne modellen. Vi vet ikke hvor ofte ekte spillere vil komme tilbake, bytte strategi, trenge hjelp eller miste interessen. Sammenlign retningen på forskjellene før du vurderer dagtallene.</p>
+    <p>Artsnummeret er 1 pluss 100 ganger elementet, 10 ganger kroppslinjen og verdien til trekket. Hvert valg har en verdi fra 0 til 9. Tallene er plassholdere.</p>
+    <p>Grafen viser dag 0, 7 og 14, hver 30. dag, årsskiftene og siste dag i forsøket. I nedlastingen har hver rad i «series» dag, nedre grense (P10), median og øvre grense (P90). «milestones» viser delmålene. Samme innstillinger og frø gir samme resultat.</p>
+  </details>
+  <div class="head"><span>Forsøk med syntetiske data · ingen spillendringer</span><a href="#graph">Til grafen ↑</a></div>
+</footer>
+</main>
+</body>
+</html>

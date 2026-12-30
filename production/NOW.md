@@ -10,6 +10,8 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 ## Sist levert
 
+- [Kveldslab](docs/KVELDSLAB.md) samler fire mobiltester under Mer.
+
 - [Sveip](../docs/development-center/#pipeline?sveip) per alder eller for hele kortet. [Modellgalleriet](docs/DEVELOPMENT_CENTER.md#modellgalleri) viser Adult. Vurder forslagene før 3D.
 
 - [Blenderverksted](tools/station/README.md) kjører lokale formprøver. Linux og CPU testet. Prøv START på Windows og sjekk GPU og Codex. Ingen montering eller gjenbruk.
@@ -30,7 +32,7 @@ Flere åpne punkter for Classic, Wyvern og arkitekturene står i [DELIVERIES](do
 
 ## Venter på eieren
 
-Dette er åpne spørsmål som ikke stanser modellarbeidet.
+Spørsmål som ikke stanser modellarbeidet.
 1. «Mål ytelsen» i Playground på egen telefon.
 2. Hvilket Tripo-abonnement som gjaldt 25. desember 2026.
 3. Svar på de fem spørsmålene i [GAME_VISION](docs/GAME_VISION.md).
