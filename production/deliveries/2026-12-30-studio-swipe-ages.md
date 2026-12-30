@@ -1,0 +1,1 @@
+- [Sveip per alder](DEVELOPMENT_CENTER.md#sveip) 30. desember. Baby, Young og Adult får egne valg, grunner og kommentarer.

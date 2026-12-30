@@ -3,13 +3,15 @@ import {studio,syncBar} from '../studio.mjs'
 import {ages,title,families} from './milestones.mjs'
 import {crop} from './plan-gallery.mjs'
 import {checkedView} from './turnaround.mjs'
-import {votes,reasons,sets,deck,preferences,recordVote,summary,why} from './swipe-data.mjs'
+import {votes,reasons,sets,deck,preferences,recordVote,summary,why,scopeLabel} from './swipe-data.mjs'
 
 const button=(label,onclick,props={})=>el('button',{type:'button',onclick,...props},label)
 const row=(name,...children)=>el('div',{class:'sw-'+name},...children)
 const picker=(label,options,value,onpick)=>el('select',{'aria-label':label,onchange:e=>onpick(e.target.value)},
   options.map(([key,name])=>el('option',{value:key,selected:key===value},name)))
 const rated=r=>r&&['like','change'].includes(r.vote)
+const icons={change:'×',later:'◷',like:'♥'}
+const scope=item=>scopeLabel(item.r,item.age)
 
 // A vertical pan belongs to the page. A short or cancelled drag always returns the card.
 function dragCard(card,badge,choose){
@@ -49,10 +51,10 @@ function dragCard(card,badge,choose){
   },true)
 }
 
-function artwork(ws,item,age,choose,select){
+function artwork(ws,item,preview,choose,select,status){
   const {thumb,panels,heading}=item
   const stages=Object.keys(ages).filter(k=>panels[k])
-  const shown=stages.length===1?stages[0]:age
+  const shown=stages.length===1?stages[0]:item.age||preview
   const image=a=>crop(thumb,panels[a],heading+' · '+ages[a])
   const zoom=()=>{
     const img=el('img',{class:'sw-sheet',src:thumb,alt:heading})
@@ -80,20 +82,26 @@ function artwork(ws,item,age,choose,select){
   const picture=button([...(shown==='all'?stages.map(image):[image(shown)]),badge],zoom,
     {class:'sw-art','aria-label':'Forstørr hele forslaget'})
   dragCard(picture,badge,choose)
-  const tabs=stages.length===1?el('small',{},'Kun Adult'):[...stages,'all'].map(a=>
-    button(ages[a]||'Alle tre',()=>select(a),{'aria-pressed':shown===a}))
+  const tabs=stages.length===1?el('small',{},'Kun Adult'):(item.age?stages:[...stages,'all']).map(a=>{
+    const vote=item.age&&status(a)
+    const name=ages[a]||'Alle tre'
+    return button([name,icons[vote]&&el('b',{'aria-hidden':true},icons[vote])],()=>select(a),
+      {'aria-pressed':shown===a,'data-answer':icons[vote]?vote:null,'aria-label':votes[vote]?name+' · '+votes[vote]:name})
+  })
   return row('card',row('title',el('h2',{},heading),el('small',{},sets[item.group])),picture,row('ages',tabs))
 }
 
 export function swipePage(family){
-  const top=row('top',el('a',{href:family?'#pipeline/'+family.id+'?plan=all':'#pipeline'},'‹ Tilbake'),el('h1',{},'Sveip'))
+  const modes=row('modes')
+  const top=row('top',el('a',{href:family?'#pipeline/'+family.id+'?plan=all':'#pipeline','aria-label':'Tilbake'},'‹',el('span',{},' Tilbake')),el('h1',{},'Sveip'),modes)
   const body=el('div',{},'Henter forslag …')
   const message=el('p',{class:'sw-status',role:'status'})
   const page=el('div',{class:'ap sw-page'},top,message,body)
   studio().then(ws=>{
     if(!page.isConnected)return
     page.append(syncBar(ws))
-    let items=[],answers,group='all',arch=family?.id||'all',age='adult',list=false,filter='all'
+    let perAge=new URLSearchParams(location.hash.split('?')[1]).get('sveip')!=='kort'
+    let items=[],answers,group='all',arch=family?.id||'all',preview='all',list=false,filter='all'
     let edit=null,postponed=null,pending=false,shortcut,shown,changed=false
     const history=[],drafts=new Map()
     const selector=(g,a)=>items.filter(i=>(g==='all'||g===i.group)&&(a==='all'||a===i.r.arch))
@@ -102,11 +110,24 @@ export function swipePage(family){
     const visible=i=>get(i)&&get(i).vote!=='open'
     const undoable=()=>history.findLastIndex(h=>selected().some(i=>i.key===h.item.key))
     function reload(){
-      items=deck(ws)
+      items=deck(ws,perAge)
       answers=preferences(ws,items)
       changed=false;message.textContent=''
     }
     function warn(text){message.textContent=text}
+    function switchMode(individual){
+      if(pending||individual===perAge)return
+      perAge=individual
+      const url=new URL(location.href)
+      url.hash=url.hash.split('?')[0]+'?sveip'+(perAge?'':'=kort')
+      window.history.replaceState(window.history.state,'',url)
+      const previous=list?null:shown
+      edit=null;postponed=null;filter='all';preview='all'
+      reload()
+      // Stay on the same proposal when switching modes, unless already answered.
+      const related=previous&&selected().find(i=>i.r.id===previous.r.id&&!visible(i))
+      paint(related)
+    }
     function reset(){
       edit=null;list=false;filter='all';postponed=null
       reload();paint()
@@ -130,7 +151,7 @@ export function swipePage(family){
       return [row('filter',[['all','Alle'],...Object.entries(votes)].map(([k,label])=>
         button(label+' '+entries(k).length,()=>{filter=k;paint()},{'aria-pressed':k===filter}))),
         !filtered.length&&el('p',{},'Ingen valg her ennå.'),
-        filtered.map(i=>button([crop(i.thumb,i.panels.adult,i.heading),el('span',{},el('strong',{},i.heading),
+        filtered.map(i=>button([crop(i.thumb,i.panels[i.age||'adult'],i.heading),el('span',{},el('strong',{},i.heading+' · '+scope(i)),
           el('small',{},sets[i.group]+' · '+summary(get(i))))],()=>{
             edit=i;list=false;paint();top.scrollIntoView({block:'start'})
           },{class:'sw-result'}))]
@@ -138,7 +159,7 @@ export function swipePage(family){
     async function save(item,before,vote,picks,note,undo){
       if(pending||!page.isConnected)return
       pending=true
-      const controls=body.querySelectorAll('button,select,input')
+      const controls=page.querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled)')
       controls.forEach(n=>n.disabled=true)
       let saved
       try{
@@ -163,10 +184,12 @@ export function swipePage(family){
         history.push({item,before,after:saved})
         drafts.delete(item.key)
         if(edit){edit=null;list=true}
-        if(postponed){postponed.shift();if(!postponed.length)postponed=null}
+        if(postponed){postponed=postponed.filter(i=>i.key!==item.key);if(!postponed.length)postponed=null}
       }
       reload()
-      paint(undo!==undefined?item:null)
+      // Finishing a different age first should not skip its unanswered siblings.
+      const next=perAge&&!list&&!postponed&&selected().find(i=>i.r.id===item.r.id&&!visible(i))
+      paint(undo!==undefined?item:next)
     }
     function undo(){
       const n=undoable(),h=history[n]
@@ -175,7 +198,13 @@ export function swipePage(family){
     }
     function drawCard(i){
       const before=get(i),actions=row('actions')
-      const memo=el('input',{type:'text',maxlength:600,placeholder:'Kommentar (valgfritt)','aria-label':'Kommentar til hele forslaget',
+      const siblings=items.filter(x=>x.r.id===i.r.id)
+      const sibling=a=>siblings.find(s=>s.age===a)
+      const select=a=>{
+        if(i.age)paint(sibling(a))
+        else{preview=a;paint(i)}
+      }
+      const memo=el('input',{type:'text',maxlength:600,placeholder:'Kommentar · '+scope(i),'aria-label':'Kommentar · '+scope(i),
         value:drafts.get(i.key)??before?.note??'',oninput:()=>drafts.set(i.key,memo.value)})
       function choose(v){
         if(pending||!actions.isConnected||document.querySelector('dialog[open]'))return
@@ -185,7 +214,7 @@ export function swipePage(family){
           return {input,label:el('label',{},input,label)}
         })
         const dialog=sheet('Hvorfor tegne om?',()=>[
-          el('p',{},i.heading+' · Velg gjerne flere.'),
+          el('p',{},i.heading+' · '+scope(i)+' · Velg gjerne flere.'),
           row('reasons',boxes.map(x=>x.label)),
           row('confirm',button('Avbryt',()=>dialog.close()),button('Lagre og fortsett',()=>{
             const selected=boxes.filter(x=>x.input.checked).map(x=>x.input.value)
@@ -194,14 +223,16 @@ export function swipePage(family){
         ])
       }
       shortcut=choose
-      const icons={change:'×',later:'◷',like:'♥'}
       for(const [v,label] of Object.entries(votes))actions.append(button([el('b',{'aria-hidden':true},icons[v]),label],()=>choose(v),{'data-vote':v}))
-      return [artwork(ws,i,age,choose,a=>{age=a;paint(i)}),actions,
+      return [artwork(ws,i,preview,choose,select,a=>get(sibling(a))?.vote),actions,
         row('note',memo,!edit&&button('↶ Angre',undo,{disabled:undoable()<0,'aria-label':'Angre siste valg'})),
-        el('p',{class:'sw-hint'},'Venstre for å tegne om, høyre for å like. Valget gjelder hele kortet.')]
+        el('p',{class:'sw-hint','aria-live':'polite'},el('strong',{},'Vurderer '+scope(i)+'. '),
+          visible(i)?'Nåværende valg · '+summary(before):'Venstre for å tegne om, høyre for å like.')]
     }
     function paint(priority){
       shortcut=null
+      fill(modes,button('Per alder',()=>switchMode(true),{'aria-pressed':perAge}),
+        button('Hele kortet',()=>switchMode(false),{'aria-pressed':!perAge}))
       const cards=selected(),count=cards.filter(i=>rated(get(i))).length
       const later=cards.filter(i=>get(i)?.vote==='later')
       const next=priority||edit||postponed?.[0]||cards.find(i=>!visible(i))
@@ -229,7 +260,7 @@ export function swipePage(family){
       timer=setTimeout(()=>{
         if(pending||!page.isConnected)return
         if(!shown&&!list){reset();return}
-        const current=deck(ws),saved=preferences(ws,current)
+        const current=deck(ws,perAge),saved=preferences(ws,current)
         if(changed||items.length===current.length&&current.every((item,n)=>item.key===items[n].key&&saved.get(item.key)?.updated===get(item)?.updated))return
         changed=true;warn('Nye kort eller svar er tilgjengelige. ')
         message.append(button('Hent siste',reset))
