@@ -10,6 +10,8 @@ import {state,el,fill,head,said,timestamp} from './ui.mjs'
 import {drafts} from './store.mjs'
 import {canLock,createKey,lock,unlock} from './passkey.mjs'
 import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
+import {restoreApp} from './github-app.mjs'
+import {devicePanel} from './device-panel.mjs'
 import {foreground} from './live.mjs'
 import {prepareTests,pendingTests} from './pipeline/phone-results.mjs'
 import {readCatalogue,privatePaths} from './production/registry.mjs'
@@ -26,7 +28,9 @@ export function studio(){
     if(ws.driver==='browser'){navigator.storage?.persist?.().catch(()=>{});await adopt(ws).catch(e=>console.warn(e));ws.sweep(undefined,retainedHashes(cacheSettings())).catch(()=>{})}
     // A trusted-device choice is explicit; old passkeys are not silently bypassed.
     if(ws.driver==='browser'&&!connection()&&!lockedConnection())try{
-      const restored=await readTrusted();if(restored){session=restored;mode='trusted'}
+      const restored=await readTrusted()
+      if(restored?.appId){session=restoreApp(restored);mode='app'}
+      else if(restored){session=restored;mode='trusted'}
     }catch{report({state:'failed',text:'Kunne ikke åpne husket kobling. Koble til på nytt.'})}
     automatic(ws);smartAutomatic(ws);return ws
   })()
@@ -70,6 +74,7 @@ export async function forget(){
   report({state:'idle',at:0,text:'',retryAt:0})
 }
 async function trustConnection(){
+  if(mode==='app')throw Error('Denne nettleseren er allerede godkjent.')
   if(!session)throw Error('Koble til først.')
   await saveTrusted(session)
   try{localStorage.removeItem(safe)}catch{}
@@ -81,6 +86,7 @@ async function trustConnection(){
 let half=null,reused=null
 export const halfway=()=>!!half&&!!session
 export async function rememberConnection(){
+  if(mode==='app')throw Error('Denne nettleseren er allerede godkjent.')
   half??=await createKey(site(),'Delt mappe')
   let box
   // An old passkey may be gone from the phone. Then the next tap makes a new one.
@@ -102,6 +108,7 @@ const saveExpiry=(repo,date)=>{try{if(date)localStorage.setItem(expiryKey,JSON.s
 // A new key for the folder that is already connected. The old one stays in use
 // until GitHub has accepted the new one, and how it is remembered does not change.
 export async function replaceKey(ws,key,date=''){
+  if(mode==='app')throw Error('Koble fra GitHub-appen før du bytter til nøkkel.')
   const old=session
   if(!old)throw Error('Koble til først.')
   if(!key)throw Error('Lim inn nøkkelen først.')
@@ -340,14 +347,14 @@ export function headerSyncState({connected,online,state,at,pending=false,busy=fa
 }
 // What is true about sharing right now, in words. The header, the storage page
 // and an answer all say the same, and none of them says "delt" on a guess.
-export function shareState({connected,locked=false,online=true,state='idle',at=0,waiting=0,busy=false,code=0,now=Date.now()}){
+export function shareState({connected,locked=false,online=true,state='idle',at=0,waiting=0,busy=false,code=0,now=Date.now(),app=false}){
   const n=waiting+' venter',things=waiting+(waiting===1?' endring venter':' endringer venter')+' på å bli delt.'
   const say=(key,title,small,text)=>({key,title,small,text})
   if(!connected)return locked?say('locked','Låst',waiting?n:'Deling','Den delte mappen er låst. '+(waiting?things:'Lås opp for å se om alt er delt.')):
     say('off','Ikke koblet til',waiting?n:'Deling','Alt lagres på denne enheten.')
   if(!online)return say('offline','Uten nett',waiting?n:'Deling','Uten nett. '+(waiting?things+(waiting===1?' Den':' De'):'Nye svar')+' sendes når nettet er tilbake.')
   if(busy||state==='busy')return say('busy','Deler …',waiting?n:'Deling',waiting?things+' Sender nå …':'Kontrollerer den delte mappen …')
-  if(state==='failed')return say('failed','Får ikke delt',[401,403,404].includes(code)?'Trenger ny nøkkel':waiting?n:'Se hvorfor','Får ikke delt akkurat nå. '+(waiting?things+' Alt er lagret på denne enheten.':'Det du har lagret, ligger trygt på denne enheten.'))
+  if(state==='failed')return say('failed','Får ikke delt',[401,403,404].includes(code)?(app?'Sjekk GitHub':'Trenger ny nøkkel'):waiting?n:'Se hvorfor','Får ikke delt akkurat nå. '+(waiting?things+' Alt er lagret på denne enheten.':'Det du har lagret, ligger trygt på denne enheten.'))
   if(state==='idle'||!Number.isFinite(at)||at<=0)return say('unknown','Ikke sjekket',waiting?n:'Deling','Ikke kontrollert ennå. '+(waiting?things:''))
   if(waiting)return say('waiting',n,'Deling',things)
   if(state==='partial')return say('partial','Delvis delt','Se hvorfor','Det meste er delt, men noe i den delte mappen kunne ikke leses eller sendes.')
@@ -357,7 +364,7 @@ export function shareState({connected,locked=false,online=true,state='idle',at=0
   return say('shared','Delt','Sjekket '+ago,'Alt på denne enheten er delt.')
 }
 // session, not connection(): the latter migrates and removes legacy storage.
-const shareNow=(ws,now)=>shareState({connected:!!session,locked:!session&&!!lockedConnection(),online:globalThis.navigator?.onLine!==false,
+const shareNow=(ws,now)=>shareState({connected:!!session,app:mode==='app',locked:!session&&!!lockedConnection(),online:globalThis.navigator?.onLine!==false,
   state:auto.state,at:auto.at,waiting:session?ws.pending(session.repo)+(phonePending?1:0):0,busy:syncInProgress(),code:auto.code,now})
 export function readBy(ws,r){
   if(!r||!isShared(ws,r.id))return ''
@@ -656,6 +663,14 @@ export function keyNotice(ws){
       'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.')]
   }
   function draw(){
+    if(mode==='app'){
+      shown=''
+      fill(box,keyRefused()&&el('section',{class:'notice'},
+        el('h2',{},'Sjekk GitHub-tilgangen'),
+        el('p',{},'Lokale endringer er bevart. Sjekk at appen har tilgang til mappen. Ved utløpt tilgang velger du Koble fra og logger inn med GitHub på nytt.'),
+        el('a',{class:'button',href:'#lagring'},'Vis innlogging')))
+      return
+    }
     // A new try is not an answer. What stands here stays until there is one, and
     // nothing the owner has typed is ever wiped.
     if(shown&&session&&(auto.state==='busy'||box.contains(document.activeElement)||[...box.querySelectorAll('input')].some(i=>i.value))){
@@ -730,6 +745,14 @@ function thoughtConflict(ws,r,draw,say){
 export function sharing(ws){
   const say=el('p',{class:'count said',role:'status'}),box=el('div',{class:'sharing'}),mine=el('div')
   let off=()=>{}
+  const available=()=>!connection()&&!lockedConnection()
+  const login=ws.driver==='browser'&&devicePanel(available,next=>{
+    session=next;mode='app';half=reused=remote=null;saveExpiry()
+    say.textContent='Denne nettleseren er godkjent.'
+    report({state:'idle',at:0,text:'',retryAt:0})
+    draw();quietSync(ws)
+    if(location.hash==='#lagring?koble&til=wyvern')location.hash='#creator?set=wyvern'
+  })
   void reconcileLibrary(ws)
   function draw(){
     const lib=libraryStatus.get(ws)
@@ -753,6 +776,8 @@ export function sharing(ws){
     }})
     fill(box,
       ws.driver==='memory'&&el('p',{class:'notice'},'Nettleseren lar oss ikke lagre på enheten. Alt forsvinner når du lukker siden, med mindre du synkroniserer eller laster ned en sikkerhetskopi.'),
+      !c&&!shut&&login,
+      c&&mode==='app'&&el('strong',{},'Automatisk innlogging med GitHub'),
       c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',mode==='trusted'?'Husket uten Face ID. ':'',now.text,auto.text&&['failed','partial'].includes(now.key)?' '+auto.text:''):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
       shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:async()=>{try{await forget();draw()}catch(e){say.textContent=e.message}}},'Glem koblingen')),
       mine,
@@ -760,11 +785,11 @@ export function sharing(ws){
       clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>r.lost.type==='thought'?thoughtConflict(ws,r,draw,say):el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='thought'?{updated:r.record.updated}:{}),...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       // A sync can finish between opening this panel and tapping its button.
       // Keep the actual disclosure open without changing the user's choice.
-      c&&mode!=='trusted'&&(box.querySelector('details[data-trust]')||el('details',{class:'setup','data-trust':''},el('summary',{},'Automatisk på denne enheten uten Face ID'),
+      c&&mode!=='app'&&mode!=='trusted'&&(box.querySelector('details[data-trust]')||el('details',{class:'setup','data-trust':''},el('summary',{},'Automatisk på denne enheten uten Face ID'),
         el('p',{class:'notice'},'Velg bare på din egen låste telefon. Nøkkelen er kryptert i nettleseren, men kode eller andre som får tilgang til den åpne enheten kan bruke den. Face ID er sikrere. Bruk en utløpende nøkkel som bare gjelder den private ressursmappen.'),
         el('button',{type:'button',onclick:async()=>{try{await trustConnection();say.textContent='Husket uten Face ID. Oppdateres automatisk når appen er åpen.';draw();quietSync(ws)}catch(e){say.textContent=e.message}}},'Husk uten Face ID'))),
       say,
-      el('div',{class:'actions'},c&&run,c&&mode!=='passkey'&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
+      el('div',{class:'actions'},c&&run,c&&mode!=='app'&&mode!=='passkey'&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
         el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')+(b.invalidDragons?' Noe i Mine drager kunne ikke leses og er ikke tatt med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
         c&&el('button',{type:'button',onclick:async()=>{try{await forget();say.textContent='Koblingen er fjernet fra denne enheten.';draw()}catch(e){say.textContent='Kunne ikke fjerne den huskede nøkkelen. Prøv igjen.'}}},'Koble fra')),
@@ -781,7 +806,9 @@ export function sharing(ws){
         try{
           let next={repo:repo.value.trim(),key:key.value.trim()}
           if(!next.key)throw Error('Lim inn nøkkelen først.')
-          const found=await github(next.repo,next.key).inspect();next={...next,repo:found.full_name};session=next;mode='session';remote=null;saveExpiry(next.repo,until.value);report({state:'idle',at:0,text:'',retryAt:0});key.value=''
+          const found=await github(next.repo,next.key).inspect()
+          if(!available())throw Error('Koblingen er endret. Last inn siden på nytt.')
+          next={...next,repo:found.full_name};session=next;mode='session';remote=null;saveExpiry(next.repo,until.value);report({state:'idle',at:0,text:'',retryAt:0});key.value=''
           let text='Koblet til. Koblingen gjelder til du lukker siden.'
           if(keep.checked)try{await rememberConnection();text='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(x){text=halfway()?'Koblet til. Trykk på Husk koblingen for å fullføre.':'Koblet til. '+x.message}
           say.textContent=text;draw();quietSync(ws)
@@ -805,20 +832,22 @@ export function storagePage(){
     const render=()=>{
       const reports=['classic','wyvern'].map(f=>[f,phoneResult(f)])
       fill(separate,el('h2',{},'Synkstatus'),
-        el('p',{},'Siste vellykkede deling · '+(timestamp(auto.sharedAt)||'Ikke bekreftet')),
+        el('p',{},'Siste vellykkede deling · '+(auto.sharedAt?timestamp(auto.sharedAt):'Ikke bekreftet')),
         el('p',{},'Lokale endringer som venter · '+ws.pending(connection()?.repo)),
         el('p',{},'Mobilprøver · '+reports.map(([f,r])=>f+' '+(navigator.onLine===false||!shareInfo(ws).known?'ukjent':r.row?'delt':'ingen delt måling')).join(' · ')),
         el('p',{},'Appversjon · '+document.querySelector('meta[name=studio-release]').content+(document.querySelector('.studio-update')?' · oppdatering klar':'')))
     }
     render();auto.watch.add(render);addEventListener('hashchange',()=>auto.watch.delete(render),{once:true})
     const lost=el('details',{class:'sharing'},el('summary',{},'Mistet telefonen?'),
+      el('p',{},'Bruker du GitHub-appen? Åpne GitHub → Settings → Applications → Authorized GitHub Apps og trekk tilbake tilgangen til Studio. Dette gjelder alle enheter. Nedlastede kopier kan fortsatt ligge på telefonen.'),
+      el('strong',{},'Hvis du bruker en personlig nøkkel'),
       el('ol',{},el('li',{},'Åpne github.com/settings/personal-access-tokens på en annen enhet og logg inn.'),el('li',{},'Slett nøkkelen du brukte til Studio. Da kan telefonen verken lese eller endre den private mappen.'),el('li',{},'Lag en ny nøkkel og koble til den nye telefonen her.')),
       el('p',{},'Alt som var delt, ligger i den private mappen og hentes igjen. Det som bare lå på telefonen, som uferdig arbeid og usendte svar, kan ikke hentes.'))
     fill(box,keyNotice(ws),share,separate,smartPanel(ws),lost)
     if(location.hash.includes('koble')&&!connection()){
       const panel=share.querySelector('details.setup')
       if(panel)panel.open=true
-      ;(panel?.querySelector('summary')||share.querySelector('button.gold'))?.focus()
+      ;(share.querySelector('.studio-device button')||panel?.querySelector('summary')||share.querySelector('button.gold'))?.focus({preventScroll:true})
     }
   })
   return [head('Lagring og sikkerhetskopi','Bilder, notater, versjoner og valg på denne enheten.'),box]

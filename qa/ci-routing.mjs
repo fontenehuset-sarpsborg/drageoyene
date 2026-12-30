@@ -10,7 +10,7 @@ const sync = 'phone-sync-mobile'
 const overview = 'development-center-mobile'
 const both = ['functions-lab-mobile', 'asset-pipeline-mobile', 'tripo-mobile', 'office-mobile', 'inspiration-scale', 'dev-studio-live-mobile']
 const designs = ['model-plan-mobile', 'edition-pictures-mobile']
-const shared = [review, sync, ...both, ...designs, 'creator-studio-mobile', 'studio-offline-mobile']
+const shared = [review, sync, ...both, ...designs, 'creator-studio-mobile', 'studio-offline-mobile', 'studio-github-app-mobile']
 const full = [...shared, overview]
 
 // These run inside another flow, so a change to one of them must start that flow.
@@ -21,6 +21,7 @@ const inside = {
 
 // First match per file. A change to several areas gets the union, never just the first area.
 const rules = [
+  [['supabase/functions/studio-device/**'], ['studio-github-app-mobile']],
   [['docs/development-center/ai/**', 'docs/development-center/docs.json', 'docs/development-center/data.json'], []],
   [['qa/production-review.test.mjs', 'docs/development-center/production/**'], [review]],
   [['docs/development-center/office/**', 'src/devcenter/office.ts'], ['office-mobile']],

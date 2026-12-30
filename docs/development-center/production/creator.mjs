@@ -39,9 +39,9 @@ export function creator(q){
     if(files.length)void load(files)
   }})
   const actions=el('div',{class:'actions',hidden:true},ask,el('label',{class:'filebutton'},multiple?'Velg tre GLB-filer':'Velg ZIP-fil',input))
-  const settings=el('a',{href:'#lagring?koble',hidden:true},'Koble til privat mappe')
-  const source=el('div',{class:'classic-source'},status,actions,settings)
   const test=q.get('test')===family,parts=q.get('set')===family
+  const settings=el('a',{href:parts&&family==='wyvern'?'#lagring?koble&til=wyvern':'#lagring?koble',hidden:true},'Koble til privat mappe')
+  const source=el('div',{class:'classic-source'},status,actions,settings)
   const full=el('button',{type:'button',class:'expand-creator',onclick:()=>{
     const expanded=page.classList.toggle('fullscreen')
     full.textContent=expanded?'Tilbake':'Fullskjerm'

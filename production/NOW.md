@@ -4,11 +4,13 @@ Oppdatert 30. desember 2026. Høyst 500 ord. Se [historikk](docs/DELIVERIES.md) 
 
 ## Der vi er
 
-Prototypen er fryst. Vi bygger metoden for å lage drager før vi lager mange. Fase 0 er nesten ferdig, og fase 1, 2 og 3 er startet. Ingen fase er godkjent. Se [veikartet](docs/ROADMAP.md). [Dragon Production Standard](docs/DRAGON_PRODUCTION_STANDARD.md) gjelder for begge assistentene.
+Prototypen er fryst. Vi prøver produksjonsmetoden før skalering. Fase 0 er nesten ferdig, 1–3 pågår. Ingen er godkjent. Se [veikartet](docs/ROADMAP.md). Begge assistentene følger [Dragon Production Standard](docs/DRAGON_PRODUCTION_STANDARD.md).
 
 Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator. Serpent, Drake og Sprite har én voksen prøve hver. Titan og Strider er referanser.
 
 ## Sist levert
+
+- [GitHub App](docs/STUDIO_GITHUB_APP.md) for automatisk innlogging. Simulert i Chromium. Verifiser registrering, funksjon, reell tilgang og iPhone.
 
 - [Kveldslab](docs/KVELDSLAB.md) samler fire mobiltester under Mer.
 

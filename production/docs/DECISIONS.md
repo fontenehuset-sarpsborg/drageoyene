@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Innlogging i Dev Studio · 30. desember 2026
+
+Eieren bestilte GitHub App med automatisk innlogging for å åpne Studio direkte fra vanlige lenker. Codex valgte enhetsgodkjenning og automatisk fornyelse med en egen funksjon i eksisterende Supabase-prosjekt. [Pilot og avgrensning](STUDIO_GITHUB_APP.md). Modeller og beslutninger blir i det private GitHub-repoet. En delt lenke gir ingen tilgang alene.
+
 ## Alle forslag før 3D · 30. desember 2026
 
 Eieren vil se forslag til alle typer i alle ti arkitekturer før arbeidet med nye 3D-modeller. Vis Adult på modellkortet og hele aldersrekken ved åpning. Mech og boss har bare Adult. Vurdering og prosess skal stå hver for seg under bildene. Forslag teller ikke som ferdige produksjonssteg. Godkjenning av en tegning, tillatelse til fire vinkler og et eventuelt senere kjøp avgjøres hver for seg.

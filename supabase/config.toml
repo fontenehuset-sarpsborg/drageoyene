@@ -4,3 +4,7 @@ verify_jwt = false
 
 [functions.duel]
 verify_jwt = false
+
+# Only GitHub device approval or an existing refresh grant can yield access.
+[functions.studio-device]
+verify_jwt = false

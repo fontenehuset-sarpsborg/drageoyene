@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "studio-github-login-refresh",
+      "date": "2026-12-30",
+      "kind": "trap",
+      "words": ["studio", "github", "app", "innlogging", "fornyelse", "faner"],
+      "lesson": "Les siste lagrede tilgang under samme nettleserlås som fornyelse og frakobling. Når GitHub roterer tilgangen, kan ikke en annen fane bruke det gamle paret på nytt.",
+      "evidence": "qa/studio-app-login.test.mjs prøver to faner og tre samtidige lesinger med én fornyelse. qa/studio-github-app-mobile.cjs prøver en godkjent nettleser og en ny profil med samme Wyvern-lenke. Begge bruker simulerte svar.",
+      "lives": "development-center"
+    },
+    {
       "id": "wyvern-views-contacts",
       "date": "2026-12-30",
       "kind": "trap",

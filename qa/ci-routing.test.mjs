@@ -82,6 +82,8 @@ test('shared code covers both engines, and the manual run adds the long layout s
   for (const name of ['functions-lab-mobile', 'asset-pipeline-mobile', 'office-mobile', 'tripo-mobile', 'inspiration-scale', 'dev-studio-live-mobile']) {
     assert.deepEqual(jobs.filter(job => job.flow === name).map(job => job.browser), ['chromium', 'webkit'])
   }
-  assert.equal(jobs.length, 18)
-  assert.equal(portalMatrix(null).length, 19)
+  assert.ok(jobs.some(job=>job.flow==='studio-github-app-mobile'&&job.browser==='chromium'))
+  assert.deepEqual(portalMatrix(['supabase/functions/studio-device/device.mjs']),[{flow:'studio-github-app-mobile',browser:'chromium'}])
+  assert.equal(jobs.length, 19)
+  assert.equal(portalMatrix(null).length, 20)
 })
