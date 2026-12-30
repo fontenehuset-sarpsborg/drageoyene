@@ -64,6 +64,7 @@ jobs:
           if [ "$FLOW" = inspiration-scale ]; then set -- 100; fi
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "qa/$FLOW.cjs" "$@"
           if [ "$FLOW" = dev-studio-live-mobile ]; then
+              if [ -z "$QA_BROWSER" ]; then NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/production-queue-mobile.cjs; fi
             NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/studio-flow-mobile.cjs
             if [ -z "$QA_BROWSER" ]; then NODE_PATH="$RUNNER_TEMP/browser/node_modules" node qa/thoughts-mobile.cjs; fi
           fi

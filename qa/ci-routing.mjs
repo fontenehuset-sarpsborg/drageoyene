@@ -14,12 +14,14 @@ const full = [...shared, overview]
 
 // These run inside another flow, so a change to one of them must start that flow.
 const inside = {
+  'qa/production-queue-mobile.cjs': 'dev-studio-live-mobile',
   'qa/studio-trust-mobile.cjs': sync, 'studio/development-center/smart-sync-mobile.cjs': sync,
   'qa/studio-flow-mobile.cjs': 'dev-studio-live-mobile', 'qa/thoughts-mobile.cjs': 'dev-studio-live-mobile',
 }
 
 // First match per file. A change to several areas gets the union, never just the first area.
 const rules = [
+  [['qa/production-queue.test.mjs', 'docs/development-center/production/queue/**'], ['dev-studio-live-mobile', review]],
   [['docs/development-center/ai/**', 'docs/development-center/docs.json', 'docs/development-center/data.json'], []],
   [['qa/production-review.test.mjs', 'docs/development-center/production/**'], [review]],
   [['docs/development-center/office/**', 'src/devcenter/office.ts'], ['office-mobile']],

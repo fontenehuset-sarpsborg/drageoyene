@@ -46,7 +46,7 @@ test('Parts and buildings cover the shipped rigs without empty or unnamed entrie
   for(const e of data.effects)assert.equal(e.moves.length,5)
 })
 const dir=new URL('docs/development-center/',root)
-const page=readdirSync(dir,{recursive:true}).map(String).filter(f=>/\.(mjs|html|css)$/.test(f)&&!/^build|fight\.mjs$/.test(f))
+const page=readdirSync(dir,{recursive:true}).map(f=>String(f).replaceAll('\\','/')).filter(f=>/\.(mjs|html|css)$/.test(f)&&!/^build|fight\.mjs$/.test(f))
 test('Everything opens inside the portal and the game save is left alone',()=>{
   assert.ok(page.length>20)
   for(const name of page){

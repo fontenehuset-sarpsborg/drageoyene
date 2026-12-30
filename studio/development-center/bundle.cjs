@@ -37,7 +37,7 @@ async function main(){
 // The index and the marker agree on the exact content, without recursive hashing.
 function release(check){
   const root='docs/development-center',page=root+'/index.html',marker=root+'/release.json'
-  const files=fs.readdirSync(root,{recursive:true}).map(String).filter(f=>/\.(mjs|js|css|html|json|webmanifest|png|webp)$/.test(f)&&f!=='release.json'&&fs.statSync(path.join(root,f)).isFile()).sort()
+  const files=fs.readdirSync(root,{recursive:true}).map(f=>String(f).replaceAll('\\','/')).filter(f=>/\.(mjs|js|css|html|json|webmanifest|png|webp)$/.test(f)&&f!=='release.json'&&fs.statSync(path.join(root,f)).isFile()).sort()
   const hash=createHash('sha256')
   const stamp=/<meta name="studio-release" content="[a-f0-9]{16}">/
   const html=fs.readFileSync(page,'utf8')
