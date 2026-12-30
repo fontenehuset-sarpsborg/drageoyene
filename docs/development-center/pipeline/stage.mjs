@@ -12,6 +12,7 @@ import {ages,title,forStage} from './milestones.mjs'
 import {orientSprite,spriteReview,spriteB,spriteCamera} from './sprite-review.mjs'
 import {isM11b,serpentReview,serpentCamera} from './serpent-review.mjs'
 import {testLabels} from './classic-proof.mjs'
+import {scene,sceneChoice} from './scene.mjs'
 
 const actions=[
   ['Uttrykk',{idle:'Hvile',curious:'Nysgjerrig',startle:'Skvett',shift:'Vektskifte',flare:'Vis krage',gape:'Gap',neck:'Nakkebevegelse',tail:'Haleslag',sleep:'Søvn'}],
@@ -67,7 +68,7 @@ function controls(box,p,state,model,second){
     if(hasSpriteB&&!['face','threequarter'].includes(angle.value))box.view('threequarter')
     box.view(angle.value)
     if(angle.value==='threequarter'&&preset)box.restoreCamera(preset)
-    else if(angle.value==='threequarter')box.zoom(p.id==='classic'||p.id==='wyvern'?1.12:1.06)
+    else if(angle.value!=='face')box.fit()
   }
   const field=(name,node)=>el('label',{},el('span',{},name),node)
   const bottom=el('div',{class:'ap-playback'})
@@ -92,15 +93,10 @@ function controls(box,p,state,model,second){
     row.append(field('Animasjon',select),field('Fart',speed))
     bottom.append(player(box,()=>box.seconds()))
   }else row.append(el('p',{class:'ap-muted'},'3D-modell uten animasjoner.'))
-  row.append(field('Kamera',angle),button('Sentrer',reset),button('Hele dragen',()=>{angle.value='threequarter';box.view(angle.value);if(preset)box.restoreCamera(preset)}))
+  row.append(field('Kamera',angle),field('Bakgrunn',sceneChoice(box)),button('Hele dragen',()=>{if(angle.value==='face')angle.value='threequarter';reset()}))
   if((p.id==='drake'||hasSpriteB)&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
-  box.view('threequarter')
-  if(state.camera)box.restoreCamera(state.camera)
-  else if(preset)box.restoreCamera(preset)
-  else{
-    const [zoom,x,y]=({classic:[1.30,.10,.08],wyvern:[1.47,.07,-.19],drake:[1.22,.10,.03],serpent:[1.14,.04,.03],sprite:[1.09,0,.04]})[p.id]||[1.14,0,.05]
-    box.restoreCamera({...box.camera(),zoom,x,y})
-  }
+  if(state.camera){box.view('threequarter');box.restoreCamera(state.camera)}
+  else reset()
   return [row,bottom]
 }
 
@@ -208,7 +204,7 @@ export function preview(p,initial,request){
       const wrong=box.show(panes,{syncPhase:true})
       passed=true
       if(wrong.length)throw Error('3D')
-      box.settings({light:'game',background:'dark',textures:true,ground:true,same:true,wireframe:false,box:false,bones:false,projection:'perspective'})
+      box.settings({light:'game',background:scene(),textures:true,ground:true,same:true,wireframe:false,box:false,bones:false,projection:'perspective'})
       box.el.querySelector('canvas')?.setAttribute('aria-label',label+' i 3D')
       fill(tools,controls(box,p,hold,m,second))
       function describe(){

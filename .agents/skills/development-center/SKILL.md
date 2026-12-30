@@ -29,6 +29,7 @@ The portal is `docs/development-center/`, plain modules without a framework. It 
 | Front page, labs, sharing | `node qa/functions-lab-mobile.cjs` |
 | Models | `node qa/asset-pipeline-mobile.cjs`, `node qa/tripo-mobile.cjs` |
 | Office | `node qa/office-mobile.cjs` |
+| Sharing status, undo, late models, a failed start | `node qa/studio-trust-mobile.cjs` |
 
 5. Take a picture at 390 × 844 and look at it.
 
@@ -37,6 +38,9 @@ The portal is `docs/development-center/`, plain modules without a framework. It 
 - For production, read `production/NOW.md` and `production/data/assets.json` at runtime. Check with `node --test qa/production-review.test.mjs` and `node qa/production-review-mobile.cjs`. Show independent AI decisions for the exact file and version separately from private owner decisions. The owner always takes precedence. Keep private comments out of the public catalogue.
 - The first `.quick` on the front page must be Quick Fight. A test, and the owner's habit, depend on it.
 - The page may only talk to its own address, `api.github.com` and Tripo's files. Tests fail on any other request, and on links that leave the portal.
+- Sharing status comes from `shareState()` in `studio.mjs` only. Never write a second sentence about it on a page.
+- A new model needs no camera numbers. `src/devcenter/reach.ts` measures it through the whole move, and `fit()` in `inspector.ts` frames it. Look at a flying clip too, not only the resting pose.
+- `npm run devcenter:check` finds the quick portal tests itself, through `qa/portal-tests.mjs`. A browser test must be added to a workflow by hand.
 - FBX files bring shiny materials. `painted()` in `src/devcenter/files.ts` makes them matt.
 - The Asset Pipeline test in WebKit has timed out once with unchanged code. Run it again once before you look for a fault, and say that you did.
 - The owner reads the first paragraph of every pull request in the log. Write it in plain Norwegian.

@@ -3,7 +3,7 @@
 import {el,fill,head,block,tag,sheet,state,face} from '../ui.mjs'
 import {connection,lockedConnection,openConnection} from '../studio.mjs'
 import {github} from '../sync.mjs'
-import {stations,station,view,dragonFor,example,stateName,since,makers} from './status.mjs'
+import {stations,station,view,dragonFor,example,stateName,since,makers,order} from './status.mjs'
 
 const kind={working:'actual',waiting:'planned',silent:'unverified',done:'review',failed:'blocked'}
 // Files are named by the day they were started. Older ones are never opened.
@@ -12,12 +12,21 @@ const read=new Map()
 export async function fetchAgents(hub){
   let list
   try{list=await hub.call('/contents/agents')}catch(e){if(e.status===404)return [];throw e}
-  const out=[]
-  for(const f of (Array.isArray(list)?list:[]).filter(f=>f.type==='file'&&recent(f.name)).slice(-60)){
-    if(!read.has(f.sha))try{read.set(f.sha,JSON.parse(await (await hub.blob(f.sha)).text()))}catch(e){if(e.status||e.wait)throw e;read.set(f.sha,null)}
-    out.push(read.get(f.sha))
-  }
-  return out
+  // A name says when a task started, never when it was last heard from. So every
+  // recent file is read, and the content decides who comes first. An unchanged
+  // file is never fetched twice, and eight at a time keeps the first look short.
+  const files=(Array.isArray(list)?list:[]).filter(f=>f.type==='file'&&recent(f.name)).sort((a,b)=>b.name.slice(0,8).localeCompare(a.name.slice(0,8))).slice(0,600)
+  const queue=files.filter(f=>!read.has(f.sha))
+  await Promise.all(Array.from({length:8},async()=>{
+    for(let f;f=queue.shift();){
+      // A line that drops is not a damaged file. Say so, and try again next time.
+      const text=await (await hub.blob(f.sha)).text()
+      try{read.set(f.sha,JSON.parse(text))}catch{read.set(f.sha,null)}
+    }
+  }))
+  const now=new Set(files.map(f=>f.sha))
+  for(const sha of read.keys())if(!now.has(sha))read.delete(sha)
+  return files.map(f=>read.get(f.sha))
 }
 
 const clockText=iso=>new Date(iso).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
@@ -91,9 +100,9 @@ export function officePage(q=new URLSearchParams()){
       p.node.dataset.short=a.name.slice(0,2);fill(p.node,el('span',{},(a.shown==='waiting'||a.shown==='silent'?'… ':a.shown==='done'?'✓ ':a.shown==='failed'?'! ':'')+a.name))
     }
     office?.set(shown.map(a=>({id:a.id,dragon:a.dragon,who:a.who,at:a.at,busy:a.shown==='working'})))
-    fill(list,block(room.length?'I kontoret nå ('+room.length+')':'I kontoret nå',room.length?el('ul',{class:'agentlist'},room.map(a=>el('li',{},el('button',{type:'button',onclick:()=>open(a,shown.includes(a)&&(()=>closer(a.id)))},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))
+    fill(list,block(room.length?'I kontoret nå ('+room.length+')':'I kontoret nå',room.length?el('ul',{class:'agentlist'},[...room].sort((a,b)=>order[a.shown]-order[b.shown]).map(a=>el('li',{},el('button',{type:'button',onclick:()=>open(a,shown.includes(a)&&(()=>closer(a.id)))},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))
       :el('p',{},connection()?'Ingen agenter jobber akkurat nå.':'Ingen å vise før den delte mappen er koblet til.')))
-    fill(past,history.length>0&&block('Siste døgn',el('ul',{class:'agentlist'},history.map(a=>el('li',{},el('button',{type:'button',onclick:()=>open({...a,dragon:dragonFor(a)})},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))))
+    fill(past,history.length>0&&el('details',{open:past.querySelector('details')?.open},el('summary',{},'Siste døgn ('+history.length+')'),el('ul',{class:'agentlist'},history.map(a=>el('li',{},el('button',{type:'button',onclick:()=>open({...a,dragon:dragonFor(a)})},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))))
     const c=connection(),shut=lockedConnection()
     fill(bar,c?[el('span',{role:'status'},busy?'Ser etter nytt …':problem||(checked?'Sist sjekket kl. '+clockText(checked):'Koblet til')),el('button',{type:'button',onclick:()=>look()},'Sjekk nå')]
       :shut?[el('span',{},problem||'Den delte mappen er låst'),el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();problem='';look()}catch(e){problem=e.message;draw()}}},'Lås opp')]

@@ -5,6 +5,7 @@ import {openModelFile,studio,connection,lockedConnection,openConnection,syncBar}
 import {assetLab,refresh,reportOf} from '../pipeline/model.mjs'
 import {control,inspector,openVersion} from '../pipeline/intake.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
+import {scene,sceneChoice} from '../pipeline/scene.mjs'
 import {validReview} from './review.mjs'
 import {readCatalogue,route,key,title,register,matches,matchesAsset} from './registry.mjs'
 
@@ -159,7 +160,7 @@ export function playground(q,id){
           }
           if(!live())return
           if(box.show(panes,{syncPhase:true}).length)throw Error('En modell kan ikke vises.')
-          box.settings({light:'game',background:'dark',ground:true,textures:true,wireframe:false,box:false,bones:false,same:true,projection:'perspective'})
+          box.settings({light:'game',background:scene(),ground:true,textures:true,wireframe:false,box:false,bones:false,same:true,projection:'perspective'})
           box.speed(1)
           for(const s of slots)s.hidden=true
           const host=el('div',{class:'screen'},box.el)
@@ -251,7 +252,7 @@ export function playground(q,id){
               box.canBlink()&&button('Blunk',reveal(()=>{if(!box.current.textures)showPaint(true);box.blink()})),
               box.canBlink()&&material,button(pose?'Til funnet':'Nullstill kamera',reset),
               button('Fra siden',()=>box.view('front')),button('Forfra',()=>box.view('right')),
-              button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8))),
+              button('Zoom inn',()=>box.zoom(1.25)),button('Zoom ut',()=>box.zoom(.8)),el('label',{},'Bakgrunn ',sceneChoice(box))),
             el('p',{class:'fine'},'Dra for å snu, klyp for å zoome.',other?' Begge vises med samme kamera og lys.':'',
               flight?' Bruk flystyringen for å skifte etter et helt vingeslag. Enkeltklipp viser bevegelsen direkte. Velg et uttrykk for å studere ansiktet.':
               expressions.length?' Velg et uttrykk for å stoppe på riktig tidspunkt. «Uten farger» viser formen på bryn og kinn. Trykk «Spill av» for å se hele bevegelsen.':

@@ -2,6 +2,12 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Dev Studio, runde 1 · 30. desember 2026
+
+Eieren godkjente runde 1 fra gjennomgangen av Dev Studio og ba Claude bygge den og slå den sammen. Runden gjelder riktig status, hele drager på lys himmel, raskere åpning, tester og orden i felles notater. Den endrer ingen eiersvar, modeller eller spilldata. Runde 2 og 3 er ikke godkjent.
+
+Claude valgte å la tre gamle notater fra 25. desember ligge i den private mappen. Den falske advarselen de ga, er rettet i koden, og innholdet finnes i erfaringsloggen.
+
 ## Serpent i Dev Studio · 29. desember 2026
 
 Eieren ba om å få den bearbeidede voksenprøven M11b inn i Dev Studio til privat vurdering. Den vises som versjon B av Adult A1. Dette gjelder visningen og muligheten til å vurdere riktig fil. Svaret på A beholdes på råfilen. Den nye prøven har eget innhold og må vurderes separat. Ingen tillatelse til å bruke den i spillet, lage avledede ressurser eller kjøpe noe følger av dette.

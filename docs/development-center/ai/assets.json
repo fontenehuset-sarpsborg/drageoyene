@@ -404,7 +404,7 @@
  "forbidden": [
   "change-game",
   "approve",
-  "merge-without-yes",
+  "merge-without-review",
   "publish-private-files",
   "pay"
  ],

@@ -4,19 +4,28 @@ import { matchesGlob } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const review = 'production-review-mobile'
+// Two devices sharing results, the model cache, and whether Studio tells the truth
+// about it. Fast, so one browser is enough.
+const sync = 'phone-sync-mobile'
 const overview = 'development-center-mobile'
 const both = ['functions-lab-mobile', 'asset-pipeline-mobile', 'tripo-mobile', 'office-mobile', 'inspiration-scale', 'dev-studio-live-mobile']
-const shared = [review, ...both]
+const shared = [review, sync, ...both]
 const full = [...shared, overview]
+
+// These run inside another flow, so a change to one of them must start that flow.
+const inside = {
+  'qa/studio-trust-mobile.cjs': sync, 'studio/development-center/smart-sync-mobile.cjs': sync,
+  'qa/studio-flow-mobile.cjs': 'dev-studio-live-mobile', 'qa/thoughts-mobile.cjs': 'dev-studio-live-mobile',
+}
 
 // First match per file. A change to several areas gets the union, never just the first area.
 const rules = [
   [['docs/development-center/ai/**', 'docs/development-center/docs.json', 'docs/development-center/data.json'], []],
   [['qa/production-review.test.mjs', 'docs/development-center/production/**'], [review]],
   [['docs/development-center/office/**', 'src/devcenter/office.ts'], ['office-mobile']],
-  [['docs/development-center/pipeline/**'], [review, 'asset-pipeline-mobile', 'tripo-mobile']],
+  [['docs/development-center/pipeline/**'], [review, sync, 'asset-pipeline-mobile', 'tripo-mobile']],
   [['development-center/**', 'docs/development-center/**', 'src/devcenter/**', 'studio/development-center/**',
-    'src/lab/arena/**', 'docs/lab/arena/**', 'qa/portal-stage.cjs', 'qa/ci-routing.mjs',
+    'src/lab/arena/**', 'docs/lab/arena/**', 'qa/portal-stage.cjs', 'qa/ci-routing.mjs', 'qa/portal-tests.mjs',
     'package*.json', '.github/workflows/devcenter.yml'], shared],
 ]
 
@@ -26,6 +35,7 @@ export function portalMatrix(files) {
   for (const file of files ?? []) {
     const script = full.find(flow => file === 'qa/' + flow + '.cjs')
     if (script) flows.add(script)
+    if (inside[file]) flows.add(inside[file])
     const rule = rules.find(([patterns]) => patterns.some(pattern => matchesGlob(file, pattern)))
     for (const flow of rule?.[1] ?? []) flows.add(flow)
   }

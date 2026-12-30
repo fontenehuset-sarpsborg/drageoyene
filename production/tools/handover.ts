@@ -15,8 +15,12 @@ for (const heading of ['Der vi er', 'Sist levert', 'Neste oppgave', 'Venter på 
   if (!body || body.slice(heading.length).trim().length < 20)
     wrong.push(`NOW.md needs something under "${heading}"`)
 }
-if (now.split('\n').length > 80)
-  wrong.push('NOW.md is over 80 lines. Git keeps the history, so remove what is done')
+// Counted in words: 80 allowed lines once held 2 845 of them.
+const words = now.split(/\s+/).filter(Boolean).length
+if (words > 500)
+  wrong.push(
+    `NOW.md has ${words} words, and 500 is the most. Move what is done to docs/DELIVERIES.md, one line each`,
+  )
 const base = process.argv[2]
 if (base) {
   const changed = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], {

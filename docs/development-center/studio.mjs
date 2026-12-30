@@ -63,7 +63,7 @@ export async function openConnection(){const c=lockedConnection();if(c){session=
 export async function forget(){
   session=half=remote=null;phonePending=false;mode='session'
   try{localStorage.removeItem(safe)}catch{}
-  await clearTrusted()
+  await clearTrusted();saveExpiry()
   notices?.postMessage('disconnect')
   if(running)await running.catch(()=>{})
   report({state:'idle',at:0,text:'',retryAt:0})
@@ -77,12 +77,50 @@ async function trustConnection(){
 // This passkey opens the folder and nothing else.
 // Phones allow one such question per tap. If the second is refused, "half" keeps
 // the new passkey so that one more tap finishes the job.
-let half=null
+let half=null,reused=null
 export const halfway=()=>!!half&&!!session
 export async function rememberConnection(){
   half??=await createKey(site(),'Delt mappe')
-  const box=await lock(session.key,site(),[half],session.repo)
-  await clearTrusted();localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}));half=null;mode='passkey'
+  let box
+  // An old passkey may be gone from the phone. Then the next tap makes a new one.
+  try{box=await lock(session.key,site(),[half],session.repo)}catch(e){if(half===reused)half=reused=null;throw e}
+  await clearTrusted();localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}));half=reused=null;mode='passkey'
+}
+// When the key runs out. GitHub shows the date to servers, not to a web page, so
+// the owner may type it. Only the date is kept, never anything about the key.
+const expiryKey='dragon-isles-key-expiry'
+export function keyExpiry(now=Date.now()){
+  try{
+    const x=JSON.parse(localStorage.getItem(expiryKey)),c=session||lockedConnection()
+    if(!c||x?.repo!==c.repo||!/^\d{4}-\d\d-\d\d$/.test(x.date))return null
+    const days=Math.ceil((Date.parse(x.date+'T00:00:00')-now)/864e5)
+    return Number.isFinite(days)?{date:x.date,days}:null
+  }catch{return null}
+}
+const saveExpiry=(repo,date)=>{try{if(date)localStorage.setItem(expiryKey,JSON.stringify({repo,date}));else localStorage.removeItem(expiryKey)}catch{}}
+// A new key for the folder that is already connected. The old one stays in use
+// until GitHub has accepted the new one, and how it is remembered does not change.
+export async function replaceKey(ws,key,date=''){
+  const old=session
+  if(!old)throw Error('Koble til først.')
+  if(!key)throw Error('Lim inn nøkkelen først.')
+  const found=await github(old.repo,key).inspect()
+  if(session!==old)throw Error('Koblingen er endret. Prøv igjen.')
+  session={repo:found.full_name,key};saveExpiry(session.repo,date)
+  let kept=true,passkey=null
+  // Not remembered means the same everywhere: gone when the page closes, and the
+  // choice to remember it is back under Lagring. The old key must not return.
+  if(mode==='trusted')await saveTrusted(session).catch(async()=>{kept=false;mode='session';await clearTrusted().catch(()=>{})})
+  else if(mode==='passkey')try{
+    // The passkey is the same, only what it locks is new. A second one would be left over.
+    // A phone may refuse to ask so long after the tap, so the question can be asked
+    // again under Lagring.
+    passkey=JSON.parse(localStorage.getItem(safe))?.box?.id||null;half=reused=passkey
+    await rememberConnection()
+  }catch{kept=false;mode='session';half=reused=passkey;try{localStorage.removeItem(safe)}catch{}}
+  report({state:'idle',at:0,text:'',retryAt:0})
+  quietSync(ws)
+  return kept
 }
 export const isShared=(ws,id)=>{const r=ws.row(id);const c=connection();return !!r?.sha&&!r.dirty&&(!c||r.repo===c.repo)}
 // Only a completed private commit can attest to this exact revision.
@@ -169,9 +207,11 @@ export function syncNow(ws,progress){
 }
 // Once the folder is open, everything saved goes out by itself a moment later.
 // The same picture is never sent twice, so a refusal cannot turn into a loop.
-export const auto={state:'idle',at:0,sharedAt:0,text:'',retryAt:0,watch:new Set()}
+export const auto={state:'idle',at:0,sharedAt:0,text:'',retryAt:0,code:0,watch:new Set()}
 const report=x=>{
   if(x.at===0)auto.sharedAt=0
+  // A reason belongs to the failure that gave it, never to a later state.
+  if(x.state)x={code:0,...x}
   if(x.state==='done'&&x.at&&x.shared)auto.sharedAt=x.at
   const {shared,...status}=x
   Object.assign(auto,status)
@@ -183,11 +223,18 @@ const failedSync=(e,c)=>{
   const retryAt=e.status===401||e.status===404?Infinity:Date.now()+Math.max(60,e.wait||0)*1000
   // Upload-only failures must not stop independent model reads.
   if([401,403,404,429].includes(e.status)||e.wait)modelRetryAt.set(c,retryAt)
-  report({state:'failed',text:e.message,retryAt})
+  report({state:'failed',text:e.message,retryAt,code:e.wait?0:e.status||0})
 }
+// What is left when the rest has been shared, said so that it can be acted on.
+const heldText=n=>n+(n===1?' kommentar':' kommentarer')+' i den delte mappen kan ikke leses. Originalen er ikke rørt. Be Claude eller ChatGPT rette filen.'
+const leftover=r=>[r.held&&heldText(r.held),r.unreadable-(r.held||0)>0&&'Noe i mappen kunne ikke leses.',r.missing&&r.missing+(r.missing===1?' fil mangler her.':' filer mangler her.'),r.refused&&r.refused+(r.refused===1?' fil er for stor for GitHub.':' filer er for store for GitHub.')].filter(Boolean).join(' ')
+// Losing the network says nothing about the key. A key that was refused is still
+// refused when the network is back, so that reason is kept.
+const keyRefused=()=>auto.state==='failed'&&[401,403,404].includes(auto.code)
+const dropped=()=>keyRefused()?report({}):report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'})
 export async function quietSync(ws){
   const c=connection();if(!c)return null
-  if(navigator.onLine===false){report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'});return null}
+  if(navigator.onLine===false){dropped();return null}
   if(running)return running.catch(()=>null)
   report({state:'busy',text:''})
   try{
@@ -195,7 +242,7 @@ export async function quietSync(ws){
     if(connection()===c){
       modelRetryAt.delete(c)
       const incomplete=r.unreadable+r.refused+r.missing
-      report({state:incomplete?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:incomplete?'Delvis synkronisert · kontroller Lagring og sikkerhetskopi.':''})
+      report({state:incomplete?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:incomplete?leftover(r):''})
       void warmModels(ws)
     }
     return r
@@ -223,7 +270,7 @@ function automatic(ws){
       if(connection()===c)await quietSync(ws)
     }catch(e){failedSync(e,c)}
   }
-  addEventListener('offline',()=>report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'}))
+  addEventListener('offline',dropped)
   addEventListener('online',()=>{if(auto.state==='failed'&&Number.isFinite(auto.retryAt))report({retryAt:0})})
   const live=foreground(poll,{interval:45000})
   // A BFCache return needs its timer again; don't destroy it on suspension.
@@ -276,21 +323,51 @@ export function headerSyncState({connected,online,state,at,pending=false,busy=fa
   if(state!=='done'||pending||!Number.isFinite(at)||at<=0||now-at>300000)return 'not-synced'
   return 'synced'
 }
+// What is true about sharing right now, in words. The header, the storage page
+// and an answer all say the same, and none of them says "delt" on a guess.
+export function shareState({connected,locked=false,online=true,state='idle',at=0,waiting=0,busy=false,code=0,now=Date.now()}){
+  const n=waiting+' venter',things=waiting+(waiting===1?' endring venter':' endringer venter')+' på å bli delt.'
+  const say=(key,title,small,text)=>({key,title,small,text})
+  if(!connected)return locked?say('locked','Låst',waiting?n:'Deling','Den delte mappen er låst. '+(waiting?things:'Lås opp for å se om alt er delt.')):
+    say('off','Ikke koblet til',waiting?n:'Deling','Alt lagres på denne enheten.')
+  if(!online)return say('offline','Uten nett',waiting?n:'Deling','Uten nett. '+(waiting?things+(waiting===1?' Den':' De'):'Nye svar')+' sendes når nettet er tilbake.')
+  if(busy||state==='busy')return say('busy','Deler …',waiting?n:'Deling',waiting?things+' Sender nå …':'Kontrollerer den delte mappen …')
+  if(state==='failed')return say('failed','Får ikke delt',[401,403,404].includes(code)?'Trenger ny nøkkel':waiting?n:'Se hvorfor','Får ikke delt akkurat nå. '+(waiting?things+' Alt er lagret på denne enheten.':'Det du har lagret, ligger trygt på denne enheten.'))
+  if(state==='idle'||!Number.isFinite(at)||at<=0)return say('unknown','Ikke sjekket',waiting?n:'Deling','Ikke kontrollert ennå. '+(waiting?things:''))
+  if(waiting)return say('waiting',n,'Deling',things)
+  if(state==='partial')return say('partial','Delvis delt','Se hvorfor','Det meste er delt, men noe i den delte mappen kunne ikke leses eller sendes.')
+  const m=Math.max(0,Math.floor((now-at)/60000)),ago=m<1?'nå':m<60?m+' min siden':m<1440?Math.floor(m/60)+' t siden':Math.floor(m/1440)+' d siden'
+  // The same five minutes as the header's sign. After that we no longer know.
+  if(now-at>300000)return say('stale',ago,'Sist sjekket','Alt var delt da vi sjekket for '+ago+'.')
+  return say('shared','Delt','Sjekket '+ago,'Alt på denne enheten er delt.')
+}
+// session, not connection(): the latter migrates and removes legacy storage.
+const shareNow=(ws,now)=>shareState({connected:!!session,locked:!session&&!!lockedConnection(),online:globalThis.navigator?.onLine!==false,
+  state:auto.state,at:auto.at,waiting:session?ws.pending(session.repo)+(phonePending?1:0):0,busy:syncInProgress(),code:auto.code,now})
+// The latest owner answer on a page: is it out of this phone yet?
+export function answerShared(ws,id){
+  // An answer that is taken back is no longer an answer. Say that first.
+  const r=ws.get(id),lead=r?.verdict==='withdrawn'?'Svaret er trukket tilbake. ':r?.verdict==='reopened'?'Ønsket om endringer er tatt tilbake. ':'',what=lead?'Endringen':'Svaret'
+  if(isShared(ws,id))return lead+(lead?'Endringen er delt.':'Svaret er delt.')
+  const s=shareNow(ws)
+  return lead+(s.key==='off'?what+' er bare lagret på denne enheten. Koble til for å dele.':
+    s.key==='failed'?what+' er lagret her, men ikke delt ennå. Får ikke delt akkurat nå.':
+    s.key==='offline'?what+' er lagret her og sendes når nettet er tilbake.':
+    s.key==='locked'?what+' er lagret her. Lås opp den delte mappen for å sende.':what+' er lagret her og sendes nå …')
+}
 export function mountHeaderSync(ws,box){
   if(!box)return
-  const names={synced:'Synced',syncing:'Syncing','not-synced':'Not synced'}
-  const label=box.querySelector('#header-sync-time')
+  const label=box.querySelector('#header-sync-time'),small=box.querySelector('small')
   function draw(){
     // The header only observes the restored session. connection() migrates
     // (and removes) legacy storage, so it must not run in a visibility timer.
     const c=session,now=Date.now(),at=auto.at
     const next=headerSyncState({connected:!!c,online:navigator.onLine!==false,state:auto.state,at,
       pending:!!(c&&(phonePending||ws.pending(c.repo))),busy:syncInProgress(),now})
-    const minutes=at?Math.max(0,Math.floor((now-at)/60000)):null
-    const time=minutes===null?'–':minutes<1?'Nå':minutes<60?minutes+' min siden':minutes<1440?Math.floor(minutes/60)+' t siden':Math.floor(minutes/1440)+' d siden'
-    const description=names[next]+' · '+(at?'Sist sjekket '+time:'Ingen sjekk ennå')
+    const said=shareNow(ws,now)
     box.dataset.sync=next
-    label.textContent=time
+    label.textContent=said.title;small.textContent=said.small
+    const description='Deling: '+(said.key==='stale'?said.small.toLowerCase()+' '+said.title:said.small==='Deling'?said.title:said.title+'. '+said.small)
     box.title=description;box.setAttribute('aria-label',description)
     box.setAttribute('href',c?'#lagring':'#lagring?koble')
   }
@@ -537,18 +614,71 @@ export async function restore(ws,file,progress=()=>{}){
   ws.changed()
   return count
 }
+// The portal has no links out of itself, so the address can be copied with one tap.
+const keyPage='github.com/settings/personal-access-tokens'
+const copyKeyPage=()=>{
+  const b=el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(keyPage);b.textContent='Kopiert'}catch{b.textContent='Hold på adressen for å kopiere'}}},'Kopier adressen')
+  return b
+}
+// Shown on Home and under Lagring only when the key has stopped, or will soon.
+// It says why, that nothing is lost, and takes the new key right there.
+export function keyNotice(ws){
+  const box=el('div',{class:'keynotice'})
+  let shown='',head,lead
+  function draw(){
+    // A new try is not an answer. What stands here stays until there is one, and
+    // nothing the owner has typed is ever wiped.
+    if(shown&&session&&(auto.state==='busy'||box.contains(document.activeElement)||[...box.querySelectorAll('input')].some(i=>i.value))){
+      if(shown.startsWith('refused')&&auto.state==='done'){head.textContent='Nøkkelen virker igjen';lead.textContent='Alt deles som før. Du trenger ikke å bytte nøkkel nå.'}
+      return
+    }
+    const refused=session&&keyRefused(),left=keyExpiry(),soon=!refused&&!!session&&!!left&&left.days<=7
+    const what=refused?'refused'+auto.code:soon?'soon'+left.days:''
+    if(what===shown)return
+    shown=what
+    if(!what)return fill(box)
+    const waiting=ws.pending(session.repo),err=el('p',{class:'count said',role:'status'})
+    const key=el('input',{type:'password',id:'ny-nokkel',autocomplete:'off'}),date=el('input',{type:'date',id:'ny-utlop'}),go=el('button',{type:'submit',class:'gold'},'Bruk ny nøkkel')
+    fill(box,el('section',{class:'notice','aria-label':'Nøkkelen til den delte mappen'},
+      head=el('h2',{},refused?(auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen'):left.days<0?'Datoen for nøkkelen er passert':left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager')),
+      lead=el('p',{},refused?'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.'):left.days<0?'Har du laget en ny, legg den inn her med ny dato.':'Lag en ny før den går ut, så stopper ikke delingen.'),
+      el('details',{open:refused},el('summary',{},'Legg inn ny nøkkel'),
+        el('ol',{},el('li',{},'Åpne denne adressen i nettleseren: ',el('code',{},keyPage),' ',copyKeyPage()),el('li',{},'Trykk på nøkkelen du bruker til Studio, og velg «Regenerate token».'),el('li',{},'Kopier den nye nøkkelen og lim den inn her. Ikke send den i en chat.')),
+        el('form',{class:'connect',onsubmit:async e=>{
+          e.preventDefault();go.disabled=true;err.textContent='Prøver nøkkelen …'
+          try{const kept=await replaceKey(ws,key.value.trim(),date.value);key.value=date.value='';document.activeElement?.blur?.();said(kept?'Ny nøkkel er i bruk.':'Ny nøkkel er i bruk til du lukker siden. Velg å huske den under Lagring.');shown='';fill(box);draw()}
+          catch(x){err.textContent=x.status===401?'Nøkkelen ble ikke godtatt. Sjekk at du kopierte hele.':x.message;go.disabled=false}
+        }},el('label',{for:'ny-nokkel'},'Ny nøkkel'),key,el('label',{for:'ny-utlop'},'Går ut (valgfritt, så sier vi fra en uke før)'),date,err,go))))
+  }
+  draw();auto.watch.add(draw)
+  addEventListener('hashchange',()=>auto.watch.delete(draw),{once:true})
+  return box
+}
+// Dragons saved in Creator live in its own database on this device. They are not
+// part of the shared folder or the backup yet, so the count is said out loud.
+export async function creatorDragons(){
+  try{
+    if(!indexedDB.databases)return null
+    if(!(await indexedDB.databases()).some(d=>d.name==='dragon-creator-library'))return 0
+    const db=await new Promise((ok,no)=>{const r=indexedDB.open('dragon-creator-library');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+    try{return await new Promise((ok,no)=>{if(!db.objectStoreNames.contains('drafts'))return ok(0);const r=db.transaction('drafts').objectStore('drafts').count();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+    finally{db.close()}
+  }catch{return null}
+}
 // The sync panel. It sits on the inspiration page and in the design notes.
 export function sharing(ws){
-  const say=el('p',{class:'count said',role:'status'}),box=el('div',{class:'sharing'})
-  let off=()=>{}
+  const say=el('p',{class:'count said',role:'status'}),box=el('div',{class:'sharing'}),mine=el('div')
+  let off=()=>{},dragons=0
+  function own(){fill(mine,dragons!==0&&el('p',{class:'notice'},el('span',{},dragons===null?'Drager du lagrer i Creator, ligger bare på denne enheten.':dragons+(dragons===1?' drage i Mine drager ligger':' drager i Mine drager ligger')+' bare på denne enheten.',dragons===1?' Den er ikke med i delingen eller sikkerhetskopien ennå. Ta vare på den med «Last ned alle» i ':' De er ikke med i delingen eller sikkerhetskopien ennå. Ta vare på dem med «Last ned alle» i ',el('a',{href:'#creator?mine=1'},'Mine drager'),'.')))}
+  creatorDragons().then(n=>{dragons=n;own();if(n!==0)draw()})
   function draw(){
-    const c=connection(),shut=lockedConnection(),waiting=ws.pending(c?.repo),clash=ws.conflicts()
+    const c=connection(),shut=lockedConnection(),waiting=ws.pending(c?.repo),clash=ws.conflicts(),now=shareNow(ws)
     const run=el('button',{type:'button',class:'gold',onclick:async()=>{
       run.disabled=true
       try{const r=await syncNow(ws,t=>{say.textContent=t})
-        if(connection()===c)report({state:r.unreadable+r.refused+r.missing?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:''})
+        if(connection()===c)report({state:r.unreadable+r.refused+r.missing?'partial':'done',shared:true,at:Date.now(),retryAt:0,text:leftover(r)})
         await refreshModels(ws)
-        say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.unreadable?' '+r.unreadable+(r.unreadable===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')+(r.refused?' '+r.refused+(r.refused===1?' stor fil':' store filer')+' ble ikke tatt imot av GitHub og ligger bare her. Lag en mindre utgave.':'')}
+        say.textContent='Synkronisert. Hentet '+r.received+' og delte '+r.sent+(r.files?', med '+r.files+(r.files===1?' fil.':' filer.'):'.')+(r.held?' '+heldText(r.held):'')+(r.unreadable-(r.held||0)>0?' '+(r.unreadable-(r.held||0))+(r.unreadable-(r.held||0)===1?' oppføring':' oppføringer')+' i mappen kunne ikke leses. Be Claude se på det.':'')+(r.missing?' '+r.missing+(r.missing===1?' fil mangler på denne enheten og er ikke delt.':' filer mangler på denne enheten og er ikke delt.'):'')+(r.refused?' '+r.refused+(r.refused===1?' stor fil':' store filer')+' ble ikke tatt imot av GitHub og ligger bare her. Lag en mindre utgave.':'')}
       catch(e){failedSync(e,c);say.textContent=e.message}
       draw()
     }},'Synkroniser nå')
@@ -558,8 +688,9 @@ export function sharing(ws){
     }})
     fill(box,
       ws.driver==='memory'&&el('p',{class:'notice'},'Nettleseren lar oss ikke lagre på enheten. Alt forsvinner når du lukker siden, med mindre du synkroniserer eller laster ned en sikkerhetskopi.'),
-      c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',mode==='trusted'?'Husket uten Face ID. ':'',waiting?waiting+(waiting===1?' endring venter':' endringer venter')+' på å bli delt.':'Alt på denne enheten er delt.'):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
+      c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',mode==='trusted'?'Husket uten Face ID. ':'',now.key==='shared'&&dragons!==0?'Alt på denne enheten er delt, bortsett fra Mine drager.':now.text,auto.text&&['failed','partial'].includes(now.key)?' '+auto.text:''):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
       shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:async()=>{try{await forget();draw()}catch(e){say.textContent=e.message}}},'Glem koblingen')),
+      mine,
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
       clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='thought'?{updated:r.record.updated}:{}),...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       // A sync can finish between opening this panel and tapping its button.
@@ -568,7 +699,7 @@ export function sharing(ws){
         el('p',{class:'notice'},'Velg bare på din egen låste telefon. Nøkkelen er kryptert i nettleseren, men kode eller andre som får tilgang til den åpne enheten kan bruke den. Face ID er sikrere. Bruk en utløpende nøkkel som bare gjelder den private ressursmappen.'),
         el('button',{type:'button',onclick:async()=>{try{await trustConnection();say.textContent='Husket uten Face ID. Oppdateres automatisk når appen er åpen.';draw();quietSync(ws)}catch(e){say.textContent=e.message}}},'Husk uten Face ID'))),
       say,
-      el('div',{class:'actions'},c&&run,c&&(halfway()||mode==='trusted')&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
+      el('div',{class:'actions'},c&&run,c&&mode!=='passkey'&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
         el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
         c&&el('button',{type:'button',onclick:async()=>{try{await forget();say.textContent='Koblingen er fjernet fra denne enheten.';draw()}catch(e){say.textContent='Kunne ikke fjerne den huskede nøkkelen. Prøv igjen.'}}},'Koble fra')),
@@ -576,7 +707,7 @@ export function sharing(ws){
   }
   function setup(){
     const repo=el('input',{id:'repo',value:state.data.references.repo,autocapitalize:'none',autocomplete:'off',spellcheck:'false'}),key=el('input',{id:'nokkel',type:'password',autocomplete:'off'}),keep=el('input',{type:'checkbox',id:'husk',disabled:!canLock()})
-    const err=el('p',{class:'count said',role:'status'}),go=el('button',{type:'submit',class:'gold'},'Koble til')
+    const err=el('p',{class:'count said',role:'status'}),until=el('input',{type:'date',id:'utlop'}),go=el('button',{type:'submit',class:'gold'},'Koble til')
     return el('details',{class:'setup'},el('summary',{},'Del med Claude, ChatGPT og andre enheter'),
       el('p',{},'Delingen går gjennom et privat område på GitHub. Be gjerne Claude om å gå gjennom oppsettet med deg.'),
       el('ol',{},el('li',{},'Bruk det eksisterende private området for Studio.'),el('li',{},'Lag en nøkkel på github.com/settings/personal-access-tokens/new. Velg bare denne mappen, og sett «Contents» til «Read and write».'),el('li',{},'Lim inn nøkkelen her. Ikke send den i en chat.'),el('li',{},'Gi Claude og ChatGPT tilgang til mappen i GitHub-innstillingene deres.')),
@@ -585,12 +716,12 @@ export function sharing(ws){
         try{
           let next={repo:repo.value.trim(),key:key.value.trim()}
           if(!next.key)throw Error('Lim inn nøkkelen først.')
-          const found=await github(next.repo,next.key).inspect();next={...next,repo:found.full_name};session=next;mode='session';remote=null;report({state:'idle',at:0,text:'',retryAt:0});key.value=''
+          const found=await github(next.repo,next.key).inspect();next={...next,repo:found.full_name};session=next;mode='session';remote=null;saveExpiry(next.repo,until.value);report({state:'idle',at:0,text:'',retryAt:0});key.value=''
           let text='Koblet til. Koblingen gjelder til du lukker siden.'
           if(keep.checked)try{await rememberConnection();text='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(x){text=halfway()?'Koblet til. Trykk på Husk koblingen for å fullføre.':'Koblet til. '+x.message}
           say.textContent=text;draw();quietSync(ws)
         }catch(x){err.textContent=x.message;go.disabled=false}
-      }},el('label',{for:'repo'},'Navn på mappen'),repo,el('label',{for:'nokkel'},'Nøkkel'),key,el('label',{class:'tick'},keep,'Husk på denne enheten, låst med ansikt, fingeravtrykk eller skjermlås'),err,go,el('p',{class:'fine'},'Nøkkelen sendes bare til GitHub. Uten haken glemmes den når siden lukkes. Velg en nøkkel som utløper.')))
+      }},el('label',{for:'repo'},'Navn på mappen'),repo,el('label',{for:'nokkel'},'Nøkkel'),key,el('label',{for:'utlop'},'Går ut (valgfritt, så sier vi fra en uke før)'),until,el('label',{class:'tick'},keep,'Husk på denne enheten, låst med ansikt, fingeravtrykk eller skjermlås'),err,go,el('p',{class:'fine'},'Nøkkelen sendes bare til GitHub. Uten haken glemmes den når siden lukkes. Velg en nøkkel som utløper.')))
   }
   draw()
   // Many saves in a row become one redraw.
@@ -615,7 +746,10 @@ export function storagePage(){
         el('p',{},'Appversjon · '+document.querySelector('meta[name=studio-release]').content+(document.querySelector('.studio-update')?' · oppdatering klar':'')))
     }
     render();auto.watch.add(render);addEventListener('hashchange',()=>auto.watch.delete(render),{once:true})
-    fill(box,share,separate,smartPanel(ws))
+    const lost=el('details',{class:'sharing'},el('summary',{},'Mistet telefonen?'),
+      el('ol',{},el('li',{},'Åpne github.com/settings/personal-access-tokens på en annen enhet og logg inn.'),el('li',{},'Slett nøkkelen du brukte til Studio. Da kan telefonen verken lese eller endre den private mappen.'),el('li',{},'Lag en ny nøkkel og koble til den nye telefonen her.')),
+      el('p',{},'Alt som var delt, ligger i den private mappen og hentes igjen. Det som bare lå på telefonen, som Mine drager og svar som ikke var sendt, kan ikke hentes.'))
+    fill(box,keyNotice(ws),share,separate,smartPanel(ws),lost)
     if(location.hash.includes('koble')&&!connection()){
       const panel=share.querySelector('details.setup')
       if(panel)panel.open=true

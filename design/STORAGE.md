@@ -26,13 +26,16 @@ assets/<id>.json     det viktigste om én modell
 workspace/<type>/    én JSON-fil per oppføring
 files/<sha256>.<ext> filene, lagret én gang hver
 agents/<dato>-<id>.json  det en agent melder til Kontoret
+agents/archive/<måned>/  meldinger som er fire dager eller eldre, flyttet hit hver natt
 ```
 
 - Filene lastes opp i grupper på tjue. Hver gruppe er trygg når den er sendt, så en avbrutt synkronisering fortsetter der den slapp.
 - Endres ulike felter på to enheter, beholdes begge. Endres samme felt, vinner den nyeste, og den andre tas vare på til eieren velger.
 - Filer over 10 MB sendes én om gangen. Nekter GitHub å ta imot en fil, deles resten likevel, og portalen sier fra.
 - En nedlastet fil må ha innholdet navnet lover. En ødelagt oppføring repareres fra en enhet som har den, eller meldes.
-- Oppføringer fra en nyere utgave av portalen bæres videre uten å endres.
+- En delt kommentar som ikke kan leses, blir liggende urørt. Alt annet deles likevel, og Lagring sier fra.
+- Oppføringer fra en nyere utgave av portalen, og typer portalen ikke kjenner, bæres videre uten å endres. Bare det første gir beskjed om å laste siden på nytt.
+- «Delt» vises bare når den delte mappen er kontrollert de siste fem minuttene og ingenting venter. Drager fra Creator er ikke med i deling eller sikkerhetskopi ennå, og det står på siden.
 - Sikkerhetskopien inneholder alle oppføringer og filer på enheten i én fil. Den overskriver aldri noe nyere. Den andre utgaven av en konflikt som ikke er avgjort, er ikke med.
 
 ## Sikkerhetsvurdering
@@ -45,7 +48,7 @@ agents/<dato>-<id>.json  det en agent melder til Kontoret
 | En ødelagt eller falsk modelloppføring fra det delte repoet | Rapporter og felter må ha kjent form. Filene i en modell kan ikke byttes ut. En feil i oversikten stopper aldri delingen. | Tekniske rapporter kan skrives av alle med tilgang. De gir aldri godkjenning. |
 | Notater brukt som instruksjoner | Eierens tekst står alltid på én linje i «anførselstegn». | En AI kan fortsatt misforstå. Rammene gjentas i hvert oppdrag. |
 | Andre nettsider på samme adresse leser lagringen | Portalen nekter å åpnes inne i en annen side. | Nettleseren skiller ikke mellom sider på samme adresse. En egen adresse løser det. |
-| Spillets hurtigbuffer (`docs/sw.js`) leverer en gammel portal | Dev Studio har en egen nettverksscope som bare henter portalens egne ressurser uten hurtigbuffer. Spillets worker er urørt. | Første åpning kan kreve en ny innlasting. |
+| Spillets hurtigbuffer (`docs/sw.js`) leverer en gammel portal | Dev Studio har en egen worker som spør serveren om hver av portalens filer er endret, ved hvert besøk. Uendrede filer lastes ikke ned på nytt. Spillets worker er urørt. | Første åpning kan kreve en ny innlasting. |
 
 Portalen har aldri tilgang til spillerdata, og testene sjekker at spillets lagring er urørt.
 

@@ -417,6 +417,13 @@ export function createSheets(cover, on, { pickModels, pickDrafts }) {
             list.nodes[0],
             none,
             list.nodes[1],
+            !picking && s.total
+              ? el(
+                  'p',
+                  { className: 'only-here' },
+                  'Dragene ligger bare på denne enheten. Ta vare på dem med «Last ned alle».',
+                )
+              : null,
             picking
               ? null
               : el(

@@ -16,6 +16,24 @@ Et laboratorium er spillets egne deler med ekstra knapper. Playground bruker sam
 | **Kunnskap** | Knowledge Base, Release Center | Første utgave finnes: ferdigheter, erfaringer og kilder. |
 | **Kamp og verden** | Combat Lab, World Builder | Fase 4 og 6. |
 
+## Runde 1 · 30. desember 2026
+
+Eieren godkjente første runde etter en gjennomgang av hele Studio. Målet var at Studio bare sier det som er sant.
+
+| Endring | Slik virker den |
+| --- | --- |
+| Deling | Toppen, Lagring og hvert svar bruker samme setning fra `shareState` i `studio.mjs`. «Delt» krever kontroll de siste fem minuttene og ingenting som venter. |
+| Nøkkel | Stopper nøkkelen, sier Hjem hvorfor og tar imot en ny. Beskjeden står til nøkkelen er byttet, også når nettet forsvinner en stund. Datoen for utløp er valgfri, fordi GitHub ikke viser den til en nettside. |
+| Kommentarer | En delt kommentar som ikke kan leses, blir liggende urørt. Resten deles. |
+| Kontoret | Leser alle filer fra de siste tre dagene, ikke de 60 siste i alfabetet. En agent som venter, blir stående som «Venter» i alle tre dagene. Hjem viser de tre nyeste, sier hvor mange flere som venter, og har alltid plass til én som har stoppet og én som jobber. |
+| Angre | Modellen venter på eieren igjen, også etter flere runder med endringer. |
+| Lenker | En lenke til en modell som ikke er hentet, venter på synkroniseringen og åpnes av seg selv. |
+| 3D | `src/devcenter/reach.ts` måler hvor langt modellen når gjennom hele bevegelsen, og `fit()` i `inspector.ts` lager utsnittet av det. Nye drager trenger ingen kameratall. Lys himmel er standard, og «Mørk» huskes på enheten. |
+| Åpning | Uendrede filer lastes ikke ned på nytt. `start.js` sier fra når noe tar lang tid, og når en oppstartsfil ikke kommer fram. Rett etter en ny utgave kan en åpen fane fortsatt bruke gamle filer fra minnet. En ny fane retter det. |
+| Tester | `qa/portal-tests.mjs` finner alle raske tester for portalen selv. Creator er med i byggesjekken. `qa/studio-trust-mobile.cjs` prøver punktene over. |
+
+Ikke prøvd: fysisk iPhone, Safari på telefon og en ekte utløpt nøkkel. Drager fra Creator er fortsatt bare på enheten. Siden sier det, men de deles først i runde 2.
+
 ## Fra oppgave til tilbakemelding
 
 1. Hjem viser neste oppgave fra `production/NOW.md`. Bildet er en stilreferanse. Dragon Factory henter siste aktive utgave av hver modell fra `data/assets.json`.

@@ -133,6 +133,29 @@ test('two devices racing at commit rebuild the queue on the new head and keep re
   assert.equal(b.all('approval').length,0)
 })
 
+test('one unreadable shared comment is left alone and stops nothing else',async()=>{
+  const hub=fixture(),ws=await openWorkspace(memoryDriver())
+  const kept=await idea(ws,'readable idea'),lost=await idea(ws,'will be damaged')
+  await sync(ws,hub)
+  const path=recordPath(lost),whole=read(hub.files(),path)
+  for(const content of ['{broken',JSON.stringify({...whole,text:''})]){
+    hub.files().set(path,{content,sha:await gitSha(content)})
+    await ws.edit(lost.id,{state:'note'}).catch(()=>{})
+    const yes=await ws.save('approval',{lab:'assets',version:'version-x',to:'approved',verdict:'approved'})
+    // The stage's own rule reads every comment, so look at the files instead.
+    const result=await sync(ws,{...hub,call:async(route,method,body)=>{
+      if(!route.startsWith('/git/refs/'))return hub.call(route,method,body)
+      try{return await hub.call(route,method,body)}catch(e){if(e.status)throw e}
+    }})
+    assert.equal(result.held,1)
+    assert.equal(result.unreadable,1)
+    assert.ok(hub.files().has(recordPath(yes)),'an answer is shared all the same')
+    assert.equal(hub.files().get(path).content,content,'the damaged original is untouched')
+    assert.deepEqual(queue(hub.files()).pending.map(x=>x.path),[recordPath(kept)])
+    assert.equal(ws.get(lost.id).text,'will be damaged')
+  }
+})
+
 test('reconnect repairs a stale index and does not expose unmarked drafts or uncommitted changes',async()=>{
   const hub=fixture(),ws=await openWorkspace(memoryDriver())
   const prior=await idea(ws,'original')
@@ -235,4 +258,16 @@ test('Gameplay always has eight starters and groups legacy and new paths without
   assert.ok(!catalog.some(x=>x.path==='gameplay/mechanics'))
   assert.equal(catalog.find(x=>x.path==='gameplay/combat').text,'Custom')
   assert.ok(catalog.find(x=>x.path==='gameplay/trading/auctions'))
+})
+
+test('Sharing says «Delt» only when it was checked a moment ago and nothing waits',async()=>{
+  const {shareState}=await import('../docs/development-center/studio.mjs')
+  const now=Date.UTC(2026,11,30,12),ok={connected:true,state:'done',at:now-60000,waiting:0,now},key=x=>shareState({...ok,...x}).key
+  assert.equal(key({}),'shared');assert.equal(shareState(ok).small,'Sjekket 1 min siden')
+  const cases={waiting:{waiting:2},failed:{state:'failed',code:401},offline:{online:false},busy:{busy:true},unknown:{at:0},partial:{state:'partial'},stale:{at:now-300001},off:{connected:false},locked:{connected:false,locked:true}}
+  for(const [want,x] of Object.entries(cases)){assert.equal(key(x),want);assert.notEqual(shareState({...ok,...x}).title,'Delt',want)}
+  // A stop comes before the queue, and says what to do.
+  assert.equal(key({state:'failed',code:403,waiting:1}),'failed');assert.equal(shareState({...ok,state:'failed',code:403,waiting:1}).small,'Trenger ny nøkkel')
+  assert.equal(shareState({...ok,state:'failed',code:0,waiting:1}).small,'1 venter')
+  assert.match(shareState({...ok,waiting:1}).text,/^1 endring venter/);assert.match(shareState({...ok,waiting:2}).text,/^2 endringer venter/)
 })

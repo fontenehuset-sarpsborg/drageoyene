@@ -1,12 +1,15 @@
-// A separate, network-only worker for Dev Studio. It never owns the game
-// scope, cache, player storage, GitHub requests or model downloads.
+// A separate worker for Dev Studio. It never owns the game scope, cache, player
+// storage, GitHub requests or model downloads.
+// Every file that passes here is checked with the server on every visit. "no-cache"
+// lets the server answer "unchanged" instead of sending it all again. A tab may still
+// reuse a file it already holds in memory for a moment after a new release.
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 const scope=new URL(self.registration.scope)
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url)
   if(event.request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return
-  event.respondWith(fetch(event.request,{cache:'no-store'}))
+  event.respondWith(fetch(event.request,{cache:'no-cache'}))
 })
 
 // Only fixed labels and destinations are allowed on a lock screen.

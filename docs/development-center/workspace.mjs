@@ -196,8 +196,9 @@ export async function openWorkspace(driver){
     driver:driver.name,refresh,
     all:(type,test=()=>true)=>[...live.values()].map(r=>r.record).filter(r=>r.type===type&&!r.deleted&&!foreign(r)&&test(r)).sort((a,b)=>b.added.localeCompare(a.added)),
     get(id){const r=live.get(id)?.record;return r&&!r.deleted&&!foreign(r)?r:null},
-    // Rows only a newer portal understands.
-    newer:()=>[...live.values()].filter(r=>foreign(r.record)&&!r.record.deleted).length,
+    // Rows only a newer portal understands. A kind of record this one simply does
+    // not know is carried along in silence: reloading would never show it.
+    newer:()=>[...live.values()].filter(r=>r.record.schema>schema&&!r.record.deleted).length,
     row:id=>live.get(id),rows:()=>[...live.values()],
     async restoreConflict(raw,removed){
       const r=clean(raw)

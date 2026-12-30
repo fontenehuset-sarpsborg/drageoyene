@@ -4,6 +4,7 @@ import {el,fill,tag,block,date,field,sheet,said} from '../ui.mjs'
 import {versionsOf,judge,journeyOf} from './versions.mjs'
 import {stageName} from '../brief.mjs'
 import {contentHash,steps} from '../approval.mjs'
+import {answerShared,auto} from '../studio.mjs'
 
 const title=v=>(v.letter?v.letter+' · ':'')+v.name
 const problems={changed:['Endret etterpå','Versjonen er endret etter at du godkjente den. Se på den igjen.'],
@@ -11,10 +12,19 @@ const problems={changed:['Endret etterpå','Versjonen er endret etter at du godk
 const done={approved:'Godkjent.',ready:'Merket som klar for spillet.',integrated:'Merket som i spillet.'}
 
 // "own" may name the steps for one laboratory. It changes words, never rules:
-// {only, no, rejected, reopen, skip:[step ids], words:{step:[name,about]}, next}
+// {only, no, rejected, reopen, undoes, skip:[step ids], words:{step:[name,about]}, next}
+// "undoes" is for a reopen button that says «Angre»: the version waits for the owner again.
 export function approvalPanel(ws,lab,own={}){
   const stepName=id=>id==='rejected'&&own.rejected||own.words?.[id]?.[0]||stageName(id),said_=s=>own.words?.[s.id]?{...s,name:own.words[s.id][0],about:own.words[s.id][1]}:s
   const box=el('div',{class:'cards'}),log=el('div'),say=el('p',{class:'count said',role:'status'})
+  // An answer is saved on the phone first. This line says when it has left it.
+  const sharing=new Map()
+  const shared=v=>{
+    const last=ws.all('approval',a=>a.lab===lab.id&&a.version===v.id)[0]
+    if(!last)return null
+    const line=el('p',{class:'fine',role:'status'},answerShared(ws,last.id));sharing.set(last.id,line);return line
+  }
+  const follow=()=>{for(const [id,line] of sharing){const text=answerShared(ws,id);if(line.textContent!==text)line.textContent=text}}
   const again=async()=>{await judge(ws,lab);draw()}
   async function step(v,to){await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:'moved',comment:''});await ws.save('version',{...(ws.get(v.id)||v),stage:to});await again()}
   function stop(v,verdict,name,explain,must){
@@ -23,7 +33,10 @@ export function approvalPanel(ws,lab,own={}){
       const note=el('textarea',{rows:3,maxlength:1000}),err=el('p',{class:'count said',role:'status'})
       return el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(must&&!note.value.trim()){err.textContent=must;return}
         if(own.guard&&!own.guard()){err.textContent='Åpne riktig modell i 3D før du svarer.';return}
-        await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to:verdict==='rejected'?'rejected':'iteration',verdict,comment:note.value.trim(),...(context?{context}:{})});await ws.save('version',{...(ws.get(v.id)||v),stage:'iteration'});close();await again()}},
+        // An answer that is taken back always puts the version in front of the owner
+        // again, however many times it has been round.
+        const back=verdict==='withdrawn'?'testing':'iteration'
+        await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to:verdict==='rejected'?'rejected':back,verdict,comment:note.value.trim(),...(context?{context}:{})});await ws.save('version',{...(ws.get(v.id)||v),stage:back});close();await again()}},
         el('p',{},explain),context&&el('p',{class:'fine'},context),field(must?'Kommentar (må fylles ut)':'Kommentar (valgfri)',note),err,el('button',{type:'submit',class:'gold'},name))
     },{back:true})
   }
@@ -43,11 +56,12 @@ export function approvalPanel(ws,lab,own={}){
     await again()
   }
   function draw(){
+    sharing.clear()
     fill(box,versionsOf(ws,lab).filter(v=>v.kind!=='turnaround'||(own.views&&own.guard?.())).filter(own.only||(()=>true)).map(v=>{
       const j=journeyOf(ws,v.id,lab),buttons=[],now=j.steps.findLastIndex(s=>s.state==='done'),put=(name,act,cls)=>buttons.push(el('button',{type:'button',class:cls,onclick:act},name))
       if(!j.shipped){
         if(own.selfTest&&(v.mechanic||v.files)){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
-        if(j.status==='rejected')put(own.reopen||'Ta opp igjen',async()=>{await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to:'iteration',verdict:'reopened',clears:j.stops,comment:''});await again()})
+        if(j.status==='rejected')put(own.reopen||'Ta opp igjen',async()=>{const to=own.undoes?'testing':'iteration';await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to,verdict:'reopened',clears:j.stops,comment:''});if(own.undoes)await ws.save('version',{...(ws.get(v.id)||v),stage:to});await again()})
         else{
           if(!own.reviewOnly&&j.status==='none'&&j.steps[4].state!=='done')put(v.mechanic||v.stage!=='idea'?'Klar for manuell testing':'Har en prototype',()=>step(v,v.mechanic||v.stage!=='idea'?'testing':'prototype'))
           if(!own.reviewOnly&&j.status==='none'&&j.steps[4].state==='done')put('Ikke klar likevel',()=>step(v,'iteration'))
@@ -55,7 +69,7 @@ export function approvalPanel(ws,lab,own={}){
           if(j.status==='none')say('Godkjenn','approved','gold')
           if(!own.reviewOnly&&j.status==='approved'&&!j.problem)say('Klar for spillet','ready')
           if(!own.reviewOnly&&j.status==='ready')say('Er i spillet','integrated')
-          if(j.status!=='none')put('Angre',()=>stop(v,'withdrawn','Angre','Versjonen går tilbake til arbeid. Du kan godkjenne den igjen når som helst.'))
+          if(j.status!=='none')put('Angre',()=>stop(v,'withdrawn','Angre','Svaret trekkes tilbake, og versjonen venter på deg igjen.'))
           else put(own.no||'Avvis',()=>stop(v,'rejected',(own.no||'Avvis')+': '+title(v),'Versjonen blir liggende, så du kan ta den opp igjen senere.','Skriv kort hvorfor, så vi lærer av det.'))
         }
       }
@@ -65,14 +79,14 @@ export function approvalPanel(ws,lab,own={}){
         return el('article',{},el('h3',{},title(v)),own.automatic(actions))
       return el('article',{},el('h3',{},title(v)),j.status==='rejected'&&el('p',{},tag('blocked',own.rejected||'Avvist'),j.by?.record?.comment&&' «'+j.by.record.comment+'»'),j.status==='rejected'&&own.next?.(v,j.by?.record?.comment||''),
         own.reviewOnly?(['approved','ready','integrated'].includes(j.status)&&el('p',{},tag('actual','Godkjent'))):el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},shown.map(s=>el('li',{class:s.state,'aria-current':s.id===j.steps[now]?.id?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Valgt av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.text&&el('em',{},s.text),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
-        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),actions)
+        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),shared(v),actions)
     }))
     const all=ws.all('approval',a=>a.lab===lab.id&&(!own.only||own.only({id:a.version})))
     fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stepName(a.from)+' → '+stepName(a.to)),el('span',{},date(a.added)),a.context&&el('p',{class:'fine'},a.context),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))
   }
   draw()
   // Another tab or a sync may have changed the picture.
-  const off=ws.watch(()=>{if(box.isConnected&&!box.contains(document.activeElement))again()});addEventListener('hashchange',off,{once:true})
+  const off=ws.watch(()=>{follow();if(box.isConnected&&!box.contains(document.activeElement))again()});auto.watch.add(follow);addEventListener('hashchange',()=>{off();auto.watch.delete(follow)},{once:true})
   if(own.reviewOnly)return [say,box,el('details',{},el('summary',{},'Tidligere valg'),log)]
   return [el('details',{},el('summary',{},'Hva betyr stegene?'),el('dl',{},steps.filter(s=>!own.skip?.includes(s[0])).map(([id,name,about])=>[id,...(own.words?.[id]||[name,about])]).map(([,name,about])=>el('div',{},el('dt',{},name),el('dd',{},about))))),el('p',{},'Automatiske tester og tekniske vurderinger hjelper deg å velge. Du bestemmer, med ett trykk. Alt du velger, står i ',el('a',{href:'#logg'},'loggen'),'.'),say,box,block('Historikk',log)]
 }

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {openWorkspace,memoryDriver,digest} from '../docs/development-center/workspace.mjs'
-import {catalogue,register,decisions,status,key,privateFile,verify,reuseGate} from '../docs/development-center/production/registry.mjs'
+import {catalogue,register,decisions,status,key,privateFile,verify,reuseGate,reviewStatus} from '../docs/development-center/production/registry.mjs'
 import {contentHash} from '../docs/development-center/approval.mjs'
 import {assetPages} from '../docs/development-center/pipeline/ai.mjs'
 
@@ -118,6 +118,21 @@ test('an independent AI decision follows the registered version without creating
   for(const entry of [next,other,{...model,file:(await sample('B')).m.file}]){
     assert.equal(status(entry,await decisions(ws,[entry])),'pending')
   }
+})
+test('an undone answer waits for the owner, also after an earlier request for changes',async()=>{
+  const {m:plain,blob}=await sample(),m=reviewed(plain),ws=await workspace(),v=await register(ws,m,blob),lab={lab:'assets',version:v.id}
+  // The model has an independent AI review, and is waiting for the owner.
+  const seen=async()=>{const d=await decisions(ws,[m]);return [status(m,d),reviewStatus(m,d),reuseGate(m,d)]}
+  assert.deepEqual(await seen(),['approved','ownerwait',false])
+  const no=await ws.save('approval',{...lab,to:'rejected',verdict:'rejected',comment:'x'})
+  assert.equal((await seen())[0],'changes')
+  await ws.save('approval',{...lab,from:'rejected',to:'iteration',verdict:'reopened',clears:[no.id]})
+  // Taken up again is work in progress, not a new question.
+  assert.deepEqual(await seen(),['pending','pending',false])
+  await ws.save('approval',{...lab,to:'approved',verdict:'approved',content:await contentHash(v),clears:[no.id]})
+  assert.deepEqual(await seen(),['approved','approved',true])
+  await ws.save('approval',{...lab,to:'testing',verdict:'withdrawn'})
+  assert.deepEqual(await seen(),['pending','ownerwait',false])
 })
 test('incomplete reviews, self-reviews and failed checks cannot grant approval',async()=>{
   const {m}=await sample(),ws=await workspace()

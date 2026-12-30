@@ -62,3 +62,8 @@ test('Worker shows fixed copy and only opens Studio routes',async()=>{
     assert.equal(opened,scope+(kind==='ideas'?'#ideer?vis=svar':'#oversikt'))
   }
 })
+
+test('The worker asks for a new copy only when the file has changed',()=>{
+  const text=readFileSync(new URL('../docs/development-center/studio-sw.js',import.meta.url),'utf8')
+  assert.match(text,/cache:'no-cache'/);assert.doesNotMatch(text,/no-store/,'no-store downloads every file on every visit')
+})

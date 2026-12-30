@@ -43,7 +43,7 @@ export function github(repo,key,request=(...a)=>fetch(...a),{sleep=pause,patienc
   async function inspect(){
     const r=await call('')
     if(r.private!==true)throw Error('Denne mappen er offentlig. Velg en privat mappe, så innholdet ikke blir synlig for alle.')
-    if(!r.permissions?.push)throw Error(words[403])
+    if(!r.permissions?.push)throw Object.assign(Error(words[403]),{status:403})
     return r
   }
   const blob=sha=>call('/git/blobs/'+sha,'GET',null,true)
@@ -99,13 +99,14 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
       const row=ws.row(p.split('/')[2].slice(0,-5));return !row||row.sha!==sha||row.repo!==name||(row.record.type==='thought'&&(!row.gitUpdated||row.dirty&&!row.base))
     })
     // A file that cannot be read is replaced by our copy, or reported.
-    const broken=new Set()
+    // A comment that cannot be read is held back instead: never replaced, and
+    // never a reason to stop sharing everything else.
+    const broken=new Set(),held=new Set()
     await each(wanted,8,async([path,sha])=>{
       let theirs=null,source
       const raw=await (await hub.blob(sha)).text()
       try{source=JSON.parse(raw);theirs=clean(source)}catch{}
-      if(path.startsWith('workspace/thought/')&&(!theirs||recordPath(theirs)!==path))
-        throw Error('Kunne ikke lese en delt kommentar. Deling stoppet for å bevare originalen.')
+      if(path.startsWith('workspace/thought/')&&(!theirs||recordPath(theirs)!==path)){held.add(path);return}
       if(!theirs||recordPath(theirs)!==path){broken.add(path);return}
       const row=await ws.receive(theirs,sha,name,source.updated)
       if(row&&row.record.type!==theirs.type){broken.add(path);return}
@@ -113,10 +114,10 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     })
     // Whatever this repository lacks goes up, also after a change of repository.
     const rows=ws.rows(),sharedNotes=sharedThoughts(rows,head,name)
-    const waiting=rows.filter(r=>!r.localAnchor&&!local(r.record.type)).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
+    const waiting=rows.filter(r=>!r.localAnchor&&!local(r.record.type)&&!held.has(recordPath(r.record))).filter(r=>r.dirty||broken.has(recordPath(r.record))||(!r.record.deleted&&!head.files.has(recordPath(r.record))))
     const dirty=waiting.filter(r=>!r.record.deleted||head.files.has(recordPath(r.record)))
     for(const r of waiting)if(!dirty.includes(r))await ws.sent(r.record,undefined,name)
-    const unreadable=[...broken].filter(p=>!dirty.some(r=>recordPath(r.record)===p)).length
+    const unreadable=held.size+[...broken].filter(p=>!dirty.some(r=>recordPath(r.record)===p)).length
     const files=new Map();let missing=0
     for(const row of ws.rows())if(!row.record.deleted)for(const f of filesOf(row.record)){const p=filePath(f);if(!head.files.has(p)&&!files.has(p)&&!refused.has(p)){if(await ws.hasFile(f.hash))files.set(p,f.hash);else missing++}}
     if(files.size&&!total)total=files.size
@@ -169,7 +170,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     // Rebuild on every non-fast-forward. Concurrent phone reports and
     // unrelated changes in the private folder must both survive the retry.
     const mobile=await measurements?.(head,hub,tree,name)
-    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable:unreadable+(mobile?.issues||0),refused:refused.size}
+    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable:unreadable+(mobile?.issues||0),refused:refused.size,...(held.size?{held:held.size}:{})}
     const confirmed=sha=>onHead({name,branch,sha,files:new Map([...head.files].filter(([path])=>path.startsWith('files/')||path.startsWith('rigged/'))),thoughts:[...sharedNotes.values()],...(mobile?{tests:mobile.tests}:{})})
     if(!tree.length){confirmed(head.commit);ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))

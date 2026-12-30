@@ -5,7 +5,7 @@ import {serpentCard} from './serpent-review.mjs'
 import {missingSpriteB} from './sprite-review.mjs'
 import {families} from './milestones.mjs'
 import {state,el,fill,tag,head,block,facts,date,choices,multi,field,sheet,said,dial} from '../ui.mjs'
-import {studio,megabytes,isShared,fetchFile,syncBar,quietSync} from '../studio.mjs'
+import {studio,megabytes,isShared,fetchFile,syncBar,quietSync,connection,lockedConnection,syncInProgress,auto} from '../studio.mjs'
 import {loadEngine} from '../assets.mjs'
 import {approvalPanel} from '../labs/approval-panel.mjs'
 import {briefPanel} from '../labs/brief-panel.mjs'
@@ -152,13 +152,44 @@ function reportView(r){
     r.facts.textures?.length>0&&[el('h4',{},'Teksturer'),el('ul',{class:'files'},r.facts.textures.slice(0,40).map(t=>el('li',{},(t.name||'Tekstur')+': '+(t.width?t.width+' × '+t.height+' px':'ukjent størrelse')+(t.format?', '+t.format:'')+(t.bytes?', '+megabytes(t.bytes):''))))],
     el('p',{class:'fine'},'Målt mot '+(profiles[r.profile]?.name||r.profile).toLowerCase()+'. ',el('a',{href:'#kvalitet'},'Se og endre kravene')))]
 }
+const fetching=()=>!!connection()&&navigator.onLine!==false&&(syncInProgress()||['idle','busy'].includes(auto.state))
+// A link can reach the phone before the model does. Wait for the sync that may
+// bring it, and open the page by itself when it arrives.
+function arriving(ws,host,find,title){
+  const box=el('div',{role:'status'})
+  let over=false
+  function stop(){over=true;off();auto.watch.delete(look)}
+  function look(){
+    if(over)return
+    if(find()){stop();if(host.isConnected)dispatchEvent(new Event('hashchange'));return}
+    const c=connection(),coming=fetching()
+    const next=coming?'coming':!c?'off':navigator.onLine===false?'offline':auto.state
+    if(box.dataset.state===next)return
+    box.dataset.state=next
+    fill(box,coming?[head('Henter modellen …'),el('p',{},'Siden åpnes av seg selv når modellen er på denne enheten.')]:
+      [head(title),el('p',{},!c?(lockedConnection()?'Lås opp den private mappen for å hente den.':'Den kan ligge på en annen enhet. Koble til den private mappen for å hente den.'):next==='offline'?'Du er uten nett. Siden åpnes av seg selv når modellen er hentet.':
+        next==='failed'?'Fikk ikke kontakt med den private mappen.':'Den er ikke i den private mappen ennå. Siden åpnes av seg selv hvis den kommer.'),
+      el('div',{class:'actions'},c&&el('button',{type:'button',class:'gold',onclick:()=>quietSync(ws)},'Prøv igjen'),el('a',{class:'button',href:c?'#lagring':'#lagring?koble'},'Gå til synkronisering'))])
+  }
+  const off=ws.watch(look);auto.watch.add(look)
+  addEventListener('hashchange',stop,{once:true})
+  look();return box
+}
 export function model(params,route){
   const box=page((ws,host)=>{
-    const id=serpentCard(ws,route,params.get('v'))
-    if(!id)return [head('Serpent Adult M11b mangler på denne enheten'),el('p',{},'Synkroniser den private mappen og åpne lenken på nytt. ',el('a',{href:'#lagring'},'Gå til synkronisering'))]
-    const a0=ws.get(id);if(a0?.type!=='asset')return [head('Fant ikke modellen'),el('p',{},'Den kan ligge på en annen enhet. ',el('a',{href:'#lagring'},'Synkroniser'))]
-    let versions=versionsFor(ws,id),v=versions.find(x=>x.id===params.get('v'))||versions.at(-1)
-    if(missingSpriteB(id,params.get('v'),v))return [head('Sprite Adult B mangler på denne enheten'),el('p',{},'Synkroniser den private mappen og åpne lenken på nytt. ',el('a',{href:'#lagring'},'Gå til synkronisering'))]
+    const wanted=()=>{
+      const id=serpentCard(ws,route,params.get('v'))
+      if(!id)return {missing:'Serpent Adult M11b mangler på denne enheten'}
+      if(ws.get(id)?.type!=='asset')return {missing:'Fant ikke modellen'}
+      const versions=versionsFor(ws,id),v=versions.find(x=>x.id===params.get('v'))||versions.at(-1)
+      if(missingSpriteB(id,params.get('v'),v))return {missing:'Sprite Adult B mangler på denne enheten'}
+      // The model and its versions are separate files and come in any order.
+      if((!v||params.get('v')&&v.id!==params.get('v'))&&fetching())return {missing:'Fant ikke modellen'}
+      return {id,versions,v}
+    }
+    const first=wanted()
+    if(first.missing)return arriving(ws,host,()=>!wanted().missing,first.missing)
+    let {id,versions,v}=first
     const s=screen3d(ws,{ready:async(view,errors)=>{
       // The picture in the list follows the newest version.
       const a=ws.get(id);if(!errors[0]&&v===versions.at(-1)&&a&&(!a.thumb||a.thumbOf!==v.id)){const thumb=view.snapshot();if(thumb)await ws.edit(id,{thumb,thumbOf:v.id})}
@@ -212,7 +243,7 @@ export function model(params,route){
       for(const d of open){const x=document.getElementById(d);if(x)x.open=true}
       if(drafts.has(v.id+'/comment'))body.querySelector('#kommentarer').open=true
     }
-    if(!v)return [el('div',{class:'about'},back('#pipeline','Asset Pipeline'),el('h1',{},a0.title)),el('p',{class:'notice'},'Modellen har ingen versjon ennå. Importen ble kanskje avbrutt.'),dropZone(ws,{asset:a0,done:()=>{location.reload()}})]
+    if(!v)return [el('div',{class:'about'},back('#pipeline','Asset Pipeline'),el('h1',{},ws.get(id).title)),el('p',{class:'notice'},'Modellen har ingen versjon ennå. Importen ble kanskje avbrutt.'),dropZone(ws,{asset:ws.get(id),done:()=>{location.reload()}})]
     body.addEventListener('input',e=>{if(e.target.dataset.keep)drafts.set(id+'/brief',e.target.value)})
     // A verdict given further down shows at the top at once.
     const off=ws.watch(()=>refresh(ws).then(()=>{if(top.isConnected)drawTop()}));addEventListener('hashchange',off,{once:true})
@@ -235,7 +266,7 @@ function productionReview(ws,v){
   ]
 }
 // The same steps as everywhere else, in words that fit a model file.
-const words={no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Angre ønsket om endringer',skip:['idea','prototype'],words:{auto:['Filen er kontrollert','Portalen har lest filen og sett at den er hel.'],technical:['Gjennomgått av Claude eller ChatGPT','Valgfritt. En vurdering av hvordan modellen er bygget.'],manual:['Klar for at du ser på den','Nå er det din tur.']}}
+const words={no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Angre ønsket om endringer',undoes:true,skip:['idea','prototype'],words:{auto:['Filen er kontrollert','Portalen har lest filen og sett at den er hel.'],technical:['Gjennomgått av Claude eller ChatGPT','Valgfritt. En vurdering av hvordan modellen er bygget.'],manual:['Klar for at du ser på den','Nå er det din tur.']}}
 function edit(ws,a,done){
   sheet('Endre opplysninger',close=>{
     const m={category:a.category,arch:a.arch||'',species:a.species||'',age:a.age||'',tags:a.tags,refs:a.refs,source:a.source||''},title=el('input',{maxlength:120,value:a.title}),note=el('textarea',{rows:2,maxlength:2000});note.value=a.note||''

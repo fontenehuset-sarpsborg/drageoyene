@@ -4,7 +4,7 @@ import {auto,shareInfo,studio,connection} from './studio.mjs'
 import {github} from './sync.mjs'
 import {foreground} from './live.mjs'
 import {fetchAgents} from './office/page.mjs'
-import {view,stateName} from './office/status.mjs'
+import {view,stateName,teams,front,since} from './office/status.mjs'
 
 const labels={note:'Notat',queued:'Merket for AI',review:'Venter på deg',question:'AI spør',confirmed:'Forståelse bekreftet'}
 const names={familier:'Arkitekturer',young:'Ung',adult:'Voksen',bygg:'Bygninger',drager:'Drager',lab:'Spillfunksjoner',oversikt:'Oversikt',deler:'Deler',gameplay:'Gameplay',mechanics:'Mechanics',resources:'Resources'}
@@ -303,7 +303,7 @@ export function planning(q,id){
   })
   return [heading,box]
 }
-export function dashboard(){
+export function dashboard(onWaiting=()=>{}){
   const box=el('div',{class:'ideas idea-focus'}),jobs=el('div'),counts=row(),status=el('div',{class:'flow-status'})
   box.append(status,counts,jobs)
   return bind(box,ws=>{
@@ -326,28 +326,24 @@ export function dashboard(){
     draw()
     const off=ws.watch(draw)
     auto.watch.add(draw)
-    const priority={failed:0,waiting:1,working:2,silent:3}
     const live=foreground(async()=>{
       const c=connection()
-      if(!c)return fill(jobs)
+      if(!c){onWaiting(0);return fill(jobs)}
       try{
         const {room,history}=view(await fetchAgents(github(c.repo,c.key)))
         if(c!==connection())return
-        const tasks=[...room,...history.filter(a=>a.shown==='failed'||a.shown==='waiting')]
-          .filter(a=>a.shown!=='done').sort((a,b)=>priority[a.shown]-priority[b.shown])
-        const top=tasks.slice(0,3)
-        // Keep at least one active job visible even when multiple jobs need attention.
-        if(!top.some(a=>a.shown==='working')){const active=tasks.find(a=>a.shown==='working');if(active)top[top.length-1]=active}
+        const {top,total,waiting,failed}=front(teams([...room,...history.filter(a=>a.shown==='failed')].filter(a=>a.shown!=='done')))
+        onWaiting(waiting+top.filter(a=>a.shown==='waiting').length)
         fill(jobs,top.map(a=>{
           const m=/^\[(\d+)\/(\d+)\]\s*/.exec(a.step)
           const pct=m&&+m[2]>0&&+m[1]<=+m[2]?Math.round(100*m[1]/m[2]):null
           const time=new Date(a.updated).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
           const old=Date.now()-Date.parse(a.updated)>1200000
           return el('a',{class:'idea-job '+a.shown,href:'#kontor?oppdrag='+encodeURIComponent(a.id)},
-            el('strong',{},a.task),fine(stateName[a.shown]+' · '+(old?'eldre melding · ':'')+time),
+            el('strong',{},a.task),fine(stateName[a.shown]+' · '+(a.shown==='waiting'?since(a.updated):(old?'eldre melding · ':'')+time)+(a.helpers?' · '+a.helpers+(a.helpers===1?' hjelper til':' hjelpere til'):'')),
             a.step&&el('span',{},a.step.slice(m?.[0].length||0)),
             a.shown==='working'&&row(el('progress',{max:100,value:pct,'aria-label':pct===null?'Arbeid pågår, fremdrift ikke rapportert':'Rapportert fremdrift'}),fine(pct===null?'Jobber …':pct+' % · anslag')))
-        }),tasks.length>top.length&&link('kontor','Vis alle ('+tasks.length+')'))
+        }),total>top.length&&link('kontor',waiting?waiting+' til venter · vis alle ('+total+')':failed?failed+' til har stoppet · vis alle ('+total+')':'Vis alle ('+total+')'))
       }catch{if(connection()===c)fill(jobs,fine('Kunne ikke hente oppdrag nå.'))}
     },{interval:60000})
     live.tick();return ()=>{off();auto.watch.delete(draw);live.stop()}
