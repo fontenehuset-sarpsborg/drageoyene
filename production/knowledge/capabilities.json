@@ -221,6 +221,17 @@
       "source": "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra",
       "why": "OpenAI beskriver at Codex kan forkorte beskrivelser når mange ferdigheter er tilgjengelige. Korte, presise beskrivelser med tydelige utløsere kan gjøre det lettere å velge riktig sjekkliste for Dragon Isles.",
       "proposal": "Hvis eksportkontrollen allerede har en ferdighet, sammenlign dagens beskrivelse med en kortere variant i en isolert kopi. Kjør tre par med oppgaver i ferske Codex-økter: GLB-eksport, riggkontroll og en ren Studio-tekstendring. Tell riktige valg og unødvendig innlasting."
+    },
+    {
+      "id": "blender-overflatedeform-mankefeste",
+      "date": "2026-12-30",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Modulære deler og deformasjon",
+      "title": "Bruk kroppens deformasjon som referanse for mankefestet",
+      "source": "https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/surface_deform.html",
+      "why": "Blenders Surface Deform kan la en separat del følge en deformert kroppsoverflate, med påvirkningen avgrenset til en toppunktgruppe. Det gir en Blender-referanse for å vurdere om dagens beinvekter holder mankeroten inntil halsen.",
+      "proposal": "Bruk en kopi av én original Classic-manke. Bind bare mankeroten til den riggede halsen med Surface Deform. Sammenlign med dagens beinvekter i hvile og ved full nakkebøy. Se etter glippe, gjennomskjæring og endret silhuett. Bruk resultatet som referanse i Blender."
     }
   ],
   "tools": [
