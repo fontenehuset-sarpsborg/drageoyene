@@ -293,6 +293,10 @@ export async function openWorkspace(driver){
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,kept)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)
       const m=disk.base&&disk.repo===repo&&!mine.deleted&&!theirs.deleted?mergeFields(disk.base,mine,theirs,after(mine.updated>theirs.updated?mine.updated:theirs.updated)):merge(mine,theirs)
+      // The first upload of an offline restore drops the local restore flag.
+      // Do not replay an older tombstone as a new conflict after that upload.
+      if(disk.restored&&mine.type==='dragon'&&!mine.removed&&theirs.removed&&mine.updated>theirs.updated)
+        return clear(mine,true)
       return clear(m.record,kept||m.record!==theirs,disk.restored&&m.record===theirs&&mine.type!=='dragon'?[]:[m.lost])
     }),
     // The repository has this record now. A later edit stays dirty.

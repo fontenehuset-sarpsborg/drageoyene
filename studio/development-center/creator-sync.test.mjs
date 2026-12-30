@@ -146,3 +146,20 @@ test('a reused conflict name cannot swallow a later edit after the first copy wa
   assert.deepEqual(names.sort(),['Sør (kopi)','Vest','Øst'].sort())
   assert.equal((await syncCreator(ws,a)).changed,0)
 })
+
+test('first sync on a fresh device respects a newer restore even after receive and sent',async()=>{
+  const {openWorkspace,memoryDriver}=await import('../../docs/development-center/workspace.mjs')
+  const ws=await openWorkspace(memoryDriver()),source=dragon(),a=library(source)
+  await syncCreator(ws,a)
+  const [old]=ws.all('dragon')
+  const deleted={...old,removed:true}
+  const newer={...old,updated:new Date(Date.parse(old.updated)+1000).toISOString()}
+  const freshWs=await openWorkspace(memoryDriver()),freshLib=library()
+  await freshWs.restore(newer)
+  assert.equal((await syncCreator(freshWs,freshLib)).count,1)
+  await freshWs.receive(deleted,'older','private')
+  await freshWs.sent(freshWs.get(old.id),'newer','private')
+  assert.equal((await syncCreator(freshWs,freshLib)).count,1)
+  assert.equal(freshWs.get(old.id).removed,false)
+  assert.equal(freshWs.row(old.id).dirty,false)
+})
