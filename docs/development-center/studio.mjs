@@ -9,7 +9,7 @@ import {forSync} from './labs/versions.mjs'
 import {state,el,fill,head,said,timestamp} from './ui.mjs'
 import {drafts} from './store.mjs'
 import {canLock,createKey,lock,unlock} from './passkey.mjs'
-import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
+import {readTrusted,saveTrusted,clearTrusted,connectionLock} from './trusted.mjs'
 import {restoreApp} from './github-app.mjs'
 import {devicePanel} from './device-panel.mjs'
 import {foreground} from './live.mjs'
@@ -28,7 +28,7 @@ export function studio(){
     if(ws.driver==='browser'){navigator.storage?.persist?.().catch(()=>{});await adopt(ws).catch(e=>console.warn(e));ws.sweep(undefined,retainedHashes(cacheSettings())).catch(()=>{})}
     // A trusted-device choice is explicit; old passkeys are not silently bypassed.
     if(ws.driver==='browser'&&!connection()&&!lockedConnection())try{
-      const restored=await readTrusted()
+      const restored=await (navigator.locks?connectionLock(readTrusted):readTrusted())
       if(restored?.appId){session=restoreApp(restored);mode='app'}
       else if(restored){session=restored;mode='trusted'}
     }catch{report({state:'failed',text:'Kunne ikke åpne husket kobling. Koble til på nytt.'})}

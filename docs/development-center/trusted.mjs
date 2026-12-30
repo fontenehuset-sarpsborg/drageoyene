@@ -33,3 +33,13 @@ export async function readTrusted(){
   return {repo:c.repo,key,...(c.appId?{appId:c.appId}:{})}
 }
 export async function clearTrusted(){await locked(()=>access('readwrite',s=>s.delete('trusted')))}
+// Caller already holds connectionLock. Do not take a second lock or remove a
+// different credential if the approval was superseded.
+export async function rollbackApproval(appId){
+  if(!appId)throw Error('Ukjent kobling.')
+  await access('readwrite',store=>{
+    const r=store.get('trusted')
+    r.onsuccess=()=>{if(r.result?.appId===appId)store.delete('trusted')}
+    return r
+  })
+}

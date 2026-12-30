@@ -1,6 +1,6 @@
 // GitHub App Device Flow. Access tokens go to the repository API only.
 // No credential, callback state or return URL is read from a link.
-import {readTrusted, writeTrusted, connectionLock} from './trusted.mjs'
+import {readTrusted, writeTrusted, connectionLock, rollbackApproval} from './trusted.mjs'
 import {github} from './sync.mjs'
 
 const endpoint='https://rdxcxruoqluttdgrmugh.supabase.co/functions/v1/studio-device'
@@ -95,15 +95,23 @@ export function restoreApp(row){
   if(row.repo!==appRepo||!row.appId)throw changed()
   return {repo:appRepo,key:appKey(row)}
 }
-export async function approveApp(pair,signal,available){
-  const info=await github(appRepo,pair.access).inspect()
+export async function approveApp(pair,signal,available,deps={}){
+  const {lock=connectionLock,read=readTrusted,save=writeTrusted,rollback=rollbackApproval,
+    inspect=()=>github(appRepo,pair.access).inspect()}=deps
+  signal.throwIfAborted()
+  const info=await inspect()
   if(info.full_name!==appRepo)problem('wrong_repository')
-  return connectionLock(async()=>{
-    const old=await readTrusted()
+  return lock(async()=>{
+    const old=await read()
     signal.throwIfAborted()
     if(old||!available())throw changed()
     const record={repo:appRepo,appId:crypto.randomUUID(),key:JSON.stringify(pair)}
-    await writeTrusted(record)
+    await save(record)
+    if(signal.aborted||!available()){
+      await rollback(record.appId)
+      signal.throwIfAborted()
+      throw changed()
+    }
     return restoreApp(record)
   })
 }

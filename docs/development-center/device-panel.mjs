@@ -39,7 +39,9 @@ export function devicePanel(available,connected){
       const pair=await deviceLogin(show,signal)
       signal.throwIfAborted()
       message.textContent='Kontrollerer tilgang til den private mappen …'
+      fill(box,message)
       const next=await approveApp(pair,signal,()=>available()&&box.isConnected)
+      if(signal.aborted||controller!==current)return
       reset()
       if(available())connected(next)
     }catch(e){

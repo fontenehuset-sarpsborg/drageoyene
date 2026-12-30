@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {appKey, credentials, deviceLogin} from '../docs/development-center/github-app.mjs'
+import {appKey, appRepo, approveApp, credentials, deviceLogin} from '../docs/development-center/github-app.mjs'
 import {github} from '../docs/development-center/sync.mjs'
 
 const repo='test/refs', appId='first', now=10_000_000
@@ -61,4 +61,17 @@ test('poll respects GitHub interval, slow_down and user cancellation',async()=>{
   assert.equal((await run()).access,pair(2).access_token)
   assert.deepEqual(waits,[6000,6000,11000]);assert.deepEqual(selected,[start.user_code])
   controller.abort();await assert.rejects(run(),e=>e.name==='AbortError')
+})
+test('cancel during the encrypted write rolls back only this new session before unlocking',async()=>{
+  let row=null,locked=false,removed=false
+  const cancel=new AbortController()
+  const deps={
+    inspect:async()=>({full_name:appRepo}),
+    lock:async run=>{locked=true;try{return await run()}finally{locked=false}},
+    read:async()=>row,
+    save:async value=>{row=value;cancel.abort()},
+    rollback:async id=>{assert.ok(locked);assert.equal(row.appId,id);row=null;removed=true}
+  }
+  await assert.rejects(approveApp(credentials(pair(1)),cancel.signal,()=>true,deps),e=>e.name==='AbortError')
+  assert.equal(row,null);assert.ok(removed)
 })
