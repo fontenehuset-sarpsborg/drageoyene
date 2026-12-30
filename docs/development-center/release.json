@@ -1,5 +1,5 @@
 {
- "release": "9796c952bf073051",
+ "release": "1836110f6f73bee6",
  "assets": {
   "../lab/arena/icons.mjs": "6a68a1500c44f7326eaa7ca78d8c7f83a88185bb8b13ffbd8a3bff284ef36b4b",
   "app.mjs": "1ef15d788d450d4136b207307947dfe918afc15ca322eee8075ac7ad388dbba2",
@@ -18,10 +18,10 @@
   "icons/studio-180.png": "bd975501c3bd6595b90c4ca3487101d9301c808fc31edc27d0d44bd8f06e8f17",
   "icons/studio-192.png": "f6f55cd9a1cbf7d0df72efcecf198da25ed885b6d98381ff4eabace2b0dd380f",
   "inbox.mjs": "084b5c457f8795918eaedcd8619a7be0147abb8ad9f7937932c9e53cae210157",
-  "index.html": "2cdc2df0836b5079189d440c5e1caf13256fcda8754314d89351828d9e464054",
+  "index.html": "12dcca617d0415c70b3585a87a5d17f779240a4dd5fd0c152e6f8ab6fd75c089",
   "inspiration.mjs": "f4b4eddad9f1fff3531f8230c953f9569fd4ee2fc54334f86093dcae01add0ef",
   "knowledge.mjs": "6f7760c83a72774d47077d4be37a3970d7aa42fae32853d7f4c61b344eb57f4d",
-  "labs/approval-panel.mjs": "299106b8bcd9ea2557c9b62f55a9bbba79e07047f4894a24c32060b33a378529",
+  "labs/approval-panel.mjs": "b5821a888a253049be27a297f2cf27ae48802b8a165d218ddaf9eb4c8b72fe8b",
   "labs/brief-panel.mjs": "1d0494f219615627783d15b94cbec4f8aa5566093d52ccb6f377ef54ff0b6f1c",
   "labs/lab.mjs": "24a7dc0cf7df4bab6b157fd2fa3705034c04ae7b89d5c8241c69bed591e9bf98",
   "labs/registry.mjs": "aefe8255b941cc1025823c6b638325cda635640847a1e34414f12ada901d5576",
@@ -39,7 +39,7 @@
   "pipeline/board.mjs": "087f07cb27dff4d2ea5cbf459b625489b6e3c1c6f8e57d7f41c518b1f550dcf7",
   "pipeline/categories.mjs": "5d060126bd8005bd5afba5f68e31a92aadb2919f9f921a0cf1ec0d7ca2b96990",
   "pipeline/classic-proof.mjs": "a91644dcd7a3cc6adcfa7e3b63442a4540d237cd9261f4793ee07f07fa0eaf14",
-  "pipeline/concept-sheet.mjs": "2c987afd36e4e15b0743a380820d34ed2d0f86a3651af5c3b965e8ca6536b8c5",
+  "pipeline/concept-sheet.mjs": "31319f19cf9fcaf53e86ec35f6cb663c567bd71225c7bfa29a97c348699da961",
   "pipeline/deliver.mjs": "5177e7d6028c356deb682170c540cabfe4788ba613a3c8328af3e4e7a6a54c77",
   "pipeline/deliveries.mjs": "fd23397d0cd2dd9a838f443c32fced36797e60b079ab8ce5594d2d684055989f",
   "pipeline/editions.mjs": "38303acd2b50c13b4bb051df1ffcedb7a57089b07142372c41433f76c4174e87",
@@ -107,6 +107,6 @@
   "thoughts.mjs": "37faa6cdde97c5e548cddf03db3e72085acfa16ff2e760ed6b2996b910871f59",
   "trusted.mjs": "5799c910c146f9f56e3dd7f8247772b7c302936daf9d00be085fbe5ef408318e",
   "ui.mjs": "b9f773d5479a24497dac937e077d5c8c03bf70b8bc71de7db16c50e9dd02bf7e",
-  "workspace.mjs": "f0df5d3c32f0aaba48ee887779a518b3bb5ec75431d72ea6a6248f74e8b9af3a"
+  "workspace.mjs": "c492c1ab85f559235163aa7add584c47540d04c24c55dc57199b445f23789d31"
  }
 }

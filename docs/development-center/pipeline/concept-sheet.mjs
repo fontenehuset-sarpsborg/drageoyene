@@ -29,8 +29,11 @@ export function matchSheet(ws,r){
 export async function sheetDecision(ws,r){
   const v=matchSheet(ws,r)
   if(!v)return
-  const records=ws.all('approval',a=>a.lab==='assets'&&a.version===v.id)
+  const read=()=>ws.all('approval',a=>a.lab==='assets'&&a.version===v.id)
+  const records=read(),before=canonical(records)
   const decision=await verdict(v,records)
-  if(!matchSheet(ws,r))return
+  // The content check is asynchronous. A withdrawal can arrive in that gap.
+  // A changed snapshot must never grant permission, even for the same PNG.
+  if(!matchSheet(ws,r)||before!==canonical(read()))return
   return decision
 }

@@ -107,10 +107,34 @@ test('a three-age concept needs its own current version, checked separately from
   await ws.save('approval',{...answer,scope:'reuse',clears:[same.id]})
   assert.equal((await sheetDecision(ws,r)).scope,'reuse')
   assert.equal((await waitingProposals(ws)).length,0)
+  const pending=sheetDecision(ws,r)
   await ws.save('approval',{lab:'assets',version:v.id,to:'testing',verdict:'withdrawn',clears:[]})
+  assert.notEqual((await pending)?.scope,'reuse')
   assert.equal((await sheetDecision(ws,r)).status,'none')
   assert.equal((await waitingProposals(ws)).length,1)
   await ws.save('config',{...r,text:'En nyere versjon'})
   assert.equal(matchSheet(ws,r),undefined)
   assert.equal(await sheetDecision(ws,ws.get(id)),undefined)
+})
+
+test('a remote replacement or removal immediately disables a sheet without uploading the former original',async()=>{
+  const {versionForSheet,matchSheet,sheetDecision}=await import('../docs/development-center/pipeline/concept-sheet.mjs')
+  const {contentHash}=await import('../docs/development-center/approval.mjs')
+  for(const deleted of [false,true]){
+    const ws=await openWorkspace(memoryDriver()),id='concept-test-ember'
+    const r=await ws.save('config',{id,kind:proposalKind,name:'Wyvern · Ild',title:'Hvile',text:'Visning',arch:'wyvern',model:'fire',
+      age:'all',target:'plan-wyvern-fire-all',file:{ext:'png',name:'test.png',hash:'a'.repeat(64),bytes:40},sheetVersion:'version-'+id})
+    const v=await ws.save('version',versionForSheet(r))
+    await ws.sent(v,'before','test/refs')
+    const answer={lab:'assets',version:v.id,to:'approved',source:'studio',verdict:'approved',content:await contentHash(v)}
+    const same=await ws.save('approval',{...answer,scope:'same',clears:[]})
+    await ws.save('approval',{...answer,scope:'reuse',clears:[same.id]})
+    assert.equal((await sheetDecision(ws,r)).scope,'reuse')
+    const next=deleted?{type:'version',id:v.id,added:v.added,updated:v.updated,deleted:true}:
+      {...v,files:[{...v.files[0],hash:'b'.repeat(64)}]}
+    await ws.receive(next,'after','test/refs')
+    assert.equal(ws.row(v.id).dirty,false)
+    assert.equal(matchSheet(ws,r),undefined)
+    assert.equal(await sheetDecision(ws,r),undefined)
+  }
 })

@@ -60,7 +60,7 @@ export function approvalPanel(ws,lab,own={}){
           }
           const back=verdict==='withdrawn'?'testing':'iteration'
           answer??=await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to:verdict==='rejected'?'rejected':back,verdict,...(model&&verdict==='withdrawn'?{clears:journeyOf(ws,v.id,lab).stops}:{}),comment,...(context?{context}:{})})
-          await ws.save('version',{...(ws.get(v.id)||v),stage:back})
+          if(!concept)await ws.save('version',{...(ws.get(v.id)||v),stage:back})
           if(send)await ws.save('thought',{...modelNote(v,answer.comment),approval:answer.id,...(context?{pose:context}:{})})
           if(change)drafts.delete(key)
           close();await again()

@@ -288,6 +288,10 @@ export async function openWorkspace(driver){
       if(mine?.type==='approval'&&!foreign(mine)&&(foreign(theirs)||!sameFacts(mine,theirs)))return theirs.type==='approval'&&!foreign(theirs)&&!theirs.deleted&&stricter(theirs,mine)?{id:theirs.id,record:theirs,sha,repo,dirty:false}:{...disk,sha,repo,dirty:true}
       let kept=false
       if(model(mine)&&!foreign(theirs)){
+        // A publisher replacing or removing a private sheet invalidates its
+        // grant. Retain the old bytes as a conflict, never publish them back.
+        if(mine.kind==='concept-sheet'&&(theirs.deleted||!sameFacts({...mine,stage:null},{...theirs,stage:null})))
+          return clear(theirs,false,[mine])
         if(theirs.deleted)return {...disk,sha,repo,dirty:true}
         // A publisher should use a fresh letter. If a set was replaced in
         // place, invalidate its old decision, retain the previous row and
