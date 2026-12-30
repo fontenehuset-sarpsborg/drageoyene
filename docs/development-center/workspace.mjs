@@ -2,7 +2,8 @@
 // Records are small JSON documents. Files are stored once under their SHA-256,
 // so any number of labs and collections can point at the same picture.
 // This module knows nothing about the DOM or the network.
-export const types=Object.freeze(['seen','thought','assignment','reply','gameplaytopic','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
+import {validDragon} from './creator-sync.mjs'
+export const types=Object.freeze(['seen','dragon','thought','assignment','reply','gameplaytopic','pushdevice','ref','set','category','config','design','version','feedback','decision','approval','brief','theme','evidence','ownerkey','asset','architecture','job','delivery'])
 export const validId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)
 export const validHash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)
 export const recordPath=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -38,6 +39,10 @@ export function clean(raw){
   // A date from the future would win every comparison, so it becomes now.
   const r={...raw,schema,updated:plain(raw.updated)}
   r.added=raw.added?plain(raw.added):r.updated
+  if(r.type==='dragon'){
+    const {id,type,added,updated,data,removed}=r
+    return !r.deleted&&validDragon(r)?{id,type,added,updated,schema,data,removed}:null
+  }
   if(r.deleted)return {id:r.id,type:r.type,schema,added:r.added,updated:r.updated,deleted:true}
   for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
   for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
@@ -120,6 +125,11 @@ export function merge(mine,theirs){
 // With the last shared copy at hand, edits to different fields can both stay.
 export function mergeFields(base,mine,theirs,stamp){
   // A response and its source must travel as one revision.
+  if(mine.type==='dragon'){
+    if(sameFacts(mine,theirs)||sameFacts(mine,base))return {record:theirs}
+    if(sameFacts(theirs,base))return {record:mine}
+    return merge(mine,theirs)
+  }
   if(mine.type==='thought')return merge(mine,theirs)
   const out={...theirs};let kept=false,clash=false
   for(const k of new Set([...Object.keys(base),...Object.keys(mine),...Object.keys(theirs)])){
@@ -256,6 +266,7 @@ export async function openWorkspace(driver){
     edit(id,patch){const r=ws.get(id);return r?ws.save(r.type,{...r,...patch}):Promise.resolve(null)},
     // A deletion is remembered, so a copy on its way up or down cannot revive it.
     async remove(id){
+      if(live.get(id)?.record.type==='dragon')throw Error('Bruk Mine drager for å fjerne en lagret drage.')
       if(live.get(id)?.record.type==='approval')throw Error('En vurdering kan ikke slettes. Trekk den tilbake i stedet.')
       if(model(live.get(id)?.record))throw Error('En modell kan ikke slettes. Arkiver den i stedet.')
       await change(id,disk=>disk&&{id,record:{id,type:disk.record.type,added:disk.record.added,updated:after(disk.record.updated),deleted:true},...(disk.record.type==='thought'?{base:disk.base,gitUpdated:disk.gitUpdated}:{}),sha:disk.sha,repo:disk.repo,dirty:true});tell()
@@ -282,7 +293,11 @@ export async function openWorkspace(driver){
       if(!mine||(!disk.dirty&&disk.repo===repo))return clear(theirs,kept)
       if(foreign(mine)||foreign(theirs))return clear(mine.updated>theirs.updated?mine:theirs,mine.updated>theirs.updated)
       const m=disk.base&&disk.repo===repo&&!mine.deleted&&!theirs.deleted?mergeFields(disk.base,mine,theirs,after(mine.updated>theirs.updated?mine.updated:theirs.updated)):merge(mine,theirs)
-      return clear(m.record,kept||m.record!==theirs,disk.restored&&m.record===theirs?[]:[m.lost])
+      // The first upload of an offline restore drops the local restore flag.
+      // Do not replay an older tombstone as a new conflict after that upload.
+      if(disk.restored&&mine.type==='dragon'&&!mine.removed&&theirs.removed&&mine.updated>theirs.updated)
+        return clear(mine,true)
+      return clear(m.record,kept||m.record!==theirs,disk.restored&&m.record===theirs&&mine.type!=='dragon'?[]:[m.lost])
     }),
     // The repository has this record now. A later edit stays dirty.
     sent:(record,sha,repo)=>change(record.id,disk=>{
@@ -295,7 +310,7 @@ export async function openWorkspace(driver){
       const r=clean(raw);if(!r||r.deleted)return 'invalid'
       let used=false
       let wrong=false
-      await change(r.id,disk=>{if(disk&&disk.record.type!==r.type){wrong=true;return}if(disk&&(disk.record.updated>=r.updated||r.type==='approval'))return;used=true;return withLost({id:r.id,record:model(disk?.record)?{...r,...fixed(disk.record)}:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),disk?.dirty?disk.record:null])})
+      await change(r.id,disk=>{if(disk&&disk.record.type!==r.type){wrong=true;return}if(disk&&(disk.record.updated>=r.updated||r.type==='approval'))return;used=true;return withLost({id:r.id,record:model(disk?.record)?{...r,...fixed(disk.record)}:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),(disk?.dirty||r.type==='dragon'&&disk&&!sameFacts(disk.record,r))?disk.record:null])})
       return wrong?'invalid':used?'used':'older'
     },
     async resolveThought({id,record,lost,index},choice){

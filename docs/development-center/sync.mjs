@@ -112,7 +112,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
       let theirs=null,source
       const raw=await (await hub.blob(sha)).text()
       try{source=JSON.parse(raw);theirs=clean(source)}catch{}
-      if(path.startsWith('workspace/thought/')&&(!theirs||recordPath(theirs)!==path)){held.add(path);return}
+      if((path.startsWith('workspace/thought/')||path.startsWith('workspace/dragon/'))&&(!theirs||recordPath(theirs)!==path)){held.add(path);return}
       if(!theirs||recordPath(theirs)!==path){broken.add(path);return}
       const row=await ws.receive(theirs,sha,name,source.updated)
       if(row&&row.record.type!==theirs.type){broken.add(path);return}
@@ -176,7 +176,8 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     // Rebuild on every non-fast-forward. Concurrent phone reports and
     // unrelated changes in the private folder must both survive the retry.
     const mobile=await measurements?.(head,hub,tree,name)
-    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable:unreadable+(mobile?.issues||0),refused:refused.size,...(held.size?{held:held.size}:{})}
+    const comments=[...held].filter(p=>p.startsWith('workspace/thought/')).length
+    const result={received,sent:sent+dirty.length,files:shared,missing,unreadable:unreadable+(mobile?.issues||0),refused:refused.size,...(comments?{held:comments}:{})}
     const confirmed=sha=>onHead({name,branch,sha,files:new Map([...head.files].filter(([path])=>path.startsWith('files/')||path.startsWith('rigged/'))),thoughts:[...sharedNotes.values()],...(mobile?{tests:mobile.tests}:{})})
     if(!tree.length){confirmed(head.commit);ws.changed();return result}
     progress('Lagrer '+(dirty.length||'')+(dirty.length===1?' endring …':dirty.length?' endringer …':'oversikten …'))
