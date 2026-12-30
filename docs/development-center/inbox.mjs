@@ -5,6 +5,13 @@ import {digest} from './workspace.mjs'
 import {onCatalogue,readCatalogue,privatePaths,decisions,reviewStatus} from './production/registry.mjs'
 import {delivered} from './pipeline/deliveries.mjs'
 import {contentHash,verdict} from './approval.mjs'
+import {connection} from './studio.mjs'
+import {github} from './sync.mjs'
+import {foreground} from './live.mjs'
+import {fetchAgents} from './office/feed.mjs'
+import {view} from './office/status.mjs'
+import {spriteReview,missingSpriteB} from './pipeline/sprite-review.mjs'
+import {serpentReview,serpentCard} from './pipeline/serpent-review.mjs'
 import {validTurnaround} from './pipeline/turnaround.mjs'
 
 const later=(a,b)=>String(b.changed||'').localeCompare(a.changed||'')||a.uid.localeCompare(b.uid,'en')
@@ -30,15 +37,46 @@ function previous(key,items){
   }
   return baseline.get(key)
 }
-export async function inventory(ws,c){
+// Home, Office and the review tab share one request per connection.
+const feeds=new WeakMap()
+export async function agentRecords(c,force=false){
+  const feed=feeds.get(c)||{}
+  feeds.set(c,feed)
+  if(!force&&Date.now()-feed.at<20000)return feed.rows
+  return feed.pending??=fetchAgents(github(c.repo,c.key)).then(rows=>{
+    feed.rows=rows;feed.at=Date.now()
+    if(connection()===c)void refresh().catch(console.warn)
+    return rows
+  }).finally(()=>{feed.pending=null})
+}
+function trialCard(ws,m,href){
+  if(!href)return
+  const [id,requested]=href.slice(8).split('?v=')
+  const v=ws.get(requested),resolved=serpentCard(ws,id,requested),asset=resolved&&ws.get(resolved)
+  if(asset?.type!=='asset'||asset.deleted||asset.arch!==m.architecture||asset.age!==m.stage||
+     v?.type!=='version'||v.deleted||v.lab!=='assets'||v.letter!=='B'||v.productionKey||
+     v.kind==='turnaround'||missingSpriteB(id,requested,v))return
+  return v
+}
+export async function inventory(ws,c,{known=shareInfo(ws).known,agents=[]}={}){
   const catalog=delivered(c),d=await decisions(ws,c.current),paths=fileAccess(),items=[]
   for(const m of [...catalog.current,...catalog.visible.filter(m=>m.kind==='reference'&&m.entry&&reviewStatus(m.entry,d)==='ownerwait')]){
     const available=!!paths&&privatePaths(m).some(p=>paths.has(p))||await ws.hasFile(m.file.sha256)
-    const waiting=!!m.entry&&shareInfo(ws).known&&reviewStatus(m.entry,d)==='ownerwait'
+    const link=spriteReview(m)||serpentReview(m)
+    const trial=trialCard(ws,m,link)
+    const waiting=trial?(await verdict(trial,ws.all('approval',a=>a.lab==='assets'))).status==='none':
+      !!m.entry&&known&&reviewStatus(m.entry,d)==='ownerwait'
     items.push({uid:modelID(m),m,available,waiting,changed:m.changed,arch:m.architecture,age:m.stage,
-      label:cap(m.architecture)+' · '+age[m.stage]+' · '+m.label,detail:m.change,href:modelLink(m)})
+      label:cap(m.architecture)+' · '+age[m.stage]+' · '+m.label,detail:m.change,href:trial?link:modelLink(m)})
   }
   const files=[]
+  for(const a of agents.filter(r=>r.shown==='waiting'&&r.needsOwner)){
+    files.push({uid:'agent/'+a.id+'/'+a.updated,changed:a.updated,label:a.task,detail:a.step,
+      waiting:true,href:'#kontor?oppdrag='+a.id})
+  }
+  for(const r of ws.all('delivery',d=>d.state==='waiting'&&d.url&&!(Date.parse(d.expires)<=Date.now()))){
+    files.push({uid:'delivery/'+r.id,record:r.id,label:r.title,detail:'Hent leveransen',changed:r.updated,waiting:true,href:'#pipeline'})
+  }
   for(const v of ws.all('version',validTurnaround)){
     const uid=v.id+'/'+await contentHash(v),decision=await verdict(v,ws.all('approval',a=>a.lab==='assets'))
     files.push({uid,record:v.id,arch:v.arch,age:v.age,waiting:decision.status==='none',
@@ -51,10 +89,10 @@ export async function inventory(ws,c){
     files.push({uid:r.id+'/'+r.updated,record:r.id,label:r.state==='question'?'Spørsmål fra agent':'Svar fra agent',detail:r.take,waiting:true,
       href:'#ideer?vis=svar&tanke='+r.id,changed:r.updated,reply:true})
   }
-  const known=previous('di-inbox-models-v1',items),privateSet=previous('di-inbox-files-v1',files)
+  const seenModels=previous('di-inbox-models-v1',items),privateSet=previous('di-inbox-files-v1',files)
   const list=await Promise.all([...items,...files].map(async x=>{
     const id=await marker(x.uid),mark=ws.get(id)
-    return {...x,id,unread:mark?mark.state==='unread':!(x.m?known:privateSet)?.has(x.uid)}
+    return {...x,id,unread:mark?mark.state==='unread':!(x.m?seenModels:privateSet)?.has(x.uid)}
   }))
   return list.sort(later)
 }
@@ -75,7 +113,8 @@ export const chip=(text,query,rows=latest)=>{
 }
 async function refresh(){
   if(!workspace||!catalog)return
-  const current=++serial,items=await inventory(workspace,catalog)
+  const c=connection(),agents=view(c?feeds.get(c)?.rows||[]:[]).room
+  const current=++serial,items=await inventory(workspace,catalog,{agents})
   if(current!==serial)return
   const next=JSON.stringify([items,shareInfo(workspace).known])
   if(next===prior)return
@@ -106,6 +145,11 @@ async function refresh(){
 }
 export async function watchInbox(ws){
   workspace=ws
+  const check=()=>{const c=connection();if(c)return agentRecords(c).catch(()=>{})}
+  const live=foreground(async()=>{await check();await refresh()},{interval:60000})
+  void live.tick()
+  let source=connection()
+  auto.watch.add(()=>{if(connection()!==source){source=connection();void check();void refresh().catch(console.warn)}})
   const change=()=>refresh().catch(()=>{})
   addEventListener('offline',change)
   addEventListener('online',change)

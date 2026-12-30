@@ -2,39 +2,18 @@
 // reads: nothing here starts, stops or changes an agent.
 import {el,fill,head,block,tag,sheet,state,face} from '../ui.mjs'
 import {connection,lockedConnection,openConnection} from '../studio.mjs'
-import {github} from '../sync.mjs'
 import {stations,station,view,dragonFor,example,stateName,since,makers,order} from './status.mjs'
 
 const kind={working:'actual',waiting:'planned',silent:'unverified',done:'review',failed:'blocked'}
-// Files are named by the day they were started. Older ones are never opened.
-export const recent=(name,now=Date.now())=>{const m=/^(\d{4})(\d\d)(\d\d)-[a-z0-9-]+\.json$/.exec(name);return !!m&&now-Date.UTC(+m[1],m[2]-1,+m[3])<3*864e5}
-const read=new Map()
-export async function fetchAgents(hub){
-  let list
-  try{list=await hub.call('/contents/agents')}catch(e){if(e.status===404)return [];throw e}
-  // A name says when a task started, never when it was last heard from. So every
-  // recent file is read, and the content decides who comes first. An unchanged
-  // file is never fetched twice, and eight at a time keeps the first look short.
-  const files=(Array.isArray(list)?list:[]).filter(f=>f.type==='file'&&recent(f.name)).sort((a,b)=>b.name.slice(0,8).localeCompare(a.name.slice(0,8))).slice(0,600)
-  const queue=files.filter(f=>!read.has(f.sha))
-  await Promise.all(Array.from({length:8},async()=>{
-    for(let f;f=queue.shift();){
-      // A line that drops is not a damaged file. Say so, and try again next time.
-      const text=await (await hub.blob(f.sha)).text()
-      try{read.set(f.sha,JSON.parse(text))}catch{read.set(f.sha,null)}
-    }
-  }))
-  const now=new Set(files.map(f=>f.sha))
-  for(const sha of read.keys())if(!now.has(sha))read.delete(sha)
-  return files.map(f=>read.get(f.sha))
-}
+export {recent,fetchAgents} from './feed.mjs'
+import {agentRecords,chip,observe} from '../inbox.mjs'
 
 const clockText=iso=>new Date(iso).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})
 const who=a=>el('span',{class:'maker '+a.who},makers[a.who])
 function open(a,closer){
   const d=state.data.species.find(s=>s.id===a.dragon)
   sheet(a.name,()=>el('div',{class:'agentcard'},
-    el('div',{class:'agenttop'},d&&face(d),el('div',{},who(a),el('p',{},tag(kind[a.shown],stateName[a.shown])),el('p',{class:'fine'},station(a.station).name+' · '+station(a.station).work.toLowerCase()))),
+    el('div',{class:'agenttop'},d&&face(d),el('div',{},who(a),el('p',{},tag(kind[a.shown],a.needsOwner?'Trenger deg':stateName[a.shown])),el('p',{class:'fine'},station(a.station).name+' · '+station(a.station).work.toLowerCase()))),
     el('p',{class:'bubble'},a.shown==='working'?a.step||'Jobber med oppdraget.':a.shown==='waiting'?a.step||'Venter på noe.':a.shown==='silent'?'Har ikke sagt fra på '+since(a.updated)+'. Kan være ferdig, stoppet eller opptatt.':a.step||(a.shown==='done'?'Ferdig med oppdraget.':'Oppdraget stoppet.')),
     closer&&el('button',{type:'button',class:'gold',onclick:closer},'Se nærmere'),
     el('dl',{},[['Oppdrag',a.task],['Bedt om av',a.by||'Ikke oppgitt'],['Modell',a.model||'Ikke oppgitt'],['Startet',clockText(a.started)+', '+since(a.started)+' siden'],['Sist meldt',since(a.updated)+' siden']].map(([k,v])=>el('div',{},el('dt',{},k),el('dd',{},v)))),
@@ -100,9 +79,9 @@ export function officePage(q=new URLSearchParams()){
       p.node.dataset.short=a.name.slice(0,2);fill(p.node,el('span',{},(a.shown==='waiting'||a.shown==='silent'?'… ':a.shown==='done'?'✓ ':a.shown==='failed'?'! ':'')+a.name))
     }
     office?.set(shown.map(a=>({id:a.id,dragon:a.dragon,who:a.who,at:a.at,busy:a.shown==='working'})))
-    fill(list,block(room.length?'I kontoret nå ('+room.length+')':'I kontoret nå',room.length?el('ul',{class:'agentlist'},[...room].sort((a,b)=>order[a.shown]-order[b.shown]).map(a=>el('li',{},el('button',{type:'button',onclick:()=>open(a,shown.includes(a)&&(()=>closer(a.id)))},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))
+    fill(list,block(room.length?'I kontoret nå ('+room.length+')':'I kontoret nå',room.length?el('ul',{class:'agentlist'},[...room].sort((a,b)=>order[a.shown]-order[b.shown]).map(a=>el('li',{},el('button',{type:'button',onclick:()=>open(a,shown.includes(a)&&(()=>closer(a.id)))},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],a.needsOwner?'Trenger deg':stateName[a.shown])))))
       :el('p',{},connection()?'Ingen agenter jobber akkurat nå.':'Ingen å vise før den delte mappen er koblet til.')))
-    fill(past,history.length>0&&el('details',{open:past.querySelector('details')?.open},el('summary',{},'Siste døgn ('+history.length+')'),el('ul',{class:'agentlist'},history.map(a=>el('li',{},el('button',{type:'button',onclick:()=>open({...a,dragon:dragonFor(a)})},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))))
+    fill(past,history.length>0&&el('details',{open:past.querySelector('details')?.open},el('summary',{},'Siste døgn ('+history.length+')'),el('ul',{class:'agentlist'},history.map(a=>el('li',{},el('button',{type:'button',onclick:()=>open({...a,dragon:dragonFor(a)})},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],a.needsOwner?'Trenger deg':stateName[a.shown])))))))
     const c=connection(),shut=lockedConnection()
     fill(bar,c?[el('span',{role:'status'},busy?'Ser etter nytt …':problem||(checked?'Sist sjekket kl. '+clockText(checked):'Koblet til')),el('button',{type:'button',onclick:()=>look()},'Sjekk nå')]
       :shut?[el('span',{},problem||'Den delte mappen er låst'),el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();problem='';look()}catch(e){problem=e.message;draw()}}},'Lås opp')]
@@ -112,7 +91,7 @@ export function officePage(q=new URLSearchParams()){
     const c=connection()
     if(!c||busy||document.hidden)return draw()
     busy=true;draw()
-    try{records=await fetchAgents(github(c.repo,c.key));problem='';checked=new Date().toISOString()}
+    try{const rows=await agentRecords(c,true);if(connection()===c){records=rows;problem='';checked=new Date().toISOString()}}
     catch(e){console.warn(e);problem=e.message}
     busy=false;draw()
     if(requested&&!gone&&!demo&&connection()===c&&!problem){
@@ -146,10 +125,13 @@ export function officePage(q=new URLSearchParams()){
     })
     note.remove();draw()
   }).catch(e=>{console.warn(e);note.textContent='3D-kontoret kunne ikke vises. Listen under virker likevel.'})
+  const owner=el('div',{class:'actions'})
+  const update=()=>fill(owner,chip('Venter på deg','venter'))
+  update();observe(update)
   draw();queueMicrotask(look)
   return [
     head('Kontoret','Trykk på en drage. Klyp eller scroll for å zoome. Gul er Claude, grønn er ChatGPT.'),
-    stage,demoNote,el('div',{class:'actions'},demoButton),bar,list,past,
+    owner,stage,demoNote,el('div',{class:'actions'},demoButton),bar,list,past,
     el('p',{class:'fine'},'Bare agenter som selv melder fra, vises her. Vanlige chatter i ChatGPT kan ikke gjøre det.')
   ]
 }
