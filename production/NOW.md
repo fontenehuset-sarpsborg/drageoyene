@@ -10,7 +10,7 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 ## Sist levert
 
-- **Dev Studio, runde 1.** Riktig status for deling, hele drager på lys himmel, raskere åpning og en venteliste i Kontoret som ikke skjuler noen. Se [Development Center](docs/DEVELOPMENT_CENTER.md#runde-1--30-desember-2026). Ikke prøvd på fysisk iPhone.
+- **Dev Studio, runde 1.** Riktig status for deling, hele drager på lys himmel, raskere åpning og en venteliste i Kontoret som ikke skjuler noen de siste tre dagene. Se [Development Center](docs/DEVELOPMENT_CENTER.md#runde-1--30-desember-2026). Ikke prøvd på fysisk iPhone.
 - **Serpent Adult A1 · M11b**, versjon B med elleve klipp. Venter på eierens svar.
 - **Drake Rav · Bevegelse 5** med elleve klipp. Se [DRAKE_ADULT](docs/DRAKE_ADULT.md). Venter på eierens svar.
 - **Sprite Adult B** med elleve klipp. Venter på eierens svar før deler.

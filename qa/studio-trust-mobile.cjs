@@ -74,7 +74,14 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     const after=await p.evaluate(async id=>{const s=await import('./studio.mjs'),w=await s.studio();return {stage:w.get(id).stage,last:w.all('approval')[0]}},version.id)
     assert.equal(after.stage,'testing');assert.equal(after.last.verdict,'withdrawn');assert.equal(after.last.to,'testing')
     assert.match(await review.locator('.journey li').filter({hasText:'Klar for at du ser på den'}).getAttribute('class'),/done/)
-    console.log('PASS undo returns the model to the owner')
+    // Also after a round of changes: asked for, taken up again, approved, undone.
+    const tap=async(name,text)=>{await review.getByRole('button',{name,exact:true}).click();if(text!==undefined){if(text)await p.locator('.sheetbox textarea').fill(text);await p.locator('.sheetbox button.gold').click()}}
+    const stage=()=>p.evaluate(async id=>(await (await import('./studio.mjs')).studio()).get(id).stage,version.id)
+    await tap('Be om endringer','Prøve');await tap('Angre ønsket om endringer');await review.getByRole('button',{name:'Godkjenn',exact:true}).waitFor();assert.equal(await stage(),'testing')
+    await tap('Godkjenn');await tap('Angre','')
+    await review.getByRole('button',{name:'Godkjenn',exact:true}).waitFor()
+    assert.equal(await stage(),'testing')
+    console.log('PASS undo returns the model to the owner, also after a round of changes')
 
     // A damaged comment is left alone while everything else is shared.
     await synced(p)
@@ -108,6 +115,27 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
       assert.deepEqual(b.errors,[]);await b.ctx.close()
     }
     console.log('PASS a key that has stopped can be replaced on Home, and one that will stop is announced')
+
+    // A lost signal is not a new key, and a new try never wipes what is being typed.
+    const drop={key:'new-key'},n=await open(git,{gate:drop}),k=n.p,box=k.locator('.keynotice'),word=k.getByLabel('Ny nøkkel',{exact:true})
+    await box.getByRole('heading',{name:'Nøkkelen virker ikke lenger'}).waitFor();await word.fill('half-typed')
+    await n.ctx.setOffline(true);await k.waitForFunction(()=>document.querySelector('.header-sync').innerText.includes('Uten nett'))
+    await n.ctx.setOffline(false);await k.waitForFunction(()=>document.querySelector('.header-sync').innerText.includes('Trenger ny nøkkel'))
+    assert.equal(await word.inputValue(),'half-typed');await box.getByRole('heading',{name:'Nøkkelen virker ikke lenger'}).waitFor()
+    await k.locator('h1').first().click()
+    await k.evaluate(async()=>{const s=await import('./studio.mjs');await s.quietSync(await s.studio())})
+    assert.equal(await word.inputValue(),'half-typed')
+    await word.fill('new-key');await k.getByRole('button',{name:'Bruk ny nøkkel'}).click()
+    await k.waitForFunction(()=>!document.querySelector('.keynotice').childElementCount&&/[Dd]elt/.test(document.querySelector('.header-sync').innerText))
+    assert.deepEqual(n.errors,[]);await n.ctx.close();console.log('PASS a refused key stays explained through a lost signal, and typed text is kept')
+
+    // Slow is not broken. The notice says so, and the page still arrives.
+    const slow=await open(git,{connected:false}),w=slow.p;let go;const later=new Promise(ok=>{go=ok})
+    await w.clock.install();await slow.ctx.route('**/knowledge.mjs',async r=>{await later;await r.continue()});await w.reload({waitUntil:'commit'})
+    await w.getByText('Henter').first().waitFor().catch(()=>{});await w.waitForFunction(()=>document.querySelector('script[type=module]'));await w.clock.runFor(16000)
+    await w.getByRole('heading',{name:'Dette tar lengre tid enn vanlig'}).waitFor();assert.equal(await w.getByText('Fikk ikke hentet siden').count(),0)
+    go();await w.locator('.feature').waitFor();assert.equal(await w.getByText('Dette tar lengre tid').count(),0)
+    await slow.ctx.close();console.log('PASS a slow start is called slow, and the page replaces it')
 
     // One lost start-up file must not leave the owner looking at a loading text.
     const lost=await open(git,{connected:false}),q=lost.p

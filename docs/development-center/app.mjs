@@ -48,9 +48,10 @@ function news(){
 }
 const quickFight=()=>el('a',{class:'quick archive-fight',href:'#lab/combat/play/quick'},glyph('combat'),'Quick Fight · prototype')
 function home(){
-  const key=el('div')
+  // The list is folded, so its title says how many are waiting.
+  const key=el('div'),waits=el('span')
   studio().then(ws=>key.replaceChildren(keyNotice(ws))).catch(e=>console.warn(e))
-  return [key,el('details',{class:'processes'},el('summary',{},'Prosesser og svar'),dashboard()),...board(null,null,true),news()]
+  return [key,el('details',{class:'processes'},el('summary',{},'Prosesser og svar',waits),dashboard(n=>{waits.textContent=n?' · '+n+(n===1?' agent venter':' agenter venter'):''})),...board(null,null,true),news()]
 }
 function archive(){
   return [head('Arkiv','Hovedspillet er fryst. Tallene her gjelder den gamle prototypen.'),quickFight(),list([['classic','Classic 2.9–2.14'],['classic/vekst','Classic 2.14 · vekst'],['typer','Tidligere artsvalg'],['drager','Gamle artslister'],['pipeline/serpent','Coilback og Sjøkrone']]),

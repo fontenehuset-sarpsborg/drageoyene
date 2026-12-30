@@ -106,8 +106,14 @@ export async function replaceKey(ws,key,date=''){
   if(session!==old)throw Error('Koblingen er endret. Prøv igjen.')
   session={repo:found.full_name,key};saveExpiry(session.repo,date)
   let kept=true
-  if(mode==='trusted')await saveTrusted(session).catch(()=>{kept=false})
-  else if(mode==='passkey')try{half=null;await rememberConnection()}catch{kept=false;mode='session';try{localStorage.removeItem(safe)}catch{}}
+  // Not remembered means the same everywhere: gone when the page closes, and the
+  // choice to remember it is back under Lagring. The old key must not return.
+  if(mode==='trusted')await saveTrusted(session).catch(async()=>{kept=false;mode='session';await clearTrusted().catch(()=>{})})
+  else if(mode==='passkey')try{
+    // The passkey is the same, only what it locks is new. A second one would be left over.
+    half=JSON.parse(localStorage.getItem(safe))?.box?.id||null
+    await rememberConnection()
+  }catch{kept=false;mode='session';half=null;try{localStorage.removeItem(safe)}catch{}}
   report({state:'idle',at:0,text:'',retryAt:0})
   quietSync(ws)
   return kept
@@ -218,9 +224,13 @@ const failedSync=(e,c)=>{
 // What is left when the rest has been shared, said so that it can be acted on.
 const heldText=n=>n+(n===1?' kommentar':' kommentarer')+' i den delte mappen kan ikke leses. Originalen er ikke rørt. Be Claude eller ChatGPT rette filen.'
 const leftover=r=>[r.held&&heldText(r.held),r.unreadable-(r.held||0)>0&&'Noe i mappen kunne ikke leses.',r.missing&&r.missing+(r.missing===1?' fil mangler her.':' filer mangler her.'),r.refused&&r.refused+(r.refused===1?' fil er for stor for GitHub.':' filer er for store for GitHub.')].filter(Boolean).join(' ')
+// Losing the network says nothing about the key. A key that was refused is still
+// refused when the network is back, so that reason is kept.
+const keyRefused=()=>auto.state==='failed'&&[401,403,404].includes(auto.code)
+const dropped=()=>keyRefused()?report({}):report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'})
 export async function quietSync(ws){
   const c=connection();if(!c)return null
-  if(navigator.onLine===false){report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'});return null}
+  if(navigator.onLine===false){dropped();return null}
   if(running)return running.catch(()=>null)
   report({state:'busy',text:''})
   try{
@@ -256,7 +266,7 @@ function automatic(ws){
       if(connection()===c)await quietSync(ws)
     }catch(e){failedSync(e,c)}
   }
-  addEventListener('offline',()=>report({state:'failed',text:'Uten nett · prøver igjen når nettet er tilbake.'}))
+  addEventListener('offline',dropped)
   addEventListener('online',()=>{if(auto.state==='failed'&&Number.isFinite(auto.retryAt))report({retryAt:0})})
   const live=foreground(poll,{interval:45000})
   // A BFCache return needs its timer again; don't destroy it on suspension.
@@ -604,21 +614,24 @@ export function keyNotice(ws){
   const box=el('div',{class:'keynotice'})
   let shown=''
   function draw(){
-    const refused=session&&auto.state==='failed'&&[401,403,404].includes(auto.code),left=keyExpiry(),soon=!refused&&!!session&&!!left&&left.days<=7
+    // A new try is not an answer. What stands here stays until there is one, and
+    // nothing the owner has typed is ever wiped.
+    if(shown&&session&&(auto.state==='busy'||box.contains(document.activeElement)||[...box.querySelectorAll('input')].some(i=>i.value)))return
+    const refused=session&&keyRefused(),left=keyExpiry(),soon=!refused&&!!session&&!!left&&left.days<=7
     const what=refused?'refused'+auto.code:soon?'soon'+left.days:''
-    if(what===shown||(what&&box.contains(document.activeElement)))return
+    if(what===shown)return
     shown=what
     if(!what)return fill(box)
     const waiting=ws.pending(session.repo),err=el('p',{class:'count said',role:'status'})
     const key=el('input',{type:'password',id:'ny-nokkel',autocomplete:'off'}),date=el('input',{type:'date',id:'ny-utlop'}),go=el('button',{type:'submit',class:'gold'},'Bruk ny nøkkel')
     fill(box,el('section',{class:'notice','aria-label':'Nøkkelen til den delte mappen'},
-      el('h2',{},refused?(auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen'):left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager')),
-      el('p',{},refused?'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.'):'Lag en ny før den går ut, så stopper ikke delingen.'),
+      el('h2',{},refused?(auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen'):left.days<0?'Datoen for nøkkelen er passert':left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager')),
+      el('p',{},refused?'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.'):left.days<0?'Har du laget en ny, legg den inn her med ny dato.':'Lag en ny før den går ut, så stopper ikke delingen.'),
       el('details',{open:refused},el('summary',{},'Legg inn ny nøkkel'),
         el('ol',{},el('li',{},'Åpne github.com/settings/personal-access-tokens i nettleseren.'),el('li',{},'Trykk på nøkkelen du bruker til Studio, og velg «Regenerate token».'),el('li',{},'Kopier den nye nøkkelen og lim den inn her. Ikke send den i en chat.')),
         el('form',{class:'connect',onsubmit:async e=>{
           e.preventDefault();go.disabled=true;err.textContent='Prøver nøkkelen …'
-          try{const kept=await replaceKey(ws,key.value.trim(),date.value);key.value='';document.activeElement?.blur?.();said(kept?'Ny nøkkel er i bruk.':'Ny nøkkel er i bruk til du lukker siden. Velg å huske den under Lagring.');draw()}
+          try{const kept=await replaceKey(ws,key.value.trim(),date.value);key.value=date.value='';document.activeElement?.blur?.();said(kept?'Ny nøkkel er i bruk.':'Ny nøkkel er i bruk til du lukker siden. Velg å huske den under Lagring.');shown='';fill(box);draw()}
           catch(x){err.textContent=x.message;go.disabled=false}
         }},el('label',{for:'ny-nokkel'},'Ny nøkkel'),key,el('label',{for:'ny-utlop'},'Går ut (valgfritt, så sier vi fra en uke før)'),date,err,go))))
   }

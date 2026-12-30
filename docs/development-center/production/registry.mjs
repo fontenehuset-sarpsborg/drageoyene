@@ -107,9 +107,10 @@ export async function decisions(ws,models){
     const j=await verdict(v,records)
     const status=j.status==='rejected'?'changes':j.status!=='none'&&j.by?.record?'approved':j.stops?.length||j.problem?'pending':null
     // Undoing an answer puts the model back in front of the owner. It never
-    // brings the AI review back as an approval.
+    // brings the AI review back as an approval. The last answer decides, so an
+    // older «Endringer ønsket» that has been taken up again does not hide it.
     const undone=j.status==='none'&&!j.problem&&!!j.stops?.length&&out.get(key(m))?.source==='ai'&&out.get(key(m)).status==='approved'&&
-      j.stops.every(id=>records.find(r=>r.id===id)?.verdict==='withdrawn')
+      records.filter(r=>j.stops.includes(r.id)).sort((a,b)=>a.added.localeCompare(b.added)).at(-1)?.verdict==='withdrawn'
     if(status)out.set(key(m),{source:'owner',status,comment:j.by?.record.comment||'',...(undone?{undone}:{})})
   }
   return out

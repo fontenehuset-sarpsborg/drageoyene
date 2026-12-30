@@ -71,6 +71,12 @@ test('pipeline changes cover model import, sharing and the new review', () => {
     'asset-pipeline-mobile', 'tripo-mobile', 'tripo-mobile'])
 })
 
+test('a browser test that runs inside another flow still runs when only it has changed', () => {
+  const nested = [...workflow('devcenter').matchAll(/node ((?:qa|studio)\/[\w/-]+-mobile\.cjs)/g)].map(m => m[1])
+  assert.ok(nested.length >= 4)
+  for (const file of nested) assert.ok(portalMatrix([file]).length, file)
+})
+
 test('shared code covers both engines, and the manual run adds the long layout sweep', () => {
   const jobs = portalMatrix(['docs/development-center/app.mjs', 'qa/office-mobile.cjs'])
   for (const name of ['functions-lab-mobile', 'asset-pipeline-mobile', 'office-mobile', 'tripo-mobile', 'inspiration-scale', 'dev-studio-live-mobile']) {

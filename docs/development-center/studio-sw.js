@@ -1,7 +1,8 @@
 // A separate worker for Dev Studio. It never owns the game scope, cache, player
 // storage, GitHub requests or model downloads.
-// Every file is checked with the server on every visit, so an old portal is never
-// shown. "no-cache" lets the server answer "unchanged" instead of sending it all again.
+// Every file that passes here is checked with the server on every visit. "no-cache"
+// lets the server answer "unchanged" instead of sending it all again. A tab may still
+// reuse a file it already holds in memory for a moment after a new release.
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 const scope=new URL(self.registration.scope)

@@ -12,6 +12,12 @@ const both = ['functions-lab-mobile', 'asset-pipeline-mobile', 'tripo-mobile', '
 const shared = [review, sync, ...both]
 const full = [...shared, overview]
 
+// These run inside another flow, so a change to one of them must start that flow.
+const inside = {
+  'qa/studio-trust-mobile.cjs': sync, 'studio/development-center/smart-sync-mobile.cjs': sync,
+  'qa/studio-flow-mobile.cjs': 'dev-studio-live-mobile', 'qa/thoughts-mobile.cjs': 'dev-studio-live-mobile',
+}
+
 // First match per file. A change to several areas gets the union, never just the first area.
 const rules = [
   [['docs/development-center/ai/**', 'docs/development-center/docs.json', 'docs/development-center/data.json'], []],
@@ -29,6 +35,7 @@ export function portalMatrix(files) {
   for (const file of files ?? []) {
     const script = full.find(flow => file === 'qa/' + flow + '.cjs')
     if (script) flows.add(script)
+    if (inside[file]) flows.add(inside[file])
     const rule = rules.find(([patterns]) => patterns.some(pattern => matchesGlob(file, pattern)))
     for (const flow of rule?.[1] ?? []) flows.add(flow)
   }

@@ -18,7 +18,11 @@ export async function fetchAgents(hub){
   const files=(Array.isArray(list)?list:[]).filter(f=>f.type==='file'&&recent(f.name)).sort((a,b)=>b.name.slice(0,8).localeCompare(a.name.slice(0,8))).slice(0,600)
   const queue=files.filter(f=>!read.has(f.sha))
   await Promise.all(Array.from({length:8},async()=>{
-    for(let f;f=queue.shift();)try{read.set(f.sha,JSON.parse(await (await hub.blob(f.sha)).text()))}catch(e){if(e.status||e.wait)throw e;read.set(f.sha,null)}
+    for(let f;f=queue.shift();){
+      // A line that drops is not a damaged file. Say so, and try again next time.
+      const text=await (await hub.blob(f.sha)).text()
+      try{read.set(f.sha,JSON.parse(text))}catch{read.set(f.sha,null)}
+    }
   }))
   const now=new Set(files.map(f=>f.sha))
   for(const sha of read.keys())if(!now.has(sha))read.delete(sha)

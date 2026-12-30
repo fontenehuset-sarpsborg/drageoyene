@@ -52,16 +52,18 @@ Fra 26. desember 2026 gjelder dette for Claude, ChatGPT og Codex i alle økter. 
 | Handling | Kan AI gjøre det alene? |
 | --- | --- |
 | Rette, bygge og teste på egen gren | Ja |
-| Slå sammen egen pull request til `main` | Ja, når testene er grønne og en annen agent har kontrollert samme commit |
-| Godkjenne en modell eller et design | Ja, men bare som AI-vurdering med kontrollør og bevis |
-| Skrive et svar på vegne av eieren | Nei |
-| Bruke en modell som grunnlag for andre assets | Nei, ikke før eieren har svart ja på den versjonen |
+| Slå sammen egen pull request til `main` | Ja, når omfang og siste commit er sjekket, påkrevde kontroller er grønne og en annen agent har kontrollert samme versjon |
+| Godkjenne en modell eller et design | Ja, men bare som AI-vurdering med kontrollør, grunn og bevis |
+| Skrive et svar på vegne av eieren | Nei, aldri |
+| Bruke en modell, et bilde eller en tekstur som grunnlag for andre assets | Nei, ikke før eieren har svart ja på akkurat den versjonen |
 | Bruke penger eller kreditter | Nei, spør først |
-| Slette, overskrive eller flytte originaler og lagrede data | Nei, spør først |
+| Endre spillvisjonen vesentlig eller lansere spillet offentlig | Nei, spør først |
+| Slette, overskrive eller flytte originaler, repoer eller lagrede data | Nei, spør først |
 | Endre det gamle spillet, spillernes data eller databasen | Nei, spør først |
-| Legge private filer i det offentlige repoet | Nei |
+| Dele private data, eller legge private filer i det offentlige repoet | Nei, spør først |
+| Ta inn nye pakker, verktøy, kontoer eller tjenester, eller sette opp ny infrastruktur | Nei, spør først |
 
-Tabellen er fasiten. Sier en annen tekst noe annet, gjelder tabellen. Punktene under forklarer hvordan.
+Tabellen er en oversikt. Punktene under og «Aldri uten eierens ja» gjelder fullt ut. Er to regler uenige, gjelder den strengeste.
 
 1. Kjør relevante [tester](production/docs/TESTING.md) og få en uavhengig kontroll av samme versjon. Grønne tester er ikke godkjenning. For modeller, bilder, teksturer og animasjoner må en annen agent også vurdere resultatet mot konseptarket. Sammenlign med forrige utgave når den finnes.
 2. AI kan godkjenne modeller, design og faser når kravene er oppfylt. Logg versjon, kontrollør, grunn og bevis som en AI-vurdering. Aldri registrer et eiersvar på vegne av eieren. Eieren kan omgjøre avgjørelsen når som helst. Eierens avgjørelse har forrang ved uenighet.

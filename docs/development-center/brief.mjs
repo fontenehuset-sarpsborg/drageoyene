@@ -124,7 +124,7 @@ export function briefText(b){
       b.asset?'En ny modellfil som eieren kan importere som neste versjon, eller en konkret anbefaling. Bytt aldri ut en fil som finnes.':'En ny versjon som kan prøves i laboratoriet, og en kort forklaring på hva som er endret.',
       'ID-ene til referansene du brukte, og hva du hentet fra hver av dem.',
       'Tester du faktisk kjørte, i nettleser eller på telefon, og det du ikke fikk prøvd.',
-      'En pull request til gjennomgang. Ikke flett den inn før testene er grønne og en annen agent har kontrollert samme versjon. Tabellen i AGENTS.md er fasiten. Har du ikke et skall, skriv at `npm run devcenter` gjenstår, så tar Claude byggingen.'
+      'En pull request til gjennomgang. Ikke flett den inn før testene er grønne og en annen agent har kontrollert samme versjon. Se tabellen i AGENTS.md. Har du ikke et skall, skriv at `npm run devcenter` gjenstår, så tar Claude byggingen.'
     ]))
   ].filter(Boolean).join('\n\n')+'\n'
 }

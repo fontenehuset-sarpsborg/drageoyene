@@ -391,7 +391,7 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 
 <details>
 <summary>2026-12-25 · Virket · Gi dragen store øyne som ser framover, med mørk overkant og et tydelig bryn. Da leses blikket også på telefon.</summary>
-<p>AI-notat fra vurderingen av Wyvern v.2, flyttet hit fra den private mappen 30. desember 2026. Ikke et eiersvar.</p>
+<p>AI-notat fra vurderingen av Wyvern v.2, 25. desember 2026. Ikke et eiersvar.</p>
 </details>
 
 <details>

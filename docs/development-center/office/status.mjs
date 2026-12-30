@@ -29,7 +29,8 @@ export function clean(raw){
     log:(Array.isArray(raw.log)?raw.log:[]).filter(l=>l&&time(l.at)&&line(l.text)).slice(-8).map(l=>({at:new Date(time(l.at)).toISOString(),text:line(l.text)}))}
 }
 // Who is in the room now, and what has been finished the last day. An agent that
-// has said nothing for a while is shown as silent, never as still working.
+// has said nothing for a while is shown as silent, never as still working. One that
+// waits has asked for something, and a question does not go away overnight.
 export function view(records,now=Date.now()){
   const seen=new Map()
   for(const raw of records){const r=clean(raw);if(r&&(!seen.has(r.id)||seen.get(r.id).updated<r.updated))seen.set(r.id,r)}
@@ -37,7 +38,7 @@ export function view(records,now=Date.now()){
   for(const r of [...seen.values()].sort((a,b)=>b.updated.localeCompare(a.updated))){
     const age=now-time(r.updated),over=r.state==='done'||r.state==='failed'
     const shown=!over&&r.state==='working'&&age>silentAfter?'silent':r.state
-    const inside=over?age<keepDone:age<keepSilent
+    const inside=over?age<keepDone:r.state==='waiting'||age<keepSilent
     if(inside)room.push({...r,shown,at:shown==='working'?r.station:'rest'})
     else if(age<keepHistory)history.push({...r,shown:over?r.state:'silent'})
   }
@@ -58,10 +59,21 @@ export function teams(list){
   const lead=a=>/-(lead|leder)$/.test(a.id)
   return [...alone,...[...found.values()].map(all=>({...[...all].sort((a,b)=>order[a.shown]-order[b.shown]||lead(b)-lead(a)||b.updated.localeCompare(a.updated))[0],helpers:all.length-1}))]
 }
+// The few lines the front page has room for: a stop, whoever waits, then the work
+// going on. Several stops never push out somebody who waits. What does not fit is counted out loud, never dropped in silence.
+export function front(list,most=3){
+  const rows=[...list].sort((a,b)=>order[a.shown]-order[b.shown]||b.updated.localeCompare(a.updated)),of=s=>rows.filter(a=>a.shown===s)
+  const waits=of('waiting').slice(0,most),room=most-waits.length
+  const stops=of('failed').slice(0,Math.max(1,room-1)),work=of('working').slice(0,Math.max(1,room-stops.length))
+  const top=[...stops,...waits,...work]
+  if(top.length<most)top.push(...of('silent').slice(0,most-top.length))
+  const left=s=>of(s).filter(a=>!top.includes(a)).length
+  return {top,total:rows.length,waiting:left('waiting'),failed:left('failed')}
+}
 export const stateName={working:'Jobber',waiting:'Venter',silent:'Ingen livstegn',done:'Ferdig',failed:'Stoppet'}
 export function since(iso,now=Date.now()){
   const m=Math.max(0,Math.round((now-time(iso))/minute))
-  return m<1?'under ett minutt':m<60?m+' min':Math.floor(m/60)+' t '+(m%60)+' min'
+  return m<1?'under ett minutt':m<60?m+' min':m<1440?Math.floor(m/60)+' t '+(m%60)+' min':Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' t'
 }
 // The same agent keeps the same dragon. Warm ones work for Claude, cool ones
 // for ChatGPT, so the two are told apart at a glance.

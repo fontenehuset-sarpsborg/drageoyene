@@ -9,19 +9,11 @@ import {answerShared,auto} from '../studio.mjs'
 const title=v=>(v.letter?v.letter+' · ':'')+v.name
 const problems={changed:['Endret etterpå','Versjonen er endret etter at du godkjente den. Se på den igjen.'],
   engine:['Kampreglene er endret','Reglene som laboratoriet spiller, er endret siden versjonen ble lagret. Lag en ny variant og godkjenn den.']}
-// Where the version stood before the answer. Undoing goes back there, so what
-// waited for the owner waits for the owner again.
-const answers=['approved','ready','integrated','rejected']
-export function before(ws,v){
-  const stored=ws.get(v.id)?.stage
-  if(stored&&!answers.includes(stored))return stored
-  const from=ws.all('approval',a=>a.lab===v.lab&&a.version===v.id&&a.verdict==='approved')[0]?.from
-  return from&&!answers.includes(from)?from:'testing'
-}
 const done={approved:'Godkjent.',ready:'Merket som klar for spillet.',integrated:'Merket som i spillet.'}
 
 // "own" may name the steps for one laboratory. It changes words, never rules:
-// {only, no, rejected, reopen, skip:[step ids], words:{step:[name,about]}, next}
+// {only, no, rejected, reopen, undoes, skip:[step ids], words:{step:[name,about]}, next}
+// "undoes" is for a reopen button that says «Angre»: the version waits for the owner again.
 export function approvalPanel(ws,lab,own={}){
   const stepName=id=>id==='rejected'&&own.rejected||own.words?.[id]?.[0]||stageName(id),said_=s=>own.words?.[s.id]?{...s,name:own.words[s.id][0],about:own.words[s.id][1]}:s
   const box=el('div',{class:'cards'}),log=el('div'),say=el('p',{class:'count said',role:'status'})
@@ -41,7 +33,9 @@ export function approvalPanel(ws,lab,own={}){
       const note=el('textarea',{rows:3,maxlength:1000}),err=el('p',{class:'count said',role:'status'})
       return el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(must&&!note.value.trim()){err.textContent=must;return}
         if(own.guard&&!own.guard()){err.textContent='Åpne riktig modell i 3D før du svarer.';return}
-        const back=verdict==='withdrawn'?before(ws,v):'iteration'
+        // An answer that is taken back always puts the version in front of the owner
+        // again, however many times it has been round.
+        const back=verdict==='withdrawn'?'testing':'iteration'
         await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to:verdict==='rejected'?'rejected':back,verdict,comment:note.value.trim(),...(context?{context}:{})});await ws.save('version',{...(ws.get(v.id)||v),stage:back});close();await again()}},
         el('p',{},explain),context&&el('p',{class:'fine'},context),field(must?'Kommentar (må fylles ut)':'Kommentar (valgfri)',note),err,el('button',{type:'submit',class:'gold'},name))
     },{back:true})
@@ -67,7 +61,7 @@ export function approvalPanel(ws,lab,own={}){
       const j=journeyOf(ws,v.id,lab),buttons=[],now=j.steps.findLastIndex(s=>s.state==='done'),put=(name,act,cls)=>buttons.push(el('button',{type:'button',class:cls,onclick:act},name))
       if(!j.shipped){
         if(own.selfTest&&(v.mechanic||v.files)){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
-        if(j.status==='rejected')put(own.reopen||'Ta opp igjen',async()=>{await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to:'iteration',verdict:'reopened',clears:j.stops,comment:''});await again()})
+        if(j.status==='rejected')put(own.reopen||'Ta opp igjen',async()=>{const to=own.undoes?'testing':'iteration';await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to,verdict:'reopened',clears:j.stops,comment:''});if(own.undoes)await ws.save('version',{...(ws.get(v.id)||v),stage:to});await again()})
         else{
           if(!own.reviewOnly&&j.status==='none'&&j.steps[4].state!=='done')put(v.mechanic||v.stage!=='idea'?'Klar for manuell testing':'Har en prototype',()=>step(v,v.mechanic||v.stage!=='idea'?'testing':'prototype'))
           if(!own.reviewOnly&&j.status==='none'&&j.steps[4].state==='done')put('Ikke klar likevel',()=>step(v,'iteration'))

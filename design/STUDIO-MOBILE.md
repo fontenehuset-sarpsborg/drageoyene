@@ -12,7 +12,7 @@ Hjem viser én leveranse og samlet fremdrift. Hele arkitekturoversikten åpnes f
 - Lys himmel er standard bak alle drager. «Mørk» huskes på enheten. Hele dragen er i bildet fra start.
 - «Delt» vises bare når det er kontrollert de siste fem minuttene. Ellers står det hva som venter, eller hvorfor det stoppet.
 - En lenke til noe som ikke er hentet, viser «Henter modellen …» og åpner den når den kommer.
-- Kommer ikke siden i gang på 15 sekunder, får eieren en forklaring og «Prøv igjen».
+- Etter 15 sekunder sier siden at det tar lengre tid enn vanlig. Mangler en fil, sier den det med én gang. Begge har «Prøv igjen».
 
 ## Integrasjon etter neste modellslipp
 

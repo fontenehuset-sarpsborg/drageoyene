@@ -263,7 +263,7 @@ function productionReview(ws,v){
   ]
 }
 // The same steps as everywhere else, in words that fit a model file.
-const words={no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Angre ønsket om endringer',skip:['idea','prototype'],words:{auto:['Filen er kontrollert','Portalen har lest filen og sett at den er hel.'],technical:['Gjennomgått av Claude eller ChatGPT','Valgfritt. En vurdering av hvordan modellen er bygget.'],manual:['Klar for at du ser på den','Nå er det din tur.']}}
+const words={no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Angre ønsket om endringer',undoes:true,skip:['idea','prototype'],words:{auto:['Filen er kontrollert','Portalen har lest filen og sett at den er hel.'],technical:['Gjennomgått av Claude eller ChatGPT','Valgfritt. En vurdering av hvordan modellen er bygget.'],manual:['Klar for at du ser på den','Nå er det din tur.']}}
 function edit(ws,a,done){
   sheet('Endre opplysninger',close=>{
     const m={category:a.category,arch:a.arch||'',species:a.species||'',age:a.age||'',tags:a.tags,refs:a.refs,source:a.source||''},title=el('input',{maxlength:120,value:a.title}),note=el('textarea',{rows:2,maxlength:2000});note.value=a.note||''

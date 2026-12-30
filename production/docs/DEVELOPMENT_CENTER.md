@@ -23,13 +23,13 @@ Eieren godkjente første runde etter en gjennomgang av hele Studio. Målet var a
 | Endring | Slik virker den |
 | --- | --- |
 | Deling | Toppen, Lagring og hvert svar bruker samme setning fra `shareState` i `studio.mjs`. «Delt» krever kontroll de siste fem minuttene og ingenting som venter. |
-| Nøkkel | Stopper nøkkelen, sier Hjem hvorfor og tar imot en ny. Datoen for utløp er valgfri, fordi GitHub ikke viser den til en nettside. |
+| Nøkkel | Stopper nøkkelen, sier Hjem hvorfor og tar imot en ny. Beskjeden står til nøkkelen er byttet, også når nettet forsvinner en stund. Datoen for utløp er valgfri, fordi GitHub ikke viser den til en nettside. |
 | Kommentarer | En delt kommentar som ikke kan leses, blir liggende urørt. Resten deles. |
-| Kontoret | Leser alle filer fra de siste tre dagene, ikke de 60 siste i alfabetet. Hjelpere i arbeid på samme oppdrag vises som én linje på Hjem. En agent som venter, har alltid egen linje. |
-| Angre | Modellen går tilbake til der den var, og venter på eieren igjen. |
+| Kontoret | Leser alle filer fra de siste tre dagene, ikke de 60 siste i alfabetet. En agent som venter, blir stående som «Venter» i alle tre dagene. Hjem viser de tre nyeste, sier hvor mange flere som venter, og har alltid plass til én som har stoppet og én som jobber. |
+| Angre | Modellen venter på eieren igjen, også etter flere runder med endringer. |
 | Lenker | En lenke til en modell som ikke er hentet, venter på synkroniseringen og åpnes av seg selv. |
 | 3D | `fit()` i `src/devcenter/inspector.ts` regner ut utsnittet fra modellens egen boks. Nye drager trenger ingen kameratall. Lys himmel er standard, og «Mørk» huskes på enheten. |
-| Åpning | Uendrede filer lastes ikke ned på nytt. Kommer en oppstartsfil ikke fram, forklarer `start.js` det. |
+| Åpning | Uendrede filer lastes ikke ned på nytt. `start.js` sier fra når noe tar lang tid, og når en oppstartsfil ikke kommer fram. Rett etter en ny utgave kan en åpen fane fortsatt bruke gamle filer fra minnet. En ny fane retter det. |
 | Tester | `qa/portal-tests.mjs` finner alle raske tester for portalen selv. Creator er med i byggesjekken. `qa/studio-trust-mobile.cjs` prøver punktene over. |
 
 Ikke prøvd: fysisk iPhone, Safari på telefon og en ekte utløpt nøkkel. Drager fra Creator er fortsatt bare på enheten. Siden sier det, men de deles først i runde 2.
