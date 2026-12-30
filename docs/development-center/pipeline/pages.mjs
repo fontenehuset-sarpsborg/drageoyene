@@ -155,21 +155,21 @@ function reportView(r){
 const fetching=()=>!!connection()&&navigator.onLine!==false&&(syncInProgress()||['idle','busy'].includes(auto.state))
 // A link can reach the phone before the model does. Wait for the sync that may
 // bring it, and open the page by itself when it arrives.
-function arriving(ws,host,find,title){
+function arriving(ws,host,find){
   const box=el('div',{role:'status'})
   let over=false
   function stop(){over=true;off();auto.watch.delete(look)}
   function look(){
     if(over)return
-    if(find()){stop();if(host.isConnected)dispatchEvent(new Event('hashchange'));return}
+    const now=find();if(!now.missing){stop();if(host.isConnected)dispatchEvent(new Event('hashchange'));return}
     const c=connection(),coming=fetching()
-    const next=coming?'coming':!c?'off':navigator.onLine===false?'offline':auto.state
+    const next=coming?'coming':(!c?'off':navigator.onLine===false?'offline':auto.state)+' '+now.missing
     if(box.dataset.state===next)return
     box.dataset.state=next
     fill(box,coming?[head('Henter modellen …'),el('p',{},'Siden åpnes av seg selv når modellen er på denne enheten.')]:
-      [head(title),el('p',{},!c?(lockedConnection()?'Lås opp den private mappen for å hente den.':'Den kan ligge på en annen enhet. Koble til den private mappen for å hente den.'):next==='offline'?'Du er uten nett. Siden åpnes av seg selv når modellen er hentet.':
-        next==='failed'?'Fikk ikke kontakt med den private mappen.':'Den er ikke i den private mappen ennå. Siden åpnes av seg selv hvis den kommer.'),
-      el('div',{class:'actions'},c&&el('button',{type:'button',class:'gold',onclick:()=>quietSync(ws)},'Prøv igjen'),el('a',{class:'button',href:c?'#lagring':'#lagring?koble'},'Gå til synkronisering'))])
+      [head(now.missing),el('p',{},!c?(lockedConnection()?'Lås opp den private mappen for å hente den.':'Den kan ligge på en annen enhet. Koble til den private mappen for å hente den.'):navigator.onLine===false?'Du er uten nett. Siden åpnes av seg selv når modellen er hentet.':
+        auto.state==='failed'?'Fikk ikke kontakt med den private mappen.':'Den er ikke i den private mappen ennå. Siden åpnes av seg selv hvis den kommer.'),
+      el('div',{class:'actions'},c&&el('button',{type:'button',class:'gold',onclick:()=>quietSync(ws)},'Prøv igjen'),now.newest&&el('a',{class:'button',href:now.newest},'Åpne nyeste versjon'),el('a',{class:'button',href:c?'#lagring':'#lagring?koble'},'Gå til synkronisering'))])
   }
   const off=ws.watch(look);auto.watch.add(look)
   addEventListener('hashchange',stop,{once:true})
@@ -181,14 +181,16 @@ export function model(params,route){
       const id=serpentCard(ws,route,params.get('v'))
       if(!id)return {missing:'Serpent Adult M11b mangler på denne enheten'}
       if(ws.get(id)?.type!=='asset')return {missing:'Fant ikke modellen'}
-      const versions=versionsFor(ws,id),v=versions.find(x=>x.id===params.get('v'))||versions.at(-1)
-      if(missingSpriteB(id,params.get('v'),v))return {missing:'Sprite Adult B mangler på denne enheten'}
+      const versions=versionsFor(ws,id),asked=params.get('v'),v=asked?versions.find(x=>x.id===asked):versions.at(-1)
+      if(missingSpriteB(id,asked,v))return {missing:'Sprite Adult B mangler på denne enheten'}
       // The model and its versions are separate files and come in any order.
-      if((!v||params.get('v')&&v.id!==params.get('v'))&&fetching())return {missing:'Fant ikke modellen'}
+      // Another version is never opened in its place: an answer would land on the wrong one.
+      if(asked&&!v)return {missing:'Fant ikke denne versjonen',newest:versions.length?'#modell/'+id:''}
+      if(!v&&fetching())return {missing:'Fant ikke modellen'}
       return {id,versions,v}
     }
     const first=wanted()
-    if(first.missing)return arriving(ws,host,()=>!wanted().missing,first.missing)
+    if(first.missing)return arriving(ws,host,wanted)
     let {id,versions,v}=first
     const s=screen3d(ws,{ready:async(view,errors)=>{
       // The picture in the list follows the newest version.
