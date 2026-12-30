@@ -106,14 +106,18 @@ export async function decisions(ws,models){
     }
     const j=await verdict(v,records)
     const status=j.status==='rejected'?'changes':j.status!=='none'&&j.by?.record?'approved':j.stops?.length||j.problem?'pending':null
-    if(status)out.set(key(m),{source:'owner',status,comment:j.by?.record.comment||''})
+    // Undoing an answer puts the model back in front of the owner. It never
+    // brings the AI review back as an approval.
+    const undone=j.status==='none'&&!j.problem&&!!j.stops?.length&&out.get(key(m))?.source==='ai'&&out.get(key(m)).status==='approved'&&
+      j.stops.every(id=>records.find(r=>r.id===id)?.verdict==='withdrawn')
+    if(status)out.set(key(m),{source:'owner',status,comment:j.by?.record.comment||'',...(undone?{undone}:{})})
   }
   return out
 }
 export const status=(m,d)=>d.get(key(m))?.status||'pending'
 // An independent AI review is not authorization to derive other assets.
 export const reuseGate=(m,d)=>d.get(key(m))?.source==='owner'&&status(m,d)==='approved'
-export const reviewStatus=(m,d)=>status(m,d)==='approved'&&!reuseGate(m,d)?'ownerwait':status(m,d)
+export const reviewStatus=(m,d)=>d.get(key(m))?.undone||status(m,d)==='approved'&&!reuseGate(m,d)?'ownerwait':status(m,d)
 export async function verify(m,blob){
   if(!blob||blob.size!==m.file.bytes||await digest(blob)!==m.file.sha256)
     throw Error('Filen stemmer ikke med '+title(m)+'. Velg riktig GLB-fil.')

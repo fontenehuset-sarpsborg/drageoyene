@@ -238,6 +238,10 @@ test('An old portal carries records from a newer one without changing them',asyn
   const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),later={type:'model',id:'model-1',schema:7,updated:'2027-01-01T00:00:00.000Z',added:'2027-01-01T00:00:00.000Z',lods:[1,2]}
   g.files().set(recordPath(later),'new');g.blobs.set('new',JSON.stringify(later));await sync(a,hub());assert.equal(a.newer(),1);assert.equal(a.get('model-1'),null)
   await add(a,1);await sync(a,hub());assert.deepEqual(JSON.parse(g.read(recordPath(later))),later);assert.deepEqual(a.row('model-1').record,later)
+  // An unknown kind with today's schema is carried too, but is no reason to say
+  // that the page must be reloaded: reloading would never show it.
+  const lesson={type:'lesson',id:'lesson-1',schema:1,updated:'2026-12-25T00:00:00.000Z',added:'2026-12-25T00:00:00.000Z',title:'x'}
+  g.files().set(recordPath(lesson),'lesson');g.blobs.set('lesson',JSON.stringify(lesson));await sync(a,hub());assert.equal(a.newer(),1);assert.deepEqual(a.row('lesson-1').record,lesson);assert.deepEqual(JSON.parse(g.read(recordPath(lesson))),lesson)
 })
 test('A verdict in the shared folder is written once and cannot be erased',async()=>{
   const g=fakeGitHub({empty:false}),hub=()=>github('o/r','key',g.request),a=await openWorkspace(memoryDriver()),x=await a.save('approval',{lab:'combat',version:'combat-b',versionName:'B',from:'approved',to:'iteration',verdict:'withdrawn'});await sync(a,hub());const good=g.read(recordPath(x))

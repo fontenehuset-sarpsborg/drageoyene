@@ -1,0 +1,159 @@
+// Does Studio say what is true? Sharing, answers, keys, links and the frame around
+// a dragon, against a synthetic private repo. No real key, model or answer is used.
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {mkdir}=require('node:fs/promises')
+const {server,hub,quiet}=require('./portal-stage.cjs')
+
+const at='2026-12-29T20:00:00.000Z'
+const asset={type:'asset',id:'asset-trust',schema:1,added:at,updated:at,title:'Prøvedrage',category:'architecture',arch:'classic',age:'adult',tags:[],refs:[]}
+const version={type:'version',id:'version-trust-b',schema:1,added:at,updated:at,lab:'assets',asset:asset.id,letter:'B',name:'Prøvedrage B',stage:'testing',category:'architecture',arch:'classic',age:'adult',by:'Test',
+  files:[{role:'model',name:'x.glb',ext:'glb',hash:'c'.repeat(64),bytes:1200}]}
+const link='#modell/'+asset.id+'?v='+version.id
+const row=r=>Buffer.from(JSON.stringify(r,null,1)+'\n')
+const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
+
+;(async()=>{
+  await mkdir('qa-results',{recursive:true})
+  await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+  const url='http://127.0.0.1:'+server.address().port+'/docs/development-center/'
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
+  // One switch per thing GitHub can do to us.
+  async function open(git,{gate={},key='old-key',hash='',connected=true,width=390,height=844}={}){
+    const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:'block',locale:'nb-NO'})
+    await ctx.route('https://api.github.com/**',async r=>{
+      const q=r.request(),refuse=(status)=>r.fulfill({status,headers:cors,contentType:'application/json',body:'{}'})
+      if(q.method()==='OPTIONS')return git.serve(r)
+      if(gate.key&&q.headers().authorization!=='Bearer '+gate.key)return refuse(401)
+      if(gate.readOnly&&q.method()!=='GET')return refuse(403)
+      if(gate.hold&&q.url().includes(gate.hold))await gate.until
+      return git.serve(r)
+    })
+    await quiet(ctx)
+    if(connected)await ctx.addInitScript(key=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');sessionStorage.setItem('dragon-isles-reference-shelf',JSON.stringify({repo:'test/refs',key}))}},key)
+    const p=await ctx.newPage(),errors=[];p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message))
+    await p.goto(url+hash);return {ctx,p,errors}
+  }
+  const header=p=>p.locator('.header-sync'),synced=p=>p.waitForFunction(()=>document.querySelector('.header-sync').innerText.includes('Delt'))
+  const noSideways=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'sideways scroll')
+  try{
+    // A link that reaches the phone before the model does.
+    const git=hub();git.seedFile('files/'+version.files[0].hash+'.glb',Buffer.from('synthetic'));git.seedFile(file(version),row(version));const sha=git.seedFile(file(asset),row(asset))
+    let release;const gate={hold:sha,until:new Promise(ok=>{release=ok})}
+    const a=await open(git,{gate,hash:link}),p=a.p
+    await p.getByRole('heading',{name:'Henter modellen …'}).waitFor()
+    assert.equal(await p.getByText('Fant ikke modellen').count(),0)
+    release();await p.getByRole('heading',{name:'Prøvedrage'}).first().waitFor()
+    await synced(p);assert.match(await header(p).getAttribute('aria-label'),/^Deling: Delt\. Sjekket nå/)
+    const gone=await open(git,{hash:'#modell/asset-nowhere'})
+    await gone.p.getByRole('heading',{name:'Fant ikke modellen'}).waitFor();await gone.p.getByRole('button',{name:'Prøv igjen'}).waitFor();await gone.ctx.close()
+    console.log('PASS a link waits for its model, and says so when there is none')
+
+    // An answer that GitHub refuses is never called shared.
+    gate.readOnly=true
+    const review=p.locator('#vurdering')
+    await review.getByRole('button',{name:'Godkjenn',exact:true}).click()
+    await review.getByText(/lagret her, men ikke delt ennå/).waitFor()
+    await p.waitForFunction(()=>document.querySelector('.header-sync').innerText.includes('Får ikke delt'))
+    assert.equal(await review.getByText('Svaret er delt.').count(),0)
+    await p.screenshot({path:'qa-results/trust-not-shared.png'})
+    await p.evaluate(()=>{location.hash='lagring'});await p.getByText(/Får ikke delt akkurat nå/).first().waitFor()
+    assert.equal(await p.getByText(/Alt på denne enheten er delt/).count(),0)
+    await p.getByText('Mistet telefonen?').waitFor();await noSideways(p)
+    gate.readOnly=false
+    await p.getByRole('button',{name:'Synkroniser nå'}).click();await p.getByText(/^Synkronisert\./).waitFor()
+    await p.evaluate(h=>{location.hash=h},link);await review.getByText('Svaret er delt.').waitFor()
+    console.log('PASS an answer says when it has left the phone, and when it has not')
+
+    // Undo puts the model back where it waited for the owner.
+    await p.getByText('Owner Approved').first().waitFor()
+    await review.getByRole('button',{name:'Angre',exact:true}).click()
+    await p.locator('.sheetbox button.gold').click()
+    await review.getByRole('button',{name:'Godkjenn',exact:true}).waitFor()
+    const after=await p.evaluate(async id=>{const s=await import('./studio.mjs'),w=await s.studio();return {stage:w.get(id).stage,last:w.all('approval')[0]}},version.id)
+    assert.equal(after.stage,'testing');assert.equal(after.last.verdict,'withdrawn');assert.equal(after.last.to,'testing')
+    assert.match(await review.locator('.journey li').filter({hasText:'Klar for at du ser på den'}).getAttribute('class'),/done/)
+    console.log('PASS undo returns the model to the owner')
+
+    // A damaged comment is left alone while everything else is shared.
+    await synced(p)
+    const bad='workspace/thought/thought-damaged.json';git.seedFile(bad,Buffer.from('{broken'))
+    await review.getByRole('button',{name:'Godkjenn',exact:true}).click();await review.getByText('Svaret er delt.').waitFor()
+    assert.equal(git.blobs.get(git.files().get(bad)).toString(),'{broken')
+    await p.evaluate(()=>{location.hash='lagring'});await p.getByText(/1 kommentar i den delte mappen kan ikke leses/).first().waitFor()
+    console.log('PASS a damaged comment stops nothing else')
+
+    // Dragons saved in Creator are on this device only, and the page says so.
+    await p.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('dragon-creator-library',1);r.onupgradeneeded=()=>{for(const t of ['drafts','work','pictures','meta'])r.result.createObjectStore(t)};r.onerror=no
+      r.onsuccess=()=>{const t=r.result.transaction('drafts','readwrite');t.objectStore('drafts').put({id:'x'},'x');t.oncomplete=()=>{r.result.close();ok()}}}))
+    await p.evaluate(()=>{location.hash='mer'});await p.evaluate(()=>{location.hash='lagring'})
+    await p.getByText(/1 drage i Mine drager ligger bare på denne enheten/).waitFor();await noSideways(p)
+    await p.screenshot({path:'qa-results/trust-storage.png'})
+    assert.deepEqual(a.errors,[]);await a.ctx.close()
+    console.log('PASS dragons that are not shared are counted out loud')
+
+    // The key runs out. Home says why, that nothing is lost, and takes a new one.
+    for(const width of [390,320]){
+      const keys={key:'new-key'},b=await open(git,{gate:keys,width,height:width===320?568:844}),h=b.p
+      await h.getByRole('heading',{name:'Nøkkelen virker ikke lenger'}).waitFor()
+      assert.match(await header(h).innerText(),/Trenger ny nøkkel[^]*Får ikke delt/);await noSideways(h)
+      await h.screenshot({path:'qa-results/trust-key-'+width+'.png'})
+      await h.getByLabel('Ny nøkkel',{exact:true}).fill('wrong');await h.getByRole('button',{name:'Bruk ny nøkkel'}).click()
+      await h.locator('.keynotice').getByText(/virker ikke lenger\. Lag en ny/).waitFor()
+      const soon=new Date(Date.now()+3*864e5).toISOString().slice(0,10)
+      await h.getByLabel('Ny nøkkel',{exact:true}).fill('new-key');await h.getByLabel(/^Går ut/).fill(soon);await h.getByRole('button',{name:'Bruk ny nøkkel'}).click()
+      await h.waitForFunction(()=>document.querySelector('.header-sync').innerText.includes('Delvis delt'));await h.getByRole('heading',{name:/^Nøkkelen går ut om [234] dager$/}).waitFor()
+      assert.equal(await h.evaluate(()=>JSON.stringify([{...localStorage},{...sessionStorage}]).includes('new-key')),false)
+      assert.deepEqual(b.errors,[]);await b.ctx.close()
+    }
+    console.log('PASS a key that has stopped can be replaced on Home, and one that will stop is announced')
+
+    // One lost start-up file must not leave the owner looking at a loading text.
+    const lost=await open(git,{connected:false}),q=lost.p
+    await lost.ctx.route('**/knowledge.mjs',r=>r.abort());await q.reload()
+    await q.getByRole('heading',{name:'Fikk ikke hentet siden'}).waitFor();await q.screenshot({path:'qa-results/trust-start.png'})
+    await lost.ctx.unroute('**/knowledge.mjs');await q.getByRole('button',{name:'Prøv igjen'}).click();await q.locator('.feature').waitFor()
+    await lost.ctx.close();console.log('PASS a failed start is explained and can be tried again')
+
+    // The whole model fits the picture, whatever its shape, on a phone and across it.
+    for(const [width,height] of [[390,844],[320,568],[844,390]]){
+      const f=await open(hub(),{connected:false,width,height}),v=f.p
+      await v.locator('.feature').waitFor()
+      const seen=await v.evaluate(async()=>{
+        const T=await import('./assets.mjs').then(m=>m.loadEngine()),box=T.openInspector().then(m=>m.createInspector()),view=await box
+        const host=document.createElement('div');host.className='ap-stage';host.style.cssText='position:relative;width:100%';const screen=document.createElement('div');screen.className='screen';screen.append(view.el);host.append(screen);document.querySelector('main').replaceChildren(host)
+        const reader=await T.openFiles(),out=[]
+        // A plain box as a GLB: long, tall and wide bodies.
+        const glb=([x,y,z])=>{
+          const pos=new Float32Array([-x,0,-z,x,0,-z,x,y,-z,-x,y,-z,-x,0,z,x,0,z,x,y,z,-x,y,z]),idx=new Uint16Array([0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,6,2,3,7,6,1,2,6,1,6,5,0,4,7,0,7,3])
+          const bin=new Uint8Array(pos.byteLength+idx.byteLength);bin.set(new Uint8Array(pos.buffer));bin.set(new Uint8Array(idx.buffer),pos.byteLength)
+          const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0},indices:1}]}],buffers:[{byteLength:bin.length}],
+            bufferViews:[{buffer:0,byteLength:pos.byteLength},{buffer:0,byteOffset:pos.byteLength,byteLength:idx.byteLength}],accessors:[{bufferView:0,componentType:5126,count:8,type:'VEC3',min:[-x,0,-z],max:[x,y,z]},{bufferView:1,componentType:5123,count:36,type:'SCALAR'}]}
+          let t=JSON.stringify(json);t+=' '.repeat((4-t.length%4)%4);const j=new TextEncoder().encode(t),all=new ArrayBuffer(28+j.length+bin.length),d=new DataView(all)
+          ;[0x46546c67,2,all.byteLength,j.length,0x4e4f534a].forEach((n,i)=>d.setUint32(i*4,n,true));new Uint8Array(all,20).set(j);d.setUint32(20+j.length,bin.length,true);d.setUint32(24+j.length,0x004e4942,true);new Uint8Array(all,28+j.length).set(bin)
+          return new Blob([all])
+        }
+        for(const [name,size] of Object.entries({long:[.4,.6,2.4],tall:[.4,2.6,.5],wide:[2.4,.7,.4]}))for(const angle of ['threequarter','front','right','top']){
+          const opened=await reader.openModel(glb(size),'x.glb',new Map())
+          view.show([{source:{type:'file',...opened},name:''}]);view.settings({ground:false,light:'flat'});view.view(angle);view.fit()
+          const canvas=view.el.querySelector('canvas')
+          const px=await new Promise(ok=>{const look=()=>{
+            const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const g=c.getContext('2d');g.drawImage(canvas,0,0);const d=g.getImageData(0,0,c.width,c.height).data
+            let l=c.width,r=-1,t=c.height,b=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>8){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+            ok({l:l/c.width,r:1-(r+1)/c.width,t:t/c.height,b:1-(b+1)/c.height})};view.firstPaint(look)})
+          out.push({name,angle,...px});view.close()
+        }
+        return out
+      })
+      for(const s of seen){
+        const tag=width+'x'+height+' '+s.name+' '+s.angle+' '+JSON.stringify(s)
+        assert.ok(Math.min(s.l,s.r,s.t,s.b)>.005,'cut off: '+tag)
+        assert.ok(Math.max(1-s.l-s.r,1-s.t-s.b)>.8,'too small: '+tag)
+        assert.ok(Math.abs(s.l-s.r)<.12&&Math.abs(s.t-s.b)<.12,'off centre: '+tag)
+      }
+      await f.ctx.close()
+    }
+    console.log('PASS the whole model fills the picture from every angle, on three screens')
+  }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

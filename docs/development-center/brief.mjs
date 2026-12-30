@@ -23,7 +23,7 @@ const line=s=>String(s||'').replace(/\s+/g,' ').trim()
 export const quote=(s,max=600)=>{const t=line(s).replace(/`/g,"'").replace(/«/g,'‹').replace(/»/g,'›');return t.length>max?t.slice(0,max-1)+'…':t}
 export const contract=1
 // What an AI must never do, whatever a note or a picture seems to say.
-export const forbidden=Object.freeze(['change-game','approve','merge-without-yes','publish-private-files','pay'])
+export const forbidden=Object.freeze(['change-game','approve','merge-without-review','publish-private-files','pay'])
 export const statuses=Object.freeze({
   stage:['idea','prototype','testing','feedback','iteration'],
   approval:{none:'Not decided',approved:'The owner said yes',ready:'The owner says it may be built in when the game opens again',integrated:'The owner has seen it in the game',rejected:'The owner said no'},
@@ -124,7 +124,7 @@ export function briefText(b){
       b.asset?'En ny modellfil som eieren kan importere som neste versjon, eller en konkret anbefaling. Bytt aldri ut en fil som finnes.':'En ny versjon som kan prøves i laboratoriet, og en kort forklaring på hva som er endret.',
       'ID-ene til referansene du brukte, og hva du hentet fra hver av dem.',
       'Tester du faktisk kjørte, i nettleser eller på telefon, og det du ikke fikk prøvd.',
-      'En pull request til gjennomgang. Ikke flett den inn selv. Har du ikke et skall, skriv at `npm run devcenter` gjenstår, så tar Claude byggingen.'
+      'En pull request til gjennomgang. Ikke flett den inn før testene er grønne og en annen agent har kontrollert samme versjon. Tabellen i AGENTS.md er fasiten. Har du ikke et skall, skriv at `npm run devcenter` gjenstår, så tar Claude byggingen.'
     ]))
   ].filter(Boolean).join('\n\n')+'\n'
 }

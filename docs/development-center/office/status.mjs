@@ -43,6 +43,21 @@ export function view(records,now=Date.now()){
   }
   return {room,history}
 }
+// What may need somebody comes first, then the work going on now.
+export const order={failed:0,waiting:1,working:2,silent:3,done:4}
+// Helpers on one job share the start of their id: a1j2-lead, a1j2-review. On the
+// front page those at work are one line, led by whoever leads or was heard from
+// last. One that waits or has stopped always keeps its own line.
+export function teams(list){
+  const alone=[],found=new Map()
+  for(const a of list){
+    const stem=['working','silent'].includes(a.shown)&&/^(.+)-[a-z]+$/.exec(a.id)?.[1]
+    if(!stem)alone.push({...a,helpers:0})
+    else found.set(stem,[...(found.get(stem)||[]),a])
+  }
+  const lead=a=>/-(lead|leder)$/.test(a.id)
+  return [...alone,...[...found.values()].map(all=>({...[...all].sort((a,b)=>order[a.shown]-order[b.shown]||lead(b)-lead(a)||b.updated.localeCompare(a.updated))[0],helpers:all.length-1}))]
+}
 export const stateName={working:'Jobber',waiting:'Venter',silent:'Ingen livstegn',done:'Ferdig',failed:'Stoppet'}
 export function since(iso,now=Date.now()){
   const m=Math.max(0,Math.round((now-time(iso))/minute))

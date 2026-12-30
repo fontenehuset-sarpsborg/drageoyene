@@ -49,6 +49,20 @@ Ved arbeid med drager følger Claude og ChatGPT [Dragon Production Standard](pro
 
 Fra 26. desember 2026 gjelder dette for Claude, ChatGPT og Codex i alle økter. Fullmakten erstatter eldre krav om manuell godkjenning i produksjonen og portalen. Se `production/docs/AUTOMATION.md`.
 
+| Handling | Kan AI gjøre det alene? |
+| --- | --- |
+| Rette, bygge og teste på egen gren | Ja |
+| Slå sammen egen pull request til `main` | Ja, når testene er grønne og en annen agent har kontrollert samme commit |
+| Godkjenne en modell eller et design | Ja, men bare som AI-vurdering med kontrollør og bevis |
+| Skrive et svar på vegne av eieren | Nei |
+| Bruke en modell som grunnlag for andre assets | Nei, ikke før eieren har svart ja på den versjonen |
+| Bruke penger eller kreditter | Nei, spør først |
+| Slette, overskrive eller flytte originaler og lagrede data | Nei, spør først |
+| Endre det gamle spillet, spillernes data eller databasen | Nei, spør først |
+| Legge private filer i det offentlige repoet | Nei |
+
+Tabellen er fasiten. Sier en annen tekst noe annet, gjelder tabellen. Punktene under forklarer hvordan.
+
 1. Kjør relevante [tester](production/docs/TESTING.md) og få en uavhengig kontroll av samme versjon. Grønne tester er ikke godkjenning. For modeller, bilder, teksturer og animasjoner må en annen agent også vurdere resultatet mot konseptarket. Sammenlign med forrige utgave når den finnes.
 2. AI kan godkjenne modeller, design og faser når kravene er oppfylt. Logg versjon, kontrollør, grunn og bevis som en AI-vurdering. Aldri registrer et eiersvar på vegne av eieren. Eieren kan omgjøre avgjørelsen når som helst. Eierens avgjørelse har forrang ved uenighet.
 **Eierens avgrensing 26. desember:** AI kan validere og iterere på samme asset, men en grunnmodell, designreferanse, tekstur eller annen asset må ha et faktisk eiersvar for den nøyaktige versjonen i Asset Pipeline før den brukes som grunnlag for andre assets. AI-godkjenning er ikke dette svaret. Arbeid videre med en uavhengig oppgave mens du venter.
@@ -74,7 +88,7 @@ Aldri i det hele tatt: nøkler, hemmelige lenker, kontodetaljer eller data fra p
 1. Se på åpne pull requester. Én oppgave, én gren, én pull request. Åpne den som utkast tidlig, og skriv hvilke filer du tar.
 2. Start beskrivelsen med ett kort avsnitt på vanlig norsk. Det vises i eierens logg. Skriv hva som er prøvd, hva som ikke er prøvd, og hva som er neste.
 3. Se på det du har laget, ikke bare på testene. Den som laget noe, vurderer det ikke alene. Store oppgaver får en kritiker som ikke har sett arbeidet bli til.
-4. Før du gir deg: oppdater [production/NOW.md](production/NOW.md). Nye valg i [DECISIONS](production/docs/DECISIONS.md), med hvem som tok dem. Lærte du noe neste AI trenger, så legg én linje i `production/knowledge/lessons.json`.
+4. Før du gir deg: oppdater [production/NOW.md](production/NOW.md). Den har høyst 500 ord. Det som er ferdig, får én linje i [DELIVERIES](production/docs/DELIVERIES.md). Nye valg i [DECISIONS](production/docs/DECISIONS.md), med hvem som tok dem. Lærte du noe neste AI trenger, så legg én linje i `production/knowledge/lessons.json`.
 
 ## Kontoret: meld hva du gjør
 

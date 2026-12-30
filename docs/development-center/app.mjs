@@ -11,7 +11,7 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storageAudit,storagePage,studio,syncBar,syncInProgress,temporaryConnection,mountHeaderSync} from './studio.mjs'
+import {storageAudit,storagePage,studio,syncBar,syncInProgress,temporaryConnection,mountHeaderSync,keyNotice} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 import {officePage} from './office/page.mjs'
@@ -48,7 +48,9 @@ function news(){
 }
 const quickFight=()=>el('a',{class:'quick archive-fight',href:'#lab/combat/play/quick'},glyph('combat'),'Quick Fight · prototype')
 function home(){
-  return [el('details',{class:'processes'},el('summary',{},'Prosesser og svar'),dashboard()),...board(null,null,true),news()]
+  const key=el('div')
+  studio().then(ws=>key.replaceChildren(keyNotice(ws))).catch(e=>console.warn(e))
+  return [key,el('details',{class:'processes'},el('summary',{},'Prosesser og svar'),dashboard()),...board(null,null,true),news()]
 }
 function archive(){
   return [head('Arkiv','Hovedspillet er fryst. Tallene her gjelder den gamle prototypen.'),quickFight(),list([['classic','Classic 2.9–2.14'],['classic/vekst','Classic 2.14 · vekst'],['typer','Tidligere artsvalg'],['drager','Gamle artslister'],['pipeline/serpent','Coilback og Sjøkrone']]),

@@ -16,32 +16,34 @@ function nameplate(r,large=false){
   const name=title(r.p)
   return el('div',{class:'ap-plate'},
     el('div',{class:'ap-between'},el(large?'h1':'strong',{},name),el('b',{},r.percent+' %')),
-    line(name,r.percent))
+    line(name+', steg fullført',r.percent),
+    // The figure counts ticked-off steps. It says nothing about quality or a yes.
+    large&&el('small',{class:'ap-meaning'},'Steg fullført. Ikke kvalitet eller godkjenning.'))
 }
 function card(r,c){
   const {p,percent,extras}=r
   const own=entries().filter(x=>x.arch===p.id),ages=p.stages.map(a=>forStage(p.id,a,c)).filter(Boolean)
-  const counts=new Set(ages.map(m=>m.clips))
-  const parts=r.steps.find(s=>s.label==='Grunnformer')?.value
   const id='arch='+p.id,latest=own.find(x=>x.m&&x.available)?.m
-  const summary=parts?parts+' grunnformer'+(extras?' + '+extras+' ekstra':''):p.id==='serpent'?'0 grunnformer':'Deler · Ukjent'
-  const moves=ages.filter(m=>m.clips>0)
-  const clips=['serpent','sprite'].includes(p.id)&&moves.length===1&&moves[0].stage==='adult'?moves[0].clips+' klipp på Adult':
-    counts.size===1?ages[0].clips+' klipp'+(ages.length>1?' per alder':''):'Klipp · Ukjent'
-  const details=el('details',{class:'ap-counts'},el('summary',{},summary,el('br'),clips),
-    el('p',{},'Egne former telles én gang på tvers av alder, speiling, farge og tilpasning. Ekstra deler har egne ID-er. Klipp telles per modell.'),
-    el('p',{},'Overflater og bygger er sjekkpunkter. Materialvalg gir ingen dokumentert teksturtelling.'),
-    el('p',{},['classic','wyvern'].includes(p.id)?'10 delte effekter i byggeren. Egne effekter er ikke kartlagt.':'Delte ressurser · Ukjent'))
+  const status=r.reference?'Referanse':!ages.length?'Planlagt':ages.length===p.stages.length?(ages.length>1?'Alle aldre i 3D':'Klar i 3D'):ages.length+' av '+p.stages.length+' aldre i 3D'
   return el('article',{class:'ap-unit','data-arch':p.id},
     el('a',{class:'ap-card',href:'#pipeline/'+p.id},
       sketch(p,latest?.stage||p.stages.at(-1),true),nameplate(r),
-      el('span',{class:'ap-sub'},r.reference?'Referanse':ages.length?'3D '+ages.length+'/'+p.stages.length:'Planlagt')),
+      el('span',{class:'ap-sub'},status)),
     el('div',{class:'ap-flags'},chip('Nytt','nye&'+id),chip('Venter','venter&'+id)),
     el('div',{class:'card-ages'},p.stages.map(age=>{
       const found=ages.find(m=>m.stage===age)
       return el('div',{},el('a',{href:found?modelLink(found):'#pipeline/'+p.id+'?age='+age,class:found?'ready':'',title:found?.label||'Stilark'},cap(age)),
         chip('Ny','nye&'+id+'&age='+age)||chip('Venter','venter&'+id+'&age='+age))
-    })),details,el('small',{},'Teksturer · Ukjent',el('br'),'Egne effekter · Ukjent'))
+    })))
+}
+// Counted facts belong on the dragon's own page, where there is room to read them.
+function contents(r,c){
+  const {p,extras}=r,ages=p.stages.map(a=>forStage(p.id,a,c)).filter(Boolean),moves=ages.filter(m=>m.clips>0)
+  const parts=r.steps.find(s=>s.label==='Grunnformer')?.value,same=new Set(moves.map(m=>m.clips)).size===1
+  return el('details',{class:'ap-more ap-contents'},el('summary',{},'Innhold'),el('ul',{},
+    el('li',{},parts?parts+' grunnformer'+(extras?' og '+extras+' ekstra deler':'')+'. Hver form telles én gang.':'Ingen grunnformer ennå.'),
+    el('li',{},!moves.length?'Ingen bevegelser ennå.':moves.length===ages.length&&same?moves[0].clips+' bevegelser'+(ages.length>1?' per alder.':'.'):moves.map(m=>cap(m.stage)+': '+m.clips+' bevegelser').join('. ')+'.'),
+    ['classic','wyvern'].includes(p.id)&&el('li',{},'10 delte effekter i byggeren.')))
 }
 const cap=x=>x[0].toUpperCase()+x.slice(1)
 function gallery(rows,c){
@@ -81,7 +83,7 @@ function overview(rows,c,selection){
     el('div',{class:'ap-between'},el('span',{},label),el('strong',{},value)),line(label,percent))
   return el('div',{class:'studio-progress'},
     el('h2',{},'Fremdrift'),
-    active&&meter(title(active.p),active.percent+' %',active.percent),
+    active&&meter(title(active.p)+' · steg fullført',active.percent+' %',active.percent),
     meter('Leverte 3D-visninger',count+' av '+slots.length,Math.round(100*count/slots.length)),
     el('small',{},'Én visning per alder. Referanser og historikk er utelatt.'))
 }
@@ -148,7 +150,7 @@ export function board(p,age,home=false){
       fill(banner,caption('Arkitektur '+index(p)+(r.reference?' · Referanse':'')),nameplate(r,true))
       r.supported=originalSet(p,c)
       const archive=p.id==='serpent'&&new URLSearchParams(location.hash.split('?')[1]).get('history')
-      fill(info,archive?el('p',{},'Historikk · '+(archive==='coilback'?'Coilback':'Sjøkrone')+' 1.0. Fremdriften gjelder den nye Serpent-serien.'):milestones(r,r.supported&&!!result?.row,result),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
+      fill(info,archive?el('p',{},'Historikk · '+(archive==='coilback'?'Coilback':'Sjøkrone')+' 1.0. Fremdriften gjelder den nye Serpent-serien.'):milestones(r,r.supported&&!!result?.row,result),contents(r,c),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
       return
     }
     if(home){

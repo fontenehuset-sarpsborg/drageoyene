@@ -51,6 +51,8 @@
 .ap-choices select{width:100%;height:46px}
 .ap-choices button{height:46px}
 .ap-muted{grid-column:1/-1}
+.ap-meaning{color:var(--soft);font-size:.85rem;line-height:1.4}
+.ap-contents ul{margin:0;padding-left:1.1rem;display:grid;gap:6px}
 .ap .player{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:10px}
 .ap .player button{padding:6px}
 .ap .clock{font-variant-numeric:tabular-nums;color:var(--soft);font-size:.87rem;min-width:3.5rem}
@@ -109,20 +111,16 @@
 .ap-unit .ap-line{height:5px}
 .ap-unit .ap-sub{font-size:.78rem;color:var(--soft);padding:5px 8px 1px}
 .ap-flags,.card-ages{display:flex;justify-content:space-evenly;flex-wrap:wrap}
-.card-ages{margin:0 2px;border-bottom:1px solid #375e82}
+.card-ages{margin:auto 2px 0;border-top:1px solid #375e82}
 .card-ages>div{flex:1}
 .card-ages a{display:grid;place-items:center;text-decoration:none;font-size:.78rem;min-height:44px;color:var(--soft)}
 .card-ages a.ready{color:var(--gold);font-weight:700}
-.ap-counts,.ap-unit>small{background:none;box-shadow:none;border:none;padding:0 8px;font-size:.78rem;line-height:1.35}
-.ap-counts summary{padding:8px 0;color:var(--text);min-height:44px}
-.ap-counts p{overflow-wrap:anywhere}
-.ap-unit>small{color:var(--soft);padding-bottom:10px;margin-top:auto}
 .ap-stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at top,#275b82,#0c2948)}
 .ap-stage>.screen{position:absolute;inset:0}
 .ap-stage>.ap-sketch{position:absolute;inset:0;z-index:2;pointer-events:none}
 .ap-stage[aria-busy=true]::after{content:"Åpner 3D …";position:absolute;bottom:10px;left:12px;z-index:3;padding:5px 12px;background:#071f40ed;color:white;font-size:.87rem;border-radius:24px;pointer-events:none}
 @media(min-width:650px){.feature{grid-template-columns:210px auto}.feature .ap-sketch{min-height:192px}}
-@media(max-width:365px){.ap-grid{gap:10px 6px}.ap-unit .ap-plate{padding-inline:6px}.ap-unit strong{font-size:.93rem}.ap-unit .ap-plate b{font-size:.74rem}.card-ages a,.ap-counts,.ap-unit>small{font-size:.74rem}.feature .ap-cap{font-size:.64rem}.feature h1{font-size:1.09rem}.feature>div:last-child{padding-inline:9px}}
+@media(max-width:365px){.ap-grid{gap:10px 6px}.ap-unit .ap-plate{padding-inline:6px}.ap-unit strong{font-size:.93rem}.ap-unit .ap-plate b{font-size:.74rem}.card-ages a{font-size:.74rem}.feature .ap-cap{font-size:.64rem}.feature h1{font-size:1.09rem}.feature>div:last-child{padding-inline:9px}}
 .ap-placeholder{position:absolute;font-weight:650;color:#0a2c4b;align-self:start;top:15px}
 .ap-unit .ap-flags:empty{display:none}
 .card-ages a.inbox-chip{color:var(--gold);font-size:.7rem}

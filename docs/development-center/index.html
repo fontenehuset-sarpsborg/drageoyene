@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://*.data.tripo3d.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#071f40">
 <title>Dragon Isles Dev Studio</title>
-<meta name="studio-release" content="2313dde28562d1b7">
+<meta name="studio-release" content="e459687cfbe72d4e">
 <meta name="application-name" content="Dragon Isles Dev Studio">
 <meta name="apple-mobile-web-app-title" content="Dev Studio">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,6 +62,7 @@
 <link rel="modulepreload" href="pipeline/history.mjs">
 <link rel="modulepreload" href="pipeline/sprite-review.mjs">
 <link rel="modulepreload" href="pipeline/serpent-review.mjs">
+<link rel="modulepreload" href="pipeline/scene.mjs">
 <link rel="modulepreload" href="production/elements.mjs">
 <link rel="modulepreload" href="production/element-balance.mjs">
 <link rel="modulepreload" href="production/type-catalog.mjs">
@@ -93,8 +94,8 @@
 <a class="skip" href="#main">Hopp til innholdet</a>
 <header>
   <a class="brand" href="#oversikt"><img src="icons/studio-192.png" width="36" height="36" alt=""><span class="brand-name"><span>Dragon Isles</span><strong>Dev Studio</strong></span></a>
-  <a class="header-sync" href="#lagring" data-sync="not-synced" aria-label="Not synced · ingen sjekk ennå">
-    <span class="sync-copy"><small>Sist sjekket</small><span id="header-sync-time">–</span></span>
+  <a class="header-sync" href="#lagring" data-sync="not-synced" aria-label="Deling er ikke sjekket ennå">
+    <span class="sync-copy"><small>Deling</small><span id="header-sync-time">–</span></span>
     <span class="sync-symbol" aria-hidden="true">
       <svg class="sync-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
       <svg class="sync-busy" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>
@@ -120,6 +121,7 @@
 </nav>
 <main id="main" tabindex="-1"><p>Henter prosjektdata …</p></main>
 <noscript><p class="notice">Siden trenger JavaScript. De samme opplysningene finnes i PROJECT-STATUS.md og ROADMAP.md.</p></noscript>
+<script src="start.js"></script>
 <script type="module" src="app.mjs"></script>
 </body>
 </html>

@@ -61,6 +61,25 @@ if (task) {
   console.log(`Branch ${git('branch', '--show-current') || '(none)'}. Last work:`)
   console.log(git('log', '-5', '--format=  %ad %s', '--date=short'))
   console.log(`\n${readFileSync(path.join(production, 'NOW.md'), 'utf8').trim()}`)
+  // Read from the list the portal shows, so it is never out of date.
+  type Delivery = {
+    arch: string
+    stage: string
+    label: string
+    clips: number
+    changed: string
+    revision: number
+  }
+  const list = path.join(production, '../docs/development-center/pipeline/revisions.json')
+  const newest = new Map<string, Delivery>()
+  for (const d of JSON.parse(readFileSync(list, 'utf8')) as Delivery[]) {
+    const id = `${d.arch} ${d.stage}`
+    if ((newest.get(id)?.revision ?? 0) < d.revision) newest.set(id, d)
+  }
+  console.log('\nNewest model in Asset Pipeline. An owner answer is private and must be checked per file:')
+  for (const [id, d] of [...newest].sort((a, b) => b[1].changed.localeCompare(a[1].changed)))
+    console.log(`  ${d.changed}  ${id}: ${d.label}, ${d.clips} clips`)
+  console.log('')
   console.log('Studio og modellslipp → production/docs/SMART_SYNC.md')
   console.log('\nNext: npm run brief -- "<your task in a few words>"')
 }

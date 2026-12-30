@@ -6,6 +6,14 @@ Hjem viser én leveranse og samlet fremdrift. Hele arkitekturoversikten åpnes f
 2. Vis bare den faktiske revisjonen som ny. En fremvist fil, en fullført kontroll, en AI-vurdering og et signert eiersvar er fire separate hendelser. Nye enheter skal ikke sende hele historikken til vurdering.
 3. Bruk en tom testprofil, kontroller identifikator og faktiske filbytes ved gjenåpning. Test tapsfri navigasjon og behold gamle dyplenker. Bruk kopier av data og sperr ekte varsler.
 
+## Regler fra runde 1, 30. desember 2026
+
+- Et kort i Pipeline viser bilde, navn, prosent, én statuslinje og aldre. Prosent betyr steg fullført, ikke kvalitet eller godkjenning. Antall deler og farger står under «Innhold» på dragens side.
+- Lys himmel er standard bak alle drager. «Mørk» huskes på enheten. Hele dragen er i bildet fra start.
+- «Delt» vises bare når det er kontrollert de siste fem minuttene. Ellers står det hva som venter, eller hvorfor det stoppet.
+- En lenke til noe som ikke er hentet, viser «Henter modellen …» og åpner den når den kommer.
+- Kommer ikke siden i gang på 15 sekunder, får eieren en forklaring og «Prøv igjen».
+
 ## Integrasjon etter neste modellslipp
 
 Modellchatten leverer egne data til sin egen mappe. Studio-ansvarlig kontrollerer størrelse og SHA-256 mot levert privat fil på standardgrenen, leser klipp og prøver den ved riktig alder. Se [kontroll og format for synk](../production/docs/SMART_SYNC.md). Registrerte filer hentes fra produksjonsregisteret. Versjonsfakta om leverte visninger samles i `docs/development-center/pipeline/revisions.json`. Ny fil får ny revisjon. Behold eldre rader og lås gamle lenker. Ikke gjenbruk et versjonsnummer med nye bytes. Samme alder, versjonsnummer og filavtrykk bindes til den viste revisjonen. For Creator må også den faktiske modellpakken være kontrollert før den tilbys. Ingen annen chat trenger å endre kortene eller bygge Studio.

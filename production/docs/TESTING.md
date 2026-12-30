@@ -15,6 +15,8 @@ node --test qa/ci-routing.test.mjs qa/production-review.test.mjs
 node qa/production-review-mobile.cjs
 ```
 
+`npm run devcenter:check` finner alle raske tester for portalen selv, og kontrollerer at Studio og Dragon Creator er bygget av samme kode. Den kjøres på alle pull requests. `node qa/studio-trust-mobile.cjs` prøver delingsstatus, utløpt nøkkel, angring, sene modeller og en start som feiler.
+
 Alle pull requests får hurtigtesten. En ren oppdatering av modellregisteret får også portalens datakontroll. Hvis flere områder endres samtidig, kjøres testene for alle berørte områder. Delte portalendringer testes parallelt i Chromium og WebKit. Den nye vurderingssiden testes i Chromium. Bare kjente stier utenfor spillet er unntatt fra spilltesten.
 
 For visuell godkjenning, sammenlign samme øyeblikk og kameravinkel i begge versjonene. Prøv særlig nakke og vinger når vingene er nederst. Noter om du brukte en nettleser, simulator eller fysisk telefon. En annen agent skal vurdere den samme filen. Logg funn og begrunnelse slik at eieren kan omgjøre avgjørelsen.

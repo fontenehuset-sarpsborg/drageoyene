@@ -166,11 +166,29 @@ export function createInspector(){
     if(airspace){const lift=box.y*.42;box.y+=lift;for(const m of mid)m.y+=lift*.5}
     return {size:box,mid,live}
   }
+  // Until the owner touches the picture, the whole model fills it from the chosen
+  // angle. Worked out from the model's own box, so a new dragon needs no numbers.
+  let fitting:number|null=null
+  function fit(size:T.Vector3,ratio:number,r:number,d:number,a:number,b:number,half:number,margin:number){
+    const right=[cos(a),0,-sin(a)],up=[-sin(b)*sin(a),cos(b),-sin(b)*cos(a)],near=[sin(a)*cos(b),sin(b),cos(a)*cos(b)]
+    // A flying model is measured at rest, with a little air above its back.
+    const lift=airspace?size.y*.42/1.42:0,rest=size.y-lift,low=-size.y/2,high=low+rest*(airspace?1.08:1)
+    const points=[-1,1].flatMap(x=>[low,high].flatMap(y=>[-1,1].map(z=>[x*size.x/2,y,z*size.z/2])))
+      .map(c=>[right,up,near].map(axis=>c[0]*axis[0]+c[1]*axis[1]+c[2]*axis[2]))
+    const v=half*(1-margin),u=v*ratio;let ox=0,oy=0,far=d
+    for(let i=0;i<24;i++){
+      far=max(...points.map(([x,y,z])=>z+max(Math.abs(x-ox)/u,Math.abs(y-oy)/v)))
+      const xs=points.map(([x,,z])=>(x-ox)/(far-z)),ys=points.map(([,y,z])=>(y-oy)/(far-z))
+      ox+=(max(...xs)+min(...xs))/2*far*.7;oy+=(max(...ys)+min(...ys))/2*far*.7
+    }
+    zoom=max(.3,min(12,d/far));pan.set(ox/r,oy/r)
+  }
   function draw(){
     const {size,mid,live}=measure();if(!live.length||!w||!h)return
     const two=panes.length>1,down=two&&w<h*1.25,cell:[number,number]=two?down?[w,h/2]:[w/2,h]:[w,h],ratio=cell[0]/cell[1]
     const [a,b]=[yaw*deg,pitch*deg],wide=hypot(size.x,size.z),r=max(size.x,size.y,size.z)||1,half=Math.tan(eye.fov*PI/360)
     const tall=size.y*Math.abs(cos(b))+wide*Math.abs(sin(b)),reach=max(tall,wide/ratio)*.56,d=(reach/half+wide*.5)
+    if(fitting!==null&&set.projection!=='ortho'&&!tailView&&!portrait)fit(size,ratio,r,d,a,b,half,fitting)
     renderer.setScissorTest(false);renderer.clear()
     const phase=syncPhase&&clip?clock/span()%1:null
     panes.forEach((p,i)=>{
@@ -265,7 +283,7 @@ export function createInspector(){
   const gone='3D-visningen stoppet fordi telefonen trengte minnet. Vent litt, eller last siden på nytt.'
   // One finger turns, two fingers zoom and move.
   const fingers=new Map<number,[number,number]>();let gap=0,mid:[number,number]|null=null
-  const turn=(x:number,y:number)=>{yaw=(yaw+x)%360;pitch=max(-89.9,min(89.9,pitch+y));dirty=true},scale=(k:number)=>{zoom=max(.3,min(12,zoom*k));dirty=true},slide=(x:number,y:number)=>{const k=1.4/(zoom*max(200,min(w,h)));pan.x=max(-2,min(2,pan.x-x*k));pan.y=max(-2,min(2,pan.y+y*k));dirty=true}
+  const turn=(x:number,y:number)=>{yaw=(yaw+x)%360;pitch=max(-89.9,min(89.9,pitch+y));dirty=true},scale=(k:number)=>{fitting=null;zoom=max(.3,min(12,zoom*k));dirty=true},slide=(x:number,y:number)=>{fitting=null;const k=1.4/(zoom*max(200,min(w,h)));pan.x=max(-2,min(2,pan.x-x*k));pan.y=max(-2,min(2,pan.y+y*k));dirty=true}
   canvas.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture?.(e.pointerId);gap=0;mid=null})
   canvas.addEventListener('pointermove',e=>{
     const old=fingers.get(e.pointerId);if(!old)return
@@ -318,7 +336,9 @@ export function createInspector(){
         portrait=name==='face'&&api.canFocusFace()
         tailView=name==='tail'&&api.hasTail()
       }
-      ;[yaw,pitch]=tailView&&name==='tail'?[-22,7]:portrait&&name==='face'?[34,3]:airspace&&name==='threequarter'?(api.hasTail()?[24,10]:[42,19]):views[name]||views.threequarter;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
+      ;[yaw,pitch]=tailView&&name==='tail'?[-22,7]:portrait&&name==='face'?[34,3]:airspace&&name==='threequarter'?(api.hasTail()?[24,10]:[42,19]):views[name]||views.threequarter;fitting=null;zoom=1;pan.set(0,0);dirty=true},zoom:scale,
+    // Show the whole model from the angle in use, and keep doing so while it turns.
+    fit(margin=.06){fitting=margin;dirty=true},
     clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>key(m)===key(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
     clip(n:string|null){spriteCommand='start';clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){spriteCommand='seek';clock=min(.9999,x)*span();tailTime=clock;playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,
@@ -327,13 +347,13 @@ export function createInspector(){
     snapshot(){
       const p=panes[0];if(!p||lost)return null
       const c=document.createElement('canvas');c.width=c.height=240;const old={...set},keep=panes;panes=[p];set={...set,wireframe:false,textures:true,box:false,bones:false,ground:false,projection:'perspective'};dress()
-      const [y,q,z,v]=[yaw,pitch,zoom,pan.clone()];[yaw,pitch]=views.threequarter;zoom=1.05;pan.set(0,0);const [W,H]=[w,h];w=h=480;renderer.setPixelRatio(1);renderer.setSize(480,480,false);draw()
+      const [y,q,z,v,f]=[yaw,pitch,zoom,pan.clone(),fitting];[yaw,pitch]=views.threequarter;fitting=null;zoom=1.05;pan.set(0,0);const [W,H]=[w,h];w=h=480;renderer.setPixelRatio(1);renderer.setSize(480,480,false);draw()
       const g=c.getContext('2d')!,sky=g.createRadialGradient(120,90,10,120,110,170);sky.addColorStop(0,'#a8dcf7');sky.addColorStop(1,'#4f94cf');g.fillStyle=sky;g.fillRect(0,0,240,240);g.drawImage(canvas,0,0,240,240)
-      yaw=y;pitch=q;zoom=z;pan.copy(v);panes=keep;set=old;w=W;h=H;w=0;dress();return c.toDataURL('image/webp',.8)
+      yaw=y;pitch=q;zoom=z;pan.copy(v);fitting=f;panes=keep;set=old;w=W;h=H;w=0;dress();return c.toDataURL('image/webp',.8)
     },
     firstPaint(fn:()=>void){firstPaint=fn;dirty=true},
-    camera(){return {yaw,pitch,zoom,x:pan.x,y:pan.y}},
-    restoreCamera(c:{yaw:number,pitch:number,zoom:number,x:number,y:number}){yaw=c.yaw;pitch=c.pitch;zoom=c.zoom;pan.set(c.x,c.y);dirty=true},
+    camera(){return {yaw,pitch,zoom,x:pan.x,y:pan.y,...(fitting===null?{}:{fit:fitting})}},
+    restoreCamera(c:{yaw:number,pitch:number,zoom:number,x:number,y:number,fit?:number}){yaw=c.yaw;pitch=c.pitch;zoom=c.zoom;pan.set(c.x,c.y);fitting=c.fit??null;dirty=true},
     close(){firstPaint=undefined;cue=undefined;expand(false);panes.forEach((_,i)=>drop(i));panes=[];listen=()=>{};dirty=true},stats:()=>({...renderer.info.memory,panes:panes.filter(Boolean).length})
   }
   expand(false);api.settings({})

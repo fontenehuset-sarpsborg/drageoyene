@@ -390,6 +390,11 @@ Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -
 </details>
 
 <details>
+<summary>2026-12-25 · Virket · Gi dragen store øyne som ser framover, med mørk overkant og et tydelig bryn. Da leses blikket også på telefon.</summary>
+<p>AI-notat fra vurderingen av Wyvern v.2, flyttet hit fra den private mappen 30. desember 2026. Ikke et eiersvar.</p>
+</details>
+
+<details>
 <summary>2026-12-25 · Virket · Ha konseptarket ved siden av deg hele tiden og sammenlign i samme vinkel. Runde 1 ble tegnet fra en beskrivelse og avvist, runde 2 ble godtatt.</summary>
 <p>Eierens ord 25. desember, skulpturene i det private repoet</p>
 </details>

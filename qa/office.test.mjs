@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,mkdirSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
-import {clean,view,dragonFor,example,stations} from '../docs/development-center/office/status.mjs'
+import {clean,view,dragonFor,example,stations,teams,order} from '../docs/development-center/office/status.mjs'
 import {recent,fetchAgents} from '../docs/development-center/office/page.mjs'
 import {report} from '../studio/development-center/agent-status.mjs'
 
@@ -29,6 +29,27 @@ test('dragons tell Claude from ChatGPT and are not shared',()=>{
 test('only the last days are read, and no folder means no agents',async()=>{
   assert.ok(recent('20261225-a.json',now));assert.ok(!recent('20261201-a.json',now));assert.ok(!recent('README.md',now))
   assert.deepEqual(await fetchAgents({call:async()=>{throw Object.assign(Error('nei'),{status:404})}}),[])
+})
+test('a busy day never hides an agent because of its name, and unchanged files are read once',async()=>{
+  // 29 December: 138 recent files, and only the 60 last in the alphabet were read.
+  const day=new Date().toISOString().slice(0,10).replaceAll('-',''),files=[],reads=[]
+  const put=(id,state,m)=>{const sha='sha-'+id;files.push({type:'file',name:day+'-'+id+'.json',sha,text:JSON.stringify(one(id,{state,updated:ago(m)}))})}
+  put('a1j2-lead','working',3);put('a1j2-review','working',2);put('design','waiting',9)
+  for(let i=0;i<140;i++)put('z'+i,'done',60+i)
+  const hub={call:async()=>files,blob:async sha=>{reads.push(sha);return new Blob([files.find(f=>f.sha===sha).text])}}
+  const {room}=view(await fetchAgents(hub),now)
+  assert.deepEqual(room.map(a=>a.id).sort(),['a1j2-lead','a1j2-review','design'])
+  assert.equal(reads.length,143)
+  await fetchAgents(hub);assert.equal(reads.length,143)
+})
+test('helpers on one job become one line, and what waits comes first',()=>{
+  const {room}=view([one('a1j2-lid',{updated:ago(1)}),one('a1j2-lead',{updated:ago(4)}),one('a1j2-review',{updated:ago(2)}),one('sprite-adult',{state:'waiting',updated:ago(8)}),one('alone')],now)
+  const rows=teams(room).sort((a,b)=>order[a.shown]-order[b.shown])
+  assert.deepEqual(rows.map(a=>[a.id,a.helpers]).sort(),[['a1j2-lead',2],['alone',0],['sprite-adult',0]])
+  assert.equal(rows[0].id,'sprite-adult')
+  // Whoever waits or has stopped is never folded away, and numbers are not roles.
+  const seen=teams(view([one('b2-lead'),one('b2-form'),one('b2-test',{state:'waiting'}),one('b2-save',{state:'failed'}),one('job-1'),one('job-2')],now).room)
+  assert.deepEqual(seen.map(a=>[a.id,a.helpers]).sort(),[['b2-lead',1],['b2-save',0],['b2-test',0],['job-1',0],['job-2',0]])
 })
 test('the script keeps one file for a task and never stores an address',()=>{
   const dir=mkdtempSync(path.join(tmpdir(),'office-'));mkdirSync(path.join(dir,'workspace'))

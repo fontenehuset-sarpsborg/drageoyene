@@ -11,6 +11,7 @@ Hver ting står ett sted. Er to dokumenter uenige, gjelder det som står øverst
 | [Dragon Production Standard](DRAGON_PRODUCTION_STANDARD.md) | Fra stilark og aldersstudie til kontrollert eksport og [erfaringer](DRAGON_PRODUCTION_LESSONS.md) |
 | [Classic Evolution Concept](CLASSIC_EVOLUTION.md) | Hva eieren skal vurdere på det private aldersarket |
 | [ROADMAP](ROADMAP.md) | Rekkefølgen, hva som må være oppfylt, og hvor vi er |
+| [DELIVERIES](DELIVERIES.md) | Hva som er levert, og åpne punkter i modellarbeidet |
 | [ARCHITECTURE](ARCHITECTURE.md) | Hvordan koden er delt, og hvordan kamp, server og lagring skal henge sammen |
 | [DRAGON_FACTORY](DRAGON_FACTORY.md) | Hvordan én drage blir til 1000 |
 | [SPECIES_CREATOR](SPECIES_CREATOR.md) | Visuell variasjon fra Baby til Adult, delbibliotek og oppdragsliste |

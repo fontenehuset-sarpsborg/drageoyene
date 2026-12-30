@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { matchesGlob } from 'node:path'
 import { portalMatrix } from './ci-routing.mjs'
+import { portalTests, aboutPortal } from './portal-tests.mjs'
 
 // Read the workflow's actual, single-quoted lists. All globs here use only * and **.
 const workflow = name => readFileSync(new URL('../.github/workflows/' + name + '.yml', import.meta.url), 'utf8')
 const paths = text => [...text.matchAll(/^      - '([^']+)'$/gm)].map(match => match[1])
 const ignored = paths(workflow('studio-qa').split('  pull_request:')[0])
-const watched = paths(workflow('devcenter').split('  workflow_dispatch:')[0])
 const matches = (file, patterns) => patterns.some(pattern => matchesGlob(file, pattern))
 const game = files => files.some(file => !matches(file, ignored))
 
@@ -28,28 +28,38 @@ test('mixed, new and shared game paths still start the game suite', () => {
 
 test('the portal checks stale notes without launching browsers', () => {
   const files = ['AGENTS.md', 'design/APPROVALS.md', 'docs/development-center/data.json', 'docs/development-center/docs.json']
-  for (const file of files) assert.ok(matches(file, watched), file)
   assert.deepEqual(portalMatrix(files), [])
 })
 
-test('a manifest triggers review data checks while rig or handover edits stay on the fast path', () => {
-  for (const file of ['production/data/assets.json', 'production/data/architectures.json',
-    'production/apps/playground/blink.ts',
-    'production/apps/playground/flight.ts',
-    'production/apps/playground/face.ts', 'production/apps/playground/expressive-eyes.ts', 'production/apps/playground/smile.ts', 'production/data/eyelids.json']) {
-    assert.ok(matches(file, watched), file)
-    assert.deepEqual(portalMatrix([file]), [])
+test('the quick check runs on every pull request, so no source of the portal can be missed', () => {
+  // 60 of the files that end up in the portal were outside the old path list.
+  assert.match(workflow('devcenter'), /on:\n  pull_request:\n  workflow_dispatch:/)
+  assert.match(workflow('devcenter'), /- run: npm run devcenter:check/)
+  for (const file of ['production/data/assets.json', 'production/data/architectures.json', 'production/apps/playground/blink.ts',
+    'production/apps/playground/duel.ts', 'production/apps/creator-bridge/entry.mjs', 'production/NOW.md', 'production/data/rigs/classic.json']) {
+    assert.deepEqual(portalMatrix([file]), [], file)
   }
-  assert.match(workflow('devcenter'), /node --test .*qa\/production-review\.test\.mjs/)
-  for (const file of ['production/NOW.md', 'production/data/rigs/classic.json']) {
-    assert.equal(matches(file, watched), false)
+})
+
+test('every fast portal test and every portal browser test belongs to the workflow', () => {
+  const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts
+  assert.match(scripts['devcenter:check'], /creator-bridge\/build\.mjs --check .*qa\/portal-tests\.mjs/)
+  const fast = portalTests()
+  for (const file of ['qa/phone-results.test.mjs', 'qa/automatic-sync.test.mjs', 'qa/push.test.mjs', 'qa/pipeline.test.mjs',
+    'qa/thought-sync.test.mjs', 'studio/development-center/smart-sync.test.mjs']) assert.ok(fast.includes(file), file)
+  const flows = portalMatrix(null).map(job => job.flow), text = workflow('devcenter')
+  for (const folder of ['qa', 'studio/development-center']) {
+    const from = new URL('../' + folder + '/', import.meta.url)
+    for (const name of readdirSync(from).filter(name => name.endsWith('-mobile.cjs'))) {
+      if (!aboutPortal(readFileSync(new URL(name, from), 'utf8'))) continue
+      assert.ok(flows.includes(name.slice(0, -4)) || text.includes(folder + '/' + name), folder + '/' + name + ' is in no workflow')
+    }
   }
 })
 
 test('a changed review selects just Chromium, plus both office checks for a mixed change', () => {
   const files = ['qa/production-review.test.mjs', 'qa/production-review-mobile.cjs', 'docs/development-center/production/home.mjs']
   for (const file of files) {
-    assert.ok(matches(file, watched), file)
     assert.deepEqual(portalMatrix([file]), [{ browser: 'chromium', flow: 'production-review-mobile' }])
   }
   assert.equal(portalMatrix([...files, 'docs/development-center/office/page.mjs']).length, 3)
@@ -57,7 +67,7 @@ test('a changed review selects just Chromium, plus both office checks for a mixe
 
 test('pipeline changes cover model import, sharing and the new review', () => {
   const jobs = portalMatrix(['docs/development-center/pipeline/pages.mjs'])
-  assert.deepEqual(jobs.map(job => job.flow), ['production-review-mobile', 'asset-pipeline-mobile',
+  assert.deepEqual(jobs.map(job => job.flow), ['production-review-mobile', 'phone-sync-mobile', 'asset-pipeline-mobile',
     'asset-pipeline-mobile', 'tripo-mobile', 'tripo-mobile'])
 })
 
@@ -66,6 +76,6 @@ test('shared code covers both engines, and the manual run adds the long layout s
   for (const name of ['functions-lab-mobile', 'asset-pipeline-mobile', 'office-mobile', 'tripo-mobile', 'inspiration-scale', 'dev-studio-live-mobile']) {
     assert.deepEqual(jobs.filter(job => job.flow === name).map(job => job.browser), ['chromium', 'webkit'])
   }
-  assert.equal(jobs.length, 13)
-  assert.equal(portalMatrix(null).length, 14)
+  assert.equal(jobs.length, 14)
+  assert.equal(portalMatrix(null).length, 15)
 })

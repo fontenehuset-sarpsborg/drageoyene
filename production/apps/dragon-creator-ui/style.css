@@ -815,6 +815,11 @@ input[type="checkbox"] {
 .actions {
   padding: 8px 0;
 }
+.only-here {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
 .foot {
   padding-top: 20px;
 }

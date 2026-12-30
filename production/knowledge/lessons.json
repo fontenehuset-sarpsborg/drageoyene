@@ -2,6 +2,42 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "status-needs-a-clock",
+      "date": "2026-12-30",
+      "kind": "trap",
+      "words": ["studio", "portal", "status", "deling", "synk", "kontoret", "venter"],
+      "lesson": "La en status si når den sist ble kontrollert, og skift til «Ikke sjekket» når svaret er gammelt. Bruk én felles setning på alle sider. Skjul aldri noe som venter på eieren når en liste kortes ned.",
+      "evidence": "Dev Studio, runde 1. «Alt på denne enheten er delt» sto også etter at delingen hadde stoppet. Kontoret leste de 60 siste filene i alfabetet og viste 3 av 11 aktive oppdrag. Se qa/studio-trust-mobile.cjs.",
+      "lives": "development-center"
+    },
+    {
+      "id": "measure-cache-without-routing",
+      "date": "2026-12-30",
+      "kind": "trap",
+      "words": ["studio", "portal", "cache", "lastetid", "ytelse", "playwright"],
+      "lesson": "Mål gjentatte besøk uten page.route i Playwright. Avskjæring av trafikk slår av nettleserens hurtiglager, og da ser en god endring ut som ingen endring.",
+      "evidence": "Første måling viste samme mengde data ved hvert besøk. Uten avskjæring gikk et nytt besøk fra 426 til 32 KB da service worker gikk fra no-store til no-cache.",
+      "lives": "development-center"
+    },
+    {
+      "id": "frame-from-the-model",
+      "date": "2026-12-30",
+      "kind": "worked",
+      "words": ["kamera", "utsnitt", "viser", "pipeline", "miniatyr", "studio"],
+      "lesson": "Regn ut utsnittet fra modellens egen boks og bredden på vinduet. Ikke legg inn avstand per drage. Behold hele kroppen i bildet mens den snurrer, og slipp utsnittet når noen zoomer.",
+      "evidence": "Faste kameratall kuttet føtter og haler på alle tre Classic-aldre. Etter endringen er tolv av tolv drager hele ved 390 × 844 i Chromium.",
+      "lives": "development-center"
+    },
+    {
+      "id": "large-forward-eyes",
+      "date": "2026-12-25",
+      "kind": "worked",
+      "words": ["øye", "øyne", "blikk", "bryn", "wyvern", "ansikt"],
+      "lesson": "Gi dragen store øyne som ser framover, med mørk overkant og et tydelig bryn. Da leses blikket også på telefon.",
+      "evidence": "AI-notat fra vurderingen av Wyvern v.2, 25. desember 2026. Ikke et eiersvar.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "sprite-adult-wing-clearance",
       "date": "2026-12-29",
       "kind": "worked",
