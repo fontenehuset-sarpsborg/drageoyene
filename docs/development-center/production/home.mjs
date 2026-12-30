@@ -88,6 +88,7 @@ function queue(c,d,q,ws){
       el('div',{class:'rig-links'},proposals.map(r=>el('a',{class:'rig-link',href:'#pipeline/'+r.arch+'?plan='+r.model+'&forslag='+r.id},
         glyph('star'),el('span',{},el('strong',{},r.title),el('small',{},r.name)))))),
     el('h2',{},'Modeller til vurdering'),
+    c.cached&&el('p',{class:'fine',role:'status'},'Lokal oversikt · sjekker etter nyere versjoner.'),
     !shareInfo(ws).known&&el('p',{class:'fine'},'Viser kjente modeller. Private eiersvar er ikke bekreftet nå. ',el('a',{href:'#lagring?koble'},'Sjekk deling')),
     el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved','deferred'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},s==='ownerwait'&&!shareInfo(ws).known?'Til vurdering':name))),
     items.length||requests.length?el('div',{class:'rig-list'},requests,items.map(m=>[item(m,d,shareInfo(ws).known),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
@@ -98,9 +99,9 @@ export function productionPage(mode,q){
   const box=el('div',{class:'rig-hub'},el('h1',{},'Dragon Factory'),el('p',{role:'status'},'Henter drager …'))
   const load=async()=>{
     try{
-      const localFirst=mode==='overview'&&firstOverview
+      const localFirst=mode==='review'&&!navigator.onLine||mode==='overview'&&firstOverview
       if(mode==='overview')firstOverview=false
-      let [c,ws]=await Promise.all([readCatalogue({localFirst,fallback:mode==='overview'}),studio()])
+      let [c,ws]=await Promise.all([readCatalogue({localFirst,fallback:mode!=='factory'}),studio()])
       if(!box.isConnected)return
       let turn=0
       const draw=async()=>{

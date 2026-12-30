@@ -61,9 +61,15 @@ const {server}=require('./portal-stage.cjs')
       await page.setViewportSize({width:height,height:width})
       await showPanel()
       await checkLabels()
-      assert.ok(await page.locator('.pill').evaluate(el=>
-        el.getBoundingClientRect().right+6<=document.querySelector('.panel').getBoundingClientRect().left))
+      const clearance=async()=>assert.ok(await page.locator('.pill').evaluate(el=>{
+        const r=el.getBoundingClientRect()
+        return r.right+6<=document.querySelector('.panel').getBoundingClientRect().left&&
+          document.querySelector('.age select').getBoundingClientRect().right+4<=r.left
+      }))
+      await clearance()
       await photo('landscape')
+      await page.addStyleTag({content:'.top .pill{letter-spacing:1.5px}'})
+      await clearance()
       assert.deepEqual(errors,[])
       await page.close()
       console.log(`Creator ${width}×${height} OK`)

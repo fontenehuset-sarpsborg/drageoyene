@@ -68,3 +68,20 @@ test('proposals, responses and their exact versions stay separate from status an
   assert.equal(again.percent,p.percent)
   assert.equal(ws.all('approval').length,0)
 })
+
+test('concurrent progress never inherits a check from another file or tab',async()=>{
+  const {mergeFields}=await import('../docs/development-center/workspace.mjs')
+  const base={...mark(nextStep(makePlan(wyvern))),type:'config',state:'doing',updated:'2026-01-01'}
+  const a={...base,state:'done',updated:'2026-01-02'}
+  const b={...base,sourceHash:'b'.repeat(64),updated:'2026-01-03'}
+  assert.deepEqual(mergeFields(base,a,b,'2026-01-04'),{record:b,lost:a})
+  assert.deepEqual(mergeFields(base,b,a,'2026-01-04'),{record:b,lost:a})
+  const driver=memoryDriver(),one=await openWorkspace(driver)
+  const original=await one.save('config',base)
+  const two=await openWorkspace(driver)
+  const changed=await two.save('config',{...original,sourceHash:b.sourceHash})
+  await assert.rejects(one.save('config',{...original,state:'done'}),/endret seg/)
+  const copy=(await openWorkspace(driver)).get(base.id)
+  assert.deepEqual(copy,changed)
+  assert.equal(copy.state,'doing')
+})

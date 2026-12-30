@@ -122,10 +122,12 @@ export function merge(mine,theirs){
   if(JSON.stringify(mine)===JSON.stringify(theirs))return {record:theirs}
   return mine.updated>theirs.updated?{record:mine,lost:theirs}:{record:theirs,lost:mine}
 }
+// A status belongs to the exact file that was checked. A concept and its image also form one revision.
+const planRecord=(type,r)=>type==='config'&&['studio-progress-v1','studio-concept-v1'].includes(r?.kind)
 // With the last shared copy at hand, edits to different fields can both stay.
 export function mergeFields(base,mine,theirs,stamp){
   // A response and its source must travel as one revision.
-  if(mine.type==='dragon'){
+  if(mine.type==='dragon'||planRecord(mine.type,mine)||planRecord(theirs.type,theirs)){
     if(sameFacts(mine,theirs)||sameFacts(mine,base))return {record:theirs}
     if(sameFacts(theirs,base))return {record:mine}
     return merge(mine,theirs)
@@ -246,6 +248,8 @@ export async function openWorkspace(driver){
     async save(type,record){
       const id=record.id||newId(type),base=live.get(id)?.record
       const row=await change(id,disk=>{
+        if(planRecord(type,record)&&disk&&(disk.record.updated!==record.updated||disk.record.kind!==record.kind||disk.record.deleted))
+          throw Object.assign(Error('Dette steget eller forslaget har endret seg. Åpne planen på nytt.'),{plain:true})
         if(type==='thought'&&disk&&disk.record.updated!==record.updated)throw Object.assign(Error('Endret på en annen enhet. Les siste versjon først.'),{plain:true})
         if(disk&&foreign(disk.record))throw Object.assign(Error('Oppføringen er laget med en nyere utgave. Last siden på nytt.'),{plain:true})
         const there=disk&&clean(disk.record),lost=losers(disk);let next=record

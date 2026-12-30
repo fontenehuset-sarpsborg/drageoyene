@@ -1,5 +1,5 @@
 {
- "release": "f200e0cb8376cfcd",
+ "release": "6b1c72cbfc4be17e",
  "assets": {
   "../lab/arena/icons.mjs": "6a68a1500c44f7326eaa7ca78d8c7f83a88185bb8b13ffbd8a3bff284ef36b4b",
   "app.mjs": "1ef15d788d450d4136b207307947dfe918afc15ca322eee8075ac7ad388dbba2",
@@ -18,7 +18,7 @@
   "icons/studio-180.png": "bd975501c3bd6595b90c4ca3487101d9301c808fc31edc27d0d44bd8f06e8f17",
   "icons/studio-192.png": "f6f55cd9a1cbf7d0df72efcecf198da25ed885b6d98381ff4eabace2b0dd380f",
   "inbox.mjs": "49fdae107dc3350b4a0755e72e5a2c9a363307352fb5444d35cdff51ffadb489",
-  "index.html": "a358614dee7bd71b4ad059de1b566ce6dd6c79cb7b0db6c0b6dd2df51093aa19",
+  "index.html": "ac012492156cae8b7761e5b8e5bce98f4ce02829034461b6100f80c898631ef2",
   "inspiration.mjs": "f4b4eddad9f1fff3531f8230c953f9569fd4ee2fc54334f86093dcae01add0ef",
   "knowledge.mjs": "6f7760c83a72774d47077d4be37a3970d7aa42fae32853d7f4c61b344eb57f4d",
   "labs/approval-panel.mjs": "ba6a198cb87c8e0e8c86ff26e1e99b74239aa1fa24adf68c3f73fca1a07960bc",
@@ -51,7 +51,7 @@
   "pipeline/pages.mjs": "efed2072afd0582de2417e3e724046cb87c58754f684b7a6c04847f248cdc0dd",
   "pipeline/phone-results.mjs": "99ec95a8ff5c9f4a1ecafbb8eb3eb276efa6674a22daadff59a9ce4c9d85fe19",
   "pipeline/pictures.mjs": "7da8b58f1aec8a4785d8d38dd335ed16beac36d4c316a12bf8d533c898204fab",
-  "pipeline/plan-view.mjs": "adbf62abb430e669a12efd3f0772e4eee4f33005a0fa1766e76a941412398c3c",
+  "pipeline/plan-view.mjs": "f2d6d5679aca16ba59001c4ba2be8200a64fe634fa2b34b729237f4da3577879",
   "pipeline/player-profile.mjs": "b3aeea8bcdec03a46d4d43b99081fb1ed3d749d5efcadcf4dd72d27d40ef995c",
   "pipeline/player-profiles.json": "0e959254490eaa692b2bb57bffdf34eed8d275423ec0d3c57a33f3d6fd036716",
   "pipeline/revisions.json": "c355d123024da7752e18a82dc4c404d78d1c645ac4934ea0b03b0d31f64514e0",
@@ -84,7 +84,7 @@
   "production/families/titan.webp": "b5d51690012f9fd2c9c430f104fd3550ff9d8eb23ec1b20849c17809cbf79c9e",
   "production/families/wyvern.webp": "fc717be1d37bde26de65f58c280b36ef805ea0e16b7aa71106fef4b75c466c5d",
   "production/family-plans.mjs": "add0ee8414260d77c5614711a7ebfc058016c1a76b255e21668739ed489b0084",
-  "production/home.mjs": "b2bc21521fc828b4599f62d1051d9866faed9a1a5f24c65b14dd2666f882b314",
+  "production/home.mjs": "08f33e5f080a32c6e7c9ca7cd23410b80f9d13716e3ebd857d50cc9b017a29cc",
   "production/registry.mjs": "e6ce3118e2c1528f36232e7e30a6a20d06f1f72c596b9825e73ed43bc7369dae",
   "production/review.mjs": "ad1be0014b27dc587a9f78e7834c840e86fe9f423c24de8e51f8695666a2633c",
   "production/studio.css": "930d9fb88c3ddf1c6780bdf8fc6c734d94ea50ec8db510c0b60232fe5c235083",
@@ -103,9 +103,9 @@
   "system.mjs": "757cdd5ec30e5d8183be790b727fcbcb643a08a6562ce1cebbf86a1cdeba6b34",
   "system/tokens.css": "ad09490f5a0dbceee368c75763a1660e6de7677b0c4cb2a7d176e24829f7999a",
   "thoughts.css": "c2c8454ac48b296b16cb159bcfb273874142d2475049ff584884968c7a0b6576",
-  "thoughts.mjs": "7122c4296e3d902c8036a23258c11a45bcb1a550f6ccc6363b06e73b9e4aa8f9",
+  "thoughts.mjs": "37faa6cdde97c5e548cddf03db3e72085acfa16ff2e760ed6b2996b910871f59",
   "trusted.mjs": "5799c910c146f9f56e3dd7f8247772b7c302936daf9d00be085fbe5ef408318e",
   "ui.mjs": "b9f773d5479a24497dac937e077d5c8c03bf70b8bc71de7db16c50e9dd02bf7e",
-  "workspace.mjs": "3d3b983990993f6de0fa22a613c84293990291dd421202c4f0f1ec39064919c6"
+  "workspace.mjs": "f0df5d3c32f0aaba48ee887779a518b3bb5ec75431d72ea6a6248f74e8b9af3a"
  }
 }

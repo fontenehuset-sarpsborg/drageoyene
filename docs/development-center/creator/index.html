@@ -1453,6 +1453,17 @@ select,
 .run .high {
   right: -14px;
 }
+/* Let the actual button width determine the space left for the age label.
+   Font metrics vary across the phones and the desktop test browsers. */
+.top {
+  gap: 8px;
+}
+.top .age {
+  min-width: 0;
+}
+.top .pill {
+  flex: none;
+}
 @media (max-width: 375px), (max-width: 640px) and (orientation: landscape) {
   .pill {
     padding: 0 10px;
@@ -1460,7 +1471,9 @@ select,
     gap: 5px;
   }
   .age select {
-    max-width: calc(100vw - var(--beside, 0px) - 158px);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     font-size: 14px;
     padding-left: 10px;
     padding-right: 28px;

@@ -85,11 +85,11 @@ function tasksUI(tasks,ctx){
    if(proof)return caption
    const save=button('Lagre steg',async()=>{
      if(finish&&status.value==='done'&&finish.value==='open'){msg.textContent='Velg teksturløsning først.';return}
-     const prev=ctx.ws.get(id)
-     if(prev?.updated!==mark?.updated&&prev?.sourceHash===task.hash){msg.textContent='Steget har endret seg. Åpne planen på nytt før du lagrer.';return}
+     const prev=ctx.ws.get(id),expected=ctx.index.marks.get(id)
+     if(prev?.updated!==expected?.updated||prev?.sourceHash!==expected?.sourceHash){msg.textContent='Steget har endret seg. Åpne planen på nytt før du lagrer.';return}
      save.disabled=true
      try{
-       await ctx.ws.save('config',{id,kind:markKind,name:task.label,state:status.value,sourceHash:task.hash,finish:finish?.value||'open',note:note.value.trim()})
+       await ctx.ws.save('config',{id,updated:expected?.updated,added:expected?.added,kind:markKind,name:task.label,state:status.value,sourceHash:task.hash,finish:finish?.value||'open',note:note.value.trim()})
        ctx.after(task.label+' er oppdatert.',id)
      }catch(e){msg.textContent=formError(e);save.disabled=false}
    })
@@ -153,9 +153,10 @@ function compose(ctx){
  })
  return edit('compose',fold(m?'Nytt modellforslag':'Nytt arkitekturforslag',titleField,age,area,el('label',{},'Skisse · valgfritt',file),save,msg))
 }
-function comments(ctx,id=''){
+function comments(ctx,proposal){
+ const id=proposal?.id||''
  const rows=ctx.index.notes.get(ctx.target)?.filter(x=>(x.proposal||'')===id)||[]
- return rows.length?fold('Svar · '+rows.length,rows.map(r=>el('div',{},el('small',{},date(r.added)),text(r.text))),link('#ideer','Notater og svar')):null
+ return rows.length?fold('Svar · '+rows.length,rows.map(r=>el('div',{},el('small',{},date(r.added),proposal&&(r.proposalUpdated!==proposal.updated||r.sourceHash!==(proposal.file?.hash||''))?' · Tidligere utgave':''),text(r.text))),link('#ideer','Notater og svar')):null
 }
 function proposals(ctx){
  const {p,m,ws,plan,target,request}=ctx,list=(m||plan).proposals
@@ -179,7 +180,7 @@ function proposals(ctx){
       const status=el('small',{role:'status'})
       media.append(pictureTile(ws,r),open,status)
     }
-    const box=fold(r.title+' · '+(ages[r.age]||'Hele serien')+(answered(ctx.index,r)?' · Besvart':''),el('small',{},date(r.added)),media,r.text&&text(r.text),feedback(ctx,r),comments(ctx,r.id))
+    const box=fold(r.title+' · '+(ages[r.age]||'Hele serien')+(answered(ctx.index,r)?' · Besvart':''),el('small',{},date(r.added)),media,r.text&&text(r.text),feedback(ctx,r),comments(ctx,r))
     box.dataset.anchor=r.id
     box.open=r.id===request||!request&&list.length===1
     return box

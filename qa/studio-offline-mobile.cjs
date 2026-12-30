@@ -89,6 +89,13 @@ const server=createServer((req,res)=>{
    await fs.promises.mkdir(path.join(base,'qa-results'),{recursive:true})
    await p.screenshot({path:path.join(base,'qa-results/studio-offline-390.png')})
    console.log('PASS 390 · latest complete public shell offline, no extra files')
+   await p.click('nav a[href="#vurdering"]')
+   await p.locator('.rig-hub h1').filter({hasText:'Vurdering'}).waitFor()
+   await p.getByText(/Lokal oversikt/).first().waitFor()
+   await p.evaluate(()=>{location.hash='pipeline/mech?plan=all'})
+   await p.locator('.pl-grid').waitFor()
+   assert.equal(await p.locator('.pl-card').count(),20)
+   console.log('PASS offline review and plan')
  }finally{
    await browser.close()
  }
