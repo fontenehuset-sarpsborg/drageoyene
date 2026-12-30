@@ -235,6 +235,11 @@ try{
   studio().then(ws=>mountHeaderSync(ws,document.querySelector('.header-sync'))).catch(e=>console.warn(e))
   registerFreshShell().catch(e=>console.warn('Dev Studio freshness worker unavailable',e))
   const loaded=document.querySelector('meta[name="studio-release"]')?.content
+  const arrival=new URL(location.href)
+  if(loaded&&arrival.searchParams.get('studio')===loaded){
+    arrival.searchParams.delete('studio')
+    history.replaceState(history.state,'',arrival.href)
+  }
   let waiting=null,notice=null
   function update(){
     if(!waiting||syncInProgress())return
@@ -245,7 +250,8 @@ try{
   }
   function offer(){
     if(!waiting)return
-    const safe=!temporaryConnection()&&!hasDrafts()&&!syncInProgress()&&safePage(main.dataset.page)&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')
+    const hasInput=[...main.querySelectorAll('input[type=password],textarea')].some(input=>input.value!==input.defaultValue)
+    const safe=!hasInput&&!temporaryConnection()&&!hasDrafts()&&!syncInProgress()&&safePage(main.dataset.page)&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')
     const url=new URL(location.href)
     if(safe&&url.searchParams.get('studio')!==waiting){update();return}
     if(!notice){
