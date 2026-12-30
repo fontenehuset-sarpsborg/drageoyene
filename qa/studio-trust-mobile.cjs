@@ -55,6 +55,12 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
       let_go();await l.locator('#vurdering').getByRole('button',{name:'Godkjenn',exact:true}).waitFor()
       assert.deepEqual(o.errors,[]);await o.ctx.close()
     }
+    // A link names one version. Another is never opened, and never approved, in its place.
+    const only=await open(git,{hash:'#modell/'+asset.id+'?v=version-trust-c'}),y=only.p
+    await y.getByRole('heading',{name:'Fant ikke denne versjonen'}).waitFor();assert.equal(await y.getByRole('button',{name:'Godkjenn',exact:true}).count(),0)
+    const third={...version,id:'version-trust-c',letter:'C',name:'Prøvedrage C'};git.seedFile(file(third),row(third))
+    await y.getByRole('button',{name:'Prøv igjen'}).click();await y.getByRole('heading',{name:'C · Prøvedrage C'}).waitFor()
+    assert.deepEqual(only.errors,[]);await only.ctx.close()
     const gone=await open(git,{hash:'#modell/asset-nowhere'})
     await gone.p.getByRole('heading',{name:'Fant ikke modellen'}).waitFor();await gone.p.getByRole('button',{name:'Prøv igjen'}).waitFor();await gone.ctx.close()
     console.log('PASS a link waits for its model, and says so when there is none')
@@ -134,6 +140,11 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     assert.equal(await word.inputValue(),'half-typed');await box.getByRole('heading',{name:'Nøkkelen virker ikke lenger'}).waitFor()
     await k.locator('h1').first().click()
     await k.evaluate(async()=>{const s=await import('./studio.mjs');await s.quietSync(await s.studio())})
+    assert.equal(await word.inputValue(),'half-typed')
+    // The words follow what is true, back and forth. The field is left alone.
+    const again=()=>k.evaluate(async()=>{const s=await import('./studio.mjs');await s.quietSync(await s.studio())})
+    drop.key='old-key';await again();await box.getByRole('heading',{name:'Nøkkelen virker igjen'}).waitFor()
+    drop.key='new-key';await again();await box.getByRole('heading',{name:'Nøkkelen virker ikke lenger'}).waitFor()
     assert.equal(await word.inputValue(),'half-typed')
     await word.fill('new-key');await k.getByRole('button',{name:'Bruk ny nøkkel'}).click()
     await k.waitForFunction(()=>!document.querySelector('.keynotice').childElementCount&&/[Dd]elt/.test(document.querySelector('.header-sync').innerText))

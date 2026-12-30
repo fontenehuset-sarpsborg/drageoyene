@@ -625,11 +625,20 @@ const copyKeyPage=()=>{
 export function keyNotice(ws){
   const box=el('div',{class:'keynotice'})
   let shown='',head,lead
+  const stopped=()=>{
+    const waiting=ws.pending(session.repo)
+    return [auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen',
+      'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.')]
+  }
   function draw(){
     // A new try is not an answer. What stands here stays until there is one, and
     // nothing the owner has typed is ever wiped.
     if(shown&&session&&(auto.state==='busy'||box.contains(document.activeElement)||[...box.querySelectorAll('input')].some(i=>i.value))){
-      if(shown.startsWith('refused')&&auto.state==='done'){head.textContent='Nøkkelen virker igjen';lead.textContent='Alt deles som før. Du trenger ikke å bytte nøkkel nå.'}
+      // The fields are left alone, but the words above them always tell what is true now.
+      if(shown.startsWith('refused')){
+        if(keyRefused())[head.textContent,lead.textContent]=stopped()
+        else if(['done','partial'].includes(auto.state)){head.textContent='Nøkkelen virker igjen';lead.textContent='Du trenger ikke å bytte nøkkel nå.'}
+      }
       return
     }
     const refused=session&&keyRefused(),left=keyExpiry(),soon=!refused&&!!session&&!!left&&left.days<=7
@@ -637,11 +646,12 @@ export function keyNotice(ws){
     if(what===shown)return
     shown=what
     if(!what)return fill(box)
-    const waiting=ws.pending(session.repo),err=el('p',{class:'count said',role:'status'})
+    const err=el('p',{class:'count said',role:'status'}),[title,text]=refused?stopped():
+      [left.days<0?'Datoen for nøkkelen er passert':left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager'),
+        left.days<0?'Har du laget en ny, legg den inn her med ny dato.':'Lag en ny før den går ut, så stopper ikke delingen.']
     const key=el('input',{type:'password',id:'ny-nokkel',autocomplete:'off'}),date=el('input',{type:'date',id:'ny-utlop'}),go=el('button',{type:'submit',class:'gold'},'Bruk ny nøkkel')
     fill(box,el('section',{class:'notice','aria-label':'Nøkkelen til den delte mappen'},
-      head=el('h2',{},refused?(auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen'):left.days<0?'Datoen for nøkkelen er passert':left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager')),
-      lead=el('p',{},refused?'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.'):left.days<0?'Har du laget en ny, legg den inn her med ny dato.':'Lag en ny før den går ut, så stopper ikke delingen.'),
+      head=el('h2',{},title),lead=el('p',{},text),
       el('details',{open:refused},el('summary',{},'Legg inn ny nøkkel'),
         el('ol',{},el('li',{},'Åpne denne adressen i nettleseren: ',el('code',{},keyPage),' ',copyKeyPage()),el('li',{},'Trykk på nøkkelen du bruker til Studio, og velg «Regenerate token».'),el('li',{},'Kopier den nye nøkkelen og lim den inn her. Ikke send den i en chat.')),
         el('form',{class:'connect',onsubmit:async e=>{
