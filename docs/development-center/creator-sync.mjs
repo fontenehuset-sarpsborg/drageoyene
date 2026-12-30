@@ -111,14 +111,19 @@ async function reconcile(ws,db){
   }
   async function preserve(data){
     // Idempotent across retries and devices, even for metadata-only conflicts.
-    const copy='copy-'+await digest(canonical(data)),id=await key(copy)
-    if(!ws.row(id))await save(id,{...data,id:copy,name:Array.from(data.name).slice(0,32).join('')+' (kopi)'},false)
-    ids.add(copy)
+    const source=canonical(data)
+    for(let n=0;;n++){
+      const copy='copy-'+await digest(n?source+'#'+n:source),id=await key(copy)
+      const entry={...data,id:copy,name:Array.from(data.name).slice(0,32).join('')+' (kopi)'}
+      const current=ws.get(id)
+      if(!ws.row(id)){await save(id,entry,false);ids.add(copy);return}
+      if(current&&!current.removed&&canonical(current.data)===canonical(entry)){ids.add(copy);return}
+    }
   }
   for(const {id,record,lost,index} of [...ws.conflicts()].reverse()){
     if(!validDragon(record)||!validDragon(lost)||record.data.id!==lost.data.id||id!==await key(record.data.id))continue
     if(!lost.removed&&canonical(record.data)!==canonical(lost.data))await preserve(lost.data)
-    if(lost.removed&&!record.removed){
+    if(lost.removed&&!record.removed&&!ws.row(id)?.restored){
       if(canonical(record.data)!==canonical(lost.data))await preserve(record.data)
       await save(id,lost.data,true)
     }

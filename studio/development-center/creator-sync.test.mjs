@@ -112,3 +112,37 @@ test('workspace preserves the entire saved version in conflicts and rejects gene
   assert.ok([renamed,removed].includes(clash.record))
   await assert.rejects(ws.remove(r.id))
 })
+
+test('a newer restore explicitly supersedes the older deletion marker',async()=>{
+  const {openWorkspace,memoryDriver}=await import('../../docs/development-center/workspace.mjs')
+  const ws=await openWorkspace(memoryDriver()),source=dragon(),a=library(source)
+  await syncCreator(ws,a)
+  const x=a.rows.get(source.id)
+  x.marker=x.draft;x.draft=undefined
+  await syncCreator(ws,a)
+  const [gone]=ws.all('dragon')
+  assert.equal(gone.removed,true)
+  const newer={...gone,removed:false,updated:new Date(Date.parse(gone.updated)+1000).toISOString()}
+  assert.equal(await ws.restore(newer),'used')
+  assert.equal((await syncCreator(ws,a)).count,1)
+  assert.equal(a.rows.get(source.id).draft.name,source.name)
+})
+
+test('a reused conflict name cannot swallow a later edit after the first copy was renamed',async()=>{
+  const ws=workspace(),source=dragon(),a=library(source),b=library()
+  const both=async()=>{await syncCreator(ws,a);await syncCreator(ws,b);await syncCreator(ws,a);await syncCreator(ws,b)}
+  await both()
+  const rename=async name=>{
+    a.rows.get(source.id).draft.name=name
+    b.rows.get(source.id).draft.name='Sør'
+    await both()
+  }
+  await rename('Nord')
+  const copy=[...a.rows.keys()].find(id=>id!==source.id)
+  a.rows.get(copy).draft.name='Vest'
+  await both()
+  await rename('Øst')
+  const names=[...a.rows.values()].map(x=>x.draft?.name)
+  assert.deepEqual(names.sort(),['Sør (kopi)','Vest','Øst'].sort())
+  assert.equal((await syncCreator(ws,a)).changed,0)
+})
