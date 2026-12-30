@@ -22,7 +22,9 @@ function preview(ws,r,stages){
     extra.target===r.target&&extra.sourceHash===r.file.hash?extra:r
   const thumb=thumbOk(source.thumb)?source.thumb:r.thumb
   if(!thumbOk(thumb))return
-  const panels=source.panels
+  return panelPreview(r,thumb,source.panels,stages)
+}
+export function panelPreview(r,thumb,panels,stages){
   if(!panels&&r.age==='adult')return {r,thumb,panels:{adult:[0,0,1,1]},complete:stages.length===1}
   if(!panels||typeof panels!=='object'||Array.isArray(panels))return
   const required=r.age==='all'?stages:[r.age]
@@ -38,7 +40,7 @@ export function modelPreview(ws,m){
 }
 
 // Preserve the sheet's aspect ratio. Only move the clipping frame, never stretch the drawing.
-function crop(src,[x,y,w,h],alt){
+export function crop(src,[x,y,w,h],alt){
   const frame=el('span',{class:'pl-crop'})
   const img=el('img',{alt,decoding:'async',onload:()=>{
     const ratio=img.naturalWidth*w/(img.naturalHeight*h)
