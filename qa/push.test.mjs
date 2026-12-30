@@ -117,4 +117,10 @@ test('local sender reads only open requests from the shared Studio queue',async(
   assert.deepEqual(await kinds(),['ideas','owner'])
   row.state='done'
   assert.deepEqual(await kinds(),['ideas'])
+  const thought=source.get('workspace/thought/ask.json')
+  thought.state='queued';thought.take=''
+  source.set('workspace/reply/reply-test.json',{type:'reply',id:'reply-test',thought:'ask',sourceUpdated:row.updated,state:'question',take:'Svar?',by:'Claude',updated:row.updated})
+  assert.deepEqual(await kinds(),['ideas'])
+  thought.updated='2025-01-01T00:00:00.000Z'
+  assert.deepEqual(await kinds(),[])
 })

@@ -78,7 +78,7 @@ export async function pendingKinds(files,read){
   const c=catalogue(data('assets'),data('architectures'),'')
   const room=view(agents).room
   const items=await inventory(ws,c,{agents:room,known:true})
-  return items.filter(x=>x.waiting).map(x=>({id:x.uid,kind:x.m||rows.get(x.record)?.type==='version'?'model':
+  return items.filter(x=>x.waiting).map(x=>({id:x.uid,kind:x.m||rows.get(x.record)?.type==='version'?'model':x.reply?'ideas':
     category(rows.get(x.record)||room.find(a=>x.href==='#kontor?oppdrag='+a.id),{ideas:true,jobs:true,models:true})}))
 }
 const dir=join(homedir(),'.dragon-isles-push'),secret=join(dir,'keys.json'),last=join(dir,'seen.json')
@@ -101,7 +101,7 @@ async function check(test){
   const logs=git('ls-tree','-r',head,'--','agents','workspace').split('\n')
   const files=new Map()
   for(const line of logs){
-    const m=/^100644 blob ([a-f0-9]+)\t((?:agents|workspace\/(?:thought|pushdevice|asset|version|approval|delivery))\/[a-z0-9-]+\.json)$/.exec(line)
+    const m=/^100644 blob ([a-f0-9]+)\t((?:agents|workspace\/(?:thought|reply|pushdevice|asset|version|approval|delivery))\/[a-z0-9-]+\.json)$/.exec(line)
     if(m)files.set(m[2],m[1])
   }
   const read=path=>JSON.parse(git('cat-file','blob',files.get(path)))

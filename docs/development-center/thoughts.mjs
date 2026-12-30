@@ -2,7 +2,7 @@ import {digest,validId} from './workspace.mjs'
 import {glyph,names as iconNames} from './icons.mjs'
 import {el,fill,head,state} from './ui.mjs'
 import {auto,shareInfo,studio,connection,readBy} from './studio.mjs'
-import {queueStatus} from './replies.mjs'
+import {queueStatus,conversations,answered} from './replies.mjs'
 import {foreground} from './live.mjs'
 import {agentRecords} from './inbox.mjs'
 import {view,stateName,teams,front,since} from './office/status.mjs'
@@ -72,7 +72,7 @@ function bind(box,start){
 const filters={alle:'Alle',ko:'AI-kø',svar:'AI-svar',bekreftet:'Bekreftet'}
 const empty={alle:'Ingen kommentarer på denne enheten.',ko:'Ingen merkede kommentarer.',svar:'Ingen nye AI-svar.',bekreftet:'Ingen bekreftede tolkninger.'}
 const destination=r=>r.state==='confirmed'?'bekreftet':r.state==='queued'?'ko':replies(r)?'svar':'alle'
-const inFilter=(ws,r,f)=>f==='alle'||destination(r)===f||(f==='ko'&&shareInfo(ws,r).previousQueued)
+const inFilter=(ws,r,f)=>f==='alle'||destination(r)===f||(f==='ko'&&shareInfo(ws,r?.response?ws.get(r.id):r).previousQueued)
 const toFilter=f=>'ideer'+(f==='alle'?'':'?vis='+f)
 const targetLink=(path,id)=>path+(path.includes('?')?'&':'?')+'tanke='+encodeURIComponent(id)
 function sourcePath(r){
@@ -101,7 +101,7 @@ function watchNotes(ws,draw){
   return ()=>{off();auto.watch.delete(draw);removeEventListener('online',draw);removeEventListener('offline',draw)}
 }
 function shareLine(ws,r){
-  const info=shareInfo(ws,r)
+  const info=shareInfo(ws,r?.response?ws.get(r.id):r)
   return row(fine(queueStatus(ws,r,info)),r?.state==='confirmed'&&info.shared&&fine(readBy(ws,r)),!info.known&&link('lagring?koble','Koble til'))
 }
 function focusThought(box,id){
@@ -109,7 +109,7 @@ function focusThought(box,id){
   requestAnimationFrame(()=>{
     if(!box.isConnected)return
     const match=[...box.querySelectorAll('article[data-thought]')].find(x=>x.dataset.thought===id)
-    if(match){studio().then(ws=>import('./inbox.mjs').then(m=>m.viewed(id+'/'+ws.get(id)?.updated,match)));match.focus({preventScroll:true});match.scrollIntoView({block:'center'})}
+    if(match){studio().then(ws=>import('./inbox.mjs').then(m=>m.viewed(id+'/'+(answered(ws,ws.get(id))?.response?.id||ws.get(id)?.updated),match)));match.focus({preventScroll:true});match.scrollIntoView({block:'center'})}
   })
 }
 // The receipt survives when a response removes the card from the active filter.
@@ -117,10 +117,10 @@ function receipt(ws){
   const box=el('div',{class:'idea-receipt',role:'status'})
   let last
   box.refresh=()=>{
-    const r=last&&ws.get(last)
+    const r=last&&answered(ws,ws.get(last))
     if(!r)return
     const f=destination(r)
-    fill(box,el('strong',{},f==='ko'&&!shareInfo(ws,r).shared?'Lagret på enheten':'Lagret i '+filters[f]),shareLine(ws,r),link(targetLink(toFilter(f),r.id),'Vis kommentar ›'))
+    fill(box,el('strong',{},f==='ko'&&!shareInfo(ws,r?.response?ws.get(r.id):r).shared?'Lagret på enheten':'Lagret i '+filters[f]),shareLine(ws,r),link(targetLink(toFilter(f),r.id),'Vis kommentar ›'))
   }
   box.show=r=>{
     last=r.id;box.refresh()
@@ -206,7 +206,7 @@ function thread(ws,context,name){
   fill(box,editor(ws,context,name,null,notice.show),notice,list)
   box.refresh=()=>{
     notice.refresh()
-    if(!list.querySelector('textarea'))fill(list,ws.all('thought',r=>r.context===context||assignedTopics(r).includes(context)).map(r=>card(ws,r,notice.show)))
+    if(!list.querySelector('textarea'))fill(list,conversations(ws).filter(r=>r.context===context||assignedTopics(r).includes(context)).map(r=>card(ws,r,notice.show)))
   }
   box.refresh();return box
 }
@@ -276,7 +276,7 @@ function addTopic(ws){
   name.value=saved?.text||'';desc.value=saved?.description||''
   const remember=()=>{if(name.value||desc.value)drafts.set(draftKey,{text:name.value,description:desc.value});else drafts.delete(draftKey)}
   name.oninput=desc.oninput=remember
-  const identities=()=>gameplayCatalog(ws.all('gameplaytopic'),ws.all('thought'))
+  const identities=()=>gameplayCatalog(ws.all('gameplaytopic'),conversations(ws))
   const save=button('Opprett emne',async()=>{
     const label=name.value.trim(),slug=topicSlug(label),context='gameplay/'+slug
     if(!label||!slug){status.textContent='Skriv et navn med minst én bokstav eller ett tall.';return}
@@ -298,7 +298,7 @@ export function planning(q,id){
   bind(box,ws=>{
     const current=topic&&thread(ws,topic,crumb(topic)),notice=receipt(ws)
     function draw(){
-      const all=ws.all('thought'),catalog=gameplayCatalog(ws.all('gameplaytopic'),all)
+      const all=conversations(ws),catalog=gameplayCatalog(ws.all('gameplaytopic'),all)
       if(topic){
         const selected=catalog.find(t=>t.path===topic),counts=topicCounts(all,topic)
         heading.querySelector('h1').textContent=selected?.name||crumb(topic)
@@ -334,9 +334,9 @@ export function dashboard(onWaiting=()=>{}){
     const draw=()=>{
       const c=connection(),info=shareInfo(ws)
       if(source!==c){source=c;fill(jobs)}
-      const all=ws.all('thought'),marked=all.filter(r=>r.state==='queued')
-      const shared=marked.filter(r=>shareInfo(ws,r).shared).length
-      const pending=all.filter(r=>inFilter(ws,r,'ko')&&!shareInfo(ws,r).shared&&(ws.row(r.id)?.dirty||!ws.row(r.id)?.sha||shareInfo(ws,r).previousQueued)).length
+      const all=conversations(ws),marked=all.filter(r=>r.state==='queued')
+      const shared=marked.filter(r=>shareInfo(ws,r?.response?ws.get(r.id):r).shared).length
+      const pending=all.filter(r=>inFilter(ws,r,'ko')&&!shareInfo(ws,r?.response?ws.get(r.id):r).shared&&(ws.row(r.id)?.dirty||!ws.row(r.id)?.sha||shareInfo(ws,r?.response?ws.get(r.id):r).previousQueued)).length
       const answers=all.filter(replies).length
       const label=pending?pending+' venter på deling':!c?'Bare på denne enheten':info.known?'':auto.state==='busy'?'':auto.state==='failed'?'Synkronisering feilet':auto.state==='partial'?'Delvis synkronisert':''
       const key=[label,info.known,shared,answers,!!c,auto.state].join('|')

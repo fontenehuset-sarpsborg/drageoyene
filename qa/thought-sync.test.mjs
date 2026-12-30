@@ -18,7 +18,9 @@ function verify(files){
   }
   for(const path of confirmed)assert.equal(read(files,path).state,'confirmed')
   const entries=[...files.keys()].filter(p=>p.startsWith('workspace/thought/'))
-  assert.deepEqual(pending.map(x=>x.path).sort(),entries.filter(p=>read(files,p).state==='queued').sort())
+  const answers=[...files.keys()].filter(p=>p.startsWith('workspace/reply/')).map(p=>read(files,p))
+  const unanswered=r=>r.state==='queued'&&!answers.some(a=>!a.deleted&&a.thought===r.id&&a.sourceUpdated===r.updated&&['review','question'].includes(a.state))
+  assert.deepEqual(pending.map(x=>x.path).sort(),entries.filter(p=>unanswered(read(files,p))).sort())
   assert.deepEqual(confirmed.sort(),entries.filter(p=>read(files,p).state==='confirmed').sort())
 }
 
@@ -365,4 +367,24 @@ test('a backup conflict with a deletion can be copied without reviving the origi
   assert.equal(ws.get(copy.id),null);assert.equal(ws.row(copy.id).dirty,false)
   assert.equal(ws.get(id).state,'note');assert.equal(ws.get(id).history[0].take,copy.take)
   assert.equal(ws.all('assignment').length,0);assert.deepEqual(ws.conflicts(),[])
+})
+
+test('separate answers retire only their matching revision, without replacing the comment',async()=>{
+  const ws=await openWorkspace(memoryDriver()),hub=fixture(),r=await idea(ws,'Original tekst')
+  await sync(ws,hub)
+  const answer={type:'reply',id:'reply-check',thought:r.id,sourceUpdated:r.updated,state:'question',by:'Claude',
+    take:'Mener du fargen?',topics:['gameplay/combat'],schema:1,updated:r.updated}
+  hub.files().set(recordPath(answer),{content:JSON.stringify(answer),sha:'fixture-answer'})
+  await sync(ws,hub)
+  assert.equal(queue(hub.files()).pending.length,0)
+  assert.equal(read(hub.files(),recordPath(r)).text,'Original tekst')
+  assert.equal(ws.get(r.id).state,'queued')
+  const {answered}=await import('../docs/development-center/replies.mjs')
+  assert.equal(answered(ws,r).state,'question')
+  assert.deepEqual(answered(ws,r).topics,['gameplay/combat'])
+  const changed=await ws.edit(r.id,{text:'Original tekst med mitt tillegg'})
+  await sync(ws,hub)
+  assert.equal(answered(ws,changed).state,'queued')
+  assert.equal(queue(hub.files()).pending[0].updated,changed.updated)
+  assert.equal(read(hub.files(),recordPath(r)).text,changed.text)
 })
