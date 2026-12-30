@@ -1,7 +1,7 @@
 import {digest,validId} from './workspace.mjs'
 import {glyph,names as iconNames} from './icons.mjs'
 import {el,fill,head,state} from './ui.mjs'
-import {auto,shareInfo,studio,connection} from './studio.mjs'
+import {auto,shareInfo,studio,connection,readBy} from './studio.mjs'
 import {queueStatus} from './replies.mjs'
 import {foreground} from './live.mjs'
 import {agentRecords} from './inbox.mjs'
@@ -102,7 +102,7 @@ function watchNotes(ws,draw){
 }
 function shareLine(ws,r){
   const info=shareInfo(ws,r)
-  return row(fine(queueStatus(ws,r,info)),!info.known&&link('lagring?koble','Koble til'))
+  return row(fine(queueStatus(ws,r,info)),r?.state==='confirmed'&&info.shared&&fine(readBy(ws,r)),!info.known&&link('lagring?koble','Koble til'))
 }
 function focusThought(box,id){
   if(!id)return

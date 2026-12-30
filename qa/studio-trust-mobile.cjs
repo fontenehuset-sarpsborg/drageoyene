@@ -152,6 +152,10 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     const read={type:'reply',id:'reply-wings',thought:request.id,sourceUpdated:request.updated,state:'read',by:'Claude',updated:new Date().toISOString()}
     git.seedFile(file(read),row(read));await sync()
     await review.getByText(/Lest av Claude/).waitFor()
+    const answer=stored('workspace/approval/'+request.approval+'.json')
+    const receipt={...read,thought:answer.id,id:'reply-answer',sourceUpdated:answer.updated,by:'ChatGPT'}
+    git.seedFile(file(receipt),row(receipt));await sync()
+    await review.getByText(/Lest av ChatGPT/).waitFor({timeout:5000})
     const nextBytes=Buffer.from(sample.toString().replace('v 1','v 2')),now=new Date().toISOString()
     const next={...version,id:'version-trust-d',letter:'D',added:now,updated:now,files:[synthetic(nextBytes)]}
     git.seedFile('files/'+next.files[0].hash+'.obj',nextBytes);git.seedFile(file(next),row(next))
