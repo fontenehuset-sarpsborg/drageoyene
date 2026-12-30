@@ -179,7 +179,8 @@ function card(ws,r,show){
         try{
           if(ws.get(r.id)?.updated!==r.updated)throw Error('Les siste versjon først.')
           const id='assignment-'+(await digest(new TextEncoder().encode(r.id+'@'+r.updated))).slice(0,48)
-          if(!ws.get(id))await ws.save('assignment',{id,source:'studio',thought:r.id,sourceUpdated:r.updated,text:r.text,take:r.take,state:'queued',context:r.context})
+          if(!ws.get(id))await ws.save('assignment',{id,source:'studio',thought:r.id,sourceUpdated:r.updated,text:r.text,take:r.take,
+            state:'queued',context:r.context,goal:r.take,assignee:null,attempts:[],version:r.version||null,priceLimit:0})
           ws.changed()
         }catch(e){error.textContent=e.message;start.disabled=false}
       })

@@ -94,6 +94,10 @@ const server=createServer((req,res)=>{
     assert.equal(await p.evaluate(()=>ws.all('assignment').length),1)
     assert.equal(await p.evaluate(()=>ws.all('assignment')[0].text),'Kanskje turbasert?')
     assert.equal(await p.evaluate(()=>ws.all('approval').length),0)
+    assert.deepEqual(await p.evaluate(()=>{
+      const {goal,assignee,attempts,version,priceLimit}=ws.all('assignment')[0]
+      return [goal,assignee,attempts,version,priceLimit]
+    }),['Turbasert kamp er en idé, ikke en beslutning.',null,[],null,0])
     await p.locator('.idea-thread textarea').fill('Vurder tempoet')
     await p.locator('.idea-thread').getByRole('button',{name:'Send til AI'}).click()
     await p.waitForFunction(()=>ws.all('thought',r=>r.text==='Vurder tempoet')[0]?.state==='queued')
