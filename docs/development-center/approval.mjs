@@ -22,13 +22,19 @@ const about=r=>r.content||r.statement?.content,cleared=r=>r.clears||r.statement?
 // A no stands until a later yes names it, so clocks on two devices decide nothing.
 export async function verdict(version,records,current=null){
   const now=await contentHash(version),mine=records.filter(r=>r.version===version.id&&r.lab===version.lab&&!r.deleted).sort((a,b)=>String(a.id).localeCompare(String(b.id)))
-  const stops=mine.filter(r=>['withdrawn','rejected'].includes(r.verdict)),yes=to=>mine.find(r=>r.to===to&&about(r)===now&&stops.every(x=>cleared(r).includes(x.id)))
+  // A simultaneous yes cannot silently override Vent. Keep the stop even
+  // after resuming: an older yes on another device must stay obsolete.
+  const pause=r=>r.verdict==='deferred'&&about(r)===now
+  const stops=mine.filter(r=>['withdrawn','rejected'].includes(r.verdict)||pause(r)),yes=to=>mine.find(r=>r.to===to&&about(r)===now&&stops.every(x=>cleared(r).includes(x.id)))
   const approved=yes('approved'),ready=approved&&yes('ready'),done=ready&&yes('integrated'),by=done||ready||approved
   if(by){
     const status=done?'integrated':ready?'ready':'approved',moved=current&&version.engine&&version.engine!==current&&status!=='integrated'
     return {status,problem:moved?'engine':null,by:{record:by},stops:stops.map(x=>x.id)}
   }
   const reopened=new Set(mine.filter(r=>r.verdict==='reopened').flatMap(cleared)),no=stops.find(x=>x.verdict==='rejected'&&!reopened.has(x.id))
+  const resumed=new Set(stops.filter(r=>r.verdict==='withdrawn').flatMap(cleared))
+  const held=stops.find(r=>pause(r)&&!resumed.has(r.id))
+  if(!no&&held)return {status:'deferred',problem:null,by:{record:held},stops:stops.map(x=>x.id)}
   // The game's own version is what players have. It needs no decision.
   if(version.by==='Spillet'&&version.builtIn&&!no)return {status:'integrated',problem:null,shipped:true}
   return {status:no?'rejected':'none',problem:!stops.length&&mine.some(r=>r.to==='approved'&&about(r)&&about(r)!==now)?'changed':null,by:no?{record:no}:undefined,stops:stops.map(x=>x.id)}
@@ -53,12 +59,13 @@ export async function journey(version,{records=[],evidence=[],engine=null}={}){
 // Where a 3D model stands. The last three come from the owner's taps.
 export const production=Object.freeze([
   ['imported','Imported','Filen er lagret.'],['awaiting-validation','Awaiting Validation','Den tekniske kontrollen er ikke kjørt.'],['validation-failed','Validation Failed','Kontrollen fant feil i filen.'],
-  ['technically-validated','Technically Validated','Filen er hel. Det sier ikke noe om hvordan den ser ut.'],['awaiting-review','Awaiting Visual Review','Klar for at du ser på den.'],['changes-requested','Changes Requested','Du har bedt om endringer.'],
+  ['technically-validated','Technically Validated','Filen er hel. Det sier ikke noe om hvordan den ser ut.'],['awaiting-review','Awaiting Visual Review','Klar for at du ser på den.'],['deferred','Utsatt','Du har valgt å vente.'],['changes-requested','Changes Requested','Du har bedt om endringer.'],
   ['owner-approved','Owner Approved','Du har godkjent den.'],['game-ready','Game Ready','Klar til å bygges inn når spillet åpnes igjen.'],['integrated','Integrated','Den er i spillet.']])
 // "moved": what the model is said to be has changed since the version was approved.
 export function productionOf({status,stage,report,viewable=true,moved=false}){
   const decided={integrated:'integrated',ready:'game-ready',approved:'owner-approved'}[status]
   if(decided)return moved?'awaiting-review':decided
+  if(status==='deferred')return 'deferred'
   if(status==='rejected')return 'changes-requested'
   if(!['passed','warning','failed'].includes(report))return viewable?'awaiting-validation':'imported'
   if(report==='failed')return 'validation-failed'

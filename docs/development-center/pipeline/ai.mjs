@@ -15,7 +15,7 @@ export function assetData(ws,a){
     architecture:a.arch?{id:a.arch,...(ws.get('arch-'+a.arch)?{data:'workspace/architecture/arch-'+a.arch+'.json'}:{read:'docs/development-center/ai/assets.json'}),...(base?{baseModel:base.id}:{})}:null,
     species:a.species||null,part:a.part||null,stage:a.age||null,ownerText:a.note?quote(a.note):null,
     current:last?.id||null,status:last?statusOf(ws,last):'none',
-    reuseApproved:!!last&&['owner-approved','game-ready','integrated'].includes(statusOf(ws,last)),
+    reuseApproved:!!last&&journeyOf(ws,last.id,assetLab)?.by?.record.scope!=='same'&&['owner-approved','game-ready','integrated'].includes(statusOf(ws,last)),
     improvements:last?advice(reportOf(ws,last)).map(t=>quote(t,300)):[],validation:last?reportData(reportOf(ws,last)):null,
     versions:versions.slice(-12).map(v=>{const j=journeyOf(ws,v.id,assetLab);return {id:v.id,letter:v.letter,...(v.productionKey?{productionKey:quote(v.productionKey,140)}:{}),...(j?.by?.record?.context?{reviewPose:quote(j.by.record.context,260)}:{}),at:v.added.slice(0,10),change:quote(v.note,300),view:formatOf(v),file:fileFacts(mainFile(v)),parts:v.files.length-1,...(v.tripo?{tripo:v.tripo}:{}),status:statusOf(ws,v),validation:reportOf(ws,v)?.status||null,approval:j?.status||'none',...(j?.by?.record?.comment?{ownerSaid:quote(j.by.record.comment)}:{}),data:recordPath(v)}}),
     ...(versions.length>12?{olderVersions:versions.length-12}:{}),

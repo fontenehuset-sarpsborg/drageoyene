@@ -199,6 +199,11 @@
    "setBy": "portal"
   },
   {
+   "id": "deferred",
+   "name": "Utsatt",
+   "setBy": "owner"
+  },
+  {
    "id": "changes-requested",
    "name": "Changes Requested",
    "setBy": "owner"

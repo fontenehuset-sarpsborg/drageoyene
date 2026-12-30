@@ -163,7 +163,7 @@ export async function browserDriver(name='dragon-isles-workspace'){
 }
 
 const facts=r=>{const {updated,added,schema,...x}=r;return JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v)},sameFacts=(a,b)=>facts(a)===facts(b)
-const stops=r=>!r.statement&&['withdrawn','rejected'].includes(r.verdict),stricter=(a,b)=>stops(a)!==stops(b)?stops(a):facts(a)<facts(b)
+const stops=r=>!r.statement&&['withdrawn','rejected','deferred'].includes(r.verdict),stricter=(a,b)=>stops(a)!==stops(b)?stops(a):facts(a)<facts(b)
 const day=864e5,light=({thumb,...r})=>r
 // Older rows held one losing copy, newer ones hold a list.
 const losers=row=>row?.lost?[row.lost].flat():[]

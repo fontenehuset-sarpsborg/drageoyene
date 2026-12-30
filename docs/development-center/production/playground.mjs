@@ -16,17 +16,15 @@ const pick=(name,list,value,choose,blank)=>field(name,el('select',{onchange:e=>c
   blank&&el('option',{value:''},blank),list.map(m=>el('option',{value:key(m),selected:m===value},"v"+m.version+" · "+m.label))))
 
 // Show an AI result separately from private history. The regular owner buttons
-// stay available as an override and only appear automatically after an owner action.
-function automatic(m,buttons,release){
+// appear directly under the model, even when an AI has reviewed the same file.
+function automatic(m,buttons){
   const r=validReview(m)?m.review:null,parked=r?.status==='parked'
   return [
     el('p',{},r?tag(parked?'blocked':'actual',parked?'Parkert etter tre forsøk':'AI-godkjent'):tag('review','Til AI-kontroll')),
     r&&el('p',{},r.reason),
-    el('p',{class:'fine'},'Ditt ja til denne versjonen er nødvendig før den brukes som grunnlag for andre assets.'),
-    r&&el('p',{class:'fine'},'Vurdert av ',r.reviewer,' · Forsøk ',r.attempts,' av 3'),
-    r&&el('details',{},el('summary',{},'Grunnlag for vurderingen'),el('p',{},r.evidence)),
-    el('details',{class:'rig-override'},el('summary',{},release?.registryVersion?'Gi ditt svar på '+release.label:r?'Overstyr vurderingen':'Gi en egen vurdering'),
-      el('p',{class:'fine'},'Ditt valg gjelder denne utgaven. Ved endringsønsker lagres bevegelsen og tidspunktet med kommentaren.'),buttons),
+    buttons,
+    r&&el('details',{},el('summary',{},'Grunnlag for vurderingen'),
+      el('p',{class:'fine'},'Vurdert av ',r.reviewer,' · Forsøk ',r.attempts,' av 3'),el('p',{},r.evidence)),
   ]
 }
 
@@ -271,7 +269,7 @@ export function playground(q,id){
             return matches(saved,model)&&saved.asset===v.asset&&matchesAsset(ws.get(v.asset),model)
           })&&!host.querySelector('.viewnote')?.textContent
           const review=approvalPanel(ws,assetLab,{reviewOnly:true,context,guard,only:v=>v.id===version.id,
-            automatic:buttons=>automatic(m,buttons,release),no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Ta opp igjen'})
+            automatic:buttons=>automatic(m,buttons),no:'Be om endringer',rejected:'Endringer ønsket',reopen:'Ta opp igjen'})
           fill(answer,el('h2',{},display),
             ws.driver==='memory'&&el('p',{class:'notice'},'Midlertidig lagring. Svaret forsvinner når siden lukkes.'),
             review,el('a',{href:'#modell/'+version.asset+'?v='+version.id},'Se teknisk kontroll og historikk ›'))

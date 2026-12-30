@@ -22,7 +22,7 @@ import {deliveries} from './deliver.mjs'
 import {turnaroundList,turnaroundPage} from './turnaround.mjs'
 import {buildJob,safeJob,exports_,outcomes} from './job.mjs'
 
-const kind={imported:'unverified','awaiting-validation':'unverified','validation-failed':'blocked','changes-requested':'blocked','technically-validated':'review','awaiting-review':'review'}
+const kind={deferred:'planned',imported:'unverified','awaiting-validation':'unverified','validation-failed':'blocked','changes-requested':'blocked','technically-validated':'review','awaiting-review':'review'}
 const statusTag=s=>tag(kind[s]||'actual',statusName(s))
 const n=x=>Number(x).toLocaleString('nb-NO',{maximumFractionDigits:2})
 const back=(href,label)=>el('a',{class:'back',href},'‹ '+label)
@@ -192,9 +192,13 @@ export function model(params,route){
     const first=wanted()
     if(first.missing)return arriving(ws,host,wanted)
     let {id,versions,v}=first
-    const s=screen3d(ws,{ready:async(view,errors)=>{
+    let shown=null
+    const matchesView=()=>!!shown&&shown.id===v.id&&ws.get(v.id)?.asset===id&&
+      JSON.stringify(ws.get(v.id).files)===JSON.stringify(shown.files)
+    const s=screen3d(ws,{ready:async(view,errors,found)=>{
+      if(!errors[0]){shown=found[0]?.version;draw()}
       // The picture in the list follows the newest version.
-      const a=ws.get(id);if(!errors[0]&&v===versions.at(-1)&&a&&(!a.thumb||a.thumbOf!==v.id)){const thumb=view.snapshot();if(thumb)await ws.edit(id,{thumb,thumbOf:v.id})}
+      const a=ws.get(id);if(matchesView()&&v===versions.at(-1)&&a&&(!a.thumb||a.thumbOf!==v.id)){const thumb=view.snapshot();if(thumb)await ws.edit(id,{thumb,thumbOf:v.id})}
     }})
     const top=el('div',{class:'about'}),body=el('div',{class:'labbody'})
     const picker=el('div',{})
@@ -205,6 +209,7 @@ export function model(params,route){
       versions=versionsFor(ws,id);v=versions.find(x=>x.id===r.version.id)||v;news=r.again?'Denne filen er allerede versjon '+v.letter+'.':'Versjon '+v.letter+' er lagret og vises nå.';history.replaceState(null,'','#modell/'+id+'?v='+v.id);show();scrollTo(0,0)
     }
     function show(){
+      shown=null
       fill(picker,versions.length>1&&choices('Versjon',versions.map(x=>[x.id,versions.filter(y=>y.letter===x.letter).length>1?x.letter+' '+date(x.added):x.letter||'?']),v.id,pick,'wrap'))
       if(!v){s.host.hidden=true}
       else if(formatOf(v)==='source'){s.quit();fill(s.host,el('p',{class:'viewnote'},'.'+mainFile(v).ext+' er en arbeidsfil og kan ikke vises her. Eksporter den som GLB, og legg den til som ny versjon.'));fill(s.tools)}
@@ -229,11 +234,11 @@ export function model(params,route){
       const refs=a.refs.map(x=>ws.get(x)).filter(Boolean),feed=ws.all('feedback',f=>f.lab==='assets'&&versions.some(x=>x.id===f.version)),jobs=ws.all('job',j=>j.asset===id)
       const comment=keep(el('textarea',{rows:3,maxlength:3000}),v.id+'/comment')
       fill(body,
+        section('vurdering','Din vurdering',v.productionKey?productionReview(ws,v):!matchesView()?el('p',{class:'fine'},'Du kan svare når modellen er åpen i 3D.'):approvalPanel(ws,assetLab,{...words,guard:matchesView,only:x=>x.id===v.id,next:(_,why)=>el('div',{class:'notice'},el('p',{},'Neste steg: Lag et oppdrag til Claude eller ChatGPT, eller hent en ny utgave fra Tripo og legg den til som ny versjon.'),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>order(why)},'Lag oppdrag'),el('label',{class:'filebutton',for:'modellfiler'},'Legg til ny versjon')))}).slice(1)),
         el('div',{class:'actions'},el('button',{type:'button',onclick:()=>edit(ws,a,draw)},'Endre opplysninger')),
         dropZone(ws,{asset:a,preset:{source:a.source||'Tripo'},done}),
         section('kontroll','Teknisk kontroll',report?reportView(report):el('p',{},formatOf(v)==='source'?'Arbeidsfiler kan ikke kontrolleres her.':'Kontrollen er ikke kjørt.'),say,formatOf(v)!=='source'&&el('div',{class:'actions'},bad()>0&&el('button',{type:'button',onclick:()=>order('Rett dette i modellen:\n'+reportOf(ws,v).findings.filter(f=>['failed','warning'].includes(f.level)).map(f=>'- '+f.label+': '+f.text).join('\n'))},'Lag oppdrag om dette'),run)),
-        section('vurdering','Din vurdering',v.productionKey?productionReview(ws,v):approvalPanel(ws,assetLab,{...words,only:x=>x.id===v.id,next:(_,why)=>el('div',{class:'notice'},el('p',{},'Neste steg: Lag et oppdrag til Claude eller ChatGPT, eller hent en ny utgave fra Tripo og legg den til som ny versjon.'),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>order(why)},'Lag oppdrag'),el('label',{class:'filebutton',for:'modellfiler'},'Legg til ny versjon')))}).slice(1)),
-        folded('kommentarer','Kommentarer'+(wrong.length+feed.length?' ('+(wrong.length+feed.length)+')':''),el('p',{class:'fine'},v.productionKey?'Be om endringer i Playground for å lagre bevegelse og tidspunkt sammen med ønsket.':'En kommentar er et notat. Trykk på Be om endringer over når versjonen ikke er god nok.'),wrong.length+feed.length>0&&el('div',{class:'cards'},wrong.map(x=>el('article',{},el('p',{},tag('blocked','Endring ønsket'),' ',x.comment),el('p',{class:'fine'},'Versjon '+(versions.find(y=>y.id===x.version)?.letter||'?')+' · '+date(x.added)))),feed.map(f=>el('article',{},el('p',{},f.text),el('p',{class:'fine'},[versions.find(x=>x.id===f.version)?.letter&&'Versjon '+versions.find(x=>x.id===f.version).letter,date(f.added)].filter(Boolean).join(' · ')),choices('Status',['Åpen','Planlagt','Løst'].map(x=>[x,x]),f.state,x=>ws.edit(f.id,{state:x}))))),
+        folded('kommentarer','Kommentarer'+(wrong.length+feed.length?' ('+(wrong.length+feed.length)+')':''),el('p',{class:'fine'},v.productionKey?'Be om endringer i Playground for å lagre bevegelse og tidspunkt sammen med ønsket.':'En kommentar er et notat. Trykk på Endre noe over når versjonen ikke er god nok.'),wrong.length+feed.length>0&&el('div',{class:'cards'},wrong.map(x=>el('article',{},el('p',{},tag('blocked','Endring ønsket'),' ',x.comment),el('p',{class:'fine'},'Versjon '+(versions.find(y=>y.id===x.version)?.letter||'?')+' · '+date(x.added)))),feed.map(f=>el('article',{},el('p',{},f.text),el('p',{class:'fine'},[versions.find(x=>x.id===f.version)?.letter&&'Versjon '+versions.find(x=>x.id===f.version).letter,date(f.added)].filter(Boolean).join(' · ')),choices('Status',['Åpen','Planlagt','Løst'].map(x=>[x,x]),f.state,x=>ws.edit(f.id,{state:x}))))),
           el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(!comment.value.trim())return;await ws.save('feedback',{lab:'assets',kind:'Ønske',text:comment.value.trim(),version:v.id,state:'Åpen'});drafts.delete(v.id+'/comment');said('Kommentaren er lagret.');draw();body.querySelector('#kommentarer').open=true;body.querySelector('#kommentarer textarea')?.focus({preventScroll:true})}},field('Hva vil du endre på versjon '+v.letter+'?',comment),el('button',{type:'submit'},'Lagre kommentar'))),
         folded('opplysninger','Opplysninger',facts([['Arkitektur',a.arch?el('a',{href:'#arkitektur/'+a.arch},archName(ws,a.arch)):'Ikke valgt'],a.species&&['Art',state.data.species.find(d=>d.id===a.species)?.name],a.age&&['Livsstadium',{baby:'Baby',young:'Ung',adult:'Voksen'}[a.age]],a.tags.length&&['Tags',a.tags.join(', ')],a.note&&['Kommentar',a.note],['Importert',date(v.added)],v.note&&['Endret i '+v.letter,v.note]]),
           refs.length>0&&el('div',{class:'pickgrid'},refs.map(r=>el('a',{class:'button tile',href:'#ref/'+r.id},r.thumb?el('img',{src:r.thumb,alt:''}):el('span',{class:'blank'},r.file.ext.toUpperCase()),el('small',{},r.title))))),

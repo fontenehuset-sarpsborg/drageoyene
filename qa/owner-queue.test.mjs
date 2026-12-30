@@ -35,3 +35,11 @@ test('waiting on a colleague is not a request to the owner',async()=>{
     needsOwner:id!=='peer',updated:new Date().toISOString()})))
   assert.deepEqual((await waiting(ws,room)).map(x=>x.href),['#kontor?oppdrag=owner'])
 })
+
+test('a trial on hold stays available without asking for another answer',async()=>{
+  const ws=await openWorkspace(memoryDriver()),{v,href}=await card(ws,'sprite')
+  await ws.save('approval',{version:v.id,lab:'assets',verdict:'deferred',to:'deferred',content:await contentHash(v)})
+  assert.deepEqual(await waiting(ws),[])
+  const rows=await inventory(ws,{current:[],all:[]},{known:true})
+  assert.deepEqual(rows.filter(x=>x.deferred).map(x=>x.href),[href])
+})

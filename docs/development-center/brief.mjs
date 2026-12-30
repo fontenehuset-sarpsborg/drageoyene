@@ -17,7 +17,7 @@ const scope=name=>categories.find(c=>c[0]===name)?.[1]
 export const priorities=Object.freeze([[1,'Høy'],[2,'Middels'],[3,'Lav']])
 const priority=n=>priorities.find(p=>p[0]===n)?.[1]??'Middels'
 export const stages=Object.freeze([['idea','Idé'],['prototype','Prototype'],['testing','Klar for manuell testing'],['feedback','Har fått tilbakemelding'],['iteration','Tilbake til arbeid'],['approved','Godkjent'],['ready','Klar for spillet'],['integrated','I hovedspillet']])
-export const stageName=id=>id==='rejected'?'Avvist':stages.find(s=>s[0]===id)?.[1]??'Idé'
+export const stageName=id=>id==='deferred'?'Utsatt':id==='rejected'?'Avvist':stages.find(s=>s[0]===id)?.[1]??'Idé'
 const line=s=>String(s||'').replace(/\s+/g,' ').trim()
 
 export const quote=(s,max=600)=>{const t=line(s).replace(/`/g,"'").replace(/«/g,'‹').replace(/»/g,'›');return t.length>max?t.slice(0,max-1)+'…':t}
@@ -26,7 +26,7 @@ export const contract=1
 export const forbidden=Object.freeze(['change-game','approve','merge-without-review','publish-private-files','pay'])
 export const statuses=Object.freeze({
   stage:['idea','prototype','testing','feedback','iteration'],
-  approval:{none:'Not decided',approved:'The owner said yes',ready:'The owner says it may be built in when the game opens again',integrated:'The owner has seen it in the game',rejected:'The owner said no'},
+  approval:{deferred:'Work paused by the owner',none:'Not decided',approved:'The owner said yes',ready:'The owner says it may be built in when the game opens again',integrated:'The owner has seen it in the game',rejected:'The owner said no'},
   evidence:['auto','technical'],result:['pass','fail'],note:'Evidence never changes the approval. The owner decides in the portal.'
 })
 const rulewords=/\b(regel|regler|mekanikk|kampsystem|runde\w*|tur(er|basert)?|velg\w*|trekk\w*|skade|kost\w*|fokus|nivå\w*|belønning\w*|energi|kombo\w*|cooldown|mechanic\w*|damage|cost|turn\w*|draw|deck|card draw|level\w*|reward\w*)\b/i
@@ -75,7 +75,7 @@ export function briefData({lab,task,base,refs=[],versions=[],journey=()=>null,ev
     decisions:decisions.slice(0,20).map(d=>({id:d.id,title:quote(d.title,160),ownerText:quote(d.text)}))
   }
 }
-const approvals={approved:'Godkjent av eieren',ready:'Klar for spillet',integrated:'I hovedspillet',rejected:'Avvist av eieren',shipped:'Finnes i spillet i dag',none:'Ikke godkjent'}
+const approvals={deferred:'Utsatt av eieren',approved:'Godkjent av eieren',ready:'Klar for spillet',integrated:'I hovedspillet',rejected:'Avvist av eieren',shipped:'Finnes i spillet i dag',none:'Ikke godkjent'}
 const list=a=>a.map(x=>'- '+x).join('\n')
 function referenceText(r,i){
   const out=['### '+(i+1)+'. '+r.title+' (`'+r.id+'`)','- Prioritet: '+priority(r.priority)]

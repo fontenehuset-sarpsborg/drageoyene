@@ -427,3 +427,17 @@ test('Serpent A1 M11b is a new trial, separate from the archive and its phone re
     for(const route of [a.id,alias])assert.equal(serpentCard(missing,route,key),null)
   }
 })
+
+test('Vent pauses this exact review, blocks a racing yes and can be undone',async()=>{
+  const {m:base,blob}=await sample(),m=reviewed(base),ws=await workspace(),v=await register(ws,m,blob)
+  const answer={lab:'assets',version:v.id,content:await contentHash(v)}
+  const pause=await ws.save('approval',{...answer,to:'deferred',verdict:'deferred'})
+  const state=async()=>{const d=await decisions(ws,[m]);return [reviewStatus(m,d),reuseGate(m,d)]}
+  assert.deepEqual(await state(),['deferred',false])
+  await ws.save('approval',{...answer,to:'approved',verdict:'approved',clears:[]})
+  assert.deepEqual(await state(),['deferred',false])
+  await ws.save('approval',{...answer,to:'testing',verdict:'withdrawn',clears:[pause.id]})
+  assert.deepEqual(await state(),['ownerwait',false])
+  await ws.save('approval',{...answer,to:'approved',verdict:'approved',scope:'same',clears:ws.all('approval').map(a=>a.id)})
+  assert.deepEqual(await state(),['approved',false])
+})

@@ -45,7 +45,7 @@ export function screen3d(ws,{ready=()=>{}}={}){
       if(failed.length&&failed.length===found.filter(Boolean).length){note.textContent=failed.join(' ');fill(host,note)}
       else controls(box,found.filter(Boolean).length>1,failed)
       if(sources.some(x=>x?.source.smaller))tools.append(el('p',{class:'fine'},'Teksturene vises i 2048 px her for å spare minne. Originalfilen er uendret.'))
-      ready(box,errors)
+      ready(box,errors,found)
     }catch(e){console.warn(e);if(mine===turn){note.textContent='3D-visningen kunne ikke hentes. Sjekk nettet og prøv igjen.';fill(host,note)}}
   }
   function controls(v,two,failed){
