@@ -1,6 +1,6 @@
 # Nå
 
-Oppdatert 30. desember 2026. Høyst 500 ord. Her står bare det neste økt må vite. Historikken ligger i [DELIVERIES](docs/DELIVERIES.md), og siste utgave av hver modell vises av `npm run brief`.
+Oppdatert 30. desember 2026. Høyst 500 ord. Se [historikk](docs/DELIVERIES.md) og siste modellversjoner med `npm run brief`.
 
 ## Der vi er
 
@@ -9,6 +9,8 @@ Prototypen er fryst. Vi bygger metoden for å lage drager før vi lager mange. F
 Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator. Serpent, Drake og Sprite har én voksen prøve hver. Titan og Strider er referanser.
 
 ## Sist levert
+
+- [Modellgalleri](docs/DEVELOPMENT_CENTER.md#modellgalleri) med Adult på kortet. Vis alle forslag før nye 3D-modeller.
 
 - [Blenderverksted](tools/station/README.md) kjører lokale formprøver. Linux og CPU testet. Prøv START på Windows og sjekk GPU og Codex. Ingen montering eller gjenbruk.
 

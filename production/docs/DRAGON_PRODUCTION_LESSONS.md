@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-30 · Fallgruve · Sammenlign rekkefølgen av håndledd og bakpoter forfra og bakfra. Tell tær, og sammenlign halelengde og høyde på spissen fra begge sider.</summary>
+<p>I første prøve av Ild Baby lå håndleddene på hver sin side av fotlinjen avhengig av synsvinkel. Andre prøve viser dem ytterst fra begge sider. Natur Baby fikk tre synlige tær etter ny tegning. En blindprøve med seks profiler og seks fronter traff alle aldre og typer, men kunne ikke avsløre disse avvikene.</p>
+</details>
+
+<details>
 <summary>2026-12-30 · Virket · Prøv udelte unghorn og behold forgreningen til voksen. Kontroller også hodeandel, bryst og hvilepositur ved samme høyde og ved 65 pikslers bredde.</summary>
 <p>Tre uavhengige AI-kontrollører sorterte de seks reviderte hvilefigurene riktig. To fikk også de gamle og traff like godt. Ingen påvist gevinst i treffprosent. Natur Young og Adult ble fortsatt vurdert som like.</p>
 </details>

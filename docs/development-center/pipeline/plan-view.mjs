@@ -5,7 +5,7 @@ import {judge} from '../labs/versions.mjs'
 import {assetLab} from './model.mjs'
 import {checkedView} from './turnaround.mjs'
 import {matchSheet} from './concept-sheet.mjs'
-import {validHash} from '../workspace.mjs'
+import {adultPortrait,ageGallery,modelPreview,conceptFile} from './plan-gallery.mjs'
 import {looks} from '../production/element-identities.mjs'
 import {ages,title} from './milestones.mjs'
 import {nextStep,answered,scope,label,groups,choices,finishes,reviewedIndex,makePlan,proposalKind,markKind} from './work-plan.mjs'
@@ -23,7 +23,6 @@ const meter=r=>el('div',{class:'pl-meter'},row(el('strong',{},pct(r.percent)),el
 const choice=(key,pairs,current)=>el('select',{'aria-label':key},Object.entries(pairs).map(([v,n])=>el('option',{value:v,selected:v===current},n)))
 const path=(p,id='all')=>'#pipeline/'+p.id+'?plan='+id
 const formError=e=>e?.plain?e.message:'Kunne ikke lagre. Kontroller lagringsplass og prøv igjen.'
-function conceptFile(f){return validHash(f?.hash)&&['png','jpg','jpeg','webp'].includes(f.ext)}
 const fileExt={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}
 const edit=(id,box)=>{box.dataset.edit=id;return box}
 export const percentText=pct
@@ -51,20 +50,19 @@ function directions(p,m){
    look&&link('#elementer/utseende?d='+m.id,'Se elementene'),link('#familier/'+p.id,'Stilark for '+title(p)))
 }
 function card(p,m,index,ws){
- const prop=m.proposals.find(r=>conceptFile(r.file)), palette=looks[m.id]?.palette
+ const view=modelPreview(ws,m)
  const responses=index.notes.get(m.target)?.length||0
  return el('a',{href:path(p,m.id),class:'pl-card','data-model':m.id},
-   el('div',{class:'pl-head'},el('span',{},scope(p,m)),el('b',{},pct(m.percent))),
-   prop&&ws?el('div',{class:'pl-image'},pictureTile(ws,prop)):palette?el('div',{class:'pl-swatch','aria-hidden':true},palette.map(([,v])=>el('i',{style:'background:'+v}))):null,
-   el('strong',{},m.label),el('progress',{value:m.done,max:m.total,'aria-label':'Leverte steg for '+m.label}),
-   el('small',{},count(m)+' steg'),
+   adultPortrait(view,m),
+   el('div',{class:'pl-head'},el('strong',{},m.label),el('b',{},pct(m.percent))),
+   el('progress',{value:m.done,max:m.total,'aria-label':'Leverte steg for '+m.label,title:count(m)+' steg'}),
    el('div',{class:'pl-stages'},m.byAge.map(a=>el('span',{},ages[a.age]+' '+a.done+'/'+a.total))),
    el('small',{},[m.proposals.length?m.proposals.length+' forslag':'Nytt forslag',responses?responses+' svar':''].filter(Boolean).join(' · '),' →'))
 }
-function grid(p,plan,index,ws){
+function grid(p,plan,index,ws,jump){
  const area=el('div',{class:'pl-grid'}),labelEl=el('span',{role:'status'})
  const filter=choice('Vis modellkort',{all:'Alle modeller',base:'Base og boss',types:'Bare typer',missing:'Gjenstår',proposed:'Med forslag',waiting:'Ubesvarte forslag'},'all')
- const search=el('input',{type:'search','aria-label':'Søk etter modell',placeholder:'Søk etter modell'})
+ const search=el('input',{type:'search','aria-label':'Søk etter modell',placeholder:'Søk i kort'})
  function draw(){
    const shown=plan.models.filter(m=>{
      const f=filter.value,q=search.value.trim().toLocaleLowerCase('nb-NO')
@@ -77,7 +75,8 @@ function grid(p,plan,index,ws){
  }
  filter.onchange=search.oninput=draw
  draw()
- return el('div',{},row(el('h2',{},'Modeller'),labelEl),el('div',{class:'pl-tools'},search,filter),area)
+ return el('div',{},el('div',{class:'pl-grid-head'},el('h2',{},'Modeller'),labelEl,
+   jump('Vurdering ↓','.pl-proposals'),jump('Prosess ↓','.pl-process')),el('div',{class:'pl-tools'},search,filter),area)
 }
 function tasksUI(tasks,ctx){
  return el('div',{class:'pl-checks'},tasks.map(task=>{
@@ -163,11 +162,12 @@ function comments(ctx,proposal){
  const rows=ctx.index.notes.get(ctx.target)?.filter(x=>(x.proposal||'')===id)||[]
  return rows.length?fold('Svar · '+rows.length,rows.map(r=>el('div',{},el('small',{},date(r.added),proposal&&(r.proposalUpdated!==proposal.updated||r.sourceHash!==(proposal.file?.hash||''))?' · Tidligere utgave':''),text(r.text))),link('#ideer','Notater og svar')):null
 }
-function proposals(ctx){
- const {p,m,ws,plan,target,request}=ctx,list=(m||plan).proposals
+function proposals(ctx,view){
+ const {m,ws,plan,target,request}=ctx
+ const active=request||view?.r.id
+ const list=(m||plan).proposals.slice().sort((a,b)=>Number(b.id===active)-Number(a.id===active)||b.updated.localeCompare(a.updated))
  return el('div',{class:'pl-proposals'},
-   row(el('h2',{},m?'Modellforslag':'Arkitekturforslag'),el('span',{},list.length)),
-   compose(ctx),el('div',{'data-anchor':target},feedback(ctx),comments(ctx)),
+   row(el('h2',{},'Vurdering'),el('small',{},list.length+' forslag')),
    request&&!list.some(r=>r.id===request)&&text('Dette forslaget er ikke tilgjengelig her. Kontroller synk.'),
    list.map(r=>{
     const media=el('div',{class:'pl-picture'})
@@ -198,13 +198,14 @@ function proposals(ctx){
         }catch(e){if(url)URL.revokeObjectURL(url);open.disabled=false;status.textContent=e.message}
       })
       const status=el('small',{role:'status'})
-      media.append(pictureTile(ws,r),open,status)
+      if(!view||r.id!==view.r.id)media.append(pictureTile(ws,r))
+      media.append(open,status)
     }
     const box=fold(r.title+' · '+(ages[r.age]||'Hele serien')+(answered(ctx.index,r)?' · Besvart':''),el('small',{},date(r.added)),media,r.text&&text(r.text),feedback(ctx,r),comments(ctx,r))
     box.dataset.anchor=r.id
-    box.open=r.id===request||!request&&list.length===1
+    box.open=r.id===active||!active&&list.length===1
     return box
-   }))
+   }),el('div',{'data-anchor':target},feedback(ctx),comments(ctx)),compose(ctx))
 }
 
 function detailsFor(ctx){
@@ -216,28 +217,32 @@ function detailsFor(ctx){
  const next=nextStep(start)
  const first=next&&[next.model!=='all'?label(next.model):'',ages[next.age],next.label].filter(Boolean).join(' · ')
  const go=next&&!m&&next.model!=='all'?link(path(p,next.model),'Åpne '+label(next.model)):null
- const prompt=el('div',{class:'pl-next'},el('small',{},next?'Neste åpne steg':'Planen er dekket'),row(el('strong',{},first||'Alle steg registrert'),go))
- const intro=[head,row(m?jump('Arbeidsplan ↓','.pl-checks'):jump('Modeller ↓','.pl-tools'),jump('Forslag og svar ↓','.pl-proposals')),prompt,directions(p,m)]
+ const complete=plan.models.filter(item=>modelPreview(ctx.ws,item)?.complete).length
+ const prompt=el('div',{class:'pl-next'},
+    el('strong',{},complete+' av '+plan.models.length+' kort har bilder for alle aldre'),
+    text('Se gjennom forslagene for alle arkitekturer før nye 3D-modeller.'),
+    el('small',{},next?'Første åpne produksjonssteg':'Planen er dekket'),row(el('strong',{},first||'Alle steg registrert'),go))
+ const process=(...nodes)=>el('div',{class:'pl-process'},el('h2',{},'Prosess'),prompt,...nodes,explain())
  if(m){
-   const look=looks[m.id]
-   return [...intro,look&&el('div',{class:'pl-effect'},el('strong',{},'Effektidé'),text(look.effect)),
-     plan.proposals.length>0&&link(path(p),'Se også arkitekturforslagene for '+title(p)),
-     proposals(ctx),el('h2',{},'Arbeidsplan'),tasksUI([m.tasks[0]],ctx),
+   const chosen=ctx.request?{...m,proposals:m.proposals.filter(r=>r.id===ctx.request)}:m
+   const view=modelPreview(ctx.ws,chosen)
+   return [head,ageGallery(ctx,view),proposals(ctx,view),
+     process(directions(p,m),tasksUI([m.tasks[0]],ctx),
      ...m.byAge.slice().reverse().map(({age,items,file,total,done})=>{
        const box=fold(ages[age]+' · '+done+' av '+total,
          text(p.views[age]),m.id==='base'&&link('#pipeline/'+p.id+'?age='+age,file?'Vis '+file.label:'Se alder og referanser'),
          file&&text(file.clips+' registrerte klipp'),tasksUI(items,ctx))
        box.open=age==='adult';box.dataset.anchor=age
        return box
-     }),explain()]
+     }),plan.proposals.length>0&&link(path(p),'Se også arkitekturforslagene for '+title(p)))]
  }
  const lanes=el('div',{class:'pl-goals'},plan.breakdown.map(g=>el('div',{},row(el('span',{},g.label),el('b',{},count(g)+' · '+(g.total-g.done)+' igjen')),el('progress',{max:g.total,value:g.done,'aria-label':g.label}))))
- return [...intro,el('h2',{},'Fremdrift per område'),lanes,explain(),
+ return [head,grid(p,plan,ctx.index,ctx.ws,jump),proposals(ctx),
+   process(fold('Fremdrift per område',lanes),directions(p),
    p.id==='mech'?text('20 unike voksenmodeller. Én base, 18 typer og én boss.'):fold('Seks foreslåtte formfamilier',
      text('Base og 18 typer har tre aldre. Bossen har bare Adult. Grupperingen er foreløpig. En delt form gir ingen automatisk fremdrift.'),
      groups.map(([title,...ids])=>text(title+' · '+ids.map(label).join(', ')))),
-   proposals(ctx),fold('Utstyr for arkitekturen',text('Prøv et lite smykke og et enkelt plagg. Sjekk klaring ved hals, vinger og ledd i alle aktuelle aldre.'),tasksUI(plan.gear,ctx)),
-   grid(p,plan,ctx.index,ctx.ws)]
+   fold('Utstyr for arkitekturen',text('Prøv et lite smykke og et enkelt plagg. Sjekk klaring ved hals, vinger og ledd i alle aktuelle aldre.'),tasksUI(plan.gear,ctx)))]
 }
 function explain(){
  return fold('Slik måles fremdriften',text('Alle steg teller likt. Ett konseptark per kort, deretter seks steg per alder. Trinkets og enkel bekledning telles én gang per arkitektur.'),
@@ -285,7 +290,7 @@ export function workPage(p,id,request,catalogue){
    void draw(request).catch(()=>{notice.textContent='Fikk ikke åpnet planen. Last inn siden på nytt.'})
    let fingerprint=''
    function watch(){
-     const next=JSON.stringify([...ws.all('config'),...ws.all('thought')].filter(r=>r.target?.startsWith?.('plan-'+p.id+'-')||r.id.startsWith('plan-'+p.id+'-')).map(r=>[r.id,r.updated]))
+     const next=JSON.stringify([...ws.all('config'),...ws.all('thought'),...ws.all('version',v=>v.kind==='turnaround'&&v.arch===p.id)].filter(r=>r.kind==='turnaround'||r.target?.startsWith?.('plan-'+p.id+'-')||r.id.startsWith('plan-'+p.id+'-')).map(r=>[r.id,r.updated]))
      if(fingerprint&&fingerprint!==next&&!closed){
        if(dirty.size||area.contains(document.activeElement))notice.textContent='Endringer er mottatt. Fullfør eller lagre før du åpner planen på nytt.'
        else draw()

@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Alle forslag før 3D · 30. desember 2026
+
+Eieren vil se forslag til alle typer i alle ti arkitekturer før arbeidet med nye 3D-modeller. Vis Adult på modellkortet og hele aldersrekken ved åpning. Mech og boss har bare Adult. Vurdering og prosess skal stå hver for seg under bildene. Forslag teller ikke som ferdige produksjonssteg. Godkjenning av en tegning, tillatelse til fire vinkler og et eventuelt senere kjøp avgjøres hver for seg.
+
 ## Dev Studio, runde 3 · 30. desember 2026
 
 Eieren ba om runde 3 og en produksjonsplan per arkitektur med fremdrift, modellkort, fleksible teksturer, effekter, utstyr og forslag med egne svar. Mech skal ha 20 unike voksenmodeller. Runde 3 erstatter stoppunktet etter runde 2. Egen nettadresse er fortsatt uavklart.
