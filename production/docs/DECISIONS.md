@@ -2,6 +2,14 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Dev Studio, runde 2 · 30. desember 2026
+
+Eieren godkjente runde 2 og avgrenset den til denne runden. Varsle bare når eieren må svare. Det skal være stille kl. 22–07 i Oslo. Be om egen beslutning før S9. Behold grener og eldre notater. Ingen prøvedeler på en modell som mangler et uttrykkelig ja for den aktuelle versjonen.
+
+Et ja til å fortsette på samme modell gir ikke tillatelse til gjenbruk. Gjenbruk krever et separat valg for samme fil og versjon. Bekreftet forståelse, oppdragskort og sitater fra chat gir ingen tillatelse til modellbruk eller kjøp.
+
+ChatGPT valgte egne svarfiler og et eget oppdragskort per bestilling. Eksisterende svar og originalnotater beholdes. GitHub lager en kontrollert privat kopi hver søndag. En separat planlagt overføring bruker eierens eksisterende Drive-tilkobling. Offentlig main er vernet. GitHub avviste vern av privat main på nåværende abonnement. Ingen endring i abonnement eller tilgang.
+
 ## Dev Studio, runde 1 · 30. desember 2026
 
 Eieren godkjente runde 1 fra gjennomgangen av Dev Studio og ba Claude bygge den og slå den sammen. Runden gjelder riktig status, hele drager på lys himmel, raskere åpning, tester og orden i felles notater. Den endrer ingen eiersvar, modeller eller spilldata. Runde 2 og 3 er ikke godkjent.

@@ -4,6 +4,7 @@ Hentet ordrett fra NOW.md 30. desember 2026, da den ble kortet ned. Nyeste førs
 
 ## Levert
 
+- **Dev Studio, runde 2** 30. desember. Felles venteliste, avgrensede eiersvar, private oppdrag, varsler, konfliktvalg, Mine drager og første verifiserte Drive-kopi. Se [resultat og åpne punkter](DEVELOPMENT_CENTER.md#runde-2--30-desember-2026). Privat grenvern mangler.
 - **Dev Studio, runde 1** 30. desember. Se [Development Center](DEVELOPMENT_CENTER.md#runde-1--30-desember-2026).
 - [Sprite Adult B](../../docs/development-center/#pipeline/sprite?age=adult) har elleve klipp. Blikk, blunk og roligere glideflukt ligger i Studio. Bruk «Test og vurder» for original B. Sjekk eksakt eiersvar før deler. Fysisk telefon gjenstår. Fullfør Adult før Young, så Baby.
 - [Voksen Drake · Rav](DRAKE_ADULT.md) har [elleve klipp i Bevegelse 5](../../docs/development-center/#pipeline/drake?age=adult), v2 i registeret. Prøv oppbremsing, vending og hornutfall. Sammenlign med 4. Sjekk eget svar per fil. Telefon, Baby og Young gjenstår. Ingen ny bestilling.

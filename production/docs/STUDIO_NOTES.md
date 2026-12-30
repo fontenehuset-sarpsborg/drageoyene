@@ -2,7 +2,7 @@
 
 Oppdater den private arbeidskopien av `dragon-isles-references` og sett `DRAGON_ISLES_REFERENCES` til roten av den. Kjør `npm run brief` i `production`. Se også `pending` i den private `design/QUEUE.json`. `confirmed` viser tidligere bekreftet forståelse. Notatene gir ingen fullmakt til å bygge eller godkjenne noe.
 
-1. Les aktuell `workspace/thought/<id>.json`. Kontroller at typen er `thought`, at status er `queued` og at `updated` og filavtrykk stemmer med køen. Hopp over slettede og endrede poster. Les også svar til akkurat denne revisjonen i `workspace/reply/` før du svarer.
+1. Les aktuell `workspace/thought/<id>.json`. Kontroller at typen er `thought`, at status er `queued` og at filsti og `updated` stemmer med køen. Hopp over slettede og endrede poster. Les også svar til akkurat denne revisjonen i `workspace/reply/` før du svarer.
 2. Kjør én av kommandoene nedenfor fra `production`. Sett variablene til ID og tidspunkt for posten du leste. Bruk ditt eget agentnavn, `Claude`, `ChatGPT` eller `Codex`. Kopier `updated` nøyaktig fra filen du leste.
 3. Kontroller den private hovedgrenen igjen før du deler. Hvis kilden er endret, les på nytt. Del bare den nye filen som verktøyet viser i `workspace/reply/`. Behold svarene som allerede finnes. La original, historikk og køfil ligge urørt. Studio fornyer køen ved neste synkronisering.
 
@@ -16,6 +16,14 @@ node tools/reply.ts Claude "$id" "$updated" ready "$version"
 Uten ekstra valg kvitterer du bare for at du har lest. `review` tar en kort norsk tolkning fra standard inn. Bruk `question` for ett konkret spørsmål ved tvil. Begge tar inntil 4000 tegn og avviser for lange svar. Hold tekstfilene private. Du kan legge til emnestier etter `review` eller `question`, for eksempel `gameplay/resources`. Bruk små engelske bokstaver, tall eller bindestrek med høyst seks undernivåer.
 
 Bruk `ready` først når en ny modellfil for samme modell er levert i den private mappen. Oppgi ID-en fra det nye versjonskortet. Studio kontrollerer versjoner og filer før lenken vises. En kvittering, en tolkning eller en melding om ny versjon gir ingen modellgodkjenning.
+
+## Oppdrag og svar siden sist
+
+Bruk et oppdatert privat arbeidsområde. Uten lokal kopi, les aktuelle filer fra den private hovedgrenen med GitHub-tilkoblingen. Se `workspace/assignment/` for oppdrag og `workspace/approval/` og `workspace/thought/` for svar. Kontroller `workspace/reply/` for samme ID og `sourceUpdated`. Bare gjeldende revisjon teller. Å åpne listen gir aldri automatisk lesekvittering. Bruk kommandoen over når du faktisk har lest. Svarfilen skal deles i det private repoet før Studio kan vise kvitteringen.
+
+Et oppdrag har eierens tekst i `text`, mål i `goal`, status i `state`, ansvarlig i `assignee`, forsøk i `attempts`, versjon i `version` og prisgrense i `priceLimit`. Null i prisgrense betyr ingen kjøp. Oppdater bare arbeidet du har tatt, med siste private filversjon som grunnlag. Før hvert forsøk med resultat og bevis. Bruk `done` eller `closed` når det er avsluttet. Kontroller alltid kilden og eierens fullmakt før oppstart.
+
+Når eieren faktisk bestiller noe i chat, kan du lagre de nøyaktige ordene med `node tools/from-chat.ts <unik-id> < privat-sitat.txt` i production. Bruk bare den aktuelle bestillingen. Del den nye filen i den private mappen. Ikke legg sitatfilen i det offentlige repoet. En tolkning er aldri et sitat. Verktøyet lager ingen modellgodkjenning og kan ikke lese chathistorikk på egen hånd.
 
 Oppdrag kan vise anslag med `--step "[2/5] Tester synkronisering"` i agent-status.mjs. Bruk faktiske milepæler. Uten teller vises kun rapportert status og klokkeslett. Se også [valgfrie pushvarsler](STUDIO_PUSH.md).
 
