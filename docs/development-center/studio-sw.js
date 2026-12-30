@@ -20,14 +20,15 @@ self.addEventListener('fetch',event=>{
 // Only fixed labels and destinations are allowed on a lock screen.
 self.addEventListener('push',event=>{
   const kind=event.data?.text()
-  const body=kind==='model'?'En modell er klar til vurdering.':kind==='test'?'Pushvarsler er aktivert.':kind==='ideas'?'Du har fått svar på en kommentar.':kind==='failed'?'Et oppdrag trenger oppfølging.':kind==='done'?'Et oppdrag er fullført.':'Ny aktivitet i Dev Studio.'
+  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',hour:'2-digit',hourCycle:'h23'}).format(new Date()))
+  if(hour<7||hour>=22||!['ideas','owner','model','delivery'].includes(kind))return
   event.waitUntil(self.registration.showNotification('Dragon Isles Dev Studio',{
-    body,icon:new URL('icons/studio-192.png',scope).href,data:{ideas:kind==='ideas',model:kind==='model'}
+    body:'Noe venter på svaret ditt.',tag:'studio-review',icon:new URL('icons/studio-192.png',scope).href
   }))
 })
 self.addEventListener('notificationclick',event=>{
   event.notification.close()
-  const url=new URL(event.notification.data?.ideas?'#ideer?vis=svar':event.notification.data?.model?'#vurdering':'#oversikt',scope)
+  const url=new URL('#nytt?venter',scope)
   event.waitUntil((async()=>{
     const tabs=await self.clients.matchAll({type:'window'})
     const tab=tabs.find(t=>t.url===url.href)
