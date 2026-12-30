@@ -1,6 +1,7 @@
 import {glyph,names as iconNames} from './icons.mjs'
 import {el,fill,head,state} from './ui.mjs'
 import {auto,shareInfo,studio,connection} from './studio.mjs'
+import {queueStatus} from './replies.mjs'
 import {foreground} from './live.mjs'
 import {agentRecords} from './inbox.mjs'
 import {view,stateName,teams,front,since} from './office/status.mjs'
@@ -89,7 +90,7 @@ function sourcePath(r){
 function origin(context){
   const [path,query]=location.hash.slice(1).split('?')
   const saved=new URLSearchParams()
-  for(const [k,v] of new URLSearchParams(query))if(['modell','niva','del','art','angrep','alder','mot'].includes(k))saved.set(k,v)
+  for(const [k,v] of new URLSearchParams(query))if(['modell','v','niva','del','art','angrep','alder','mot'].includes(k))saved.set(k,v)
   return isTopic(context)?'ideer/'+context:(path||'oversikt')+(saved.size?'?'+saved:'')
 }
 function watchNotes(ws,draw){
@@ -100,7 +101,7 @@ function watchNotes(ws,draw){
 }
 function shareLine(ws,r){
   const info=shareInfo(ws,r)
-  return row(fine(info.label),!info.known&&link('lagring?koble','Koble til'))
+  return row(fine(queueStatus(ws,r,info)),!info.known&&link('lagring?koble','Koble til'))
 }
 function focusThought(box,id){
   if(!id)return
@@ -118,7 +119,7 @@ function receipt(ws){
     const r=last&&ws.get(last)
     if(!r)return
     const f=destination(r)
-    fill(box,el('strong',{},'Lagret i '+filters[f]),shareLine(ws,r),link(targetLink(toFilter(f),r.id),'Vis kommentar ›'))
+    fill(box,el('strong',{},f==='ko'&&!shareInfo(ws,r).shared?'Lagret på enheten':'Lagret i '+filters[f]),shareLine(ws,r),link(targetLink(toFilter(f),r.id),'Vis kommentar ›'))
   }
   box.show=r=>{
     last=r.id;box.refresh()
@@ -155,7 +156,8 @@ function editor(ws,context,name,old,show,close){
   const commit=button(old?'Lagre endring':'Lagre',()=>save(check.checked)())
   commit.setAttribute('aria-label',commit.textContent+' · '+name)
   const box=el('div',{class:'idea-edit'},el('strong',{},name),input,
-    reply?row(button(action+' og be om ny tolkning',save(true)),button('Lagre som notat',save(false))):row(el('label',{},check,isTopic(context)?'Klar for gjennomgang':'Be AI tolke'),commit),
+    reply?row(button(action+' og be om ny tolkning',save(true)),button('Lagre som notat',save(false))):[row(el('label',{},check,isTopic(context)?'Klar for gjennomgang':'Be AI tolke'),commit,button('Send til AI',save(true))),
+      fine('Send til AI legger notatet i den private køen for neste AI-økt.')],
     old&&button('Avbryt',()=>{drafts.delete(key);close()}),status)
   return box
 }

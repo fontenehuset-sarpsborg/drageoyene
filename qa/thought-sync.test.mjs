@@ -271,3 +271,50 @@ test('Sharing says «Delt» only when it was checked a moment ago and nothing wa
   assert.equal(shareState({...ok,state:'failed',code:0,waiting:1}).small,'1 venter')
   assert.match(shareState({...ok,waiting:1}).text,/^1 endring venter/);assert.match(shareState({...ok,waiting:2}).text,/^2 endringer venter/)
 })
+
+test('a receipt belongs to exactly one queued revision and never replaces the owner’s text',async()=>{
+  const ws=await openWorkspace(memoryDriver()),hub=fixture(),r=await idea(ws,'Endre vingene')
+  await sync(ws,hub)
+  const msg={type:'reply',id:'reply-reading',thought:r.id,sourceUpdated:r.updated,state:'read',by:'Claude'}
+  hub.files().set(recordPath(msg),{content:JSON.stringify({...msg,updated:r.updated}),sha:'fixture-reading'})
+  await sync(ws,hub)
+  assert.equal(ws.get(msg.id)?.state,'read')
+  assert.equal(ws.get(r.id).text,r.text)
+  assert.equal(queue(hub.files()).pending[0].updated,r.updated)
+  const {replyFor}=await import('../docs/development-center/replies.mjs')
+  assert.equal(replyFor(ws,r)?.by,'Claude')
+  const changed=await ws.edit(r.id,{text:'Endre halen'})
+  await sync(ws,hub)
+  assert.equal(replyFor(ws,changed),null)
+  for(const patch of [{by:''},{state:'review'},{state:'question'},{state:'ready'},{state:'broken'},{sourceUpdated:'wrong'}]){
+    const {id,...rest}=msg
+    await assert.rejects(ws.save('reply',{...rest,...patch}))
+  }
+})
+
+test('ready requires a newer, different, shared file of the requested model',async()=>{
+  const {replyFor}=await import('../docs/development-center/replies.mjs')
+  const ws=await openWorkspace(memoryDriver()),repo='test/refs'
+  const shared=async(type,data)=>{
+    const record=await ws.save(type,data)
+    await ws.sent(record,'fixture-'+record.id,repo)
+    return record
+  }
+  const asset=await shared('asset',{title:'Drage'})
+  const version=(hash,patch={})=>shared('version',{lab:'assets',asset:asset.id,category:'other',files:[{hash,role:'model',ext:'glb',bytes:5}],...patch})
+  const a='a'.repeat(64),b='b'.repeat(64),old=await version(a)
+  const request=await shared('thought',{context:'modell/'+asset.id,state:'queued',asset:asset.id,version:old.id,sha256:a,text:'Vinge'})
+  const reply={thought:request.id,sourceUpdated:request.updated,by:'Claude',state:'ready'}
+  const files=new Set(['files/'+b+'.glb','files/'+a+'.glb']),ready=()=>replyFor(ws,request,files)?.version
+  const added=new Date(Date.parse(request.updated)+1).toISOString()
+  for(const v of [old,await version(b,{added:old.added}),await version(a,{added}),await version(b,{added,asset:'asset-other'}),await version(b,{added,kind:'turnaround'})]){
+    await shared('reply',{...reply,version:v.id})
+    assert.equal(ready(),undefined)
+  }
+  const next=await version(b,{added})
+  const ack=await shared('reply',{...reply,version:next.id})
+  assert.equal(replyFor(ws,request,new Set()),null)
+  assert.equal(ready(),next.id)
+  await ws.sent(ack,'other','other/repo')
+  assert.equal(ready(),undefined)
+})
