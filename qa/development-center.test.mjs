@@ -47,14 +47,17 @@ test('Parts and buildings cover the shipped rigs without empty or unnamed entrie
 })
 const dir=new URL('docs/development-center/',root)
 const page=readdirSync(dir,{recursive:true}).map(f=>String(f).replaceAll('\\','/')).filter(f=>/\.(mjs|html|css)$/.test(f)&&!/^build|fight\.mjs$/.test(f))
-test('Everything opens inside the portal and the game save is left alone',()=>{
+test('Only GitHub device approval opens outside Studio and the game save is left alone',()=>{
   assert.ok(page.length>20)
   for(const name of page){
     const code=readFileSync(new URL(name,dir),'utf8')
     assert.doesNotMatch(code,/vindfarerne|windfarers-|innerHTML|WebSocket|XMLHttpRequest/,name)
     if(name!=='live.mjs')assert.doesNotMatch(code,/serviceWorker/,name)
     else assert.match(code,/scope:new URL\('\.\/',import\.meta\.url\)\.pathname/,name)
-    if(!/combat.index/.test(name))assert.doesNotMatch(code,/(src|href)(=|:)\s*["'`]https?:|url\(["']?https?:/,name)
+    const consent="href:'https://github.com/login/device',target:'_blank',rel:'noopener noreferrer',referrerpolicy:'no-referrer'"
+    if(name==='device-panel.mjs')assert.ok(code.includes(consent))
+    const internal=name==='device-panel.mjs'?code.replace(consent,''):code
+    if(!/combat.index/.test(name))assert.doesNotMatch(internal,/(src|href)(=|:)\s*["'`]https?:|url\(["']?https?:/,name)
     // Only sync, log and the exact read-only public datafeed call GitHub.
     if(name==='capabilities.mjs'){
       const feed='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/contents/production/knowledge/capabilities.json?ref=capabilities-feed'

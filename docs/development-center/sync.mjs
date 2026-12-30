@@ -28,14 +28,19 @@ export function github(repo,key,request=(...a)=>fetch(...a),{sleep=pause,patienc
   if(!/^\w[\w.-]*\/\w[\w.-]*$/.test(repo))throw Error('Skriv navnet som eier/mappe.')
   const root='https://api.github.com/repos/'+repo
   async function call(path,method='GET',body,raw){
+    let refused
     for(let turn=0;;turn++){
+      const app=typeof key==='function'
+      const access=app?await key(repo,refused):key
       let r
-      try{r=await request(root+path,{method,cache:'no-store',headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',Authorization:'Bearer '+key,'X-GitHub-Api-Version':'2022-11-28'},...(body?{body:JSON.stringify(body)}:{})})}
+      try{r=await request(root+path,{method,cache:'no-store',...(app?{redirect:'error'}:{}),headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',Authorization:'Bearer '+access,'X-GitHub-Api-Version':'2022-11-28'},...(body?{body:JSON.stringify(body)}:{})})}
       catch{throw Error('Fikk ikke kontakt med GitHub. Sjekk nettet. Det som er sendt, er trygt.')}
       if(r.ok)return raw?r.blob():r.json()
+      if(app&&method==='GET'&&r.status===401&&!refused){refused=access;continue}
       const wait=await delay(r)
       if(wait!=null&&wait<=patience&&turn<3){await sleep(wait*1000);continue}
       if(wait!=null)throw Object.assign(Error('GitHub ber oss vente. Prøv igjen om '+Math.ceil(wait/60)+(wait>60?' minutter.':' minutt.')+' Det som er sendt, er trygt.'),{status:r.status,wait})
+      if(app&&words[r.status])throw Object.assign(Error('Sjekk GitHub-tilgangen i Lagring.'),{status:r.status})
       throw Object.assign(Error(words[r.status]||'GitHub svarte med feil '+r.status+'. Prøv igjen om litt.'),{status:r.status})
     }
   }

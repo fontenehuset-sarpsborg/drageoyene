@@ -1,0 +1,1 @@
+- [GitHub App i Studio](STUDIO_GITHUB_APP.md) 30. desember. Pilot for automatisk innlogging etter én godkjenning. Reell innlogging og fysisk telefon gjenstår.

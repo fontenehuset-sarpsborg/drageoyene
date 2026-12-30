@@ -9,6 +9,7 @@ Hentet ordrett fra NOW.md 30. desember 2026, da den ble kortet ned. Nyeste førs
 - [Sveip i Asset Pipeline](DEVELOPMENT_CENTER.md#sveip) 30. desember. Velg, begrunn og angre per bildeforslag.
 - [Sveip per alder](DEVELOPMENT_CENTER.md#sveip) 30. desember. Baby, Young og Adult får egne valg, grunner og kommentarer.
 - [Dev Studio, runde 3](DEVELOPMENT_CENTER.md) 30. desember. Se produksjonsplan, modellkort og fremdrift per arkitektur. Mech har kun voksne modeller.
+- [GitHub App i Studio](STUDIO_GITHUB_APP.md) 30. desember. Pilot for automatisk innlogging etter én godkjenning. Reell innlogging og fysisk telefon gjenstår.
 - [Modellgalleri](DEVELOPMENT_CENTER.md#modellgalleri) 30. desember. Velg arkitektur og åpne et Adult-kort for å se alle aldre, vurdere forslaget og sjekke produksjonssteg.
 - [Kveldslab](KVELDSLAB.md) 30. desember. Test avl, modellidéer, bevegelse og prosjektkontroll på mobil under Mer.
 <!-- deliveries:end -->
