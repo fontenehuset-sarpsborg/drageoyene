@@ -232,6 +232,17 @@
       "source": "https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/surface_deform.html",
       "why": "Blenders Surface Deform kan la en separat del følge en deformert kroppsoverflate, med påvirkningen avgrenset til en toppunktgruppe. Det gir en Blender-referanse for å vurdere om dagens beinvekter holder mankeroten inntil halsen.",
       "proposal": "Bruk en kopi av én original Classic-manke. Bind bare mankeroten til den riggede halsen med Surface Deform. Sammenlign med dagens beinvekter i hvile og ved full nakkebøy. Se etter glippe, gjennomskjæring og endret silhuett. Bruk resultatet som referanse i Blender."
+    },
+    {
+      "id": "blender-vinge-n-gon",
+      "date": "2026-12-30",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Blender og topologi",
+      "title": "Sjekk skjeve flater i vingemembranen før GLB-eksport",
+      "source": "https://docs.blender.org/manual/en/latest/modeling/meshes/mesh_analysis.html",
+      "why": "Mesh Analysis kan markere flater som ikke er plane. Flater med flere enn fire hjørner er særlig relevante fordi trianguleringen kan påvirke skyggen og formen i eksportert GLB.",
+      "proposal": "Bruk en kopi av én original Classic-vinge. Hvis membranen har store flater med flere enn fire hjørner, finn de skjeve med Mesh Analysis → Distortion. Trianguler bare én markert flate på kopien og sammenlign skygge, silhuett og deformasjon i GLB med samme kamera i hvile og ved full strekk."
     }
   ],
   "tools": [
