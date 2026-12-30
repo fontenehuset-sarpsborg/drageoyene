@@ -210,6 +210,17 @@
       "source": "https://playwright.dev/docs/clock",
       "why": "Playwright kan styre nettleserens klokke og timere sammen. Det gjør det mulig å gjenta overgangen fra venting til klar ved samme tidspunkt uten å vente 30 minutter.",
       "proposal": "Hvis Playwright allerede er tilgjengelig, bruk ett testegg med kjent sluttid. Sjekk at klekking er sperret ett sekund før fristen og tilgjengelig ved fristen. Hvis serveren avgjør når egget er klart, bruk et lokalt testoppsett for serversvaret."
+    },
+    {
+      "id": "codex-test-skill-utlosere",
+      "date": "2026-12-30",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Codex og Agent Skills",
+      "title": "Prøv kortere beskrivelser for produksjonsferdigheter",
+      "source": "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra",
+      "why": "OpenAI beskriver at Codex kan forkorte beskrivelser når mange ferdigheter er tilgjengelige. Korte, presise beskrivelser med tydelige utløsere kan gjøre det lettere å velge riktig sjekkliste for Dragon Isles.",
+      "proposal": "Hvis eksportkontrollen allerede har en ferdighet, sammenlign dagens beskrivelse med en kortere variant i en isolert kopi. Kjør tre par med oppgaver i ferske Codex-økter: GLB-eksport, riggkontroll og en ren Studio-tekstendring. Tell riktige valg og unødvendig innlasting."
     }
   ],
   "tools": [
