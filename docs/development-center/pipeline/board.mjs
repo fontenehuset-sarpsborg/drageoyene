@@ -7,6 +7,7 @@ import {proof,reportOf,testLabels,versions} from './classic-proof.mjs'
 import {auto,phoneResult,studio} from '../studio.mjs'
 import {makePlan,planIndex} from './work-plan.mjs'
 import {workPage,totals,percentText,planShortcut} from './plan-view.mjs'
+import {swipePage} from './swipe.mjs'
 import {preview,coverFor} from './stage.mjs'
 import {modelPicture} from './pictures.mjs'
 
@@ -134,8 +135,9 @@ function timeline(r){
 }
 export function board(p,age,home=false){
   if(!document.querySelector('link[data-pipeline]'))document.head.append(el('link',{rel:'stylesheet','data-pipeline':'',href:new URL('./board.css',import.meta.url).href}))
-  const request=readCatalogue({fallback:true}).catch(()=>null)
   const query=new URLSearchParams(location.hash.split('?')[1])
+  if(!home&&query.has('sveip'))return swipePage(p)
+  const request=readCatalogue({fallback:true}).catch(()=>null)
   if(p&&query.has('plan'))return workPage(p,query.get('plan'),query.get('forslag'),request)
   let ws
   const summary=el('div',{class:'ap-summary'})
@@ -204,6 +206,7 @@ export function board(p,age,home=false){
   if(home)return [el('div',{class:'ap studio-overview'},hero,summary,area)]
   return [el('div',{class:'ap'},
     el('div',{class:'ap-title'},el('h1',{},'Asset Pipeline'),el('button',{type:'button',class:'ap-jump',onclick:()=>{const h=document.getElementById('ap-library');h?.focus();h?.scrollIntoView({block:'start'})}},'Bibliotek ↓')),
+    el('a',{class:'sw-start',href:'#pipeline?sveip'},'Sveip gjennom forslagene →'),
     summary,el('p',{class:'ap-muted'},'Velg et kort for å se modellene eller en alder for å se grunnmodellen. Prosenten viser andelen leverte steg.'),
     el('div',{class:'pl-nav'},el('a',{href:'#familier'},'Stilark'),el('a',{href:'#factory'},'Dragon Factory'),el('a',{href:'#playground'},'Playground')),area,
     el('details',{class:'ap-more'},el('summary',{},'Hva kreves for 100 %?'),

@@ -6,6 +6,7 @@ import {assetLab} from './model.mjs'
 import {checkedView} from './turnaround.mjs'
 import {matchSheet} from './concept-sheet.mjs'
 import {adultPortrait,ageGallery,modelPreview,conceptFile} from './plan-gallery.mjs'
+import {matches,summary as swipeSummary,votes} from './swipe-data.mjs'
 import {looks} from '../production/element-identities.mjs'
 import {ages,title} from './milestones.mjs'
 import {nextStep,answered,scope,label,groups,choices,finishes,reviewedIndex,makePlan,proposalKind,markKind} from './work-plan.mjs'
@@ -201,7 +202,9 @@ function proposals(ctx,view){
       if(!view||r.id!==view.r.id)media.append(pictureTile(ws,r))
       media.append(open,status)
     }
-    const box=fold(r.title+' · '+(ages[r.age]||'Hele serien')+(answered(ctx.index,r)?' · Besvart':''),el('small',{},date(r.added)),media,r.text&&text(r.text),feedback(ctx,r),comments(ctx,r))
+    const swipe=ws.all('config',x=>matches(x,r)&&Object.hasOwn(votes,x.vote))[0]
+    const box=fold(r.title+' · '+(ages[r.age]||'Hele serien')+(answered(ctx.index,r)?' · Besvart':''),el('small',{},date(r.added)),media,
+      swipe&&text('Sveip · '+swipeSummary(swipe)),r.text&&text(r.text),feedback(ctx,r),comments(ctx,r))
     box.dataset.anchor=r.id
     box.open=r.id===active||!active&&list.length===1
     return box
@@ -237,7 +240,7 @@ function detailsFor(ctx){
      }),plan.proposals.length>0&&link(path(p),'Se også arkitekturforslagene for '+title(p)))]
  }
  const lanes=el('div',{class:'pl-goals'},plan.breakdown.map(g=>el('div',{},row(el('span',{},g.label),el('b',{},count(g)+' · '+(g.total-g.done)+' igjen')),el('progress',{max:g.total,value:g.done,'aria-label':g.label}))))
- return [head,grid(p,plan,ctx.index,ctx.ws,jump),proposals(ctx),
+ return [head,el('a',{class:'sw-start',href:'#pipeline/'+p.id+'?sveip'},'Sveip gjennom '+title(p)+' →'),grid(p,plan,ctx.index,ctx.ws,jump),proposals(ctx),
    process(fold('Fremdrift per område',lanes),directions(p),
    p.id==='mech'?text('20 unike voksenmodeller. Én base, 18 typer og én boss.'):fold('Seks foreslåtte formfamilier',
      text('Base og 18 typer har tre aldre. Bossen har bare Adult. Grupperingen er foreløpig. En delt form gir ingen automatisk fremdrift.'),

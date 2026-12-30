@@ -1,5 +1,13 @@
 # Development Center 2.2
 
+## Sveip
+
+Velg [Sveip gjennom forslagene](../../docs/development-center/#pipeline?sveip) under Drager, eller start fra én arkitektur. Kortene hentes fra den private samlingen. Velg Studio, Stilprøver eller Tidligere utkast for å avgrense køen. Trykk på en alder for å se den, eller på bildet for å se hele arket.
+
+Sveip mot høyre for Liker. Sveip mot venstre for Tegn om. Kryss av for Stil, Kjedelig, For mye eller For realistisk. Flere valg er mulig, og alle er frivillige. «Senere» utsetter kortet. Angre siste valg i økten eller endre tidligere svar under Mine valg. Valget gjelder hele kortet.
+
+Valgene lagres privat i arbeidsområdet som `studio-swipe-v1`, knyttet til forslag, versjon og bildeavtrykk. Ekstra skisser av typen `studio-swatch-v1` ligger bare i sveipekøen. Godkjenninger, oppdrag og produksjonsprosent er uendret.
+
 ## Modellgalleri
 
 Åpne en arkitektur og velg en modell. Hvert av de 20 kortene har plass til ett voksenbilde. Velg et kort for å se Baby, Young og Adult, eller bare Adult for Mech og boss. Trykk på en alder for større bilde. Fire vinkler åpnes fra alderen når det finnes et eget sett for den.
