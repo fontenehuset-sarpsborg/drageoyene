@@ -1,6 +1,7 @@
 // One card per design. A shared family is a design hypothesis, never a delivered file.
 import {ids,name} from '../production/element-balance.mjs'
 import {families,forStage} from './milestones.mjs'
+import {sheetDecision} from './concept-sheet.mjs'
 import {validId} from '../workspace.mjs'
 
 export const groups=[
@@ -34,11 +35,21 @@ export function planIndex(ws){
   }
   return {marks,proposals,notes}
 }
+export async function reviewedIndex(ws){
+  const index=planIndex(ws)
+  index.decisions=new Map()
+  await Promise.all([...index.proposals.values()].flat().filter(r=>r.sheetVersion).map(async r=>{
+    const decision=await sheetDecision(ws,r)
+    if(decision)index.decisions.set(r.id,decision)
+  }))
+  return index
+}
 export function answered(index,r){
+  if(r.sheetVersion)return ['approved','deferred','rejected'].includes(index.decisions?.get(r.id)?.status)
   return index.notes.get(r.target)?.some(n=>n.proposal===r.id&&n.proposalUpdated===r.updated&&n.sourceHash===(r.file?.hash||''))||false
 }
-export function waitingProposals(ws){
-  const index=planIndex(ws)
+export async function waitingProposals(ws){
+  const index=await reviewedIndex(ws)
   return [...index.proposals.values()].flat().filter(r=>!answered(index,r)).sort((a,b)=>b.added.localeCompare(a.added))
 }
 export function nextStep(plan){

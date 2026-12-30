@@ -5,6 +5,11 @@
 Oppdater [erfaringsloggen](../knowledge/lessons.json) og kjør `npm run skills -- --write` i `production`. Denne siden bygges på nytt.
 
 <details>
+<summary>2026-12-30 · Virket · Prøv udelte unghorn og behold forgreningen til voksen. Kontroller også hodeandel, bryst og hvilepositur ved samme høyde og ved 65 pikslers bredde.</summary>
+<p>Tre uavhengige AI-kontrollører sorterte de seks reviderte hvilefigurene riktig. To fikk også de gamle og traff like godt. Ingen påvist gevinst i treffprosent. Natur Young og Adult ble fortsatt vurdert som like.</p>
+</details>
+
+<details>
 <summary>2026-12-29 · Virket · Kontroller nedre vingeflik mot låret både i svev og under slag. Mål hvilefeil for seg. La fliken følge brystfestet med et mindre utslag og kontroller så ytterkanten i den eksporterte filen.</summary>
 <p>Sprite Adult B. Første prøve ga 63 kryss i hvile og nye kryss i 48 av 711 stillinger. Etter justert flik, vingekant og hvileflate fant vi null i begge prøvene. Et forskjøvet vingepunkt på en kontrollkopi ga 28 kryss. Testen dekker de målte stillingene.</p>
 </details>

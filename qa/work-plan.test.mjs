@@ -57,12 +57,12 @@ test('proposals, responses and their exact versions stay separate from status an
   const target=p.models[1].target
   const row=await ws.save('config',{kind:proposalKind,target,title:'Vinger',text:'Uttrykk',arch:'mech',model:p.models[1].id,age:'adult'})
   await ws.save('config',{kind:proposalKind,target,title:'Feil',text:'Test',arch:'mech',model:p.models[1].id,age:'baby'})
-  assert.equal(waitingProposals(ws).length,1)
+  assert.equal((await waitingProposals(ws)).length,1)
   const note={kind:'studio-comment-v1',target,context:'pipeline/mech',proposal:row.id,sourceHash:'',state:'note',text:'Rundere'}
   await ws.save('thought',{...note,proposalUpdated:'2025-03-01'})
-  assert.equal(waitingProposals(ws).length,1)
+  assert.equal((await waitingProposals(ws)).length,1)
   await ws.save('thought',{...note,proposalUpdated:row.updated})
-  assert.equal(waitingProposals(ws).length,0)
+  assert.equal((await waitingProposals(ws)).length,0)
   const again=makePlan(mech,null,planIndex(ws))
   assert.equal(again.models[1].proposals.length,1)
   assert.equal(again.percent,p.percent)
@@ -84,4 +84,57 @@ test('concurrent progress never inherits a check from another file or tab',async
   const copy=(await openWorkspace(driver)).get(base.id)
   assert.deepEqual(copy,changed)
   assert.equal(copy.state,'doing')
+})
+
+test('a three-age concept needs its own current version, checked separately from comments and turnarounds',async()=>{
+  const {versionForSheet,matchSheet,sheetDecision}=await import('../docs/development-center/pipeline/concept-sheet.mjs')
+  const {contentHash}=await import('../docs/development-center/approval.mjs')
+  const ws=await openWorkspace(memoryDriver()),id='concept-test-meadow'
+  const r=await ws.save('config',{id,kind:proposalKind,name:'Wyvern · Natur',title:'Hvile',text:'Aldersprøve',arch:'wyvern',model:'nature',
+    age:'all',target:'plan-wyvern-nature-all',file:{ext:'png',name:'test.png',hash:'f'.repeat(64),bytes:40},sheetVersion:'version-'+id})
+  assert.equal(matchSheet(ws,r),undefined)
+  for(const overrides of [{model:'boss'},{age:'adult'},{arch:'mech',target:'plan-mech-nature-all'},{file:{...r.file,ext:'glb'}}]){
+    assert.equal(versionForSheet({...r,...overrides}),undefined)
+  }
+  const v=await ws.save('version',versionForSheet(r))
+  assert.ok(matchSheet(ws,r))
+  const answer={lab:'assets',version:v.id,to:'approved',source:'studio',verdict:'approved',content:await contentHash(v)}
+  await ws.save('thought',{context:'pipeline/wyvern/nature',target:r.target,kind:'studio-comment-v1',
+    text:'Flott',proposal:id,proposalUpdated:r.updated,sourceHash:r.file.hash,state:'note'})
+  assert.equal((await waitingProposals(ws)).length,1)
+  const same=await ws.save('approval',{...answer,scope:'same',clears:[]})
+  assert.equal((await sheetDecision(ws,r)).scope,'same')
+  await ws.save('approval',{...answer,scope:'reuse',clears:[same.id]})
+  assert.equal((await sheetDecision(ws,r)).scope,'reuse')
+  assert.equal((await waitingProposals(ws)).length,0)
+  const pending=sheetDecision(ws,r)
+  await ws.save('approval',{lab:'assets',version:v.id,to:'testing',verdict:'withdrawn',clears:[]})
+  assert.notEqual((await pending)?.scope,'reuse')
+  assert.equal((await sheetDecision(ws,r)).status,'none')
+  assert.equal((await waitingProposals(ws)).length,1)
+  await ws.save('config',{...r,text:'En nyere versjon'})
+  assert.equal(matchSheet(ws,r),undefined)
+  assert.equal(await sheetDecision(ws,ws.get(id)),undefined)
+})
+
+test('a remote replacement or removal immediately disables a sheet without uploading the former original',async()=>{
+  const {versionForSheet,matchSheet,sheetDecision}=await import('../docs/development-center/pipeline/concept-sheet.mjs')
+  const {contentHash}=await import('../docs/development-center/approval.mjs')
+  for(const deleted of [false,true]){
+    const ws=await openWorkspace(memoryDriver()),id='concept-test-ember'
+    const r=await ws.save('config',{id,kind:proposalKind,name:'Wyvern · Ild',title:'Hvile',text:'Visning',arch:'wyvern',model:'fire',
+      age:'all',target:'plan-wyvern-fire-all',file:{ext:'png',name:'test.png',hash:'a'.repeat(64),bytes:40},sheetVersion:'version-'+id})
+    const v=await ws.save('version',versionForSheet(r))
+    await ws.sent(v,'before','test/refs')
+    const answer={lab:'assets',version:v.id,to:'approved',source:'studio',verdict:'approved',content:await contentHash(v)}
+    const same=await ws.save('approval',{...answer,scope:'same',clears:[]})
+    await ws.save('approval',{...answer,scope:'reuse',clears:[same.id]})
+    assert.equal((await sheetDecision(ws,r)).scope,'reuse')
+    const next=deleted?{type:'version',id:v.id,added:v.added,updated:v.updated,deleted:true}:
+      {...v,files:[{...v.files[0],hash:'b'.repeat(64)}]}
+    await ws.receive(next,'after','test/refs')
+    assert.equal(ws.row(v.id).dirty,false)
+    assert.equal(matchSheet(ws,r),undefined)
+    assert.equal(await sheetDecision(ws,r),undefined)
+  }
 })

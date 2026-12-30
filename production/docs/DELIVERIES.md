@@ -5,6 +5,7 @@ Hentet ordrett fra NOW.md 30. desember 2026, da den ble kortet ned. Nyeste førs
 ## Levert
 
 <!-- deliveries:start -->
+- [Wyvern · samleark](DEVELOPMENT_CENTER.md#wyvern--samleark) 30. desember. Ild og Natur i tre aldre. Kontroller originalen før eget valg for fire tegnevinkler.
 - [Dev Studio, runde 3](DEVELOPMENT_CENTER.md) 30. desember. Se produksjonsplan, modellkort og fremdrift per arkitektur. Mech har kun voksne modeller.
 <!-- deliveries:end -->
 

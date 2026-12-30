@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "wyvern-three-age-rest",
+      "date": "2026-12-30",
+      "kind": "worked",
+      "words": ["wyvern", "omriss", "alder", "ung", "gevir", "vekst"],
+      "lesson": "Prøv udelte unghorn og behold forgreningen til voksen. Kontroller også hodeandel, bryst og hvilepositur ved samme høyde og ved 65 pikslers bredde.",
+      "evidence": "Tre uavhengige AI-kontrollører sorterte de seks reviderte hvilefigurene riktig. To fikk også de gamle og traff like godt. Ingen påvist gevinst i treffprosent. Natur Young og Adult ble fortsatt vurdert som like.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "station-delivery-recovery",
       "date": "2026-12-30",
       "kind": "trap",

@@ -78,7 +78,7 @@ export async function inventory(ws,c,{known=shareInfo(ws).known,agents=[]}={}){
       label:cap(m.architecture)+' · '+age[m.stage]+' · '+m.label,detail:m.change,href:trial?link:modelLink(m)})
   }
   const files=[]
-  for(const r of waitingProposals(ws)){
+  for(const r of await waitingProposals(ws)){
     files.push({uid:'proposal/'+r.id+'/'+r.updated,record:r.id,arch:r.arch,age:r.age,proposal:true,waiting:true,
       label:r.title,detail:r.name,changed:r.updated,href:'#pipeline/'+r.arch+'?plan='+r.model+'&forslag='+r.id})
   }
