@@ -1,6 +1,7 @@
 import {el,fill,timestamp} from '../ui.mjs'
 import {entries,observe,chip,modelLink} from '../inbox.mjs'
 import {readCatalogue,onCatalogue} from '../production/registry.mjs'
+import {galleryLink} from '../production/families.mjs'
 import {families,progress,title,forStage,originalSet} from './milestones.mjs'
 import {proof,reportOf,testLabels,versions} from './classic-proof.mjs'
 import {auto,phoneResult,studio} from '../studio.mjs'
@@ -24,16 +25,16 @@ function nameplate(r,large=false){
     large&&el('small',{class:'ap-meaning'},'Tidligere delmål for basen. Se modellplanen for hele arkitekturen.'))
 }
 function card(r,c){
-  const {p,percent,extras}=r
-  const own=entries().filter(x=>x.arch===p.id),ages=p.stages.map(a=>forStage(p.id,a,c)).filter(Boolean)
+  const {p,percent,plan}=r
+  const ages=p.stages.map(a=>forStage(p.id,a,c)).filter(Boolean)
   const id='arch='+p.id,latest=ages.at(-1)
   const age=latest?.stage||p.stages.at(-1)
   const status=r.reference?'Referanse':!ages.length?'Planlagt':ages.length===p.stages.length?(ages.length>1?'Alle aldre i 3D':'Klar i 3D'):ages.length+' av '+p.stages.length+' aldre i 3D'
   return el('article',{class:'ap-unit','data-arch':p.id},
-    el('a',{class:'ap-card',href:'#pipeline/'+p.id,'data-base-progress':percent},
-      modelPicture(latest,coverFor(p,age,latest,true)),nameplate({...r,percent:r.plan.percent}),
-      el('span',{class:'ap-sub'},status)),
-    el('a',{class:'pl-open',href:'#pipeline/'+p.id+'?plan=all'},'Modellplan · 20 →'),
+    el('a',{class:'ap-card',href:galleryLink(p.id),'data-base-progress':percent},
+      modelPicture(latest,coverFor(p,age,latest,true)),nameplate({...r,percent:plan.percent}),
+      el('span',{class:'ap-sub'},status),
+      el('span',{class:'pl-open'},plan.models.length+' modeller →')),
     el('div',{class:'ap-flags'},chip('Nytt','nye&'+id),chip('Venter','venter&'+id)),
     el('div',{class:'card-ages'},p.stages.map(age=>{
       const found=ages.find(m=>m.stage===age)
@@ -203,7 +204,7 @@ export function board(p,age,home=false){
   if(home)return [el('div',{class:'ap studio-overview'},hero,summary,area)]
   return [el('div',{class:'ap'},
     el('div',{class:'ap-title'},el('h1',{},'Asset Pipeline'),el('button',{type:'button',class:'ap-jump',onclick:()=>{const h=document.getElementById('ap-library');h?.focus();h?.scrollIntoView({block:'start'})}},'Bibliotek ↓')),
-    summary,el('p',{class:'ap-muted'},'Åpne modellplanen for å se hva som mangler og gi svar. Prosenten teller leverte steg.'),
+    summary,el('p',{class:'ap-muted'},'Velg et kort for å se modellene eller en alder for å se grunnmodellen. Prosenten viser andelen leverte steg.'),
     el('div',{class:'pl-nav'},el('a',{href:'#familier'},'Stilark'),el('a',{href:'#factory'},'Dragon Factory'),el('a',{href:'#playground'},'Playground')),area,
     el('details',{class:'ap-more'},el('summary',{},'Hva kreves for 100 %?'),
       el('p',{},'Hver arkitektur har base, 18 typer og én voksen boss. Mech har bare Adult. De andre har tre aldre for base og typer.'),

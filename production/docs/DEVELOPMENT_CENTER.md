@@ -1,5 +1,13 @@
 # Development Center 2.2
 
+## Modellgalleri
+
+Åpne en arkitektur og velg en modell. Hvert av de 20 kortene har plass til ett voksenbilde. Velg et kort for å se Baby, Young og Adult, eller bare Adult for Mech og boss. Trykk på en alder for større bilde. Fire vinkler åpnes fra alderen når det finnes et eget sett for den.
+
+Under Vurdering ligger gjeldende forslag, eldre utgaver og svar. Under Prosess ligger planen og hvert produksjonssteg. Et prosenttall bygger på leverte steg. En skisse fyller ingen 3D-steg. Grunnmodellen har fortsatt egen lenke med aldersvalg og historikk.
+
+Bildene ligger i den private samlingen. En forhåndsvisning angir utsnitt per alder med fire relative tall, fra venstre, fra toppen, bredde og høyde. Nye ark har `panels` på forslaget. Et gammelt ark kan få en separat `studio-panels-v1` med samme mål og bildeavtrykk. Det endrer ingen originaler eller eiersvar. Bare aktiv åpning av originalen henter bildefilen fra arkivet.
+
 **Dragon Isles Dev Studio** er appnavnet. Dagens portal fortsetter å være stedet eieren bruker. Den får nye deler etter hvert som de trengs. En ny portal bygges ikke ved siden av.
 
 ## Prinsipp

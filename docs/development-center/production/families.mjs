@@ -1,6 +1,8 @@
-// Review sketches only. Private comments live in the existing Studio notebook.
+// The family list opens model galleries. The original sketch routes keep
+// existing age links, drafts and comments attached to their original targets.
 import {el} from '../ui.mjs'
 import {plans} from './family-plans.mjs'
+export const galleryLink=id=>plans.some(p=>p.id===id)?'#pipeline/'+id+'?plan=all':null
 const ageNames={baby:'Baby',young:'Ung',adult:'Voksen'}
 const name=p=>p.id[0].toUpperCase()+p.id.slice(1)
 const path=(p,age)=>'#familier/'+p.id+(age?'?alder='+age:'')
@@ -37,14 +39,15 @@ function compare(p){
 }
 function listing(){
   return [link('#factory','‹ Drager'),
-    el('div',{class:'family-heading'},el('p',{class:'family-eyebrow'},'DRAGON ISLES  /  SKISSER 2.0'),
+    el('div',{class:'family-heading'},el('p',{class:'family-eyebrow'},'DRAGON ISLES'),
       el('h1',{},'Arkitekturer'),
-      el('p',{},plans.length+' familier · '+plans.reduce((sum,p)=>sum+p.stages.length,0)+' illustrasjoner'),
-      el('p',{class:'fine'},'Velg en familie for å se nærmere på hver alder og skrive kommentarer. Fargene er eksempler.')),
-    el('div',{class:'family-grid'},plans.map(p=>el('a',{href:path(p),class:'family-card'},
-      art(p,null,true),
-      el('div',{class:'family-cap'},el('span',{class:'family-index'},number(p)),
-        el('span',{},el('strong',{},name(p)),el('small',{},p.tag)),el('span',{class:'family-badge'},built(p)?'Kun voksen':'3 aldre'),el('span',{'aria-hidden':true},'›')))))]
+      el('p',{},'Velg en arkitektur for å se modellene. På stilarket kan du sammenligne aldre og kommentere skissene.')),
+    el('div',{class:'family-grid'},plans.map(p=>el('div',{},
+      el('a',{href:galleryLink(p.id),class:'family-card'},
+        art(p,null,true),
+        el('div',{class:'family-cap'},el('span',{class:'family-index'},number(p)),
+          el('span',{},el('strong',{},name(p)),el('small',{},p.tag)),el('span',{class:'family-badge'},built(p)?'Kun voksen':'3 aldre'),el('span',{'aria-hidden':true},'›'))),
+      link(path(p),'Stilark · '+name(p)))))]
 }
 function comment(){
   const box=document.querySelector('main[data-page=familier] details.ideas')
@@ -70,7 +73,7 @@ export function families(q,id){
   const selected=built(p)?'adult':age
   const nav=(other,dir)=>other?link(path(other,age&&!built(other)?age:null),dir===1?name(other)+' ›':'‹ '+name(other)):link('#familier','Alle familier')
   return [el('div',{class:'family-reader'},
-    el('div',{class:'family-nav'},link('#familier','‹ Arkitekturer'),el('span',{class:'family-eyebrow'},number(p)+' / '+plans.length)),
+    el('div',{class:'family-nav'},link('#familier','‹ Arkitekturer'),link(galleryLink(p.id),'Se modeller ›')),
     el('div',{class:'family-heading'},el('h1',{},name(p)),el('p',{},p.tag+' · Skisse 2.0')),
     !built(p)&&el('div',{class:'family-ages',role:'group','aria-label':'Vis alder'},[null,...p.stages].map(key=>
       el('a',{href:path(p,key),'aria-current':age===key?'page':null},key?ageNames[key]:'Alle'))),

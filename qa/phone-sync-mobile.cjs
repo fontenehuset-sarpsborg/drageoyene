@@ -16,7 +16,7 @@ const sample=(family,fps,at)=>({
 const read=(git,family)=>JSON.parse(git.blobs.get(git.files().get(file(family))).toString())
 const overview=async p=>{
   for(const family of families){
-    const card=p.locator('.ap-card[href="#pipeline/'+family+'"][data-base-progress="100"]')
+    const card=p.locator('.ap-card[href="#pipeline/'+family+'?plan=all"][data-base-progress="100"]')
     await card.waitFor()
     assert.equal(await card.locator('[role="progressbar"]').getAttribute('aria-valuenow'),'1.9')
   }
@@ -151,7 +151,7 @@ const details=async(p,family,report)=>{
     console.log('PASS other private folder receives no measurements')
     const phone=await open(Object.values(original))
     versions.serpent=(await import('../docs/development-center/pipeline/classic-proof.mjs')).versions.serpent
-    assert.equal(await phone.locator('.ap-card[href="#pipeline/serpent"]').getAttribute('data-base-progress'),'27')
+    assert.equal(await phone.locator('.ap-card[href="#pipeline/serpent?plan=all"]').getAttribute('data-base-progress'),'27')
     assert.ok(!git.files().has(file('serpent')))
     for(const family of families){
       await details(phone,family,original[family])

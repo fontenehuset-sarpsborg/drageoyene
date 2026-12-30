@@ -1,0 +1,1 @@
+- [Modellgalleri](DEVELOPMENT_CENTER.md#modellgalleri) 30. desember. Velg arkitektur og åpne et Adult-kort for å se alle aldre, vurdere forslaget og sjekke produksjonssteg.

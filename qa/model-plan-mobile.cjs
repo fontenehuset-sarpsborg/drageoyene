@@ -1,8 +1,47 @@
-// Standalone test with two viewport sizes. Nothing is sent to a real workspace.
+// Standalone test with three viewport sizes. Nothing is sent to a real workspace.
 const {chromium}=require('playwright')
 const {server,quiet}=require('./portal-stage.cjs')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
+// The public app icons stand in for sheets in this isolated browser.
+async function galleryFixtures(){
+ const ws=await (await import('./studio.mjs')).studio()
+ const {versionForSheet}=await import('./pipeline/concept-sheet.mjs')
+ const blob=await (await fetch('icons/studio-192.png')).blob()
+ const file={hash:await ws.addFile(blob),ext:'png',bytes:blob.size,name:'sample.png'}
+ const thumb=await (await import('./pipeline/pictures.mjs')).localThumbnail(ws,file)
+ const add=(model,extra)=>ws.save('config',{kind:'studio-concept-v1',arch:'wyvern',model,target:'plan-wyvern-'+model+'-all',
+   title:'Paneltest',name:'Test',text:'Test',age:'all',file,thumb,...extra})
+ const panels={baby:[0,0,.25,1],young:[.25,0,.25,1],adult:[.5,0,.5,1]}
+ const r=await add('fire',{id:'sample-gallery',sheetVersion:'version-sample-gallery'})
+ await ws.save('version',versionForSheet(r))
+ const sidecar=(source,hash)=>ws.save('config',{id:'panels-'+source.id,kind:'studio-panels-v1',name:'Test',target:source.target,sourceHash:hash,panels})
+ await sidecar(r,file.hash)
+ await sidecar(await add('nature',{}),'1'.repeat(64))
+ await add('lava',{panels:{...panels,adult:[.8,0,.5,1]}})
+ await add('ice',{panels:{...panels,baby:panels.young}})
+ await add('boss',{age:'adult'})
+ const views=[]
+ for(const [view,path] of [['front','icons/studio-180.png'],['left','icons/studio-192.png'],['back','icons/studio-512.png'],['right','production/families/mech.webp']]){
+   const b=await (await fetch(path)).blob()
+   views.push({role:'view',view,name:path.split('/').pop(),hash:await ws.addFile(b),bytes:b.size,ext:path.split('.').pop()})
+ }
+ for(const [age,model,sourceVersion] of [['Young','fire',r.sheetVersion],['Adult','fire','version-older'],['Baby','nature',r.sheetVersion]]){
+   const key=age.toLowerCase()
+   await ws.save('version',{id:'version-wyvern-'+key+'-turn-abc',letter:'ABC',kind:'turnaround',lab:'assets',arch:'wyvern',age:key,stage:'testing',
+     name:'Wyvern · '+age,files:views,model,sourceVersion,sourceHash:r.file.hash})
+ }
+ return ws.all('approval').length
+}
+// Test the rendered crop, not just its label or the presence of an image.
+async function checkCrop(locator,start,width){
+ const actual=await locator.evaluate(async img=>{
+   await img.decode()
+   const frame=img.parentElement.getBoundingClientRect(),full=img.getBoundingClientRect()
+   return [(frame.left-full.left)/full.width,frame.width/full.width,frame.height/full.height]
+ })
+ assert.deepEqual(actual.map(x=>Math.round(x*100)),[start,width,100])
+}
 ;(async()=>{
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
  const url='http://127.0.0.1:'+server.address().port+'/docs/development-center/'
@@ -27,7 +66,8 @@ const fs=require('node:fs')
   assert.equal(await p.locator('.ap-card').count(),10)
   await visible()
   await shot(w)
-  await p.locator('[data-arch=wyvern] .pl-open').click()
+  assert.ok(await p.locator('.ap-unit').evaluateAll(cards=>cards.every(c=>c.querySelector('.ap-card').getAttribute('href')==='#pipeline/'+c.dataset.arch+'?plan=all')))
+  await p.locator(w===390?'[data-arch=wyvern] .pl-open':'[data-arch=wyvern] .ap-card').click()
   await p.locator('.pl-grid').waitFor()
   await visible()
   assert.equal(await p.locator('.pl-card').count(),20)
@@ -36,6 +76,7 @@ const fs=require('node:fs')
   await p.getByRole('searchbox',{name:'Søk etter modell'}).fill('ild')
   await p.locator('.pl-card[data-model=fire]').click()
   await p.locator('.pl-heading h1').filter({hasText:'Ild'}).waitFor()
+  assert.equal(await p.locator('.pl-age-panel .pl-age-missing').count(),3)
   await visible()
   await shot('fire'+w)
   await go('pipeline/mech?plan=all')
@@ -59,6 +100,7 @@ const fs=require('node:fs')
  await p.getByText('Svar · 1',{exact:true}).waitFor()
  await p.locator('.pl-card[data-model=lava]').click()
  await p.locator('.pl-heading h1').filter({hasText:'Lava'}).waitFor()
+ assert.deepEqual(await p.locator('.pl-age-panel').evaluateAll(items=>items.map(n=>n.dataset.age)),['adult'])
  const meter=()=>p.locator('.pl-heading progress').getAttribute('value')
  const initial=await meter()
  await click('Nytt modellforslag')
@@ -153,5 +195,51 @@ const fs=require('node:fs')
  assert.equal(await control('Godkjenn arket').count(),0)
  assert.deepEqual(errors,[])
  console.log('PASS verified image, separate grant, withdraw, pause and changed revision')
+ const approvalCount=await p.evaluate(galleryFixtures)
+ await p.goto(url+'#arkitekturer')
+ await p.locator('.cards a[href="#arkitektur/wyvern"]').waitFor()
+ await p.locator('.cards a[href="#pipeline/wyvern?plan=all"]').click()
+ await p.locator('.pl-grid').waitFor()
+ for(const w of [320,390,1220]){
+   await p.setViewportSize({width:w,height:w===320?568:844})
+   await p.goto(url+'#familier')
+   await p.locator('.family-grid a[href="#familier/wyvern"]').waitFor()
+   assert.equal(await p.locator('.family-card[href$="?plan=all"]').count(),10)
+   await p.locator('.family-card[href="#pipeline/wyvern?plan=all"]').click()
+   await p.locator('.pl-grid').waitFor()
+   const card=id=>p.locator('.pl-card[data-model='+id+']')
+   await checkCrop(card('fire').locator('[data-age=adult] img'),50,50)
+   for(const id of ['nature','lava','ice'])assert.equal(await card(id).locator('img').count(),0)
+   await card('fire').click()
+   await p.locator('.pl-age-gallery').waitFor()
+   const panels=p.locator('.pl-age-panel')
+   assert.deepEqual(await panels.evaluateAll(items=>items.map(n=>n.dataset.age)),['baby','young','adult'])
+   for(const [i,x,width] of [[0,0,25],[1,25,25],[2,50,50]])await checkCrop(panels.nth(i).locator('img'),x,width)
+   assert.equal(await panels.locator('a').count(),1)
+   assert.equal(await panels.nth(1).locator('a').getAttribute('href'),'#pipeline?views=version-wyvern-young-turn-abc')
+   assert.deepEqual(await p.locator('.pl-proposals h2,.pl-process h2').allTextContents(),['Vurdering','Prosess'])
+   await visible()
+   await shot('panels'+w)
+ }
+ await p.locator('.pl-age-panel[data-age=young] button').click()
+ await control('Hent originalutsnitt').click()
+ await p.getByText('Utsnitt av originalen',{exact:true}).waitFor()
+ await checkCrop(p.locator('dialog[open] .pl-enlarged img'),25,25)
+ await p.locator('dialog[open] button[aria-label=Lukk]').click()
+ await p.waitForFunction(()=>!document.querySelector('dialog.sheetbox')&&!history.state?.sheet)
+ await p.locator('.pl-age-panel[data-age=young] a').click()
+ await p.getByRole('button',{name:'Forstørr · Høyre side'}).waitFor()
+ // An explicit request for the older sheet must not borrow newer panels or views.
+ await go(anchor)
+ await p.locator('.pl-age-gallery').waitFor()
+ assert.equal(await p.locator('.pl-age-panel .pl-age-missing').count(),3)
+ assert.equal(await p.locator('.pl-age-panel a').count(),0)
+ await go('pipeline/wyvern?plan=boss')
+ await p.locator('.pl-age-panel[data-age=adult] img').waitFor()
+ assert.equal(await p.locator('.pl-age-panel').count(),1)
+ await checkCrop(p.locator('.pl-age-panel img'),0,100)
+ assert.equal(await p.evaluate(async()=>(await (await import('./studio.mjs')).studio()).all('approval').length),approvalCount)
+ assert.deepEqual(errors,[])
+ console.log('PASS architecture gallery, Adult crop, three ages, invalid panels, bound turnaround and Adult only')
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close()})

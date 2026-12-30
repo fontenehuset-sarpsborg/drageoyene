@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "wyvern-views-contacts",
+      "date": "2026-12-30",
+      "kind": "trap",
+      "words": ["wyvern", "vinkler", "vingearm", "håndledd", "tær", "alder"],
+      "lesson": "Sammenlign rekkefølgen av håndledd og bakpoter forfra og bakfra. Tell tær, og sammenlign halelengde og høyde på spissen fra begge sider.",
+      "evidence": "I første prøve av Ild Baby lå håndleddene på hver sin side av fotlinjen avhengig av synsvinkel. Andre prøve viser dem ytterst fra begge sider. Natur Baby fikk tre synlige tær etter ny tegning. En blindprøve med seks profiler og seks fronter traff alle aldre og typer, men kunne ikke avsløre disse avvikene.",
+      "lives": "dragon-references"
+    },
+    {
       "id": "wyvern-three-age-rest",
       "date": "2026-12-30",
       "kind": "worked",

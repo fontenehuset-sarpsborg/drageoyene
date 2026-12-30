@@ -6,6 +6,7 @@ import {currentModels} from './editions.mjs'
 import {coverFor} from './stage.mjs'
 import {ages as stages,title as familyTitle,families} from './milestones.mjs'
 import {readCatalogue,onCatalogue} from '../production/registry.mjs'
+import {galleryLink} from '../production/families.mjs'
 import {modelLink} from '../inbox.mjs'
 import {serpentCard} from './serpent-review.mjs'
 import {missingSpriteB} from './sprite-review.mjs'
@@ -361,7 +362,16 @@ const archStatus={game:['actual','I spillet'],candidate:['planned','Kandidat'],l
 export function architectureList(){
   return [head('Arkitekturer','En arkitektur er kroppen flere arter bygger på.'),page(ws=>[
     back('#pipeline','Asset Pipeline'),
-    el('div',{class:'cards'},architectures(ws,state.data).map(a=>{const mine=ws.all('asset',x=>x.arch===a.id&&!x.archived);return el('article',{},el('h3',{},el('a',{href:'#arkitektur/'+a.id},a.name)),el('p',{},tag(...archStatus[a.status])),el('p',{class:'fine'},[a.species&&a.species+(a.species===1?' art':' arter')+' i spillet',mine.length&&mine.length+(mine.length===1?' importert modell':' importerte modeller')].filter(Boolean).join(' · ')||'Ingen modeller ennå'))})),
+    el('a',{class:'back',href:'#familier'},'Alle modellgallerier ›'),
+    el('div',{class:'cards'},architectures(ws,state.data).map(a=>{
+      const mine=ws.all('asset',x=>x.arch===a.id&&!x.archived)
+      const details='#arkitektur/'+a.id,gallery=galleryLink(a.id)
+      return el('article',{},
+        el('h3',{},el('a',{class:'back',href:gallery||details},a.name)),
+        el('p',{},tag(...archStatus[a.status])),
+        el('p',{class:'fine'},[a.species&&a.species+(a.species===1?' art':' arter')+' i spillet',mine.length&&mine.length+(mine.length===1?' importert modell':' importerte modeller')].filter(Boolean).join(' · ')||'Ingen modeller ennå'),
+        gallery&&el('a',{class:'back',href:details},'Opplysninger og importerte modeller'))
+    })),
     el('button',{type:'button',onclick:()=>editArch(ws,null,id=>{location.hash='#arkitektur/'+id})},'Ny arkitektur')
   ])]
 }
