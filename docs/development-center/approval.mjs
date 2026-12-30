@@ -19,17 +19,28 @@ export const contentHash=async v=>hex(await sha256(canonical(content(v))))
 // A decision holds for exactly what the owner looked at. Decisions from before
 // 25 December 2026 were signed and keep the same facts inside "statement".
 const about=r=>r.content||r.statement?.content,cleared=r=>r.clears||r.statement?.clears||[]
+// Only the owner's additional Studio action can extend a previous yes.
+// Concurrent narrower answers must be seen before a wider grant can cover them.
+function permission(approvals){
+  const grant=r=>r.source==='studio'&&r.scope==='reuse'&&r.verdict==='approved'&&Array.isArray(r.clears)
+  const limited=approvals.filter(r=>!grant(r)).map(r=>r.id)
+  const allowed=limited.length&&approvals.find(r=>grant(r)&&limited.every(id=>r.clears.includes(id)))
+  return {scope:allowed?'reuse':'same',limited}
+}
 // A no stands until a later yes names it, so clocks on two devices decide nothing.
 export async function verdict(version,records,current=null){
   const now=await contentHash(version),mine=records.filter(r=>r.version===version.id&&r.lab===version.lab&&!r.deleted).sort((a,b)=>String(a.id).localeCompare(String(b.id)))
   // A simultaneous yes cannot silently override Vent. Keep the stop even
   // after resuming: an older yes on another device must stay obsolete.
   const pause=r=>r.verdict==='deferred'&&about(r)===now
-  const stops=mine.filter(r=>['withdrawn','rejected'].includes(r.verdict)||pause(r)),yes=to=>mine.find(r=>r.to===to&&about(r)===now&&stops.every(x=>cleared(r).includes(x.id)))
+  const stops=mine.filter(r=>['withdrawn','rejected'].includes(r.verdict)||pause(r))
+  const currentAnswers=mine.filter(r=>about(r)===now&&stops.every(x=>cleared(r).includes(x.id)))
+  const yes=to=>currentAnswers.find(r=>r.to===to)
   const approved=yes('approved'),ready=approved&&yes('ready'),done=ready&&yes('integrated'),by=done||ready||approved
   if(by){
     const status=done?'integrated':ready?'ready':'approved',moved=current&&version.engine&&version.engine!==current&&status!=='integrated'
-    return {status,problem:moved?'engine':null,by:{record:by},stops:stops.map(x=>x.id)}
+    const rights=version.lab==='assets'&&version.kind!=='turnaround'?permission(currentAnswers.filter(r=>r.to==='approved')):{}
+    return {...rights,status,problem:moved?'engine':null,by:{record:by},stops:stops.map(x=>x.id)}
   }
   const reopened=new Set(mine.filter(r=>r.verdict==='reopened').flatMap(cleared)),no=stops.find(x=>x.verdict==='rejected'&&!reopened.has(x.id))
   const resumed=new Set(stops.filter(r=>r.verdict==='withdrawn').flatMap(cleared))

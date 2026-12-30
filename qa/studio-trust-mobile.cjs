@@ -86,12 +86,34 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     await p.evaluate(h=>{location.hash=h},link);await review.getByText('Svaret er delt.').waitFor()
     console.log('PASS an answer says when it has left the phone, and when it has not')
 
+    // A yes on its own cannot license derivatives. Confirm separately on this exact version.
+    const reuse=()=>p.evaluate(async ({asset,version})=>{
+      const ws=await (await import('./studio.mjs')).studio()
+      const pages=await (await import('./pipeline/ai.mjs')).assetPages(ws)
+      const model=JSON.parse(pages['assets/'+asset+'.json'])
+      return {selected:model.versions.find(v=>v.id===version).reuseApproved,latest:model.reuseApproved,current:model.current}
+    },{asset:asset.id,version:version.id})
+    assert.deepEqual(await reuse(),{selected:false,latest:false,current:third.id})
+    for(const width of [320,390]){
+      await p.setViewportSize({width,height:width===320?568:844})
+      await review.getByRole('button',{name:'Kan brukes til nye ting'}).click()
+      await p.getByRole('button',{name:'Tillat gjenbruk'}).waitFor();await noSideways(p)
+      await p.screenshot({path:'qa-results/permit-'+width+'.png'})
+      if(width===320)await p.locator('dialog').getByRole('button',{name:'Lukk',exact:true}).click()
+      else await p.getByRole('button',{name:'Tillat gjenbruk'}).click()
+      await p.waitForFunction(()=>!document.querySelector('dialog.sheetbox')&&!history.state?.sheet)
+      assert.deepEqual(await reuse(),{selected:width===390,latest:false,current:third.id})
+    }
+    await review.getByText('Du har tillatt gjenbruk av denne versjonen.').waitFor()
+    console.log('PASS granting reuse is explicit, separate and cancellable')
+
     // Undo puts the model back where it waited for the owner.
     await p.getByText('Owner Approved').first().waitFor()
     await review.getByRole('button',{name:'Angre',exact:true}).click()
     await p.locator('.sheetbox button.gold').click()
     await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).waitFor()
     const after=await p.evaluate(async id=>{const s=await import('./studio.mjs'),w=await s.studio();return {stage:w.get(id).stage,last:w.all('approval')[0]}},version.id)
+    assert.deepEqual(await reuse(),{selected:false,latest:false,current:third.id})
     assert.equal(after.stage,'testing');assert.equal(after.last.verdict,'withdrawn');assert.equal(after.last.to,'testing')
     assert.match(await review.locator('.journey li').filter({hasText:'Klar for at du ser på den'}).getAttribute('class'),/done/)
     // Also after a round of changes: asked for, taken up again, approved, undone.

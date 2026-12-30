@@ -35,6 +35,7 @@ export async function aiFiles(data,read){
     statuses:production.map(([id,name])=>({id,name,setBy:['owner-approved','game-ready','integrated','changes-requested','deferred'].includes(id)?'owner':'portal'})),
     architectures:data.architectures.map(a=>({id:a.id,name:a.name,status:a.status,limbs:a.limbs??null,wings:a.wings??null,tail:a.tail??null,rule:a.rule?plain(a.rule):null,reference:a.reference??null,source:a.source})),
     job:{format:jobFormat,version:jobVersion,schema:'design/schemas/production-job.schema.json',exports:exports_.map(e=>e[0]),outcomes:outcomes.map(o=>o[0]),runs:false},
+    reuse:'Work on the same model only. New assets, even trial parts, require reuseApproved true on the exact version and file in the private model record. Older exports, comments and ordinary approvals cannot grant reuse.',
     review:{how:'Add workspace/evidence/<id>.json in the private repository with type evidence, lab assets, version, kind technical, result pass or fail, by your name, content (the hash in the version file is not enough: use contentHash from approval.mjs) and text.',never:'It does not change the approval.'},
     code:['docs/development-center/pipeline/','src/devcenter/inspector.ts','src/devcenter/files.ts'],read:['design/ASSET-PIPELINE.md','design/APPROVALS.md'],
     private:{repo:data.references.repo,read:'assets/INDEX.json',then:'assets/<asset id>.json'},forbidden,deliver:{as:'A new model file the owner imports as a new version, or a written recommendation',never:'Never change or replace an earlier file'},

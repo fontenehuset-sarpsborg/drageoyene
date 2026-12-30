@@ -130,7 +130,7 @@ test('an undone answer waits for the owner, also after an earlier request for ch
   // Taken up again is work in progress, not a new question.
   assert.deepEqual(await seen(),['pending','pending',false])
   await ws.save('approval',{...lab,to:'approved',verdict:'approved',content:await contentHash(v),clears:[no.id]})
-  assert.deepEqual(await seen(),['approved','approved',true])
+  assert.deepEqual(await seen(),['approved','approved',false])
   await ws.save('approval',{...lab,to:'testing',verdict:'withdrawn'})
   assert.deepEqual(await seen(),['pending','ownerwait',false])
 })
@@ -451,4 +451,36 @@ test('a later delivery does not remove a deferred exact revision from Vurder',as
   const list=reviewModels(c,'deferred'),d=await decisions(ws,list)
   assert.deepEqual(list.filter(x=>reviewStatus(x,d)==='deferred'),[m])
   assert.deepEqual(reviewModels(c,'pending'),[newer])
+})
+
+test('only explicit Studio reuse for the exact bytes can extend an earlier answer',async()=>{
+  const {m,blob}=await sample(),ws=await workspace(),v=await register(ws,m,blob)
+  const yes={lab:'assets',version:v.id,to:'approved',verdict:'approved',content:await contentHash(v)}
+  const check=async expected=>{
+    const d=await decisions(ws,[m]),exports=await assetPages(ws)
+    const a=JSON.parse(exports['assets/'+v.asset+'.json'])
+    const index=JSON.parse(exports['assets/INDEX.json']).assets.find(r=>r.id===v.asset)
+    assert.equal(reuseGate(m,d),expected)
+    assert.equal(reuseGate({...m,file:{...m.file,sha256:'b'.repeat(64)}},d),false)
+    assert.equal(a.reuseApproved,expected)
+    assert.equal(index.reuseApproved,expected)
+    assert.equal(a.versions[0].reuseApproved,expected)
+  }
+  // Neither old yes nor descriptive text grants the right to derive other assets.
+  const old=await ws.save('approval',{...yes,id:'approval-aaa',comment:'Kan brukes til nye ting'})
+  await check(false)
+  const chat=await ws.save('approval',{...yes,source:'chat',scope:'reuse',clears:[old.id]})
+  await check(false)
+  const same=await ws.save('approval',{...yes,source:'studio',scope:'same'})
+  await check(false)
+  const grant={...yes,source:'studio',scope:'reuse',clears:[old.id,chat.id,same.id]}
+  await ws.save('approval',{...grant,id:'approval-zzz'})
+  await check(true)
+  // An offline same-model answer missed when confirming must take precedence.
+  const late=await ws.save('approval',{...yes,source:'studio',scope:'same'})
+  await check(false)
+  await ws.save('approval',{...grant,clears:[...grant.clears,late.id]})
+  await check(true)
+  await ws.save('approval',{lab:'assets',version:v.id,verdict:'withdrawn',to:'testing'})
+  await check(false)
 })

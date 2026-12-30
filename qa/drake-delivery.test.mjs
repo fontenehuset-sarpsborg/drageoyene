@@ -53,7 +53,7 @@ test('Bevegelse 5 keeps all eight clips and has its own owner gate',()=>{
   assert.notEqual(old.file.sha256,m.file.sha256)
   assert.deepEqual(m.entry.clips.slice(0,8),old.clips)
   assert.deepEqual(m.entry.clips.slice(8).map(x=>x.name).sort(),['brace','lunge','turn'])
-  const verdicts=new Map([[key+'@1',{source:'owner',status:'approved'}],[key+'@2',{source:'ai',status:'approved'}]])
+  const verdicts=new Map([[key+'@1',{source:'owner',status:'approved',sha256:old.file.sha256,scope:'reuse'}],[key+'@2',{source:'ai',status:'approved'}]])
   assert.equal(reuseGate(old,verdicts),true)
   assert.equal(reuseGate(m,verdicts),false)
   assert.equal(delivered(c).current.filter(x=>x.architecture==='drake').length,1)

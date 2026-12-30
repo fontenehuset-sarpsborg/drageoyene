@@ -388,6 +388,7 @@
   ],
   "runs": false
  },
+ "reuse": "Work on the same model only. New assets, even trial parts, require reuseApproved true on the exact version and file in the private model record. Older exports, comments and ordinary approvals cannot grant reuse.",
  "review": {
   "how": "Add workspace/evidence/<id>.json in the private repository with type evidence, lab assets, version, kind technical, result pass or fail, by your name, content (the hash in the version file is not enough: use contentHash from approval.mjs) and text.",
   "never": "It does not change the approval."

@@ -96,7 +96,7 @@ const feedbackText=f=>'`'+f.id+'` '+f.at+', '+f.kind+(f.versionName?' om '+f.ver
 const assetText=a=>list([
   '**'+a.title+'** (`'+a.id+'`). '+a.category+(a.architecture?', arkitektur `'+a.architecture.id+'`':'')+'. Status: '+a.status+'.',
   ...(a.ownerText?['Eieren skrev: «'+a.ownerText+'»']:[]),
-  ...a.versions.slice(-3).map(v=>'Versjon '+v.letter+': `'+v.file.path+'`, '+v.file.name+(v.change?'. Endret: «'+v.change+'»':'')),
+  ...a.versions.slice(-3).map(v=>'Versjon '+v.letter+': `'+v.file.path+'`, '+v.file.name+(v.reuseApproved===true?'. Gjenbruk er tillatt for denne versjonen.':'. Ingen tillatelse til gjenbruk.')+(v.change?'. Endret: «'+v.change+'»':'')),
   ...(a.validation?['Målt i siste versjon: '+[['trekanter',a.validation.facts.triangles],['materialer',a.validation.facts.materials],['teksturer',a.validation.facts.textures?.length],['ledd',a.validation.facts.bones],['animasjoner',a.validation.facts.animations?.length]].filter(x=>x[1]!=null).map(([n,x])=>x+' '+n).join(', ')+'.']:['Den tekniske kontrollen er ikke kjørt.']),
   ...a.improvements.map(t=>'Anbefalt: '+t)])
 export function briefText(b){
