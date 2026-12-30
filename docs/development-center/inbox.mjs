@@ -120,28 +120,23 @@ async function refresh(){
   if(next===prior)return
   prior=next;latest=items
   for(const fn of listeners)fn()
-  for(const [route,q] of [['oversikt','nye'],['pipeline','nye'],['vurdering','venter'],['mer','svar&nye']]){
-    const tab=document.querySelector('nav a[href="#'+route+'"]')
-    if(!tab)continue
-    // The link must stay mounted between pointerdown and pointerup, even
-    // on the first refresh. Older cached HTML may have no holder yet.
-    const wrap=tab.closest('.tab-holder')
-    if(!wrap)continue
-    const n=filtered(new URLSearchParams(q)).length
-    let counter=wrap.querySelector('.tab-count')
-    if(!n){counter?.remove();continue}
-    if(!counter){
-      counter=el('button',{class:'tab-count',type:'button',onclick:e=>{
-        e.preventDefault();e.stopPropagation();location.hash='nytt?'+q
-      }})
-      wrap.append(counter)
-    }
-    counter.setAttribute('aria-label',n+(route==='vurdering'?' venter på deg':' nye'))
-    const text=n>99?'99+':String(n)
-    // Replacing the text node during a press can cancel the click.
-    if(!counter.firstChild)counter.append(document.createTextNode(text))
-    else if(counter.firstChild.data!==text)counter.firstChild.data=text
+  // Only an unanswered request merits a navigation badge.
+  const wrap=document.querySelector('nav a[href="#vurdering"]')?.closest('.tab-holder')
+  if(!wrap)return
+  const n=filtered(new URLSearchParams('venter')).length
+  let counter=wrap.querySelector('.tab-count')
+  if(!n){counter?.remove();return}
+  if(!counter){
+    counter=el('button',{class:'tab-count',type:'button',onclick:e=>{
+      e.preventDefault();e.stopPropagation();location.hash='nytt?venter'
+    }})
+    wrap.append(counter)
   }
+  counter.setAttribute('aria-label',n+' venter på deg')
+  const text=n>99?'99+':String(n)
+  // Replacing the text node during a press can cancel the click.
+  if(!counter.firstChild)counter.append(document.createTextNode(text))
+  else if(counter.firstChild.data!==text)counter.firstChild.data=text
 }
 export async function watchInbox(ws){
   workspace=ws

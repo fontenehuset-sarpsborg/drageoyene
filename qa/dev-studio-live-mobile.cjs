@@ -88,7 +88,7 @@ const {server,hub,quiet}=require('./portal-stage.cjs')
     assert.doesNotMatch(title,/oppgave/)
     console.log('PASS public live catalogue')
     await q.setViewportSize({width:320,height:568})
-    await q.locator('nav a[href="#pipeline"] + .tab-count').waitFor()
+    assert.equal(await q.locator('nav .tab-count').count(),0,'unread alone never requests an answer')
     const tab=q.locator('nav a[href="#pipeline"]')
     assert.ok(await tab.evaluate(a=>{
       const r=a.getBoundingClientRect()
