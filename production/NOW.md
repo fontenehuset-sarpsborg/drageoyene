@@ -22,7 +22,7 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 **[Serpent Adult A1 · M11b](../docs/development-center/#pipeline/serpent?age=adult&rev=85a884fdd3846f5d89674c6d07aaa92fa355c10c741b701612681b58ee1ed22f&v=2).** Privat prøve med 11 klipp og eget modellkort under «Test og vurder» (B). Kontroller bitt, kveil og svømming. Et avbrutt bitt kan gi et hopp, og lokket overlapper huden litt. A er råfilen. [Eierens avgrensning](docs/DECISIONS.md#serpent-adult-a1--29-desember-2026) gjelder fremdeles. Ingen godkjenning, deler eller mobilpoeng er overført. Vent med avledninger og spillintegrasjon. Sjøkrone og Coilback er historikk. Ingen bestillinger. Baby og Young viser stilarket og trenger hver sin godkjente referanse, eget pristilsagn og egen Tripo-original.
 
-[Runde 3](docs/DEVELOPMENT_CENTER.md#runde-3--30-desember-2026) etter eierens bestilling. Drager viser ny modellplan. Se fem Wyvern-forslag under Svar. Egen nettadresse er uavklart.
+[Runde 3](docs/DEVELOPMENT_CENTER.md#runde-3--30-desember-2026) etter eierens bestilling. Drager viser ny modellplan. Vurder Wyverns [samleark](docs/DEVELOPMENT_CENTER.md#wyvern--samleark) før fire vinkler. Ingen bestilling. Egen nettadresse er uavklart.
 
 Flere åpne punkter for Classic, Wyvern og arkitekturene står i [DELIVERIES](docs/DELIVERIES.md#åpne-punkter-i-modellarbeidet).
 

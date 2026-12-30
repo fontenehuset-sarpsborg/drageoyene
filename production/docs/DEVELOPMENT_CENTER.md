@@ -18,6 +18,12 @@ Et laboratorium er spillets egne deler med ekstra knapper. Playground bruker sam
 
 ## Runde 3 · 30. desember 2026
 
+### Wyvern · samleark
+
+Gå til [Ild](../../docs/development-center/#pipeline/wyvern?plan=fire) eller [Natur](../../docs/development-center/#pipeline/wyvern?plan=nature). Åpne hvilearket i utgave 2 og velg «Åpne og vurder arket». Først kontrolleres bildefilen og koblingen til det private forslaget. Velg «Godkjenn arket», «Endre noe» eller «Vent». «Tillat fire vinkler» er et eget valg etter godkjenning. «Angre» trekker svaret tilbake. Et vanlig svar under skissen er fortsatt en kommentar.
+
+Før arbeidstegninger kontrollerer agenten den private originalens størrelse og SHA-256, koblingen med `matchSheet`, og `sheetDecision` mot siste synkroniserte arbeidsmappe. Bare `approved` med `scope: reuse` på gjeldende `concept-sheet` med formål `four-views-only` gjelder for front, venstre, bak og høyre i tre aldre. Tillatelsen omfatter ingen bestilling, 3D eller bruk i spillet. Ny utgave trenger ny ID og nytt svar. Eldre forslag uten tilknyttet versjon fungerer som før.
+
 ### Fra plan til svar
 
 1. Åpne **Drager → Modellplan**. Hvert kort har en prosent, en oversikt per alder og en liste over manglende steg. Se [Wyvern](../../docs/development-center/#pipeline/wyvern?plan=all) og [Mech](../../docs/development-center/#pipeline/mech?plan=all). Søk eller vis bare kort med ubesvarte forslag.

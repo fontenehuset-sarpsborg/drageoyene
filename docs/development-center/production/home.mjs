@@ -70,7 +70,7 @@ function factory(c,d){
 }
 // A newer version must not hide a deferred decision or inherit its answer.
 export const reviewModels=(c,filter)=>filter==='deferred'?c.all:c.current
-function queue(c,d,q,ws){
+function queue(c,d,q,ws,proposals){
   const filter=q.get('vis')
   const waiting=filtered(new URLSearchParams('venter')).filter(x=>!x.proposal)
   const selected=Object.hasOwn(labels,filter)?filter:waiting.length?'ownerwait':['ownerwait','pending','parked','changes','approved','deferred'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
@@ -80,7 +80,7 @@ function queue(c,d,q,ws){
   const extra=owner?waiting:selected==='deferred'?entries().filter(r=>r.deferred):[]
   const requests=extra.map(x=>x.m?.entry?item(x.m.entry,d):el('a',{class:'rig-link',href:x.href},
     glyph('star'),el('span',{},el('strong',{},x.label),el('small',{},x.detail))))
-  const proposals=waitingProposals(ws)
+  // Use the same checked set of pending sheets as the shared badge.
   return [back(),el('h1',{},'Vurdering'),
     el('div',{class:'actions'},el('a',{href:'#nytt?venter'},'Alle åpne vurderinger'),el('a',{href:'#nytt'},'Leveranser og svar'),
       el('a',{href:'#ideer'},'Notater og svar'),el('a',{href:'#ideer?vis=ko'},'AI-kø')),
@@ -106,8 +106,9 @@ export function productionPage(mode,q){
       let turn=0
       const draw=async()=>{
         const mine=++turn,d=await decisions(ws,reviewModels(c,mode==='review'?q.get('vis'):null))
+        const proposals=mode==='review'?await waitingProposals(ws):[]
         if(mine!==turn||!box.isConnected)return
-        fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q,ws):overview(c,d,ws))
+        fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q,ws,proposals):overview(c,d,ws))
       }
       if(mode==='review')observe(()=>void draw().catch(console.warn))
       await draw()

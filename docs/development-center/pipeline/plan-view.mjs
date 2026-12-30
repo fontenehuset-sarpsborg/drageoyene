@@ -1,9 +1,14 @@
 import {el,fill,date} from '../ui.mjs'
-import {studio,fetchFile,syncBar} from '../studio.mjs'
+import {studio,syncBar} from '../studio.mjs'
+import {approvalPanel} from '../labs/approval-panel.mjs'
+import {judge} from '../labs/versions.mjs'
+import {assetLab} from './model.mjs'
+import {checkedView} from './turnaround.mjs'
+import {matchSheet} from './concept-sheet.mjs'
 import {validHash} from '../workspace.mjs'
 import {looks} from '../production/element-identities.mjs'
 import {ages,title} from './milestones.mjs'
-import {nextStep,answered,scope,label,groups,choices,finishes,planIndex,makePlan,proposalKind,markKind} from './work-plan.mjs'
+import {nextStep,answered,scope,label,groups,choices,finishes,reviewedIndex,makePlan,proposalKind,markKind} from './work-plan.mjs'
 import {pictureTile,localThumbnail} from './pictures.mjs'
 
 const text=s=>el('p',{class:'pl-text'},s)
@@ -167,15 +172,30 @@ function proposals(ctx){
    list.map(r=>{
     const media=el('div',{class:'pl-picture'})
     if(conceptFile(r.file)){
-      const open=button('Vis hele skissen',async()=>{
+      const open=button(r.sheetVersion?'Åpne og vurder arket':'Vis hele skissen',async()=>{
         open.disabled=true
+        let url
         try{
-          const blob=await fetchFile(ws,r)
-          const mime=r.file.ext==='webp'?'image/webp':r.file.ext==='png'?'image/png':'image/jpeg'
-          const url=URL.createObjectURL(blob.slice(0,blob.size,mime))
+          const blob=await checkedView(ws,r.file)
+          url=URL.createObjectURL(blob)
+          const img=el('img',{alt:r.title,src:url})
+          await img.decode()
+          const current=()=>media.isConnected&&!!matchSheet(ws,r)&&img.src===url&&img.naturalWidth>0
+          if(r.sheetVersion){
+            if(!current())throw Error('Samlearket mangler eller er endret. Sjekk deling og åpne arket på nytt.')
+            await judge(ws,assetLab)
+            if(!current())throw Error('Samlearket er endret. Åpne det på nytt.')
+          }
+          if(!media.isConnected){URL.revokeObjectURL(url);return}
           addEventListener('hashchange',()=>URL.revokeObjectURL(url),{once:true})
-          fill(media,el('a',{href:url,target:'_blank',rel:'noopener'},el('img',{alt:r.title,src:url})))
-        }catch(e){open.disabled=false;status.textContent=e.message}
+          fill(media,el('a',{href:url,target:'_blank',rel:'noopener'},img))
+          if(r.sheetVersion){
+            const guard=()=>current()&&img.isConnected&&media.contains(img)
+            const tag=el('small',{},'Baby · Young · Adult   /   '+r.file.hash.slice(0,10))
+            media.append(tag,...approvalPanel(ws,assetLab,{reviewOnly:true,concept:true,guard,only:v=>v.id===r.sheetVersion,
+              rejected:'Endringer ønsket',context:()=>r.name+' · '+r.title}))
+          }
+        }catch(e){if(url)URL.revokeObjectURL(url);open.disabled=false;status.textContent=e.message}
       })
       const status=el('small',{role:'status'})
       media.append(pictureTile(ws,r),open,status)
@@ -237,8 +257,11 @@ export function workPage(p,id,request,catalogue){
  addEventListener('hashchange',()=>{closed=true;unwatch?.()},{once:true})
  Promise.all([studio(),catalogue]).then(([ws,c])=>{
    if(closed)return
-   function draw(anchor){
-     const index=planIndex(ws),plan=makePlan(p,c,index),m=plan.models.find(x=>x.id===id)
+   let renderId=0
+   async function draw(anchor){
+     const turn=++renderId,index=await reviewedIndex(ws)
+     if(closed||turn!==renderId)return
+     const plan=makePlan(p,c,index),m=plan.models.find(x=>x.id===id)
      const target=m?.target||plan.target,heading=title(p)+' · '+(m?.label||'Arkitektur')
      const ctx={area,ws,p,m,index,plan,target,heading,request,after:(message,key,edit=key)=>{
        dirty.delete(edit)
@@ -259,7 +282,7 @@ export function workPage(p,id,request,catalogue){
    }
    if(ws.driver!=='browser')notice.textContent='Midlertidig minne. Ta en kopi før du lukker siden.'
    page.append(syncBar(ws))
-   draw(request)
+   void draw(request).catch(()=>{notice.textContent='Fikk ikke åpnet planen. Last inn siden på nytt.'})
    let fingerprint=''
    function watch(){
      const next=JSON.stringify([...ws.all('config'),...ws.all('thought')].filter(r=>r.target?.startsWith?.('plan-'+p.id+'-')||r.id.startsWith('plan-'+p.id+'-')).map(r=>[r.id,r.updated]))
