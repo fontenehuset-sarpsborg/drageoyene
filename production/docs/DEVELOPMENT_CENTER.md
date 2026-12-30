@@ -2,11 +2,13 @@
 
 ## Sveip
 
-Velg [Sveip gjennom forslagene](../../docs/development-center/#pipeline?sveip) under Drager, eller start fra én arkitektur. Kortene hentes fra den private samlingen. Velg Studio, Stilprøver eller Tidligere utkast for å avgrense køen. Trykk på en alder for å se den, eller på bildet for å se hele arket.
+Velg [Sveip gjennom forslagene](../../docs/development-center/#pipeline?sveip) under Drager, eller start fra én arkitektur. Kortene hentes fra den private samlingen. Velg Studio, Stilprøver eller Tidligere utkast for å avgrense køen. Trykk på bildet for å se hele arket.
 
-Sveip mot høyre for Liker. Sveip mot venstre for Tegn om. Kryss av for Stil, Kjedelig, For mye eller For realistisk. Flere valg er mulig, og alle er frivillige. «Senere» utsetter kortet. Angre siste valg i økten eller endre tidligere svar under Mine valg. Valget gjelder hele kortet.
+**Per alder** viser først Baby, så Young og Adult. Trykk på en annen alder for å endre rekkefølgen. Hver alder har eget svar, kommentar og grunner. **[Hele kortet](../../docs/development-center/#pipeline?sveip=kort)** viser tidligere helhetsvurderinger og gir ett valg for serien, også når du ser nærmere på en enkelt alder. Begge visningene deler det ene svaret for Mech og bosser som kun har Adult.
 
-Valgene lagres privat i arbeidsområdet som `studio-swipe-v1`, knyttet til forslag, versjon og bildeavtrykk. Ekstra skisser av typen `studio-swatch-v1` ligger bare i sveipekøen. Godkjenninger, oppdrag og produksjonsprosent er uendret.
+Sveip mot høyre for Liker. Sveip mot venstre for Tegn om. Kryss av for Stil, Kjedelig, For mye eller For realistisk. Flere valg er mulig, og alle er frivillige. «Senere» utsetter det aktuelle valget. Angre siste valg i økten eller endre tidligere svar under Mine valg i den aktuelle visningen.
+
+Arbeidsområdet lagrer svar privat per forslag, versjon og bildeavtrykk. Aldersvalg på tredelte kort bruker `studio-age-swipe-v1` med alder. Hele kort og enkeltstående Adult bruker `studio-swipe-v1`. Ekstra skisser av typen `studio-swatch-v1` ligger bare i sveipekøen. Godkjenninger, oppdrag og produksjonsprosent er uendret.
 
 ## Modellgalleri
 

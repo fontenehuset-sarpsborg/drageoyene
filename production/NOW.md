@@ -10,7 +10,7 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 ## Sist levert
 
-- [Sveip](../docs/development-center/#pipeline?sveip) med fire grunner til omtegning. [Modellgalleriet](docs/DEVELOPMENT_CENTER.md#modellgalleri) viser Adult. Vurder forslagene før 3D.
+- [Sveip](../docs/development-center/#pipeline?sveip) per alder eller for hele kortet. [Modellgalleriet](docs/DEVELOPMENT_CENTER.md#modellgalleri) viser Adult. Vurder forslagene før 3D.
 
 - [Blenderverksted](tools/station/README.md) kjører lokale formprøver. Linux og CPU testet. Prøv START på Windows og sjekk GPU og Codex. Ingen montering eller gjenbruk.
 

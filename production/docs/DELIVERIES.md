@@ -7,6 +7,7 @@ Hentet ordrett fra NOW.md 30. desember 2026, da den ble kortet ned. Nyeste førs
 <!-- deliveries:start -->
 - [Wyvern · samleark](DEVELOPMENT_CENTER.md#wyvern--samleark) 30. desember. Ild og Natur i tre aldre. Kontroller originalen før eget valg for fire tegnevinkler.
 - [Sveip i Asset Pipeline](DEVELOPMENT_CENTER.md#sveip) 30. desember. Velg, begrunn og angre per bildeforslag.
+- [Sveip per alder](DEVELOPMENT_CENTER.md#sveip) 30. desember. Baby, Young og Adult får egne valg, grunner og kommentarer.
 - [Dev Studio, runde 3](DEVELOPMENT_CENTER.md) 30. desember. Se produksjonsplan, modellkort og fremdrift per arkitektur. Mech har kun voksne modeller.
 - [Modellgalleri](DEVELOPMENT_CENTER.md#modellgalleri) 30. desember. Velg arkitektur og åpne et Adult-kort for å se alle aldre, vurdere forslaget og sjekke produksjonssteg.
 <!-- deliveries:end -->
