@@ -9,7 +9,8 @@ const review = 'production-review-mobile'
 const sync = 'phone-sync-mobile'
 const overview = 'development-center-mobile'
 const both = ['functions-lab-mobile', 'asset-pipeline-mobile', 'tripo-mobile', 'office-mobile', 'inspiration-scale', 'dev-studio-live-mobile']
-const shared = [review, sync, ...both]
+const designs = ['model-plan-mobile', 'edition-pictures-mobile']
+const shared = [review, sync, ...both, ...designs, 'creator-studio-mobile', 'studio-offline-mobile']
 const full = [...shared, overview]
 
 // These run inside another flow, so a change to one of them must start that flow.
@@ -23,7 +24,7 @@ const rules = [
   [['docs/development-center/ai/**', 'docs/development-center/docs.json', 'docs/development-center/data.json'], []],
   [['qa/production-review.test.mjs', 'docs/development-center/production/**'], [review]],
   [['docs/development-center/office/**', 'src/devcenter/office.ts'], ['office-mobile']],
-  [['docs/development-center/pipeline/**'], [review, sync, 'asset-pipeline-mobile', 'tripo-mobile']],
+  [['docs/development-center/pipeline/**'], [review, sync, 'asset-pipeline-mobile', 'tripo-mobile', ...designs]],
   [['development-center/**', 'docs/development-center/**', 'src/devcenter/**', 'studio/development-center/**',
     'src/lab/arena/**', 'docs/lab/arena/**', 'qa/portal-stage.cjs', 'qa/ci-routing.mjs', 'qa/portal-tests.mjs',
     'package*.json', '.github/workflows/devcenter.yml'], shared],

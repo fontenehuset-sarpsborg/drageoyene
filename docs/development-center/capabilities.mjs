@@ -1,5 +1,5 @@
 // Dot writes only the public feed. Owner decisions are separate private workspace records.
-import {el,fill,tag,block,date,said} from './ui.mjs'
+import {el,fill,tag,block,date,timestamp,said} from './ui.mjs'
 import {studio,isShared,syncBar} from './studio.mjs'
 
 export const feedURL='https://api.github.com/repos/fontenehuset-sarpsborg/drageoyene/contents/production/knowledge/capabilities.json?ref=capabilities-feed'
@@ -77,7 +77,7 @@ function sourceLine(address){
   return el('div',{},label,el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(address);said('Kildelenken er kopiert.')}catch{said('Merk og kopier kildelenken over.')}}},'Kopier kildelenke'))
 }
 const nice=d=>d?date(d):'Ikke registrert'
-const stamp=d=>d?new Date(d).toLocaleString('nb-NO',{dateStyle:'medium',timeStyle:'short'}):'Ikke utført ennå'
+const stamp=d=>timestamp(d)||'Ikke utført ennå'
 const stateName={ 'trial-approved':'Godkjent for utprøving',deferred:'Utsatt',pending:'Til vurdering' }
 
 export function capabilityPanel(sources){

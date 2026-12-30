@@ -68,7 +68,7 @@ function archive(){
   ]
 }
 const provenance=()=>block('Hvor tallene kommer fra',
-  el('p',{},'Øyeblikksbildet ble laget '+date(data.generated.at)+(data.generated.parentCommit?' med utgangspunkt i '+data.generated.parentCommit:'')+'. Det oppdateres når noen kjører ',el('code',{},'npm run devcenter'),'.'),
+  el('p',{},'Oversikten oppdateres når noen kjører ',el('code',{},'npm run devcenter'),'. Kildekodene under viser hvilke filer tallene bygger på.'),
   el('details',{},el('summary',{},data.sources.length+' kildefiler'),el('ul',{class:'files'},data.sources.map(s=>el('li',{},source(s.path),' ',el('code',{},s.sha256))))))
 function project(){
   return [
@@ -89,12 +89,12 @@ function style(){
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
 const more=[
-  ['For deg',[['creator?mine=1','Mine drager'],['ideer','Notater og svar'],['stil','Style DNA'],['ideer/gameplay','Gameplay'],['elementer','18 elementer'],['bygg','Bygg og omgivelser'],['inspirasjon','Inspirasjon'],['nytt','Leveranser og svar'],['lagring','Innstillinger og synk'],['arkiv','Arkiv og Functions Lab']]],
-  ['For agenter',[['kontor','Kontoret'],['ideer?vis=ko','AI-kø'],['kunnskap','Kunnskap og metoder'],['logg','Systemlogger og vurderinger'],['verktoy','Verktøy'],['avstemming','Avstemming og gjenoppretting'],['kvalitet','Diagnostikk'],['system','Designsystem'],['factory','Dragon Factory'],['playground','Playground'],['familier','Arkitekturer']]]
+  ['For deg',[['inspirasjon','Inspirasjon'],['stil','Stilark'],['elementer','Elementer'],['ideer/gameplay','Spillideer'],['bygg','Bygg og omgivelser'],['lagring','Innstillinger og synk'],['arkiv','Arkiv og Functions Lab']]],
+  ['For AI-ene',[['kontor','Kontoret'],['ideer?vis=ko','AI-kø'],['kunnskap','Kunnskap og metoder'],['logg','Systemlogger og vurderinger'],['verktoy','Verktøy'],['avstemming','Avstemming og gjenoppretting'],['kvalitet','Diagnostikk'],['system','Designsystem']]]
 ]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
 const resources=()=>[head('Ressurser','Alt som er laget, vist direkte i 3D.'),el('a',{class:'quick',href:'#pipeline'},glyph('assets'),el('span',{},el('strong',{},'Asset Pipeline'),el('small',{},'Importer, undersøk og sammenlign egne 3D-modeller'))),assetTiles()]
-const menu=()=>[head('Mer'),more.map(([t,items])=>block(t,list(items)))]
+const menu=()=>[head('Mer'),more.map(([t,items],i)=>i?el('details',{class:'block'},el('summary',{},t),list(items)):block(t,list(items)))]
 const noteNames={'PROJECT-STATUS.md':'Prosjektstatus','ROADMAP.md':'Veikart','KNOWN-ISSUES.md':'Åpne saker','DECISIONS.md':'Beslutninger','GAME-DESIGN.md':'Spilldesign','AGENTS.md':'Arbeidsflyt','CLAUDE.md':'Instruks til Claude','design/PROTOTYPE-WORK.md':'Arbeid i prototypen','design/ART-DIRECTION.md':'Stilark','design/PRODUCTION-ARCHITECTURE-2.md':'Produksjonsplan','design/DEVELOPMENT-CENTER.md':'Om denne siden','studio/README.md':'Roller i studioet','design/FUNCTIONS-LAB.md':'Functions Lab og deling'}
 const notes=()=>[head('Prosjektnotater'),list(data.notes.map(p=>['dok/'+p,noteNames[p]||p]))]
 let texts
@@ -178,7 +178,7 @@ function queue(){
 
 const pages={nytt:inbox,avstemming:storageAudit,wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
 const tabs=['oversikt','pipeline','creator','vurdering']
-const parents={nytt:'oversikt',wyvern:'pipeline',familier:'pipeline',factory:'pipeline',playground:'pipeline',
+const parents={nytt:'vurdering',ideer:'vurdering',wyvern:'pipeline',familier:'pipeline',factory:'pipeline',playground:'pipeline',
   ...Object.fromEntries(['modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'pipeline']))}
 const positions=new Map()
 let opened
@@ -195,7 +195,7 @@ function show(moved){
   main.replaceChildren(...pages[name](new URLSearchParams(query),rest.join('/')).flat(3).filter(Boolean))
   main.dataset.page=name
   if(name!=='ideer'&&name!=='wyvern')mountNotes(main,name)
-  const tab=tabs.includes(name)?name:parents[name]||'mer'
+  const tab=name==='ideer'&&rest[0]==='gameplay'?'mer':tabs.includes(name)?name:parents[name]||'mer'
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+name)a.setAttribute('aria-current','page')
     else if(a.hash==='#'+tab)a.setAttribute('aria-current','true')

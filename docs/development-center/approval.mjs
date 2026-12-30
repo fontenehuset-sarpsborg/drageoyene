@@ -67,11 +67,7 @@ export async function journey(version,{records=[],evidence=[],engine=null}={}){
   return {...v,steps:steps.map(([id,name,about])=>({id,name,about,...states[id]}))}
 }
 
-// Where a 3D model stands. The last three come from the owner's taps.
-export const production=Object.freeze([
-  ['imported','Imported','Filen er lagret.'],['awaiting-validation','Awaiting Validation','Den tekniske kontrollen er ikke kjørt.'],['validation-failed','Validation Failed','Kontrollen fant feil i filen.'],
-  ['technically-validated','Technically Validated','Filen er hel. Det sier ikke noe om hvordan den ser ut.'],['awaiting-review','Awaiting Visual Review','Klar for at du ser på den.'],['deferred','Utsatt','Du har valgt å vente.'],['changes-requested','Changes Requested','Du har bedt om endringer.'],
-  ['owner-approved','Owner Approved','Du har godkjent den.'],['game-ready','Game Ready','Klar til å bygges inn når spillet åpnes igjen.'],['integrated','Integrated','Den er i spillet.']])
+export {production} from './status.mjs'
 // "moved": what the model is said to be has changed since the version was approved.
 export function productionOf({status,stage,report,viewable=true,moved=false}){
   const decided={integrated:'integrated',ready:'game-ready',approved:'owner-approved'}[status]

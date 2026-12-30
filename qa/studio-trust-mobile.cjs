@@ -108,7 +108,7 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     console.log('PASS granting reuse is explicit, separate and cancellable')
 
     // Undo puts the model back where it waited for the owner.
-    await p.getByText('Owner Approved').first().waitFor()
+    await p.getByText('Godkjent av deg').first().waitFor()
     await review.getByRole('button',{name:'Angre',exact:true}).click()
     await p.locator('.sheetbox button.gold').click()
     await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).waitFor()

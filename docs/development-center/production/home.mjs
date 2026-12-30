@@ -6,7 +6,8 @@ import {studio,auto,shareInfo} from '../studio.mjs'
 import {foreground} from '../live.mjs'
 import {onCatalogue,readCatalogue,decisions,key,route,reviewStatus} from './registry.mjs'
 
-const labels={deferred:['planned','Utsatt'],pending:['review','AI-kontroll'],ownerwait:['review','Venter på deg'],parked:['blocked','Parkert'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
+import {reviewLabels as labels} from '../status.mjs'
+import {waitingProposals} from '../pipeline/work-plan.mjs'
 const ref=m=>({classic:'ember',strider:'storm',titan:'nature'})[m.architecture]
 const portrait=m=>ref(m)?el('span',{class:'rig-art '+ref(m),role:'img','aria-label':'Stilreferanse for '+m.name}):glyph('assets')
 const tile=(id,name,icon,sub)=>el('a',{class:'rig-link',href:'#'+id},glyph(icon),el('span',{},el('strong',{},name),el('small',{},sub)))
@@ -23,7 +24,7 @@ function item(m,d,known=true){
   const value=reviewStatus(m,d)
   return el('a',{class:'rig-row',href:route(m)},portrait(m),
     el('span',{},el('strong',{},m.name),el('small',{},m.age+(m.variant==='base'?'':' · '+m.variant)+' · v'+m.version)),
-    tag(labels[value][0],value==='ownerwait'&&!known?'Sist kjent':labels[value][1]),el('span',{'aria-hidden':true},'›'))
+    value==='ownerwait'&&!known?tag('planned','Sist kjent'):tag(...labels[value]),el('span',{'aria-hidden':true},'›'))
 }
 function hero(c,m){
   const elements=c.heading.includes('18 typer')&&c.heading.includes('Classic')
@@ -71,7 +72,7 @@ function factory(c,d){
 export const reviewModels=(c,filter)=>filter==='deferred'?c.all:c.current
 function queue(c,d,q,ws){
   const filter=q.get('vis')
-  const waiting=filtered(new URLSearchParams('venter'))
+  const waiting=filtered(new URLSearchParams('venter')).filter(x=>!x.proposal)
   const selected=Object.hasOwn(labels,filter)?filter:waiting.length?'ownerwait':['ownerwait','pending','parked','changes','approved','deferred'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
   const owner=selected==='ownerwait'
   // Preserve the explicitly labelled last-known view when offline.
@@ -79,8 +80,15 @@ function queue(c,d,q,ws){
   const extra=owner?waiting:selected==='deferred'?entries().filter(r=>r.deferred):[]
   const requests=extra.map(x=>x.m?.entry?item(x.m.entry,d):el('a',{class:'rig-link',href:x.href},
     glyph('star'),el('span',{},el('strong',{},x.label),el('small',{},x.detail))))
+  const proposals=waitingProposals(ws)
   return [back(),el('h1',{},'Vurdering'),
-    el('div',{class:'actions'},el('a',{href:'#nytt?venter'},'Alle åpne vurderinger'),el('a',{href:'#nytt'},'Leveranser og svar')),
+    el('div',{class:'actions'},el('a',{href:'#nytt?venter'},'Alle åpne vurderinger'),el('a',{href:'#nytt'},'Leveranser og svar'),
+      el('a',{href:'#ideer'},'Notater og svar'),el('a',{href:'#ideer?vis=ko'},'AI-kø')),
+    proposals.length>0&&el('details',{class:'rig-proposals',open:proposals.length<=5},el('summary',{},'Ubesvarte forslag · '+proposals.length),
+      el('div',{class:'rig-links'},proposals.map(r=>el('a',{class:'rig-link',href:'#pipeline/'+r.arch+'?plan='+r.model+'&forslag='+r.id},
+        glyph('star'),el('span',{},el('strong',{},r.title),el('small',{},r.name)))))),
+    el('h2',{},'Modeller til vurdering'),
+    c.cached&&el('p',{class:'fine',role:'status'},'Lokal oversikt · sjekker etter nyere versjoner.'),
     !shareInfo(ws).known&&el('p',{class:'fine'},'Viser kjente modeller. Private eiersvar er ikke bekreftet nå. ',el('a',{href:'#lagring?koble'},'Sjekk deling')),
     el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved','deferred'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},s==='ownerwait'&&!shareInfo(ws).known?'Til vurdering':name))),
     items.length||requests.length?el('div',{class:'rig-list'},requests,items.map(m=>[item(m,d,shareInfo(ws).known),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
@@ -91,9 +99,9 @@ export function productionPage(mode,q){
   const box=el('div',{class:'rig-hub'},el('h1',{},'Dragon Factory'),el('p',{role:'status'},'Henter drager …'))
   const load=async()=>{
     try{
-      const localFirst=mode==='overview'&&firstOverview
+      const localFirst=mode==='review'&&!navigator.onLine||mode==='overview'&&firstOverview
       if(mode==='overview')firstOverview=false
-      let [c,ws]=await Promise.all([readCatalogue({localFirst,fallback:mode==='overview'}),studio()])
+      let [c,ws]=await Promise.all([readCatalogue({localFirst,fallback:mode!=='factory'}),studio()])
       if(!box.isConnected)return
       let turn=0
       const draw=async()=>{

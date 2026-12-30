@@ -1,5 +1,6 @@
 // Both hashes refer to published revision metadata. Neither is an owner decision.
 import {revisions} from './deliveries.mjs'
+import {calibrations,orientModel} from './player-profile.mjs'
 
 const list=revisions.get('sprite/adult')||[]
 const original=list.find(m=>m.revision===1)
@@ -14,11 +15,11 @@ export function spriteReview(m){
 // A looks down +Z. Rig B faces +X. Only turn the opened scene for the family
 // viewer, which uses the original camera directions, including in split view.
 export function orientSprite(m,opened){
-  if(spriteB(m)&&opened)opened.root.rotateY(-Math.PI/2)
+  if(spriteB(m))orientModel(m,opened)
 }
 
 // Leave room above the antennae at takeoff and show the flower behind the wing.
-export const spriteCamera=Object.freeze({yaw:73,pitch:7,zoom:1.32,x:0,y:-.075})
+export const spriteCamera=Object.freeze(calibrations.flit.camera)
 
 // A phone can have the public board before the new private version has synced.
 // Never offer approval on the fallback version when the owner explicitly opened B.

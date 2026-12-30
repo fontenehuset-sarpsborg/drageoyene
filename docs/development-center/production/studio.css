@@ -26,6 +26,10 @@
 .rig-stats span,.rig-link small,.rig-row small{font-size:.88rem;color:var(--soft)}
 .rig-list,.rig-link,.rig-source,.rig-answer{border-radius:16px;background:var(--ds-enamel);border:1px solid var(--line);min-width:0}
 .rig-list:empty{display:none}
+.rig-proposals .rig-links{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:10px}
+.rig-proposals .rig-link{flex-direction:row;align-items:center;overflow-wrap:anywhere}
+.rig-proposals .rig-link svg{flex:none}
+.rig-proposals summary{min-height:44px;padding:12px 0;cursor:pointer}
 .rig-row,.rig-link{padding:12px 16px}
 .rig-row+.rig-row,.rig-comment+.rig-row{border-top:1px solid var(--line)}
 .rig-row .rig-art{width:58px;border-radius:12px}
@@ -37,7 +41,6 @@
 .rig-comment{padding:0 16px 18px;color:var(--soft);overflow-wrap:anywhere}
 .rig-filters{display:flex;flex-wrap:wrap;gap:6px}
 .rig-filters .button{font-size:.9rem;padding:0 12px}
-.rig-filters [aria-current]{border-color:var(--gold);color:var(--gold)}
 .rig-source,.rig-answer{padding:16px;gap:10px}
 :is(.classic-source,.rig-source) .filebutton{position:relative;overflow:hidden}
 :is(.classic-source,.rig-source) .filebutton:focus-within{outline:3px solid #fff}

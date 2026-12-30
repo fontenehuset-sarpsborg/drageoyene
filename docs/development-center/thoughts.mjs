@@ -7,7 +7,8 @@ import {foreground} from './live.mjs'
 import {agentRecords} from './inbox.mjs'
 import {view,stateName,teams,front,since} from './office/status.mjs'
 
-const labels={note:'Notat',queued:'Merket for AI',review:'Venter på deg',question:'AI spør',confirmed:'Forståelse bekreftet'}
+import {reviewLabels} from './status.mjs'
+const labels={note:'Notat',queued:'Merket for AI',review:reviewLabels.ownerwait[1],question:'AI spør',confirmed:'Forståelse bekreftet'}
 const names={familier:'Arkitekturer',young:'Ung',adult:'Voksen',bygg:'Bygninger',drager:'Drager',lab:'Spillfunksjoner',oversikt:'Oversikt',deler:'Deler',gameplay:'Gameplay',mechanics:'Mechanics',resources:'Resources'}
 const title=s=>Object.hasOwn(names,s)?names[s]:s.replaceAll('-',' ').replace(/^./,x=>x.toUpperCase())
 const link=(href,text)=>el('a',{href:'#'+href},text)
@@ -91,7 +92,7 @@ function sourcePath(r){
 function origin(context){
   const [path,query]=location.hash.slice(1).split('?')
   const saved=new URLSearchParams()
-  for(const [k,v] of new URLSearchParams(query))if(['modell','v','rev','niva','del','art','angrep','alder','mot'].includes(k))saved.set(k,v)
+  for(const [k,v] of new URLSearchParams(query))if(['modell','v','rev','niva','del','art','angrep','alder','mot','age','plan','forslag'].includes(k))saved.set(k,v)
   return isTopic(context)?'ideer/'+context:(path||'oversikt')+(saved.size?'?'+saved:'')
 }
 function watchNotes(ws,draw){
@@ -224,7 +225,7 @@ export function mountNotes(main,page){
     function draw(){
       const [path,query]=location.hash.slice(1).split('?'),q=new URLSearchParams(query)
       const id=q.get('modell')||q.get('del')||q.get('art')||path.split('/').slice(1).join('/')
-      const detail=[q.get('alder')||q.get('age'),q.get('angrep')].filter(Boolean).join('/')
+      const detail=page==='pipeline'&&q.get('plan')?q.get('plan'):[q.get('alder')||q.get('age'),q.get('angrep')].filter(Boolean).join('/')
       const specific=page==='bygg'?state.data.buildings.find(x=>x.id===id)?.name:id
       const contexts=[[page,page==='bygg'?'Alle bygninger':title(page)]]
       if(id)contexts.unshift([[page,id,detail].filter(Boolean).join('/'),[specific||id,detail].filter(Boolean).map(t=>page==='familier'?title(t):t).join(' · ')])

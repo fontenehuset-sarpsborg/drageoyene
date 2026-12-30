@@ -6,7 +6,8 @@ import { page } from '../dragon-creator-ui/build.mjs'
 const path = new URL('../../../docs/development-center/creator/', import.meta.url)
 const target = new URL('index.html', path)
 const css = await readFile(new URL('./studio.css', import.meta.url), 'utf8')
-const html = (await page('../creator-bridge/entry.mjs')).replace('</style>', () => `${css}</style>`)
+const tokens = await readFile(new URL('../system/tokens.css', path), 'utf8')
+const html = (await page('../creator-bridge/entry.mjs')).replace('</style>', () => `${tokens}${css}</style>`)
 if (process.argv.includes('--check')) {
   if ((await readFile(target, 'utf8').catch(() => '')) !== html)
     throw new Error('Stale Creator page. Run npm run devcenter.')

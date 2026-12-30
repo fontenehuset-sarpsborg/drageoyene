@@ -2,14 +2,10 @@
 // lights and clock. Two models in one canvas means one graphics context, which
 // is what a phone can afford.
 import * as T from 'three'
-import {spritePlayer} from '../../docs/development-center/pipeline/sprite-player.mjs'
-import {spriteEyes} from '../../docs/development-center/pipeline/sprite-eyes.mjs'
-import {cruise} from '../../docs/development-center/pipeline/sprite-cruise.mjs'
-import {drakePlayer} from '../../docs/development-center/pipeline/drake-player.mjs'
+import {filePlayer} from './player'
 import {flightRoute,isAirClip} from '../../production/apps/playground/flight'
 import {attachFace,portraitFrame} from '../../production/apps/playground/face'
 import {attachLivingTail,tailDefaults,type TailOptions} from '../../production/apps/playground/livingTail'
-import eyes from '../../production/data/eyelids.json'
 import sockets from '../../production/data/tailSockets.json'
 import {reachOf,corners} from './reach'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -46,7 +42,7 @@ export function createInspector(){
   let room=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
   const clay=new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.75,metalness:0,side:T.DoubleSide})
   let set:Settings={...defaults},panes:(Pane|null)[]=[],labels:string[]=[],yaw=35,pitch=12,zoom=1,pan=new T.Vector2(),clip:string|null=null,clock=0,speed=1,playing=true,dirty=true,seen=true,last=0,w=0,h=0,lost=false
-  let spriteCommand:'seek'|'start'|null=null
+  let playbackCommand:'seek'|'start'|null=null
   let syncPhase=false,portrait=false,airspace=false
   let tailView=false,tailTime=0,tailOptions={...tailDefaults}
   let cue:{event:'defeat'|'revive',elapsed:number,air:boolean}|undefined
@@ -78,42 +74,13 @@ export function createInspector(){
       root=source.root;own=true;free=()=>dispose(root)
       // Taken before eyes, flame and movement are added, so it shows the plain body.
       measureClip=reachOf(root,rigHash&&syncPhase&&Object.hasOwn(sockets,rigHash)?sockets[rigHash as keyof typeof sockets]:undefined)
-      // File panes own their freshly opened materials and dispose them on close.
-      if(rigHash&&Object.hasOwn(eyes,rigHash)){
-        const profile=eyes[rigHash as keyof typeof eyes]
-        // Leave room for the lower jaw, measured from the painted eyes in the bind pose.
-        framing=portraitFrame(profile)
-        blink=attachFace(root,profile)
-        free=()=>{blink?.dispose();dispose(root)}
-      }
-      const mixer=new T.AnimationMixer(root),byName=new Map<string,T.AnimationClip>()
-      source.clips.forEach((c,i)=>{let n=c.name||'Animasjon '+(i+1);while(byName.has(n))n+=' ’';byName.set(n,c)})
-      list=[...byName.keys()];length=n=>byName.get(n)?.duration||1
-      measureClip.clips(byName)
-      let now:T.AnimationAction|null=null,name:string|null=null
-      play=(n,t)=>{const c=n!=null?byName.get(n):undefined;if((c?n:null)!==name){mixer.stopAllAction();now=c?mixer.clipAction(c):null;now?.play();name=c?n:null}if(now){const d=now.getClip().duration||1;now.time=t%d;mixer.update(0);blink?.pose(name||'',now.time/d)}else blink?.pose('',0)}
-      // Bind the calibrated player only to verified, synchronized review panes.
-      if(syncPhase&&rigHash){
-        const custom=drakePlayer({AnimationMixer:T.AnimationMixer,PropertyBinding:T.PropertyBinding,Vector3:T.Vector3,
-          Matrix4:T.Matrix4,Quaternion:T.Quaternion,Vector2:T.Vector2,Color:T.Color},root,source.clips,rigHash)
-        const sprite=spritePlayer({AnimationMixer:T.AnimationMixer,Vector2:T.Vector2},root,source.clips,rigHash,{eyes:spriteEyes,cruise})
-        if(sprite){
-          play=(n,t)=>{
-            if(!n)return sprite.play(null,0,false)
-            if(spriteCommand==='seek')sprite.seek(n,t)
-            else sprite.play(n,t,playing,spriteCommand==='start')
-          }
-          blink=sprite.blink
-          framing=sprite.framing
-          free=()=>{sprite.dispose();dispose(root)}
-        }
-        if(custom){
-          play=(n,t)=>clip&&!list.includes(clip)?custom.rest():custom.play(n,t,playing)
-          blink=custom.blink
-          framing=custom.framing
-          free=()=>{custom.dispose();dispose(root)}
-        }
-      }
+      const playback=filePlayer(source,rigHash,syncPhase)
+      list=[...playback.byName.keys()];length=n=>playback.byName.get(n)?.duration||1
+      measureClip.clips(playback.byName)
+      blink=playback.blink
+      framing=playback.framing
+      play=(name,t)=>playback.show(name,t,playing,playbackCommand,!!clip&&!list.includes(clip))
+      free=()=>{playback.dispose();dispose(root)}
     }else if(source.type==='dragon'){
       const rig=makeDragon(source.id,!!source.small,source.stage);root=rig.root;list=source.stage===2?Object.keys(DURATION):['idle'];length=n=>(DURATION as any)[n]||3
       play=(n,t)=>{const c=(n&&list.includes(n)?n:'idle') as keyof typeof DURATION,d=(DURATION as any)[c]||3;rig.pose(c,t%d,t%d/d)}
@@ -274,7 +241,7 @@ export function createInspector(){
         clock=remainder
       }
     }
-    dirty=false;draw();spriteCommand=null
+    dirty=false;draw();playbackCommand=null
     if(firstPaint&&w>0&&h>0&&panes.some(Boolean)&&!renderer.getContext().isContextLost()){
       const ready=firstPaint;firstPaint=undefined;ready()
     }
@@ -309,7 +276,7 @@ export function createInspector(){
   const api={el,
     // Each entry opens on its own, so one broken model leaves the other visible.
     show(list:({source:Source,name:string,rigHash?:string}|null)[],options:{syncPhase?:boolean}={}){
-      firstPaint=undefined;spriteCommand=null;syncPhase=!!options.syncPhase;atBoundary=undefined
+      firstPaint=undefined;playbackCommand=null;syncPhase=!!options.syncPhase;atBoundary=undefined
       tailTime=0;cue=undefined;tailOptions={...tailDefaults}
       panes.forEach((_,i)=>drop(i));panes=[];labels=[];clip=null;clock=0;note.textContent=lost?gone:'';const wrong:number[]=[]
       list.slice(0,2).forEach((x,i)=>{let p:Pane|null=null;if(x)try{p=open(x.source,x.rigHash)}catch(e){console.warn(e);wrong.push(i)}panes[i]=p;labels[i]=x?.name||'';if(p)scenes[i].s.add(p.home,...p.helpers.filter(x=>x.name==='bones'))})
@@ -351,16 +318,35 @@ export function createInspector(){
     // Show the whole model from the angle in use, and keep doing so while it turns.
     fit(margin=.07){fitting=margin;dirty=true},
     clips(){const [a,b]=panes.map(p=>p?.names||[]);return [...a||[],...(b||[]).filter(n=>!(a||[]).some(m=>key(m)===key(n)))]},lacks:(n:string)=>labels.filter((_,i)=>panes[i]&&!own(panes[i]!,n)),hasBones:()=>panes.some(p=>p&&p.bones>0),seconds:()=>span(),
-    clip(n:string|null){spriteCommand='start';clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){spriteCommand='seek';clock=min(.9999,x)*span();tailTime=clock;playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
+    clip(n:string|null){playbackCommand='start';clip=n;clock=0;dirty=true},play(on:boolean){playing=on;dirty=true;listen(clock/span()%1,playing)},seek(x:number){playbackCommand='seek';clock=min(.9999,x)*span();tailTime=clock;playing=false;dirty=true;listen(x,playing)},speed(x:number){speed=x},get playing(){return playing},follow(f:typeof listen){listen=f},
     facts:(i=0)=>panes[i]?.facts??null,
     size:(i=0)=>panes[i]?.size.toArray()??null,
     // A square picture of the first model, for lists.
-    snapshot(){
+    snapshot({transparent=false}={}){
       const p=panes[0];if(!p||lost)return null
       const c=document.createElement('canvas');c.width=c.height=240;const old={...set},keep=panes;panes=[p];set={...set,wireframe:false,textures:true,box:false,bones:false,ground:false,projection:'perspective'};dress()
       const [y,q,z,v,f]=[yaw,pitch,zoom,pan.clone(),fitting];[yaw,pitch]=views.threequarter;fitting=null;zoom=1.05;pan.set(0,0);const [W,H]=[w,h];w=h=480;renderer.setPixelRatio(1);renderer.setSize(480,480,false);draw()
-      const g=c.getContext('2d')!,sky=g.createRadialGradient(120,90,10,120,110,170);sky.addColorStop(0,'#a8dcf7');sky.addColorStop(1,'#4f94cf');g.fillStyle=sky;g.fillRect(0,0,240,240);g.drawImage(canvas,0,0,240,240)
-      yaw=y;pitch=q;zoom=z;pan.copy(v);fitting=f;panes=keep;set=old;w=W;h=H;w=0;dress();return c.toDataURL('image/webp',.8)
+      const g=c.getContext('2d')!
+      if(!transparent){
+        const sky=g.createRadialGradient(120,90,10,120,110,170);sky.addColorStop(0,'#a8dcf7');sky.addColorStop(1,'#4f94cf');g.fillStyle=sky;g.fillRect(0,0,240,240)
+      }
+      g.drawImage(canvas,0,0,240,240)
+      yaw=y;pitch=q;zoom=z;pan.copy(v);fitting=f;panes=keep;set=old;w=W;h=H;w=0;dress()
+      if(transparent){
+        // A long wing and a round baby need different frames. Keep the entire
+        // painted silhouette and let the card fit that rectangle to its area.
+        const pixels=g.getImageData(0,0,c.width,c.height)
+        let left=c.width,top=c.height,right=-1,bottom=-1
+        for(let row=0;row<c.height;row++)for(let col=0;col<c.width;col++){
+          if(pixels.data[(row*c.width+col)*4+3]<8)continue
+          left=min(left,col);top=min(top,row);right=max(right,col);bottom=max(bottom,row)
+        }
+        if(right<0)return null
+        const pad=8
+        c.width=right-left+1+2*pad;c.height=bottom-top+1+2*pad
+        g.putImageData(pixels,pad-left,pad-top)
+      }
+      return c.toDataURL('image/webp',.8)
     },
     firstPaint(fn:()=>void){firstPaint=fn;dirty=true},
     camera(){return {yaw,pitch,zoom,x:pan.x,y:pan.y,...(fitting===null?{}:{fit:fitting})}},

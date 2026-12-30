@@ -55,8 +55,8 @@ const meta=(b,n)=>({id:'strider-adult-base',architecture:'strider',stage:'adult'
       await p.setViewportSize({width,height});await noScroll();await shot('home-'+width)
     }
     // Creator can be reached before connecting a private workspace. Invalid files stay outside it.
-    assert.deepEqual(await p.locator('nav a:not(.wideonly) span').allTextContents(),['Hjem','Pipeline','Creator','Vurder','Mer'])
-    await p.click('nav a[href="#mer"]')
+    assert.deepEqual(await p.locator('nav a:not(.wideonly) span').allTextContents(),['Hjem','Drager','Bygg','Svar','Mer'])
+    await p.click('nav a[href="#pipeline"]')
     await p.click('main a[href="#factory"]')
     // Both Wyvern tiles must stay in the document that holds the session.
     // A fresh profile can return or retry without fetching any private model.

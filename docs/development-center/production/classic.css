@@ -14,7 +14,6 @@ main[data-page=classic]{padding:6px max(8px,env(safe-area-inset-right)) 18px max
 .classic-top h1 span{color:var(--gold)}
 .classic-tabs{display:flex;gap:3px;border:1px solid var(--line);padding:3px;border-radius:13px;background:#081e35}
 .classic-tabs a{flex:1 0 auto;min-width:44px;display:flex;justify-content:center;align-items:center;border-radius:9px;font-size:clamp(.72rem,3.35vw,.96rem);min-height:44px;text-decoration:none;color:var(--soft);font-weight:650}
-.classic-tabs a[aria-current]{background:linear-gradient(#ffe798,#ffcb61);color:#182943;font-weight:750}
 .classic-source{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .classic-source>a{display:flex;align-items:center;min-height:44px}
 .classic-source .actions:not([hidden]){display:flex;flex-wrap:wrap;gap:8px}

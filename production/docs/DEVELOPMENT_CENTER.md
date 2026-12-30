@@ -16,6 +16,27 @@ Et laboratorium er spillets egne deler med ekstra knapper. Playground bruker sam
 | **Kunnskap** | Knowledge Base, Release Center | Første utgave finnes: ferdigheter, erfaringer og kilder. |
 | **Kamp og verden** | Combat Lab, World Builder | Fase 4 og 6. |
 
+## Runde 3 · 30. desember 2026
+
+### Fra plan til svar
+
+1. Åpne **Drager → Modellplan**. Hvert kort har en prosent, en oversikt per alder og en liste over manglende steg. Se [Wyvern](../../docs/development-center/#pipeline/wyvern?plan=all) og [Mech](../../docs/development-center/#pipeline/mech?plan=all). Søk eller vis bare kort med ubesvarte forslag.
+2. Bruk **Nytt arkitekturforslag** for hele kroppen eller **Nytt modellforslag** på ett kort. Velg alder. Legg gjerne ved en PNG, JPG eller WebP på opptil 10 MB. Fem Wyvern-ark er lagt i privat deling, to for Ild, to for Natur og ett for de tre voksne.
+3. **Svar** samler forslag, vurderinger, leveranser og notater. Et svar gjelder forslaget slik det så ut da du svarte. «Ta med i AI-køen» lager et arbeidsnotat. Det starter ingen jobb. Kontroller delingsstatus før du bytter enhet.
+4. **Bygg** åpner Mine drager først i Creator. **Mer** har en egen gruppe for AI-verktøy. Tidligere adresser virker fortsatt.
+
+### Hvordan fremdrift regnes
+
+Hvert modellkort har ett konseptark. Hver alder har seks steg. De dekker 3D-fil, rigg og mimikk, animasjoner, tekstur, effekter og mobilkontroll. Start med Adult. Trinkets og enkel bekledning telles én gang hver per arkitektur. Mech har 20 voksne og dermed 142 steg. Andre arkitekturer har 58 aldersvarianter og 370 steg. Hvert steg teller én gang. Antall igjen er mål minus leverte steg. Prosenten sier ingenting om tidsbruk.
+
+Systemet finner basens stilark, gjeldende modellfiler og minst elleve registrerte klipp. Byttes en fil, må man vurdere de manuelle stegene for denne filen på nytt. Historikk, referanser, delbibliotek, innsendte forslag og svar gir ingen poeng. Bruk «Levert» med versjon eller bevis i merknaden for øvrige steg. Velg felles, egen eller annen tekstur før levering. Skissér flammer, partikler, lava eller andre effekter per type. Eldste måling for basen vises separat.
+
+### Verktøy og kontroll
+
+- Kjør `node studio/development-center/player-profile.mjs modell.glb` for et profilutkast. Kontroller kamera, øyne og bevegelsesrom ved alle klipp. Spillerprofiler ligger i `pipeline/player-profiles.json`. Bibliotek og modellside bruker samme utgaver og kan sammenligne med forrige. Miniatyrbilder av lokale filer lages på enheten når de blir synlige. Enheten trenger selve filen for å tegne et manglende bilde.
+- Legg én leveranse per fil i `production/deliveries/`. Kjør `npm run devcenter`. Ved integrasjon i hovedgrenen, kjør deretter `node studio/development-center/release.cjs --write`, så `--check` og `npm run devcenter:check`. Siden serveres fra Git og må ha et oppdatert versjonsstempel ved publisering. Tidspunkt inngår ikke i datafilen.
+- Første besøk trenger nett. Den lagrede utgaven kan starte uten nett etter fullført lagring. Private originaler må allerede finnes på enheten. Mobiltestene bruker isolerte nettleserprofiler og testdata. Fysisk iPhone, push og visning av alle private modeller på telefon gjenstår.
+
 ## Runde 2 · 30. desember 2026
 
 | Område | Slik fungerer det |
@@ -32,7 +53,7 @@ Ved gjenoppretting, bruk alle ytre ZIP-filer fra én dato i en tom mappe. Pakk u
 
 **Kontrollert.** PR #119–132 i utviklingsrepoet og #8–10 i det private repoet. Egen kontroll av siste commit per endring. Chromium med to separate nettleserprofiler og simulert GitHub, gjenoppretting uten nett og samtidige redigeringer. 1 000 syntetiske utkast prøvd lokalt. Første virkelige Git-pakke ble gjenopprettet med 14 referanser. Sju filer i privat Drive ble kontrollert mot lokale SHA-256-verdier.
 
-**Gjenstår.** Fysisk iPhone, push til en registrert telefon, første planlagte ukekjøring og prøve mellom to fysiske enheter. Hovedgrenen i det private repoet mangler vern mot sletting og tvangsoppdatering. GitHub krever oppgradering. Ingen ny adresse eller runde 3 er bestilt.
+**Gjenstår.** Fysisk iPhone, push til en registrert telefon, første planlagte ukekjøring og prøve mellom to fysiske enheter. Hovedgrenen i det private repoet mangler vern mot sletting og tvangsoppdatering. GitHub krever oppgradering. Ved avslutningen av runde 2 var ny adresse og runde 3 uavklart.
 
 ## Runde 1 · 30. desember 2026
 

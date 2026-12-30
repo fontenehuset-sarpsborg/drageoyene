@@ -4,7 +4,8 @@
 import {createRequire} from 'node:module'
 import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
+import {deliveries} from './deliveries.mjs'
+import {startup} from './release.cjs'
 import {mkdirSync,readFileSync,readdirSync,statSync,unlinkSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
@@ -72,10 +73,8 @@ export async function engineId(){
 }
 // The page asks for every module at once instead of finding them one by one.
 export function preloads(html){
-  const dir='docs/development-center/',seen=new Set(),visit=f=>{if(seen.has(f))return;seen.add(f);for(const m of read(f).matchAll(/^(?:import|export)[^;'"]*?from\s*'(\.[^']+)'/gm))visit(new URL(m[1],'http://x/'+f).pathname.slice(1))}
-  visit(dir+'app.mjs')
-  const near=f=>f.startsWith(dir)?f.slice(dir.length):'../'+f.slice(5)
-  return html.replace(/<!-- modules -->[^]*?<!-- \/modules -->/,()=>'<!-- modules -->\n'+[...seen].slice(1).filter(f=>!f.endsWith('.json')).map(f=>'<link rel="modulepreload" href="'+near(f)+'">').join('\n')+'\n<!-- /modules -->')
+  const list=startup(f=>read('docs/development-center/'+f))
+  return html.replace(/<!-- modules -->[^]*?<!-- \/modules -->/,()=>'<!-- modules -->\n'+list.slice(1).filter(f=>!f.endsWith('.json')).map(f=>'<link rel="modulepreload" href="'+f+'">').join('\n')+'\n<!-- /modules -->')
 }
 // Names and rules of the architectures in the game come from the game itself.
 export function architectures(families){
@@ -155,7 +154,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   // Loaded late: it reads the rules edition written above.
   const ai=await (await import('./ai.mjs')).aiFiles(JSON.parse(JSON.stringify(data)),read)
   if(process.argv.includes('--check')){
-    const {generated,...current}=JSON.parse(read(target))
+    const current=JSON.parse(read(target))
     assert.deepEqual(JSON.parse(read('docs/development-center/docs.json')),documents(),'Stale notes. Run npm run devcenter.')
     assert.equal(read(page),preloads(read(page)),'Stale module list. Run npm run devcenter.')
     assert.equal(read('docs/development-center/system/tokens.css'),tokenCSS(),'Stale tokens. Run npm run devcenter.')
@@ -163,9 +162,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     for(const [f,text] of Object.entries(ai))assert.equal(read(folder+f),text,'Stale '+f+'. Run npm run devcenter.')
     assert.deepEqual(current,JSON.parse(JSON.stringify(data)),'Stale snapshot. Run npm run devcenter.')
   }else{
-    let commit=null
-    try{commit=execFileSync('git',['rev-parse','--short=7','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim()}catch{}
-    writeFileSync(new URL(target,root),JSON.stringify({generated:{at:new Date().toISOString(),parentCommit:commit},...data},null,1)+'\n')
+    writeFileSync(new URL(target,root),JSON.stringify(data,null,1)+'\n')
     writeFileSync(new URL(page,root),preloads(read(page)))
     writeFileSync(new URL('docs/development-center/system/tokens.css',root),tokenCSS())
     mkdirSync(new URL(folder,root),{recursive:true})
@@ -173,5 +170,6 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     for(const [f,text] of Object.entries(ai))writeFileSync(new URL(folder+f,root),text)
     writeFileSync(new URL('docs/development-center/docs.json',root),JSON.stringify(documents())+'\n')
   }
+  deliveries(process.argv.includes('--check'))
   console.log(data.species.length+' species, '+data.forms.total+' forms, '+data.milestones.length+' milestones, '+data.issues.length+' issues, evidence '+data.evidence)
 }

@@ -12,7 +12,6 @@ main[data-page="elementer"]{padding-top:12px}
 .ef-tabs,.ef-scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ef-tabs{padding:4px;gap:3px;border-radius:15px;background:var(--ds-enamel-low);border:1px solid var(--line)}
 .ef-tabs a{display:grid;place-items:center;border-radius:11px;min-height:44px;color:var(--soft);text-decoration:none;font-weight:700;font-size:.94rem}
-.ef-tabs a[aria-current]{color:var(--ds-ink);background:var(--ds-plate)}
 .ef-chart p,.ef-profiles p{font-size:.91rem;color:var(--soft)}
 .ef-chart p strong,.ef-profiles p strong{color:var(--text)}
 .ef-chart .ef-status,.ef-profiles .ef-status{font-size:.82rem;margin-top:-5px}
@@ -37,7 +36,7 @@ main[data-page="elementer"]{padding-top:12px}
 .ef-shell [data-tone=plus]{color:#ffe7ae;background:#604327;border-color:#ae7b48}
 .ef-shell [data-tone=minus]{color:#c5f4ff;background:#10445a;border-color:#4c8ca8}
 .ef-shell [data-tone=even]{color:#d1deec;background:#142e4b;border-color:#3b5872}
-.ef-shell button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-3px}
+.ef-shell :not(.ef-scale)>button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-3px}
 .ef-scale button[aria-pressed=true] span:before{content:'✓ '}
 .ef-shell button.ef-modified{box-shadow:inset 0 -6px 0 var(--gold)}
 .ef-chart .ef-note{font-size:.86rem}

@@ -6,7 +6,7 @@ import {readModel,reconcile} from './smart-sync.mjs'
 import {openWorkspace,browserDriver,memoryDriver,filesOf,digest,validHash,clean} from './workspace.mjs'
 import {github,sync} from './sync.mjs'
 import {forSync} from './labs/versions.mjs'
-import {state,el,fill,head,said} from './ui.mjs'
+import {state,el,fill,head,said,timestamp} from './ui.mjs'
 import {drafts} from './store.mjs'
 import {canLock,createKey,lock,unlock} from './passkey.mjs'
 import {readTrusted,saveTrusted,clearTrusted} from './trusted.mjs'
@@ -805,7 +805,7 @@ export function storagePage(){
     const render=()=>{
       const reports=['classic','wyvern'].map(f=>[f,phoneResult(f)])
       fill(separate,el('h2',{},'Synkstatus'),
-        el('p',{},'Siste vellykkede deling · '+(auto.sharedAt?new Date(auto.sharedAt).toLocaleString('nb-NO'):'Ikke bekreftet')),
+        el('p',{},'Siste vellykkede deling · '+(timestamp(auto.sharedAt)||'Ikke bekreftet')),
         el('p',{},'Lokale endringer som venter · '+ws.pending(connection()?.repo)),
         el('p',{},'Mobilprøver · '+reports.map(([f,r])=>f+' '+(navigator.onLine===false||!shareInfo(ws).known?'ukjent':r.row?'delt':'ingen delt måling')).join(' · ')),
         el('p',{},'Appversjon · '+document.querySelector('meta[name=studio-release]').content+(document.querySelector('.studio-update')?' · oppdatering klar':'')))
