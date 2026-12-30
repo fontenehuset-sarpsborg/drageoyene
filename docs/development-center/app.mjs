@@ -4,6 +4,7 @@ import {elements} from './production/elements.mjs'
 import {classic} from './production/classic.mjs'
 import {typeChooser} from './production/types.mjs'
 import {productionPage} from './production/home.mjs'
+import {queuePage} from './production/queue/page.mjs'
 import * as Queue from './queue.mjs'
 import {state,el,fill,tag,kinds,head,block,facts,date,face,source,rich,markdown,dragon} from './ui.mjs'
 import {dragons,architecture,parts,buildings,animations,effectPanel,eggs,assetTiles,leave} from './assets.mjs'
@@ -11,7 +12,7 @@ import {labList,laboratory} from './labs/lab.mjs'
 import {library,reference} from './inspiration.mjs'
 import {system} from './system.mjs'
 import {logPage,logCard} from './log.mjs'
-import {storageAudit,storagePage,studio,syncBar,syncInProgress,temporaryConnection,mountHeaderSync,keyNotice} from './studio.mjs'
+import {connection,lockedConnection,openConnection,storageAudit,storagePage,studio,syncBar,syncInProgress,temporaryConnection,mountHeaderSync,keyNotice} from './studio.mjs'
 import {closeFight} from './combat/fight.view.mjs'
 import {glyph} from './icons.mjs'
 import {officePage} from './office/page.mjs'
@@ -89,7 +90,7 @@ function style(){
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
 const more=[
-  ['For deg',[['creator?mine=1','Mine drager'],['ideer','Notater og svar'],['stil','Style DNA'],['ideer/gameplay','Gameplay'],['elementer','18 elementer'],['bygg','Bygg og omgivelser'],['inspirasjon','Inspirasjon'],['nytt','Leveranser og svar'],['lagring','Innstillinger og synk'],['arkiv','Arkiv og Functions Lab']]],
+  ['For deg',[['creator?mine=1','Mine drager'],['ideer','Notater og svar'],['stil','Style DNA'],['ideer/gameplay','Gameplay'],['elementer','18 elementer'],['bygg','Bygg og omgivelser'],['inspirasjon','Inspirasjon'],['nytt','Leveranser og svar'],['produksjonsko','Produksjonskø'],['lagring','Innstillinger og synk'],['arkiv','Arkiv og Functions Lab']]],
   ['For agenter',[['kontor','Kontoret'],['ideer?vis=ko','AI-kø'],['kunnskap','Kunnskap og metoder'],['logg','Systemlogger og vurderinger'],['verktoy','Verktøy'],['avstemming','Avstemming og gjenoppretting'],['kvalitet','Diagnostikk'],['system','Designsystem'],['factory','Dragon Factory'],['playground','Playground'],['familier','Arkitekturer']]]
 ]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
@@ -176,9 +177,9 @@ function queue(){
   ]
 }
 
-const pages={nytt:inbox,avstemming:storageAudit,wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const pages={nytt:inbox,avstemming:storageAudit,wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[list([['produksjonsko','Produksjonskø · vurder formprøver']]),productionPage('review',q)],produksjonsko:()=>queuePage(connection,lockedConnection,openConnection),playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
 const tabs=['oversikt','pipeline','creator','vurdering']
-const parents={nytt:'oversikt',wyvern:'pipeline',familier:'pipeline',factory:'pipeline',playground:'pipeline',
+const parents={produksjonsko:'vurdering',nytt:'oversikt',wyvern:'pipeline',familier:'pipeline',factory:'pipeline',playground:'pipeline',
   ...Object.fromEntries(['modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'pipeline']))}
 const positions=new Map()
 let opened

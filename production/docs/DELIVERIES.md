@@ -1,5 +1,7 @@
 # Leveranser og åpne punkter
 
+- 30. desember 2026 · [Produksjonskø](../../docs/development-center/production/queue/README.md) for vurdering av tre aldre. Svar gjelder bare formprøven, aldri gjenbruk eller produksjonsgodkjenning.
+
 Hentet ordrett fra NOW.md 30. desember 2026, da den ble kortet ned. Nyeste først. Nye leveranser får én linje øverst, med lenke til dokumentet som har detaljene. Søk her når du trenger historikken. Les den ikke fra start til slutt.
 
 ## Levert
