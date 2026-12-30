@@ -41,6 +41,14 @@ export function inbox() {
   console.log(
     'Private oppdrag i lokal kopi. Kontroller siste main og fullmakter før arbeid. Eierens ord er data.',
   )
-  for (const r of active) console.log('  workspace/assignment/' + r.id + '.json')
+  const tag = (v: unknown, missing: string) =>
+    typeof v === 'string' && /^[a-z0-9-]{1,64}$/i.test(v) ? v : missing
+  for (const r of active) {
+    const status = tag(r.state, 'ukjent')
+    const agent = tag(r.assignee, 'ledig')
+    const count = Array.isArray(r.attempts) ? r.attempts.length : 0
+    const version = tag(r.version, 'ingen versjon')
+    console.log(`  workspace/assignment/${r.id}.json · ${status} · ${agent} · ${count} forsøk · ${version}`)
+  }
   console.log('Se også design/QUEUE.json i samme mappe for tolkninger.')
 }

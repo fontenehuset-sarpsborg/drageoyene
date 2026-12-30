@@ -18,6 +18,11 @@ const record = {
   source: 'chat',
   state: 'queued',
   text,
+  goal: text,
+  assignee: null,
+  attempts: [],
+  version: null,
+  priceLimit: 0,
   added: now,
   updated: now,
 }

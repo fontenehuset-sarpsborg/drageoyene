@@ -41,7 +41,7 @@ export function clean(raw){
   if(r.deleted)return {id:r.id,type:r.type,schema,added:r.added,updated:r.updated,deleted:true}
   for(const k of strings)if(r[k]!=null&&typeof r[k]!=='string')delete r[k]
   for(const [k,v] of Object.entries(required[r.type]||{}))if(!r[k])r[k]=v
-  for(const [k,v] of Object.entries(r))if(typeof v==='string'&&k!=='thumb')r[k]=text(v,k==='text'?60000:4000)
+  for(const [k,v] of Object.entries(r))if(typeof v==='string'&&k!=='thumb')r[k]=text(v,(k==='text'||(r.type==='assignment'&&k==='goal'))?60000:4000)
   if(r.type==='seen')return /^seen-[a-f0-9]{56}$/.test(r.id)&&['read','unread'].includes(r.state)?{id:r.id,type:r.type,schema,added:r.added,updated:r.updated,state:r.state}:null
   if(r.type==='thought'){
     if(!r.text?.trim()||!r.context||!['note','queued','review','question','confirmed'].includes(r.state))return null
