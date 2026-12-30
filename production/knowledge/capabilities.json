@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-30T19:33:37.000Z",
+  "lastChecked": "2026-12-30T23:33:19.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -265,6 +265,17 @@
       "source": "https://threejs.org/docs/pages/Timer",
       "why": "Three.js Timer kan bruke nettleserens synlighetsstatus for å unngå store tidssteg når en fane har vært i bakgrunnen. Det kan hindre at vingeslaget hopper fram når modellvisningen åpnes igjen.",
       "proposal": "Hvis prosjektets Three.js-versjon har Timer, sammenlign dagens avspilling og Timer koblet til dokumentet i en separat visning med ett Wyvern-flyklipp. Bytt fane i 10 sekunder på iPhone og sammenlign de første tre bildenes tidssteg og animasjonsfase etter retur. Prøv det kun for den visuelle avspillingen."
+    },
+    {
+      "id": "blender-vinge-vekt-overforing",
+      "date": "2026-12-31",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Rigging og LOD",
+      "title": "Prøv å overføre beinvekter til en enklere Wyvern-vinge",
+      "source": "https://docs.blender.org/manual/en/5.2/sculpt_paint/weight_paint/editing.html#transfer-weights",
+      "why": "Blenders Transfer Weights kan kopiere vektgrupper etter navn mellom sammenfallende mesh. Det kan spare riggarbeid når en original vingemembran forenkles til et lavere detaljnivå.",
+      "proposal": "Lag én lavdetaljert kopi av en original Wyvern-membran i samme hvilestilling. Sammenlign overførte beinvekter med dagens riggemetode. Mål etterarbeidet og se etter glipper, gjennomskjæring og endret vingesilhuett i samme GLB-klipp ved full strekk og folding."
     }
   ],
   "tools": [
