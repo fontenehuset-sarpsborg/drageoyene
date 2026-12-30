@@ -147,6 +147,7 @@ export function pipeline(params,id){
   const views=params?.get('views')
   if(views)return [head('Modellreferanser'),page(ws=>[back('#pipeline','Asset Pipeline'),turnaroundPage(ws,views),syncBar(ws)])]
   const plan=families.find(p=>p.id===id)
+  if(params?.has('sveip'))return board(plan)
   if(plan)return board(plan,params?.get('age'))
   return [...board(),el('h2',{id:'ap-library',tabindex:-1},'Modellbibliotek'),page(ws=>{
     const refs=el('div'),grid=el('div',{class:'mood'}),count=el('p',{class:'count',role:'status'})

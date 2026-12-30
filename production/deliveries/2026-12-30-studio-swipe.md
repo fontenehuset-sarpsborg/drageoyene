@@ -1,0 +1,1 @@
+- [Sveip i Asset Pipeline](DEVELOPMENT_CENTER.md#sveip) 30. desember. Velg, begrunn og angre per bildeforslag.
