@@ -1,6 +1,7 @@
 // A notification is a pointer to existing content. It never owns a verdict.
 import {el,fill,said} from './ui.mjs'
 import {auto,cacheSettings,shareInfo,fileAccess} from './studio.mjs'
+import {conversations} from './replies.mjs'
 import {digest} from './workspace.mjs'
 import {onCatalogue,readCatalogue,privatePaths,decisions,reviewStatus} from './production/registry.mjs'
 import {delivered} from './pipeline/deliveries.mjs'
@@ -97,9 +98,9 @@ export async function inventory(ws,c,{known=shareInfo(ws).known,agents=[]}={}){
   for(const r of ws.all('ref',r=>r.file&&!r.archived&&r.status!=='Archived')){
     files.push({uid:r.id+'/'+r.file.hash,record:r.id,label:r.title||r.file.name,detail:'Fil · '+r.file.ext,href:'#ref/'+r.id,changed:r.added,file:true})
   }
-  for(const r of ws.all('thought',r=>r.take&&['question','review'].includes(r.state))){
-    files.push({uid:r.id+'/'+r.updated,record:r.id,label:r.state==='question'?'Spørsmål fra agent':'Svar fra agent',detail:r.take,waiting:true,
-      href:'#ideer?vis=svar&tanke='+r.id,changed:r.updated,reply:true})
+  for(const r of conversations(ws).filter(r=>r.take&&['question','review'].includes(r.state))){
+    files.push({uid:r.id+'/'+(r.response?.id||r.updated),record:r.id,label:r.state==='question'?'Spørsmål fra agent':'Svar fra agent',detail:r.take,waiting:true,
+      href:'#ideer?vis=svar&tanke='+r.id,changed:r.response?.updated||r.updated,reply:true})
   }
   const seenModels=previous('di-inbox-models-v1',items),privateSet=previous('di-inbox-files-v1',files)
   const list=await Promise.all([...items,...files].map(async x=>{

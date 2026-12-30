@@ -57,7 +57,8 @@ export function clean(raw){
       !r.by?.trim()||!['read','ready','review','question'].includes(r.state)||
       (r.state==='ready'&&!validId(r.version))||(['review','question'].includes(r.state)&&!r.take?.trim()))return null
     const {id,type,added,updated,thought,sourceUpdated,state,by,version,take}=r
-    return {id,type,schema,added,updated,thought,sourceUpdated,state,by,...(state==='ready'?{version}:{}),...(take?{take}:{})}
+    return {id,type,schema,added,updated,thought,sourceUpdated,state,by,...(state==='ready'?{version}:{}),...(take?{take}:{}),
+      ...(Array.isArray(r.topics)?{topics:r.topics.filter(s=>typeof s==='string'&&/^gameplay(?:\/[a-z0-9-]{1,60}){0,6}$/.test(s)).slice(0,40)}:{})}
   }
   if(r.type==='gameplaytopic'){
     if(typeof r.context!=='string'||!/^gameplay\/[a-z0-9-]{1,48}$/.test(r.context)||r.id!=='gameplaytopic-'+r.context.slice(9)||!r.name?.trim())return null

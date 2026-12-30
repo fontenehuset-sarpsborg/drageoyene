@@ -174,6 +174,11 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     const note=stored(stored('design/QUEUE.json').pending[0].path)
     assert.equal(note.version,version.id);assert.equal(note.text,'Kontroller halen');assert.equal(note.approval,undefined)
     assert.equal(stored(entry.path).text,change)
+    const question={...read,id:'reply-tail',thought:note.id,sourceUpdated:note.updated,state:'question',take:'Bare spissen?',updated:new Date().toISOString()}
+    git.seedFile(file(question),row(question));await sync()
+    await p.locator('[data-thought="'+note.id+'"]').getByText('Bare spissen?',{exact:true}).waitFor({timeout:5000})
+    assert.equal(stored(file(note)).text,'Kontroller halen')
+    assert.equal(stored('design/QUEUE.json').pending.length,0)
     console.log('PASS model changes use the shared queue and an exact receipt')
 
     // A damaged comment is left alone while everything else is shared.

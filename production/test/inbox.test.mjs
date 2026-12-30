@@ -80,3 +80,77 @@ test('only explicit receipts retire exact private answers. New edits are unread'
   assert.ok(brief().includes('Svar siden sist (2)'))
   assert.throws(() => run('reply', 'Claude', 'thought-test', first))
 })
+
+test('replies append exact text, reject stale input and never rewrite the owner’s file', (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), 'studio-replies-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const put = (type, row) => {
+    const folder = path.join(root, 'workspace', type)
+    mkdirSync(folder, { recursive: true })
+    const file = path.join(folder, row.id + '.json')
+    writeFileSync(file, JSON.stringify({ type, schema: 1, ...row }))
+    return file
+  }
+  const at = '2026-12-30T08:00:00.000Z'
+  const src = {
+    id: 'thought-model',
+    text: 'Original',
+    context: 'modell/asset-original',
+    updated: at,
+    state: 'queued',
+    asset: 'asset-original',
+    version: 'version-old',
+    sha256: 'a'.repeat(64),
+  }
+  const source = put('thought', src)
+  const read = (file) => readFileSync(file, 'utf8')
+  const original = read(source)
+  const reply = (input, ...args) => {
+    const file = execFileSync(process.execPath, ['tools/reply.ts', 'Claude', src.id, at, ...args], {
+      input,
+      cwd: production,
+      env: { ...process.env, DRAGON_ISLES_REFERENCES: root },
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    }).trim()
+    assert.match(file, /^workspace\/reply\/reply-[a-f0-9-]+\.json$/)
+    return JSON.parse(read(path.join(root, file)))
+  }
+  const take = 'Jeg tolker det slik.\nTo  mellomrom.'
+  const answer = reply(take, 'review', 'gameplay/resources')
+  assert.equal(answer.state, 'review')
+  assert.equal(answer.take, take)
+  assert.deepEqual(answer.topics, ['gameplay/resources'])
+  assert.equal(answer.thought, src.id)
+  assert.equal(answer.sourceUpdated, at)
+  const question = reply('Hvilken del?', 'question')
+  assert.equal(question.state, 'question')
+  assert.notEqual(question.id, answer.id)
+  assert.equal(read(source), original)
+  assert.throws(() => reply('   ', 'review'))
+  assert.throws(() => reply('x'.repeat(4001), 'question'))
+  assert.throws(() => reply(take, 'review', '../../wrong'))
+  assert.throws(() => reply(take, 'approved'))
+  const version = {
+    asset: src.asset,
+    lab: 'assets',
+    id: 'version-new',
+    files: [{ role: 'model', ext: 'glb', hash: 'b'.repeat(64) }],
+    added: '2026-12-30T08:01:00.000Z',
+  }
+  put('version', { ...version, id: src.version, files: [{ role: 'model', ext: 'glb', hash: src.sha256 }] })
+  assert.throws(() => reply('', 'ready', version.id))
+  put('version', { ...version, asset: 'asset-other' })
+  assert.throws(() => reply('', 'ready', version.id))
+  put('version', version)
+  const ready = reply('', 'ready', version.id)
+  assert.equal(ready.state, 'ready')
+  assert.equal(ready.version, version.id)
+  assert.equal(read(source), original)
+  put('thought', { ...src, state: 'confirmed' })
+  assert.throws(() => reply(take, 'review'))
+  const latest = put('thought', { ...src, text: 'Nytt tillegg', updated: version.added })
+  const changed = read(latest)
+  assert.throws(() => reply(take, 'question'))
+  assert.equal(read(latest), changed)
+})

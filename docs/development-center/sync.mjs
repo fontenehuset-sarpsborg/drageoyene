@@ -70,14 +70,20 @@ function sharedThoughts(rows,head,name){
   }
   return shared
 }
-async function appendQueue(tree,head,shared,own){
+async function appendQueue(tree,head,shared,own,rows,name){
   for(const [r,sha] of own){
     if(r.type!=='thought')continue
     if(r.deleted||foreign(r))shared.delete(r.id)
     else shared.set(r.id,{id:r.id,updated:r.updated,state:r.state,sha})
   }
   if(!shared.size&&!head.files.has(queuePath))return
-  const content=thoughtQueue([...shared.values()].map(row=>({...row,type:'thought'})))
+  const replied=new Set()
+  for(const row of rows){
+    if(row.record.type!=='reply'||!row.sha||row.repo!==name||head.files.get(recordPath(row.record))!==row.sha)continue
+    const a=row.dirty?row.base:row.record
+    if(a&&!a.deleted&&!foreign(a)&&['question','review'].includes(a.state))replied.add(a.thought+'@'+a.sourceUpdated)
+  }
+  const content=thoughtQueue([...shared.values()].filter(r=>!replied.has(r.id+'@'+r.updated)).map(row=>({...row,type:'thought'})))
   if(head.files.get(queuePath)!==await gitSha(content))tree.push({path:queuePath,mode:'100644',type:'blob',content})
 }
 
@@ -146,7 +152,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
       })
       if(!tree.length)continue
       const uploadedCount=tree.length
-      await appendQueue(tree,head,sharedNotes,[])
+      await appendQueue(tree,head,sharedNotes,[],rows,name)
       if(await save(tree,'Add '+uploadedCount+(uploadedCount===1?' file':' files')))shared+=uploadedCount
       continue
     }
@@ -154,7 +160,7 @@ export async function sync(ws,hub,{labs=[],extra=()=>({}),progress=()=>{},onHead
     // Previews make records heavy, so a large first upload goes in portions too.
     let weight=0
     for(const r of dirty){if(weight>4e6)break;const content=JSON.stringify(r.record,null,1)+'\n';weight+=content.length;own.push([r.record,await gitSha(content)]);tree.push({path:recordPath(r.record),mode:'100644',type:'blob',content})}
-    await appendQueue(tree,head,sharedNotes,own)
+    await appendQueue(tree,head,sharedNotes,own,rows,name)
     if(own.length<dirty.length){
       progress('Lagrer '+own.length+' av '+dirty.length+' endringer …')
       if(await save(tree,'Update the studio workspace ('+own.length+' records)')){for(const [record,sha] of own)await ws.sent(record,sha,name);sent+=own.length}
