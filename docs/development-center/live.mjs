@@ -24,5 +24,10 @@ export async function newestRelease(){
 // Scope to this app only; the old game's worker and its cache remain untouched.
 export async function registerFreshShell(){
   if(!navigator.serviceWorker)return
-  return navigator.serviceWorker.register(new URL('studio-sw.js',import.meta.url),{scope:new URL('./',import.meta.url).pathname,updateViaCache:'none'})
+  const registration=await navigator.serviceWorker.register(new URL('studio-sw.js',import.meta.url),{scope:new URL('./',import.meta.url).pathname,updateViaCache:'none'})
+  // The very first visit may not have been controlled during release polling.
+  if(navigator.serviceWorker.controller?.scriptURL!==new URL('studio-sw.js',import.meta.url).href){
+    navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage('check-shell')).catch(()=>{})
+  }
+  return registration
 }

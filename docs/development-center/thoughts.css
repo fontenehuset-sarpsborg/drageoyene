@@ -21,7 +21,6 @@
 .idea-job progress{flex:1;min-width:60px;accent-color:var(--serpent)}
 .ideas .idea-scope,.ideas .idea-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .ideas .idea-filters a,.ideas .idea-scope button{justify-content:center;text-align:center;border-radius:10px;min-height:44px;padding:5px 6px;border:1px solid var(--rim);line-height:1.25}
-.ideas .idea-filters [aria-current],.ideas .idea-scope [aria-pressed=true]{background:var(--ds-plate);color:var(--ds-ink);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .ideas .idea-edit strong{display:block;margin-bottom:6px}
 .ideas .idea-edit button,.ideas article button{max-width:100%;white-space:normal}
 .ideas .idea-receipt:not(:empty){padding:10px 12px;border-radius:10px;background:var(--ds-enamel-low);margin:8px 0}

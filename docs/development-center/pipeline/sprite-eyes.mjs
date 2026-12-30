@@ -1,4 +1,5 @@
 // Sprite Adult B only. Local frame from the bind pose, so morphs and skinning
+import {calibrations} from './player-profile.mjs'
 // carry the eyelids with the cheek. No extra geometry or render passes.
 export const SPRITE_EYE_HASH = '4105b67fab28602aaedcd183a4fb3168b8b45bf7a2a2d5dca68b3d0155176f5c'
 const header = 'varying vec4 vFlitEye;\n'
@@ -50,13 +51,7 @@ const map = `
 `
 const bound=x=>Math.max(0,Math.min(1,x))
 const ease=x=>{const a=bound(x); return a*a*(3-2*a)}
-const cues = {
-  idle:[1.78,.35,1.56,.85,.15], walk:[null,.22,.72,.2,.06],
-  bite:[.595,.04,.56,0,-.47], startle:[.038,.13,.55,-.72,.7],
-  takeoff:[.108,.08,.88,0,.9], hover:[null,.14,1.08,-.56,-.36],
-  landing:[.79,.04,.84,0,-.75], tail:[.86,.16,.92,.74,.1],
-  flight:[null,.1,.87,.15,.36], glide:[.88,.22,.84,-.32,.13],
-}
+const cues = calibrations.flit.gaze
 export function spriteGaze(name,t) {
   if (!Object.hasOwn(cues,name) || !Number.isFinite(t)) return [0,0,0]
   const [blink,a,b,x,y]=cues[name]

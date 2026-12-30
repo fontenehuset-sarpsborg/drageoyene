@@ -2,6 +2,12 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Dev Studio, runde 3 · 30. desember 2026
+
+Eieren ba om runde 3 og en produksjonsplan per arkitektur med fremdrift, modellkort, fleksible teksturer, effekter, utstyr og forslag med egne svar. Mech skal ha 20 unike voksenmodeller. Runde 3 erstatter stoppunktet etter runde 2. Egen nettadresse er fortsatt uavklart.
+
+Codex har fordelt kortene på én base, 18 typer og én boss. For andre arkitekturer har base og typer tre aldre, mens boss bare har Adult. Seks foreløpige formfamilier er en arbeidshypotese. Ingen prosent, tekstkommentar eller konseptskisse gir eierens tillatelse til gjenbruk. Nye 3D-bestillinger og spillendringer er utenfor runden.
+
 ## Blender på PC · 30. desember 2026
 
 Eieren bestilte lokal modellering i kø. ChatGPT valgte Blender i bakgrunnen, med prosjektlokal tilgang til formprøver gjennom MCP. En privat modell kan kontrolleres i en separat jobb. Bruk på en ny del krever fortsatt eget ja til gjenbruk. Ingen endret prosent eller automatisk publisering.

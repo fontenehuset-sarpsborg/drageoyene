@@ -30,7 +30,7 @@ export function creator(q){
   if(hash&&revisions.get(family+'/'+age)?.at(-1)?.file.sha256!==hash)
     return [el('h1',{},'Dragon Creator'),el('p',{},'Oppskriften gjelder en annen versjon.'),el('a',{href:'#pipeline/'+family},'Tilbake til Pipeline')]
   if(['baby','young','adult'].includes(age))url.searchParams.set('age',age)
-  if(q.has('mine'))url.searchParams.set('mine','1')
+  if(q.has('mine')||!q.size)url.searchParams.set('mine','1')
   const status=el('p',{role:'status'},'Ser etter '+name+' på denne enheten …')
   const ask=el('button',{type:'button',class:'gold',onclick:()=>load(null,true)})
   const input=el('input',{type:'file',multiple,accept:multiple?'.glb,model/gltf-binary':'.zip,application/zip','aria-label':multiple?'Velg tre '+edition.split(' ')[0]+'-filer':'Velg privat modellpakke',onchange:()=>{

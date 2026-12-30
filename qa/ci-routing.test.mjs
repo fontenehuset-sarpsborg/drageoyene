@@ -68,7 +68,7 @@ test('a changed review selects just Chromium, plus both office checks for a mixe
 test('pipeline changes cover model import, sharing and the new review', () => {
   const jobs = portalMatrix(['docs/development-center/pipeline/pages.mjs'])
   assert.deepEqual(jobs.map(job => job.flow), ['production-review-mobile', 'phone-sync-mobile', 'asset-pipeline-mobile',
-    'asset-pipeline-mobile', 'tripo-mobile', 'tripo-mobile'])
+    'asset-pipeline-mobile', 'tripo-mobile', 'tripo-mobile', 'model-plan-mobile', 'edition-pictures-mobile'])
 })
 
 test('a browser test that runs inside another flow still runs when only it has changed', () => {
@@ -82,6 +82,6 @@ test('shared code covers both engines, and the manual run adds the long layout s
   for (const name of ['functions-lab-mobile', 'asset-pipeline-mobile', 'office-mobile', 'tripo-mobile', 'inspiration-scale', 'dev-studio-live-mobile']) {
     assert.deepEqual(jobs.filter(job => job.flow === name).map(job => job.browser), ['chromium', 'webkit'])
   }
-  assert.equal(jobs.length, 14)
-  assert.equal(portalMatrix(null).length, 15)
+  assert.equal(jobs.length, 18)
+  assert.equal(portalMatrix(null).length, 19)
 })

@@ -1,9 +1,14 @@
 // Asset Pipeline: the list, the import, one model, the comparison and the
 // architectures. Loaded only when one of them is opened.
 import {board} from './board.mjs'
+import {modelPicture,pictureTile} from './pictures.mjs'
+import {currentModels} from './editions.mjs'
+import {coverFor} from './stage.mjs'
+import {ages as stages,title as familyTitle,families} from './milestones.mjs'
+import {readCatalogue,onCatalogue} from '../production/registry.mjs'
+import {modelLink} from '../inbox.mjs'
 import {serpentCard} from './serpent-review.mjs'
 import {missingSpriteB} from './sprite-review.mjs'
-import {families} from './milestones.mjs'
 import {state,el,fill,tag,head,block,facts,date,choices,multi,field,sheet,said,dial} from '../ui.mjs'
 import {studio,megabytes,isShared,fetchFile,syncBar,quietSync,connection,lockedConnection,syncInProgress,auto} from '../studio.mjs'
 import {loadEngine} from '../assets.mjs'
@@ -23,8 +28,8 @@ import {deliveries} from './deliver.mjs'
 import {turnaroundList,turnaroundPage} from './turnaround.mjs'
 import {buildJob,safeJob,exports_,outcomes} from './job.mjs'
 
-const kind={deferred:'planned',imported:'unverified','awaiting-validation':'unverified','validation-failed':'blocked','changes-requested':'blocked','technically-validated':'review','awaiting-review':'review'}
-const statusTag=s=>tag(kind[s]||'actual',statusName(s))
+import {statusKind,modelCategory} from '../status.mjs'
+const statusTag=s=>tag(statusKind(s),statusName(s))
 const n=x=>Number(x).toLocaleString('nb-NO',{maximumFractionDigits:2})
 const back=(href,label)=>el('a',{class:'back',href},'‹ '+label)
 const select=(list,value,change)=>{const s=el('select',{onchange:()=>change?.(s.value)},list.map(([v,t])=>el('option',{value:v},t)));s.value=value??'';return s}
@@ -47,13 +52,13 @@ const jump=node=>{if(node?.tagName==='DETAILS')node.open=true;node?.scrollIntoVi
 function refPicker(ws,chosen,change){
   const pool=ws.all('ref',r=>r.status!=='Archived').slice(0,60);let ids=[...chosen]
   if(!pool.length)return el('p',{},'Ingen inspirasjon ennå. ',el('a',{href:'#inspirasjon'},'Legg til bilder'))
-  return el('div',{class:'pickgrid'},pool.map(r=>{const b=el('button',{type:'button','aria-pressed':ids.includes(r.id),onclick:()=>{ids=ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id];b.setAttribute('aria-pressed',String(ids.includes(r.id)));change(ids)}},r.thumb?el('img',{src:r.thumb,alt:''}):el('span',{class:'blank'},r.file.ext.toUpperCase()),el('span',{},r.title));return b}))
+  return el('div',{class:'pickgrid'},pool.map(r=>{const b=el('button',{type:'button','aria-pressed':ids.includes(r.id),onclick:()=>{ids=ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id];b.setAttribute('aria-pressed',String(ids.includes(r.id)));change(ids)}},pictureTile(ws,r),el('span',{},r.title));return b}))
 }
 function details(ws,m){
   const draw=()=>{dragonish.hidden=!isDragon(m.category)&&m.category!=='animation'&&m.category!=='egg'}
   const dragonish=el('div',{class:'stackform'},field('Arkitektur',select(archOptions(ws),m.arch,v=>{m.arch=v})),field('Art',select([['','Ingen bestemt'],...state.data.species.map(d=>[d.id,d.name])],m.species,v=>{m.species=v})),
     choices('Livsstadium',[['','Alle'],['baby','Baby'],['young','Ung'],['adult','Voksen']],m.age||'',v=>{m.age=v}))
-  const cat=field('Kategori',select(categories.map(c=>[c.id,c.name]),m.category,v=>{m.category=v;draw()}));draw()
+  const cat=field('Kategori',select(categories.map(c=>[c.id,modelCategory(c)]),m.category,v=>{m.category=v;draw()}));draw()
   return {cat,dragonish}
 }
 
@@ -120,6 +125,23 @@ function fromGame(ws,done){
 // ---- The list -------------------------------------------------------------
 const view={q:'',cat:'',status:'',archived:false}
 const open=r=>{location.hash='#modell/'+r.asset.id}
+function latestModels(){
+  const list=el('div',{class:'ap-latest'})
+  function draw(c){
+    fill(list,currentModels(c).map(m=>{
+      const p=families.find(p=>p.id===m.architecture)
+      const name=familyTitle(p)+' · '+stages[m.stage]
+      return el('a',{class:'ap-edition',href:modelLink(m)},
+        modelPicture(m,coverFor(p,m.stage,m,true)),
+        el('span',{},el('strong',{},name),el('small',{},m.label+(m.kind==='reference'?' · Referanse':''))))
+    }))
+  }
+  draw(null)
+  const off=onCatalogue(c=>{if(list.isConnected)draw(c)})
+  addEventListener('hashchange',off,{once:true})
+  readCatalogue({fallback:true}).then(c=>{if(list.isConnected)draw(c)}).catch(()=>{})
+  return el('section',{class:'ap-latest-group'},el('h3',{},'Gjeldende i Pipeline'),list)
+}
 export function pipeline(params,id){
   const views=params?.get('views')
   if(views)return [head('Modellreferanser'),page(ws=>[back('#pipeline','Asset Pipeline'),turnaroundPage(ws,views),syncBar(ws)])]
@@ -132,15 +154,15 @@ export function pipeline(params,id){
       const list=turnaroundList(ws)
       refs.hidden=!list;fill(refs,list)
       const q=view.q.trim().toLowerCase(),all=ws.all('asset',a=>!!a.archived===view.archived).map(a=>{const v=newest(ws,a.id);return {a,v,s:v?statusOf(ws,v):'imported'}})
-      const shown=all.filter(({a,s})=>(!view.cat||a.category===view.cat)&&(!view.status||s===view.status)&&(!q||q.split(/\s+/).every(w=>[a.title,a.source,...a.tags,category(a.category).name,a.arch?archName(ws,a.arch):'',a.note].join(' ').toLowerCase().includes(w))))
+      const shown=all.filter(({a,s})=>(!view.cat||a.category===view.cat)&&(!view.status||s===view.status)&&(!q||q.split(/\s+/).every(w=>[a.title,a.source,...a.tags,category(a.category).name,modelCategory(category(a.category)),statusName(s),a.arch?archName(ws,a.arch):'',a.note].join(' ').toLowerCase().includes(w))))
       count.textContent=all.length?shown.length+' av '+all.length+(all.length===1?' modell':' modeller'):''
-      fill(grid,shown.length?shown.map(({a,v,s})=>el('a',{class:'button tile',href:'#modell/'+a.id},a.thumb?el('img',{src:a.thumb,alt:'',loading:'lazy'}):el('span',{class:'blank'},v?mainFile(v)?.ext.toUpperCase():'3D'),el('strong',{},a.title),el('small',{},category(a.category).name+(v?' · versjon '+v.letter:'')),el('small',{},statusTag(s)))):
+      fill(grid,shown.length?shown.map(({a,v,s})=>el('a',{class:'button tile',href:'#modell/'+a.id+(v?'?v='+v.id:'')},pictureTile(ws,{file:v&&mainFile(v),parts:v?.files?.filter(f=>f.role==='part'),thumb:v&&a.thumbOf===v.id?a.thumb:null}),el('strong',{},a.title),el('small',{},modelCategory(category(a.category))+(v?' · versjon '+v.letter:'')),el('small',{},statusTag(s)))):
         el('div',{class:'notice empty'},all.length?'Ingen modeller passer med valgene.':view.archived?'Ingen arkiverte modeller.':[el('p',{},'Ingen modeller ennå.'),el('p',{},'Last ned en modell som GLB, for eksempel fra Tripo, og trykk på Importer. Vil du bare prøve først, kan du hente en drage fra spillet.')]))
     }
     draw();const off=ws.watch(()=>{if(grid.isConnected&&!busy)refresh(ws).then(draw)});addEventListener('hashchange',off,{once:true})
     const search=el('input',{type:'search',value:view.q,placeholder:'Navn, tag eller verktøy',oninput:()=>{view.q=search.value;draw()}})
-    return [syncBar(ws),refs,deliveries(ws,done),dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
-      el('details',{open:!!(view.q||view.cat||view.status||view.archived)},el('summary',{},'Søk og filter'),el('div',{class:'stackform'},field('Søk',search),field('Kategori',select([['','Alle'],...categories.map(c=>[c.id,c.name])],view.cat,v=>{view.cat=v;draw()})),field('Status',select([['','Alle'],...statuses.map(s=>[s[0],s[1]])],view.status,v=>{view.status=v;draw()})),el('label',{class:'tick'},el('input',{type:'checkbox',checked:view.archived,onchange:e=>{view.archived=e.target.checked;draw()}}),'Vis arkiverte'))),
+    return [syncBar(ws),latestModels(),el('h3',{},'Importerte filer og arbeidskopier'),refs,deliveries(ws,done),dropZone(ws,{done}),el('div',{class:'actions'},el('button',{type:'button',onclick:()=>fromGame(ws,done)},'Hent en drage fra spillet'),el('a',{class:'button',href:'#sammenlign'},'Sammenlign'),el('a',{class:'button',href:'#arkitekturer'},'Arkitekturer'),el('a',{class:'button',href:'#kvalitet'},'Kvalitetskrav')),
+      el('details',{open:!!(view.q||view.cat||view.status||view.archived)},el('summary',{},'Søk og filter'),el('div',{class:'stackform'},field('Søk',search),field('Kategori',select([['','Alle'],...categories.map(c=>[c.id,modelCategory(c)])],view.cat,v=>{view.cat=v;draw()})),field('Status',select([['','Alle'],...statuses.map(s=>[s[0],s[1]])],view.status,v=>{view.status=v;draw()})),el('label',{class:'tick'},el('input',{type:'checkbox',checked:view.archived,onchange:e=>{view.archived=e.target.checked;draw()}}),'Vis arkiverte'))),
       count,grid,el('details',{},el('summary',{},'Hva betyr statusene?'),facts(statuses.map(s=>[s[1],s[2]])))]
   })]
 }
@@ -219,7 +241,8 @@ export function model(params,route){
     }
     const others=()=>versions.filter(x=>x!==v&&formatOf(x)!=='source'),bad=()=>v&&reportOf(ws,v)?.findings.filter(f=>['failed','warning'].includes(f.level)).length||0
     // Compare with an earlier version, or with a dragon of the same build.
-    const against=()=>{const a=ws.get(id),o=others().at(-1);return '#sammenlign?a='+(o?'v.'+o.id:'d.'+(a.species||state.data.architectures.find(x=>x.id===a.arch)?.reference||'ember')+'.2')+'&b=v.'+v.id}
+    const adjacent=()=>versions.slice(0,versions.indexOf(v)).filter(x=>formatOf(x)!=='source').at(-1)||others().at(0)
+    const against=()=>{const a=ws.get(id),o=adjacent();return '#sammenlign?a='+(o?'v.'+o.id:'d.'+(a.species||state.data.architectures.find(x=>x.id===a.arch)?.reference||'ember')+'.2')+'&b=v.'+v.id}
     const order=text=>{const d=body.querySelector('#oppdrag'),t=d.querySelector('textarea');if(text&&!t.value){t.value=text;t.dispatchEvent(new Event('input',{bubbles:true}))}jump(d)}
     const messages=el('div',{role:'status'})
     const receipts=()=>fill(messages,ws.all('thought',r=>r.state==='queued'&&r.asset===id&&r.version===v.id&&(!r.approval||v.productionKey))
@@ -228,8 +251,8 @@ export function model(params,route){
       versions=versionsFor(ws,id);v=versions.find(x=>x.id===v?.id)||v
       receipts()
       const a=ws.get(id),st=v?statusOf(ws,v):'imported';if(!a)return
-      fill(top,back('#pipeline','Asset Pipeline'),el('h1',{},a.title),v?.arch==='serpent'&&v?.id?.startsWith('version-serpent-adult-')&&el('p',{class:'fine'},v.letter+' · '+v.name),el('p',{},statusTag(st),' ',category(a.category).name,a.source&&' · '+a.source,!isShared(ws,id)&&[' ',tag('unverified','Bare på denne enheten')]),el('p',{class:'fine'},moved(ws,v)&&st==='awaiting-review'?'Opplysningene er endret etter at du godkjente. Se på modellen igjen.':statuses.find(x=>x[0]===st)?.[2]),news&&el('p',{class:'notice',role:'status'},news),picker,
-        el('div',{class:'jumpto'},el('a',{class:'button',href:against()},others().length?'Sammenlign med '+others().at(-1).letter:'Sammenlign'),el('button',{type:'button',onclick:()=>{const k=body.querySelector('#kontroll'),d=k.querySelector('.todo');if(d)d.open=true;jump(k)}},bad()?'Se '+bad()+(bad()===1?' funn':' funn'):'Kontroll'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#vurdering'))},'Vurder'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#kommentarer'))},'Kommenter')))
+      fill(top,back('#pipeline','Asset Pipeline'),el('h1',{},a.title),v?.arch==='serpent'&&v?.id?.startsWith('version-serpent-adult-')&&el('p',{class:'fine'},v.letter+' · '+v.name),el('p',{},statusTag(st),' ',modelCategory(category(a.category)),a.source&&' · '+a.source,!isShared(ws,id)&&[' ',tag('unverified','Bare på denne enheten')]),el('p',{class:'fine'},moved(ws,v)&&st==='awaiting-review'?'Opplysningene er endret etter at du godkjente. Se på modellen igjen.':statuses.find(x=>x[0]===st)?.[2]),news&&el('p',{class:'notice',role:'status'},news),picker,
+        el('div',{class:'jumpto'},el('a',{class:'button',href:against()},others().length?'Sammenlign med '+adjacent().letter:'Sammenlign'),el('button',{type:'button',onclick:()=>{const k=body.querySelector('#kontroll'),d=k.querySelector('.todo');if(d)d.open=true;jump(k)}},bad()?'Se '+bad()+(bad()===1?' funn':' funn'):'Kontroll'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#vurdering'))},'Vurder'),el('button',{type:'button',onclick:()=>jump(body.querySelector('#kommentarer'))},'Kommenter')))
     }
     function draw(){
       const open=[...body.querySelectorAll('details[id][open]')].map(d=>d.id)
@@ -261,7 +284,7 @@ export function model(params,route){
           }},field('Hva vil du endre på versjon '+v.letter+'?',comment),el('button',{type:'submit'},'Lagre kommentar'),
             el('button',{type:'submit',value:'queue'},'Send til AI'),el('p',{class:'fine'},'Send til AI legger kommentaren i den private køen for neste AI-økt.'))),
         folded('opplysninger','Opplysninger',facts([['Arkitektur',a.arch?el('a',{href:'#arkitektur/'+a.arch},archName(ws,a.arch)):'Ikke valgt'],a.species&&['Art',state.data.species.find(d=>d.id===a.species)?.name],a.age&&['Livsstadium',{baby:'Baby',young:'Ung',adult:'Voksen'}[a.age]],a.tags.length&&['Tags',a.tags.join(', ')],a.note&&['Kommentar',a.note],['Importert',date(v.added)],v.note&&['Endret i '+v.letter,v.note]]),
-          refs.length>0&&el('div',{class:'pickgrid'},refs.map(r=>el('a',{class:'button tile',href:'#ref/'+r.id},r.thumb?el('img',{src:r.thumb,alt:''}):el('span',{class:'blank'},r.file.ext.toUpperCase()),el('small',{},r.title))))),
+          refs.length>0&&el('div',{class:'pickgrid'},refs.map(r=>el('a',{class:'button tile',href:'#ref/'+r.id},pictureTile(ws,r),el('small',{},r.title))))),
         el('details',{id:'oppdrag'},el('summary',{},'Lag oppdrag til Claude eller ChatGPT'),briefPanel(ws,assetLab,{id,only:x=>versions.some(y=>y.id===x.id),refs:a.refs,asset:()=>assetData(ws,ws.get(id))})),
         el('details',{id:'blender'},el('summary',{},'Klargjør for Blender'+(jobs.length?' ('+jobs.length+')':'')),jobPanel(ws,a,v,jobs,draw)),
         el('details',{},el('summary',{},'Filer i versjon '+v.letter),el('p',{},'Originalen er lagret uendret.'),el('ul',{class:'files'},v.files.map(f=>el('li',{},f.name+', '+megabytes(f.bytes)+' ',el('button',{type:'button',class:'plain',onclick:async()=>{try{const b=await fetchFile(ws,{file:f}),url=URL.createObjectURL(b);el('a',{href:url,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){said(e.message)}}},'Last ned'),el('br',{}),el('code',{},f.hash.slice(0,16)))))),
@@ -315,7 +338,7 @@ function jobPanel(ws,a,v,jobs,done){
 export function compare(params){
   return [head('Sammenlign','To modeller med samme kamera og samme lys.'),page(ws=>{
     let a=params.get('a')||'d.hook.2',b=params.get('b')||'d.ribbon.2'
-    if(!parse(ws,a))a='d.hook.2';if(!parse(ws,b))b='d.ribbon.2'
+    if(!parse(ws,a)||!parse(ws,b))return [el('p',{class:'notice'},'En av de valgte versjonene finnes ikke her.'),back('#pipeline','Modellbibliotek')]
     const table=el('div',{}),pickers=el('div',{class:'comparepick'}),groups=options(ws)
     const factsOf=(x,i,view)=>x.kind==='v'&&reportOf(ws,x.version)?{...reportOf(ws,x.version).facts,bytes:reportOf(ws,x.version).bytes}:x.kind==='v'?view.facts(i):{...view.facts(i),bones:'Lages av spillet'}
     const s=screen3d(ws,{ready:(view,errors)=>{
@@ -357,8 +380,8 @@ export function architecturePage(_,id){
           ['Proporsjoner',o.proportions||none],['Kroppsdeler',parts.length?parts.join(', '):none],['Lemmer',a.limbs??o.limbs??none],['Vinger',a.wings||o.wings||none],['Hale',a.tail||o.tail||none],['Klær og rustning',o.clothing||none],['Tilbehør',o.accessories||none],
           ['Rigg',o.rig||(report?.facts.bones?report.facts.bones+' ledd i grunnmodellen':none)],['Animasjoner',(game?['Hvile','gå','fly','angrep']:o.animations?.length?o.animations:report?.facts.animations?.map(x=>x.name)||[]).join(', ')||none],['Livsstadier',(game?[...new Set(species.flatMap(d=>d.ages))].map(x=>({baby:'baby',young:'ung',adult:'voksen'})[x]):o.stages||[]).join(', ')||none],['Tekniske grenser',o.limits||'Som kravene til '+profiles.dragon.name.toLowerCase()]]),
         block('Style DNA',el('p',{lang:game?'en':null},a.rule||o.style||none),el('p',{},el('a',{href:'#stil'},'Åpne Style DNA'))),
-        refs.length>0&&block('Visuelle referanser',el('div',{class:'pickgrid'},refs.map(r=>el('a',{class:'button tile',href:'#ref/'+r.id},r.thumb?el('img',{src:r.thumb,alt:''}):el('span',{class:'blank'},r.file.ext.toUpperCase()),el('small',{},r.title))))),
-        block('Bygger på denne',species.length>0&&el('p',{},el('a',{href:'#drager/'+id},species.length+(species.length===1?' art':' arter')+' i spillet')),models().length?el('ul',{class:'plainlist'},models().map(x=>el('li',{},el('a',{href:'#modell/'+x.id},x.title),' '+category(x.category).name+(x.age?', '+{baby:'baby',young:'ung',adult:'voksen'}[x.age]:'')))):!species.length&&el('p',{},'Ingen modeller ennå. Velg denne arkitekturen når du importerer.')),
+        refs.length>0&&block('Visuelle referanser',el('div',{class:'pickgrid'},refs.map(r=>el('a',{class:'button tile',href:'#ref/'+r.id},pictureTile(ws,r),el('small',{},r.title))))),
+        block('Bygger på denne',species.length>0&&el('p',{},el('a',{href:'#drager/'+id},species.length+(species.length===1?' art':' arter')+' i spillet')),models().length?el('ul',{class:'plainlist'},models().map(x=>el('li',{},el('a',{href:'#modell/'+x.id},x.title),' '+modelCategory(category(x.category))+(x.age?', '+{baby:'baby',young:'ung',adult:'voksen'}[x.age]:'')))):!species.length&&el('p',{},'Ingen modeller ennå. Velg denne arkitekturen når du importerer.')),
         el('div',{class:'actions'},el('button',{type:'button',onclick:()=>editArch(ws,a,draw)},game?'Legg til opplysninger':'Endre opplysninger'),el('a',{class:'button',href:'#pipeline'},'Importer modell')))
     }
     draw();const b=base(),key=b?'v.'+b.id:a0.reference?'d.'+a0.reference+'.2':null
@@ -387,7 +410,7 @@ function editArch(ws,a,done){
 export function quality(){
   return [head('Kvalitetskrav','Målene er foreløpige. En modell over målet får en anbefaling, ikke en feil.'),page(ws=>[back('#pipeline','Asset Pipeline'),el('div',{class:'stack'},Object.entries(profiles).map(([id,base])=>{
     const now=profileFor(ws,categories.find(c=>c.profile===id).id),values={...ws.get('assetprofile-'+id)?.values},say=el('p',{class:'count said',role:'status'})
-    return el('details',{},el('summary',{},base.name,now.changed&&[' ',tag('review','Endret av deg')]),el('p',{},base.why),el('p',{class:'fine'},'Gjelder '+categories.filter(c=>c.profile===id).map(c=>c.name).join(', ')+'.'),
+    return el('details',{},el('summary',{},base.name,now.changed&&[' ',tag('review','Endret av deg')]),el('p',{},base.why),el('p',{class:'fine'},'Gjelder '+categories.filter(c=>c.profile===id).map(modelCategory).join(', ')+'.'),
       limits.map(([k,label,unit,lo,hi,step])=>dial(label,now[k],[Math.min(lo,base[k]),hi,step],base[k],x=>{if(x===base[k])delete values[k];else values[k]=x},null,unit?' '+unit:'')),say,
       el('button',{type:'button',onclick:async()=>{await ws.save('config',{id:'assetprofile-'+id,lab:'assets',name:'Kvalitetskrav: '+base.name,values});let k=0;for(const a of ws.all('asset',a=>category(a.category).profile===id))for(const v of versionsFor(ws,a.id))if(await rejudge(ws,v,a.category))k++;await refresh(ws);say.textContent='Lagret.'+(k?' '+k+(k===1?' versjon':' versjoner')+' er vurdert på nytt.':'')}},'Lagre'))
   }))])]

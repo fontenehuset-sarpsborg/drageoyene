@@ -5,12 +5,14 @@ import {loadEngine} from '../assets.mjs'
 import {openModelFile,lastGood,studio,connection,lockedConnection,openConnection} from '../studio.mjs'
 import {verify} from '../production/registry.mjs'
 import {inspector} from './intake.mjs'
-import {modelID,viewed,entries,chip,observe} from '../inbox.mjs'
+import {modelID,viewed,entries,chip,observe,modelLink} from '../inbox.mjs'
+import {selection,stageEditions} from './editions.mjs'
 import {archived} from './history.mjs'
 import {revisions} from './deliveries.mjs'
 import {ages,title,forStage} from './milestones.mjs'
-import {orientSprite,spriteReview,spriteB,spriteCamera} from './sprite-review.mjs'
-import {isM11b,serpentReview,serpentCamera} from './serpent-review.mjs'
+import {spriteReview,spriteB} from './sprite-review.mjs'
+import {isM11b,serpentReview} from './serpent-review.mjs'
+import {orientModel,playbackSettings} from './player-profile.mjs'
 import {testLabels} from './classic-proof.mjs'
 import {scene,sceneChoice} from './scene.mjs'
 
@@ -37,10 +39,10 @@ function portrait(m,canvas){
     portraits.set(m.file.sha256,thumb.toDataURL('image/webp',.82))
   }catch{} // Graphics readback may be unavailable. Keep the labelled artwork.
 }
-export function coverFor(p,age,m){
-  const src=portraits.get(m.file.sha256)
+export function coverFor(p,age,m,card=false){
+  const src=m&&portraits.get(m.file.sha256)
   if(src)return el('div',{class:'ap-sketch'},el('img',{src,class:'ap-portrait',alt:title(p)+' · '+ages[age]+' · '+m.label}))
-  const art=sketch(p,age)
+  const art=sketch(p,age,card)
   art.append(el('small',{class:'ap-art-label'},'Stilark'))
   return art
 }
@@ -56,16 +58,14 @@ export function sketch(p,age,card=false){
 }
 
 function controls(box,p,state,model,second){
-  const hasSpriteB=spriteB(model)||spriteB(second)
-  const preset=hasSpriteB?spriteCamera:isM11b(model)?serpentCamera:null
+  const {camera:preset,sides,rotated,next,start,labels:customLabels,manualBlink}=playbackSettings(model,second)
   const clips=box.clips(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
   const row=el('div',{class:'ap-choices'})
-  const sides=p.id==='sprite'?['right','front','left']:['front','right','back']
   const views=[['threequarter','Skrått'],[sides[0],'Profil'],[sides[1],'Rett på'],[sides[2],'Motsatt side'],['top','Ovenfra']]
   if(box.canFocusFace())views.push(['face','Ansikt'])
   const angle=el('select',{'aria-label':'Kameravinkel',onchange:()=>reset()},views.map(([k,n])=>el('option',{value:k},n)))
   function reset(){
-    if(hasSpriteB&&!['face','threequarter'].includes(angle.value))box.view('threequarter')
+    if(rotated&&!['face','threequarter'].includes(angle.value))box.view('threequarter')
     box.view(angle.value)
     if(angle.value==='threequarter'&&preset)box.restoreCamera(preset)
     else if(angle.value!=='face')box.fit()
@@ -75,26 +75,26 @@ function controls(box,p,state,model,second){
   if(clips.length){
     const select=el('select',{'aria-label':'Animasjon'})
     const remaining=new Set(clips)
-    const labels=p.id==='serpent'?testLabels(p.id):{}
+    const labels={...(p.id==='serpent'?testLabels(p.id):{}),...customLabels}
     for(const [group,items] of actions){
       const children=Object.entries(items).filter(([key])=>remaining.delete(key)).map(([key,name])=>el('option',{value:key},labels[key]||name))
       if(children.length)select.append(el('optgroup',{label:group},children))
     }
-    for(const name of remaining)select.append(el('option',{value:name},name))
-    select.value=clips.includes(state.clip)?state.clip:clips.includes('idle')?'idle':clips[0]
+    for(const name of remaining)select.append(el('option',{value:name},Object.hasOwn(labels,name)?labels[name]:name))
+    select.value=[state.clip,start,'idle'].find(name=>clips.includes(name))??clips[0]
     const speed=el('select',{'aria-label':'Hastighet',onchange:()=>{state.speed=Number(speed.value);box.speed(state.speed)}},
       [.25,.5,1,1.5].map(x=>el('option',{value:x,selected:x===state.speed},String(x).replace('.',',')+'×')))
     const set=()=>{state.clip=select.value;box.clip(state.clip);box.play(!paused)}
     set();box.speed(state.speed);select.onchange=set
-    if(hasSpriteB)box.onBoundary(n=>{
-      const next=n==='takeoff'?'hover':n==='landing'?'idle':null
-      if(next){select.value=next;state.clip=next;box.clip(next)}
+    if(Object.keys(next).length)box.onBoundary(n=>{
+      const target=Object.hasOwn(next,n)&&next[n]
+      if(target&&clips.includes(target)){select.value=target;state.clip=target;box.clip(target)}
     })
     row.append(field('Animasjon',select),field('Fart',speed))
     bottom.append(player(box,()=>box.seconds()))
   }else row.append(el('p',{class:'ap-muted'},'3D-modell uten animasjoner.'))
   row.append(field('Kamera',angle),field('Bakgrunn',sceneChoice(box)),button('Hele dragen',()=>{if(angle.value==='face')angle.value='threequarter';reset()}))
-  if((p.id==='drake'||hasSpriteB)&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
+  if(manualBlink&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
   if(state.camera){box.view('threequarter');box.restoreCamera(state.camera)}
   else reset()
   return [row,bottom]
@@ -104,13 +104,13 @@ export function preview(p,initial,request){
   const stage=el('div',{class:'ap-stage'}),tools=el('div',{class:'ap-tools'})
   const note=el('div',{class:'ap-note',role:'status'}),actions=el('div',{class:'ap-links'})
   const tabs=el('div',{class:'ap-ages',role:'group','aria-label':'Alder'})
-  const hold={clip:'idle',speed:1}
+  const hold={clip:null,speed:1}
   let mine=0,owner,age=p.stages.includes(initial)?initial:p.stages.at(-1),catalogue
   const links=el('div',{class:'ap-links'}),badges=el('div',{class:'ap-flags'})
   const params=new URLSearchParams(location.hash.split('?')[1])
   const archive=params.get('history')
   const model=a=>p.id==='serpent'&&archive?archived(p.id,a,archive):forStage(p.id,a,catalogue)
-  let pinned=params.get('rev'),version=params.get('v'),timer,other
+  let pinned=params.get('rev'),version=params.get('v'),timer,other,reading=true,waiting=false
   const root=el('div',{class:'ap-preview'},tabs,badges,stage,note,tools,links,actions)
   const badge=()=>fill(badges,...p.stages.map(a=>chip(ages[a]+' · Nytt','nye&arch='+p.id+'&age='+a)))
   observe(badge);badge()
@@ -124,7 +124,7 @@ export function preview(p,initial,request){
     stage.setAttribute('aria-busy','false');fill(note,text)
     if(!m)return
     const locked=lockedConnection()
-    if(locked||connection())actions.append(button(locked?'Lås opp 3D':'Prøv 3D igjen',()=>show(age,{unlock:!!locked})))
+    if(locked||connection())actions.append(button(locked?'Lås opp 3D':'Prøv 3D igjen',()=>show(age,{unlock:!!locked,compare:other})))
     else actions.append(el('a',{class:'button',href:'#lagring'},'Koble til 3D'))
     const input=el('input',{type:'file',hidden:true,accept:'.glb',onchange:()=>{if(input.files?.[0])show(age,{local:input.files[0]})}})
     actions.append(input,button('Velg GLB-fil',()=>input.click()))
@@ -134,13 +134,9 @@ export function preview(p,initial,request){
     else hold.camera=null
     close();age=selected;other=compare
     const token=mine,active=()=>mine===token&&root.isConnected
-    let target=model(age)
-    if(pinned&&(target?.file.sha256!==pinned||version&&target?.version!==Number(version))){
-      target=revisions.get(p.id+'/'+age)?.find(r=>r.file.sha256===pinned&&(!version||r.version===Number(version)))
-    }
-    const editions=p.id==='drake'&&age==='adult'?revisions.get('drake/adult')||[]:[]
-    const current=editions.find(r=>r.kind==='registry'&&r.file.sha256===target?.file.sha256&&r.version===target.version)
-    const prior=current&&editions.find(r=>r.revision===current.revision-1)
+    const editions=p.id==='serpent'&&archive?[model(age)].filter(Boolean):stageEditions(p.id,age,catalogue)
+    const {current,prior}=selection(editions,pinned,version)
+    const target=current
     const pair=other==='previous'&&!!prior
     const second=other==='previous'?prior:other&&model(other)
     const m=previous?{file:{sha256:previous.hash,bytes:previous.blob.size},label:'Forrige lokale kopi · '+previous.hash.slice(0,8)}:target,label=title(p)+' · '+ages[age]
@@ -150,17 +146,27 @@ export function preview(p,initial,request){
     cover.prepend(placeholder)
     cover.querySelector('img').decode().then(()=>placeholder.remove()).catch(()=>{})
     fill(stage,cover);fill(tools);fill(actions);fill(links)
-    if(!m&&pinned){fallback('Denne revisjonen finnes ikke i visningslisten.');actions.append(el('a',{href:'#pipeline/'+p.id},'Åpne gjeldende utgave'));return}
+    waiting=reading&&!m&&!!(pinned||version)&&!archive
+    if(waiting){stage.setAttribute('aria-busy','true');fill(note,'Kontrollerer versjonen …');return}
+    if(!m&&(pinned||version)){fallback('Denne revisjonen finnes ikke i visningslisten.');actions.append(el('a',{href:'#pipeline/'+p.id+'?age='+age},'Åpne gjeldende utgave'));return}
     if(m&&!previous){
       const base=revisions.get(p.id+'/'+age)?.at(-1)
       const creator=['classic','wyvern','serpent'].includes(p.id)&&base?.file.sha256===m.file.sha256
       const options=p.stages.filter(a=>a!==age&&model(a))
+      if(editions.length&&m.kind!=='history'){
+        links.append(el('div',{class:'ap-editions',role:'group','aria-label':'Versjoner av '+label},
+          editions.map((r,i)=>el('a',{class:'button',href:modelLink(r),'aria-current':r===current?'page':null},
+            r.label+(i?'':' · nyeste')))))
+      }
       if(m.kind==='history')links.append(el('a',{class:'button',href:'#pipeline/serpent?age='+age+'&history='+(archive==='coilback'?'sjokrone':'coilback')},archive==='coilback'?'Vis Sjøkrone':'Vis Coilback'))
       if(options.length)links.append(el('select',{'aria-label':'Sammenlign alder',onchange:e=>show(age,{compare:e.target.value})},
         el('option',{value:''},'Én drage'),options.map(a=>el('option',{value:a,selected:a===other},'Sammenlign med '+ages[a]))))
       if(creator)links.append(el('a',{class:'button',href:'#creator?family='+p.id+'&age='+age+'&rev='+m.file.sha256},'Creator'))
       if(prior){
-        links.append(button(pair?'Vis bare '+current.label:'Sammenlign med '+prior.revision,()=>show(age,{compare:pair?undefined:'previous'})))
+        links.append(button(pair?'Vis bare '+current.label:'Sammenlign med forrige · '+prior.label,()=>{
+          show(age,{compare:pair?undefined:'previous'})
+          stage.scrollIntoView({block:'center'})
+        }))
       }
       const review=serpentReview(m)||spriteReview(m)
       if(review)links.append(el('a',{class:'button',href:review},'Test og vurder'))
@@ -189,6 +195,8 @@ export function preview(p,initial,request){
       if(second){
         const next=await openModelFile(ws,second.entry||second)
         if(!active())return
+        await verify(second,next)
+        if(!active())return
         paired=await reader.openModel(next,'other.glb',new Map())
         if(!active())return
       }
@@ -197,8 +205,8 @@ export function preview(p,initial,request){
       owner=box
       const screen=el('div',{class:'screen',style:'visibility:hidden'},box.el)
       stage.prepend(screen)
-      orientSprite(m,opened)
-      orientSprite(second,paired)
+      orientModel(m,opened)
+      orientModel(second,paired)
       const panes=[{source:{type:'file',...opened},name:pair?m.label:second?ages[age]:'',rigHash:m.file.sha256}]
       if(paired)panes.push({source:{type:'file',...paired},name:pair?second.label:ages[other],rigHash:second.file.sha256})
       const wrong=box.show(panes,{syncPhase:true})
@@ -254,11 +262,12 @@ export function preview(p,initial,request){
   }
   queueMicrotask(()=>{if(root.isConnected)show(age)})
   request.then(next=>{
-    if(!root.isConnected||!next)return
-    const old=forStage(p.id,age,catalogue)
+    if(!root.isConnected)return
+    reading=false
+    const signature=c=>stageEditions(p.id,age,c).map(m=>[m.file.sha256,m.version,m.kind]).join(';')
+    const old=signature(catalogue)
     catalogue=next
-    const fresh=forStage(p.id,age,catalogue)
-    if(fresh?.file.sha256!==old?.file.sha256||fresh?.version!==old?.version||fresh?.kind!==old?.kind)show(age)
+    if(waiting||!archive&&signature(catalogue)!==old)show(age,{compare:other})
   })
   return root
 }

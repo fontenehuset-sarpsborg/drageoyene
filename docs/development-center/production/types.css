@@ -16,7 +16,6 @@
 }
 .type-tools>span{margin-right:auto;display:flex;align-items:baseline;gap:5px;font-size:.88rem;color:var(--soft);white-space:nowrap}
 .type-tools strong,.type-metrics strong{font:bold 1.6rem/1.15 var(--serif);color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
-.type-tools [aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
 .type-tools button{min-width:78px}
 .type-picker #type-save,.type-hits{font-size:.83rem}
 .type-picker #type-save{margin-top:-3px}

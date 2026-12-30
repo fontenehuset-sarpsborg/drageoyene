@@ -1,12 +1,13 @@
 // One self-contained page: node apps/dragon-creator-ui/build.mjs <out.html>
 // The page never contains a model. The owner picks the files on the device.
 import { readFile, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const here = (name) => new URL(name, import.meta.url)
 export async function page(entry = 'entry.mjs') {
   const out = await build({
-    entryPoints: [here(entry).pathname],
+    entryPoints: [fileURLToPath(here(entry))],
     bundle: true,
     minify: true,
     format: 'esm',
@@ -22,7 +23,7 @@ export async function page(entry = 'entry.mjs') {
     .replace('/*STYLE*/', () => css)
     .replace('/*BUNDLE*/', () => out.outputFiles[0].text.replaceAll('</script', '<\\/script'))
 }
-if (process.argv[1] === here('build.mjs').pathname) {
+if (process.argv[1] === fileURLToPath(here('build.mjs'))) {
   const target = process.argv[2]
   if (!target) throw new Error('Usage: node apps/dragon-creator-ui/build.mjs <out.html>')
   const html = await page()

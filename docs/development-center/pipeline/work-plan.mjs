@@ -1,6 +1,7 @@
 // One card per design. A shared family is a design hypothesis, never a delivered file.
 import {ids,name} from '../production/element-balance.mjs'
-import {forStage} from './milestones.mjs'
+import {families,forStage} from './milestones.mjs'
+import {validId} from '../workspace.mjs'
 
 export const groups=[
   ['Glød','fire','lava','smoke'],['Hav','water','ice','steam'],['Vekst','nature','earth','poison'],
@@ -22,11 +23,29 @@ export function planIndex(ws){
   if(ws){
     for(const row of ws.all('config')){
       if(row.kind===markKind)marks.set(row.id,row)
-      if(row.kind===proposalKind&&typeof row.target==='string'&&row.title?.trim()&&typeof row.text==='string')add(proposals,row.target,row)
+      if(row.kind!==proposalKind||!validId(row.id)||typeof row.title!=='string'||!row.title.trim()||typeof row.text!=='string')continue
+      const family=families.find(p=>p.id===row.arch)
+      if(!family||!(row.model==='all'||cards.includes(row.model))||row.target!==keyOf(row.arch,row.model))continue
+      const stages=row.model==='boss'?['adult']:family.stages
+      if(!stages.includes(row.age)&&!(stages.length>1&&row.age==='all'))continue
+      add(proposals,row.target,row)
     }
     for(const row of ws.all('thought',r=>r.kind==='studio-comment-v1'))add(notes,row.target,row)
   }
   return {marks,proposals,notes}
+}
+export function answered(index,r){
+  return index.notes.get(r.target)?.some(n=>n.proposal===r.id&&n.proposalUpdated===r.updated&&n.sourceHash===(r.file?.hash||''))||false
+}
+export function waitingProposals(ws){
+  const index=planIndex(ws)
+  return [...index.proposals.values()].flat().filter(r=>!answered(index,r)).sort((a,b)=>b.added.localeCompare(a.added))
+}
+export function nextStep(plan){
+  const pending=plan.tasks.filter(t=>!t.done)
+  const model=pending[0]?.model
+  const own=pending.filter(t=>t.model===model)
+  return own.find(t=>t.age==='all')||['adult','young','baby'].map(age=>own.find(t=>t.age===age)).find(Boolean)
 }
 export function ratio(tasks){
   const total=tasks.length,done=tasks.filter(t=>t.done).length

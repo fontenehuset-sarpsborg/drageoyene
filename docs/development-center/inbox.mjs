@@ -1,10 +1,12 @@
 // A notification is a pointer to existing content. It never owns a verdict.
-import {el,fill,said} from './ui.mjs'
+import {el,fill,said,date} from './ui.mjs'
+import {reviewLabels} from './status.mjs'
 import {auto,cacheSettings,shareInfo,fileAccess} from './studio.mjs'
 import {conversations} from './replies.mjs'
 import {digest} from './workspace.mjs'
 import {onCatalogue,readCatalogue,privatePaths,decisions,reviewStatus} from './production/registry.mjs'
 import {delivered} from './pipeline/deliveries.mjs'
+import {waitingProposals} from './pipeline/work-plan.mjs'
 import {contentHash,verdict} from './approval.mjs'
 import {connection} from './studio.mjs'
 import {github} from './sync.mjs'
@@ -15,6 +17,7 @@ import {spriteReview,missingSpriteB} from './pipeline/sprite-review.mjs'
 import {serpentReview,serpentCard} from './pipeline/serpent-review.mjs'
 import {validTurnaround} from './pipeline/turnaround.mjs'
 
+const waitingLabel=reviewLabels.ownerwait[1]
 const later=(a,b)=>String(b.changed||'').localeCompare(a.changed||'')||a.uid.localeCompare(b.uid,'en')
 export const modelID=m=>m.id+'@'+m.version+'/'+m.file.sha256
 export const modelLink=m=>m.variant!=='base'?'#playground/'+m.id+'@'+m.version:'#pipeline/'+m.architecture+'?age='+m.stage+'&rev='+m.file.sha256+'&v='+m.version
@@ -75,6 +78,10 @@ export async function inventory(ws,c,{known=shareInfo(ws).known,agents=[]}={}){
       label:cap(m.architecture)+' · '+age[m.stage]+' · '+m.label,detail:m.change,href:trial?link:modelLink(m)})
   }
   const files=[]
+  for(const r of waitingProposals(ws)){
+    files.push({uid:'proposal/'+r.id+'/'+r.updated,record:r.id,arch:r.arch,age:r.age,proposal:true,waiting:true,
+      label:r.title,detail:r.name,changed:r.updated,href:'#pipeline/'+r.arch+'?plan='+r.model+'&forslag='+r.id})
+  }
   // A local import can be put on hold before it has a catalogue entry.
   for(const id of paused){
     const v=ws.get(id),asset=v?.asset&&ws.get(v.asset)
@@ -122,7 +129,7 @@ export function filtered(q,rows=latest){
 }
 export const chip=(text,query,rows=latest)=>{
   const n=filtered(new URLSearchParams(query),rows).length
-  return n?el('a',{href:'#nytt?'+query,class:'inbox-chip'},text+' '+n):null
+  return n?el('a',{href:'#nytt?'+query,class:new URLSearchParams(query).has('venter')?'inbox-chip ownerwait':'inbox-chip'},text+' '+n):null
 }
 async function refresh(){
   if(!workspace||!catalog)return
@@ -190,11 +197,11 @@ export function inbox(q){
   const page=el('div',{class:'inbox'})
   const draw=()=>{
     const rows=filtered(q)
-    fill(page,el('h1',{},q.has('venter')?'Venter på deg':q.has('nye')?'Nytt':q.has('filer')?'Andre filer':'Leveranser og svar'),
-      el('div',{class:'actions'},el('a',{href:'#nytt',class:'button'},'Alle'),chip('Nytt','nye'),chip('Venter på deg','venter')),
+    fill(page,el('h1',{},q.has('venter')?waitingLabel:q.has('nye')?'Nytt':q.has('filer')?'Andre filer':'Leveranser og svar'),
+      el('div',{class:'actions'},el('a',{href:'#nytt',class:'button'},'Alle'),chip('Nytt','nye'),chip(waitingLabel,'venter')),
       !rows.length&&el('p',{},'Ingen treff i denne listen.'),
       rows.map(x=>el('section',{'data-event':x.id},el('a',{href:x.href},el('strong',{},x.label),el('span',{},x.detail),
-        el('small',{},[x.changed?.slice(0,10),x.unread?'Nytt':'',x.waiting?'Venter på deg':''].filter(Boolean).join(' · '))),
+        el('small',{},[date(x.changed),x.unread?'Nytt':''].filter(Boolean).join(' · '),x.waiting&&el('strong',{class:'ownerwait'},' '+waitingLabel))),
         !x.unread&&el('button',{type:'button',onclick:()=>mark(x,true)},'Marker som ulest'))))
   }
   draw();observe(draw);return [page]

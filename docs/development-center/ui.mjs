@@ -13,12 +13,20 @@ export function el(tag,props={},...children){
 }
 // Unlike replaceChildren, a condition that is false leaves nothing behind.
 export const fill=(node,...children)=>node.replaceChildren(...children.flat(3).filter(c=>c!=null&&c!==false))
-export const kinds={'verified-local':'actual',documented:'actual',actual:'actual',review:'review',planned:'planned',blocked:'blocked',unknown:'unverified',unverified:'unverified',simulated:'simulated'}
+export const kinds={'verified-local':'actual',documented:'actual',actual:'actual',review:'review',ownerwait:'ownerwait',planned:'planned',blocked:'blocked',unknown:'unverified',unverified:'unverified',simulated:'simulated'}
 export const tag=(kind,text)=>el('span',{class:'tag '+kinds[kind]},text)
 export const head=(title,...intro)=>el('div',{class:'head'},el('h1',{},title),intro.length?el('p',{},...intro):null)
 export const block=(title,...body)=>el('section',{},el('h2',{},title),...body)
 export const facts=pairs=>el('dl',{},pairs.filter(Boolean).map(([k,v])=>el('div',{},el('dt',{},k),el('dd',{},v))))
-export const date=iso=>new Date(iso.length===10?iso+'T12:00:00':iso).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})
+const day=new Intl.DateTimeFormat('nb-NO',{day:'numeric',month:'long',year:'numeric'})
+const time=new Intl.DateTimeFormat('nb-NO',{hour:'2-digit',minute:'2-digit'})
+function displayDate(iso,clock){
+  if(iso==null||iso==='')return ''
+  const d=new Date(typeof iso==='string'&&iso.length===10?iso+'T12:00:00':iso)
+  return Number.isFinite(+d)?day.format(d)+(clock?' kl. '+time.format(d):''):''
+}
+export const date=iso=>displayDate(iso,false)
+export const timestamp=iso=>displayDate(iso,true)
 export const number=n=>n.toLocaleString('nb-NO')
 export const dragon=id=>state.data.species.find(d=>d.id===id)
 export const face=(d,extra='')=>el('span',{class:'face '+extra,'aria-hidden':'true',style:'--i:'+d.index+';--n:'+(state.data.species.length-1)})

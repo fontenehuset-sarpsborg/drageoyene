@@ -1,6 +1,7 @@
 // The reference library and its moodboard. One implementation serves every
 // lab: a board is the same library, filtered to that lab.
 import {el,fill,tag,head,date,choices,multi,field,sheet,said} from './ui.mjs'
+import {referenceStatuses,referenceName} from './status.mjs'
 import {digest} from './workspace.mjs'
 import {categories,priorities} from './brief.mjs'
 import {labs,lab as find} from './labs/registry.mjs'
@@ -10,11 +11,12 @@ import {address,classify,extension,imageTypes,modelTypes} from './store.mjs'
 import {view3d,loadEngine} from './assets.mjs'
 import {glyph} from './icons.mjs'
 import {picked} from './picked.mjs'
+import {pictureTile} from './pipeline/pictures.mjs'
 
 const videos=['mp4','mov','webm','m4v'],limit=40*1024*1024
 export const kindOf=ext=>videos.includes(ext)?'video':classify('x.'+ext)
 const kindNames={image:'Bilde',video:'Video',model:'3D-modell',source:'Arbeidsfil'}
-const allCategories=ws=>[...categories.map(c=>[c[0],c[0]]),...ws.all('category').map(c=>[c.name,c.name])]
+const allCategories=ws=>[...categories.map(([id])=>[id,referenceName(id)]),...ws.all('category').map(c=>[c.name,c.name])]
 const allTags=ws=>[...new Set(ws.all('ref').flatMap(r=>r.tags))].sort((a,b)=>a.localeCompare(b,'nb'))
 const labOptions=labs.map(l=>[l.id,l.name])
 // New words typed among the categories become categories for every lab.
@@ -65,7 +67,7 @@ export async function addFiles(ws,files,lab,progress=()=>{},stopped=()=>false){
   return {made,again,problems}
 }
 // How many of the chosen references already carry each word.
-function counted(refs,key){const n=new Map();for(const r of refs)for(const w of r[key])n.set(w,(n.get(w)||0)+1);return [...n].sort((a,b)=>b[1]-a[1]).map(([w,k])=>[w,w+' ('+k+')'])}
+function counted(refs,key){const n=new Map();for(const r of refs)for(const w of r[key])n.set(w,(n.get(w)||0)+1);return [...n].sort((a,b)=>b[1]-a[1]).map(([w,k])=>[w,(key==='categories'?referenceName(w):w)+' ('+k+')'])}
 // Change many references in one go. Words are added or taken away; whatever is
 // not touched here stays as it was on each reference.
 function bulk(ws,refs,lab,done,fresh=false){
@@ -86,14 +88,14 @@ function bulk(ws,refs,lab,done,fresh=false){
         }
       }finally{go.disabled=false}
       close();done(how);if(any)said(refs.length+(refs.length===1?' referanse er oppdatert.':' referanser er oppdatert.'))
-    }},el('div',{class:'thumbs'},refs.slice(0,12).map(r=>r.thumb?el('img',{src:r.thumb,alt:r.title}):el('span',{class:'blank'},r.file.ext.toUpperCase())),refs.length>12&&el('span',{class:'blank'},'+'+(refs.length-12))),
+    }},el('div',{class:'thumbs'},refs.slice(0,12).map(r=>pictureTile(ws,r)),refs.length>12&&el('span',{class:'blank'},'+'+(refs.length-12))),
       fresh&&refs.length>1&&el('p',{},'Er bildene ulike? ',sort),
       !lab&&multi('Hvilke laboratorier gjelder det?',labOptions,where,v=>{where=v}),
       multi('Hva er relevant?',allCategories(ws),cats,v=>{cats=v},'Egen kategori'),
       multi('Tags',allTags(ws).map(t=>[t,t]),tags,v=>{tags=v},'Ny tag'),
       choices('Prioritet',priorities,prio,v=>{prio=Number(v)}),field('Hva skal vi hente fra dem?',take),
       hasCats.length+hasTags.length+hasLabs.length>0&&el('details',{},el('summary',{},'Fjern noe fra de valgte'),el('div',{class:'stackform'},hasCats.length>0&&multi('Fjern kategorier',hasCats,[],v=>{offCats=v}),hasTags.length>0&&multi('Fjern tags',hasTags,[],v=>{offTags=v}),hasLabs.length>0&&multi('Ta ut av laboratorier',hasLabs,[],v=>{away=v}))),
-      el('details',{},el('summary',{},lab?'Flere laboratorier og status':'Status'),el('div',{class:'stackform'},lab&&multi('Bruk også i',labOptions.filter(o=>o[0]!==lab.id),where,v=>{where=v}),choices('Status',['New','Reviewed','Used','Archived'].map(w=>[w,w]),null,v=>{state=v}))),say,go)
+      el('details',{},el('summary',{},lab?'Flere laboratorier og status':'Status'),el('div',{class:'stackform'},lab&&multi('Bruk også i',labOptions.filter(o=>o[0]!==lab.id),where,v=>{where=v}),choices('Status',referenceStatuses,null,v=>{state=v}))),say,go)
   })
 }
 const views={}
@@ -121,7 +123,7 @@ export function board(ws,lab){
   function visible(){
     const set=view.set&&ws.get(view.set),q=view.q.trim().toLowerCase()
     return base().filter(r=>(view.only==='archived'?r.status==='Archived':r.status!=='Archived')&&(view.only!=='favorite'||r.favorite)&&(view.only!=='new'||r.status==='New')&&(view.only!=='loose'||!r.categories.length)&&(!set||set.refs.includes(r.id))&&
-      (!view.cats.length||(view.all?view.cats.every(c=>r.categories.includes(c)):view.cats.some(c=>r.categories.includes(c))))&&(!q||q.split(/\s+/).every(w=>[r.title,...r.tags,...r.categories,...r.labs.map(id=>find(id)?.name||''),r.take,r.likes,r.dislikes,r.source,...r.pins.map(p=>p.text)].join(' ').toLowerCase().includes(w))))
+      (!view.cats.length||(view.all?view.cats.every(c=>r.categories.includes(c)):view.cats.some(c=>r.categories.includes(c))))&&(!q||q.split(/\s+/).every(w=>[r.title,...r.tags,...r.categories,...r.categories.map(referenceName),...r.labs.map(id=>find(id)?.name||''),r.take,r.likes,r.dislikes,r.source,...r.pins.map(p=>p.text)].join(' ').toLowerCase().includes(w))))
       .sort((a,b)=>view.sort==='priority'?a.priority-b.priority||b.added.localeCompare(a.added):view.sort==='old'?a.added.localeCompare(b.added):b.added.localeCompare(a.added))
   }
   function drawSets(){
@@ -174,9 +176,9 @@ export function board(ws,lab){
     const kind=kindOf(r.file.ext),b=el('button',{type:'button',class:'tile','aria-pressed':selecting?chosen.has(r.id):null,onclick:()=>{
       if(selecting){const on=!chosen.has(r.id);on?chosen.add(r.id):chosen.delete(r.id);b.setAttribute('aria-pressed',String(on));drawBar();return}
       view.scroll=scrollY;trail=list.map(r=>r.id);location.hash='ref/'+r.id+(lab?'?lab='+lab.id:'')}},
-      r.thumb?el('img',{src:r.thumb,alt:'',loading:'lazy',decoding:'async'}):el('span',{class:'blank'},r.file.ext.toUpperCase()),
+      pictureTile(ws,r),
       el('span',{class:'marks'},r.favorite&&glyph('star','on'),r.priority===1&&el('i',{},'Høy'),kind!=='image'&&el('i',{},kindNames[kind])),
-      el('strong',{},r.title),el('small',{},r.categories.length?r.categories.join(' + '):'Uten kategori'))
+      el('strong',{},r.title),el('small',{},r.categories.length?r.categories.map(referenceName).join(' + '):'Uten kategori'))
     return b
   }
   function tail(){more.hidden=view.shown>=list.length;more.textContent='Vis flere ('+(list.length-view.shown)+' igjen)'}
@@ -187,7 +189,7 @@ export function board(ws,lab){
     fill(grid,list.length?list.slice(0,view.shown).map(tile):el('p',{class:'empty'},all.length?view.only==='loose'?view.q.trim()?'Alle treff på «'+view.q.trim()+'» har fått kategori. Søk etter noe annet, eller fjern søket.':'Alle har fått kategori.':view.set&&!ws.get(view.set)?.refs.length?'Samlingen er tom. Trykk Velg flere under Alle, merk bildene og velg I samling.':'Ingen referanser passer filteret.':'Tavla er tom. Legg til skjermbilder, skisser, videoer eller 3D-filer du liker.'))
     tools.hidden=!all.length;drawWords()
     const on=view.cats.length||view.q.trim()||view.only!=='active'||view.set
-    fill(filtered,...(on?['Viser '+list.length+' av '+all.length+': '+[view.q.trim()&&'«'+view.q.trim()+'»',...view.cats,view.set&&ws.get(view.set)?.name,{loose:'uten kategori',favorite:'favoritter',new:'nye',archived:'arkiv'}[view.only]].filter(Boolean).join(', ')+'. ',el('button',{type:'button',onclick:()=>{Object.assign(view,{cats:[],q:'',only:'active',set:''});delete words.dataset.key;drawFilters();draw()}},'Fjern filteret')]:[]));filtered.hidden=!on
+    fill(filtered,...(on?['Viser '+list.length+' av '+all.length+': '+[view.q.trim()&&'«'+view.q.trim()+'»',...view.cats.map(referenceName),view.set&&ws.get(view.set)?.name,{loose:'uten kategori',favorite:'favoritter',new:'nye',archived:'arkiv'}[view.only]].filter(Boolean).join(', ')+'. ',el('button',{type:'button',onclick:()=>{Object.assign(view,{cats:[],q:'',only:'active',set:''});delete words.dataset.key;drawFilters();draw()}},'Fjern filteret')]:[]));filtered.hidden=!on
   }
   // Only words that are in use can narrow the board, so only those are offered.
   const words=el('div'),drawWords=()=>{
@@ -216,7 +218,7 @@ function compare(ws,refs){
   const d=sheet('Sammenlign',()=>el('div',{class:'compare n'+refs.length},refs.map(r=>{
     const slot=el('div',{class:'slot'},r.thumb&&el('img',{src:r.thumb,alt:r.title}))
     fetchFile(ws,r).then(async b=>{const u=await address(b,r.file.ext);urls.push(u);const k=kindOf(r.file.ext);if(k==='image')fill(slot,el('img',{src:u,alt:r.title}));if(k==='video')fill(slot,el('video',{src:u,controls:true,playsinline:true}))}).catch(()=>{})
-    return el('figure',{},slot,el('figcaption',{},el('strong',{},r.title),el('span',{},r.categories.join(' + ')||'Uten kategori'),r.likes&&el('span',{},'Liker: '+r.likes),r.dislikes&&el('span',{},'Liker ikke: '+r.dislikes)))
+    return el('figure',{},slot,el('figcaption',{},el('strong',{},r.title),el('span',{},r.categories.map(referenceName).join(' + ')||'Uten kategori'),r.likes&&el('span',{},'Liker: '+r.likes),r.dislikes&&el('span',{},'Liker ikke: '+r.dislikes)))
   })))
   d.classList.add('wide');d.addEventListener('close',()=>urls.forEach(u=>URL.revokeObjectURL(u)))
 }
@@ -293,6 +295,6 @@ function detail(ws,id,from){
     long('Hva skal vi hente fra den?','take','For eksempel hvordan livsmåleren krymper'),long('Hva liker du?','likes'),long('Hva liker du ikke?','dislikes'),
     choices('Prioritet',priorities,r.priority,x=>put({priority:Number(x)})),
     multi('Tags',allTags(ws).map(t=>[t,t]),r.tags,x=>put({tags:x}),'Ny tag'),
-    choices('Status',['New','Reviewed','Used','Archived'].map(s=>[s,s]),r.status,x=>put({status:x})),
+    choices('Status',referenceStatuses,r.status,x=>put({status:x})),
     multi('Brukes i',labOptions,r.labs,x=>put({labs:x})),field('Hører til versjon',link),field('Navn',name),field('Kilde',src),el('div',{class:'actions'},gone)]
 }

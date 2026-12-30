@@ -1321,6 +1321,189 @@ input[type="search"] {
 #app [hidden] {
   display: none;
 }
+/* Built from studio/development-center/tokens.json. */
+:root{
+  --ds-night:#071f40;
+  --ds-enamel-low:#0b203c;
+  --ds-enamel:#103251;
+  --ds-enamel-high:#255b83;
+  --ds-edge:#44749a;
+  --ds-brass:#f9c56a;
+  --ds-gold:#ffdf8b;
+  --ds-ink:#4b2409;
+  --ds-text:#ffffff;
+  --ds-soft:#bbdbef;
+  --ds-life:#28d682;
+  --ds-danger:#ff6d50;
+  --ds-focus:#78faff;
+  --ds-sky:#81c4e7;
+  --ds-common:#d5f4ff;
+  --ds-uncommon:#7fffc2;
+  --ds-rare:#77ccff;
+  --ds-epic:#e4acff;
+  --ds-legendary:#ffdf71;
+  --ds-panel:linear-gradient(170deg,var(--ds-enamel-high),var(--ds-enamel) 62%,var(--ds-enamel-low));
+  --ds-plate:linear-gradient(#fff6bd,#ffdf79 35%,#ffae32 82%,#f39326);
+  --ds-lift:inset 0 2px 1px #b7e9ff66,0 2px 0 1px #071932,0 6px 13px #061c3661;
+  --ds-gold-lift:inset 0 2px 0 #ffffdd,0 3px #984019,0 4px 6px #04193899;
+  --ds-display:Georgia,'Times New Roman',serif;
+  --ds-body:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ds-round-panel:18px;
+  --ds-round-button:14px;
+  --ds-touch:44px;
+  --ds-quick:140ms;
+  --ds-strike:820ms;
+  --ds-spell:1080ms;
+  --ds-ultimate:1520ms;
+}
+/* Only the portal bundles Studio's tokens. Keep the sky, thumbnails and model colours intact. */
+:root {
+  color-scheme: dark;
+  --ink: var(--ds-night);
+  --soft: var(--ds-soft);
+  --line: var(--ds-edge);
+  --card: var(--ds-enamel);
+  --well: var(--ds-enamel-high);
+  --pick: var(--ds-gold);
+  --fire: var(--ds-brass);
+}
+.panel,
+.cover,
+.atlas {
+  color: var(--ds-text);
+  background: var(--ds-panel);
+  box-shadow: var(--ds-lift);
+}
+.panel {
+  box-shadow:
+    inset 0 2px var(--ds-brass),
+    0 -6px 20px #071f4040;
+}
+.cover h2,
+.atlas h2,
+.empty h1 {
+  font-family: var(--ds-display);
+}
+.cover h2,
+.atlas h2,
+.lock[aria-pressed="true"] {
+  color: var(--ds-gold);
+}
+.pill,
+.round,
+.grip,
+.parts-link {
+  background: var(--ds-panel);
+  box-shadow: var(--ds-lift);
+  color: var(--ds-text);
+}
+select,
+.age select {
+  color: var(--ds-text);
+  background-color: var(--ds-enamel);
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" fill="none" stroke="%23ffdf8b" stroke-width="2"/></svg>');
+  box-shadow: var(--ds-lift);
+}
+.chip {
+  color: var(--ds-text);
+  box-shadow: inset 0 0 0 1px var(--ds-edge);
+}
+.chip.danger {
+  color: #ffb8a9;
+  background: var(--ds-night);
+}
+.chip.fire,
+.round.fire,
+.play .go,
+.round[aria-pressed="true"],
+.chip[aria-pressed="true"],
+.atlas-pages button[aria-pressed="true"] {
+  color: var(--ds-ink);
+  background: var(--ds-plate);
+  box-shadow: var(--ds-gold-lift);
+}
+.rail {
+  background: var(--ds-enamel-low);
+}
+.rail .changed::before {
+  background: var(--ds-life);
+  box-shadow: 0 0 0 2px var(--ds-night);
+}
+.lock {
+  color: var(--ds-soft);
+}
+.row {
+  grid-template-columns: clamp(76px, 23vw, 92px) minmax(0, 1fr) var(--ds-touch);
+}
+.dial {
+  grid-template-columns: var(--ds-touch) minmax(0, 1fr) var(--ds-touch);
+}
+.step,
+.lock {
+  width: var(--ds-touch);
+  margin: 0;
+}
+.groups .chip {
+  min-height: var(--ds-touch);
+}
+/* Keep each legend clear of its neighbour, including when the tray scrolls. */
+.run .low {
+  left: -14px;
+}
+.run .high {
+  right: -14px;
+}
+@media (max-width: 375px), (max-width: 640px) and (orientation: landscape) {
+  .pill {
+    padding: 0 10px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .age select {
+    max-width: calc(100vw - var(--beside, 0px) - 158px);
+    font-size: 14px;
+    padding-left: 10px;
+    padding-right: 28px;
+    background-position: right 10px center;
+  }
+}
+/* A phone held sideways has as little as 205px inside the side panel. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 852px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) var(--ds-touch);
+    row-gap: 0;
+    padding-bottom: 8px;
+  }
+  .row .name {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .row .lock {
+    grid-area: 1 / 2;
+  }
+  .row :is(.dial, .strip) {
+    grid-column: 1 / -1;
+  }
+}
+.shot,
+.idea b,
+.asked small,
+input[type="text"],
+input[type="search"] {
+  color: var(--ds-night);
+}
+input[type="text"],
+input[type="search"] {
+  color-scheme: light;
+}
+.idea[aria-pressed="true"] b {
+  color: var(--ds-ink);
+}
+:focus-visible {
+  outline-color: var(--ds-focus);
+}
 .parts-link,
 .fit-note {
   position: absolute;
@@ -1330,12 +1513,10 @@ input[type="search"] {
   padding: 0 14px;
   font-size: 13px;
   font-weight: 750;
-  min-height: 42px;
-  background: #fffffff2;
+  min-height: var(--ds-touch);
   display: flex;
   align-items: center;
   gap: 7px;
-  box-shadow: 0 3px 12px #22305c20;
 }
 .parts-link svg {
   width: 17px;
@@ -1359,7 +1540,6 @@ input[type="search"] {
   display: none;
 }
 .atlas {
-  color: var(--ink);
   border: 0;
   border-radius: 24px;
   padding: 16px;
@@ -1400,10 +1580,6 @@ input[type="search"] {
   font-size: 14px;
   font-weight: 700;
 }
-button:where(.atlas-pages [aria-pressed="true"]) {
-  color: white;
-  background: #224268;
-}
 .atlas-box {
   max-height: calc(88dvh - 150px);
   overflow: auto;
@@ -1417,7 +1593,7 @@ button:where(.atlas-pages [aria-pressed="true"]) {
 .atlas-box > div:not(.examples),
 :where(.atlas-box) button {
   border-radius: 15px;
-  background: #f0f5fb;
+  background: var(--ds-enamel-low);
   padding: 12px;
   margin-bottom: 6px;
   text-align: left;
@@ -1431,7 +1607,7 @@ button:where(.atlas-pages [aria-pressed="true"]) {
 .atlas small {
   font-size: 13px;
   line-height: 1.42;
-  color: #4a607d;
+  color: var(--soft);
   margin-top: 3px;
 }
 .examples {
@@ -1454,8 +1630,11 @@ button:where(.atlas-pages [aria-pressed="true"]) {
   border: 1px solid #20345522;
   border-radius: 50%;
 }
+.atlas header button {
+  padding: 0 12px;
+}
 .atlas-box button:active {
-  background: #d3e6fb;
+  background: var(--well);
 }
 @media (max-height: 520px) and (orientation: landscape), (min-width: 900px) {
   .fit-note {
@@ -1528,8 +1707,9 @@ button:where(.atlas-pages [aria-pressed="true"]) {
 .atlas.measuring p {
   margin: 0 8px 4px;
 }
-.atlas header button {
-  padding: 0 12px;
+.rail button[aria-pressed="true"] > svg {
+  color: var(--ds-ink);
+  background: var(--ds-plate);
 }
 
 /* The Studio tab bar shortens the embedded editor on small phones. */

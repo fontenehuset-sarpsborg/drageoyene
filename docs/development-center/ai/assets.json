@@ -175,27 +175,27 @@
  "statuses": [
   {
    "id": "imported",
-   "name": "Imported",
+   "name": "Importert",
    "setBy": "portal"
   },
   {
    "id": "awaiting-validation",
-   "name": "Awaiting Validation",
+   "name": "Venter på teknisk kontroll",
    "setBy": "portal"
   },
   {
    "id": "validation-failed",
-   "name": "Validation Failed",
+   "name": "Teknisk kontroll feilet",
    "setBy": "portal"
   },
   {
    "id": "technically-validated",
-   "name": "Technically Validated",
+   "name": "Teknisk kontroll bestått",
    "setBy": "portal"
   },
   {
    "id": "awaiting-review",
-   "name": "Awaiting Visual Review",
+   "name": "Klar for visuell vurdering",
    "setBy": "portal"
   },
   {
@@ -205,22 +205,22 @@
   },
   {
    "id": "changes-requested",
-   "name": "Changes Requested",
+   "name": "Endring ønsket",
    "setBy": "owner"
   },
   {
    "id": "owner-approved",
-   "name": "Owner Approved",
+   "name": "Godkjent av deg",
    "setBy": "owner"
   },
   {
    "id": "game-ready",
-   "name": "Game Ready",
+   "name": "Klar for spillet",
    "setBy": "owner"
   },
   {
    "id": "integrated",
-   "name": "Integrated",
+   "name": "I spillet",
    "setBy": "owner"
   }
  ],

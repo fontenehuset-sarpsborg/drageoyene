@@ -40,7 +40,7 @@ export async function group(files){
 }
 
 export {production as statuses}
-export const statusName=id=>production.find(s=>s[0]===id)?.[1]||'Imported'
+export {statusName} from '../status.mjs'
 // What a model is said to be follows each version, so an approval covers it.
 export const claims=['category','arch','species','age']
 const claim=x=>claims.map(k=>x?.[k]||'').join('|')

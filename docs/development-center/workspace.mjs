@@ -199,7 +199,7 @@ const day=864e5,light=({thumb,...r})=>r
 const losers=row=>row?.lost?[row.lost].flat():[]
 const withLost=(row,lost)=>{const {lost:_,...rest}=row,list=lost.filter(l=>l&&!l.deleted).slice(-10);return list.length?{...rest,lost:list}:rest}
 export async function openWorkspace(driver){
-  const live=new Map(),watchers=new Set()
+  const live=new Map(),watchers=new Set(),fileWatchers=new Set()
   // Each row wraps a record with facts about this device only.
   const take=row=>{const record=clean(row?.record);if(record)live.set(record.id,{...row,record})}
   const tell=()=>{for(const w of [...watchers])w()}
@@ -219,8 +219,10 @@ export async function openWorkspace(driver){
   const unsaved=e=>Object.assign(Error(/quota/i.test(e?.name+' '+e?.message)?'Enheten har ikke plass til mer. Endringen ble ikke lagret.':'Endringen ble ikke lagret. Prøv igjen.'),{save:true,full:/quota/i.test(e?.name+' '+e?.message),cause:e})
   // Safari's private windows refuse file objects but take the bytes in them.
   async function putFile(hash,blob){
-    try{await driver.update('files',hash,()=>({hash,blob,at:Date.now()}))}
-    catch(e){if(/quota/i.test(e?.name+' '+e?.message))throw e;const bytes=await blob.arrayBuffer();await driver.update('files',hash,()=>({hash,bytes,type:blob.type,at:Date.now()}))}
+    const put=data=>driver.update('files',hash,old=>({hash,...data,at:Date.now(),pictures:old?.pictures}))
+    try{await put({blob})}
+    catch(e){if(/quota/i.test(e?.name+' '+e?.message))throw e;await put({bytes:await blob.arrayBuffer(),type:blob.type})}
+    for(const fn of fileWatchers)try{fn(hash)}catch{} // A preview cannot invalidate the saved file.
   }
   const ws={
     driver:driver.name,refresh,
@@ -346,6 +348,19 @@ export async function openWorkspace(driver){
       return hash
     },
     async hasFile(hash){return !!(await driver.get('files',hash))},
+    // Derived pictures stay beside the verified file, never in synced records.
+    // Removing a file removes its thumbnail, even when an older job finishes late.
+    watchFiles(fn){fileWatchers.add(fn);return()=>fileWatchers.delete(fn)},
+    async localPicture(hash,key){
+      const item=await driver.get('files',hash)
+      const picture=item?.pictures?.find(x=>x.key===key)?.picture
+      if(thumbOk(picture))return picture
+    },
+    async keepPicture(hash,key,picture){
+      if(!validHash(hash)||!validHash(key)||!thumbOk(picture))return
+      // The same base file can also be an inspiration reference or use other textures.
+      await driver.update('files',hash,item=>item?{...item,pictures:[{key,picture},...(item.pictures||[]).filter(x=>x.key!==key)].slice(0,3)}:null)
+    },
     async file(hash){const f=await driver.get('files',hash);return f?.blob||(f?.bytes?new Blob([f.bytes],{type:f.type}):null)},
     // A download counts only when it is the file it claims to be.
     async keepFile(hash,blob){if(await digest(blob)!==hash)throw Error('Filen er skadet i den delte mappen.');await putFile(hash,blob)},
