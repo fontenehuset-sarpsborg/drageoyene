@@ -687,6 +687,23 @@ export async function creatorDragons(){
   }catch{return null}
 }
 // The sync panel. It sits on the inspiration page and in the design notes.
+function thoughtConflict(ws,r,draw,say){
+  const text=(n,x)=>el('div',{},el('strong',{},n===1?'1 · Nåværende':'2 · Annen versjon'),
+    el('p',{},x.deleted?'Notatet er slettet.':x.text),x.take&&el('p',{class:'fine'},'AI · ',x.take))
+  const choose=(choice,label)=>el('button',{type:'button',onclick:async()=>{
+    for(const b of box.querySelectorAll('button'))b.disabled=true
+    try{
+      const id=await ws.resolveThought(r,choice)
+      fill(say,id?['Den andre teksten er lagret som eget notat. ',el('a',{href:'#ideer?tanke='+id},'Vis notat ›')]:'Valget er lagret.')
+    }catch(e){say.textContent=e.message;await ws.refresh()}
+    draw()
+  }},label)
+  const box=el('div',{class:'clash note-clash'},el('strong',{},r.lost.title||r.lost.context),
+    text(1,r.record),text(2,r.lost),el('small',{},'Du kan lagre tekst 2 som et eget notat uten å sende det til AI.'),
+    choose('both',r.record.deleted?'Lagre som nytt notat':'Behold begge'),
+    el('div',{class:'actions'},choose('current',r.record.deleted?'Behold slettingen':'Behold 1'),choose('other',r.record.deleted?'Gjenopprett 2':'Bruk 2')))
+  return box
+}
 export function sharing(ws){
   const say=el('p',{class:'count said',role:'status'}),box=el('div',{class:'sharing'}),mine=el('div')
   let off=()=>{},dragons=0
@@ -713,7 +730,7 @@ export function sharing(ws){
       shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:async()=>{try{await forget();draw()}catch(e){say.textContent=e.message}}},'Glem koblingen')),
       mine,
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
-      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='thought'?{updated:r.record.updated}:{}),...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
+      clash.length>0&&el('details',{open:true},el('summary',{},clash.length+(clash.length===1?' oppføring ble endret':' oppføringer ble endret')+' to steder'),clash.map(r=>r.lost.type==='thought'?thoughtConflict(ws,r,draw,say):el('div',{class:'clash'},el('p',{},'«'+(r.lost.title||r.lost.name||'Oppføring')+'»: vi beholdt den nyeste.'),el('div',{class:'actions'},el('button',{type:'button',onclick:async()=>{await ws.save(r.lost.type,{...ws.get(r.id),...r.lost,...(r.lost.type==='thought'?{updated:r.record.updated}:{}),...(r.lost.type==='version'?{stage:ws.get(r.id)?.stage}:{})});await ws.settle(r.id,r.index);draw()}},'Bruk den andre'),el('button',{type:'button',onclick:async()=>{await ws.settle(r.id,r.index);draw()}},'Behold denne'))))),
       // A sync can finish between opening this panel and tapping its button.
       // Keep the actual disclosure open without changing the user's choice.
       c&&mode!=='trusted'&&(box.querySelector('details[data-trust]')||el('details',{class:'setup','data-trust':''},el('summary',{},'Automatisk på denne enheten uten Face ID'),

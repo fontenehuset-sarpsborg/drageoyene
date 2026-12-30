@@ -134,6 +134,31 @@ const server=createServer((req,res)=>{
     await p.setViewportSize({width:320,height:568})
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await p.evaluate(async()=>{
+      const {sharing}=await import('./studio.mjs')
+      const {state}=await import('./ui.mjs')
+      state.data.references={repo:'test/refs'}
+      const r=await ws.save('thought',{context:'bygg/mill',title:'Mølle',state:'note',text:'Møllen bør stå ved elven.'})
+      await ws.restoreConflict({...r,text:'Møllen bør stå ved broen.'})
+      document.querySelector('main').replaceChildren(sharing(ws))
+    })
+    const clash=p.locator('.note-clash')
+    for(const width of [320,390]){
+      await p.setViewportSize({width,height:width===320?568:844})
+      await clash.getByText('Møllen bør stå ved elven.').waitFor()
+      await clash.getByText('Møllen bør stå ved broen.').waitFor()
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await clash.screenshot({path:'qa-results/conflict-'+width+'.png'})
+    }
+    await clash.getByRole('button',{name:'Behold begge'}).click()
+    await clash.waitFor({state:'detached'})
+    const saved=await p.evaluate(async()=>{
+      const {openWorkspace,browserDriver}=await import('./workspace.mjs')
+      const restored=await openWorkspace(await browserDriver())
+      return restored.all('thought',r=>r.text.startsWith('Møllen bør')).map(r=>[r.text,r.state]).sort()
+    })
+    assert.deepEqual(saved,[['Møllen bør stå ved broen.','note'],['Møllen bør stå ved elven.','note']])
+    await p.setViewportSize({width:320,height:568})
+    await p.evaluate(async()=>{
       const {dashboard}=await import('./thoughts.mjs')
       sessionStorage.setItem('dragon-isles-reference-shelf',JSON.stringify({repo:'test/refs',key:'fixture'}))
       const updated=new Date().toISOString()
