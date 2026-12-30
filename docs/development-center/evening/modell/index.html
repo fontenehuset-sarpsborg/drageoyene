@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Før 3D · Kveldslab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="review.js" defer></script>
+  <script src="page.js" defer></script>
+</head>
+<body>
+  <header class="wrap">
+    <nav>
+      <span class="eyebrow">Kveldslab</span>
+      <button type="button" class="link" id="showMethod">Om vurderingen</button>
+    </nav>
+    <div class="mast">
+      <div>
+        <div class="eyebrow">Drageøyene &nbsp; / &nbsp; Modellverksted</div>
+        <h1>Før 3D</h1>
+        <p>Finn mulige feil i tegningen før den blir en modell.</p>
+      </div>
+      <svg class="mark" aria-hidden="true" viewBox="0 0 252 126" fill="none" stroke="currentColor" stroke-linejoin="round">
+        <defs>
+          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.9" fill="currentColor" stroke="none"/></pattern>
+        </defs>
+        <path d="M0 0H252V126H0Z" fill="url(#grid)" opacity=".28" stroke="none"/>
+        <g opacity=".5" stroke-dasharray="3 4">
+          <path d="M19 39H238M19 88H238M128 1V125M78 8V115M178 8V115"/>
+        </g>
+        <path d="M78 39L128 14L178 39V88L128 113L78 88Z" fill="#152d37" stroke-width="1.7"/>
+        <path d="M78 39L128 64L178 39L128 14Z" fill="#254a50"/>
+        <path d="M128 64V113M78 39L128 113L178 39M128 14V64" opacity=".68"/>
+        <path d="M78 88L128 64L178 88M78 39H178" stroke-dasharray="3 3"/>
+        <path d="M103 52L153 27V77L103 101Z" stroke="#ffbc70" fill="#ffbc70" fill-opacity=".13" stroke-width="1.4"/>
+        <g stroke="#ffbc70" fill="#ffbc70">
+          <circle cx="103" cy="52" r="2.2"/><circle cx="153" cy="27" r="2.2"/><circle cx="153" cy="77" r="2.2"/><circle cx="103" cy="101" r="2.2"/>
+        </g>
+        <path d="M57 39V88M53 39H61M53 88H61M199 39V88M195 39H203M195 88H203"/>
+      </svg>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Slå på JavaScript for å bruke den lokale vurderingen.</noscript>
+    <section class="chooser" aria-label="Velg vurdering">
+      <label>Kropp
+        <select id="family"></select>
+      </label>
+      <fieldset><legend>Alder</legend><div id="ages" class="switch"></div></fieldset>
+      <div class="profile"><span class="eyebrow">Fra skisseplanen</span><p id="profile"></p></div>
+    </section>
+    <section class="work" aria-label="Vurdering av tegningen">
+      <aside id="listPanel">
+        <div class="row"><h2>Kontroller</h2><span id="count"></span></div>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+        <p id="totals" role="status"></p>
+        <div class="checks" id="checks" aria-label="Velg kontroll"></div>
+        <button type="button" class="outline wide" id="report">Last ned vurdering ↓</button>
+        <small>Tekstfil med svar og kilder. Svarene finnes i denne fanen til du laster siden på nytt.</small>
+      </aside>
+      <article id="focus" tabindex="-1" aria-labelledby="question">
+        <div class="row"><span class="eyebrow" id="focusLabel"></span><a class="mobileLink" href="#listPanel">Alle kontroller</a></div>
+        <h2 id="question"></h2>
+        <p id="test"></p>
+        <p id="hint" class="hint"></p>
+        <fieldset class="response">
+          <legend>Hva ser du på tegningen?</legend>
+          <div id="answers" class="choice">
+            <button type="button" data-status="issue">Avvik</button>
+            <button type="button" data-status="clear">Sjekket</button>
+            <button type="button" data-status="skip">Uaktuelt</button>
+            <button type="button" data-status="unknown">Uavklart</button>
+          </div>
+        </fieldset>
+        <div class="reason" id="reason" role="status"></div>
+        <div class="row actions">
+          <button type="button" id="record" class="link">＋ Logg forsøk</button>
+          <button type="button" id="next" class="primary">Neste kontroll →</button>
+        </div>
+        <div class="rationale">
+          <h3 class="eyebrow" id="riskTitle">Mulig feil</h3>
+          <p id="risk"></p>
+          <h3 class="eyebrow">Prøv dette ved avvik</h3>
+          <p id="action"></p>
+        </div>
+        <section id="prior" hidden>
+          <h3>Egne forsøk</h3>
+          <div id="previous"></div>
+        </section>
+        <section class="sources">
+          <h3>Hva viser loggen?</h3>
+          <p id="sourceNote"></p>
+          <div id="evidence"></div>
+        </section>
+      </article>
+    </section>
+    <section class="journal" id="journal">
+      <div class="row"><h2>Egne forsøk <span id="journalCount"></span></h2>
+        <div class="files">
+          <button type="button" class="outline" id="load">Les historikk</button>
+          <input type="file" id="import" accept=".json,application/json" hidden>
+          <button type="button" class="outline" id="save">Last ned historikk ↓</button>
+        </div>
+      </div>
+      <p>Logg feil, tiltak og utfall i kontrollen over. Last ned JSON-filen før du lukker fanen. Les den inn neste gang for å bruke erfaringene på nytt.</p>
+      <div id="notice" role="status"></div>
+      <div class="row tabs" id="tabs" hidden>
+        <label>Vis forsøk
+          <select id="filter"><option value="current">Denne kroppen og alderen</option><option value="all">Alle</option></select>
+        </label>
+        <label>Utfall
+          <select id="outcomeFilter"><option value="all">Alle</option></select>
+        </label>
+      </div>
+      <div id="records"></div>
+    </section>
+  </main>
+  <footer class="wrap"><span id="revision"></span><span>Privat vurdering · Ingen bestilling eller godkjenning</span></footer>
+  <dialog id="recordDialog" aria-labelledby="recordTitle">
+    <div class="row"><h2 id="recordTitle">Logg forsøk</h2><button type="button" class="link" data-close>Lukk ×</button></div>
+    <p id="context"></p>
+    <form id="add">
+      <label>Skisse eller versjon<input name="version" required maxlength="100" placeholder="Navn du kjenner igjen"></label>
+      <label>Hva var feil?<textarea name="problem" required maxlength="400" rows="2"></textarea></label>
+      <label>Hva endret du?<textarea name="change" required maxlength="400" rows="2"></textarea></label>
+      <label>Hvordan gikk det?<select name="outcome" id="outcome" required><option value="">Velg utfall</option></select></label>
+      <label>Hva viser prøven?<textarea name="proof" required maxlength="400" rows="2" placeholder="Noter hva du så og hvor du fant det."></textarea></label>
+      <p id="error" role="alert"></p>
+      <button type="submit" class="primary wide">Legg til i denne fanen</button>
+    </form>
+  </dialog>
+  <dialog id="method" aria-labelledby="methodTitle">
+    <div class="row"><h2 id="methodTitle">Om vurderingen</h2><button type="button" class="link" data-close>Lukk ×</button></div>
+    <p>Du vurderer tegningen selv. Verktøyet leser ingen bilder og regner ingen sannsynligheter. Bruk én skisse per kropp og alder i samme fane.</p>
+    <h3>Slik prioriteres kontrollene</h3>
+    <ol>
+      <li>Valgt kropp avgjør hvilke kontroller som passer. Alder styrer skissebeskrivelsen og hvilke egne forsøk som vises.</li>
+      <li>Listen viser avvik først. «Neste kontroll» blar gjennom de uavklarte punktene. «Sjekket» betyr at du selv har sett etter uten å finne avvik. «Uaktuelt» står for seg.</li>
+      <li>Ved lik status kommer tema med egne forsøk på samme kropp og alder først, deretter funn fra samme kropp uansett alder. Til slutt brukes fast rekkefølge.</li>
+    </ol>
+    <h3>Hva vet vi?</h3>
+    <p id="basis"></p>
+    <p>Du ser den opprinnelige observasjonen og loggens råd hver for seg. Koblingen mellom tema, kropp og kilde er gjort manuelt. Et funn i 3D gir en ting å se etter i tegningen. Det sier lite om hva som vil skje med din modell.</p>
+    <p>En erfaring kan gjelde flere kontroller. «Hjalp» på et eget forsøk er din vurdering av akkurat det forsøket. Ingen av svarene gir tillatelse til gjenbruk, bestilling eller produksjon.</p>
+    <p>Erfaringsloggen, skisseplanene og produksjonsstandarden finnes under Kunnskap i Dev Studio. Kilde og linjenummer følger tekstfilen.</p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<title>Prosjektkontroll · Kveldslab</title>
+<script src="../receive.js" defer></script>
+<script src="show.js" defer></script>
+</head>
+<body><main>
+<header><span class="tag">Drageøyene · 30. desember 2026</span><h1>Prosjektkontroll</h1>
+<p id="status">Åpner rapporten …</p></header>
+<div id="content" hidden>
+<div class="metrics" id="metrics"></div>
+<section><h2>Dette ville jeg rettet først</h2><div id="findings" class="grid"></div></section>
+<section><h2>Hvilken fil gjelder?</h2>
+<p>Høyeste revisjon for hver kropp og alder. «Samme modell» viser at vi fant et samsvarende ja til videre arbeid på akkurat den modellen. Sjekk gjeldende svar i Studio før ny bruk.</p>
+<div class="filters" role="group" aria-label="Vis utvalg">
+<button data-view="active" aria-pressed="true">Testet</button><button data-view="all" aria-pressed="false">Alle</button><button data-view="yes" aria-pressed="false">Med svar</button><button data-view="history" aria-pressed="false">Historikk</button><small id="count" aria-live="polite"></small></div>
+<table id="register"><thead><tr><th>Drage og alder</th><th>Utgave</th><th>Eiersvar</th><th>SHA-256 · start</th></tr></thead><tbody id="models"></tbody></table>
+</section>
+<section><h2>Hva besto på Windows?</h2>
+<p id="rounds"></p>
+<table><thead><tr><th>Gruppe</th><th>Bestått</th><th>Feil</th><th>Utelatt</th></tr></thead><tbody id="tests"></tbody></table>
+<div class="grid">
+<details><summary>Linjeskift og lenker</summary><p id="testNote"></p></details>
+<details><summary>Kilder og avgrensning</summary><p id="coverage"></p><p id="docs"></p><p>Kjøringene gjelder tre testgrupper. Noen tester blir hentet inn fra flere filer. Fysiske telefoner, ekte varslinger og hele det fryste spillet ligger utenfor kontrollen.</p></details></div>
+</section>
+<section><h2>Hvor kan arbeid overlappe?</h2><p id="queue"></p><p>Felles filer sier hvor vi bør undersøke nærmere. De beviser ingen konflikt. Listen gjelder første uttrekk.</p><div id="prs" class="grid"></div></section>
+<section><h3>Grunnlag ved uttrekk</h3><p id="refs" class="small"></p><p class="small">En privat, lagret rapport. Ingen av disse sidene endrer vurderinger.</p></section>
+</div></main></body></html>

@@ -1,3 +1,4 @@
+import {evening} from './evening/page.mjs'
 import {board} from './pipeline/board.mjs'
 import {inbox,watchInbox} from './inbox.mjs'
 import {elements} from './production/elements.mjs'
@@ -89,7 +90,7 @@ function style(){
     block('Mulige nye kroppstyper',el('p',{},tag('planned','Kandidater'),' '+data.candidates.join(', ')+'. Ingen av disse er laget.'))]
 }
 const more=[
-  ['For deg',[['inspirasjon','Inspirasjon'],['stil','Stilark'],['elementer','Elementer'],['ideer/gameplay','Spillideer'],['bygg','Bygg og omgivelser'],['lagring','Innstillinger og synk'],['arkiv','Arkiv og Functions Lab']]],
+  ['For deg',[['kveldslab','Kveldslab'],['inspirasjon','Inspirasjon'],['stil','Stilark'],['elementer','Elementer'],['ideer/gameplay','Spillideer'],['bygg','Bygg og omgivelser'],['lagring','Innstillinger og synk'],['arkiv','Arkiv og Functions Lab']]],
   ['For AI-ene',[['kontor','Kontoret'],['ideer?vis=ko','AI-kø'],['kunnskap','Kunnskap og metoder'],['logg','Systemlogger og vurderinger'],['verktoy','Verktøy'],['avstemming','Avstemming og gjenoppretting'],['kvalitet','Diagnostikk'],['system','Designsystem']]]
 ]
 const list=items=>el('div',{class:'tasks'},items.map(([h,t])=>el('a',{href:'#'+h},el('strong',{},t))))
@@ -176,7 +177,7 @@ function queue(){
   ]
 }
 
-const pages={nytt:inbox,avstemming:storageAudit,wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
+const pages={kveldslab:evening,nytt:inbox,avstemming:storageAudit,wyvern:lazy('wyvern'),familier:families,creator:lazy('creator'),elementer:elements,classic,typer:(q,id)=>[typeChooser(q,id)],ideer:planning,oversikt:home,arkiv:archive,factory:()=>[productionPage('factory')],vurdering:q=>[productionPage('review',q)],playground:lazy('playground'),drager:(q,id)=>id?architecture(q,id):dragons(q),deler:parts,bygg:buildings,animasjoner:animations,effekter:effectPanel,egg:eggs,functions:labList,lab:laboratory,inspirasjon:library,referanser:library,ref:reference,system,ressurser:resources,mer:menu,prosjekt:project,stil:style,notater:notes,dok:reader,veikart:roadmap,agenter:agents,verktoy:tools,ko:queue,kontor:officePage,kunnskap:knowledgePage,logg:logPage,endringer:logPage,eier:logPage,lagring:storagePage,pipeline:lazy('pipeline'),modell:lazy('model'),sammenlign:lazy('compare'),arkitekturer:lazy('architectureList'),arkitektur:lazy('architecturePage'),kvalitet:lazy('quality')}
 const tabs=['oversikt','pipeline','creator','vurdering']
 const parents={nytt:'vurdering',ideer:'vurdering',wyvern:'pipeline',familier:'pipeline',factory:'pipeline',playground:'pipeline',
   ...Object.fromEntries(['modell','sammenlign','arkitekturer','arkitektur','kvalitet'].map(p=>[p,'pipeline']))}
@@ -194,7 +195,7 @@ function show(moved){
   leave();closeFight(true)
   main.replaceChildren(...pages[name](new URLSearchParams(query),rest.join('/')).flat(3).filter(Boolean))
   main.dataset.page=name
-  if(name!=='ideer'&&name!=='wyvern')mountNotes(main,name)
+  if(name!=='ideer'&&name!=='wyvern'&&name!=='kveldslab')mountNotes(main,name)
   const tab=name==='ideer'&&rest[0]==='gameplay'?'mer':tabs.includes(name)?name:parents[name]||'mer'
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+name)a.setAttribute('aria-current','page')

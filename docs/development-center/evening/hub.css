@@ -1,0 +1,38 @@
+.eveningGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.eveningCard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:23px 21px;color:var(--ds-text);text-decoration:none;border:1px solid var(--ds-edge);border-radius:18px;background:linear-gradient(130deg,var(--ds-enamel),var(--ds-enamel-low));box-shadow:inset 0 1px 0 #ffffff1f,0 5px 12px #0002}
+.eveningCard:hover,.eveningCard:focus-visible{border-color:var(--ds-gold)}
+.eveningCard .ico{align-self:start;width:52px;height:52px;border-radius:16px;background:#071f4099;padding:9px;color:var(--ds-gold)}
+.eveningCard:nth-child(n+3) .ico,.eveningCard:nth-child(n+3) small{color:var(--ds-sky)}
+.eveningCard small{color:var(--ds-brass);font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.eveningCard strong{display:block;font-size:1.32rem;line-height:1.2;margin:4px 0 7px;overflow-wrap:anywhere}
+.eveningCard span{display:block;color:var(--ds-soft);font-size:.96rem;line-height:1.4}
+.eveningCard b{font-size:1.65rem;color:var(--ds-sky)}
+body:has(.eveningPane){overflow:hidden}
+body:has(.eveningPane)>:is(nav,header,.skip){display:none}
+#main:has(.eveningPane){padding:0;max-width:none;width:100%;margin:0}
+.eveningPane{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;box-sizing:border-box;height:100dvh;background:var(--ds-night);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.eveningBar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--ds-edge);padding:0 16px;background:var(--ds-enamel-low)}
+.eveningBar a{display:flex;align-items:center;min-height:44px;color:var(--ds-gold);text-decoration:none;font-weight:750}
+.eveningBar h1{font-size:1rem;margin:0;color:var(--ds-text);letter-spacing:0;overflow-wrap:anywhere}
+.eveningBody{display:flex;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.eveningBody iframe{display:block;width:100%;height:100%;border:0}
+.eveningPrompt{margin:auto;padding:24px;max-width:440px;min-width:0;overflow-wrap:anywhere}
+.eveningPrompt p,.eveningPrompt small{display:block;color:var(--ds-soft);line-height:1.5}
+.eveningPrompt label{display:block;color:var(--ds-gold);margin-top:22px;font-weight:700}
+.eveningPrompt input{display:block;width:100%;font:inherit;padding:10px;margin:10px 0}
+.eveningPrompt input::file-selector-button{min-height:44px;background:var(--ds-gold);color:var(--ds-ink);border:0;border-radius:10px;padding:0 12px;font:inherit}
+.eveningPrompt .actions{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.eveningPrompt .actions a{display:flex;align-items:center;min-height:44px}
+@media(max-width:740px){
+  .eveningGrid{grid-template-columns:1fr;gap:10px}
+  .eveningCard{padding:14px 12px;gap:11px}
+  .eveningCard .ico{width:40px;height:40px;padding:6px;border-radius:12px}
+  .eveningCard span{font-size:.91rem}
+  .eveningCard strong{font-size:1.15rem}
+}
+@media(max-width:355px){
+  .eveningBar{padding-inline:10px;font-size:.91rem}
+  .eveningBar h1{font-size:.91rem}
+  .eveningCard{gap:8px}
+  .eveningCard .ico{width:34px;height:34px}
+}
