@@ -104,7 +104,10 @@ def check_result(folder, job):
     report = json.loads((folder / 'report.json').read_text(encoding='utf8'))
     if any(report[key] != job[key] for key in ('id', 'kind', 'age', 'size', 'source')):
         raise ValueError('Rapport og jobb stemmer ikke')
-    if report['triangles'] <= 0 or not report['render']['backend']:
+    if (type(report.get('elapsed')) not in (float, int) or not 0 <= report['elapsed'] <= 86400
+            or type(report.get('triangles')) is not int or not 0 < report['triangles'] < 2**63
+            or not isinstance(report.get('render'), dict)
+            or report['render'].get('backend') not in ('CPU','OPTIX','CUDA','HIP','METAL','ONEAPI')):
         raise ValueError('Mangler geometri eller måling')
     for view in VIEWS:
         data = (folder / (view + '.png')).read_bytes()

@@ -139,3 +139,18 @@ class StationTests(unittest.TestCase):
             self.q.add('wing','adult')
             self.q.claim()
         self.assertTrue(self.q.has_parked())
+
+    def test_incomplete_metrics_cannot_stop_a_restart(self):
+        import json
+        from worker import check_result
+        uid = self.q.add('wing', 'adult')
+        job = self.q.claim()
+        folder = self.q.out / uid
+        folder.mkdir()
+        report = dict(job, triangles=20, render={'backend':'CPU'}, images={})
+        report.pop('elapsed')
+        (folder/'report.json').write_text(json.dumps(report))
+        with self.assertRaises(ValueError):
+            check_result(folder, job)
+        self.q.recover()
+        self.assertTrue(self.q.has_parked())
