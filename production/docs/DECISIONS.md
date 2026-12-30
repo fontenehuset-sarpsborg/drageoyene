@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Blender på PC · 30. desember 2026
+
+Eieren bestilte lokal modellering i kø. ChatGPT valgte Blender i bakgrunnen, med prosjektlokal tilgang til formprøver gjennom MCP. En privat modell kan kontrolleres i en separat jobb. Bruk på en ny del krever fortsatt eget ja til gjenbruk. Ingen endret prosent eller automatisk publisering.
+
 ## Dev Studio, runde 2 · 30. desember 2026
 
 Eieren godkjente runde 2 og avgrenset den til denne runden. Varsle bare når eieren må svare. Det skal være stille kl. 22–07 i Oslo. Be om egen beslutning før S9. Behold grener og eldre notater. Ingen prøvedeler på en modell som mangler et uttrykkelig ja for den aktuelle versjonen.

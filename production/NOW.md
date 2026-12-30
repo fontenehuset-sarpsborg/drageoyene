@@ -10,6 +10,8 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 ## Sist levert
 
+- [Blenderverksted](tools/station/README.md) kjører lokale formprøver. Linux og CPU testet. Prøv START på Windows og sjekk GPU og Codex. Ingen montering eller gjenbruk.
+
 - **Dev Studio, runde 2.** [Venteliste](../docs/development-center/#nytt?venter), svarpanel, stille 22–07, egne svarfiler og synk av Mine drager. [Tester og avgrensning](docs/DEVELOPMENT_CENTER.md#runde-2--30-desember-2026). Fysisk iPhone og ekte push gjenstår. Første private Drive-kopi kontrollert. Privat grenvern krever annet GitHub-abonnement.
 - Kjør `npm run brief` med en oppdatert privat kopi. Se [oppdrag og lesekvittering](docs/STUDIO_NOTES.md). Uten lokal kopi, les filene på privat main.
 - **Serpent Adult A1 · M11b**, versjon B med elleve klipp. Venter på eierens svar.

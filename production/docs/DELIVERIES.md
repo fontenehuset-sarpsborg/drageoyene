@@ -4,6 +4,8 @@ Hentet ordrett fra NOW.md 30. desember 2026, da den ble kortet ned. Nyeste førs
 
 ## Levert
 
+- [Lokal Blender-kø](../tools/station/README.md) 30. desember. Seks formprøver og tre isolerte modellkontroller ga 27 bilder på CPU. Windows, GPU og lokal Codex-klient gjenstår.
+
 - **Dev Studio, runde 2** 30. desember. Felles venteliste, avgrensede eiersvar, private oppdrag, varsler, konfliktvalg, Mine drager og første verifiserte Drive-kopi. Se [resultat og åpne punkter](DEVELOPMENT_CENTER.md#runde-2--30-desember-2026). Privat grenvern mangler.
 - **Dev Studio, runde 1** 30. desember. Se [Development Center](DEVELOPMENT_CENTER.md#runde-1--30-desember-2026).
 - [Sprite Adult B](../../docs/development-center/#pipeline/sprite?age=adult) har elleve klipp. Blikk, blunk og roligere glideflukt ligger i Studio. Bruk «Test og vurder» for original B. Sjekk eksakt eiersvar før deler. Fysisk telefon gjenstår. Fullfør Adult før Young, så Baby.
