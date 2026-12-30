@@ -16,6 +16,24 @@ Et laboratorium er spillets egne deler med ekstra knapper. Playground bruker sam
 | **Kunnskap** | Knowledge Base, Release Center | Første utgave finnes: ferdigheter, erfaringer og kilder. |
 | **Kamp og verden** | Combat Lab, World Builder | Fase 4 og 6. |
 
+## Runde 2 · 30. desember 2026
+
+| Område | Slik fungerer det |
+| --- | --- |
+| Venteliste | Hjem, Vurder, telleren og Kontoret bruker samme liste. Bare oppdrag med `needsOwner: true` i ventetilstand ber om svar. Ventende agenter beholdes i den delte oversikten også etter tre dager. Hvis indeksen mangler, leses statusfilene. |
+| Modellkort | Sprite Adult B og Serpent M11b peker på hver sin versjon. Ja gjelder videre arbeid på den viste modellen. Gjenbruk er et eget valg. «Vent» lar deg åpne samme versjon under Utsatt selv etter en ny levering. |
+| Oppdrag | «Send til AI» legger notatet i den private køen når synk lykkes. «Riktig forstått» bekrefter tolkningen. «Sett i gang» lager et oppdrag. En ny chat må fortsatt åpnes. Se [svar og oppdrag](STUDIO_NOTES.md). |
+| Deling | Ny lagring oppdaterer meldingen ved avvist nøkkel. Åpne faner oppdager ny utgave. Ved samtidig redigering vises begge tekstene. «Behold begge» beholder den andre som eget notat. |
+| Varsler | Bare når eieren må svare, med [stilleperiode 22–07](STUDIO_PUSH.md). Det sendes ingen oppsamling neste morgen. Ventelisten er tilgjengelig hele døgnet. |
+| Mine drager | Lagrede drager, versjoner, navn, mapper, merker og favoritter følger den private synken og lokal sikkerhetskopi. Bilder og uferdig arbeid blir på enheten. Ved samtidige endringer bevares en kopi. En tom database betyr aldri sletting. |
+| Privat kopi | Søndag 03.17 UTC lager den private arbeidsflyten en Git-pakke med alle tilgjengelige referanser. Den gjenoppretter og kontrollerer pakken før opplasting. Pakkene ligger i Actions i to døgn. Søndag 09.00 i Oslo kopierer en separat jobb dem til privat Drive under Dragon Isle → Archive → Dev Studio – ukentlige sikkerhetskopier. |
+
+Ved gjenoppretting, bruk alle ytre ZIP-filer fra én dato i en tom mappe. Pakk ut gruppene og deretter `studio-restore.zip`. Kontroller delene og referansene som angitt i `RESTORE.md`. Behold den opprinnelige mappen. En kopi dekker det som var delt på GitHub ved kjøring, ikke usynkroniserte data på en telefon, innstillinger eller hemmeligheter i Actions.
+
+**Kontrollert.** PR #119–132 i utviklingsrepoet og #8–10 i det private repoet. Egen kontroll av siste commit per endring. Chromium med to separate nettleserprofiler og simulert GitHub, gjenoppretting uten nett og samtidige redigeringer. 1 000 syntetiske utkast prøvd lokalt. Første virkelige Git-pakke ble gjenopprettet med 14 referanser. Sju filer i privat Drive ble kontrollert mot lokale SHA-256-verdier.
+
+**Gjenstår.** Fysisk iPhone, push til en registrert telefon, første planlagte ukekjøring og prøve mellom to fysiske enheter. Hovedgrenen i det private repoet mangler vern mot sletting og tvangsoppdatering. GitHub krever oppgradering. Ingen ny adresse eller runde 3 er bestilt.
+
 ## Runde 1 · 30. desember 2026
 
 Eieren godkjente første runde etter en gjennomgang av hele Studio. Målet var at Studio bare sier det som er sant.
@@ -32,7 +50,7 @@ Eieren godkjente første runde etter en gjennomgang av hele Studio. Målet var a
 | Åpning | Uendrede filer lastes ikke ned på nytt. `start.js` sier fra når noe tar lang tid, og når en oppstartsfil ikke kommer fram. Rett etter en ny utgave kan en åpen fane fortsatt bruke gamle filer fra minnet. En ny fane retter det. |
 | Tester | `qa/portal-tests.mjs` finner alle raske tester for portalen selv. Creator er med i byggesjekken. `qa/studio-trust-mobile.cjs` prøver punktene over. |
 
-Ikke prøvd: fysisk iPhone, Safari på telefon og en ekte utløpt nøkkel. Drager fra Creator er fortsatt bare på enheten. Siden sier det, men de deles først i runde 2.
+Ved slutten av runde 1 var fysisk iPhone og ekte utløpt nøkkel uprøvd. Mine drager er tatt med fra runde 2.
 
 ## Fra oppgave til tilbakemelding
 
@@ -40,7 +58,7 @@ Ikke prøvd: fysisk iPhone, Safari på telefon og en ekte utløpt nøkkel. Drage
 2. Åpne Playground. Koble til den private mappen eller velg en GLB-fil. Portalen kontrollerer filstørrelse, SHA-256 og bevegelsene. De tre første pilotene ligger i `rigged/2026-12-25-pilot/`. Senere filer hentes fra `files/<sha256>.glb`.
 3. Velg en annen modell eller utgave for sammenligning. Begge følger samme kamera, lys og prosent av bevegelsen. Den øverste eller venstre er den du vurderer. Den som skriver neste oppgave kan sette startpunktet med `<!-- review strider-adult-base flap 50 -->` på en egen linje.
 4. Portalen viser AI-ens vurdering av denne filen i denne utgaven. En uavhengig kontrollør skal se bevegelsene og sammenligne dem med stilarket. Etter tre mislykkede forsøk parkeres problemet og neste uavhengige oppgave kan starte.
-5. Du kan omgjøre en avgjørelse i Playground. Velg «Be om endringer» og skriv hva du ser. Versjon, klipp og prosent følger kommentaren. Ditt eget svar går foran AI-vurderingen. Det utgir ingenting og endrer ingen spilldata.
+5. Du kan omgjøre en avgjørelse i Playground. Velg «Endre noe» og skriv hva du ser. Versjon, klipp og prosent følger kommentaren. Ditt eget svar går foran AI-vurderingen. Det utgir ingenting og endrer ingen spilldata.
 6. Se svaret under Vurdering. Uten tilkobling ligger svar lokalt i nettleseren. Kontroller at synkroniseringen er ferdig før du fortsetter på en annen enhet. I den private mappen får neste AI opplysningene under `assets/` sammen med historikken. Ta med allmenne erfaringer i kunnskapsbasen uten å gjengi private kommentarer.
 
 Arkiv åpner prototypen og de eldre laboratoriene. For lokal gjennomgang og testnivåer, se [TESTING](TESTING.md).
@@ -60,7 +78,7 @@ Se [Smart Sync 1.0](SMART_SYNC.md) for lokal modellcache, felles kontrakt for Cl
 
 ## Dette må løses
 
-- Portalen og spillet deler nettadresse. Portalen bør få sin egen, se [INFRASTRUCTURE](INFRASTRUCTURE.md).
+- Portalen og spillet deler nettadresse. Egen adresse er utsatt i påvente av en eierbeslutning, se [INFRASTRUCTURE](INFRASTRUCTURE.md).
 - Synkronisering med det private repoet er laget for noen hundre oppføringer, ikke for 3000 former. Oversikter må være én fil per tema.
 
 ## Classic og typer

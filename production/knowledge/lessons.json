@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "studio-keep-both-revisions",
+      "date": "2026-12-30",
+      "kind": "trap",
+      "words": ["studio", "synk", "creator", "konflikt", "gjenoppretting", "kommentar", "svar"],
+      "lesson": "Knytt AI-svar til den leste revisjonen i en egen fil. Prøv også samme navnekonflikt to ganger etter at den første kopien er omdøpt. En opptatt ID betyr ikke at teksten er bevart.",
+      "evidence": "Et eldre slettemerke skjulte en nyere gjenoppretting. En omdøpt kopi skjulte neste samtidige endring. Begge feilene er gjenskapt og rettet i studio/development-center/creator-sync.test.mjs. Se også qa/thought-sync.test.mjs.",
+      "lives": "development-center"
+    },
+    {
       "id": "status-needs-a-clock",
       "date": "2026-12-30",
       "kind": "trap",

@@ -10,9 +10,8 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 ## Sist levert
 
-- **Private oppdrag** vises av `npm run brief` med oppdatert referansemappe. Hvert oppdrag har mål, ansvar, status, forsøk, versjon og prisgrense. Kontroller kilde og fullmakt før arbeid. «Svar siden sist» krever egen lesekvittering i privat mappe. AI-svar skrives separat med `tools/reply.ts`. Mine drager tas med i synk og kopi. Utestet på telefon.
-
-- **Dev Studio, runde 1.** Riktig status for deling, hele drager på lys himmel, raskere åpning og en venteliste i Kontoret som ikke skjuler noen de siste tre dagene. Se [Development Center](docs/DEVELOPMENT_CENTER.md#runde-1--30-desember-2026). Ikke prøvd på fysisk iPhone.
+- **Dev Studio, runde 2.** [Venteliste](../docs/development-center/#nytt?venter), svarpanel, stille 22–07, egne svarfiler og synk av Mine drager. [Tester og avgrensning](docs/DEVELOPMENT_CENTER.md#runde-2--30-desember-2026). Fysisk iPhone og ekte push gjenstår. Første private Drive-kopi kontrollert. Privat grenvern krever annet GitHub-abonnement.
+- Kjør `npm run brief` med en oppdatert privat kopi. Se [oppdrag og lesekvittering](docs/STUDIO_NOTES.md). Uten lokal kopi, les filene på privat main.
 - **Serpent Adult A1 · M11b**, versjon B med elleve klipp. Venter på eierens svar.
 - **Drake Rav · Bevegelse 5** med elleve klipp. Se [DRAKE_ADULT](docs/DRAKE_ADULT.md). Venter på eierens svar.
 - **Sprite Adult B** med elleve klipp. Venter på eierens svar før deler.
@@ -21,7 +20,7 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 **[Serpent Adult A1 · M11b](../docs/development-center/#pipeline/serpent?age=adult&rev=85a884fdd3846f5d89674c6d07aaa92fa355c10c741b701612681b58ee1ed22f&v=2).** Privat prøve med 11 klipp og eget modellkort under «Test og vurder» (B). Kontroller bitt, kveil og svømming. Et avbrutt bitt kan gi et hopp, og lokket overlapper huden litt. A er råfilen. [Eierens avgrensning](docs/DECISIONS.md#serpent-adult-a1--29-desember-2026) gjelder fremdeles. Ingen godkjenning, deler eller mobilpoeng er overført. Vent med avledninger og spillintegrasjon. Sjøkrone og Coilback er historikk. Ingen bestillinger. Baby og Young viser stilarket og trenger hver sin godkjente referanse, eget pristilsagn og egen Tripo-original.
 
-Studio er i runde 2. Runde 3 og egen nettadresse er ikke godkjent.
+Stopp etter runde 2. Egen nettadresse må avklares med eieren først. Ingen fullmakt til runde 3.
 
 Flere åpne punkter for Classic, Wyvern og arkitekturene står i [DELIVERIES](docs/DELIVERIES.md#åpne-punkter-i-modellarbeidet).
 
