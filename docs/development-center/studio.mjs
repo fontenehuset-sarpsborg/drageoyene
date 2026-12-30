@@ -1,3 +1,4 @@
+import {syncCreator} from './creator-sync.mjs'
 // One workspace and one connection for the whole portal.
 import {drafts as edits,validDrafts,useDraftStorage} from './drafts.mjs'
 import {delivered} from './pipeline/deliveries.mjs'
@@ -180,13 +181,14 @@ export const syncInProgress=()=>!!running
 export function syncNow(ws,progress){
   const c=connection()
   if(!c)return Promise.reject(Error('Koble til den delte mappen først.'))
-  const work=()=>{
+  const work=async()=>{
+    await reconcileLibrary(ws)
     // A stale tab must not keep posting after a disconnect or a folder change.
     const hub=github(c.repo,c.key,(...args)=>{
       if(connection()!==c)throw Error('Koblingen er endret.')
       return fetch(...args)
     })
-    return sync(ws,hub,{
+    const result=await sync(ws,hub,{
       labs:()=>forSync(ws),extra:async()=>(await import('./pipeline/ai.mjs')).assetPages(ws),
       progress,measurements:(head,api,tree,name)=>projectFolder(c.repo)&&projectFolder(name)
         ?prepareTests(head,api,tree):undefined,
@@ -198,6 +200,9 @@ export function syncNow(ws,progress){
         report({})
       }
     })
+    const lib=await reconcileLibrary(ws)
+    if(lib.invalid){result.unreadable++;result.creatorIssue=true}
+    return result
   }
   // One tab at a time.
   if(running)return running
@@ -227,7 +232,7 @@ const failedSync=(e,c)=>{
 }
 // What is left when the rest has been shared, said so that it can be acted on.
 const heldText=n=>n+(n===1?' kommentar':' kommentarer')+' i den delte mappen kan ikke leses. Originalen er ikke rørt. Be Claude eller ChatGPT rette filen.'
-const leftover=r=>[r.held&&heldText(r.held),r.unreadable-(r.held||0)>0&&'Noe i mappen kunne ikke leses.',r.missing&&r.missing+(r.missing===1?' fil mangler her.':' filer mangler her.'),r.refused&&r.refused+(r.refused===1?' fil er for stor for GitHub.':' filer er for store for GitHub.')].filter(Boolean).join(' ')
+const leftover=r=>[r.creatorIssue&&'Noe i Mine drager kunne ikke leses.',r.held&&heldText(r.held),r.unreadable-(r.held||0)>0&&'Noe i mappen kunne ikke leses.',r.missing&&r.missing+(r.missing===1?' fil mangler her.':' filer mangler her.'),r.refused&&r.refused+(r.refused===1?' fil er for stor for GitHub.':' filer er for store for GitHub.')].filter(Boolean).join(' ')
 // Losing the network says nothing about the key. A key that was refused is still
 // refused when the network is back, so that reason is kept.
 const keyRefused=()=>auto.state==='failed'&&[401,403,404].includes(auto.code)
@@ -253,6 +258,7 @@ function automatic(ws){
   let timer,tried=''
   const picture=()=>ws.rows().filter(r=>r.dirty).map(r=>r.record.id+r.record.updated).sort().join()
   const poll=async()=>{
+    await reconcileLibrary(ws)
     const c=connection()
     if(!c||Date.now()<auto.retryAt)return
     if(running)await running.catch(()=>{})
@@ -312,6 +318,15 @@ function automatic(ws){
   addEventListener('hashchange',e=>{
     if(e.oldURL?.includes('#creator')||location.hash.startsWith('#pipeline'))checkTests()
   })
+  if(ws.driver==='browser'){
+    if(typeof BroadcastChannel==='function')try{
+      const channel=new BroadcastChannel('dragon-creator-library')
+      let libraryTimer
+      channel.onmessage=()=>{clearTimeout(libraryTimer);libraryTimer=setTimeout(()=>void reconcileLibrary(ws),120)}
+    }catch{}
+    addEventListener('hashchange',e=>{if(e.oldURL?.includes('#creator'))void reconcileLibrary(ws)})
+    void reconcileLibrary(ws)
+  }
   ws.watch(schedule)
   void live.tick(true).catch(()=>{})
 }
@@ -562,6 +577,7 @@ export function syncBar(ws){
 // Nothing is unpacked in memory, so a large library fits on a phone.
 const seal='dragon-isles-backup 2\n'
 export async function backup(ws){
+  const library=await reconcileLibrary(ws)
   const hashes=new Set(),parts=[],files=[];let missing=0
   for(const row of ws.rows())for(const x of [row.record,...[row.lost||[]].flat()])for(const f of filesOf(x)){
     if(hashes.has(f.hash))continue
@@ -569,7 +585,7 @@ export async function backup(ws){
     const b=await ws.file(f.hash);if(b){if(await digest(b)!==f.hash)throw Error('Skadet lokal fil. Originalen er beholdt.');files.push({hash:f.hash,type:b.type,size:b.size});parts.push(b)}else missing++
   }
   const head=new TextEncoder().encode(JSON.stringify({kind:'dragon-isles-workspace',version:2,made:new Date().toISOString(),records:ws.rows().map(r=>r.record).filter(r=>!r.deleted),removed:ws.rows().filter(r=>r.record.deleted&&r.lost?.length).map(r=>r.record),conflicts:ws.conflicts().map(r=>r.lost),edits:edits.list(),files}))
-  return Object.assign(new Blob([seal,String(head.length).padStart(12,'0')+'\n',head,...parts],{type:'application/octet-stream'}),{missing})
+  return Object.assign(new Blob([seal,String(head.length).padStart(12,'0')+'\n',head,...parts],{type:'application/octet-stream'}),{missing,invalidDragons:library.invalid})
 }
 async function open(file){
   if(await file.slice(0,seal.length).text()!==seal){
@@ -612,11 +628,13 @@ export async function verifyBackup(file,progress=()=>{}){
   return {...d,missing:expected.size}
 }
 export async function restore(ws,file,progress=()=>{}){
+  await reconcileLibrary(ws)
   const d=await verifyBackup(file,progress),count={used:0,older:0,invalid:0}
   for(const {blob} of d.files)await ws.addFile(blob)
   for(const r of d.records)count[await ws.restore(r)]++
   for(const r of d.conflicts||[])await ws.restoreConflict(r,d.removed?.find(x=>x.id===r.id))
   edits.restore(d.edits||[])
+  count.invalid+=(await reconcileLibrary(ws)).invalid||0
   if(d.missing)count.missing=d.missing
   ws.changed()
   return count
@@ -675,16 +693,21 @@ export function keyNotice(ws){
   addEventListener('hashchange',()=>{auto.watch.delete(draw);off()},{once:true})
   return box
 }
-// Dragons saved in Creator live in its own database on this device. They are not
-// part of the shared folder or the backup yet, so the count is said out loud.
-export async function creatorDragons(){
-  try{
-    if(!indexedDB.databases)return null
-    if(!(await indexedDB.databases()).some(d=>d.name==='dragon-creator-library'))return 0
-    const db=await new Promise((ok,no)=>{const r=indexedDB.open('dragon-creator-library');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
-    try{return await new Promise((ok,no)=>{if(!db.objectStoreNames.contains('drafts'))return ok(0);const r=db.transaction('drafts').objectStore('drafts').count();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-    finally{db.close()}
-  }catch{return null}
+// Serialize the two IndexedDB snapshots even if a save races a manual export.
+const libraries=new WeakMap(),libraryStatus=new WeakMap()
+function reconcileLibrary(ws){
+  if(ws.driver!=='browser')return Promise.resolve({count:0,invalid:0})
+  const run=(libraries.get(ws)||Promise.resolve()).then(()=>syncCreator(ws)).catch(e=>{
+    console.warn('Mine drager',e)
+    return {count:0,invalid:1,unavailable:true}
+  }).then(result=>{
+    const last=libraryStatus.get(ws)
+    libraryStatus.set(ws,result)
+    if(last?.count!==result.count||last?.invalid!==result.invalid)ws.changed()
+    return result
+  })
+  libraries.set(ws,run)
+  return run
 }
 // The sync panel. It sits on the inspiration page and in the design notes.
 function thoughtConflict(ws,r,draw,say){
@@ -706,10 +729,14 @@ function thoughtConflict(ws,r,draw,say){
 }
 export function sharing(ws){
   const say=el('p',{class:'count said',role:'status'}),box=el('div',{class:'sharing'}),mine=el('div')
-  let off=()=>{},dragons=0
-  function own(){fill(mine,dragons!==0&&el('p',{class:'notice'},el('span',{},dragons===null?'Drager du lagrer i Creator, ligger bare på denne enheten.':dragons+(dragons===1?' drage i Mine drager ligger':' drager i Mine drager ligger')+' bare på denne enheten.',dragons===1?' Den er ikke med i delingen eller sikkerhetskopien ennå. Ta vare på den med «Last ned alle» i ':' De er ikke med i delingen eller sikkerhetskopien ennå. Ta vare på dem med «Last ned alle» i ',el('a',{href:'#creator?mine=1'},'Mine drager'),'.')))}
-  creatorDragons().then(n=>{dragons=n;own();if(n!==0)draw()})
+  let off=()=>{}
+  void reconcileLibrary(ws)
   function draw(){
+    const lib=libraryStatus.get(ws)
+    const count=ws.all('dragon',r=>!r.removed).length
+    fill(mine,(count||lib?.invalid)?el('p',{class:'notice'},el('a',{href:'#creator?mine=1'},'Mine drager'),
+      ' · '+count+' lagret. Lagrede drager med historikk tas med i sikkerhetskopien og deles ved privat synk. Uferdig arbeid og bilder blir på enheten.',
+      lib?.invalid?' Noe i Mine drager kunne ikke leses og er ikke tatt med. Behold originalen.':''):null)
     const c=connection(),shut=lockedConnection(),waiting=ws.pending(c?.repo),clash=ws.conflicts(),now=shareNow(ws)
     const run=el('button',{type:'button',class:'gold',onclick:async()=>{
       run.disabled=true
@@ -726,7 +753,7 @@ export function sharing(ws){
     }})
     fill(box,
       ws.driver==='memory'&&el('p',{class:'notice'},'Nettleseren lar oss ikke lagre på enheten. Alt forsvinner når du lukker siden, med mindre du synkroniserer eller laster ned en sikkerhetskopi.'),
-      c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',mode==='trusted'?'Husket uten Face ID. ':'',now.key==='shared'&&dragons!==0?'Alt på denne enheten er delt, bortsett fra Mine drager.':now.text,auto.text&&['failed','partial'].includes(now.key)?' '+auto.text:''):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
+      c?el('p',{},'Koblet til ',el('code',{},c.repo),'. ',mode==='trusted'?'Husket uten Face ID. ':'',now.text,auto.text&&['failed','partial'].includes(now.key)?' '+auto.text:''):el('p',{},'Alt lagres på denne enheten. ',waiting?waiting+(waiting===1?' lagret ting':' lagrede ting')+', som bilder, notater og oppdrag, er ikke delt med Claude, ChatGPT eller andre enheter ennå.':''),
       shut&&el('div',{class:'actions'},el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();draw();box.querySelector('.gold')?.click()}catch(e){say.textContent=e.message}}},'Lås opp og synkroniser'),el('button',{type:'button',onclick:async()=>{try{await forget();draw()}catch(e){say.textContent=e.message}}},'Glem koblingen')),
       mine,
       ws.newer()>0&&el('p',{class:'notice'},'Noe her er laget med en nyere utgave av portalen. Det er trygt lagret. Last siden på nytt for å se det.'),
@@ -738,7 +765,7 @@ export function sharing(ws){
         el('button',{type:'button',onclick:async()=>{try{await trustConnection();say.textContent='Husket uten Face ID. Oppdateres automatisk når appen er åpen.';draw();quietSync(ws)}catch(e){say.textContent=e.message}}},'Husk uten Face ID'))),
       say,
       el('div',{class:'actions'},c&&run,c&&mode!=='passkey'&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
-        el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
+        el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')+(b.invalidDragons?' Noe i Mine drager kunne ikke leses og er ikke tatt med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
         c&&el('button',{type:'button',onclick:async()=>{try{await forget();say.textContent='Koblingen er fjernet fra denne enheten.';draw()}catch(e){say.textContent='Kunne ikke fjerne den huskede nøkkelen. Prøv igjen.'}}},'Koble fra')),
       !c&&!shut&&setup())
@@ -786,7 +813,7 @@ export function storagePage(){
     render();auto.watch.add(render);addEventListener('hashchange',()=>auto.watch.delete(render),{once:true})
     const lost=el('details',{class:'sharing'},el('summary',{},'Mistet telefonen?'),
       el('ol',{},el('li',{},'Åpne github.com/settings/personal-access-tokens på en annen enhet og logg inn.'),el('li',{},'Slett nøkkelen du brukte til Studio. Da kan telefonen verken lese eller endre den private mappen.'),el('li',{},'Lag en ny nøkkel og koble til den nye telefonen her.')),
-      el('p',{},'Alt som var delt, ligger i den private mappen og hentes igjen. Det som bare lå på telefonen, som Mine drager og svar som ikke var sendt, kan ikke hentes.'))
+      el('p',{},'Alt som var delt, ligger i den private mappen og hentes igjen. Det som bare lå på telefonen, som uferdig arbeid og usendte svar, kan ikke hentes.'))
     fill(box,keyNotice(ws),share,separate,smartPanel(ws),lost)
     if(location.hash.includes('koble')&&!connection()){
       const panel=share.querySelector('details.setup')

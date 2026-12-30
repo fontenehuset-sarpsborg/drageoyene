@@ -530,12 +530,14 @@ export async function browserStore(told = () => {}) {
     const line = globalThis.BroadcastChannel ? new BroadcastChannel('dragon-creator-library') : null
     if (line) line.onmessage = (e) => typeof e.data === 'string' && told(e.data)
     const change = async (table, act) => {
-      const work = await begin(table, 'readwrite')
+      // Only an explicit removal may delete a shared draft. Preserve the exact
+      // pre-delete record until Studio has written its marker to the workspace.
+      const work = await begin(table === 'drafts' ? ['drafts', 'meta'] : table, 'readwrite')
       const done = new Promise((ok, fail) => {
         work.oncomplete = ok
         work.onabort = work.onerror = () => fail(work.error)
       })
-      act(work.objectStore(table))
+      act(work.objectStore(table), table === 'drafts' ? work.objectStore('meta') : null)
       return done
     }
     const tell = (table, id) => table === 'drafts' && line?.postMessage(id)
@@ -544,10 +546,20 @@ export async function browserStore(told = () => {}) {
       keys: async (table) => wait((await from(table)).getAllKeys()),
       get: async (table, id) => wait((await from(table)).get(id)),
       put: (table, id, value) => change(table, (s) => s.put(value, id)).then(() => tell(table, id)),
-      remove: (table, id) => change(table, (s) => s.delete(id)).then(() => tell(table, id)),
+      remove: (table, id) =>
+        change(table, (s, meta) => {
+          if (meta) {
+            const old = s.get(id)
+            old.onsuccess = () => {
+              if (old.result) meta.put(old.result, `studio-removed/${id}`)
+            }
+          }
+          s.delete(id)
+        }).then(() => tell(table, id)),
       async edit(table, id, act) {
         let next
-        await change(table, (s) => {
+        await change(table, (s, meta) => {
+          meta?.delete(`studio-removed/${id}`)
           const now = s.get(id)
           now.onsuccess = () => {
             next = act(now.result)

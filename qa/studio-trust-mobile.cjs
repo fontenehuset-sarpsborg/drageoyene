@@ -189,14 +189,51 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     await p.evaluate(()=>{location.hash='lagring'});await p.getByText(/1 kommentar i den delte mappen kan ikke leses/).first().waitFor()
     console.log('PASS a damaged comment stops nothing else')
 
-    // Dragons saved in Creator are on this device only, and the page says so.
-    await p.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('dragon-creator-library',1);r.onupgradeneeded=()=>{for(const t of ['drafts','work','pictures','meta'])r.result.createObjectStore(t)};r.onerror=no
-      r.onsuccess=()=>{const t=r.result.transaction('drafts','readwrite');t.objectStore('drafts').put({id:'x'},'x');t.oncomplete=()=>{r.result.close();ok()}}}))
+    // A real saved draft travels both ways. Work in progress and unreadable rows stay local.
+    const {fresh}=await import('../production/apps/dragon-creator-ui/drafts.mjs')
+    const {checkRecord}=await import('../production/apps/dragon-creator-ui/library.mjs')
+    const draft=checkRecord({id:'dragon local / 9',v:2,name:'Frost',time:22,made:12,draft:fresh('adult'),tags:['test'],
+      versions:[{time:14,draft:{...fresh('adult'),size:0}}],folder:'Vinter',favourite:true,rev:1})
+    const writeDraft=(page,d)=>page.evaluate(d=>new Promise((ok,no)=>{
+      const r=indexedDB.open('dragon-creator-library',1)
+      r.onupgradeneeded=()=>{for(const t of ['drafts','work','pictures','meta'])r.result.createObjectStore(t)}
+      r.onerror=no;r.onsuccess=()=>{const t=r.result.transaction(['drafts','work'],'readwrite')
+        t.objectStore('drafts').put(d,d.id);t.objectStore('drafts').put({id:'x'},'x');t.objectStore('work').put({note:'private work'},'work')
+        t.oncomplete=()=>{r.result.close();const channel=new BroadcastChannel('dragon-creator-library');channel.postMessage(d.id);channel.close();ok()}}
+    }),d)
+    const saved=page=>page.evaluate(()=>new Promise((ok,no)=>{
+      const r=indexedDB.open('dragon-creator-library',1);r.onerror=no
+      r.onsuccess=()=>{const db=r.result;if(!db.objectStoreNames.contains('drafts')){db.close();return ok([])}
+        const q=db.transaction('drafts').objectStore('drafts').getAll();q.onsuccess=()=>{db.close();ok(q.result)}}
+    }))
+    await writeDraft(p,draft)
+    const pack=await p.evaluate(async()=>{
+      const s=await import('./studio.mjs'),b=await s.backup(await s.studio())
+      return (await s.verifyBackup(b)).records.filter(r=>r.type==='dragon')
+    })
+    assert.equal(pack.length,1);assert.equal(pack[0].data.versions.length,1);assert.equal(pack[0].data.rev,undefined)
+    await sync()
+    assert.equal(stored(file(pack[0])).data.name,'Frost')
+    const other=await open(git,{width:320,height:568,hash:'#lagring'})
+    await other.p.evaluate(async()=>{const s=await import('./studio.mjs');await s.quietSync(await s.studio())})
+    assert.equal((await saved(other.p))[0].name,'Frost')
+    await writeDraft(other.p,{...draft,name:'Isvind',rev:2})
+    await other.p.waitForFunction(async()=>{const ws=await (await import('./studio.mjs')).studio();return ws.all('dragon').some(r=>r.data.name==='Isvind')})
+    await other.p.evaluate(async()=>{const s=await import('./studio.mjs');await s.quietSync(await s.studio())})
+    await sync()
+    assert.equal((await saved(p)).find(x=>x.id===draft.id).name,'Isvind')
+    await other.ctx.close()
+    const copy=await p.evaluate(async()=>{const s=await import('./studio.mjs');return [...new Uint8Array(await (await s.backup(await s.studio())).arrayBuffer())]})
+    const empty=await open(hub(),{connected:false,hash:'#lagring'})
+    await empty.p.evaluate(async bytes=>{const s=await import('./studio.mjs');await s.restore(await s.studio(),new Blob([new Uint8Array(bytes)]))},copy)
+    assert.equal((await saved(empty.p))[0].name,'Isvind')
+    assert.equal((await saved(empty.p)).length,1)
+    await empty.ctx.close()
     await p.evaluate(()=>{location.hash='mer'});await p.evaluate(()=>{location.hash='lagring'})
-    await p.getByText(/1 drage i Mine drager ligger bare på denne enheten/).waitFor();await noSideways(p)
+    await p.getByText(/Mine drager.*sikkerhetskopien/).first().waitFor();await noSideways(p)
     await p.screenshot({path:'qa-results/trust-storage.png'})
     assert.deepEqual(a.errors,[]);await a.ctx.close()
-    console.log('PASS dragons that are not shared are counted out loud')
+    console.log('PASS saved dragons sync in two directions and restore offline, including history')
 
     // The key runs out. Home says why, that nothing is lost, and takes a new one.
     for(const width of [390,320]){
