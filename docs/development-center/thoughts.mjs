@@ -1,3 +1,4 @@
+import {digest} from './workspace.mjs'
 import {glyph,names as iconNames} from './icons.mjs'
 import {el,fill,head,state} from './ui.mjs'
 import {auto,shareInfo,studio,connection} from './studio.mjs'
@@ -167,6 +168,24 @@ function card(ws,r,show){
   if(r.state==='note')actions.append(button(isTopic(r.context)?'Klar for gjennomgang':'Be AI tolke',change('queued')))
   if(r.state==='queued')actions.append(button('Ta ut av køen',change('note')))
   if(r.state==='review')actions.append(button('Riktig forstått',change('confirmed')))
+  if(r.state==='confirmed'){
+    const job=ws.all('assignment',j=>j.thought===r.id&&j.sourceUpdated===r.updated)[0]
+    if(job){
+      const row=ws.row(job.id)
+      actions.append(fine(row.sha&&!row.dirty&&row.repo===connection()?.repo?'Oppdrag delt med neste AI-økt':'Oppdrag lagret her · venter på synk'))
+    }else{
+      const start=button('Sett i gang',async()=>{
+        start.disabled=true
+        try{
+          if(ws.get(r.id)?.updated!==r.updated)throw Error('Les siste versjon først.')
+          const id='assignment-'+(await digest(new TextEncoder().encode(r.id+'@'+r.updated))).slice(0,48)
+          if(!ws.get(id))await ws.save('assignment',{id,source:'studio',thought:r.id,sourceUpdated:r.updated,text:r.text,take:r.take,state:'queued',context:r.context})
+          ws.changed()
+        }catch(e){error.textContent=e.message;start.disabled=false}
+      })
+      actions.append(start,fine('Legg oppdraget i kø for neste AI-økt. Gir ingen tillatelse til kjøp eller modellbruk.'))
+    }
+  }
   const edit=()=>{
     fill(actions,editor(ws,r.context,r.title||r.context,r,show,()=>{actions.replaceChildren();ws.changed()}))
     actions.querySelector('textarea').focus()

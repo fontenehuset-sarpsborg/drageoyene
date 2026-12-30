@@ -7,8 +7,10 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { isGoingOn, route } from '../src/knowledge/route.ts'
+import { inbox } from './inbox.ts'
 import { loadLessons, loadSkills, production } from './knowledge.ts'
 
+inbox()
 const task = process.argv.slice(2).join(' ').trim()
 if (task) {
   const skills = loadSkills()
