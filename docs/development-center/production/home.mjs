@@ -1,4 +1,4 @@
-import {filtered,observe} from '../inbox.mjs'
+import {entries,filtered,observe} from '../inbox.mjs'
 import {isClassic} from './classic-tabs.mjs'
 import {el,fill,tag} from '../ui.mjs'
 import {glyph} from '../icons.mjs'
@@ -6,7 +6,7 @@ import {studio,auto,shareInfo} from '../studio.mjs'
 import {foreground} from '../live.mjs'
 import {onCatalogue,readCatalogue,decisions,key,route,reviewStatus} from './registry.mjs'
 
-const labels={pending:['review','AI-kontroll'],ownerwait:['review','Venter på deg'],parked:['blocked','Parkert'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
+const labels={deferred:['planned','Utsatt'],pending:['review','AI-kontroll'],ownerwait:['review','Venter på deg'],parked:['blocked','Parkert'],changes:['blocked','Endring ønsket'],approved:['actual','Godkjent']}
 const ref=m=>({classic:'ember',strider:'storm',titan:'nature'})[m.architecture]
 const portrait=m=>ref(m)?el('span',{class:'rig-art '+ref(m),role:'img','aria-label':'Stilreferanse for '+m.name}):glyph('assets')
 const tile=(id,name,icon,sub)=>el('a',{class:'rig-link',href:'#'+id},glyph(icon),el('span',{},el('strong',{},name),el('small',{},sub)))
@@ -43,7 +43,7 @@ function hero(c,m){
     m&&ref(m)&&el('a',{href:'#stil',class:'rig-concept',title:'Stilreferanse'},portrait(m)))
 }
 function overview(c,d,ws){
-  const metrics=['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
+  const metrics=['ownerwait','pending','parked','changes','approved','deferred'].map(s=>[s,labels[s]]).map(([s,[,name]])=>['vurdering?vis='+s,c.current.filter(m=>reviewStatus(m,d)===s).length,name])
   return [hero(c,c.focus),
     el('div',{class:'classic-quick'},
       familyTile(),creatorTile(),!growthTask(c,c.focus)&&growthTile(),
@@ -67,19 +67,22 @@ function factory(c,d){
       tile('elementer','Elementer 1.0','combat','18 typer · balanse'),
       tile('classic/elementer','Classic i 3D','inspiration','Ild og Damp'),tile('pipeline','Asset Pipeline','assets','Importer modeller og se historikk'),tile('stil','Style DNA','inspiration','Åpne konseptarket'))]
 }
+// A newer version must not hide a deferred decision or inherit its answer.
+export const reviewModels=(c,filter)=>filter==='deferred'?c.all:c.current
 function queue(c,d,q,ws){
   const filter=q.get('vis')
   const waiting=filtered(new URLSearchParams('venter'))
-  const selected=Object.hasOwn(labels,filter)?filter:waiting.length?'ownerwait':['ownerwait','pending','parked','changes','approved'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
+  const selected=Object.hasOwn(labels,filter)?filter:waiting.length?'ownerwait':['ownerwait','pending','parked','changes','approved','deferred'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
   const owner=selected==='ownerwait'
   // Preserve the explicitly labelled last-known view when offline.
-  const items=owner&&shareInfo(ws).known?[]:c.current.filter(m=>reviewStatus(m,d)===selected)
-  const requests=owner?waiting.map(x=>x.m?.entry?item(x.m.entry,d):el('a',{class:'rig-link',href:x.href},
-    glyph('star'),el('span',{},el('strong',{},x.label),el('small',{},x.detail)))):[]
+  const items=owner&&shareInfo(ws).known?[]:reviewModels(c,selected).filter(m=>reviewStatus(m,d)===selected)
+  const extra=owner?waiting:selected==='deferred'?entries().filter(r=>r.deferred):[]
+  const requests=extra.map(x=>x.m?.entry?item(x.m.entry,d):el('a',{class:'rig-link',href:x.href},
+    glyph('star'),el('span',{},el('strong',{},x.label),el('small',{},x.detail))))
   return [back(),el('h1',{},'Vurdering'),
     el('div',{class:'actions'},el('a',{href:'#nytt?venter'},'Alle åpne vurderinger'),el('a',{href:'#nytt'},'Leveranser og svar')),
     !shareInfo(ws).known&&el('p',{class:'fine'},'Viser kjente modeller. Private eiersvar er ikke bekreftet nå. ',el('a',{href:'#lagring?koble'},'Sjekk deling')),
-    el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},s==='ownerwait'&&!shareInfo(ws).known?'Til vurdering':name))),
+    el('div',{class:'rig-filters'},['ownerwait','pending','parked','changes','approved','deferred'].map(s=>[s,labels[s]]).map(([s,[,name]])=>el('a',{class:'button',href:'#vurdering?vis='+s,'aria-current':selected===s?'page':null},s==='ownerwait'&&!shareInfo(ws).known?'Til vurdering':name))),
     items.length||requests.length?el('div',{class:'rig-list'},requests,items.map(m=>[item(m,d,shareInfo(ws).known),d.get(key(m))?.comment&&el('p',{class:'rig-comment'},d.get(key(m)).comment)])):el('p',{},'Ingen modeller i denne listen.'),
     el('a',{href:'#logg'},'Se tidligere vurderinger i loggen')]
 }
@@ -94,7 +97,7 @@ export function productionPage(mode,q){
       if(!box.isConnected)return
       let turn=0
       const draw=async()=>{
-        const mine=++turn,d=await decisions(ws,c.current)
+        const mine=++turn,d=await decisions(ws,reviewModels(c,mode==='review'?q.get('vis'):null))
         if(mine!==turn||!box.isConnected)return
         fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q,ws):overview(c,d,ws))
       }

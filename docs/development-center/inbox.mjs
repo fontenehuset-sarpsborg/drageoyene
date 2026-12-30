@@ -60,16 +60,28 @@ function trialCard(ws,m,href){
 }
 export async function inventory(ws,c,{known=shareInfo(ws).known,agents=[]}={}){
   const catalog=delivered(c),d=await decisions(ws,c.current),paths=fileAccess(),items=[]
+  const answers=ws.all('approval',a=>a.lab==='assets')
+  const paused=new Set(answers.filter(a=>a.verdict==='deferred').map(a=>a.version))
   for(const m of [...catalog.current,...catalog.visible.filter(m=>m.kind==='reference'&&m.entry&&reviewStatus(m.entry,d)==='ownerwait')]){
     const available=!!paths&&privatePaths(m).some(p=>paths.has(p))||await ws.hasFile(m.file.sha256)
     const link=spriteReview(m)||serpentReview(m)
     const trial=trialCard(ws,m,link)
-    const waiting=trial?(await verdict(trial,ws.all('approval',a=>a.lab==='assets'))).status==='none':
+    if(trial)paused.delete(trial.id)
+    const choice=trial&&await verdict(trial,answers)
+    const waiting=trial?choice.status==='none':
       !!m.entry&&known&&reviewStatus(m.entry,d)==='ownerwait'
-    items.push({uid:modelID(m),m,available,waiting,changed:m.changed,arch:m.architecture,age:m.stage,
+    items.push({uid:modelID(m),m,available,waiting,deferred:choice?.status==='deferred',changed:m.changed,arch:m.architecture,age:m.stage,
       label:cap(m.architecture)+' · '+age[m.stage]+' · '+m.label,detail:m.change,href:trial?link:modelLink(m)})
   }
   const files=[]
+  // A local import can be put on hold before it has a catalogue entry.
+  for(const id of paused){
+    const v=ws.get(id),asset=v?.asset&&ws.get(v.asset)
+    if(v?.type!=='version'||v.productionKey||v.lab!=='assets'||asset?.type!=='asset'||asset.archived)continue
+    const decision=await verdict(v,answers)
+    if(decision.status==='deferred')files.push({uid:'hold/'+id,record:id,label:asset.title+' · '+v.letter,detail:'Utsatt',
+      href:'#modell/'+asset.id+'?v='+id,changed:decision.by.record.added,deferred:true,waiting:false})
+  }
   for(const a of agents.filter(r=>r.shown==='waiting'&&r.needsOwner)){
     files.push({uid:'agent/'+a.id+'/'+a.updated,changed:a.updated,label:a.task,detail:a.step,
       waiting:true,href:'#kontor?oppdrag='+a.id})

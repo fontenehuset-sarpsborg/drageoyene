@@ -5,10 +5,12 @@ const {chromium}=require('playwright')
 const {mkdir}=require('node:fs/promises')
 const {server,hub,quiet}=require('./portal-stage.cjs')
 
+const sample=Buffer.from('o triangle\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n')
+const synthetic=bytes=>({role:'model',name:'x.obj',ext:'obj',hash:require('node:crypto').createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length})
 const at='2026-12-29T20:00:00.000Z'
 const asset={type:'asset',id:'asset-trust',schema:1,added:at,updated:at,title:'Prøvedrage',category:'architecture',arch:'classic',age:'adult',tags:[],refs:[]}
 const version={type:'version',id:'version-trust-b',schema:1,added:at,updated:at,lab:'assets',asset:asset.id,letter:'B',name:'Prøvedrage B',stage:'testing',category:'architecture',arch:'classic',age:'adult',by:'Test',
-  files:[{role:'model',name:'x.glb',ext:'glb',hash:'c'.repeat(64),bytes:1200}]}
+  files:[synthetic(sample)]}
 const link='#modell/'+asset.id+'?v='+version.id
 const row=r=>Buffer.from(JSON.stringify(r,null,1)+'\n')
 const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
@@ -39,7 +41,7 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
   const noSideways=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'sideways scroll')
   try{
     // A link that reaches the phone before the model does.
-    const git=hub();git.seedFile('files/'+version.files[0].hash+'.glb',Buffer.from('synthetic'));git.seedFile(file(version),row(version));const sha=git.seedFile(file(asset),row(asset))
+    const git=hub();git.seedFile('files/'+version.files[0].hash+'.obj',sample);git.seedFile(file(version),row(version));const sha=git.seedFile(file(asset),row(asset))
     let release;const gate={hold:sha,until:new Promise(ok=>{release=ok})}
     const a=await open(git,{gate,hash:link}),p=a.p
     await p.getByRole('heading',{name:'Henter modellen …'}).waitFor()
@@ -52,14 +54,17 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
       let let_go;const o=await open(git,{gate:{hold:late,until:new Promise(ok=>{let_go=ok})},hash}),l=o.p
       await l.waitForFunction(async id=>(await (await import('./studio.mjs')).studio()).get(id)?.type==='asset',asset.id)
       await l.waitForTimeout(300);await l.getByRole('heading',{name:'Henter modellen …'}).waitFor()
-      let_go();await l.locator('#vurdering').getByRole('button',{name:'Godkjenn',exact:true}).waitFor()
+      let_go();await l.locator('#vurdering').getByRole('button',{name:'Ja, jobb videre',exact:true}).waitFor()
       assert.deepEqual(o.errors,[]);await o.ctx.close()
     }
     // A link names one version. Another is never opened, and never approved, in its place.
     const only=await open(git,{hash:'#modell/'+asset.id+'?v=version-trust-c'}),y=only.p
-    await y.getByRole('heading',{name:'Fant ikke denne versjonen'}).waitFor();assert.equal(await y.getByRole('button',{name:'Godkjenn',exact:true}).count(),0)
-    const third={...version,id:'version-trust-c',letter:'C',name:'Prøvedrage C'};git.seedFile(file(third),row(third))
-    await y.getByRole('button',{name:'Prøv igjen'}).click();await y.getByRole('heading',{name:'C · Prøvedrage C'}).waitFor()
+    await y.getByRole('heading',{name:'Fant ikke denne versjonen'}).waitFor();assert.equal(await y.getByRole('button',{name:'Ja, jobb videre',exact:true}).count(),0)
+    const badFile=Buffer.from('broken'),third={...version,id:'version-trust-c',letter:'C',name:'Prøvedrage C',files:[synthetic(badFile)]}
+    git.seedFile('files/'+third.files[0].hash+'.obj',badFile);git.seedFile(file(third),row(third))
+    await y.getByRole('button',{name:'Prøv igjen'}).click();await y.getByText('Du kan svare når modellen er åpen i 3D.').waitFor()
+    await y.locator('.screen .viewnote').filter({hasNotText:'Henter'}).waitFor()
+    assert.equal(await y.getByRole('button',{name:'Ja, jobb videre',exact:true}).count(),0)
     assert.deepEqual(only.errors,[]);await only.ctx.close()
     const gone=await open(git,{hash:'#modell/asset-nowhere'})
     await gone.p.getByRole('heading',{name:'Fant ikke modellen'}).waitFor();await gone.p.getByRole('button',{name:'Prøv igjen'}).waitFor();await gone.ctx.close()
@@ -68,7 +73,7 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     // An answer that GitHub refuses is never called shared.
     gate.readOnly=true
     const review=p.locator('#vurdering')
-    await review.getByRole('button',{name:'Godkjenn',exact:true}).click()
+    await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).click()
     await review.getByText(/lagret her, men ikke delt ennå/).waitFor()
     await p.waitForFunction(()=>document.querySelector('.header-sync').innerText.includes('Får ikke delt'))
     assert.equal(await review.getByText('Svaret er delt.').count(),0)
@@ -85,7 +90,7 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     await p.getByText('Owner Approved').first().waitFor()
     await review.getByRole('button',{name:'Angre',exact:true}).click()
     await p.locator('.sheetbox button.gold').click()
-    await review.getByRole('button',{name:'Godkjenn',exact:true}).waitFor()
+    await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).waitFor()
     const after=await p.evaluate(async id=>{const s=await import('./studio.mjs'),w=await s.studio();return {stage:w.get(id).stage,last:w.all('approval')[0]}},version.id)
     assert.equal(after.stage,'testing');assert.equal(after.last.verdict,'withdrawn');assert.equal(after.last.to,'testing')
     assert.match(await review.locator('.journey li').filter({hasText:'Klar for at du ser på den'}).getAttribute('class'),/done/)
@@ -93,16 +98,16 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     const tap=async(name,text)=>{await review.getByRole('button',{name,exact:true}).click();if(text!==undefined){if(text)await p.locator('.sheetbox textarea').fill(text);await p.locator('.sheetbox button.gold').click()}}
     assert.equal(await review.getByText('Svaret er delt.').count(),0);await review.getByText(/^Svaret er trukket tilbake\./).waitFor()
     const stage=()=>p.evaluate(async id=>(await (await import('./studio.mjs')).studio()).get(id).stage,version.id)
-    await tap('Be om endringer','Prøve');await tap('Angre ønsket om endringer');await review.getByRole('button',{name:'Godkjenn',exact:true}).waitFor();assert.equal(await stage(),'testing')
-    await tap('Godkjenn');await tap('Angre','')
-    await review.getByRole('button',{name:'Godkjenn',exact:true}).waitFor()
+    await tap('Endre noe','Prøve');await tap('Angre ønsket om endringer');await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).waitFor();assert.equal(await stage(),'testing')
+    await tap('Ja, jobb videre');await tap('Angre','')
+    await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).waitFor()
     assert.equal(await stage(),'testing')
     console.log('PASS undo returns the model to the owner, also after a round of changes')
 
     // A damaged comment is left alone while everything else is shared.
     await synced(p)
     const bad='workspace/thought/thought-damaged.json';git.seedFile(bad,Buffer.from('{broken'))
-    await review.getByRole('button',{name:'Godkjenn',exact:true}).click();await review.getByText('Svaret er delt.').waitFor()
+    await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).click();await review.getByText('Svaret er delt.').waitFor()
     assert.equal(git.blobs.get(git.files().get(bad)).toString(),'{broken')
     await p.evaluate(()=>{location.hash='lagring'});await p.getByText(/1 kommentar i den delte mappen kan ikke leses/).first().waitFor()
     console.log('PASS a damaged comment stops nothing else')

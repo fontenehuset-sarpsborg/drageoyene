@@ -32,7 +32,7 @@ export async function aiFiles(data,read){
   out['assets.json']={contract,kind:'dragon-isles-asset-pipeline',about:'How 3D models enter the project. The models themselves are private.',
     categories:categories.map(c=>({id:c.id,name:c.name,profile:c.profile})),sources,formats,
     limits:Object.fromEntries(Object.entries(profiles).map(([id,p])=>[id,Object.fromEntries(limits.map(([k])=>[k,p[k]]))])),limitsNote:'Provisional. Exceeding one is advice, never a failure. The owner may have changed them. Reasons: design/ASSET-PIPELINE.md',
-    statuses:production.map(([id,name])=>({id,name,setBy:['owner-approved','game-ready','integrated','changes-requested'].includes(id)?'owner':'portal'})),
+    statuses:production.map(([id,name])=>({id,name,setBy:['owner-approved','game-ready','integrated','changes-requested','deferred'].includes(id)?'owner':'portal'})),
     architectures:data.architectures.map(a=>({id:a.id,name:a.name,status:a.status,limbs:a.limbs??null,wings:a.wings??null,tail:a.tail??null,rule:a.rule?plain(a.rule):null,reference:a.reference??null,source:a.source})),
     job:{format:jobFormat,version:jobVersion,schema:'design/schemas/production-job.schema.json',exports:exports_.map(e=>e[0]),outcomes:outcomes.map(o=>o[0]),runs:false},
     review:{how:'Add workspace/evidence/<id>.json in the private repository with type evidence, lab assets, version, kind technical, result pass or fail, by your name, content (the hash in the version file is not enough: use contentHash from approval.mjs) and text.',never:'It does not change the approval.'},

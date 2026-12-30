@@ -344,6 +344,7 @@
    "iteration"
   ],
   "approval": {
+   "deferred": "Work paused by the owner",
    "none": "Not decided",
    "approved": "The owner said yes",
    "ready": "The owner says it may be built in when the game opens again",
