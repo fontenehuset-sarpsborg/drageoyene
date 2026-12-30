@@ -441,3 +441,14 @@ test('Vent pauses this exact review, blocks a racing yes and can be undone',asyn
   await ws.save('approval',{...answer,to:'approved',verdict:'approved',scope:'same',clears:ws.all('approval').map(a=>a.id)})
   assert.deepEqual(await state(),['approved',false])
 })
+
+test('a later delivery does not remove a deferred exact revision from Vurder',async()=>{
+  const {reviewModels}=await import('../docs/development-center/production/home.mjs')
+  const {m,blob}=await sample(),ws=await workspace(),v=await register(ws,m,blob)
+  const newer={...m,version:m.version+1}
+  const c={current:[newer],all:[m,newer]}
+  await ws.save('approval',{lab:'assets',version:v.id,content:await contentHash(v),to:'deferred',verdict:'deferred'})
+  const list=reviewModels(c,'deferred'),d=await decisions(ws,list)
+  assert.deepEqual(list.filter(x=>reviewStatus(x,d)==='deferred'),[m])
+  assert.deepEqual(reviewModels(c,'pending'),[newer])
+})

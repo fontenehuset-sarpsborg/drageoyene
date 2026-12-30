@@ -67,13 +67,15 @@ function factory(c,d){
       tile('elementer','Elementer 1.0','combat','18 typer · balanse'),
       tile('classic/elementer','Classic i 3D','inspiration','Ild og Damp'),tile('pipeline','Asset Pipeline','assets','Importer modeller og se historikk'),tile('stil','Style DNA','inspiration','Åpne konseptarket'))]
 }
+// A newer version must not hide a deferred decision or inherit its answer.
+export const reviewModels=(c,filter)=>filter==='deferred'?c.all:c.current
 function queue(c,d,q,ws){
   const filter=q.get('vis')
   const waiting=filtered(new URLSearchParams('venter'))
   const selected=Object.hasOwn(labels,filter)?filter:waiting.length?'ownerwait':['ownerwait','pending','parked','changes','approved','deferred'].find(s=>c.current.some(m=>reviewStatus(m,d)===s))||'pending'
   const owner=selected==='ownerwait'
   // Preserve the explicitly labelled last-known view when offline.
-  const items=owner&&shareInfo(ws).known?[]:c.current.filter(m=>reviewStatus(m,d)===selected)
+  const items=owner&&shareInfo(ws).known?[]:reviewModels(c,selected).filter(m=>reviewStatus(m,d)===selected)
   const extra=owner?waiting:selected==='deferred'?entries().filter(r=>r.deferred):[]
   const requests=extra.map(x=>x.m?.entry?item(x.m.entry,d):el('a',{class:'rig-link',href:x.href},
     glyph('star'),el('span',{},el('strong',{},x.label),el('small',{},x.detail))))
@@ -95,7 +97,7 @@ export function productionPage(mode,q){
       if(!box.isConnected)return
       let turn=0
       const draw=async()=>{
-        const mine=++turn,d=await decisions(ws,c.current)
+        const mine=++turn,d=await decisions(ws,reviewModels(c,mode==='review'?q.get('vis'):null))
         if(mine!==turn||!box.isConnected)return
         fill(box,mode==='factory'?factory(c,d):mode==='review'?queue(c,d,q,ws):overview(c,d,ws))
       }
