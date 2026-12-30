@@ -6,7 +6,7 @@ export const reports = Object.freeze({
   kontroll: {file:'kontroll.json', compressed:false, limit:128*1024},
 })
 
-async function unpack(blob, spec) {
+export async function unpack(blob, spec) {
   if (!blob?.size || blob.size > spec.limit) throw new Error()
   if (!spec.compressed) return blob.text()
   const reader = blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader()
@@ -17,7 +17,7 @@ async function unpack(blob, spec) {
       const {value,done} = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > spec.limit) throw new Error()
+      if (size > spec.limit) throw new RangeError('Utvidet rapport er for stor.')
       chunks.push(value)
     }
   } finally {

@@ -7,7 +7,7 @@ import {reports, readReport, sameProject} from './reports.mjs'
 const tools = {
   avl: ['Avl', 'breeding', 'Velg foreldre, klekk egg og sammenlign fire avlsregler.', 'Simulering'],
   modell: ['Før 3D', 'assets', 'Sjekk en modellidé mot tidligere erfaringer før du går videre.', 'Sjekkliste'],
-  bevegelse: ['Bevegelse', 'abilities', 'Spill av omriss og finn hvor overgangen mellom to klipp hakker.', 'Privat rapport'],
+  bevegelse: ['Bevegelse', 'abilities', 'Dra i tidslinjen og sammenlign omriss før og etter et klippbytte.', 'Privat rapport'],
   kontroll: ['Prosjektkontroll', 'progression', 'Filtrer modellkort og se hva som ble kontrollert 30. desember.', 'Privat rapport'],
 }
 
@@ -51,65 +51,87 @@ async function privateView(id, box, signal) {
   fill(box,prompt)
   const say = text => { message.textContent = text }
   const valid = () => box.isConnected && !signal.aborted
-  let loading = false
-  let active
+  let current
+  let manual = false
+  function cancel() {
+    current?.controller.abort()
+    current = null
+    retry.disabled = false
+  }
   const disconnected = () => {
-    if (!active || active === connection()) return
-    active = null
+    if (!current?.session || current.session === connection()) return
+    cancel()
     fill(box,prompt)
     say('Koblingen ble lukket. Velg en fil eller koble til på nytt.')
   }
   auto.watch.add(disconnected)
-  signal.addEventListener('abort', () => auto.watch.delete(disconnected), {once:true})
+  signal.addEventListener('abort', () => {
+    auto.watch.delete(disconnected)
+    cancel()
+  }, {once:true})
 
-  const load = async file => {
-    if (loading || !valid()) return
-    loading = true
-    const session = file ? null : connection()
-    active = session
+  async function load(file, unlock = false) {
+    if (!valid()) return
+    cancel()
+    const job = {controller:new AbortController(), session:null}
+    current = job
+    const live = () => valid() && current === job && (!job.session || job.session === connection())
+    retry.disabled = true
+    let timer
     try {
       if (!file) {
+        if (unlock && lockedConnection()) {
+          say('Låser opp …')
+          await openConnection()
+          if (!live()) return
+        }
+        const session = connection()
         if (!sameProject(session, state.data?.references?.repo)) {
           say('Velg '+spec.file+' på telefonen eller åpne den delte prosjektmappen i Studio.')
           return
         }
+        job.session = session
         say('Henter '+spec.file+' fra prosjektmappen …')
-        const request = (url, options) => fetch(url,{...options,signal,redirect:'error'})
+        const request = (url, options) => fetch(url,{...options,signal:job.controller.signal,redirect:'error'})
         const remote = github(session.repo, session.key, request, {patience:0})
+        timer = setTimeout(() => job.controller.abort(), 45000)
         file = await remote.call('/contents/reports/evening/2026-12-30/'+spec.file,'GET',null,true)
+        clearTimeout(timer)
       }
-      if (!valid() || (session && session !== connection())) return
+      if (!live()) return
       say('Kontrollerer filen …')
       const data = await readReport(id,file)
-      if (valid() && (!session || connection() === session)) frame(id,box,signal,data)
+      if (live()) frame(id,box,job.controller.signal,data)
     } catch (error) {
-      if (valid() && (!session || connection() === session)) say(file ? error.message :
+      if (live()) say(file ? error.message : !job.session ? 'Klarte ikke å låse opp. Prøv igjen eller velg en fil.' :
         'Fikk ikke hentet '+spec.file+'. Velg filen på telefonen eller prøv igjen når den finnes i prosjektmappen.')
     } finally {
-      loading = false
-      picker.disabled = false
+      clearTimeout(timer)
+      if (current === job) retry.disabled = false
     }
   }
-  const picker = el('input', {type:'file', 'aria-label':'Velg '+spec.file, onchange:() => {
+
+  const picker = el('input', {type:'file', 'aria-label':'Velg '+spec.file, onclick:() => {
+    manual = true
+    cancel()
+    say('Velg '+spec.file+' på telefonen.')
+  }, onchange:() => {
     const file = picker.files[0]
     picker.value = ''
-    if (file) load(file)
+    if (file) {
+      manual = true
+      load(file)
+    }
   }})
-  const retry = el('button', {type:'button', onclick:async() => {
-    try {
-      if (lockedConnection()) await openConnection()
-      await load()
-    } catch { say('Klarte ikke å låse opp. Prøv igjen eller velg en fil.') }
-  }},'Hent fra prosjektmappen')
+  const retry = el('button', {type:'button', disabled:true, onclick:() => load(null,true)},'Hent fra prosjektmappen')
+  prompt.append(el('label',{},'Velg '+spec.file,picker),
+    el('small',{},'Filen leses på denne enheten og lastes ikke opp.'),
+    el('div',{class:'actions'},retry,el('a',{href:'#lagring'},'Innstillinger og synk')))
   say('Åpner Studio …')
   await studio().catch(() => {})
   if (!valid()) return
   if (lockedConnection()) retry.textContent = 'Lås opp og hent'
-  prompt.append(el('label',{},'Velg '+spec.file,picker),
-    el('small',{},'Filen leses på denne enheten og lastes ikke opp.'),
-    el('div',{class:'actions'},retry,el('a',{href:'#lagring'},'Innstillinger og synk')))
-  picker.disabled = true
-  await load()
+  if (!manual) await load()
 }
 
 export function evening(_, id) {
