@@ -2,6 +2,15 @@
   "note": "Det vi har lært. Én ting per linje, med bevis. Søk med npm run brief.",
   "lessons": [
     {
+      "id": "station-delivery-recovery",
+      "date": "2026-12-30",
+      "kind": "trap",
+      "words": ["blender", "jobb-pc", "mcp", "kø", "oppstart", "formprøver"],
+      "lesson": "Kontroller leveransen ved omstart. Bevar en ufullstendig resultatmappe og parker bare den ene jobben. En ødelagt klientinnstilling må heller ikke stanse Blender.",
+      "evidence": "En avbrutt rapport ga lesefeil og stoppet resten av køen. Gjenskapt og rettet med test_restart_does_not_block_queue_on_bad_delivery i tools/station/test_station.py.",
+      "lives": "tools/station/README.md"
+    },
+    {
       "id": "studio-keep-both-revisions",
       "date": "2026-12-30",
       "kind": "trap",
