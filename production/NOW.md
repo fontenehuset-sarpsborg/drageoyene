@@ -10,7 +10,7 @@ Classic og Wyvern har tre aldre med elleve bevegelser og deler i Dragon Creator.
 
 ## Sist levert
 
-- **Private oppdrag** vises av `npm run brief` med oppdatert referansemappe. Hvert oppdrag har mål, ansvar, status, forsøk, versjon og prisgrense. Kontroller kilde og fullmakt før arbeid. Gjenstår å prøve på telefon.
+- **Private oppdrag** vises av `npm run brief` med oppdatert referansemappe. Hvert oppdrag har mål, ansvar, status, forsøk, versjon og prisgrense. Kontroller kilde og fullmakt før arbeid. «Svar siden sist» krever egen lesekvittering i privat mappe. Utestet på telefon.
 
 - **Dev Studio, runde 1.** Riktig status for deling, hele drager på lys himmel, raskere åpning og en venteliste i Kontoret som ikke skjuler noen de siste tre dagene. Se [Development Center](docs/DEVELOPMENT_CENTER.md#runde-1--30-desember-2026). Ikke prøvd på fysisk iPhone.
 - **Serpent Adult A1 · M11b**, versjon B med elleve klipp. Venter på eierens svar.

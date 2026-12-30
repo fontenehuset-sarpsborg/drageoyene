@@ -344,11 +344,18 @@ export function shareState({connected,locked=false,online=true,state='idle',at=0
 // session, not connection(): the latter migrates and removes legacy storage.
 const shareNow=(ws,now)=>shareState({connected:!!session,locked:!session&&!!lockedConnection(),online:globalThis.navigator?.onLine!==false,
   state:auto.state,at:auto.at,waiting:session?ws.pending(session.repo)+(phonePending?1:0):0,busy:syncInProgress(),code:auto.code,now})
+export function readBy(ws,r){
+  if(!r||!isShared(ws,r.id))return ''
+  const source=ws.row(r.id)
+  const ack=ws.all('reply',a=>a.thought===r.id&&a.sourceUpdated===(source.gitUpdated||r.updated)&&
+    isShared(ws,a.id)&&ws.row(a.id).repo===source.repo&&a.state==='read')[0]
+  return ack?' Lest av '+ack.by+'.':''
+}
 // The latest owner answer on a page: is it out of this phone yet?
 export function answerShared(ws,id){
   // An answer that is taken back is no longer an answer. Say that first.
   const r=ws.get(id),lead=r?.verdict==='withdrawn'?'Svaret er trukket tilbake. ':r?.verdict==='reopened'?'Ønsket om endringer er tatt tilbake. ':'',what=lead?'Endringen':'Svaret'
-  if(isShared(ws,id))return lead+(lead?'Endringen er delt.':'Svaret er delt.')
+  if(isShared(ws,id))return lead+(lead?'Endringen er delt.':'Svaret er delt.')+readBy(ws,r)
   const s=shareNow(ws)
   return lead+(s.key==='off'?what+' er bare lagret på denne enheten. Koble til for å dele.':
     s.key==='failed'?what+' er lagret her, men ikke delt ennå. Får ikke delt akkurat nå.':
