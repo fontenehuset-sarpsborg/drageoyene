@@ -152,6 +152,7 @@ function reportView(r){
     r.facts.textures?.length>0&&[el('h4',{},'Teksturer'),el('ul',{class:'files'},r.facts.textures.slice(0,40).map(t=>el('li',{},(t.name||'Tekstur')+': '+(t.width?t.width+' × '+t.height+' px':'ukjent størrelse')+(t.format?', '+t.format:'')+(t.bytes?', '+megabytes(t.bytes):''))))],
     el('p',{class:'fine'},'Målt mot '+(profiles[r.profile]?.name||r.profile).toLowerCase()+'. ',el('a',{href:'#kvalitet'},'Se og endre kravene')))]
 }
+const fetching=()=>!!connection()&&navigator.onLine!==false&&(syncInProgress()||['idle','busy'].includes(auto.state))
 // A link can reach the phone before the model does. Wait for the sync that may
 // bring it, and open the page by itself when it arrives.
 function arriving(ws,host,find,title){
@@ -161,7 +162,7 @@ function arriving(ws,host,find,title){
   function look(){
     if(over)return
     if(find()){stop();if(host.isConnected)dispatchEvent(new Event('hashchange'));return}
-    const c=connection(),coming=c&&navigator.onLine!==false&&(syncInProgress()||['idle','busy'].includes(auto.state))
+    const c=connection(),coming=fetching()
     const next=coming?'coming':!c?'off':navigator.onLine===false?'offline':auto.state
     if(box.dataset.state===next)return
     box.dataset.state=next
@@ -182,6 +183,8 @@ export function model(params,route){
       if(ws.get(id)?.type!=='asset')return {missing:'Fant ikke modellen'}
       const versions=versionsFor(ws,id),v=versions.find(x=>x.id===params.get('v'))||versions.at(-1)
       if(missingSpriteB(id,params.get('v'),v))return {missing:'Sprite Adult B mangler på denne enheten'}
+      // The model and its versions are separate files and come in any order.
+      if((!v||params.get('v')&&v.id!==params.get('v'))&&fetching())return {missing:'Fant ikke modellen'}
       return {id,versions,v}
     }
     const first=wanted()
@@ -240,7 +243,7 @@ export function model(params,route){
       for(const d of open){const x=document.getElementById(d);if(x)x.open=true}
       if(drafts.has(v.id+'/comment'))body.querySelector('#kommentarer').open=true
     }
-    if(!v)return [el('div',{class:'about'},back('#pipeline','Asset Pipeline'),el('h1',{},a0.title)),el('p',{class:'notice'},'Modellen har ingen versjon ennå. Importen ble kanskje avbrutt.'),dropZone(ws,{asset:a0,done:()=>{location.reload()}})]
+    if(!v)return [el('div',{class:'about'},back('#pipeline','Asset Pipeline'),el('h1',{},ws.get(id).title)),el('p',{class:'notice'},'Modellen har ingen versjon ennå. Importen ble kanskje avbrutt.'),dropZone(ws,{asset:ws.get(id),done:()=>{location.reload()}})]
     body.addEventListener('input',e=>{if(e.target.dataset.keep)drafts.set(id+'/brief',e.target.value)})
     // A verdict given further down shows at the top at once.
     const off=ws.watch(()=>refresh(ws).then(()=>{if(top.isConnected)drawTop()}));addEventListener('hashchange',off,{once:true})

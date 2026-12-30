@@ -3,11 +3,12 @@
 (() => {
   const main = document.getElementById('main')
   const first = main && main.firstElementChild
-  let box
+  let box, failed = false
   // Slow is not the same as broken: the page may still come, and then replaces this.
   function tell(broken) {
     const here = main && main.firstElementChild
-    if (!first || (here !== first && here !== box)) return
+    if (!first || (here !== first && here !== box) || (failed && !broken)) return
+    failed = broken
     const title = document.createElement('h1')
     const text = document.createElement('p'), again = document.createElement('button')
     box = document.createElement('section')
@@ -24,9 +25,10 @@
     box.append(title, text, again)
     main.replaceChildren(box)
   }
-  // The script element hears when any module it depends on could not be fetched.
-  document.addEventListener('error', e => {
-    if (e.target instanceof HTMLScriptElement && e.target.type === 'module') tell(true)
+  // The script element hears when a module could not be fetched. A module that came,
+  // but from another release, is heard on the window.
+  addEventListener('error', e => {
+    if (e.target === window || (e.target instanceof HTMLScriptElement && e.target.type === 'module')) tell(true)
   }, true)
   setTimeout(() => tell(false), 15000)
 })()

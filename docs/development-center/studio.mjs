@@ -77,12 +77,14 @@ async function trustConnection(){
 // This passkey opens the folder and nothing else.
 // Phones allow one such question per tap. If the second is refused, "half" keeps
 // the new passkey so that one more tap finishes the job.
-let half=null
+let half=null,reused=null
 export const halfway=()=>!!half&&!!session
 export async function rememberConnection(){
   half??=await createKey(site(),'Delt mappe')
-  const box=await lock(session.key,site(),[half],session.repo)
-  await clearTrusted();localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}));half=null;mode='passkey'
+  let box
+  // An old passkey may be gone from the phone. Then the next tap makes a new one.
+  try{box=await lock(session.key,site(),[half],session.repo)}catch(e){if(half===reused)half=reused=null;throw e}
+  await clearTrusted();localStorage.setItem(safe,JSON.stringify({repo:session.repo,box}));half=reused=null;mode='passkey'
 }
 // When the key runs out. GitHub shows the date to servers, not to a web page, so
 // the owner may type it. Only the date is kept, never anything about the key.
@@ -105,15 +107,17 @@ export async function replaceKey(ws,key,date=''){
   const found=await github(old.repo,key).inspect()
   if(session!==old)throw Error('Koblingen er endret. Prøv igjen.')
   session={repo:found.full_name,key};saveExpiry(session.repo,date)
-  let kept=true
+  let kept=true,passkey=null
   // Not remembered means the same everywhere: gone when the page closes, and the
   // choice to remember it is back under Lagring. The old key must not return.
   if(mode==='trusted')await saveTrusted(session).catch(async()=>{kept=false;mode='session';await clearTrusted().catch(()=>{})})
   else if(mode==='passkey')try{
     // The passkey is the same, only what it locks is new. A second one would be left over.
-    half=JSON.parse(localStorage.getItem(safe))?.box?.id||null
+    // A phone may refuse to ask so long after the tap, so the question can be asked
+    // again under Lagring.
+    passkey=JSON.parse(localStorage.getItem(safe))?.box?.id||null;half=reused=passkey
     await rememberConnection()
-  }catch{kept=false;mode='session';half=null;try{localStorage.removeItem(safe)}catch{}}
+  }catch{kept=false;mode='session';half=reused=passkey;try{localStorage.removeItem(safe)}catch{}}
   report({state:'idle',at:0,text:'',retryAt:0})
   quietSync(ws)
   return kept
@@ -620,11 +624,14 @@ const copyKeyPage=()=>{
 // It says why, that nothing is lost, and takes the new key right there.
 export function keyNotice(ws){
   const box=el('div',{class:'keynotice'})
-  let shown=''
+  let shown='',head,lead
   function draw(){
     // A new try is not an answer. What stands here stays until there is one, and
     // nothing the owner has typed is ever wiped.
-    if(shown&&session&&(auto.state==='busy'||box.contains(document.activeElement)||[...box.querySelectorAll('input')].some(i=>i.value)))return
+    if(shown&&session&&(auto.state==='busy'||box.contains(document.activeElement)||[...box.querySelectorAll('input')].some(i=>i.value))){
+      if(shown.startsWith('refused')&&auto.state==='done'){head.textContent='Nøkkelen virker igjen';lead.textContent='Alt deles som før. Du trenger ikke å bytte nøkkel nå.'}
+      return
+    }
     const refused=session&&keyRefused(),left=keyExpiry(),soon=!refused&&!!session&&!!left&&left.days<=7
     const what=refused?'refused'+auto.code:soon?'soon'+left.days:''
     if(what===shown)return
@@ -633,8 +640,8 @@ export function keyNotice(ws){
     const waiting=ws.pending(session.repo),err=el('p',{class:'count said',role:'status'})
     const key=el('input',{type:'password',id:'ny-nokkel',autocomplete:'off'}),date=el('input',{type:'date',id:'ny-utlop'}),go=el('button',{type:'submit',class:'gold'},'Bruk ny nøkkel')
     fill(box,el('section',{class:'notice','aria-label':'Nøkkelen til den delte mappen'},
-      el('h2',{},refused?(auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen'):left.days<0?'Datoen for nøkkelen er passert':left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager')),
-      el('p',{},refused?'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.'):left.days<0?'Har du laget en ny, legg den inn her med ny dato.':'Lag en ny før den går ut, så stopper ikke delingen.'),
+      head=el('h2',{},refused?(auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen'):left.days<0?'Datoen for nøkkelen er passert':left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager')),
+      lead=el('p',{},refused?'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.'):left.days<0?'Har du laget en ny, legg den inn her med ny dato.':'Lag en ny før den går ut, så stopper ikke delingen.'),
       el('details',{open:refused},el('summary',{},'Legg inn ny nøkkel'),
         el('ol',{},el('li',{},'Åpne denne adressen i nettleseren: ',el('code',{},keyPage),' ',copyKeyPage()),el('li',{},'Trykk på nøkkelen du bruker til Studio, og velg «Regenerate token».'),el('li',{},'Kopier den nye nøkkelen og lim den inn her. Ikke send den i en chat.')),
         el('form',{class:'connect',onsubmit:async e=>{
@@ -662,7 +669,7 @@ export async function creatorDragons(){
 export function sharing(ws){
   const say=el('p',{class:'count said',role:'status'}),box=el('div',{class:'sharing'}),mine=el('div')
   let off=()=>{},dragons=0
-  function own(){fill(mine,dragons!==0&&el('p',{class:'notice'},dragons===null?'Drager du lagrer i Creator, ligger bare på denne enheten.':dragons+(dragons===1?' drage i Mine drager ligger':' drager i Mine drager ligger')+' bare på denne enheten.',' De er ikke med i delingen eller sikkerhetskopien ennå. Ta vare på dem med «Last ned alle» i ',el('a',{href:'#creator?mine=1'},'Mine drager'),'.'))}
+  function own(){fill(mine,dragons!==0&&el('p',{class:'notice'},el('span',{},dragons===null?'Drager du lagrer i Creator, ligger bare på denne enheten.':dragons+(dragons===1?' drage i Mine drager ligger':' drager i Mine drager ligger')+' bare på denne enheten.',dragons===1?' Den er ikke med i delingen eller sikkerhetskopien ennå. Ta vare på den med «Last ned alle» i ':' De er ikke med i delingen eller sikkerhetskopien ennå. Ta vare på dem med «Last ned alle» i ',el('a',{href:'#creator?mine=1'},'Mine drager'),'.')))}
   creatorDragons().then(n=>{dragons=n;own();if(n!==0)draw()})
   function draw(){
     const c=connection(),shut=lockedConnection(),waiting=ws.pending(c?.repo),clash=ws.conflicts(),now=shareNow(ws)
@@ -692,7 +699,7 @@ export function sharing(ws){
         el('p',{class:'notice'},'Velg bare på din egen låste telefon. Nøkkelen er kryptert i nettleseren, men kode eller andre som får tilgang til den åpne enheten kan bruke den. Face ID er sikrere. Bruk en utløpende nøkkel som bare gjelder den private ressursmappen.'),
         el('button',{type:'button',onclick:async()=>{try{await trustConnection();say.textContent='Husket uten Face ID. Oppdateres automatisk når appen er åpen.';draw();quietSync(ws)}catch(e){say.textContent=e.message}}},'Husk uten Face ID'))),
       say,
-      el('div',{class:'actions'},c&&run,c&&(halfway()||mode==='trusted')&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
+      el('div',{class:'actions'},c&&run,c&&mode!=='passkey'&&canLock()&&el('button',{type:'button',onclick:async()=>{try{await rememberConnection();say.textContent='Koblet til og husket. Neste gang låser du opp med ansikt, fingeravtrykk eller skjermlås.'}catch(e){say.textContent=e.message}draw()}},'Husk koblingen'),
         el('button',{type:'button',onclick:async()=>{try{say.textContent='Lager kopien …';const b=await backup(ws),url=URL.createObjectURL(b);el('a',{href:url,download:'dragon-isles-'+new Date().toISOString().slice(0,10)+'.dragonbackup'}).click();setTimeout(()=>URL.revokeObjectURL(url),600000);say.textContent='Kopien er klar, '+megabytes(b.size)+'.'+(b.missing?' '+b.missing+(b.missing===1?' fil':' filer')+' ligger på en annen enhet og er ikke med.':'')}catch(e){console.warn(e);say.textContent='Kopien kunne ikke lages. Frigjør plass og prøv igjen.'}}},'Last ned sikkerhetskopi'),
         el('label',{class:'filebutton',for:'kopi'},'Hent inn kopi'),file,
         c&&el('button',{type:'button',onclick:async()=>{try{await forget();say.textContent='Koblingen er fjernet fra denne enheten.';draw()}catch(e){say.textContent='Kunne ikke fjerne den huskede nøkkelen. Prøv igjen.'}}},'Koble fra')),

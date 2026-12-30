@@ -46,6 +46,15 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     assert.equal(await p.getByText('Fant ikke modellen').count(),0)
     release();await p.getByRole('heading',{name:'Prøvedrage'}).first().waitFor()
     await synced(p);assert.match(await header(p).getAttribute('aria-label'),/^Deling: Delt\. Sjekket nå/)
+    // The files come in any order. The model first, then its version.
+    const late=git.files().get(file(version))
+    for(const hash of [link,'#modell/'+asset.id]){
+      let let_go;const o=await open(git,{gate:{hold:late,until:new Promise(ok=>{let_go=ok})},hash}),l=o.p
+      await l.waitForFunction(async id=>(await (await import('./studio.mjs')).studio()).get(id)?.type==='asset',asset.id)
+      await l.waitForTimeout(300);await l.getByRole('heading',{name:'Henter modellen …'}).waitFor()
+      let_go();await l.locator('#vurdering').getByRole('button',{name:'Godkjenn',exact:true}).waitFor()
+      assert.deepEqual(o.errors,[]);await o.ctx.close()
+    }
     const gone=await open(git,{hash:'#modell/asset-nowhere'})
     await gone.p.getByRole('heading',{name:'Fant ikke modellen'}).waitFor();await gone.p.getByRole('button',{name:'Prøv igjen'}).waitFor();await gone.ctx.close()
     console.log('PASS a link waits for its model, and says so when there is none')
@@ -142,6 +151,12 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     const lost=await open(git,{connected:false}),q=lost.p
     await lost.ctx.route('**/knowledge.mjs',r=>r.abort());await q.reload()
     await q.getByRole('heading',{name:'Fikk ikke hentet siden'}).waitFor();await q.screenshot({path:'qa-results/trust-start.png'})
+    // It is still broken after the time that a slow page is given.
+    await q.clock.install();await q.reload();await q.getByRole('heading',{name:'Fikk ikke hentet siden'}).waitFor();await q.clock.runFor(16000)
+    assert.equal(await q.getByRole('heading',{name:'Fikk ikke hentet siden'}).count(),1)
+    // A file from another release arrives, but does not fit.
+    await lost.ctx.unroute('**/knowledge.mjs');await lost.ctx.route('**/knowledge.mjs',r=>r.fulfill({contentType:'text/javascript',body:'export const other=1'}));await q.reload()
+    await q.getByRole('heading',{name:'Fikk ikke hentet siden'}).waitFor()
     await lost.ctx.unroute('**/knowledge.mjs');await q.getByRole('button',{name:'Prøv igjen'}).click();await q.locator('.feature').waitFor()
     await lost.ctx.close();console.log('PASS a failed start is explained and can be tried again')
 
