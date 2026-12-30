@@ -123,7 +123,7 @@ export function merge(mine,theirs){
   return mine.updated>theirs.updated?{record:mine,lost:theirs}:{record:theirs,lost:mine}
 }
 // A status belongs to the exact file that was checked. A concept and its image also form one revision.
-const planRecord=(type,r)=>type==='config'&&['studio-progress-v1','studio-concept-v1','studio-swipe-v1'].includes(r?.kind)
+const planRecord=(type,r)=>type==='config'&&['studio-progress-v1','studio-concept-v1','studio-swipe-v1','studio-age-swipe-v1'].includes(r?.kind)
 // With the last shared copy at hand, edits to different fields can both stay.
 export function mergeFields(base,mine,theirs,stamp){
   // A response and its source must travel as one revision.

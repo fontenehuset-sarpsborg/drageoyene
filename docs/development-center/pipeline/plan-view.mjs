@@ -6,7 +6,7 @@ import {assetLab} from './model.mjs'
 import {checkedView} from './turnaround.mjs'
 import {matchSheet} from './concept-sheet.mjs'
 import {adultPortrait,ageGallery,modelPreview,conceptFile} from './plan-gallery.mjs'
-import {matches,summary as swipeSummary,votes} from './swipe-data.mjs'
+import {matches,summary as swipeSummary,votes,scopeLabel} from './swipe-data.mjs'
 import {looks} from '../production/element-identities.mjs'
 import {ages,title} from './milestones.mjs'
 import {nextStep,answered,scope,label,groups,choices,finishes,reviewedIndex,makePlan,proposalKind,markKind} from './work-plan.mjs'
@@ -202,9 +202,10 @@ function proposals(ctx,view){
       if(!view||r.id!==view.r.id)media.append(pictureTile(ws,r))
       media.append(open,status)
     }
-    const swipe=ws.all('config',x=>matches(x,r)&&Object.hasOwn(votes,x.vote))[0]
+    const order=[undefined,...Object.keys(ages)]
+    const swipes=ws.all('config',x=>matches(x,r)&&Object.hasOwn(votes,x.vote)).sort((a,b)=>order.indexOf(a.age)-order.indexOf(b.age))
     const box=fold(r.title+' · '+(ages[r.age]||'Hele serien')+(answered(ctx.index,r)?' · Besvart':''),el('small',{},date(r.added)),media,
-      swipe&&text('Sveip · '+swipeSummary(swipe)),r.text&&text(r.text),feedback(ctx,r),comments(ctx,r))
+      swipes.map(s=>text('Sveip · '+scopeLabel(r,s.age)+' · '+swipeSummary(s))),r.text&&text(r.text),feedback(ctx,r),comments(ctx,r))
     box.dataset.anchor=r.id
     box.open=r.id===active||!active&&list.length===1
     return box
