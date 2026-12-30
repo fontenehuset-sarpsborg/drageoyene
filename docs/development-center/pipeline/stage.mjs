@@ -10,6 +10,7 @@ import {archived} from './history.mjs'
 import {revisions} from './deliveries.mjs'
 import {ages,title,forStage} from './milestones.mjs'
 import {orientSprite,spriteReview,spriteB,spriteCamera} from './sprite-review.mjs'
+import {isM11b,serpentReview,serpentCamera} from './serpent-review.mjs'
 import {testLabels} from './classic-proof.mjs'
 
 const actions=[
@@ -55,6 +56,7 @@ export function sketch(p,age,card=false){
 
 function controls(box,p,state,model,second){
   const hasSpriteB=spriteB(model)||spriteB(second)
+  const preset=hasSpriteB?spriteCamera:isM11b(model)?serpentCamera:null
   const clips=box.clips(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
   const row=el('div',{class:'ap-choices'})
   const sides=p.id==='sprite'?['right','front','left']:['front','right','back']
@@ -64,7 +66,7 @@ function controls(box,p,state,model,second){
   function reset(){
     if(hasSpriteB&&!['face','threequarter'].includes(angle.value))box.view('threequarter')
     box.view(angle.value)
-    if(angle.value==='threequarter'&&hasSpriteB)box.restoreCamera(spriteCamera)
+    if(angle.value==='threequarter'&&preset)box.restoreCamera(preset)
     else if(angle.value==='threequarter')box.zoom(p.id==='classic'||p.id==='wyvern'?1.12:1.06)
   }
   const field=(name,node)=>el('label',{},el('span',{},name),node)
@@ -90,11 +92,11 @@ function controls(box,p,state,model,second){
     row.append(field('Animasjon',select),field('Fart',speed))
     bottom.append(player(box,()=>box.seconds()))
   }else row.append(el('p',{class:'ap-muted'},'3D-modell uten animasjoner.'))
-  row.append(field('Kamera',angle),button('Sentrer',reset),button('Hele dragen',()=>{angle.value='threequarter';box.view(angle.value);if(hasSpriteB)box.restoreCamera(spriteCamera)}))
+  row.append(field('Kamera',angle),button('Sentrer',reset),button('Hele dragen',()=>{angle.value='threequarter';box.view(angle.value);if(preset)box.restoreCamera(preset)}))
   if((p.id==='drake'||hasSpriteB)&&box.canBlink())row.append(button('Blunk',()=>box.blink()))
   box.view('threequarter')
   if(state.camera)box.restoreCamera(state.camera)
-  else if(hasSpriteB)box.restoreCamera(spriteCamera)
+  else if(preset)box.restoreCamera(preset)
   else{
     const [zoom,x,y]=({classic:[1.30,.10,.08],wyvern:[1.47,.07,-.19],drake:[1.22,.10,.03],serpent:[1.14,.04,.03],sprite:[1.09,0,.04]})[p.id]||[1.14,0,.05]
     box.restoreCamera({...box.camera(),zoom,x,y})
@@ -164,7 +166,7 @@ export function preview(p,initial,request){
       if(prior){
         links.append(button(pair?'Vis bare '+current.label:'Sammenlign med '+prior.revision,()=>show(age,{compare:pair?undefined:'previous'})))
       }
-      const review=spriteReview(m)
+      const review=serpentReview(m)||spriteReview(m)
       if(review)links.append(el('a',{class:'button',href:review},'Test og vurder'))
       else if(m.entry||m.kind==='registry')links.append(el('a',{class:'button',href:'#playground/'+m.id+'@'+m.version},'Test og vurder'))
       else if(m.kind==='trial')links.append(button('Kommenter prøven',()=>{const box=document.querySelector('main>details.ideas');if(box){box.open=true;box.scrollIntoView({block:'center'})}}))
@@ -210,6 +212,7 @@ export function preview(p,initial,request){
       box.el.querySelector('canvas')?.setAttribute('aria-label',label+' i 3D')
       fill(tools,controls(box,p,hold,m,second))
       function describe(){
+        if(isM11b(m))return fill(note,'Adult A1 · M11b · 11 klipp. Velg «Test og vurder» for versjon B.')
         if(spriteB(m))return fill(note,'Voksen B · Blunk og glideflukt i Studio. Vurder originalfilen på modellkortet.')
         if(!pair)return fill(note,'3D · '+m.label+' · Dra for å snu')
         const missing=box.lacks(hold.clip)

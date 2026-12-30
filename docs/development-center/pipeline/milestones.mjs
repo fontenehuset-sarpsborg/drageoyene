@@ -7,11 +7,17 @@ import {versions} from './classic-proof.mjs'
 export const families=[...plans].sort((a,b)=>a.order-b.order)
 export const ages={baby:'Baby',young:'Young',adult:'Adult'}
 export const title=p=>p.id[0].toUpperCase()+p.id.slice(1)
-export const forStage=resolveStage
-export const originalSet=(p,c)=>p.stages.every(age=>forStage(p.id,age,c)?.file.sha256===revisions.get(p.id+'/'+age)?.at(-1)?.file.sha256)
+// Sjøkrone is still available through archived(), never as an age of Adult A1.
+export function forStage(arch,age,catalogue){
+  const model=resolveStage(arch,age,catalogue)
+  if(arch==='serpent'&&model?.kind==='history')return
+  return model
+}
+export const originalSet=(p,c)=>p.id!=='serpent'&&p.stages.every(age=>forStage(p.id,age,c)?.file.sha256===revisions.get(p.id+'/'+age)?.at(-1)?.file.sha256)
 
 // Base library counts shapes once, then credits full fits per younger age.
 // Figures below document the 29 Dec milestone, independent of file access.
+const m11b=revisions.get('serpent/adult')?.find(m=>m.kind==='trial'&&m.revision===2)
 const records={
   classic:{
     focus:'Vinger, landinger og levende hale',signature:2,base:72,otherFits:144,surface:3,creator:3,checks:[true,false,true],
@@ -26,12 +32,12 @@ const records={
     history:[[28,'Tre aldersmodeller med bærende vingearmer og bevegelig kjeve.'],[29,'Havbris 2.0 fikk elleve bevegelser og 72 former i alle aldre.'],[29,'I 2.1 følger øyelokkene huden. Kameraet gir vingene mer plass.'],[29,'Havbris i Dragon Creator med kroppsvalg, utstyr, effekter og seks egne spesialdeler.']]
   },
   serpent:{
-    focus:'Bevegelig kjeve, krage, åling og svømming',signature:2,base:72,otherFits:144,surface:3,creator:3,checks:[true,false,true],
-    extraIds:['trident','cheeksails','weave','pennants','flankfin','keelpads'],
-    next:'Kjør mobiltesten med Sjøkrone på en fysisk telefon. Prøven måler åling, svømming og overgangen tilbake til bakken.',
+    focus:'M11b har bevegelig kjeve, blunk, åling, kveil og svømming.',signature:2,
+    next:'Prøv bittet og svømmingen på Adult A1 · M11b. Velg «Test og vurder» for å svare på denne versjonen.',
     history:[[29,'Coilback 1.0 hadde tre aldre, elleve bevegelser og 72 former. Den tidligere prøven er arkivert.'],
       [29,'Sjøkrone 1.0 ble bygget fra bunnen av. Baby, Young og Adult har hver sin kropp og elleve bevegelser.'],
-      [29,'Dragon Creator har fått 72 nye grunnformer for alle tre aldre, seks egne spesialdeler, utstyr og effekter.']]
+      [29,'Sjøkrone hadde 72 grunnformer per alder, seks spesialdeler, utstyr og effekter i Creator. Serien er arkivert.'],
+      [29,'Adult A1 · M11b er en ny prøve med elleve klipp. Baby og Young viser stilarket.']]
   },
   titan:{
     reference:true,next:'Kontroller feste mellom manke, rygg og vingefeste før videre arbeid.',
@@ -93,7 +99,8 @@ export function progress(p,catalogue,record=records[p.id]||{},mobile=false){
   add('3D-modeller',15,models.length,n,'Én selvstendig modell per alder.')
   add('Rigg i bevegelse',12,rigs,n,'Hver rigg må ha minst ett avspillbart klipp.')
   add('Animasjoner',15,moves,11*n,'Elleve ulike klipp per alder. Samleklipp telles ikke.')
-  add('Mimikk og særbevegelse',8,record.signature||0,2,record.focus||'Ansiktsuttrykk og bevegelse tilpasset kroppen.')
+  const signature=p.id==='serpent'&&!models.some(m=>m11b&&m.file.sha256===m11b.file.sha256&&m.file.bytes===m11b.file.bytes)?0:record.signature||0
+  add('Mimikk og særbevegelse',8,signature,2,record.focus||'Ansiktsuttrykk og bevegelse tilpasset kroppen.')
   add('Grunnformer',n===1?15:12,base,count,'Tolv i hver gruppe. '+body.join(' · '))
   if(n>1)add('Tilpasning til yngre aldre',3,fits,(n-1)*count,'Samme grunnformer kontrollert på Baby og Young.')
   add('Overflater',6,record.surface||0,3,'Materialvalg, kroppsmønstre og skjell eller tilsvarende overflate.')

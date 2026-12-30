@@ -6,6 +6,8 @@ import {proof,reportOf,testLabels,versions} from './classic-proof.mjs'
 import {auto,phoneResult} from '../studio.mjs'
 import {preview,sketch,coverFor} from './stage.mjs'
 
+// Sjøkrone measurements belong to the archived release.
+const phoneFamilies=Object.keys(versions).filter(id=>id!=='serpent')
 const line=(label,percent)=>el('div',{class:'ap-line',role:'progressbar','aria-label':label,'aria-valuenow':percent,'aria-valuemin':0,'aria-valuemax':100},
   el('span',{style:'width:'+percent+'%'}))
 const caption=text=>el('span',{class:'ap-cap'},text)
@@ -22,18 +24,18 @@ function card(r,c){
   const counts=new Set(ages.map(m=>m.clips))
   const parts=r.steps.find(s=>s.label==='Grunnformer')?.value
   const id='arch='+p.id,latest=own.find(x=>x.m&&x.available)?.m
-  const summary=parts?parts+' grunnformer'+(extras?' + '+extras+' ekstra':''):'Deler · Ukjent'
+  const summary=parts?parts+' grunnformer'+(extras?' + '+extras+' ekstra':''):p.id==='serpent'?'0 grunnformer':'Deler · Ukjent'
   const moves=ages.filter(m=>m.clips>0)
-  const clips=counts.size===1?ages[0].clips+' klipp'+(ages.length>1?' per alder':''):
-    p.id==='sprite'&&moves.length===1&&moves[0].stage==='adult'?moves[0].clips+' klipp på Adult':'Klipp · Ukjent'
+  const clips=['serpent','sprite'].includes(p.id)&&moves.length===1&&moves[0].stage==='adult'?moves[0].clips+' klipp på Adult':
+    counts.size===1?ages[0].clips+' klipp'+(ages.length>1?' per alder':''):'Klipp · Ukjent'
   const details=el('details',{class:'ap-counts'},el('summary',{},summary,el('br'),clips),
     el('p',{},'Egne former telles én gang på tvers av alder, speiling, farge og tilpasning. Ekstra deler har egne ID-er. Klipp telles per modell.'),
     el('p',{},'Overflater og bygger er sjekkpunkter. Materialvalg gir ingen dokumentert teksturtelling.'),
-    el('p',{},['classic','wyvern','serpent'].includes(p.id)?'10 delte effekter i byggeren. Egne effekter er ikke kartlagt.':'Delte ressurser · Ukjent'))
+    el('p',{},['classic','wyvern'].includes(p.id)?'10 delte effekter i byggeren. Egne effekter er ikke kartlagt.':'Delte ressurser · Ukjent'))
   return el('article',{class:'ap-unit','data-arch':p.id},
     el('a',{class:'ap-card',href:'#pipeline/'+p.id},
       sketch(p,latest?.stage||p.stages.at(-1),true),nameplate(r),
-      el('span',{class:'ap-sub'},p.id==='serpent'?'Under omarbeiding':r.reference?'Referanse':ages.length?'3D '+ages.length+'/'+p.stages.length:'Planlagt')),
+      el('span',{class:'ap-sub'},r.reference?'Referanse':ages.length?'3D '+ages.length+'/'+p.stages.length:'Planlagt')),
     el('div',{class:'ap-flags'},chip('Nytt','nye&'+id),chip('Venter','venter&'+id)),
     el('div',{class:'card-ages'},p.stages.map(age=>{
       const found=ages.find(m=>m.stage===age)
@@ -97,8 +99,8 @@ function measurementPanel({row,status,connected},family){
 }
 function milestones(r,mobile,result){
   const family=r.p.id
-  const sets={classic:'Kronesett',wyvern:'Havbris',serpent:'Sjøkrone'}
-  const test=family!=='serpent'&&Object.hasOwn(versions,family)&&r.supported?el('div',{class:'actions'},
+  const sets={classic:'Kronesett',wyvern:'Havbris'}
+  const test=phoneFamilies.includes(family)&&r.supported?el('div',{class:'actions'},
     el('a',{class:'button gold',href:'#creator?test='+family},mobile?'Gjenta mobiltest':result?.connected?'Start mobiltest':'Mobiltest · sjekk status'),
     el('a',{class:'button',href:'#creator?set='+family},'Prøv '+sets[family])):null
   const part=el('details',{class:'ap-more'},
@@ -111,7 +113,7 @@ function milestones(r,mobile,result){
       el('div',{class:'ap-between'},el('strong',{},s.label),el('span',{},s.value+'/'+s.max)),
       line(s.label,Math.round(s.points*100/s.weight)),
       el('small',{},s.weight+' poeng · '+s.detail))))
-  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},family==='serpent'?'Under omarbeiding. Sjøkrone og Coilback er historiske.':!mobile&&result&&!result.connected?'Privat teststatus er ukjent. Sjekk deling før ny prøve.':r.next),test),mobile&&result?.row?measurementPanel(result,family):null,steps,part]
+  return [el('div',{class:'ap-next'},caption(r.percent===100?'Fullført':'Neste steg'),el('p',{},!mobile&&result&&!result.connected?'Privat teststatus er ukjent. Sjekk deling før ny prøve.':r.next),test),mobile&&result?.row?measurementPanel(result,family):null,steps,part]
 }
 function timeline(r){
   const days=new Map()
@@ -133,7 +135,7 @@ export function board(p,age,home=false){
   const local={}
   function render(c){
     current=c
-    const tests=Object.fromEntries(Object.keys(versions).map(id=>[id,phoneResult(id,local[id])]))
+    const tests=Object.fromEntries(phoneFamilies.map(id=>[id,phoneResult(id,local[id])]))
     const rows=families.map(plan=>progress(plan,c,undefined,!!tests[plan.id]?.row))
     const result=p&&tests[p.id]
     // An arriving catalogue can supersede the initial snapshot with identical progress.
@@ -145,8 +147,8 @@ export function board(p,age,home=false){
       const r=rows.find(v=>v.p===p)
       fill(banner,caption('Arkitektur '+index(p)+(r.reference?' · Referanse':'')),nameplate(r,true))
       r.supported=originalSet(p,c)
-      const legacy=p.id==='serpent'&&new URLSearchParams(location.hash.split('?')[1]).get('history')==='coilback'
-      fill(info,legacy?el('p',{},'Historikk · Coilback 1.0. Progresjonen over gjelder Sjøkrone.'):milestones(r,r.supported&&!!result?.row,result),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
+      const archive=p.id==='serpent'&&new URLSearchParams(location.hash.split('?')[1]).get('history')
+      fill(info,archive?el('p',{},'Historikk · '+(archive==='coilback'?'Coilback':'Sjøkrone')+' 1.0. Fremdriften gjelder den nye Serpent-serien.'):milestones(r,r.supported&&!!result?.row,result),timeline(r),el('a',{class:'ap-reference',href:'#familier/'+p.id},'Se hele stilarket ↗'))
       return
     }
     if(home){
@@ -173,7 +175,7 @@ export function board(p,age,home=false){
   addEventListener('hashchange',unsubscribe,{once:true})
   auto.watch.add(refresh)
   addEventListener('hashchange',()=>auto.watch.delete(refresh),{once:true})
-  for(const family of Object.keys(versions))if(!p||p.id===family)proof(undefined,family).then(row=>{
+  for(const family of phoneFamilies)if(!p||p.id===family)proof(undefined,family).then(row=>{
     local[family]=reportOf(row,family)
     refresh()
   }).catch(()=>{})

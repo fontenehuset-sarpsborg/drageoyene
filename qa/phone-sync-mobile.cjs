@@ -25,6 +25,35 @@ const save=(p,family,fps)=>p.evaluate(async({family,clips})=>{
   return row
 },{family,clips:sample(family,fps,0).clips})
 const stamp=report=>'time[datetime="'+new Date(report.at).toISOString()+'"]'
+// Sjøkrone has a valid historic measurement format. Its readings still travel
+// between devices, but the new Adult trial has no mobile score or part library.
+const serpent=async(p,report)=>{
+  await p.evaluate(()=>{location.hash='pipeline/serpent?age=adult'})
+  await p.locator('.ap-next').getByText(/M11b/).waitFor()
+  if(report){
+    const until=Date.now()+20000
+    let shared
+    do{
+      shared=await p.evaluate(async()=> (await import('./studio.mjs')).phoneResult('serpent'))
+      if(shared.status==='Synkronisert'&&shared.row?.at===report.at)break
+      await p.waitForTimeout(100)
+    }while(Date.now()<until)
+    assert.equal(shared.status,'Synkronisert')
+    assert.deepEqual(shared.row,report)
+    const {testLabels}=await import('../docs/development-center/pipeline/classic-proof.mjs')
+    assert.deepEqual(shared.row.clips.map(x=>testLabels('serpent')[x.clip]),['Åling','Svømming','Tilbake på bakken'])
+  }
+  const info=p.locator('.ap-info')
+  assert.equal(await p.locator('.ap-media .ap-plate [role="progressbar"]').getAttribute('aria-valuenow'),'27')
+  assert.equal(await info.locator('.ap-measure,a[href*="test=serpent"]').count(),0)
+  const steps=await info.locator('.ap-step .ap-between span').allTextContents()
+  assert.deepEqual(steps,['3/3','1/3','1/3','11/33','2/2','0/72','0/144','0/3','0/3','0/3','0/6'])
+  for(const [width,height] of [[320,568],[390,844]]){
+    await p.setViewportSize({width,height})
+    await p.evaluate(()=>document.fonts.ready)
+    assert.ok(await info.evaluate(el=>document.documentElement.scrollWidth<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1),'horizontal overflow at '+width)
+  }
+}
 const details=async(p,family,report)=>{
   await p.evaluate(id=>{location.hash='pipeline/'+id},family)
   const section=p.locator('.ap-info .ap-measure')
@@ -32,10 +61,6 @@ const details=async(p,family,report)=>{
   await section.filter({hasText:'Synkronisert'}).locator(stamp(report)).waitFor()
   const text=await section.innerText()
   assert.match(text,/Mobiltest bestått/)
-  if(family==='serpent'){
-    for(const title of ['Åling','Svømming','Tilbake på bakken'])assert.ok(text.includes(title),text)
-    assert.doesNotMatch(text,/Flyging|Landing og avgang/)
-  }
   for(const {frames,p95} of report.clips){
     assert.ok(text.includes((frames/10)+' b/s'),text)
     assert.ok(text.includes('95 % innen '+p95+' ms'),text)
@@ -123,7 +148,7 @@ const details=async(p,family,report)=>{
     console.log('PASS other private folder receives no measurements')
     const phone=await open(Object.values(original))
     versions.serpent=(await import('../docs/development-center/pipeline/classic-proof.mjs')).versions.serpent
-    assert.equal(await phone.locator('.ap-card[href="#pipeline/serpent"] [role="progressbar"]').getAttribute('aria-valuenow'),'98')
+    assert.equal(await phone.locator('.ap-card[href="#pipeline/serpent"] [role="progressbar"]').getAttribute('aria-valuenow'),'27')
     assert.ok(!git.files().has(file('serpent')))
     for(const family of families){
       await details(phone,family,original[family])
@@ -165,9 +190,19 @@ const details=async(p,family,report)=>{
     await details(phone,'wyvern',last)
     assert.deepEqual(read(git,'wyvern').reports,[original.wyvern,first,last])
     console.log('PASS both offline saves on reconnection')
-    // The new family starts empty and uses water motions, never flight.
-    await phone.evaluate(()=>{location.hash='pipeline/serpent'})
-    await phone.locator('.ap-next').getByText(/Under omarbeiding/).waitFor()
+    // Old links still identify distinct files. No archive may replace Adult A1.
+    const {archived}=await import('../docs/development-center/pipeline/history.mjs')
+    const {forStage}=await import('../docs/development-center/pipeline/milestones.mjs')
+    const active=forStage('serpent','adult')
+    assert.equal(active.kind,'trial')
+    assert.equal(active.revision,2)
+    const hashes=new Set([active.file.sha256])
+    for(const age of ['baby','young','adult']){
+      for(const series of ['1','coilback'])hashes.add(archived('serpent',age,series).file.sha256)
+      if(age!=='adult')assert.equal(forStage('serpent',age),undefined)
+    }
+    assert.equal(hashes.size,7)
+    await serpent(phone)
     assert.equal(await phone.getByRole('link',{name:'Start mobiltest'}).count(),0)
     await phone.evaluate(()=>{location.hash='creator?test=serpent'})
     const pick=phone.getByRole('combobox',{name:'Bytt dragearkitektur'})
@@ -179,16 +214,16 @@ const details=async(p,family,report)=>{
       assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
     }
     const water=await save(phone,'serpent',60)
-    await details(phone,'serpent',water)
+    await serpent(phone,water)
     assert.deepEqual(read(git,'serpent'),{schema:1,family:'serpent',version:versions.serpent,reports:[water]})
     assert.equal(await phone.getByRole('link',{name:'Gjenta mobiltest'}).count(),0)
-    console.log('PASS Serpent starts at 98, switches families, syncs historical water motions without a reminder')
+    console.log('PASS Adult A1 stays at 27, keeps both archives apart and syncs historical water measurements without inheritance')
     await phone.context().close()
 
     const remote=await open()
     await details(remote,'classic',newer)
     await details(remote,'wyvern',last)
-    await details(remote,'serpent',water)
+    await serpent(remote,water)
     assert.equal(await remote.evaluate(async()=>{
       const {proof}=await import('./pipeline/classic-proof.mjs')
       return !!(await proof(undefined,'classic')||await proof(undefined,'wyvern')||await proof(undefined,'serpent'))

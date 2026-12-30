@@ -2,6 +2,10 @@
 
 Nyeste først. Skriv hvem som bestemte. En AI kan foreslå og ta omgjørbare tekniske valg, men bare eieren kan bestemme hva spillet er.
 
+## Serpent i Dev Studio · 29. desember 2026
+
+Eieren ba om å få den bearbeidede voksenprøven M11b inn i Dev Studio til privat vurdering. Den vises som versjon B av Adult A1. Dette gjelder visningen og muligheten til å vurdere riktig fil. Svaret på A beholdes på råfilen. Den nye prøven har eget innhold og må vurderes separat. Ingen tillatelse til å bruke den i spillet, lage avledede ressurser eller kjøpe noe følger av dette.
+
 ## Voksen Drake · 29. desember 2026
 
 Eieren ba ChatGPT ta over Drake fra Claude og vurdere modellen mot stilarket. ChatGPT beholdt den vingeløse Tripo-kroppen som prøve, valgte Bevegelse 4 til [vurdering](DRAKE_ADULT.md) og bevarte 3 til sammenligning. Bare vingekravet er tatt bort for denne arkitekturen. Registrering er ingen godkjenning for å lage andre ressurser.
