@@ -4,6 +4,8 @@ import {el,fill,tag,block,date,field,sheet,said} from '../ui.mjs'
 import {versionsOf,judge,journeyOf} from './versions.mjs'
 import {stageName} from '../brief.mjs'
 import {contentHash,steps} from '../approval.mjs'
+import {modelNote,queueStatus} from '../replies.mjs'
+import {drafts} from '../drafts.mjs'
 import {answerShared,auto} from '../studio.mjs'
 
 const title=v=>(v.letter?v.letter+' · ':'')+v.name
@@ -20,25 +22,55 @@ export function approvalPanel(ws,lab,own={}){
   const box=el('div',{class:'cards'}),log=el('div'),say=el('p',{class:'count said',role:'status'})
   // An answer is saved on the phone first. This line says when it has left it.
   const sharing=new Map()
-  const shared=v=>{
-    const last=ws.all('approval',a=>a.lab===lab.id&&a.version===v.id)[0]
+  const request=a=>model&&a?.verdict==='rejected'&&ws.all('thought',r=>r.approval===a.id&&r.version===a.version)[0]
+  const shared=(v,rejection)=>{
+    const last=rejection||ws.all('approval',a=>a.lab===lab.id&&a.version===v.id)[0]
     if(!last)return null
-    const line=el('p',{class:'fine',role:'status'},answerShared(ws,last.id));sharing.set(last.id,line);return line
+    const line=el('p',{class:'fine',role:'status'}),update=()=>{
+      const r=request(last)
+      fill(line,answerShared(ws,last.id),r&&[el('br'),r.state==='queued'?queueStatus(ws,r):r.state==='note'?'Tatt ut av AI-køen.':'AI har svart.',
+        ' ',el('a',{href:'#ideer?tanke='+r.id},'Vis notat ›')])
+    }
+    sharing.set(last.id,update);update();return line
   }
-  const follow=()=>{for(const [id,line] of sharing){const text=answerShared(ws,id);if(line.textContent!==text)line.textContent=text}}
+  const follow=()=>{for(const update of sharing.values())update()}
   const again=async()=>{await judge(ws,lab);draw()}
   async function step(v,to){await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to,verdict:'moved',comment:''});await ws.save('version',{...(ws.get(v.id)||v),stage:to});await again()}
   function stop(v,verdict,name,explain,must){
-    const context=own.context?.()
+    const context=own.context?.(),change=model&&verdict==='rejected',key='change/'+v.id
     sheet(name,close=>{
       const note=el('textarea',{rows:3,maxlength:1000}),err=el('p',{class:'count said',role:'status'})
-      return el('form',{class:'stackform',onsubmit:async e=>{e.preventDefault();if(must&&!note.value.trim()){err.textContent=must;return}
+      if(change){
+        note.value=drafts.get(key)?.text||''
+        note.oninput=()=>note.value?drafts.set(key,{text:note.value}):drafts.delete(key)
+      }
+      let answer
+      const save=async send=>{
+        const comment=note.value.trim()
+        if(must&&!comment){err.textContent=must;return}
         if(own.guard&&!own.guard()){err.textContent='Åpne riktig modell i 3D før du svarer.';return}
-        // An answer that is taken back always puts the version in front of the owner
-        // again, however many times it has been round.
-        const back=verdict==='withdrawn'?'testing':'iteration'
-        await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to:verdict==='rejected'?'rejected':back,verdict,...(model&&verdict==='withdrawn'?{clears:journeyOf(ws,v.id,lab).stops}:{}),comment:note.value.trim(),...(context?{context}:{})});await ws.save('version',{...(ws.get(v.id)||v),stage:back});close();await again()}},
-        el('p',{},explain),context&&el('p',{class:'fine'},context),field(must?'Kommentar (må fylles ut)':'Kommentar (valgfri)',note),err,el('button',{type:'submit',class:'gold'},name))
+        if(send&&ws.driver==='memory'){err.textContent='Lagring er blokkert. Kopier teksten før du lukker.';return}
+        const lock=on=>form.querySelectorAll('button,textarea').forEach(b=>b.disabled=on)
+        lock(true)
+        try{
+          if(change&&(!ws.get(v.id)||await contentHash(v)!==await contentHash(ws.get(v.id))||!form.isConnected||own.guard&&!own.guard())){
+            err.textContent='Modellen er endret. Åpne den på nytt før du svarer.';return
+          }
+          const back=verdict==='withdrawn'?'testing':'iteration'
+          answer??=await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:v.stage,to:verdict==='rejected'?'rejected':back,verdict,...(model&&verdict==='withdrawn'?{clears:journeyOf(ws,v.id,lab).stops}:{}),comment,...(context?{context}:{})})
+          await ws.save('version',{...(ws.get(v.id)||v),stage:back})
+          if(send)await ws.save('thought',{...modelNote(v,answer.comment),approval:answer.id,...(context?{pose:context}:{})})
+          if(change)drafts.delete(key)
+          close();await again()
+        }catch(e){err.textContent=(answer?'Svaret er lagret. ':'')+e.message}
+        finally{lock(false);if(answer)note.readOnly=true}
+      }
+      const form=el('form',{class:'stackform',onsubmit:e=>{e.preventDefault();save(false)}},
+        el('p',{},explain),context&&el('p',{class:'fine'},context),field(must?'Kommentar (må fylles ut)':'Kommentar (valgfri)',note),err,
+        change&&el('p',{class:'fine'},'Send til AI legger ønsket i den private køen for neste AI-økt.'),
+        el('button',{type:'submit',class:'gold'},change?'Bare lagre ønsket':name),
+        change&&el('button',{type:'button',onclick:()=>save(true)},'Send til AI'))
+      return form
     },{back:true})
   }
   function permit(v,previous){
@@ -75,7 +107,10 @@ export function approvalPanel(ws,lab,own={}){
       if(!j.shipped){
         if(own.selfTest&&(v.mechanic||v.files)){const b=el('button',{type:'button',onclick:()=>test(v,b)},'Kjør automatisk test');buttons.push(b)}
         if(model&&j.status==='deferred')put('Vurder nå',()=>stop(v,'withdrawn','Vurder nå','Versjonen legges tilbake i ventelisten.'))
-        else if(j.status==='rejected')put(own.reopen||'Ta opp igjen',async()=>{const to=own.undoes?'testing':'iteration';await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to,verdict:'reopened',clears:j.stops,comment:''});if(own.undoes)await ws.save('version',{...(ws.get(v.id)||v),stage:to});await again()})
+        else if(j.status==='rejected')put(own.reopen||'Ta opp igjen',async()=>{
+          const to=own.undoes?'testing':'iteration',r=request(j.by?.record)
+          if(r?.state==='queued')await ws.save('thought',{...r,state:'note'})
+          await ws.save('approval',{lab:lab.id,version:v.id,versionName:title(v),from:'rejected',to,verdict:'reopened',clears:j.stops,comment:''});if(own.undoes)await ws.save('version',{...(ws.get(v.id)||v),stage:to});await again()})
         else{
           const say=(name,to,cls)=>{const b=el('button',{type:'button',class:cls,onclick:()=>yes(v,to,b)},name);buttons.push(b)}
           if(model&&j.status==='none'){
@@ -102,9 +137,9 @@ export function approvalPanel(ws,lab,own={}){
         el('div',{class:'actions'},buttons))
       if(own.reviewOnly&&own.automatic&&j.status==='none'&&!j.stops?.length&&!j.problem)
         return el('article',{},el('h3',{},title(v)),own.automatic(actions))
-      return el('article',{},el('h3',{},title(v)),model&&actions,j.status==='rejected'&&el('p',{},tag('blocked',own.rejected||'Avvist'),j.by?.record?.comment&&' «'+j.by.record.comment+'»'),j.status==='rejected'&&own.next?.(v,j.by?.record?.comment||''),
+      return el('article',{},el('h3',{},title(v)),model&&actions,j.status==='rejected'&&el('p',{},tag('blocked',own.rejected||'Avvist'),j.by?.record?.comment&&' «'+j.by.record.comment+'»'),j.status==='rejected'&&shared(v,j.by?.record),j.status==='rejected'&&request(j.by?.record)?.state!=='queued'&&own.next?.(v,j.by?.record?.comment||''),
         own.reviewOnly?(['approved','ready','integrated'].includes(j.status)&&el('p',{},tag('actual','Godkjent'))):el('ol',{class:'journey','aria-label':'Hvor langt versjonen har kommet'},shown.map(s=>el('li',{class:s.state,'aria-current':s.id===j.steps[now]?.id?'step':null},el('span',{},s.name),el('small',{},s.state==='fail'?'Feilet':s.state==='done'?s.who||(!j.shipped&&['approved','ready','integrated'].includes(s.id)?'Valgt av deg':'Gjort'):'Ikke gjort',s.at?' · '+date(s.at):''),s.text&&el('em',{},s.text),s.id===(j.steps[now+1]||{}).id&&!j.shipped?el('em',{},'Betyr: '+s.about):null))),
-        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),shared(v),!model&&actions,more)
+        p&&el('p',{class:'notice'},tag('blocked',p[0]),' ',p[1]),j.status!=='rejected'&&shared(v),!model&&actions,more)
     }))
     const all=ws.all('approval',a=>a.lab===lab.id&&(!own.only||own.only({id:a.version})))
     fill(log,all.length?el('ul',{class:'tasks'},all.map(a=>el('li',{},el('strong',{},a.versionName),el('span',{},stepName(a.from)+' → '+(model&&a.to==='approved'?(a.scope==='reuse'&&a.source==='studio'?'Gjenbruk tillatt':'Samme modell'):stepName(a.to))),el('span',{},date(a.added)),a.context&&el('p',{class:'fine'},a.context),a.comment&&el('p',{},a.comment)))):el('p',{},'Ingen vurderinger ennå.'))

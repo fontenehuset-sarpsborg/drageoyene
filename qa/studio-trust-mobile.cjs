@@ -126,6 +126,52 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     assert.equal(await stage(),'testing')
     console.log('PASS undo returns the model to the owner, also after a round of changes')
 
+    // The first change above was only saved. Sending is explicit, local first,
+    // and may be acknowledged without changing the owner's original text.
+    assert.equal(await p.evaluate(async()=>(await (await import('./studio.mjs')).studio()).all('thought').length),0)
+    await synced(p);gate.readOnly=true
+    const dialog=p.locator('dialog.sheetbox'),change='Endre bare denne vingen.'
+    await tap('Endre noe')
+    assert.equal(await dialog.locator('textarea').count(),1)
+    await dialog.locator('textarea').fill(change)
+    for(const width of [320,390]){
+      await p.setViewportSize({width,height:width===320?568:844})
+      await noSideways(p);await p.screenshot({path:'qa-results/send-'+width+'.png'})
+    }
+    await dialog.getByRole('button',{name:'Send til AI'}).click()
+    await review.getByText(/Venter på deling/).waitFor()
+    assert.equal(await review.getByText(/Sendt til delt AI-kø/).count(),0)
+    const sync=()=>p.evaluate(async()=>{const s=await import('./studio.mjs');await s.quietSync(await s.studio())})
+    gate.readOnly=false;await sync()
+    await review.getByText(/Sendt til delt AI-kø/).waitFor()
+    const stored=path=>JSON.parse(git.blobs.get(git.files().get(path))),[entry]=stored('design/QUEUE.json').pending
+    const request=stored(entry.path)
+    assert.equal(request.version,version.id);assert.equal(request.asset,asset.id);assert.equal(request.text,change)
+    assert.equal(request.sha256,version.files[0].hash);assert.equal(request.updated,entry.updated)
+    assert.equal(stored('workspace/approval/'+request.approval+'.json').comment,change)
+    const read={type:'reply',id:'reply-wings',thought:request.id,sourceUpdated:request.updated,state:'read',by:'Claude',updated:new Date().toISOString()}
+    git.seedFile(file(read),row(read));await sync()
+    await review.getByText(/Lest av Claude/).waitFor()
+    const nextBytes=Buffer.from(sample.toString().replace('v 1','v 2')),now=new Date().toISOString()
+    const next={...version,id:'version-trust-d',letter:'D',added:now,updated:now,files:[synthetic(nextBytes)]}
+    git.seedFile('files/'+next.files[0].hash+'.obj',nextBytes);git.seedFile(file(next),row(next))
+    git.seedFile(file(read),row({...read,state:'ready',version:next.id,updated:now}));await sync()
+    const ready='a[href="#modell/'+asset.id+'?v='+next.id+'"]'
+    await review.locator(ready).filter({hasText:'Ny versjon klar'}).waitFor()
+    await p.locator('details.ideas>summary').click()
+    await p.locator('article[data-thought] '+ready).filter({hasText:'Ny versjon klar'}).waitFor()
+    await tap('Angre ønsket om endringer');await review.getByRole('button',{name:'Ja, jobb videre',exact:true}).waitFor()
+    await synced(p);assert.equal(stored('design/QUEUE.json').pending.length,0)
+    const comments=p.locator('#kommentarer')
+    await comments.locator('summary').click()
+    await comments.locator('textarea').fill('Kontroller halen')
+    await comments.getByRole('button',{name:'Send til AI'}).click()
+    await comments.getByText(/Sendt til delt AI-kø/).waitFor()
+    const note=stored(stored('design/QUEUE.json').pending[0].path)
+    assert.equal(note.version,version.id);assert.equal(note.text,'Kontroller halen');assert.equal(note.approval,undefined)
+    assert.equal(stored(entry.path).text,change)
+    console.log('PASS model changes use the shared queue and an exact receipt')
+
     // A damaged comment is left alone while everything else is shared.
     await synced(p)
     const bad='workspace/thought/thought-damaged.json';git.seedFile(bad,Buffer.from('{broken'))
