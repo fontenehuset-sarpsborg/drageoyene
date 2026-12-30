@@ -142,7 +142,13 @@ export const newId=type=>type+'-'+Date.now().toString(36)+'-'+[...crypto.getRand
 export function memoryDriver(){
   const stores={records:new Map(),files:new Map()},copy=(s,v)=>s==='files'?v:structuredClone(v)
   return {name:'memory',listen(){},async all(s){return [...stores[s].values()].map(v=>copy(s,v))},async get(s,k){return stores[s].get(k)},
-    async update(s,k,change){const old=stores[s].get(k),next=change(old&&copy(s,old));if(next)stores[s].set(k,copy(s,next));return next||old},
+    async update(s,k,change){
+      const old=stores[s].get(k);let extra
+      const next=change(old&&copy(s,old),row=>{if(stores[s].has(row.id))throw Error('duplicate');extra=copy(s,row)})
+      if(next)stores[s].set(k,copy(s,next))
+      if(extra)stores[s].set(extra.id,extra)
+      return next||old
+    },
     async sweep(spare){const list=[...stores.records.values()];let n=0;for(const f of [...stores.files.values()])if(!spare(f,list)){stores.files.delete(f.hash);n++}return n}}
 }
 export async function browserDriver(name='dragon-isles-workspace'){
@@ -162,8 +168,10 @@ export async function browserDriver(name='dragon-isles-workspace'){
   const read=(s,ask)=>run([s],'readonly',(t,done)=>{const q=ask(t.objectStore(s));q.onsuccess=()=>done(q.result)})
   return {name:'browser',all:s=>read(s,o=>o.getAll()),get:(s,k)=>read(s,o=>o.get(k)),
     async update(s,k,change){
-      const next=await run([s],'readwrite',(t,done,fail)=>{const o=t.objectStore(s),q=o.get(k);q.onsuccess=()=>{try{const x=change(q.result);if(x)o.put(x);done(x||q.result)}catch(e){fail(e)}}})
-      if(s==='records')talk?.postMessage(k)
+      // Adding the second note and settling the conflict must commit together.
+      let extra
+      const next=await run([s],'readwrite',(t,done,fail)=>{const o=t.objectStore(s),q=o.get(k);q.onsuccess=()=>{try{const x=change(q.result,row=>{o.add(row);extra=row.id});if(x)o.put(x);done(x||q.result)}catch(e){fail(e)}}})
+      if(s==='records'){talk?.postMessage(k);if(extra)talk?.postMessage(extra)}
       return next
     },
     sweep:spare=>run(['records','files'],'readwrite',(t,done)=>{
@@ -288,6 +296,31 @@ export async function openWorkspace(driver){
       let wrong=false
       await change(r.id,disk=>{if(disk&&disk.record.type!==r.type){wrong=true;return}if(disk&&(disk.record.updated>=r.updated||r.type==='approval'))return;used=true;return withLost({id:r.id,record:model(disk?.record)?{...r,...fixed(disk.record)}:r,sha:disk?.sha,repo:disk?.repo,dirty:true,restored:true},[...losers(disk),disk?.dirty?disk.record:null])})
       return wrong?'invalid':used?'used':'older'
+    },
+    async resolveThought({id,record,lost,index},choice){
+      let copy
+      await change(id,(disk,add)=>{
+        const list=losers(disk),other=clean(list[index])
+        if(record.type!=='thought'||other?.type!=='thought'||other.deleted||foreign(other)||foreign(record)||
+          !same(clean(disk?.record),record)||!same(list[index],lost)||!['current','other','both'].includes(choice))
+          throw Object.assign(Error('Notatet ble endret. Les begge tekstene på nytt.'),{plain:true})
+        const kept=withLost(disk,list.filter((_,i)=>i!==index))
+        if(choice==='other'){
+          const {localAnchor,...row}=kept
+          return {...row,record:{...other,updated:after(record.updated)},dirty:true}
+        }
+        if(choice==='both'){
+          // A recovered copy never starts another request or changes a model decision.
+          const at=after(),key=newId('thought'),{approval,take,by,history,...rest}=other
+          const saved=take?[...history,{text:other.text,take,by,state:other.state,updated:other.updated}]:history
+          copy={id:key,dirty:true,record:{...rest,id:key,state:'note',added:at,updated:at,history:saved}}
+          add(copy)
+        }
+        return kept
+      })
+      if(copy)take(copy)
+      tell()
+      return copy?.id
     },
     // Drop one losing copy, or all of them.
     async settle(id,index){await change(id,disk=>disk&&withLost(disk,index==null?[]:losers(disk).filter((_,i)=>i!==index)));tell()},
