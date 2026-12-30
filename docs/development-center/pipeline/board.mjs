@@ -188,7 +188,7 @@ export function board(p,age,home=false){
   if(home)return [el('div',{class:'ap studio-overview'},hero,summary,area)]
   return [el('div',{class:'ap'},
     el('div',{class:'ap-title'},el('h1',{},'Asset Pipeline'),el('button',{type:'button',class:'ap-jump',onclick:()=>{const h=document.getElementById('ap-library');h?.focus();h?.scrollIntoView({block:'start'})}},'Bibliotek ↓')),
-    summary,area,
+    summary,el('p',{class:'ap-muted'},'Prosent betyr steg fullført, ikke kvalitet.'),area,
     el('details',{class:'ap-more'},el('summary',{},'Hva kreves for 100 %?'),
       el('p',{},'Classic er målestokken. Modeller, bevegelser, delbibliotek, overflater, utstyr og kontroll gir inntil 88 poeng. Seks ekstra spesialdeler gir to poeng hver.'),
       el('p',{},'Åpne et kort for å se beregningen og historikken. Titan og Strider er referanser. Mech trenger bare Adult. Prosenten viser fremdrift og gir ingen godkjenning.')))]

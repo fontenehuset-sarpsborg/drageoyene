@@ -9,8 +9,8 @@ Hjem viser én leveranse og samlet fremdrift. Hele arkitekturoversikten åpnes f
 ## Regler fra runde 1, 30. desember 2026
 
 - Et kort i Pipeline viser bilde, navn, prosent, én statuslinje og aldre. Prosent betyr steg fullført, ikke kvalitet eller godkjenning. Antall deler og farger står under «Innhold» på dragens side.
-- Lys himmel er standard bak alle drager. «Mørk» huskes på enheten. Hele dragen er i bildet fra start.
-- «Delt» vises bare når det er kontrollert de siste fem minuttene. Ellers står det hva som venter, eller hvorfor det stoppet.
+- Lys himmel er standard bak alle drager. «Mørk» huskes på enheten. Hele dragen er i bildet fra start og gjennom hele bevegelsen.
+- «Delt» vises bare når det er kontrollert de siste fem minuttene. Ellers står det når det sist ble sjekket, hva som venter, eller hvorfor det stoppet.
 - En lenke til noe som ikke er hentet, viser «Henter modellen …» og åpner den når den kommer.
 - Etter 15 sekunder sier siden at det tar lengre tid enn vanlig. Mangler en fil, sier den det med én gang. Begge har «Prøv igjen».
 

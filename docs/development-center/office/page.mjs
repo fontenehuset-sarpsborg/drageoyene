@@ -102,7 +102,7 @@ export function officePage(q=new URLSearchParams()){
     office?.set(shown.map(a=>({id:a.id,dragon:a.dragon,who:a.who,at:a.at,busy:a.shown==='working'})))
     fill(list,block(room.length?'I kontoret nå ('+room.length+')':'I kontoret nå',room.length?el('ul',{class:'agentlist'},[...room].sort((a,b)=>order[a.shown]-order[b.shown]).map(a=>el('li',{},el('button',{type:'button',onclick:()=>open(a,shown.includes(a)&&(()=>closer(a.id)))},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))
       :el('p',{},connection()?'Ingen agenter jobber akkurat nå.':'Ingen å vise før den delte mappen er koblet til.')))
-    fill(past,history.length>0&&block('Siste døgn',el('ul',{class:'agentlist'},history.map(a=>el('li',{},el('button',{type:'button',onclick:()=>open({...a,dragon:dragonFor(a)})},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))))
+    fill(past,history.length>0&&el('details',{open:past.querySelector('details')?.open},el('summary',{},'Siste døgn ('+history.length+')'),el('ul',{class:'agentlist'},history.map(a=>el('li',{},el('button',{type:'button',onclick:()=>open({...a,dragon:dragonFor(a)})},el('strong',{},a.name),who(a),el('span',{},a.task),tag(kind[a.shown],stateName[a.shown])))))))
     const c=connection(),shut=lockedConnection()
     fill(bar,c?[el('span',{role:'status'},busy?'Ser etter nytt …':problem||(checked?'Sist sjekket kl. '+clockText(checked):'Koblet til')),el('button',{type:'button',onclick:()=>look()},'Sjekk nå')]
       :shut?[el('span',{},problem||'Den delte mappen er låst'),el('button',{type:'button',class:'gold',onclick:async()=>{try{await openConnection();problem='';look()}catch(e){problem=e.message;draw()}}},'Lås opp')]

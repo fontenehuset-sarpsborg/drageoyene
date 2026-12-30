@@ -1,23 +1,23 @@
-import{$ as V,C as y,D as v,F as T,L as U,Na as u,R as B,X as g,Y as x,Z as F,ha as b}from"./chunk-ZGIKRWXO.mjs";var k=e=>e==="hover"||e==="flight"||e==="glide",P=e=>e==="takeoff"||e==="landing"||k(e);function re(e){let s=new Set(e);if(!["idle","takeoff","hover","landing"].every(n=>s.has(n)))return;let t="idle",a=n=>{t=n==="takeoff"?"hover":n==="landing"?"idle":n};return{get target(){return t},reset:a,request(n,o){if(s.has(o)&&(a(o),!P(n)))return k(t)?"takeoff":t},after(n){if(n==="landing")return k(t)?"takeoff":t;if(!(!P(n)||n===t))return k(t)?t:"landing"}}}var m=e=>({value:e});function z(e){return y.smoothstep(e,0,.085)*(1-y.smoothstep(e,.135,.26))}function K(e=!1,s=!1){let t=m(0),a=e?m(new T):void 0,n=e?Number.NEGATIVE_INFINITY:-2.6,o=n,i=0;return{amount:t,look:a,pose(r,l){a&&(i=z(G(r,l,a.value)),s&&(a.value.z=0),t.value=Math.max(z(o),i))},get active(){return o>=0},trigger(){o=0},update(r){o+=r,o>.26&&(o=e?n:o-4.37),t.value=Math.max(z(o),i)}}}function I(e,s,t,a){let n=e.onBeforeCompile,o=e.customProgramCacheKey,i=s.socket;return i?e.customProgramCacheKey=()=>a?"socket-iris-v1":"socket-lids-v1":a&&(e.customProgramCacheKey=()=>"painted-iris-v1"),e.onBeforeCompile=r=>{r.uniforms.blinkAmount=t,a&&(r.uniforms.eyeLook=a),r.uniforms.lidColor=m(new B(s.color));let l=Math.cos(s.slope),c=Math.sin(s.slope);r.uniforms.eyeAxis=m(new v(l,c)),r.uniforms.eyeOrigin=m(new T(s.center[0],s.center[1],s.side)),r.uniforms.eyeRadii=m(new v(s.radii[0],s.radii[1])),i&&(r.uniforms.socket=m(new U().fromArray(i))),r.vertexShader=`
-       ${i?E:""}
-       ${i&&a?"uniform vec3 eyeLook;":""}
+import{$ as U,C as x,D as h,F as S,L as F,Na as u,R as P,X as v,Y as y,Z as _,ha as b}from"./chunk-ZGIKRWXO.mjs";var k=e=>e==="hover"||e==="flight"||e==="glide",I=e=>e==="takeoff"||e==="landing"||k(e);function ae(e){let r=new Set(e);if(!["idle","takeoff","hover","landing"].every(n=>r.has(n)))return;let t="idle",s=n=>{t=n==="takeoff"?"hover":n==="landing"?"idle":n};return{get target(){return t},reset:s,request(n,o){if(r.has(o)&&(s(o),!I(n)))return k(t)?"takeoff":t},after(n){if(n==="landing")return k(t)?"takeoff":t;if(!(!I(n)||n===t))return k(t)?t:"landing"}}}var m=e=>({value:e});function z(e){return x.smoothstep(e,0,.085)*(1-x.smoothstep(e,.135,.26))}function K(e=!1,r=!1){let t=m(0),s=e?m(new S):void 0,n=e?Number.NEGATIVE_INFINITY:-2.6,o=n,i=0;return{amount:t,look:s,pose(a,c){s&&(i=z(H(a,c,s.value)),r&&(s.value.z=0),t.value=Math.max(z(o),i))},get active(){return o>=0},trigger(){o=0},update(a){o+=a,o>.26&&(o=e?n:o-4.37),t.value=Math.max(z(o),i)}}}function E(e,r,t,s){let n=e.onBeforeCompile,o=e.customProgramCacheKey,i=r.socket;return i?e.customProgramCacheKey=()=>s?"socket-iris-v1":"socket-lids-v1":s&&(e.customProgramCacheKey=()=>"painted-iris-v1"),e.onBeforeCompile=a=>{a.uniforms.blinkAmount=t,s&&(a.uniforms.eyeLook=s),a.uniforms.lidColor=m(new P(r.color));let c=Math.cos(r.slope),l=Math.sin(r.slope);a.uniforms.eyeAxis=m(new h(c,l)),a.uniforms.eyeOrigin=m(new S(r.center[0],r.center[1],r.side)),a.uniforms.eyeRadii=m(new h(r.radii[0],r.radii[1])),i&&(a.uniforms.socket=m(new F().fromArray(i))),a.vertexShader=`
+       ${i?V:""}
+       ${i&&s?"uniform vec3 eyeLook;":""}
        uniform vec2 eyeAxis, eyeRadii;
        uniform vec3 eyeOrigin;
        varying vec3 vLid;
-     `+r.vertexShader.replace("#include <begin_vertex>",`
+     `+a.vertexShader.replace("#include <begin_vertex>",`
        #include <begin_vertex>
-       ${i?Y:H}
-       ${i&&a?Z:""}
-     `),r.fragmentShader=`
-       ${i?E:""}
-       ${a&&!i?"uniform vec3 eyeLook;":""}
+       ${i?Y:X}
+       ${i&&s?Z:""}
+     `),a.fragmentShader=`
+       ${i?V:""}
+       ${s&&!i?"uniform vec3 eyeLook;":""}
        uniform float blinkAmount;
        uniform vec3 lidColor, eyeOrigin;
        varying vec3 vLid;
-     `+r.fragmentShader.replace("#include <map_fragment>",`
-       ${a&&!i?X:"#include <map_fragment>"}
-       ${i?J:W}
-     `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=n,e.customProgramCacheKey=o,e.needsUpdate=!0}}var q=new Map([["idle",{seconds:6,blinks:[1.85,4.94],cues:[[.78,.89,-.52,.18,0],[1.39,1.46,-.39,-.15,0],[1.89,1.98,0,0,0],[3.58,3.69,.68,.33,.23],[4.18,4.27,.41,.16,.12],[4.96,5.09,0,0,0]]}],["curious",{seconds:3,blinks:[2.35],cues:[[.1,.2,1,.54,.6],[.53,.87,.48,.27,.42],[1.18,1.25,.6,.07,.38],[1.74,1.84,.72,.63,.54],[2.36,2.51,0,0,0]]}],["startle",{seconds:1.5,blinks:[.025],cues:[[.07,.22,.21,.84,1],[.65,.76,0,.23,.55],[.99,1.34,0,0,0]]}],["takeoff",{seconds:1.6,blinks:[.18],cues:[[.02,.13,0,.49,0],[.48,.58,.1,.67,0],[1.06,1.38,0,0,0]]}],["hover",{seconds:1.6,blinks:[],cues:[[.08,.21,.26,.13,0],[.74,.89,-.2,-.16,0],[1.26,1.49,0,0,0]]}],["flight",{seconds:2.4,blinks:[],cues:[[.04,.24,0,.24,0],[1.22,1.38,0,.1,0],[2,2.28,0,0,0]]}],["glide",{seconds:2.4,blinks:[],cues:[[.2,.38,.27,-.32,0],[1.48,1.68,.15,-.09,0],[1.98,2.25,0,0,0]]}],["landing",{seconds:1.6,blinks:[.899],cues:[[.055,.2,0,-.56,0],[.82,.92,0,-.27,0],[1.04,1.34,0,0,0]]}],["walk",{seconds:1,blinks:[],cues:[[.1,.4,0,-.27,0],[.64,.92,0,0,0]]}],["flap",{seconds:1,blinks:[],cues:[[.1,.32,0,.33,.15],[.61,.91,0,0,0]]}],["bite",{seconds:1,blinks:[],cues:[[.03,.14,0,-.55,0],[.56,.82,0,0,0]]}]]);function G(e,s,t){t.set(0,0,0);let a=q.get(e);if(!a)return-1;let n=s*a.seconds;for(let[i,r,l,c,f]of a.cues){if(n<=i)break;let d=y.smoothstep(n,i,r);t.x+=(l-t.x)*d,t.y+=(c-t.y)*d,t.z+=(f-t.z)*d}let o=-1;for(let i of a.blinks)n>=i&&(o=n-i);return o}var X=`
+     `+a.fragmentShader.replace("#include <map_fragment>",`
+       ${s&&!i?G:"#include <map_fragment>"}
+       ${i?J:Q}
+     `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=n,e.customProgramCacheKey=o,e.needsUpdate=!0}}var $=new Map([["idle",{seconds:6,blinks:[1.85,4.94],cues:[[.78,.89,-.52,.18,0],[1.39,1.46,-.39,-.15,0],[1.89,1.98,0,0,0],[3.58,3.69,.68,.33,.23],[4.18,4.27,.41,.16,.12],[4.96,5.09,0,0,0]]}],["curious",{seconds:3,blinks:[2.35],cues:[[.1,.2,1,.54,.6],[.53,.87,.48,.27,.42],[1.18,1.25,.6,.07,.38],[1.74,1.84,.72,.63,.54],[2.36,2.51,0,0,0]]}],["startle",{seconds:1.5,blinks:[.025],cues:[[.07,.22,.21,.84,1],[.65,.76,0,.23,.55],[.99,1.34,0,0,0]]}],["takeoff",{seconds:1.6,blinks:[.18],cues:[[.02,.13,0,.49,0],[.48,.58,.1,.67,0],[1.06,1.38,0,0,0]]}],["hover",{seconds:1.6,blinks:[],cues:[[.08,.21,.26,.13,0],[.74,.89,-.2,-.16,0],[1.26,1.49,0,0,0]]}],["flight",{seconds:2.4,blinks:[],cues:[[.04,.24,0,.24,0],[1.22,1.38,0,.1,0],[2,2.28,0,0,0]]}],["glide",{seconds:2.4,blinks:[],cues:[[.2,.38,.27,-.32,0],[1.48,1.68,.15,-.09,0],[1.98,2.25,0,0,0]]}],["landing",{seconds:1.6,blinks:[.899],cues:[[.055,.2,0,-.56,0],[.82,.92,0,-.27,0],[1.04,1.34,0,0,0]]}],["walk",{seconds:1,blinks:[],cues:[[.1,.4,0,-.27,0],[.64,.92,0,0,0]]}],["flap",{seconds:1,blinks:[],cues:[[.1,.32,0,.33,.15],[.61,.91,0,0,0]]}],["bite",{seconds:1,blinks:[],cues:[[.03,.14,0,-.55,0],[.56,.82,0,0,0]]}]]);function H(e,r,t){t.set(0,0,0);let s=$.get(e);if(!s)return-1;let n=r*s.seconds;for(let[i,a,c,l,d]of s.cues){if(n<=i)break;let f=x.smoothstep(n,i,a);t.x+=(c-t.x)*f,t.y+=(l-t.y)*f,t.z+=(d-t.z)*f}let o=-1;for(let i of s.blinks)n>=i&&(o=n-i);return o}var G=`
   #ifdef USE_MAP
     vec2 irisUV = vMapUv;
     if (abs(vLid.z) > eyeOrigin.z && dot(vLid.xy,vLid.xy) < 1.0) {
@@ -39,10 +39,10 @@ import{$ as V,C as y,D as v,F as T,L as U,Na as u,R as B,X as g,Y as x,Z as F,ha
   #define vMapUv irisUV
   #include <map_fragment>
   #undef vMapUv
-`,H=`
+`,X=`
   vec2 offset = position.xy - eyeOrigin.xy;
   vLid = vec3(vec2(dot(offset, eyeAxis), dot(offset, vec2(-eyeAxis.y,eyeAxis.x))) / eyeRadii, position.z);
-`,W=`
+`,Q=`
   if (blinkAmount > 0.0 && abs(vLid.z) > eyeOrigin.z && dot(vLid.xy,vLid.xy) < 1.0) {
      float x = vLid.x, y = vLid.y;
      float mask = 1.0 - smoothstep(0.72,1.0,length(vLid.xy));
@@ -57,7 +57,7 @@ import{$ as V,C as y,D as v,F as T,L as U,Na as u,R as B,X as g,Y as x,Z as F,ha
      surface = mix(surface,vec3(.045,.008,.007),crease);
      diffuseColor.rgb = mix(diffuseColor.rgb,surface,mask*smoothstep(0.0,.17,blinkAmount));
   }
-`,E=`
+`,V=`
   uniform vec4 socket;
   varying float vDepth;
 `,Y=`
@@ -91,7 +91,7 @@ import{$ as V,C as y,D as v,F as T,L as U,Na as u,R as B,X as g,Y as x,Z as F,ha
     surface = mix(surface,vec3(.038,.006,.006),crease);
     diffuseColor.rgb = mix(diffuseColor.rgb,surface,mask*smoothstep(0.,.17,blinkAmount));
   }
-`;function Q(e){let s=e.getAttribute("position"),t=e.index;if(!t)throw new Error("An indexed skin is needed for the eye sockets");let a=[],n=new Map,o=r=>s.getX(r)>2.12&&s.getX(r)<2.88&&s.getY(r)>2.98&&s.getY(r)<3.49&&Math.abs(s.getZ(r))>.06;for(let r=0;r<t.count;r+=3)if(!(!o(t.getX(r))&&!o(t.getX(r+1))&&!o(t.getX(r+2))))for(let l=0;l<3;l++){let c=t.getX(r+l),f=n.get(c)??n.size;n.set(c,f),a.push(f)}let i=new x;for(let r of["position","normal","skinWeight","skinIndex"]){let l=e.getAttribute(r),c=[];for(let f of n.keys())for(let d=0;d<l.itemSize;d++)c.push(l.getComponent(f,d));i.setAttribute(r,new g(c,l.itemSize))}return i.setIndex(a)}var ee=`
+`;function ee(e){let r=e.getAttribute("position"),t=e.index;if(!t)throw new Error("An indexed skin is needed for the eye sockets");let s=[],n=new Map,o=a=>r.getX(a)>2.12&&r.getX(a)<2.88&&r.getY(a)>2.98&&r.getY(a)<3.49&&Math.abs(r.getZ(a))>.06;for(let a=0;a<t.count;a+=3)if(!(!o(t.getX(a))&&!o(t.getX(a+1))&&!o(t.getX(a+2))))for(let c=0;c<3;c++){let l=t.getX(a+c),d=n.get(l)??n.size;n.set(l,d),s.push(d)}let i=new y;for(let a of["position","normal","skinWeight","skinIndex"]){let c=e.getAttribute(a),l=[];for(let d of n.keys())for(let f=0;f<c.itemSize;f++)l.push(c.getComponent(d,f));i.setAttribute(a,new v(l,c.itemSize))}return i.setIndex(s)}var te=`
 #include <common>
 #include <skinning_pars_vertex>
 varying vec3 eye;
@@ -112,7 +112,7 @@ void main(){
   #include <skinning_vertex>
   #include <project_vertex>
 }
-`,te=`
+`,oe=`
 #include <common>
 varying vec3 eye;
 uniform float blink;
@@ -179,7 +179,7 @@ void main(){
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
-`;function N(e,s){let t=new v,a=new V({uniforms:{blink:s,gaze:{value:t}},transparent:!0,depthWrite:!0,vertexShader:ee,fragmentShader:te}),n=Q(e.geometry),o=new b(n,a);o.name="ClassicEyes",o.bind(e.skeleton,e.bindMatrix),o.frustumCulled=!1,e.add(o);let i=0;return{update(r){i+=r,t.set(.079*Math.sin(i*1.37),.045*Math.sin(i*1.91))},dispose(){e.remove(o),n.dispose(),a.dispose()}}}function oe(e){let s=e.onBeforeCompile,t=e.customProgramCacheKey,a=t.call(e);return e.customProgramCacheKey=()=>`${a}:classic-smile-2`,e.onBeforeCompile=function(n,o){s.call(this,n,o),n.vertexShader=`varying vec3 vSmile;
+`;function O(e,r){let t=new h,s=new U({uniforms:{blink:r,gaze:{value:t}},transparent:!0,depthWrite:!0,vertexShader:te,fragmentShader:oe}),n=ee(e.geometry),o=new b(n,s);o.name="ClassicEyes",o.bind(e.skeleton,e.bindMatrix),o.frustumCulled=!1,e.add(o);let i=0;return{update(a){i+=a,t.set(.079*Math.sin(i*1.37),.045*Math.sin(i*1.91))},dispose(){e.remove(o),n.dispose(),s.dispose()}}}function ne(e){let r=e.onBeforeCompile,t=e.customProgramCacheKey,s=t.call(e);return e.customProgramCacheKey=()=>`${s}:classic-smile-2`,e.onBeforeCompile=function(n,o){r.call(this,n,o),n.vertexShader=`varying vec3 vSmile;
 `+n.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  vSmile = position;`),n.fragmentShader=`varying vec3 vSmile;
 `+n.fragmentShader.replace("#include <map_fragment>",`
@@ -204,7 +204,7 @@ void main(){
         float edge=smoothstep(.0,.18,min(innerHeight,1.-innerHeight));
         diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.018,.001,.003),mouth,edge),inside);
       }
-    `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=s,e.customProgramCacheKey=t,e.needsUpdate=!0}}function se(){let e=[],s=[],t=[],n=[[.353,2.804,.026,.015,.28],[.372,2.775,.032,.016,.67],[.372,2.754,.026,.015,.98],[.366,2.733,.017,.012,1],[.358,2.718,.008,.006,1],[.356,2.715,.002,.002,1]];for(let i of[1,-1]){let r=e.length/3;for(let[c,[f,d,$,O,w]]of n.entries()){let h=.787+.001*c*c;for(let p=0;p<14;p++){let _=2*Math.PI*p/14,A=f+O*Math.cos(_),C=$*Math.sin(_),D=A*Math.cos(h)-C*Math.sin(h),j=A*Math.sin(h)+C*Math.cos(h);if(e.push(2.41+D,d+.5*C,i*j),s.push(w,w*.85,w*.58),c>0){let M=r+c*14+p,S=r+c*14+(p+1)%14;t.push(M-14,S-14,M,S-14,S,M)}}}let l=r+14*(n.length-1);for(let c=1;c<13;c++)t.push(r,r+c+1,r+c,l,l+c,l+c+1)}let o=new x;o.setAttribute("position",new g(e,3)),o.setAttribute("color",new g(s,3));for(let i=t.length/2;i<t.length;i+=3){let r=t[i],l=t[i+1];r!==void 0&&l!==void 0&&(t[i]=l,t[i+1]=r)}return o.setIndex(t),o.computeVertexNormals(),o}function R(e){let s=e.skeleton,t=s.bones.findIndex(c=>c.name==="head"),a=s.bones[t],n=s.boneInverses[t];if(!a||!n||!(e.material instanceof u))throw new Error("Classic smile needs a rigged head and its own surface");let o=oe(e.material),i=se();i.applyMatrix4(n.clone().multiply(e.bindMatrix));let r=new u({vertexColors:!0,roughness:.56}),l=new F(i,r);return l.name="ClassicTeeth",a.add(l),{dispose(){l.removeFromParent(),i.dispose(),r.dispose(),o()}}}function pe(e){if(e&&"center"in e){let s=e.portrait,[t=NaN,a=NaN,n=NaN]=s??[];return s?.length===3&&[t,a,n].every(Number.isFinite)&&n>0?{x:t,y:a,scale:n}:{x:2.2,y:(e.center[1]??3.225)-.105,scale:1}}return{x:2.2,y:3.12,scale:1}}function ne(e){let s=e.onBeforeCompile,t=e.customProgramCacheKey,a=t.call(e),n=e.roughness;return e.roughness=.78,e.customProgramCacheKey=()=>`${a}:warm-paint-2`,e.onBeforeCompile=function(o,i){s.call(this,o,i),o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`
+    `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=r,e.customProgramCacheKey=t,e.needsUpdate=!0}}function re(){let e=[],r=[],t=[],n=[[.353,2.804,.026,.015,.28],[.372,2.775,.032,.016,.67],[.372,2.754,.026,.015,.98],[.366,2.733,.017,.012,1],[.358,2.718,.008,.006,1],[.356,2.715,.002,.002,1]];for(let i of[1,-1]){let a=e.length/3;for(let[l,[d,f,N,D,M]]of n.entries()){let g=.787+.001*l*l;for(let p=0;p<14;p++){let A=2*Math.PI*p/14,B=d+D*Math.cos(A),w=N*Math.sin(A),R=B*Math.cos(g)-w*Math.sin(g),j=B*Math.sin(g)+w*Math.cos(g);if(e.push(2.41+R,f+.5*w,i*j),r.push(M,M*.85,M*.58),l>0){let C=a+l*14+p,T=a+l*14+(p+1)%14;t.push(C-14,T-14,C,T-14,T,C)}}}let c=a+14*(n.length-1);for(let l=1;l<13;l++)t.push(a,a+l+1,a+l,c,c+l,c+l+1)}let o=new y;o.setAttribute("position",new v(e,3)),o.setAttribute("color",new v(r,3));for(let i=t.length/2;i<t.length;i+=3){let a=t[i],c=t[i+1];a!==void 0&&c!==void 0&&(t[i]=c,t[i+1]=a)}return o.setIndex(t),o.computeVertexNormals(),o}function q(e){let r=e.skeleton,t=r.bones.findIndex(l=>l.name==="head"),s=r.bones[t],n=r.boneInverses[t];if(!s||!n||!(e.material instanceof u))throw new Error("Classic smile needs a rigged head and its own surface");let o=ne(e.material),i=re();i.applyMatrix4(n.clone().multiply(e.bindMatrix));let a=new u({vertexColors:!0,roughness:.56}),c=new _(i,a);return c.name="ClassicTeeth",s.add(c),{dispose(){c.removeFromParent(),i.dispose(),a.dispose(),o()}}}function he(e){if(e&&"center"in e){let r=e.portrait,[t=NaN,s=NaN,n=NaN]=r??[];return r?.length===3&&[t,s,n].every(Number.isFinite)&&n>0?{x:t,y:s,scale:n}:{x:2.2,y:(e.center[1]??3.225)-.105,scale:1}}return{x:2.2,y:3.12,scale:1}}function ie(e){let r=e.onBeforeCompile,t=e.customProgramCacheKey,s=t.call(e),n=e.roughness;return e.roughness=.78,e.customProgramCacheKey=()=>`${s}:warm-paint-2`,e.onBeforeCompile=function(o,i){r.call(this,o,i),o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`
      #include <map_fragment>
      vec3 dye=diffuseColor.rgb;
      float ochre=smoothstep(.20,.39,dye.g/max(.04,dye.r))*smoothstep(.045,.18,dye.r);
@@ -215,7 +215,7 @@ void main(){
     `).replace("#include <emissivemap_fragment>",`
       #include <emissivemap_fragment>
       totalEmissiveRadiance+=diffuseColor.rgb*vec3(.067,.053,.04);
-    `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=s,e.customProgramCacheKey=t,e.roughness=n,e.needsUpdate=!0}}function ie(e){let s=e.onBeforeCompile,t=e.customProgramCacheKey,a=t.call(e),n=e.roughness;return e.roughness=.94,e.customProgramCacheKey=()=>`${a}:warm-paint-21`,e.onBeforeCompile=function(o,i){s.call(this,o,i),o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`
+    `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=r,e.customProgramCacheKey=t,e.roughness=n,e.needsUpdate=!0}}function se(e){let r=e.onBeforeCompile,t=e.customProgramCacheKey,s=t.call(e),n=e.roughness;return e.roughness=.94,e.customProgramCacheKey=()=>`${s}:warm-paint-21`,e.onBeforeCompile=function(o,i){r.call(this,o,i),o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`
       #include <map_fragment>
       vec3 dye=diffuseColor.rgb;
       vec3 p=vec3(vSmile.xy,abs(vSmile.z));
@@ -242,4 +242,4 @@ void main(){
       outgoingLight+=edgeLight*warmEdge*vec3(.478,.166,.042)*smoothstep(.04,.24,dye.r);
       outgoingLight+=diffuseColor.rgb*vec3(.178,.091,.012)*(1.-smoothstep(-.8,.1,normal.y));
       #include <opaque_fragment>
-    `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=s,e.customProgramCacheKey=t,e.roughness=n,e.needsUpdate=!0}}function ve(e,s){let t=K("gaze"in s&&s.gaze,"browMotion"in s&&s.browMotion),a=[];if(e.traverse(o=>{o instanceof b&&a.push(o)}),"profile"in s){let o=a[0];if(s.profile!=="ember-v2"&&s.profile!=="ember-v21"||a.length!==1||!o||!(o.material instanceof u)||!o.skeleton.getBoneByName("head"))throw new Error("Face profile does not match this skin");let i=N(o,t.amount),r=R(o),l=s.profile==="ember-v21"?ie(o.material):ne(o.material);return{...t,get active(){return t.active},update(c){t.update(c),i.update(c)},dispose(){l(),r.dispose(),i.dispose()}}}let n=new Set;for(let o of a)for(let i of[o.material].flat())i instanceof u&&n.add(I(i,s,t.amount,t.look));return{get active(){return t.active},trigger:t.trigger,pose:t.pose,update:t.update,dispose(){for(let o of n)o();n.clear()}}}export{P as a,re as b,z as c,K as d,I as e,pe as f,ve as g};
+    `)},e.needsUpdate=!0,()=>{e.onBeforeCompile=r,e.customProgramCacheKey=t,e.roughness=n,e.needsUpdate=!0}}function ve(e,r){let t=K("gaze"in r&&r.gaze,"browMotion"in r&&r.browMotion),s=[];if(e.traverse(o=>{o instanceof b&&s.push(o)}),"profile"in r){let o=s[0];if(r.profile!=="ember-v2"&&r.profile!=="ember-v21"||s.length!==1||!o||!(o.material instanceof u)||!o.skeleton.getBoneByName("head"))throw new Error("Face profile does not match this skin");let i=O(o,t.amount),a=q(o),c=r.profile==="ember-v21"?se(o.material):ie(o.material);return{...t,get active(){return t.active},update(l){t.update(l),i.update(l)},dispose(){c(),a.dispose(),i.dispose()}}}let n=new Set;for(let o of s)for(let i of[o.material].flat())i instanceof u&&n.add(E(i,r,t.amount,t.look));return{get active(){return t.active},trigger:t.trigger,pose:t.pose,update:t.update,dispose(){for(let o of n)o();n.clear()}}}function xe(e){let r=new Map,t=new Map,s=e.clone();return W(e,s,function(n,o){r.set(o,n),t.set(n,o)}),s.traverse(function(n){if(!n.isSkinnedMesh)return;let o=n,i=r.get(n),a=i.skeleton.bones;o.skeleton=i.skeleton.clone(),o.bindMatrix.copy(i.bindMatrix),o.skeleton.bones=a.map(function(c){return t.get(c)}),o.bind(o.skeleton,o.bindMatrix)}),s}function W(e,r,t){t(e,r);for(let s=0;s<e.children.length;s++)W(e.children[s],r.children[s],t)}export{I as a,ae as b,z as c,K as d,E as e,he as f,ve as g,xe as h};

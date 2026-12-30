@@ -24,8 +24,8 @@
       "date": "2026-12-30",
       "kind": "worked",
       "words": ["kamera", "utsnitt", "viser", "pipeline", "miniatyr", "studio"],
-      "lesson": "Regn ut utsnittet fra modellens egen boks og bredden på vinduet. Ikke legg inn avstand per drage. Behold hele kroppen i bildet mens den snurrer, og slipp utsnittet når noen zoomer.",
-      "evidence": "Faste kameratall kuttet føtter og haler på alle tre Classic-aldre. Etter endringen er tolv av tolv drager hele ved 390 × 844 i Chromium.",
+      "lesson": "Regn ut utsnittet fra hvor langt modellen når gjennom hele den valgte bevegelsen, ikke bare i hvile. Ikke legg inn avstand per drage. Slipp utsnittet når noen zoomer. Prøv hvert klipp på hver modell, også flyging og sveving.",
+      "evidence": "Faste kameratall kuttet føtter og haler på alle tre Classic-aldre. Første utgave målte bare hvilestillingen, og en uavhengig kontrollør så at Wyvern Young fløy uten hode i bildet. Nå er kroppen hel i ti stillinger per klipp på tretten modeller ved 390 × 844 i Chromium. Se src/devcenter/reach.ts og qa/studio-trust-mobile.cjs.",
       "lives": "development-center"
     },
     {

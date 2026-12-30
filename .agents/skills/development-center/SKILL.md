@@ -39,7 +39,7 @@ The portal is `docs/development-center/`, plain modules without a framework. It 
 - The first `.quick` on the front page must be Quick Fight. A test, and the owner's habit, depend on it.
 - The page may only talk to its own address, `api.github.com` and Tripo's files. Tests fail on any other request, and on links that leave the portal.
 - Sharing status comes from `shareState()` in `studio.mjs` only. Never write a second sentence about it on a page.
-- A new model needs no camera numbers. `fit()` in `src/devcenter/inspector.ts` frames it.
+- A new model needs no camera numbers. `src/devcenter/reach.ts` measures it through the whole move, and `fit()` in `inspector.ts` frames it. Look at a flying clip too, not only the resting pose.
 - `npm run devcenter:check` finds the quick portal tests itself, through `qa/portal-tests.mjs`. A browser test must be added to a workflow by hand.
 - FBX files bring shiny materials. `painted()` in `src/devcenter/files.ts` makes them matt.
 - The Asset Pipeline test in WebKit has timed out once with unchanged code. Run it again once before you look for a fault, and say that you did.

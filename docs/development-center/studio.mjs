@@ -326,7 +326,7 @@ export function shareState({connected,locked=false,online=true,state='idle',at=0
   const say=(key,title,small,text)=>({key,title,small,text})
   if(!connected)return locked?say('locked','Låst',waiting?n:'Deling','Den delte mappen er låst. '+(waiting?things:'Lås opp for å se om alt er delt.')):
     say('off','Ikke koblet til',waiting?n:'Deling','Alt lagres på denne enheten.')
-  if(!online)return say('offline','Uten nett',waiting?n:'Deling','Uten nett. '+(waiting?things+' De':'Nye svar')+' sendes når nettet er tilbake.')
+  if(!online)return say('offline','Uten nett',waiting?n:'Deling','Uten nett. '+(waiting?things+(waiting===1?' Den':' De'):'Nye svar')+' sendes når nettet er tilbake.')
   if(busy||state==='busy')return say('busy','Deler …',waiting?n:'Deling',waiting?things+' Sender nå …':'Kontrollerer den delte mappen …')
   if(state==='failed')return say('failed','Får ikke delt',[401,403,404].includes(code)?'Trenger ny nøkkel':waiting?n:'Se hvorfor','Får ikke delt akkurat nå. '+(waiting?things+' Alt er lagret på denne enheten.':'Det du har lagret, ligger trygt på denne enheten.'))
   if(state==='idle'||!Number.isFinite(at)||at<=0)return say('unknown','Ikke sjekket',waiting?n:'Deling','Ikke kontrollert ennå. '+(waiting?things:''))
@@ -334,7 +334,7 @@ export function shareState({connected,locked=false,online=true,state='idle',at=0
   if(state==='partial')return say('partial','Delvis delt','Se hvorfor','Det meste er delt, men noe i den delte mappen kunne ikke leses eller sendes.')
   const m=Math.max(0,Math.floor((now-at)/60000)),ago=m<1?'nå':m<60?m+' min siden':m<1440?Math.floor(m/60)+' t siden':Math.floor(m/1440)+' d siden'
   // The same five minutes as the header's sign. After that we no longer know.
-  if(now-at>300000)return say('stale','Ikke sjekket','Sist '+ago,'Alt var delt da vi sjekket for '+ago+'.')
+  if(now-at>300000)return say('stale',ago,'Sist sjekket','Alt var delt da vi sjekket for '+ago+'.')
   return say('shared','Delt','Sjekket '+ago,'Alt på denne enheten er delt.')
 }
 // session, not connection(): the latter migrates and removes legacy storage.
@@ -342,12 +342,14 @@ const shareNow=(ws,now)=>shareState({connected:!!session,locked:!session&&!!lock
   state:auto.state,at:auto.at,waiting:session?ws.pending(session.repo)+(phonePending?1:0):0,busy:syncInProgress(),code:auto.code,now})
 // The latest owner answer on a page: is it out of this phone yet?
 export function answerShared(ws,id){
-  if(isShared(ws,id))return 'Svaret er delt.'
+  // An answer that is taken back is no longer an answer. Say that first.
+  const r=ws.get(id),lead=r?.verdict==='withdrawn'?'Svaret er trukket tilbake. ':r?.verdict==='reopened'?'Ønsket om endringer er tatt tilbake. ':'',what=lead?'Endringen':'Svaret'
+  if(isShared(ws,id))return lead+(lead?'Endringen er delt.':'Svaret er delt.')
   const s=shareNow(ws)
-  return s.key==='off'?'Svaret er bare lagret på denne enheten. Koble til for å dele det.':
-    s.key==='failed'?'Svaret er lagret her, men ikke delt ennå. Får ikke delt akkurat nå.':
-    s.key==='offline'?'Svaret er lagret her og sendes når nettet er tilbake.':
-    s.key==='locked'?'Svaret er lagret her. Lås opp den delte mappen for å sende det.':'Svaret er lagret her og sendes nå …'
+  return lead+(s.key==='off'?what+' er bare lagret på denne enheten. Koble til for å dele.':
+    s.key==='failed'?what+' er lagret her, men ikke delt ennå. Får ikke delt akkurat nå.':
+    s.key==='offline'?what+' er lagret her og sendes når nettet er tilbake.':
+    s.key==='locked'?what+' er lagret her. Lås opp den delte mappen for å sende.':what+' er lagret her og sendes nå …')
 }
 export function mountHeaderSync(ws,box){
   if(!box)return
@@ -361,7 +363,7 @@ export function mountHeaderSync(ws,box){
     const said=shareNow(ws,now)
     box.dataset.sync=next
     label.textContent=said.title;small.textContent=said.small
-    const description='Deling: '+said.title+'. '+said.small
+    const description='Deling: '+(said.key==='stale'?said.small.toLowerCase()+' '+said.title:said.small==='Deling'?said.title:said.title+'. '+said.small)
     box.title=description;box.setAttribute('aria-label',description)
     box.setAttribute('href',c?'#lagring':'#lagring?koble')
   }
@@ -608,6 +610,12 @@ export async function restore(ws,file,progress=()=>{}){
   ws.changed()
   return count
 }
+// The portal has no links out of itself, so the address can be copied with one tap.
+const keyPage='github.com/settings/personal-access-tokens'
+const copyKeyPage=()=>{
+  const b=el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(keyPage);b.textContent='Kopiert'}catch{b.textContent='Hold på adressen for å kopiere'}}},'Kopier adressen')
+  return b
+}
 // Shown on Home and under Lagring only when the key has stopped, or will soon.
 // It says why, that nothing is lost, and takes the new key right there.
 export function keyNotice(ws){
@@ -628,11 +636,11 @@ export function keyNotice(ws){
       el('h2',{},refused?(auto.code===401?'Nøkkelen virker ikke lenger':auto.code===403?'Nøkkelen får ikke lov til å lagre':'Nøkkelen finner ikke mappen'):left.days<0?'Datoen for nøkkelen er passert':left.days<1?'Nøkkelen går ut i dag':'Nøkkelen går ut om '+left.days+(left.days===1?' dag':' dager')),
       el('p',{},refused?'Ingenting er tapt. '+(waiting?waiting+(waiting===1?' endring ligger':' endringer ligger')+' på telefonen og sendes når du har lagt inn en ny nøkkel.':'Studio deler igjen når du har lagt inn en ny nøkkel.'):left.days<0?'Har du laget en ny, legg den inn her med ny dato.':'Lag en ny før den går ut, så stopper ikke delingen.'),
       el('details',{open:refused},el('summary',{},'Legg inn ny nøkkel'),
-        el('ol',{},el('li',{},'Åpne github.com/settings/personal-access-tokens i nettleseren.'),el('li',{},'Trykk på nøkkelen du bruker til Studio, og velg «Regenerate token».'),el('li',{},'Kopier den nye nøkkelen og lim den inn her. Ikke send den i en chat.')),
+        el('ol',{},el('li',{},'Åpne denne adressen i nettleseren: ',el('code',{},keyPage),' ',copyKeyPage()),el('li',{},'Trykk på nøkkelen du bruker til Studio, og velg «Regenerate token».'),el('li',{},'Kopier den nye nøkkelen og lim den inn her. Ikke send den i en chat.')),
         el('form',{class:'connect',onsubmit:async e=>{
           e.preventDefault();go.disabled=true;err.textContent='Prøver nøkkelen …'
           try{const kept=await replaceKey(ws,key.value.trim(),date.value);key.value=date.value='';document.activeElement?.blur?.();said(kept?'Ny nøkkel er i bruk.':'Ny nøkkel er i bruk til du lukker siden. Velg å huske den under Lagring.');shown='';fill(box);draw()}
-          catch(x){err.textContent=x.message;go.disabled=false}
+          catch(x){err.textContent=x.status===401?'Nøkkelen ble ikke godtatt. Sjekk at du kopierte hele.':x.message;go.disabled=false}
         }},el('label',{for:'ny-nokkel'},'Ny nøkkel'),key,el('label',{for:'ny-utlop'},'Går ut (valgfritt, så sier vi fra en uke før)'),date,err,go))))
   }
   draw();auto.watch.add(draw)

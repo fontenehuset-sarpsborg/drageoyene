@@ -76,6 +76,7 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
     assert.match(await review.locator('.journey li').filter({hasText:'Klar for at du ser på den'}).getAttribute('class'),/done/)
     // Also after a round of changes: asked for, taken up again, approved, undone.
     const tap=async(name,text)=>{await review.getByRole('button',{name,exact:true}).click();if(text!==undefined){if(text)await p.locator('.sheetbox textarea').fill(text);await p.locator('.sheetbox button.gold').click()}}
+    assert.equal(await review.getByText('Svaret er delt.').count(),0);await review.getByText(/^Svaret er trukket tilbake\./).waitFor()
     const stage=()=>p.evaluate(async id=>(await (await import('./studio.mjs')).studio()).get(id).stage,version.id)
     await tap('Be om endringer','Prøve');await tap('Angre ønsket om endringer');await review.getByRole('button',{name:'Godkjenn',exact:true}).waitFor();assert.equal(await stage(),'testing')
     await tap('Godkjenn');await tap('Angre','')
@@ -107,7 +108,7 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
       assert.match(await header(h).innerText(),/Trenger ny nøkkel[^]*Får ikke delt/);await noSideways(h)
       await h.screenshot({path:'qa-results/trust-key-'+width+'.png'})
       await h.getByLabel('Ny nøkkel',{exact:true}).fill('wrong');await h.getByRole('button',{name:'Bruk ny nøkkel'}).click()
-      await h.locator('.keynotice').getByText(/virker ikke lenger\. Lag en ny/).waitFor()
+      await h.locator('.keynotice').getByText('Nøkkelen ble ikke godtatt. Sjekk at du kopierte hele.').waitFor()
       const soon=new Date(Date.now()+3*864e5).toISOString().slice(0,10)
       await h.getByLabel('Ny nøkkel',{exact:true}).fill('new-key');await h.getByLabel(/^Går ut/).fill(soon);await h.getByRole('button',{name:'Bruk ny nøkkel'}).click()
       await h.waitForFunction(()=>document.querySelector('.header-sync').innerText.includes('Delvis delt'));await h.getByRole('heading',{name:/^Nøkkelen går ut om [234] dager$/}).waitFor()
@@ -153,11 +154,17 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
         const host=document.createElement('div');host.className='ap-stage';host.style.cssText='position:relative;width:100%';const screen=document.createElement('div');screen.className='screen';screen.append(view.el);host.append(screen);document.querySelector('main').replaceChildren(host)
         const reader=await T.openFiles(),out=[]
         // A plain box as a GLB: long, tall and wide bodies.
-        const glb=([x,y,z])=>{
+        const glb=([x,y,z],up=0)=>{
           const pos=new Float32Array([-x,0,-z,x,0,-z,x,y,-z,-x,y,-z,-x,0,z,x,0,z,x,y,z,-x,y,z]),idx=new Uint16Array([0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,6,2,3,7,6,1,2,6,1,6,5,0,4,7,0,7,3])
-          const bin=new Uint8Array(pos.byteLength+idx.byteLength);bin.set(new Uint8Array(pos.buffer));bin.set(new Uint8Array(idx.buffer),pos.byteLength)
+          // "up" gives it a clip that climbs and leans out to the side.
+          const keys=new Float32Array([0,.5,1, 0,0,0, up/2,up,0, 0,up,up/2]),still=pos.byteLength+idx.byteLength
+          const bin=new Uint8Array(still+(up?keys.byteLength:0));bin.set(new Uint8Array(pos.buffer));bin.set(new Uint8Array(idx.buffer),pos.byteLength);if(up)bin.set(new Uint8Array(keys.buffer),still)
           const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0},indices:1}]}],buffers:[{byteLength:bin.length}],
             bufferViews:[{buffer:0,byteLength:pos.byteLength},{buffer:0,byteOffset:pos.byteLength,byteLength:idx.byteLength}],accessors:[{bufferView:0,componentType:5126,count:8,type:'VEC3',min:[-x,0,-z],max:[x,y,z]},{bufferView:1,componentType:5123,count:36,type:'SCALAR'}]}
+          if(up){json.nodes[0].name='body'
+            json.bufferViews.push({buffer:0,byteOffset:still,byteLength:12},{buffer:0,byteOffset:still+12,byteLength:36})
+            json.accessors.push({bufferView:2,componentType:5126,count:3,type:'SCALAR',min:[0],max:[1]},{bufferView:3,componentType:5126,count:3,type:'VEC3'})
+            json.animations=[{name:'flight',samplers:[{input:2,output:3}],channels:[{sampler:0,target:{node:0,path:'translation'}}]}]}
           let t=JSON.stringify(json);t+=' '.repeat((4-t.length%4)%4);const j=new TextEncoder().encode(t),all=new ArrayBuffer(28+j.length+bin.length),d=new DataView(all)
           ;[0x46546c67,2,all.byteLength,j.length,0x4e4f534a].forEach((n,i)=>d.setUint32(i*4,n,true));new Uint8Array(all,20).set(j);d.setUint32(20+j.length,bin.length,true);d.setUint32(24+j.length,0x004e4942,true);new Uint8Array(all,28+j.length).set(bin)
           return new Blob([all])
@@ -172,6 +179,18 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
             ok({l:l/c.width,r:1-(r+1)/c.width,t:t/c.height,b:1-(b+1)/c.height})};view.firstPaint(look)})
           out.push({name,angle,...px});view.close()
         }
+        // The same frame must hold the body all the way through a move, also after «Hele dragen».
+        const rises=await reader.openModel(glb([.8,1,1],2.5),'x.glb',new Map())
+        view.show([{source:{type:'file',...rises},name:''}]);view.settings({ground:false,light:'flat'});view.view('threequarter');view.clip('flight');view.play(false);view.fit()
+        const edge={l:1,r:1,t:1,b:1}
+        for(const at of [0,.25,.5,.75,.99]){
+          view.seek(at)
+          const px=await new Promise(ok=>view.firstPaint(()=>{const canvas=view.el.querySelector('canvas'),c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const g=c.getContext('2d');g.drawImage(canvas,0,0);const d=g.getImageData(0,0,c.width,c.height).data
+            let l=c.width,r=-1,t=c.height,b=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>8){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+            ok({l:l/c.width,r:1-(r+1)/c.width,t:t/c.height,b:1-(b+1)/c.height})}))
+          for(const k in edge)edge[k]=Math.min(edge[k],px[k])
+        }
+        view.close();out.push({name:'flying',angle:'threequarter',...edge})
         return out
       })
       for(const s of seen){
@@ -182,6 +201,6 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
       }
       await f.ctx.close()
     }
-    console.log('PASS the whole model fills the picture from every angle, on three screens')
+    console.log('PASS the whole model fills the picture from every angle and through a flight, on three screens')
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
