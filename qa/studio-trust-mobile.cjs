@@ -121,6 +121,12 @@ const file=r=>'workspace/'+r.type+'/'+r.id+'.json'
       const keys={key:'new-key'},b=await open(git,{gate:keys,width,height:width===320?568:844}),h=b.p
       await h.getByRole('heading',{name:'Nøkkelen virker ikke lenger'}).waitFor()
       assert.match(await header(h).innerText(),/Trenger ny nøkkel[^]*Får ikke delt/);await noSideways(h)
+      // Same refusal, another edit on the device. No focus change or retry required.
+      await h.evaluate(async()=>{
+        const ws=await (await import('./studio.mjs')).studio()
+        await ws.save('seen',{id:'seen-'+'1'.repeat(56),state:'read'})
+      })
+      await h.locator('.keynotice').getByText(/1 endring ligger/).waitFor({timeout:3000})
       await h.screenshot({path:'qa-results/trust-key-'+width+'.png'})
       await h.getByLabel('Ny nøkkel',{exact:true}).fill('wrong');await h.getByRole('button',{name:'Bruk ny nøkkel'}).click()
       await h.locator('.keynotice').getByText('Nøkkelen ble ikke godtatt. Sjekk at du kopierte hele.').waitFor()

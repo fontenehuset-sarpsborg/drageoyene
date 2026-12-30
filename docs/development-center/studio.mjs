@@ -643,7 +643,10 @@ export function keyNotice(ws){
     }
     const refused=session&&keyRefused(),left=keyExpiry(),soon=!refused&&!!session&&!!left&&left.days<=7
     const what=refused?'refused'+auto.code:soon?'soon'+left.days:''
-    if(what===shown)return
+    if(what===shown){
+      if(refused)[head.textContent,lead.textContent]=stopped()
+      return
+    }
     shown=what
     if(!what)return fill(box)
     const err=el('p',{class:'count said',role:'status'}),[title,text]=refused?stopped():
@@ -661,7 +664,8 @@ export function keyNotice(ws){
         }},el('label',{for:'ny-nokkel'},'Ny nøkkel'),key,el('label',{for:'ny-utlop'},'Går ut (valgfritt, så sier vi fra en uke før)'),date,err,go))))
   }
   draw();auto.watch.add(draw)
-  addEventListener('hashchange',()=>auto.watch.delete(draw),{once:true})
+  const off=ws.watch(draw)
+  addEventListener('hashchange',()=>{auto.watch.delete(draw);off()},{once:true})
   return box
 }
 // Dragons saved in Creator live in its own database on this device. They are not
