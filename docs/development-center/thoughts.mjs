@@ -1,4 +1,4 @@
-import {digest} from './workspace.mjs'
+import {digest,validId} from './workspace.mjs'
 import {glyph,names as iconNames} from './icons.mjs'
 import {el,fill,head,state} from './ui.mjs'
 import {auto,shareInfo,studio,connection} from './studio.mjs'
@@ -91,7 +91,7 @@ function sourcePath(r){
 function origin(context){
   const [path,query]=location.hash.slice(1).split('?')
   const saved=new URLSearchParams()
-  for(const [k,v] of new URLSearchParams(query))if(['modell','v','niva','del','art','angrep','alder','mot'].includes(k))saved.set(k,v)
+  for(const [k,v] of new URLSearchParams(query))if(['modell','v','rev','niva','del','art','angrep','alder','mot'].includes(k))saved.set(k,v)
   return isTopic(context)?'ideer/'+context:(path||'oversikt')+(saved.size?'?'+saved:'')
 }
 function watchNotes(ws,draw){
@@ -179,8 +179,10 @@ function card(ws,r,show){
         try{
           if(ws.get(r.id)?.updated!==r.updated)throw Error('Les siste versjon først.')
           const id='assignment-'+(await digest(new TextEncoder().encode(r.id+'@'+r.updated))).slice(0,48)
+          const path=sourcePath(r),query=new URLSearchParams(path.split('?')[1])
+          const v=r.version||(/^modell\//.test(path)&&query.get('v'))
           if(!ws.get(id))await ws.save('assignment',{id,source:'studio',thought:r.id,sourceUpdated:r.updated,text:r.text,take:r.take,
-            state:'queued',context:r.context,goal:r.take,assignee:null,attempts:[],version:r.version||null,priceLimit:0})
+            state:'queued',context:r.context,goal:r.take,assignee:null,attempts:[],origin:path,version:validId(v)?v:null,priceLimit:0})
           ws.changed()
         }catch(e){error.textContent=e.message;start.disabled=false}
       })
