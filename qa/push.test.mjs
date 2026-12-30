@@ -67,3 +67,24 @@ test('The worker asks for a new copy only when the file has changed',()=>{
   const text=readFileSync(new URL('../docs/development-center/studio-sw.js',import.meta.url),'utf8')
   assert.match(text,/cache:'no-cache'/);assert.doesNotMatch(text,/no-store/,'no-store downloads every file on every visit')
 })
+
+test('one updating tab bypasses old validators, ordinary visits and the game stay untouched',async()=>{
+  const handlers={},scope='https://example.org/development-center/',requests=[]
+  const self={registration:{scope},addEventListener:(name,fn)=>handlers[name]=fn}
+  runInNewContext(readFileSync(new URL('../docs/development-center/studio-sw.js',import.meta.url),'utf8'),
+    {self,URL,fetch:async(r,options)=>requests.push([r.url,options.cache])})
+  async function visit(path,id,mode='cors',to=''){
+    let work
+    handlers.fetch({request:{url:new URL(path,scope).href,method:'GET',mode},clientId:id,resultingClientId:to,respondWith:p=>{work=p}})
+    await work
+  }
+  await visit('?studio=abcdef0123456789','old','navigate','new')
+  await visit('app.mjs','new')
+  await visit('style.css','ordinary')
+  await visit('../game.mjs','new')
+  await visit('https://api.github.com/','new')
+  assert.deepEqual(requests.map(r=>r[1]),['reload','reload','no-cache'])
+  await visit('./','new','navigate','later')
+  await visit('app.mjs','later')
+  assert.equal(requests.at(-1)[1],'no-cache')
+})

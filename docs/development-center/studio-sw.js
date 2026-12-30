@@ -1,15 +1,20 @@
 // A separate worker for Dev Studio. It never owns the game scope, cache, player
 // storage, GitHub requests or model downloads.
 // Every file that passes here is checked with the server on every visit. "no-cache"
-// lets the server answer "unchanged" instead of sending it all again. A tab may still
-// reuse a file it already holds in memory for a moment after a new release.
+// lets the server answer "unchanged" instead of sending it all again.
+// Only the tab switching releases gets an unconditional start.
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 const scope=new URL(self.registration.scope)
+const updating=new Map()
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url)
   if(event.request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return
-  event.respondWith(fetch(event.request,{cache:'no-cache'}))
+  const now=Date.now(),navigation=event.request.mode==='navigate'
+  for(const [id,until] of updating)if(until<=now)updating.delete(id)
+  const fresh=navigation?/^[a-f0-9]{16}$/.test(url.searchParams.get('studio')):updating.has(event.clientId)
+  if(navigation&&fresh&&event.resultingClientId)updating.set(event.resultingClientId,now+60000)
+  event.respondWith(fetch(event.request,fresh?{cache:'reload'}:{cache:'no-cache'}))
 })
 
 // Only fixed labels and destinations are allowed on a lock screen.
