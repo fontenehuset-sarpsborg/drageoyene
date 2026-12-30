@@ -243,6 +243,17 @@
       "source": "https://docs.blender.org/manual/en/latest/modeling/meshes/mesh_analysis.html",
       "why": "Mesh Analysis kan markere flater som ikke er plane. Flater med flere enn fire hjørner er særlig relevante fordi trianguleringen kan påvirke skyggen og formen i eksportert GLB.",
       "proposal": "Bruk en kopi av én original Classic-vinge. Hvis membranen har store flater med flere enn fire hjørner, finn de skjeve med Mesh Analysis → Distortion. Trianguler bare én markert flate på kopien og sammenlign skygge, silhuett og deformasjon i GLB med samme kamera i hvile og ved full strekk."
+    },
+    {
+      "id": "gltf-stivt-feste-pa-riggbein",
+      "date": "2026-12-30",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Modulære 3D-deler og rigging",
+      "title": "Prøv å feste et stivt dragehorn direkte til hodebeinet",
+      "source": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+      "why": "glTF tillater at et ledd har et eget, stivt mesh som barn. Et horn kan dermed følge hodebeinet uten vektmaling og beholde formen når nakken bøyes.",
+      "proposal": "Fest ett originalt Classic-horn direkte til hodebeinet på en eksportkopi. Sammenlign med dagens feste i samme GLB-visning ved hvile og full hodedreiing. Sjekk glippe, rotasjon og at hornet kan byttes som eget objekt."
     }
   ],
   "tools": [
