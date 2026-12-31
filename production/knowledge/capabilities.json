@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-30T23:33:19.000Z",
+  "lastChecked": "2026-12-31T03:33:10.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -276,6 +276,17 @@
       "source": "https://docs.blender.org/manual/en/5.2/sculpt_paint/weight_paint/editing.html#transfer-weights",
       "why": "Blenders Transfer Weights kan kopiere vektgrupper etter navn mellom sammenfallende mesh. Det kan spare riggarbeid når en original vingemembran forenkles til et lavere detaljnivå.",
       "proposal": "Lag én lavdetaljert kopi av en original Wyvern-membran i samme hvilestilling. Sammenlign overførte beinvekter med dagens riggemetode. Mål etterarbeidet og se etter glipper, gjennomskjæring og endret vingesilhuett i samme GLB-klipp ved full strekk og folding."
+    },
+    {
+      "id": "three-additivt-hodelag",
+      "date": "2026-12-31",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Animasjonslag",
+      "title": "Prøv separat hodebevegelse over Classic-gange",
+      "source": "https://threejs.org/docs/pages/AnimationUtils.html#AnimationUtils.makeClipAdditive",
+      "why": "Three.js kan gjøre et klipp additivt relativt til en referansestilling. Da kan samme hodebevegelse prøves over flere grunnklipp uten en egen GLB-animasjon for hver kombinasjon.",
+      "proposal": "Hvis prosjektets Three.js-versjon støtter makeClipAdditive, legg én egen hodebevegelse over et Classic-gangklipp i en separat visning. Bruk nøytral referansestilling og begrens laget til hode og nakke. Sammenlign med gangklippet alene ved samme tidspunkter. Sjekk potekontakt, nakkedeformasjon og rykk ved uttoning."
     }
   ],
   "tools": [
