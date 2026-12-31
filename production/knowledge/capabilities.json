@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-31T03:33:10.000Z",
+  "lastChecked": "2026-12-31T07:33:03.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -287,6 +287,17 @@
       "source": "https://threejs.org/docs/pages/AnimationUtils.html#AnimationUtils.makeClipAdditive",
       "why": "Three.js kan gjøre et klipp additivt relativt til en referansestilling. Da kan samme hodebevegelse prøves over flere grunnklipp uten en egen GLB-animasjon for hver kombinasjon.",
       "proposal": "Hvis prosjektets Three.js-versjon støtter makeClipAdditive, legg én egen hodebevegelse over et Classic-gangklipp i en separat visning. Bruk nøytral referansestilling og begrens laget til hode og nakke. Sammenlign med gangklippet alene ved samme tidspunkter. Sjekk potekontakt, nakkedeformasjon og rykk ved uttoning."
+    },
+    {
+      "id": "three-alphahash-royk",
+      "date": "2026-12-31",
+      "origin": "new",
+      "priority": "medium",
+      "area": "VFX og mobilrendering",
+      "title": "Prøv alphaHash ved sorteringsfeil i overlappende røyk",
+      "source": "https://threejs.org/docs/pages/Material.html#alphaHash",
+      "why": "Three.js dokumenterer at alphaHash kan unngå sorteringsfeil ved gjennomsiktighet, med mulig synlig korn. Det er relevant hvis egne røyklag skifter rekkefølge når kameraet beveger seg.",
+      "proposal": "Hvis sorteringsfeilen kan gjenskapes og prosjektets Three.js-versjon støtter alphaHash, sammenlign dagens materiale med alphaHash på to overlappende flater i én egen røykeffekt. Bruk samme kamerabane på iPhone og sjekk rekkefølge, flimring, korn og 95-persentilen for bildetid."
     }
   ],
   "tools": [
