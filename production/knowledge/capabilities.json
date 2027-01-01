@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2027-01-01T07:33:14.000Z",
+  "lastChecked": "2027-01-01T11:33:36.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -309,6 +309,17 @@
       "source": "https://docs.blender.org/manual/en/5.2/modeling/geometry_nodes/geometry/operations/bake.html",
       "why": "Bake-noden kan lagre et mellomresultat fra Geometry Nodes direkte i .blend-filen. Det kan gjøre det enklere å overlevere en detaljert Classic-del uten en egen mappe for bake-data. Blender oppgir at bake-data kan være inkompatible på tvers av versjoner.",
       "proposal": "Hvis én original Classic-del allerede har et prosedyrelag for detaljer, prøv Still og Packed i en kopi på jobb-PC-en. Åpne kopien fra en annen mappe i samme Blender-versjon. Sjekk at geometri og delfeste samsvarer med originalen, og noter endringen i filstørrelse."
+    },
+    {
+      "id": "blender-automask-dragesnute",
+      "date": "2027-01-01",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Blender og skulptur",
+      "title": "Prøv automatisk maskering ved forming av en dragesnute",
+      "source": "https://docs.blender.org/manual/en/5.0/sculpt_paint/sculpting/controls.html#auto-masking",
+      "why": "Blender kan begrense et penselstrøk til flategruppen (Face Set) der strøket starter. Det kan gjøre det raskere å forme snuten på en original, hel dragemodell uten at penselen samtidig flytter overflaten rundt øynene eller kjeven.",
+      "proposal": "Bruk én kopi av en original Classic-modell. Gi snuten en egen Face Set og prøv samme formgrep med og uten Auto-Masking. Sammenlign silhuett og overganger forfra og fra siden, og noter om øyne og kjeve trenger mindre etterarbeid."
     }
   ],
   "tools": [
