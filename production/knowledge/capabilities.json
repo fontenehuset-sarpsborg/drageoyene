@@ -320,6 +320,17 @@
       "source": "https://docs.blender.org/manual/en/5.0/sculpt_paint/sculpting/controls.html#auto-masking",
       "why": "Blender kan begrense et penselstrøk til flategruppen (Face Set) der strøket starter. Det kan gjøre det raskere å forme snuten på en original, hel dragemodell uten at penselen samtidig flytter overflaten rundt øynene eller kjeven.",
       "proposal": "Bruk én kopi av en original Classic-modell. Gi snuten en egen Face Set og prøv samme formgrep med og uten Auto-Masking. Sammenlign silhuett og overganger forfra og fra siden, og noter om øyne og kjeve trenger mindre etterarbeid."
+    },
+    {
+      "id": "claude-skill-begrens-verktoy",
+      "date": "2027-01-01",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Claude Code og Agent Skills",
+      "title": "Begrens verktøy i en skrivebeskyttet Claude-gjennomgang",
+      "source": "https://code.claude.com/docs/en/changelog?v=2.1.352",
+      "why": "Anthropic dokumenterte i Claude Code 2.1.152 at en ferdighet kan fjerne utvalgte verktøy fra modellen mens den er aktiv. Det kan redusere utilsiktede endringer ved gjennomgang av en produksjonsplan.",
+      "proposal": "Hvis den installerte Claude Code-versjonen støtter disallowed-tools, prøv én gjennomgang av en ufølsom produksjonsplan i en isolert kopi. Fjern redigeringsverktøy, terminal og eventuelle skrivende MCP-verktøy for ferdigheten. Kontroller hvilke verktøy som faktisk er tilgjengelige, og at Git-statusen er identisk før og etter."
     }
   ],
   "tools": [
