@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2027-01-01T11:33:36.000Z",
+  "lastChecked": "2027-01-01T23:33:19.689Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -342,6 +342,17 @@
       "source": "https://docs.blender.org/manual/en/5.2/modeling/modifiers/deform/shrinkwrap.html",
       "why": "I Blenders Shrinkwrap kan Project begrense retning og avstand og filtrere flater etter hvilken side som treffes. Det kan redusere feiltreff på den andre siden av en tett vingefold når en enklere mesh tilpasses originalen.",
       "proposal": "Bruk et lite felt av én original vingefold der flatene ligger tett. Sammenlign Nearest Surface Point med Project i én retning, med kort avstandsgrense og Face Cull. Tell toppunkter som havner på feil side eller blir stående uten treff, og sammenlign silhuetten i samme kameravinkel."
+    },
+    {
+      "id": "gltf-validator-classic-eksport",
+      "date": "2027-01-02",
+      "origin": "new",
+      "priority": "medium",
+      "area": "GLB-eksport og animasjonstest",
+      "title": "Valider en animert Classic-eksport med Khronos",
+      "source": "https://github.com/KhronosGroup/glTF-Validator/blob/main/README.md#usage",
+      "why": "Khronos sin validator sjekker GLB-format, interne referanser og animasjonsdata. Nettversjonen behandler filen lokalt i nettleseren. En slik sjekk kan avdekke eksportfeil før den visuelle gjennomgangen.",
+      "proposal": "Kjør nettvalidatoren på én original Classic-GLB med ett gangklipp. Noter feilkoder og hvor i filen de oppstår. Kontroller deretter potekontakt og deformasjon separat i Dev Studio med samme eksport."
     }
   ],
   "tools": [
