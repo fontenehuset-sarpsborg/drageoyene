@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2026-12-31T07:33:03.000Z",
+  "lastChecked": "2027-01-01T03:33:30.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -298,6 +298,17 @@
       "source": "https://threejs.org/docs/pages/Material.html#alphaHash",
       "why": "Three.js dokumenterer at alphaHash kan unngå sorteringsfeil ved gjennomsiktighet, med mulig synlig korn. Det er relevant hvis egne røyklag skifter rekkefølge når kameraet beveger seg.",
       "proposal": "Hvis sorteringsfeilen kan gjenskapes og prosjektets Three.js-versjon støtter alphaHash, sammenlign dagens materiale med alphaHash på to overlappende flater i én egen røykeffekt. Bruk samme kamerabane på iPhone og sjekk rekkefølge, flimring, korn og 95-persentilen for bildetid."
+    },
+    {
+      "id": "blender-pakk-geometri-i-blend",
+      "date": "2027-01-01",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Blender og modulære 3D-deler",
+      "title": "Prøv å pakke beregnet delegeometri i en Blender-fil",
+      "source": "https://docs.blender.org/manual/en/5.2/modeling/geometry_nodes/geometry/operations/bake.html",
+      "why": "Bake-noden kan lagre et mellomresultat fra Geometry Nodes direkte i .blend-filen. Det kan gjøre det enklere å overlevere en detaljert Classic-del uten en egen mappe for bake-data. Blender oppgir at bake-data kan være inkompatible på tvers av versjoner.",
+      "proposal": "Hvis én original Classic-del allerede har et prosedyrelag for detaljer, prøv Still og Packed i en kopi på jobb-PC-en. Åpne kopien fra en annen mappe i samme Blender-versjon. Sjekk at geometri og delfeste samsvarer med originalen, og noter endringen i filstørrelse."
     }
   ],
   "tools": [
