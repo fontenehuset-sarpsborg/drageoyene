@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2027-01-02T07:33:32.000Z",
+  "lastChecked": "2027-01-02T11:33:21.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -375,6 +375,17 @@
       "source": "https://docs.blender.org/manual/en/5.2/editors/uv/overlays.html#uv-editing",
       "why": "Blenders UV-visning kan markere vinkelforvrengning og arealavvik hver for seg. Det kan avdekke hvor et mønster vil bli skjevt eller få ulik teksturskala på en original dragevinge.",
       "proposal": "Bruk en kopi av én original Classic-vinge med rutetekstur. Finn et utsatt felt ved vingefestet i både Angle- og Area-visningen. Prøv én alternativ UV-søm på kopien. Sammenlign rutenes form og størrelse før og etter fra samme vinkel, og sjekk om den nye sømmen blir synlig."
+    },
+    {
+      "id": "ktx2-normalmap-uastc",
+      "date": "2027-01-02",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Mobilrendering og GLB-teksturer",
+      "title": "Prøv UASTC for normalkart på én Classic-modell",
+      "source": "https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_texture_basisu/README.md#using-ktx-v2-images-with-basis-universal-supercompression-for-material-textures",
+      "why": "Khronos anbefaler som hovedregel ETC1S for fargekart og UASTC for normalkart. På enheter uten egnet GPU-format kan UASTC bli dekodet til ukomprimert RGBA, så mindre nedlasting alene sier lite om minnebruken.",
+      "proposal": "Bygg på den registrerte GLB-prøven hvis den blir godkjent. Sammenlign ETC1S og UASTC på samme originale Classic-normalkart i Safari på én iPhone. Hold de øvrige teksturene like og sjekk valgt GPU-format, størrelse og synlige artefakter under skrålys."
     }
   ],
   "tools": [
