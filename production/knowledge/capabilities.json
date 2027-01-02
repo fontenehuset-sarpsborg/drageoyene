@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2027-01-01T23:33:19.689Z",
+  "lastChecked": "2027-01-02T03:33:23.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -353,6 +353,17 @@
       "source": "https://github.com/KhronosGroup/glTF-Validator/blob/main/README.md#usage",
       "why": "Khronos sin validator sjekker GLB-format, interne referanser og animasjonsdata. Nettversjonen behandler filen lokalt i nettleseren. En slik sjekk kan avdekke eksportfeil før den visuelle gjennomgangen.",
       "proposal": "Kjør nettvalidatoren på én original Classic-GLB med ett gangklipp. Noter feilkoder og hvor i filen de oppstår. Kontroller deretter potekontakt og deformasjon separat i Dev Studio med samme eksport."
+    },
+    {
+      "id": "blender-glb-formnokkel-vingefold",
+      "date": "2027-01-02",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Rigg og deformasjon",
+      "title": "Sjekk at beinstyrt vingekorreksjon følger med i GLB",
+      "source": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html#scene",
+      "why": "Blender-manualen angir at nettet må være direkte underordnet skjelettet for at formnøkler styrt av beinbevegelser skal avleses under glTF-eksport. Ellers kan en vingefold se riktig ut i Blender og miste korreksjonen i spillet.",
+      "proposal": "Hvis en original dragevinge bruker en beinstyrt formnøkkel, eksporter ett foldeklipp fra en kopi. Sammenlign dagens hierarki med direkte tilknytning til skjelettet dersom de skiller seg. Kontroller at formnøkkelens animasjon finnes i GLB, og sammenlign folden med Blender i to stillinger."
     }
   ],
   "tools": [
