@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "lastChecked": "2027-01-02T03:33:23.000Z",
+  "lastChecked": "2027-01-02T07:33:32.000Z",
   "findings": [
     {
       "id": "blender-pose-checks",
@@ -364,6 +364,17 @@
       "source": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html#scene",
       "why": "Blender-manualen angir at nettet må være direkte underordnet skjelettet for at formnøkler styrt av beinbevegelser skal avleses under glTF-eksport. Ellers kan en vingefold se riktig ut i Blender og miste korreksjonen i spillet.",
       "proposal": "Hvis en original dragevinge bruker en beinstyrt formnøkkel, eksporter ett foldeklipp fra en kopi. Sammenlign dagens hierarki med direkte tilknytning til skjelettet dersom de skiller seg. Kontroller at formnøkkelens animasjon finnes i GLB, og sammenlign folden med Blender i to stillinger."
+    },
+    {
+      "id": "blender-uv-strekk-vinge",
+      "date": "2027-01-02",
+      "origin": "new",
+      "priority": "medium",
+      "area": "Blender og UV",
+      "title": "Skille UV-strekk fra geometri i vingemembranen",
+      "source": "https://docs.blender.org/manual/en/5.2/editors/uv/overlays.html#uv-editing",
+      "why": "Blenders UV-visning kan markere vinkelforvrengning og arealavvik hver for seg. Det kan avdekke hvor et mønster vil bli skjevt eller få ulik teksturskala på en original dragevinge.",
+      "proposal": "Bruk en kopi av én original Classic-vinge med rutetekstur. Finn et utsatt felt ved vingefestet i både Angle- og Area-visningen. Prøv én alternativ UV-søm på kopien. Sammenlign rutenes form og størrelse før og etter fra samme vinkel, og sjekk om den nye sømmen blir synlig."
     }
   ],
   "tools": [
